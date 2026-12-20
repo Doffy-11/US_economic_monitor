@@ -38,7 +38,7 @@ data/
   internal/                    # Cleveland Fed comparison data; git-ignored, never displayed
   processed/                   # outputs read by the site, each with an as_of field
   validation/                  # revisions.csv; one report per run (git-ignored, kept as release assets)
-notes/                   # release notes, one Markdown file per release: YYYY-MM-DD-cpi.md
+notes/                   # release notes (release-YYYY-MM-DD.md) and dated "My read" notes, by hand
 site/                    # static front end (Astro + Observable Plot)
 tests/
 docs/
@@ -104,7 +104,7 @@ All Phase 1 measures are arithmetic on published indexes and weights. No models 
 | Breadth buckets | measures/breadth.py | Spending shares add up to 100% |
 | Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
 | Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate; labelled on the page as arithmetic scenarios, not forecasts |
-| Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist |
+| Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist; CPI services ex shelter is derived (docs/METHODS.md) |
 | Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/trimmed.py | Compared internally with the Cleveland Fed series, which is never displayed; gaps reported |
 
 Tolerances are defined in `config/sources.yaml`. Do not loosen a tolerance to make a test pass;

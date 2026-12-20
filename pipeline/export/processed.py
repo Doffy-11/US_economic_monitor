@@ -193,12 +193,12 @@ def write_path(paths: dict, folder: Path, stamp: dict, licences: dict, page: dic
     for key, p in paths.items():
         out[key] = {
             "family": p["family"], "as_of": p["as_of"], "attribution": licences["bls" if p["family"] == "cpi" else "bea"],
-            "rate_now": r4(p["rate_now"]), "rate_now_adjusted": r4(p["rate_now_adjusted"]),
+            "rate_now": r4(p["rate_now"]),
             "history": [[m, r4(v)] for m, v in p["history"]],
             "leaving": [[m, source, r4(v)] for m, source, v in p["leaving"]],
             "paces": {k: {"monthly": pct(v), "annualized": r4(yearly(v))} for k, v in p["paces"].items()},
             "scenarios": {k: [[m, r4(v)] for m, v in s] for k, s in p["scenarios"].items()},
-            "required": [[t, pct(v), None if v is None else r4(yearly(v))] for t, v in p["required"]],
+            "required": [[t, h, pct(v), None if v is None else r4(yearly(v))] for t, h, v in p["required"]],
         }
         rows += [[key, "history", m, "", r4(v)] for m, v in p["history"]]
         rows += [[key, f"scenario_{k}", m, pct(p["paces"][k]), r4(v)] for k, s in p["scenarios"].items() for m, v in s]
@@ -207,6 +207,36 @@ def write_path(paths: dict, folder: Path, stamp: dict, licences: dict, page: dic
     write(folder / "path.json", json.dumps({
         **stamp, "as_of": {k: v["as_of"] for k, v in out.items()}, "goal": page["goal_percent"],
         "label": "Arithmetic scenarios, not forecasts", "measures": out}, indent=1) + "\n")
+
+
+GAUGES = {"median": "Median", "trimmed_mean": "Trimmed mean", "core_goods": "Core goods",
+          "shelter": "Shelter", "services_ex_shelter": "Services excluding shelter"}
+
+
+def write_gauges(result: dict, gauges: dict, folder: Path, stamp: dict, licences: dict) -> None:
+    """gauges.json and gauges.csv: 3 and 12-month annualized rates of the underlying gauges."""
+    series = {}
+    for family, data in result.items():
+        for name, monthly in data["series"].items():
+            key = name.split("_", 1)[1]
+            rates = trimmed.horizons(monthly)
+            series[name] = {m: {3: r[3], 12: r[12]} for m, r in rates.items()}
+    series.update(gauges)
+    rows, out = [], {}
+    for key, months in series.items():
+        family, part = key.split("_", 1)
+        cells = [[m, *(None if r[h] is None else round(r[h], 4) for h in (3, 12))] for m, r in sorted(months.items())]
+        cells = [c for c in cells if c[1] is not None or c[2] is not None]
+        as_of = max(c[0] for c in cells if c[2] is not None)
+        notes = result[family]["notes"] if part in ("median", "trimmed_mean") else {}
+        out[key] = {"family": family, "part": part, "name": GAUGES[part], "as_of": as_of, "months": cells,
+                    "ours": part in ("median", "trimmed_mean") or (family == "cpi" and part == "services_ex_shelter"),
+                    "averaged": sorted(m for m, n in notes.items() if "average" in n),
+                    "attribution": licences["bls" if family == "cpi" else "bea"]}
+        rows += [[key, *("" if v is None else v for v in c)] for c in cells]
+    write(folder / "gauges.csv", to_csv(["series", "month", "annualized_3m", "change_12m"], rows))
+    write(folder / "gauges.json", json.dumps({**stamp, "units": "percent, annualized", "series": out},
+                                             separators=(",", ":")) + "\n")
 
 
 def release_dates(as_of: dict, calendar: dict) -> dict:
@@ -218,7 +248,7 @@ def release_dates(as_of: dict, calendar: dict) -> dict:
     return {**dates, "latest": None if None in dates.values() else max(dates.values())}
 
 
-def export(data, result, pulse, moved, spread, paths, calendar, page, earlier, sources, categories, folder: Path, log: Path, now) -> int:
+def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, earlier, sources, categories, folder: Path, log: Path, now) -> int:
     indexes, measures = index_rows(data, sources, categories), underlying_rows(result)
     today = now.date().isoformat()
     changed = revisions(read(folder / "indexes.csv"), indexes, today)
@@ -250,5 +280,6 @@ def export(data, result, pulse, moved, spread, paths, calendar, page, earlier, s
         **stamp, "as_of": as_of, "released": release_dates(as_of, calendar), "author": page["author"]}, indent=2) + "\n")
     write_breadth(spread, folder, stamp, licences, page)
     write_path(paths, folder, stamp, licences, page)
+    write_gauges(result, gauges, folder, stamp, licences)
     write_contributions(moved, categories, folder, stamp, licences, page)
     return count

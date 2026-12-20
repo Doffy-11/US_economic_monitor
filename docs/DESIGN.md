@@ -56,6 +56,9 @@ by side from 640 px and stack below that. No cards, shadows, gradients or icons.
 - Dot rows: a filled dot draws the eye, a ring recedes. In Pulse, 3 and 12 months are filled. In
   "What moved", a dot is filled only under the marker rule in `docs/METHODS.md`.
 - On a phone, row names move above the row instead of shrinking the plot.
+- Small multiples share one scale within a figure, so panels compare by eye. Series that are
+  our calculation say so in grey beside their name.
+- The release note opens the page: serif text, signed and dated; earlier notes are listed below it.
 - Tables sit behind a "Show all" toggle. 
 - A missing month breaks the line, and the note says why.
 - Scenarios sit on a light grey ground labelled "Scenarios", after the last published month, and

@@ -68,6 +68,14 @@ h2 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.01em; }
 .label { display: inline-block; margin: 0.6rem 0 0; padding: 0.1rem 0.45rem; border: 1px solid var(--ink-2); color: var(--ink-2); font-size: 0.8125rem; }
 .keys { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
 .counts { margin-top: 0.5rem; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem 2rem; margin-top: 1rem; }
+@media (min-width: 40rem) { .grid { grid-template-columns: 1fr 1fr; } }
+.ours { color: var(--ink-2); font-weight: 400; }
+#release-note .by { font: 600 0.8125rem/1.4 var(--sans); color: var(--ink-2); margin: 0.5rem 0 0; }
+.note-body { font-family: var(--serif); font-size: 1.125rem; line-height: 1.6; max-width: 40rem; }
+.note-body p { margin: 0.75rem 0 0; }
+.archive { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.875rem; }
+.masthead h1 a { text-decoration: none; }
 .paces { font-size: 0.9375rem; }
 .paces thead th[scope="colgroup"] { text-align: center; border-bottom: 1px solid var(--rule); }
 .paces tr.ref th, .paces tr.ref td { color: var(--ink-2); }

@@ -7,7 +7,7 @@ const { file, release } = Astro.props;
 const ids = Object.keys(file.measures);
 const attributions = [...new Set(ids.map((id) => file.measures[id].attribution.replace(/^Source: /, "")))].join("; ");
 const csv = `${import.meta.env.BASE_URL}data/path.csv`.replace("//", "/");
-const targets = file.measures.cpi_core.required.map(([t]) => t);
+const horizons = file.measures.cpi_core.required.map(([, h]) => h);
 const two = text.two;
 ---
 <section id="path">
@@ -31,28 +31,28 @@ const two = text.two;
     <div class="panels">
       {ids.map((id) => <div class="panel" data-scenario={id}><h4>{text.NAMES[id]}</h4><p class="keys"></p><p class="readout"></p><div class="plot"></div></div>)}
     </div>
-    <p class="source">Source: {attributions}. Scenarios are our calculation. {text.historyGaps(file)} {text.adjusted(file)} <a href={csv} download>Download CSV</a></p>
+    <p class="source">Source: {attributions}. Scenarios are our calculation: the seasonally adjusted index is projected, then made unadjusted with last year’s seasonal factors, so CPI scenarios start from the published rate. {text.historyGaps(file)} <a href={csv} download>Download CSV</a></p>
   </figure>
 
   <figure>
     <h3>{text.TITLES.needed}</h3>
-    <p class="subtitle">Constant monthly percent change, every month from the latest one to the target month, and the same pace annualized. Arithmetic, not a forecast.</p>
+    <p class="subtitle">Constant seasonally adjusted monthly percent change, every month from the latest one to the target month, and the same pace annualized. Arithmetic, not a forecast.</p>
     <div class="scroll">
       <table class="paces">
         <thead>
-          <tr><th scope="col" rowspan="2">12-month rate at {file.goal}% in</th>{ids.map((id) => <th scope="colgroup" colspan="2">{text.NAMES[id]}</th>)}</tr>
+          <tr><th scope="col" rowspan="2">12-month rate at {file.goal}%</th>{ids.map((id) => <th scope="colgroup" colspan="2">{text.NAMES[id]}</th>)}</tr>
           <tr>{ids.map(() => <><th scope="col">Monthly</th><th scope="col">Annualized</th></>)}</tr>
         </thead>
         <tbody>
-          {targets.map((t, i) => (
-            <tr><th scope="row">{month(t)}</th>{ids.map((id) => { const r = file.measures[id].required[i]; return <><td>{two(r[1])}</td><td>{rate(r[2])}</td></>; })}</tr>
+          {horizons.map((h, i) => (
+            <tr><th scope="row">{h} months ahead <span class="asof">{ids.map((id) => month(file.measures[id].required[i][0])).join(", ")}</span></th>{ids.map((id) => { const r = file.measures[id].required[i]; return <><td>{two(r[2])}</td><td>{rate(r[3])}</td></>; })}</tr>
           ))}
           <tr class="ref"><th scope="row">For comparison: latest 3 months</th>{ids.map((id) => <><td>{two(file.measures[id].paces.recent.monthly)}</td><td>{rate(file.measures[id].paces.recent.annualized)}</td></>)}</tr>
           <tr class="ref"><th scope="row">Latest 12 months</th>{ids.map((id) => <><td>{two(file.measures[id].paces.year.monthly)}</td><td>{rate(file.measures[id].paces.year.annualized)}</td></>)}</tr>
         </tbody>
       </table>
     </div>
-    <p class="source">Source: {attributions}. Our calculation, from seasonally adjusted indexes. {text.windowNote(file)} <a href={csv} download>Download CSV</a></p>
+    <p class="source">Source: {attributions}. Our calculation. Months ahead count from each index’s latest month (CPI, then PCE, in brackets). {text.negativeNote(file)} <a href={csv} download>Download CSV</a></p>
   </figure>
 
   <script type="application/json" id="path-data" set:html={JSON.stringify({ goal: file.goal, measures: file.measures }).replaceAll("<", "\\u003c")} />

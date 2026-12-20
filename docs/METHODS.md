@@ -81,20 +81,42 @@ Covers core CPI and core PCE, and both excluding shelter.
 
 ## Path to 2%
 
-Arithmetic scenarios, not forecasts. They use the seasonally adjusted core index.
+Arithmetic scenarios, not forecasts.
 
 - **Changes leaving the window:** over the next 12 months, each month's 12-month rate drops the
-  monthly change from a year before it. The chart shows those changes.
-- **Scenarios:** every month after the latest changes at one constant pace: the average monthly
-  change of the latest 3 months (geometric), or the pace equal to 2% annualized
-  (1.02^(1/12) − 1). The 12-month rate follows by arithmetic.
-- **Pace needed:** the constant monthly pace g such that the 12-month rate equals 2% in the target
-  month T, h months ahead: (1 + g)^h = 1.02 × index(T − 12) / index(now). Twelve or more months
-  ahead the window holds only scenario months, so g is the 2% pace. Targets are in
-  `config/page.yaml`; a target that has passed is dropped.
-- **Check:** the 12-month rate of the adjusted index must be within 0.1 points of the published
-  rate over the last 24 months (CPI publishes it unadjusted; 0.04 points at most since 2024), and
-  each pace must reproduce 2% in its target month.
+  seasonally adjusted monthly change from a year before it. The chart shows those changes.
+- **Scenarios:** every month after the latest changes at one constant pace in the seasonally
+  adjusted index: the average monthly change of the latest 3 months (geometric), or the pace equal
+  to 2% annualized (1.02^(1/12) − 1).
+- **Starting point:** each projected adjusted level is turned into an unadjusted level with the
+  seasonal factor (unadjusted ÷ adjusted) of the same calendar month a year earlier, or two years
+  earlier if that month was not published. 12-month rates are then computed from unadjusted
+  levels, as BLS publishes them, so a CPI scenario continues exactly from the published 12-month
+  rate. PCE is published adjusted only, so its factors are 1.
+- **Pace needed:** the constant monthly pace g that puts the 12-month rate at 2% h months after the
+  latest data month T, for h = 3, 6 and 9 (`config/page.yaml`):
+  (1 + g)^h = 1.02 × NSA(T + h − 12) ÷ (SA(T) × factor(T + h)). A negative pace means prices would
+  have to fall every month until then; the page says so when it happens.
+- **Checks:** drift between the 12-month rates of the adjusted and unadjusted indexes must stay
+  within 0.1 points over the last 24 months (0.04 at most since 2024), and each pace must
+  reproduce 2% in its target month.
+
+## Underlying gauges
+
+3-month annualized and 12-month rates of:
+
+- **Median and trimmed means:** our series above. The 12-month rate compounds the monthly
+  changes, so for CPI it includes the October and November 2025 average pace.
+- **Core goods and shelter:** published indexes. CPI: commodities less food and energy
+  commodities, and shelter. PCE: goods excluding food and energy, and housing.
+- **Services excluding shelter:** PCE publishes it (services excluding energy and housing, Table
+  2.8.4). BLS does not, so for CPI it is chained from core services and shelter: between two
+  published months the change is (w × change of core services − s × change of shelter) ÷ (w − s),
+  with their weights for the first month. Adjusted indexes and adjusted weights give the 3-month
+  rate; unadjusted ones give the 12-month rate. The chain starts in 2012, when weights begin,
+  and stops at any month without weights. Its check recombines it with shelter and must return
+  the published core services change; with the same weights this confirms the arithmetic
+  rather than the method.
 
 ## Words on the page
 

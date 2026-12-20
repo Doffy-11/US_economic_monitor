@@ -117,9 +117,16 @@ checks:
     # named on the page; these floors catch a broader loss.
     fine_coverage_percent: {cpi: [94, 100.5], pce: [98, 103]}
     sum_tolerance: 0.000001
+  splits:
+    # PCE services excluding energy and housing (BEA Table 2.8.4, line 28).
+    pce_services_ex_shelter: IA001260
+    # CPI services excluding shelter is derived: recombined with shelter at the same weights it
+    # must give back the published core services change, to rounding.
+    window_months: 24
+    tolerance_pp: 0.001
   path:
-    # 12-month core rate from the seasonally adjusted index, which the scenarios use, against
-    # the published rate over the last 24 months. CPI publishes it unadjusted.
+    # Drift: 12-month core rate of the seasonally adjusted index, which the scenarios project,
+    # against the published rate over the last 24 months. CPI publishes it unadjusted.
     window_months: 24
     tolerance_pp: 0.1
   contributions:
@@ -1056,3 +1063,4 @@ series:
   - {id: CUSR0000SERF, source: bls, name: "CPI-U: Other recreation services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
   - {id: CUUR0000SERG, source: bls, name: "CPI-U: Recreational reading materials", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
   - {id: CUSR0000SERG, source: bls, name: "CPI-U: Recreational reading materials", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: IA001260, source: bea, table: T20804, name: "PCE price index: PCE services excluding energy and housing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}

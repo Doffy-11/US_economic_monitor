@@ -1,0 +1,39 @@
+---
+import MyRead from "./MyRead.astro";
+import Ranges from "./Ranges.astro";
+import * as text from "../lib/gauges.js";
+
+const { file, release, goal } = Astro.props;
+const attributions = [...new Set(Object.values(file.series).map((s) => s.attribution.replace(/^Source: /, "")))].join("; ");
+const csv = `${import.meta.env.BASE_URL}data/gauges.csv`.replace("//", "/");
+const panels = (group) => text.GROUPS[group].parts.flatMap((part) => ["cpi", "pce"].map((family) => file.series[`${family}_${part}`]).filter(Boolean).map((s) => ({ ...s, id: `${s.family}_${s.part}` })));
+const payload = { goal, series: Object.fromEntries(Object.entries(file.series).map(([k, s]) => [k, { name: s.name, family: s.family, as_of: s.as_of, months: s.months }])) };
+---
+<section id="gauges">
+  <h2>Underlying gauges</h2>
+  <p class="facts">{text.facts(file)}</p>
+  <MyRead section="gauges" release={release} />
+  <Ranges id="gauges-ranges" />
+
+  {Object.keys(text.GROUPS).map((group, i) => (
+    <figure class:list={{ first: i === 0 }}>
+      <h3>{text.GROUPS[group].title}</h3>
+      <p class="subtitle">Percent. Thick line: change over 12 months. Thin line: change over 3 months, annualized. Dashed line: {goal}%.</p>
+      <div class="grid" data-gauges={group}>
+        {panels(group).map((s) => (
+          <div class="panel" data-series={s.id}>
+            <h4>{text.panelName(s)}{s.ours && <span class="ours"> our calculation</span>}</h4>
+            <p class="readout"></p>
+            <div class="plot">{i === 0 && <noscript>The charts need JavaScript. The numbers are in the CSV file.</noscript>}</div>
+          </div>
+        ))}
+      </div>
+      <p class="source">Source: {attributions}. {text.notes(file, group)} <a href={csv} download>Download CSV</a></p>
+    </figure>
+  ))}
+
+  <script type="application/json" id="gauges-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/gauges-charts.js";
+  </script>
+</section>

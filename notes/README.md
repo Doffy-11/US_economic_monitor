@@ -2,7 +2,7 @@
 
 ## My read
 
-One optional note per section, in `pulse.md`, `moved.md`, `breadth.md` or `path.md`:
+One optional note per section, in `pulse.md`, `moved.md`, `breadth.md`, `path.md` or `gauges.md`:
 
 ```
 ---
@@ -17,4 +17,15 @@ release arrives, until you rewrite it with the new date. Nothing in the code wri
 
 ## Release notes
 
-`YYYY-MM-DD-cpi.md` and `YYYY-MM-DD-pce.md`, one per release.
+`release-YYYY-MM-DD.md`, one per release, dated by its file name. The newest is shown at the top
+of the page with your name and that date; earlier ones are listed below it, each on its own page.
+An optional `title` goes in the front matter:
+
+```
+---
+title: November CPI
+---
+Your text, in Markdown.
+```
+
+`release-2026-12-10.md` is a placeholder: replace its text before publishing.
