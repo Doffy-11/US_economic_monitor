@@ -1,0 +1,155 @@
+# AGENTS.md: US Inflation Monitor
+
+Instructions for coding agents (Codex and others) working in this repository.
+Read this file fully before every task. The full project plan is in `docs/PLAN.md`;
+method details and references are in `docs/METHODS.md`.
+
+## What this project is
+
+A public, static website that monitors US inflation. It is refreshed after every CPI
+and PCE release. It distills BLS and BEA component data into a few clear measures,
+using arithmetic on published indexes and weights only, and shows them on one carefully
+designed page. There is no server: a scheduled Python pipeline writes data files, and a
+static front end draws the charts from those files.
+
+Phase 1 has no statistical models. Do not add model-based trends (DFM-SV, UCSV),
+driver decompositions, forecasting or nowcasting code unless a task explicitly asks for it.
+
+## Repository layout
+
+```
+AGENTS.md
+Makefile                 # make update, make test, make validate, make site
+pyproject.toml
+config/
+  categories.yaml        # single source of truth for CPI and PCE components, groupings, weights
+  sources.yaml           # every series ID, its source, units and frequency
+  release_calendar.yaml  # BLS and BEA release dates for the current year
+pipeline/
+  fetch/                 # one module per source: bls.py, bea.py, fred.py, fed_csv.py
+  transform/             # cleaning, seasonal adjustment checks, rebasing, annualizing
+  measures/              # one module per measure: rates.py, contributions.py, deviation.py, breadth.py ...
+  validate/              # checks: sums, published aggregates, tolerances
+  export/                # writes data/processed/*.json and *.csv for the site
+data/
+  raw/<source>/<YYYY-MM-DD>/   # files exactly as downloaded, never edited
+  processed/                   # outputs read by the site, each with an as_of field
+  validation/                  # validation reports, one per run
+notes/                   # release notes, one Markdown file per release: YYYY-MM-DD-cpi.md
+site/                    # static front end (Astro + Observable Plot)
+tests/
+docs/
+  PLAN.md
+  METHODS.md
+  DESIGN.md              # design system: type, colours, chart rules
+.github/workflows/
+  update.yml             # daily calendar check, full run on release days, manual trigger
+  deploy.yml             # build site and deploy to GitHub Pages after a successful update
+```
+
+## Commands
+
+- `make update`: fetch, transform, compute, validate, export (stops on any failure)
+- `make test`: unit tests (pytest)
+- `make validate`: run only the checks (sums, published aggregates, licences)
+- `make site`: build the static site locally into `site/dist/`
+
+Run `make test` and `make validate` before you finish any task that touches the pipeline.
+Run `make site` and check the affected page before you finish any task that touches the front end.
+
+## Stack
+
+- Python 3.12, pandas, numpy, requests, pyyaml, pytest. Add a dependency only if a
+  task needs it, and pin it in `pyproject.toml`.
+- Front end: Astro with Observable Plot. Plain CSS with variables from `docs/DESIGN.md`.
+  No UI component libraries, no CSS frameworks, no chart themes from other libraries.
+- API keys (BLS, BEA, FRED) come from environment variables `BLS_API_KEY`, `BEA_API_KEY`,
+  `FRED_API_KEY`. In CI they come from GitHub Secrets. Never write a key into code, config or logs.
+
+## Rules that must never be broken
+
+1. **Raw data is never edited.** Save every download as received under
+   `data/raw/<source>/<retrieval date>/`. All changes happen downstream.
+2. **Every output carries its as-of date** and the retrieval date of each input it used.
+3. **Licence before display.** A series may appear on the page only if `config/sources.yaml`
+   records a confirmed licence and its attribution text. Never add ISM, University of Michigan,
+   Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg or other licensed data.
+   When using FRED, read each series' notes and skip any series marked as third-party copyright.
+4. **Revisions are logged, not hidden.** When BLS or BEA revise data or seasonal factors,
+   the processed series is replaced and the change is written to `data/validation/revisions.csv`.
+5. **A failed check stops the run.** If any check misses its tolerance, `make update` exits
+   non-zero, nothing is exported, and the site keeps the last good build.
+   Missing months (for example the October 2025 CPI, never published) follow the documented
+   gap rule for each measure; never fill a gap silently.
+6. **No hard-coded numbers** in charts, headline sentences or captions. Everything shown comes
+   from `data/processed/`.
+7. **One mapping file.** Component lists, groupings and weights live only in
+   `config/categories.yaml`. Do not redefine categories inside modules.
+8. **Do not change a method silently.** Any change to how a measure is computed updates
+   `docs/METHODS.md` in the same commit, with a one-line reason.
+
+## Phase 1 measures and their checks
+
+All Phase 1 measures are arithmetic on published indexes and weights. No models are estimated.
+
+| Measure | Module | Check |
+| --- | --- | --- |
+| Annualized rates (1, 3, 6, 12 months) | measures/rates.py | Matches published 1 and 12-month changes |
+| Contributions to CPI and PCE | measures/contributions.py | Components add up to the aggregate within tolerance; residual shown as "other" |
+| Deviation from own trend | measures/deviation.py | Component deviations add up to the aggregate's deviation |
+| Breadth buckets | measures/breadth.py | Spending shares add up to 100% |
+| Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
+| Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate |
+| Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist |
+| Fed underlying gauges (Cleveland, Dallas, Atlanta) | export/fed_gauges.py | Displayed as published, with attribution, link and release date |
+
+Tolerances are defined in `config/sources.yaml`. Do not loosen a tolerance to make a test pass;
+report the gap instead.
+
+## Design rules for the front end
+
+The page must look like a central bank note or a Financial Times chart page, not a generated
+dashboard. Full details are in `docs/DESIGN.md`. In short:
+
+- One reading column, about 720 px wide, left-aligned text, mobile-first.
+- One serif for headings, one sans for text and numbers, tabular figures.
+- No gradients, shadows, cards, emoji or decorative icons. No rows of KPI tiles.
+- Each chart title states the finding in plain words; the subtitle gives units and period.
+- Direct labels at line ends instead of legends. Light grid lines. No chart borders.
+- A restrained palette: dark grey for main series, one accent colour for the series that matters,
+  muted tones for the rest. A category keeps the same colour everywhere (shelter is always the same hue).
+- A source and notes line under every chart, and a CSV download link.
+- Numbers: one decimal for rates; dates written as "Nov 2026"; "annualized" stated in the subtitle.
+- Light and dark themes must both be checked.
+- Interactivity in Phase 1 is limited to: hover values, range buttons (1 year, 5 years, since 2019,
+  all), CPI/PCE and headline/core switches, highlight on hover, CSV download, and shareable links
+  that keep settings. The default view must tell the whole story without a click.
+- Fonts must be open-licensed (for example Source Serif and Inter). Do not imitate another
+  institution's branding or chart designs.
+
+## How to work on a task
+
+1. Read the task, this file, and the relevant section of `docs/PLAN.md`.
+2. Keep each change small and focused on one measure, one fetcher or one page section.
+3. Write or update tests for what you change.
+4. Run the relevant `make` commands and include their results in your summary.
+5. In your summary, state: what changed, what you tested, any validation gaps, and anything
+   you were unsure about. Do not claim a measure matches its published counterpart unless the
+   checks show it.
+
+## Definition of done
+
+- Tests pass and every check for the affected measures is within tolerance.
+- Every displayed series has a confirmed licence and attribution in `config/sources.yaml`.
+- `docs/METHODS.md` is updated if a method changed.
+- Front-end changes render correctly on a phone-width and a laptop-width screen, in light and dark themes.
+- No secrets, no hard-coded figures, no edits to `data/raw/`.
+
+## Out of scope unless a task says otherwise
+
+- Model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions.
+- Nowcasting or forecasting models.
+- Countries other than the United States.
+- Paid, copyrighted or licence-restricted data of any kind.
+- Custom chart builders.
+- Any backend server, database or user accounts.
