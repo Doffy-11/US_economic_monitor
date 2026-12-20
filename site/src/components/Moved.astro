@@ -1,0 +1,53 @@
+---
+import * as text from "../lib/moved.js";
+
+const { file } = Astro.props;
+const start = file.measures.cpi_core;
+const csv = `${import.meta.env.BASE_URL}data/contributions.csv`.replace("//", "/");
+const payload = { wording: file.wording, measures: file.measures };
+const rest = "Point at or tap a row for its numbers.";
+---
+<section id="moved">
+  <h2>What moved this month</h2>
+  <p class="lead">{text.lead(file.measures, file.wording)}</p>
+
+  <div class="switches" id="moved-switch">
+    <div class="choices" role="group" aria-label="Price index">
+      <button type="button" name="index" value="cpi" aria-pressed="true">CPI</button>
+      <button type="button" name="index" value="pce" aria-pressed="false">PCE</button>
+    </div>
+    <div class="choices" role="group" aria-label="Measure">
+      <button type="button" name="basis" value="core" aria-pressed="true">Core</button>
+      <button type="button" name="basis" value="headline" aria-pressed="false">Headline</button>
+    </div>
+  </div>
+
+  <figure class="first">
+    <h3 id="groups-title">{text.groupTitle(start, file.wording)}</h3>
+    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span> Dot: this month, solid if outside its range. Grey bar: range over the prior 12 months. Tick: their average.</p>
+    <p class="readout" id="groups-readout" data-rest={rest}>{rest}</p>
+    <div class="plot" id="groups-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
+    <p class="note" id="groups-note">{text.groupNote(start, file.wording)}</p>
+    <p class="source"><span class="moved-source">{start.attribution}. </span><span class="moved-average">{text.averageNote(start)}</span>Contributions are our calculation. <a href={csv} download>Download CSV</a></p>
+  </figure>
+
+  <figure>
+    <h3 id="components-title">{text.componentTitle(start, file.wording)}</h3>
+    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span> Sorted by distance from average, most above first.</p>
+    <p class="readout" id="components-readout" data-rest={rest}>{rest}</p>
+    <div class="plot" id="components-chart"></div>
+    <button type="button" class="more" id="moved-more"></button>
+    <details>
+      <summary>Show all numbers</summary>
+      <div class="scroll"><table id="moved-table"><caption class="subtitle">Percentage points. Lowest and highest are over the prior 12 months.</caption><thead></thead><tbody></tbody></table></div>
+    </details>
+    <p class="source">
+      <span class="moved-source">{start.attribution}. </span><span class="moved-average">{text.averageNote(start)}</span><span id="moved-rest">“Not published separately” is mostly household operations, which BLS weights but does not publish as an index. </span>Contributions are our calculation. <a href={csv} download>Download CSV</a>
+    </p>
+  </figure>
+
+  <script type="application/json" id="moved-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/moved-charts.js";
+  </script>
+</section>

@@ -126,7 +126,8 @@ def test_earlier_prints_are_found_but_do_not_matter_to_the_check():
 
 def test_revisions_ignore_new_months():
     old = {("A", "2026-01"): "1.0", ("A", "2026-02"): "2.0", ("B", "2026-01"): "3.0"}
-    rows = [["A", "2026-01", 1.0], ["A", "2026-02", 2.5], ["A", "2026-03", 9.0]]
+    old[("GONE", "2026-01")] = "4.0"  # no longer exported: not a revision
+    rows = [["A", "2026-01", 1.0], ["A", "2026-02", 2.5], ["A", "2026-03", 9.0], ["B", "2026-02", 3.1]]
     assert processed.revisions(old, rows, "2026-12-20") == [
         ["2026-12-20", "revision", "A", "2026-02", "2.0", "2.5"],
         ["2026-12-20", "revision", "B", "2026-01", "3.0", ""],

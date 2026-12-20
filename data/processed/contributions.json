@@ -1,0 +1,2115 @@
+{
+ "generated": "2026-12-20T19:49:25+00:00",
+ "inputs": [
+  {
+   "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_1d71d4fe17.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_52161f432a.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_7bf56e4b6f.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_53705f8094.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_eabfb4631d.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_219dfff62d.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_1c3d823fda.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_ad953a2db4_r2.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_f045251525_r2.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_a237b6da00_r2.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_4329ff4145.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_39538995ee.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_15b4741ebc.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bea/2026-12-20/U20404_bd55279e43.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bea/2026-12-20/U20405_e131700d63.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bea/2026-12-20/T20804_fe07bc5178_r2.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bea/2026-12-20/T20807_34bdd3c204_r2.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bea/2026-12-20/T20811_a8521387a6_r2.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bea/2026-12-20/U20404_52065f9b1a_r2.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bea/2026-12-20/U20405_62080b32eb_r2.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bea/2026-12-20/T20808_5149a8b7a6.json",
+   "retrieved": "2026-12-20"
+  }
+ ],
+ "as_of": {
+  "cpi_core": "2026-11",
+  "cpi_headline": "2026-11",
+  "pce_core": "2026-10",
+  "pce_headline": "2026-10"
+ },
+ "units": "percentage points of the monthly change, not annualized",
+ "wording": {
+  "momentum_points": 0.3,
+  "ordinary_points": 0.05,
+  "notable_points": 0.02
+ },
+ "measures": {
+  "cpi_core": {
+   "family": "cpi",
+   "measure": "core",
+   "attribution": "Source: U.S. Bureau of Labor Statistics",
+   "as_of": "2026-11",
+   "total": {
+    "now": 0.24478,
+    "usual": 0.24037,
+    "gap": 0.00441,
+    "low": -0.01666,
+    "high": 0.37646,
+    "months": 11
+   },
+   "groups": [
+    {
+     "name": "Core goods",
+     "now": -0.02698,
+     "usual": 0.01755,
+     "gap": -0.04453,
+     "low": -0.02734,
+     "high": 0.05967,
+     "months": 11
+    },
+    {
+     "name": "Shelter",
+     "now": 0.1824,
+     "usual": 0.1313,
+     "gap": 0.05111,
+     "low": 0.05248,
+     "high": 0.27001,
+     "months": 11
+    },
+    {
+     "name": "Services ex shelter",
+     "now": 0.07388,
+     "usual": 0.09305,
+     "gap": -0.01917,
+     "low": -0.02814,
+     "high": 0.19627,
+     "months": 11
+    }
+   ],
+   "components": [
+    {
+     "name": "Household furnishings",
+     "full_name": "Household furnishings and supplies",
+     "group": "Core goods",
+     "now": 0.03576,
+     "usual": 0.00219,
+     "gap": 0.03357,
+     "low": -0.02117,
+     "high": 0.02979,
+     "months": 11
+    },
+    {
+     "name": "Apparel",
+     "full_name": "Apparel",
+     "group": "Core goods",
+     "now": -0.00254,
+     "usual": 0.01066,
+     "gap": -0.0132,
+     "low": -0.01719,
+     "high": 0.03894,
+     "months": 11
+    },
+    {
+     "name": "New vehicles",
+     "full_name": "New vehicles",
+     "group": "Core goods",
+     "now": 0.01025,
+     "usual": 0.0024,
+     "gap": 0.00786,
+     "low": -0.01228,
+     "high": 0.01188,
+     "months": 11
+    },
+    {
+     "name": "Used vehicles",
+     "full_name": "Used cars and trucks",
+     "group": "Core goods",
+     "now": -0.05164,
+     "usual": -0.01041,
+     "gap": -0.04122,
+     "low": -0.06378,
+     "high": 0.02232,
+     "months": 11
+    },
+    {
+     "name": "Motor vehicle parts",
+     "full_name": "Motor vehicle parts and equipment",
+     "group": "Core goods",
+     "now": -0.00533,
+     "usual": 0.00083,
+     "gap": -0.00616,
+     "low": -0.0032,
+     "high": 0.0043,
+     "months": 11
+    },
+    {
+     "name": "Medical care commodities",
+     "full_name": "Medical care commodities",
+     "group": "Core goods",
+     "now": 0.00685,
+     "usual": -0.00487,
+     "gap": 0.01172,
+     "low": -0.018,
+     "high": 0.0091,
+     "months": 11
+    },
+    {
+     "name": "Recreation commodities",
+     "full_name": "Recreation commodities",
+     "group": "Core goods",
+     "now": -0.01038,
+     "usual": 0.01041,
+     "gap": -0.02079,
+     "low": -0.00152,
+     "high": 0.02209,
+     "months": 11
+    },
+    {
+     "name": "Computers, phones and other IT goods",
+     "full_name": "Education and communication commodities",
+     "group": "Core goods",
+     "now": -0.00123,
+     "usual": -0.00141,
+     "gap": 0.00018,
+     "low": -0.03101,
+     "high": 0.01309,
+     "months": 11
+    },
+    {
+     "name": "Alcoholic beverages",
+     "full_name": "Alcoholic beverages",
+     "group": "Core goods",
+     "now": -0.00174,
+     "usual": 0.00111,
+     "gap": -0.00285,
+     "low": -0.00078,
+     "high": 0.00292,
+     "months": 11
+    },
+    {
+     "name": "Other goods",
+     "full_name": "Other goods",
+     "group": "Core goods",
+     "now": 0.00676,
+     "usual": 0.00561,
+     "gap": 0.00114,
+     "low": -0.0037,
+     "high": 0.01748,
+     "months": 11
+    },
+    {
+     "name": "Rent",
+     "full_name": "Rent of primary residence",
+     "group": "Shelter",
+     "now": 0.02117,
+     "usual": 0.02454,
+     "gap": -0.00337,
+     "low": 0.01282,
+     "high": 0.05313,
+     "months": 11
+    },
+    {
+     "name": "Owners' equivalent rent",
+     "full_name": "Owners' equivalent rent of residences",
+     "group": "Shelter",
+     "now": 0.08518,
+     "usual": 0.09601,
+     "gap": -0.01083,
+     "low": 0.06114,
+     "high": 0.17388,
+     "months": 11
+    },
+    {
+     "name": "Lodging",
+     "full_name": "Lodging away from home",
+     "group": "Shelter",
+     "now": 0.07517,
+     "usual": 0.00928,
+     "gap": 0.06589,
+     "low": -0.048,
+     "high": 0.0426,
+     "months": 11
+    },
+    {
+     "name": "Home insurance",
+     "full_name": "Tenants' and household insurance",
+     "group": "Shelter",
+     "now": 0.0008,
+     "usual": 0.00111,
+     "gap": -0.00031,
+     "low": -0.0004,
+     "high": 0.00552,
+     "months": 11
+    },
+    {
+     "name": "Water, sewer and trash",
+     "full_name": "Water and sewer and trash collection services",
+     "group": "Services ex shelter",
+     "now": 0.00895,
+     "usual": 0.00637,
+     "gap": 0.00258,
+     "low": 0.00335,
+     "high": 0.00997,
+     "months": 11
+    },
+    {
+     "name": "Doctors and other professionals",
+     "full_name": "Professional services",
+     "group": "Services ex shelter",
+     "now": -0.00068,
+     "usual": 0.01383,
+     "gap": -0.01451,
+     "low": -0.00712,
+     "high": 0.03257,
+     "months": 11
+    },
+    {
+     "name": "Hospitals",
+     "full_name": "Hospital and related services",
+     "group": "Services ex shelter",
+     "now": 0.00373,
+     "usual": 0.01554,
+     "gap": -0.01181,
+     "low": -0.00832,
+     "high": 0.03355,
+     "months": 11
+    },
+    {
+     "name": "Health insurance",
+     "full_name": "Health insurance",
+     "group": "Services ex shelter",
+     "now": -0.02377,
+     "usual": -0.00797,
+     "gap": -0.0158,
+     "low": -0.01902,
+     "high": -0.00115,
+     "months": 11
+    },
+    {
+     "name": "Car leases",
+     "full_name": "Leased cars and trucks",
+     "group": "Services ex shelter",
+     "now": 9e-05,
+     "usual": 0.00014,
+     "gap": -5e-05,
+     "low": -0.00285,
+     "high": 0.0029,
+     "months": 11
+    },
+    {
+     "name": "Car rental",
+     "full_name": "Car and truck rental",
+     "group": "Services ex shelter",
+     "now": -0.00569,
+     "usual": 0.00059,
+     "gap": -0.00628,
+     "low": -0.0111,
+     "high": 0.01007,
+     "months": 11
+    },
+    {
+     "name": "Car repair",
+     "full_name": "Motor vehicle maintenance and repair",
+     "group": "Services ex shelter",
+     "now": 0.00874,
+     "usual": 0.00687,
+     "gap": 0.00187,
+     "low": -0.01653,
+     "high": 0.01632,
+     "months": 11
+    },
+    {
+     "name": "Car insurance",
+     "full_name": "Motor vehicle insurance",
+     "group": "Services ex shelter",
+     "now": 0.02449,
+     "usual": -0.01557,
+     "gap": 0.04006,
+     "low": -0.06671,
+     "high": 0.02278,
+     "months": 10
+    },
+    {
+     "name": "Car fees",
+     "full_name": "Motor vehicle fees",
+     "group": "Services ex shelter",
+     "now": -0.00581,
+     "usual": 0.0012,
+     "gap": -0.00701,
+     "low": -0.00636,
+     "high": 0.03093,
+     "months": 11
+    },
+    {
+     "name": "Airline fares",
+     "full_name": "Airline fares",
+     "group": "Services ex shelter",
+     "now": -0.0,
+     "usual": 0.02934,
+     "gap": -0.02934,
+     "low": 0.00281,
+     "high": 0.07409,
+     "months": 11
+    },
+    {
+     "name": "Other intercity travel",
+     "full_name": "Other intercity transportation",
+     "group": "Services ex shelter",
+     "now": 0.00089,
+     "usual": -0.00051,
+     "gap": 0.0014,
+     "low": -0.01203,
+     "high": 0.01008,
+     "months": 11
+    },
+    {
+     "name": "Local transport",
+     "full_name": "Intracity transportation",
+     "group": "Services ex shelter",
+     "now": -0.00319,
+     "usual": 0.0066,
+     "gap": -0.00979,
+     "low": -0.01043,
+     "high": 0.03078,
+     "months": 11
+    },
+    {
+     "name": "Recreation services",
+     "full_name": "Recreation services",
+     "group": "Services ex shelter",
+     "now": 0.01637,
+     "usual": 0.01354,
+     "gap": 0.00284,
+     "low": -0.01497,
+     "high": 0.07524,
+     "months": 11
+    },
+    {
+     "name": "Tuition and childcare",
+     "full_name": "Tuition, other school fees, and childcare",
+     "group": "Services ex shelter",
+     "now": 0.00616,
+     "usual": 0.01023,
+     "gap": -0.00407,
+     "low": 0.00115,
+     "high": 0.02639,
+     "months": 11
+    },
+    {
+     "name": "Postage and delivery",
+     "full_name": "Postage and delivery services",
+     "group": "Services ex shelter",
+     "now": 0.00021,
+     "usual": 0.00092,
+     "gap": -0.00071,
+     "low": -0.00081,
+     "high": 0.0042,
+     "months": 11
+    },
+    {
+     "name": "Phone services",
+     "full_name": "Telephone services",
+     "group": "Services ex shelter",
+     "now": 0.02482,
+     "usual": 0.00382,
+     "gap": 0.021,
+     "low": -0.05499,
+     "high": 0.0966,
+     "months": 11
+    },
+    {
+     "name": "Internet services",
+     "full_name": "Internet services and electronic information providers",
+     "group": "Services ex shelter",
+     "now": -0.00369,
+     "usual": -0.00115,
+     "gap": -0.00253,
+     "low": -0.01674,
+     "high": 0.02105,
+     "months": 11
+    },
+    {
+     "name": "Personal care services",
+     "full_name": "Personal care services",
+     "group": "Services ex shelter",
+     "now": 0.00568,
+     "usual": 0.00269,
+     "gap": 0.00299,
+     "low": -0.0062,
+     "high": 0.01122,
+     "months": 11
+    },
+    {
+     "name": "Other personal services",
+     "full_name": "Miscellaneous personal services",
+     "group": "Services ex shelter",
+     "now": 0.00384,
+     "usual": 0.00399,
+     "gap": -0.00015,
+     "low": -0.01455,
+     "high": 0.02939,
+     "months": 11
+    }
+   ],
+   "other": {
+    "now": 0.01456,
+    "usual": 0.00246,
+    "gap": 0.0121,
+    "low": -0.03584,
+    "high": 0.05487,
+    "months": 11
+   }
+  },
+  "cpi_headline": {
+   "family": "cpi",
+   "measure": "headline",
+   "attribution": "Source: U.S. Bureau of Labor Statistics",
+   "as_of": "2026-11",
+   "total": {
+    "now": -0.08297,
+    "usual": 0.3418,
+    "gap": -0.42477,
+    "low": -0.42248,
+    "high": 0.86514,
+    "months": 11
+   },
+   "groups": [
+    {
+     "name": "Food",
+     "now": 0.07032,
+     "usual": 0.03471,
+     "gap": 0.03561,
+     "low": -0.00075,
+     "high": 0.0895,
+     "months": 11
+    },
+    {
+     "name": "Energy",
+     "now": -0.34669,
+     "usual": 0.11557,
+     "gap": -0.46226,
+     "low": -0.43713,
+     "high": 0.70961,
+     "months": 11
+    },
+    {
+     "name": "Core goods",
+     "now": -0.02129,
+     "usual": 0.01394,
+     "gap": -0.03523,
+     "low": -0.02162,
+     "high": 0.04727,
+     "months": 11
+    },
+    {
+     "name": "Shelter",
+     "now": 0.14396,
+     "usual": 0.10424,
+     "gap": 0.03971,
+     "low": 0.04138,
+     "high": 0.21406,
+     "months": 11
+    },
+    {
+     "name": "Services ex shelter",
+     "now": 0.05831,
+     "usual": 0.07389,
+     "gap": -0.01559,
+     "low": -0.02219,
+     "high": 0.15652,
+     "months": 11
+    }
+   ],
+   "components": [
+    {
+     "name": "Food at home",
+     "full_name": "Food at home",
+     "group": "Food",
+     "now": 0.05293,
+     "usual": 0.0176,
+     "gap": 0.03533,
+     "low": -0.01365,
+     "high": 0.05618,
+     "months": 11
+    },
+    {
+     "name": "Food away from home",
+     "full_name": "Food away from home",
+     "group": "Food",
+     "now": 0.01738,
+     "usual": 0.01698,
+     "gap": 0.00039,
+     "low": 0.00797,
+     "high": 0.03933,
+     "months": 11
+    },
+    {
+     "name": "Motor fuel",
+     "full_name": "Motor fuel",
+     "group": "Energy",
+     "now": -0.3378,
+     "usual": 0.09876,
+     "gap": -0.43657,
+     "low": -0.40251,
+     "high": 0.6693,
+     "months": 11
+    },
+    {
+     "name": "Fuel oil and other fuels",
+     "full_name": "Fuel oil and other fuels",
+     "group": "Energy",
+     "now": -0.01479,
+     "usual": 0.00577,
+     "gap": -0.02056,
+     "low": -0.0118,
+     "high": 0.02667,
+     "months": 11
+    },
+    {
+     "name": "Electricity",
+     "full_name": "Electricity",
+     "group": "Energy",
+     "now": 0.01811,
+     "usual": 0.00672,
+     "gap": 0.01139,
+     "low": -0.02627,
+     "high": 0.05322,
+     "months": 11
+    },
+    {
+     "name": "Utility gas",
+     "full_name": "Utility (piped) gas service",
+     "group": "Energy",
+     "now": -0.01223,
+     "usual": 0.00357,
+     "gap": -0.01581,
+     "low": -0.0087,
+     "high": 0.02823,
+     "months": 11
+    },
+    {
+     "name": "Household furnishings",
+     "full_name": "Household furnishings and supplies",
+     "group": "Core goods",
+     "now": 0.02822,
+     "usual": 0.00175,
+     "gap": 0.02647,
+     "low": -0.01678,
+     "high": 0.02352,
+     "months": 11
+    },
+    {
+     "name": "Apparel",
+     "full_name": "Apparel",
+     "group": "Core goods",
+     "now": -0.002,
+     "usual": 0.0085,
+     "gap": -0.0105,
+     "low": -0.01355,
+     "high": 0.0311,
+     "months": 11
+    },
+    {
+     "name": "New vehicles",
+     "full_name": "New vehicles",
+     "group": "Core goods",
+     "now": 0.00809,
+     "usual": 0.00191,
+     "gap": 0.00619,
+     "low": -0.00971,
+     "high": 0.00942,
+     "months": 11
+    },
+    {
+     "name": "Used vehicles",
+     "full_name": "Used cars and trucks",
+     "group": "Core goods",
+     "now": -0.04075,
+     "usual": -0.0083,
+     "gap": -0.03245,
+     "low": -0.05086,
+     "high": 0.01768,
+     "months": 11
+    },
+    {
+     "name": "Motor vehicle parts",
+     "full_name": "Motor vehicle parts and equipment",
+     "group": "Core goods",
+     "now": -0.00421,
+     "usual": 0.00066,
+     "gap": -0.00487,
+     "low": -0.00253,
+     "high": 0.00343,
+     "months": 11
+    },
+    {
+     "name": "Medical care commodities",
+     "full_name": "Medical care commodities",
+     "group": "Core goods",
+     "now": 0.0054,
+     "usual": -0.00387,
+     "gap": 0.00927,
+     "low": -0.01437,
+     "high": 0.00719,
+     "months": 11
+    },
+    {
+     "name": "Recreation commodities",
+     "full_name": "Recreation commodities",
+     "group": "Core goods",
+     "now": -0.00819,
+     "usual": 0.00826,
+     "gap": -0.01645,
+     "low": -0.0012,
+     "high": 0.01742,
+     "months": 11
+    },
+    {
+     "name": "Computers, phones and other IT goods",
+     "full_name": "Education and communication commodities",
+     "group": "Core goods",
+     "now": -0.00097,
+     "usual": -0.00114,
+     "gap": 0.00017,
+     "low": -0.02476,
+     "high": 0.01037,
+     "months": 11
+    },
+    {
+     "name": "Alcoholic beverages",
+     "full_name": "Alcoholic beverages",
+     "group": "Core goods",
+     "now": -0.00137,
+     "usual": 0.00088,
+     "gap": -0.00225,
+     "low": -0.00062,
+     "high": 0.00231,
+     "months": 11
+    },
+    {
+     "name": "Other goods",
+     "full_name": "Other goods",
+     "group": "Core goods",
+     "now": 0.00533,
+     "usual": 0.00446,
+     "gap": 0.00087,
+     "low": -0.00292,
+     "high": 0.01394,
+     "months": 11
+    },
+    {
+     "name": "Rent",
+     "full_name": "Rent of primary residence",
+     "group": "Shelter",
+     "now": 0.01671,
+     "usual": 0.01947,
+     "gap": -0.00276,
+     "low": 0.01024,
+     "high": 0.04212,
+     "months": 11
+    },
+    {
+     "name": "Owners' equivalent rent",
+     "full_name": "Owners' equivalent rent of residences",
+     "group": "Shelter",
+     "now": 0.06723,
+     "usual": 0.0762,
+     "gap": -0.00897,
+     "low": 0.04848,
+     "high": 0.13785,
+     "months": 11
+    },
+    {
+     "name": "Lodging",
+     "full_name": "Lodging away from home",
+     "group": "Shelter",
+     "now": 0.05933,
+     "usual": 0.0074,
+     "gap": 0.05193,
+     "low": -0.03801,
+     "high": 0.03377,
+     "months": 11
+    },
+    {
+     "name": "Home insurance",
+     "full_name": "Tenants' and household insurance",
+     "group": "Shelter",
+     "now": 0.00063,
+     "usual": 0.00088,
+     "gap": -0.00025,
+     "low": -0.00032,
+     "high": 0.00442,
+     "months": 11
+    },
+    {
+     "name": "Water, sewer and trash",
+     "full_name": "Water and sewer and trash collection services",
+     "group": "Services ex shelter",
+     "now": 0.00706,
+     "usual": 0.00506,
+     "gap": 0.002,
+     "low": 0.00266,
+     "high": 0.00796,
+     "months": 11
+    },
+    {
+     "name": "Doctors and other professionals",
+     "full_name": "Professional services",
+     "group": "Services ex shelter",
+     "now": -0.00054,
+     "usual": 0.011,
+     "gap": -0.01154,
+     "low": -0.00565,
+     "high": 0.02598,
+     "months": 11
+    },
+    {
+     "name": "Hospitals",
+     "full_name": "Hospital and related services",
+     "group": "Services ex shelter",
+     "now": 0.00294,
+     "usual": 0.01235,
+     "gap": -0.00941,
+     "low": -0.00659,
+     "high": 0.02675,
+     "months": 11
+    },
+    {
+     "name": "Health insurance",
+     "full_name": "Health insurance",
+     "group": "Services ex shelter",
+     "now": -0.01876,
+     "usual": -0.00634,
+     "gap": -0.01242,
+     "low": -0.01502,
+     "high": -0.00091,
+     "months": 11
+    },
+    {
+     "name": "Car leases",
+     "full_name": "Leased cars and trucks",
+     "group": "Services ex shelter",
+     "now": 7e-05,
+     "usual": 0.00011,
+     "gap": -4e-05,
+     "low": -0.00228,
+     "high": 0.00231,
+     "months": 11
+    },
+    {
+     "name": "Car rental",
+     "full_name": "Car and truck rental",
+     "group": "Services ex shelter",
+     "now": -0.00449,
+     "usual": 0.00047,
+     "gap": -0.00497,
+     "low": -0.00876,
+     "high": 0.00798,
+     "months": 11
+    },
+    {
+     "name": "Car repair",
+     "full_name": "Motor vehicle maintenance and repair",
+     "group": "Services ex shelter",
+     "now": 0.0069,
+     "usual": 0.00544,
+     "gap": 0.00146,
+     "low": -0.01321,
+     "high": 0.01302,
+     "months": 11
+    },
+    {
+     "name": "Car insurance",
+     "full_name": "Motor vehicle insurance",
+     "group": "Services ex shelter",
+     "now": 0.01933,
+     "usual": -0.01232,
+     "gap": 0.03165,
+     "low": -0.05261,
+     "high": 0.01798,
+     "months": 10
+    },
+    {
+     "name": "Car fees",
+     "full_name": "Motor vehicle fees",
+     "group": "Services ex shelter",
+     "now": -0.00458,
+     "usual": 0.00096,
+     "gap": -0.00555,
+     "low": -0.00504,
+     "high": 0.02466,
+     "months": 11
+    },
+    {
+     "name": "Airline fares",
+     "full_name": "Airline fares",
+     "group": "Services ex shelter",
+     "now": -0.0,
+     "usual": 0.02333,
+     "gap": -0.02333,
+     "low": 0.00222,
+     "high": 0.05909,
+     "months": 11
+    },
+    {
+     "name": "Other intercity travel",
+     "full_name": "Other intercity transportation",
+     "group": "Services ex shelter",
+     "now": 0.0007,
+     "usual": -0.0004,
+     "gap": 0.0011,
+     "low": -0.00959,
+     "high": 0.00804,
+     "months": 11
+    },
+    {
+     "name": "Local transport",
+     "full_name": "Intracity transportation",
+     "group": "Services ex shelter",
+     "now": -0.00252,
+     "usual": 0.00523,
+     "gap": -0.00775,
+     "low": -0.00824,
+     "high": 0.0243,
+     "months": 11
+    },
+    {
+     "name": "Recreation services",
+     "full_name": "Recreation services",
+     "group": "Services ex shelter",
+     "now": 0.01292,
+     "usual": 0.01075,
+     "gap": 0.00217,
+     "low": -0.01195,
+     "high": 0.06015,
+     "months": 11
+    },
+    {
+     "name": "Tuition and childcare",
+     "full_name": "Tuition, other school fees, and childcare",
+     "group": "Services ex shelter",
+     "now": 0.00486,
+     "usual": 0.00812,
+     "gap": -0.00326,
+     "low": 0.00091,
+     "high": 0.02093,
+     "months": 11
+    },
+    {
+     "name": "Postage and delivery",
+     "full_name": "Postage and delivery services",
+     "group": "Services ex shelter",
+     "now": 0.00016,
+     "usual": 0.00072,
+     "gap": -0.00056,
+     "low": -0.00064,
+     "high": 0.00332,
+     "months": 11
+    },
+    {
+     "name": "Phone services",
+     "full_name": "Telephone services",
+     "group": "Services ex shelter",
+     "now": 0.01959,
+     "usual": 0.00302,
+     "gap": 0.01657,
+     "low": -0.04337,
+     "high": 0.0766,
+     "months": 11
+    },
+    {
+     "name": "Internet services",
+     "full_name": "Internet services and electronic information providers",
+     "group": "Services ex shelter",
+     "now": -0.00291,
+     "usual": -0.00091,
+     "gap": -0.002,
+     "low": -0.01327,
+     "high": 0.01679,
+     "months": 11
+    },
+    {
+     "name": "Personal care services",
+     "full_name": "Personal care services",
+     "group": "Services ex shelter",
+     "now": 0.00448,
+     "usual": 0.00213,
+     "gap": 0.00235,
+     "low": -0.00492,
+     "high": 0.00885,
+     "months": 11
+    },
+    {
+     "name": "Other personal services",
+     "full_name": "Miscellaneous personal services",
+     "group": "Services ex shelter",
+     "now": 0.00303,
+     "usual": 0.00315,
+     "gap": -0.00013,
+     "low": -0.01161,
+     "high": 0.0233,
+     "months": 11
+    }
+   ],
+   "other": {
+    "now": 0.01175,
+    "usual": 0.00342,
+    "gap": 0.00833,
+    "low": -0.02542,
+    "high": 0.04366,
+    "months": 11
+   }
+  },
+  "pce_core": {
+   "family": "pce",
+   "measure": "core",
+   "attribution": "Source: U.S. Bureau of Economic Analysis",
+   "as_of": "2026-10",
+   "total": {
+    "now": 0.29252,
+    "usual": 0.25821,
+    "gap": 0.03432,
+    "low": 0.13329,
+    "high": 0.39526,
+    "months": 12
+   },
+   "groups": [
+    {
+     "name": "Core goods",
+     "now": 0.08533,
+     "usual": 0.03992,
+     "gap": 0.04541,
+     "low": -0.01308,
+     "high": 0.15704,
+     "months": 12
+    },
+    {
+     "name": "Shelter (housing)",
+     "now": 0.0503,
+     "usual": 0.04588,
+     "gap": 0.00443,
+     "low": 0.02576,
+     "high": 0.09448,
+     "months": 12
+    },
+    {
+     "name": "Services ex shelter",
+     "now": 0.15685,
+     "usual": 0.17235,
+     "gap": -0.0155,
+     "low": 0.05225,
+     "high": 0.28577,
+     "months": 12
+    }
+   ],
+   "components": [
+    {
+     "name": "New vehicles",
+     "full_name": "New motor vehicles",
+     "group": "Core goods",
+     "now": 0.00407,
+     "usual": 0.00106,
+     "gap": 0.003,
+     "low": -0.00586,
+     "high": 0.00571,
+     "months": 12
+    },
+    {
+     "name": "Used vehicles",
+     "full_name": "Net purchases of used motor vehicles",
+     "group": "Core goods",
+     "now": -0.01407,
+     "usual": -0.00161,
+     "gap": -0.01245,
+     "low": -0.02309,
+     "high": 0.00808,
+     "months": 12
+    },
+    {
+     "name": "Motor vehicle parts",
+     "full_name": "Motor vehicle parts and accessories",
+     "group": "Core goods",
+     "now": -0.00058,
+     "usual": 0.00015,
+     "gap": -0.00073,
+     "low": -0.01083,
+     "high": 0.01334,
+     "months": 12
+    },
+    {
+     "name": "Household furnishings",
+     "full_name": "Furnishings and durable household equipment",
+     "group": "Core goods",
+     "now": 0.0211,
+     "usual": 0.00032,
+     "gap": 0.02078,
+     "low": -0.02437,
+     "high": 0.02372,
+     "months": 12
+    },
+    {
+     "name": "Recreational goods",
+     "full_name": "Recreational goods and vehicles",
+     "group": "Core goods",
+     "now": -0.01759,
+     "usual": 0.02553,
+     "gap": -0.04312,
+     "low": -0.01677,
+     "high": 0.05588,
+     "months": 12
+    },
+    {
+     "name": "Other durable goods",
+     "full_name": "Other durable goods",
+     "group": "Core goods",
+     "now": 0.01442,
+     "usual": 0.00349,
+     "gap": 0.01093,
+     "low": -0.03796,
+     "high": 0.02333,
+     "months": 12
+    },
+    {
+     "name": "Clothing and footwear",
+     "full_name": "Clothing and footwear",
+     "group": "Core goods",
+     "now": -0.00308,
+     "usual": 0.00701,
+     "gap": -0.01009,
+     "low": -0.01006,
+     "high": 0.03157,
+     "months": 12
+    },
+    {
+     "name": "Medicines",
+     "full_name": "Pharmaceutical and other medical products",
+     "group": "Core goods",
+     "now": 0.01711,
+     "usual": -0.01249,
+     "gap": 0.02961,
+     "low": -0.04956,
+     "high": 0.01234,
+     "months": 12
+    },
+    {
+     "name": "Toys, pets and plants",
+     "full_name": "Recreational items",
+     "group": "Core goods",
+     "now": 0.03106,
+     "usual": 0.00575,
+     "gap": 0.02531,
+     "low": -0.02711,
+     "high": 0.03585,
+     "months": 12
+    },
+    {
+     "name": "Household supplies",
+     "full_name": "Household supplies",
+     "group": "Core goods",
+     "now": 0.00955,
+     "usual": -0.00123,
+     "gap": 0.01078,
+     "low": -0.02265,
+     "high": 0.01939,
+     "months": 12
+    },
+    {
+     "name": "Personal care products",
+     "full_name": "Personal care products",
+     "group": "Core goods",
+     "now": 0.00066,
+     "usual": 0.00224,
+     "gap": -0.00158,
+     "low": -0.00255,
+     "high": 0.00991,
+     "months": 12
+    },
+    {
+     "name": "Tobacco",
+     "full_name": "Tobacco",
+     "group": "Core goods",
+     "now": 0.00155,
+     "usual": 0.00298,
+     "gap": -0.00144,
+     "low": -0.00383,
+     "high": 0.01182,
+     "months": 12
+    },
+    {
+     "name": "Newspapers and stationery",
+     "full_name": "Magazines, newspapers, and stationery",
+     "group": "Core goods",
+     "now": 0.0211,
+     "usual": 0.0067,
+     "gap": 0.0144,
+     "low": -0.00876,
+     "high": 0.02546,
+     "months": 12
+    },
+    {
+     "name": "Goods bought abroad",
+     "full_name": "Expenditures abroad by U.S. residents",
+     "group": "Core goods",
+     "now": 0.00018,
+     "usual": 5e-05,
+     "gap": 0.00013,
+     "low": -0.00129,
+     "high": 0.00137,
+     "months": 12
+    },
+    {
+     "name": "Gifts sent abroad (subtracted)",
+     "full_name": "Less: personal remittances in kind to nonresidents",
+     "group": "Core goods",
+     "now": -2e-05,
+     "usual": -1e-05,
+     "gap": -0.0,
+     "low": -8e-05,
+     "high": 4e-05,
+     "months": 12
+    },
+    {
+     "name": "Rent",
+     "full_name": "Rental of tenant-occupied nonfarm housing",
+     "group": "Shelter (housing)",
+     "now": 0.00812,
+     "usual": 0.00938,
+     "gap": -0.00125,
+     "low": 0.0036,
+     "high": 0.02231,
+     "months": 12
+    },
+    {
+     "name": "Owners' imputed rent",
+     "full_name": "Imputed rental of owner-occupied nonfarm housing",
+     "group": "Shelter (housing)",
+     "now": 0.04163,
+     "usual": 0.03601,
+     "gap": 0.00562,
+     "low": 0.02167,
+     "high": 0.07131,
+     "months": 12
+    },
+    {
+     "name": "Farm dwellings",
+     "full_name": "Rental value of farm dwellings",
+     "group": "Shelter (housing)",
+     "now": 0.00048,
+     "usual": 0.00045,
+     "gap": 3e-05,
+     "low": 0.00029,
+     "high": 0.00083,
+     "months": 12
+    },
+    {
+     "name": "Group housing",
+     "full_name": "Group housing",
+     "group": "Shelter (housing)",
+     "now": 4e-05,
+     "usual": 4e-05,
+     "gap": -1e-05,
+     "low": 2e-05,
+     "high": 0.0001,
+     "months": 12
+    },
+    {
+     "name": "Water, sewer and trash",
+     "full_name": "Water supply and sanitation",
+     "group": "Services ex shelter",
+     "now": 0.00442,
+     "usual": 0.00294,
+     "gap": 0.00148,
+     "low": 0.00171,
+     "high": 0.00518,
+     "months": 12
+    },
+    {
+     "name": "Doctors and outpatient care",
+     "full_name": "Outpatient services",
+     "group": "Services ex shelter",
+     "now": 0.0121,
+     "usual": 0.01984,
+     "gap": -0.00774,
+     "low": -0.00418,
+     "high": 0.093,
+     "months": 12
+    },
+    {
+     "name": "Hospitals and nursing homes",
+     "full_name": "Hospital and nursing home services",
+     "group": "Services ex shelter",
+     "now": 0.00587,
+     "usual": 0.02826,
+     "gap": -0.02239,
+     "low": -0.01503,
+     "high": 0.08306,
+     "months": 12
+    },
+    {
+     "name": "Car repair, leases and rental",
+     "full_name": "Motor vehicle services",
+     "group": "Services ex shelter",
+     "now": 0.00075,
+     "usual": 0.00857,
+     "gap": -0.00783,
+     "low": -0.02246,
+     "high": 0.02359,
+     "months": 12
+    },
+    {
+     "name": "Ground transport",
+     "full_name": "Ground transportation",
+     "group": "Services ex shelter",
+     "now": 0.02608,
+     "usual": 0.00235,
+     "gap": 0.02373,
+     "low": -0.00927,
+     "high": 0.01265,
+     "months": 12
+    },
+    {
+     "name": "Airline fares",
+     "full_name": "Air transportation",
+     "group": "Services ex shelter",
+     "now": -0.04162,
+     "usual": 0.0164,
+     "gap": -0.05802,
+     "low": -0.00244,
+     "high": 0.0404,
+     "months": 12
+    },
+    {
+     "name": "Water transport",
+     "full_name": "Water transportation",
+     "group": "Services ex shelter",
+     "now": 0.00053,
+     "usual": -4e-05,
+     "gap": 0.00057,
+     "low": -0.00161,
+     "high": 0.00137,
+     "months": 12
+    },
+    {
+     "name": "Recreation services",
+     "full_name": "Recreation services",
+     "group": "Services ex shelter",
+     "now": 0.0252,
+     "usual": 0.01146,
+     "gap": 0.01374,
+     "low": -0.02209,
+     "high": 0.10039,
+     "months": 12
+    },
+    {
+     "name": "Restaurants",
+     "full_name": "Food services",
+     "group": "Services ex shelter",
+     "now": 0.03499,
+     "usual": 0.01905,
+     "gap": 0.01594,
+     "low": 0.0114,
+     "high": 0.04714,
+     "months": 12
+    },
+    {
+     "name": "Lodging",
+     "full_name": "Accommodations",
+     "group": "Services ex shelter",
+     "now": 0.00656,
+     "usual": 0.00366,
+     "gap": 0.00291,
+     "low": -0.02668,
+     "high": 0.02408,
+     "months": 12
+    },
+    {
+     "name": "Unpriced financial services",
+     "full_name": "Financial services furnished without payment",
+     "group": "Services ex shelter",
+     "now": 0.00521,
+     "usual": 0.00721,
+     "gap": -0.002,
+     "low": -0.00638,
+     "high": 0.0228,
+     "months": 12
+    },
+    {
+     "name": "Financial fees and advice",
+     "full_name": "Financial service charges, fees, and commissions",
+     "group": "Services ex shelter",
+     "now": 0.00589,
+     "usual": 0.0163,
+     "gap": -0.01041,
+     "low": -0.00735,
+     "high": 0.03752,
+     "months": 12
+    },
+    {
+     "name": "Insurance",
+     "full_name": "Insurance",
+     "group": "Services ex shelter",
+     "now": 0.00549,
+     "usual": 0.0089,
+     "gap": -0.00341,
+     "low": 0.00186,
+     "high": 0.04675,
+     "months": 12
+    },
+    {
+     "name": "Phone, internet and postage",
+     "full_name": "Communication",
+     "group": "Services ex shelter",
+     "now": -0.00053,
+     "usual": 0.00139,
+     "gap": -0.00191,
+     "low": -0.03146,
+     "high": 0.0344,
+     "months": 12
+    },
+    {
+     "name": "Education",
+     "full_name": "Education services",
+     "group": "Services ex shelter",
+     "now": 0.00311,
+     "usual": 0.00532,
+     "gap": -0.0022,
+     "low": 0.00022,
+     "high": 0.01515,
+     "months": 12
+    },
+    {
+     "name": "Legal and other professional",
+     "full_name": "Professional and other services",
+     "group": "Services ex shelter",
+     "now": 0.0008,
+     "usual": 0.00438,
+     "gap": -0.00357,
+     "low": -0.00901,
+     "high": 0.02004,
+     "months": 12
+    },
+    {
+     "name": "Personal care services",
+     "full_name": "Personal care and clothing services",
+     "group": "Services ex shelter",
+     "now": 0.01469,
+     "usual": 0.00561,
+     "gap": 0.00908,
+     "low": -0.01567,
+     "high": 0.02746,
+     "months": 12
+    },
+    {
+     "name": "Childcare and social services",
+     "full_name": "Social services and religious activities",
+     "group": "Services ex shelter",
+     "now": 0.00764,
+     "usual": 0.00505,
+     "gap": 0.00259,
+     "low": 0.00016,
+     "high": 0.00869,
+     "months": 12
+    },
+    {
+     "name": "Household maintenance",
+     "full_name": "Household maintenance",
+     "group": "Services ex shelter",
+     "now": -0.00453,
+     "usual": 0.00226,
+     "gap": -0.00679,
+     "low": -0.02103,
+     "high": 0.017,
+     "months": 12
+    },
+    {
+     "name": "Travel abroad",
+     "full_name": "Foreign travel by U.S. residents",
+     "group": "Services ex shelter",
+     "now": 0.00565,
+     "usual": 0.00456,
+     "gap": 0.00109,
+     "low": -0.02458,
+     "high": 0.02961,
+     "months": 12
+    },
+    {
+     "name": "Foreign visitors' spending (subtracted)",
+     "full_name": "Less: expenditures in the United States by nonresidents",
+     "group": "Services ex shelter",
+     "now": -0.00018,
+     "usual": -0.00613,
+     "gap": 0.00595,
+     "low": -0.01779,
+     "high": 0.00915,
+     "months": 12
+    },
+    {
+     "name": "Nonprofit services",
+     "full_name": "Final consumption expenditures of nonprofits serving households",
+     "group": "Services ex shelter",
+     "now": 0.03834,
+     "usual": 0.00535,
+     "gap": 0.033,
+     "low": -0.03461,
+     "high": 0.033,
+     "months": 12
+    }
+   ],
+   "other": {
+    "now": 0.00033,
+    "usual": -0.00027,
+    "gap": 0.0006,
+    "low": -0.00095,
+    "high": 0.00027,
+    "months": 12
+   }
+  },
+  "pce_headline": {
+   "family": "pce",
+   "measure": "headline",
+   "attribution": "Source: U.S. Bureau of Economic Analysis",
+   "as_of": "2026-10",
+   "total": {
+    "now": 0.3175,
+    "usual": 0.30093,
+    "gap": 0.01657,
+    "low": -0.10286,
+    "high": 0.62803,
+    "months": 12
+   },
+   "groups": [
+    {
+     "name": "Food",
+     "now": 0.02881,
+     "usual": 0.00882,
+     "gap": 0.01999,
+     "low": -0.01009,
+     "high": 0.03488,
+     "months": 12
+    },
+    {
+     "name": "Energy",
+     "now": 0.0295,
+     "usual": 0.06242,
+     "gap": -0.03292,
+     "low": -0.23851,
+     "high": 0.4095,
+     "months": 12
+    },
+    {
+     "name": "Core goods",
+     "now": 0.07585,
+     "usual": 0.03558,
+     "gap": 0.04027,
+     "low": -0.01166,
+     "high": 0.14011,
+     "months": 12
+    },
+    {
+     "name": "Shelter (housing)",
+     "now": 0.04471,
+     "usual": 0.04085,
+     "gap": 0.00386,
+     "low": 0.02297,
+     "high": 0.08407,
+     "months": 12
+    },
+    {
+     "name": "Services ex shelter",
+     "now": 0.13943,
+     "usual": 0.15351,
+     "gap": -0.01409,
+     "low": 0.04651,
+     "high": 0.25457,
+     "months": 12
+    }
+   ],
+   "components": [
+    {
+     "name": "Groceries",
+     "full_name": "Food and nonalcoholic beverages purchased for off-premises consumption",
+     "group": "Food",
+     "now": 0.03061,
+     "usual": 0.00838,
+     "gap": 0.02222,
+     "low": -0.01323,
+     "high": 0.03441,
+     "months": 12
+    },
+    {
+     "name": "Alcohol, off-premises",
+     "full_name": "Alcoholic beverages purchased for off-premises consumption",
+     "group": "Food",
+     "now": -0.00179,
+     "usual": 0.00044,
+     "gap": -0.00223,
+     "low": -0.00324,
+     "high": 0.00316,
+     "months": 12
+    },
+    {
+     "name": "Farm food",
+     "full_name": "Food produced and consumed on farms",
+     "group": "Food",
+     "now": 0.0,
+     "usual": -1e-05,
+     "gap": 1e-05,
+     "low": -0.00022,
+     "high": 0.00014,
+     "months": 12
+    },
+    {
+     "name": "Gasoline and other fuels",
+     "full_name": "Gasoline and other energy goods",
+     "group": "Energy",
+     "now": 0.01954,
+     "usual": 0.05677,
+     "gap": -0.03723,
+     "low": -0.22605,
+     "high": 0.40245,
+     "months": 12
+    },
+    {
+     "name": "Electricity",
+     "full_name": "Electricity",
+     "group": "Energy",
+     "now": 0.01253,
+     "usual": 0.00455,
+     "gap": 0.00798,
+     "low": -0.01333,
+     "high": 0.02685,
+     "months": 12
+    },
+    {
+     "name": "Utility gas",
+     "full_name": "Natural gas",
+     "group": "Energy",
+     "now": -0.0026,
+     "usual": 0.00155,
+     "gap": -0.00415,
+     "low": -0.00408,
+     "high": 0.01361,
+     "months": 12
+    },
+    {
+     "name": "New vehicles",
+     "full_name": "New motor vehicles",
+     "group": "Core goods",
+     "now": 0.00362,
+     "usual": 0.00095,
+     "gap": 0.00267,
+     "low": -0.00521,
+     "high": 0.00509,
+     "months": 12
+    },
+    {
+     "name": "Used vehicles",
+     "full_name": "Net purchases of used motor vehicles",
+     "group": "Core goods",
+     "now": -0.0125,
+     "usual": -0.00144,
+     "gap": -0.01106,
+     "low": -0.02057,
+     "high": 0.0072,
+     "months": 12
+    },
+    {
+     "name": "Motor vehicle parts",
+     "full_name": "Motor vehicle parts and accessories",
+     "group": "Core goods",
+     "now": -0.00051,
+     "usual": 0.00013,
+     "gap": -0.00065,
+     "low": -0.00964,
+     "high": 0.0119,
+     "months": 12
+    },
+    {
+     "name": "Household furnishings",
+     "full_name": "Furnishings and durable household equipment",
+     "group": "Core goods",
+     "now": 0.01875,
+     "usual": 0.00028,
+     "gap": 0.01847,
+     "low": -0.0217,
+     "high": 0.02113,
+     "months": 12
+    },
+    {
+     "name": "Recreational goods",
+     "full_name": "Recreational goods and vehicles",
+     "group": "Core goods",
+     "now": -0.01564,
+     "usual": 0.02274,
+     "gap": -0.03838,
+     "low": -0.01495,
+     "high": 0.04978,
+     "months": 12
+    },
+    {
+     "name": "Other durable goods",
+     "full_name": "Other durable goods",
+     "group": "Core goods",
+     "now": 0.01281,
+     "usual": 0.00311,
+     "gap": 0.0097,
+     "low": -0.03373,
+     "high": 0.02082,
+     "months": 12
+    },
+    {
+     "name": "Clothing and footwear",
+     "full_name": "Clothing and footwear",
+     "group": "Core goods",
+     "now": -0.00274,
+     "usual": 0.00625,
+     "gap": -0.00899,
+     "low": -0.00897,
+     "high": 0.02816,
+     "months": 12
+    },
+    {
+     "name": "Medicines",
+     "full_name": "Pharmaceutical and other medical products",
+     "group": "Core goods",
+     "now": 0.01521,
+     "usual": -0.01113,
+     "gap": 0.02634,
+     "low": -0.04425,
+     "high": 0.011,
+     "months": 12
+    },
+    {
+     "name": "Toys, pets and plants",
+     "full_name": "Recreational items",
+     "group": "Core goods",
+     "now": 0.02761,
+     "usual": 0.00512,
+     "gap": 0.02249,
+     "low": -0.02415,
+     "high": 0.03191,
+     "months": 12
+    },
+    {
+     "name": "Household supplies",
+     "full_name": "Household supplies",
+     "group": "Core goods",
+     "now": 0.00849,
+     "usual": -0.00109,
+     "gap": 0.00958,
+     "low": -0.02017,
+     "high": 0.0173,
+     "months": 12
+    },
+    {
+     "name": "Personal care products",
+     "full_name": "Personal care products",
+     "group": "Core goods",
+     "now": 0.00058,
+     "usual": 0.00199,
+     "gap": -0.00141,
+     "low": -0.00227,
+     "high": 0.00884,
+     "months": 12
+    },
+    {
+     "name": "Tobacco",
+     "full_name": "Tobacco",
+     "group": "Core goods",
+     "now": 0.00138,
+     "usual": 0.00266,
+     "gap": -0.00128,
+     "low": -0.0034,
+     "high": 0.01053,
+     "months": 12
+    },
+    {
+     "name": "Newspapers and stationery",
+     "full_name": "Magazines, newspapers, and stationery",
+     "group": "Core goods",
+     "now": 0.01876,
+     "usual": 0.00597,
+     "gap": 0.01279,
+     "low": -0.00781,
+     "high": 0.02267,
+     "months": 12
+    },
+    {
+     "name": "Goods bought abroad",
+     "full_name": "Expenditures abroad by U.S. residents",
+     "group": "Core goods",
+     "now": 0.00016,
+     "usual": 5e-05,
+     "gap": 0.00011,
+     "low": -0.00115,
+     "high": 0.00122,
+     "months": 12
+    },
+    {
+     "name": "Gifts sent abroad (subtracted)",
+     "full_name": "Less: personal remittances in kind to nonresidents",
+     "group": "Core goods",
+     "now": -1e-05,
+     "usual": -1e-05,
+     "gap": -0.0,
+     "low": -7e-05,
+     "high": 4e-05,
+     "months": 12
+    },
+    {
+     "name": "Rent",
+     "full_name": "Rental of tenant-occupied nonfarm housing",
+     "group": "Shelter (housing)",
+     "now": 0.00722,
+     "usual": 0.00835,
+     "gap": -0.00113,
+     "low": 0.00321,
+     "high": 0.01985,
+     "months": 12
+    },
+    {
+     "name": "Owners' imputed rent",
+     "full_name": "Imputed rental of owner-occupied nonfarm housing",
+     "group": "Shelter (housing)",
+     "now": 0.037,
+     "usual": 0.03207,
+     "gap": 0.00493,
+     "low": 0.01933,
+     "high": 0.06345,
+     "months": 12
+    },
+    {
+     "name": "Farm dwellings",
+     "full_name": "Rental value of farm dwellings",
+     "group": "Shelter (housing)",
+     "now": 0.00043,
+     "usual": 0.0004,
+     "gap": 3e-05,
+     "low": 0.00026,
+     "high": 0.00074,
+     "months": 12
+    },
+    {
+     "name": "Group housing",
+     "full_name": "Group housing",
+     "group": "Shelter (housing)",
+     "now": 3e-05,
+     "usual": 4e-05,
+     "gap": -0.0,
+     "low": 1e-05,
+     "high": 9e-05,
+     "months": 12
+    },
+    {
+     "name": "Water, sewer and trash",
+     "full_name": "Water supply and sanitation",
+     "group": "Services ex shelter",
+     "now": 0.00393,
+     "usual": 0.00262,
+     "gap": 0.00131,
+     "low": 0.00152,
+     "high": 0.00462,
+     "months": 12
+    },
+    {
+     "name": "Doctors and outpatient care",
+     "full_name": "Outpatient services",
+     "group": "Services ex shelter",
+     "now": 0.01076,
+     "usual": 0.01768,
+     "gap": -0.00692,
+     "low": -0.00372,
+     "high": 0.08285,
+     "months": 12
+    },
+    {
+     "name": "Hospitals and nursing homes",
+     "full_name": "Hospital and nursing home services",
+     "group": "Services ex shelter",
+     "now": 0.00522,
+     "usual": 0.02517,
+     "gap": -0.01995,
+     "low": -0.01339,
+     "high": 0.07403,
+     "months": 12
+    },
+    {
+     "name": "Car repair, leases and rental",
+     "full_name": "Motor vehicle services",
+     "group": "Services ex shelter",
+     "now": 0.00066,
+     "usual": 0.00764,
+     "gap": -0.00697,
+     "low": -0.02001,
+     "high": 0.02096,
+     "months": 12
+    },
+    {
+     "name": "Ground transport",
+     "full_name": "Ground transportation",
+     "group": "Services ex shelter",
+     "now": 0.02318,
+     "usual": 0.0021,
+     "gap": 0.02109,
+     "low": -0.00824,
+     "high": 0.01127,
+     "months": 12
+    },
+    {
+     "name": "Airline fares",
+     "full_name": "Air transportation",
+     "group": "Services ex shelter",
+     "now": -0.037,
+     "usual": 0.0146,
+     "gap": -0.0516,
+     "low": -0.00217,
+     "high": 0.03596,
+     "months": 12
+    },
+    {
+     "name": "Water transport",
+     "full_name": "Water transportation",
+     "group": "Services ex shelter",
+     "now": 0.00047,
+     "usual": -3e-05,
+     "gap": 0.00051,
+     "low": -0.00143,
+     "high": 0.00122,
+     "months": 12
+    },
+    {
+     "name": "Recreation services",
+     "full_name": "Recreation services",
+     "group": "Services ex shelter",
+     "now": 0.0224,
+     "usual": 0.01021,
+     "gap": 0.01219,
+     "low": -0.01971,
+     "high": 0.08947,
+     "months": 12
+    },
+    {
+     "name": "Restaurants",
+     "full_name": "Food services",
+     "group": "Services ex shelter",
+     "now": 0.0311,
+     "usual": 0.01697,
+     "gap": 0.01414,
+     "low": 0.01015,
+     "high": 0.04201,
+     "months": 12
+    },
+    {
+     "name": "Lodging",
+     "full_name": "Accommodations",
+     "group": "Services ex shelter",
+     "now": 0.00584,
+     "usual": 0.00326,
+     "gap": 0.00257,
+     "low": -0.02375,
+     "high": 0.02143,
+     "months": 12
+    },
+    {
+     "name": "Unpriced financial services",
+     "full_name": "Financial services furnished without payment",
+     "group": "Services ex shelter",
+     "now": 0.00463,
+     "usual": 0.00642,
+     "gap": -0.00179,
+     "low": -0.00569,
+     "high": 0.02036,
+     "months": 12
+    },
+    {
+     "name": "Financial fees and advice",
+     "full_name": "Financial service charges, fees, and commissions",
+     "group": "Services ex shelter",
+     "now": 0.00523,
+     "usual": 0.01451,
+     "gap": -0.00928,
+     "low": -0.00654,
+     "high": 0.03346,
+     "months": 12
+    },
+    {
+     "name": "Insurance",
+     "full_name": "Insurance",
+     "group": "Services ex shelter",
+     "now": 0.00488,
+     "usual": 0.00793,
+     "gap": -0.00305,
+     "low": 0.00165,
+     "high": 0.04165,
+     "months": 12
+    },
+    {
+     "name": "Phone, internet and postage",
+     "full_name": "Communication",
+     "group": "Services ex shelter",
+     "now": -0.00047,
+     "usual": 0.00124,
+     "gap": -0.0017,
+     "low": -0.02803,
+     "high": 0.03064,
+     "months": 12
+    },
+    {
+     "name": "Education",
+     "full_name": "Education services",
+     "group": "Services ex shelter",
+     "now": 0.00277,
+     "usual": 0.00474,
+     "gap": -0.00197,
+     "low": 0.00019,
+     "high": 0.01348,
+     "months": 12
+    },
+    {
+     "name": "Legal and other professional",
+     "full_name": "Professional and other services",
+     "group": "Services ex shelter",
+     "now": 0.00071,
+     "usual": 0.00389,
+     "gap": -0.00318,
+     "low": -0.00804,
+     "high": 0.01785,
+     "months": 12
+    },
+    {
+     "name": "Personal care services",
+     "full_name": "Personal care and clothing services",
+     "group": "Services ex shelter",
+     "now": 0.01306,
+     "usual": 0.005,
+     "gap": 0.00806,
+     "low": -0.01394,
+     "high": 0.0245,
+     "months": 12
+    },
+    {
+     "name": "Childcare and social services",
+     "full_name": "Social services and religious activities",
+     "group": "Services ex shelter",
+     "now": 0.00679,
+     "usual": 0.0045,
+     "gap": 0.00229,
+     "low": 0.00014,
+     "high": 0.00774,
+     "months": 12
+    },
+    {
+     "name": "Household maintenance",
+     "full_name": "Household maintenance",
+     "group": "Services ex shelter",
+     "now": -0.00403,
+     "usual": 0.00201,
+     "gap": -0.00604,
+     "low": -0.01874,
+     "high": 0.01516,
+     "months": 12
+    },
+    {
+     "name": "Travel abroad",
+     "full_name": "Foreign travel by U.S. residents",
+     "group": "Services ex shelter",
+     "now": 0.00502,
+     "usual": 0.00406,
+     "gap": 0.00096,
+     "low": -0.02188,
+     "high": 0.02633,
+     "months": 12
+    },
+    {
+     "name": "Foreign visitors' spending (subtracted)",
+     "full_name": "Less: expenditures in the United States by nonresidents",
+     "group": "Services ex shelter",
+     "now": -0.00016,
+     "usual": -0.00546,
+     "gap": 0.0053,
+     "low": -0.01584,
+     "high": 0.00813,
+     "months": 12
+    },
+    {
+     "name": "Nonprofit services",
+     "full_name": "Final consumption expenditures of nonprofits serving households",
+     "group": "Services ex shelter",
+     "now": 0.03408,
+     "usual": 0.00476,
+     "gap": 0.02932,
+     "low": -0.03075,
+     "high": 0.02939,
+     "months": 12
+    }
+   ],
+   "other": {
+    "now": -0.00051,
+    "usual": -0.00099,
+    "gap": 0.00048,
+    "low": -0.00457,
+    "high": 0.00019,
+    "months": 12
+   }
+  }
+ }
+}

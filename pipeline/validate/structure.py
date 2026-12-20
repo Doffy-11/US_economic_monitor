@@ -85,7 +85,7 @@ def sums(data: RawData, sources: dict, categories: dict) -> dict:
             for group_name, group in index["groups"].items():
                 target = total(group["aggregate"]["plus"]) - total(group["aggregate"].get("minus", []))
                 grand += target
-                parts = sum(weight[c[field]] for c in group["components"])
+                parts = sum(c.get("sign", 1) * weight[c[field]] for c in group["components"])
                 other = target - parts
                 # A documented unpublished remainder is shown as "other", up to its stated size.
                 ceiling = (group.get("other") or {}).get("max_weight", 0)

@@ -1,10 +1,12 @@
 ---
 import "../styles/page.css";
+import Moved from "../components/Moved.astro";
 import Pulse from "../components/Pulse.astro";
 import { readJson } from "../lib/data.js";
 import { day, month } from "../lib/format.js";
 
 const file = readJson("rates.json");
+const contributions = readJson("contributions.json");
 const retrieved = file.inputs.map((i) => i.retrieved).sort().at(-1);
 ---
 <!doctype html>
@@ -24,6 +26,7 @@ const retrieved = file.inputs.map((i) => i.retrieved).sort().at(-1);
         <p class="dates">CPI to {month(file.as_of.cpi_core)}. PCE to {month(file.as_of.pce_core)}. Data retrieved {day(retrieved)}.</p>
       </header>
       <Pulse file={file} />
+      <Moved file={contributions} />
       <footer>
         <p>Calculations from public data of the U.S. Bureau of Labor Statistics and the U.S. Bureau of Economic Analysis, which do not endorse this page.</p>
         <p>Text and charts: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>

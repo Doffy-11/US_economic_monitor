@@ -11,7 +11,7 @@ from pipeline import config
 from pipeline.export import processed
 from pipeline.fetch import bea, bls, fed_csv, fred
 from pipeline.fetch.common import FetchError, RawStore, redact_all
-from pipeline.measures import rates, underlying
+from pipeline.measures import contributions, rates, underlying
 from pipeline.validate import published_changes, raw, structure
 
 
@@ -67,11 +67,14 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
         structure.sums(data, sources, categories),
         published_changes.run(data, sources),
     ]
-    result = pulse = None
+    result = pulse = moved = None
+    page = config.load("page")
     if checks[1]["status"] == "pass":  # every series is present
         result = underlying.compute(data, sources, categories)
-        pulse = rates.compute(data, categories)
+        pulse = rates.compute(data, categories, page)
         checks.append(rates.check(pulse, checks[3]))
+        moved = contributions.compute(data, categories)
+        checks.append(contributions.check(data, sources, categories, moved))
         checks.append(underlying.check(result, sources))
         checks.append(compare(sources, result, refresh, offline=not update))
     good = all(c["status"] in ("pass", "skipped") for c in checks)
@@ -101,7 +104,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
             print(f"        largest gap, {name}: {largest}")
     if update and good:
         logged = processed.export(
-            data, result, pulse, published_changes.earlier_prints(data, sources), sources, categories,
+            data, result, pulse, moved, page, published_changes.earlier_prints(data, sources), sources, categories,
             config.PROCESSED_DIR, config.VALIDATION_DIR / "revisions.csv", now,
         )
         print(f"export: data/processed/ written, {logged} rows added to the revision log")

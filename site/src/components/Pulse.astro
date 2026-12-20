@@ -1,72 +1,93 @@
 ---
-import Panels from "./Panels.astro";
 import { month, rate } from "../lib/format.js";
 import * as text from "../lib/pulse.js";
 
 const { file } = Astro.props;
 const data = text.readings(file);
 const attributions = [...new Set(file.series.map((s) => s.attribution.replace(/^Source: /, "")))].join("; ");
-
-const families = ["cpi", "pce"].map((id) => {
-  const [headline, core] = [data[`${id}_headline`], data[`${id}_core`]];
-  return {
-    id,
-    label: `${id.toUpperCase()}, to ${month(core.asOf)}`,
-    asOf: core.asOf,
-    latest: { headline: headline.latest, core: core.latest },
-    history: core.months.map((row, i) => ({ month: row.month, headline: headline.months[i][12], core: row[12] })),
-  };
-});
-const rows = ["cpi_headline", "cpi_core", "pce_headline", "pce_core"].map((id) => ({ id, ...data[id] }));
-const horizons = [1, 3, 6, 12];
-const gaps = text.missingYearRates(data);
 const csv = `${import.meta.env.BASE_URL}data/rates.csv`.replace("//", "/");
+const years = file.reference_years.join("–");
+const horizons = [1, 3, 6, 12];
+const rows = ["cpi_headline", "cpi_core", "pce_headline", "pce_core"].map((id) => ({ id, ...data[id] }));
+
+const last = [data.cpi_core.asOf, data.pce_core.asOf].sort().at(-1);
+const from = text.RANGES.find((r) => r.id === text.DEFAULT_RANGE).from(last);
+const gaps = [3, 12].map((h) => [h, text.missing(data.cpi_core, h, from)]).filter(([, months]) => months);
+const gapNote = gaps.length ? `Core CPI has no ${gaps.map(([h, m]) => `${h === 3 ? "three" : "12"}-month rate for ${m}`).join(", and no ")}, because a month it needs was never published. ` : "";
+
+const payload = {
+  goal: file.goal,
+  years: file.reference_years,
+  measures: rows.map((r) => ({
+    name: r.name, asOf: r.asOf, average: r.average, core: r.id.endsWith("core"), latest: r.latest,
+    rates: Object.fromEntries(horizons.map((h) => [h, r.latest[h]])),
+  })),
+  paths: ["cpi_core", "pce_core"].map((id) => ({
+    id, name: data[id].name, asOf: data[id].asOf,
+    rows: data[id].months.map((m) => ({ month: m.month, short: m[3], year: m[12] })),
+  })),
+};
+const rest = "Point at or tap a row for its numbers.";
 ---
 <section id="pulse">
   <h2>Pulse</h2>
-  <p class="lead">{text.lead(data)}</p>
-
-  <div class="readings">
-    <table>
-      <caption class="subtitle">Percent change over the period, annualized</caption>
-      <thead>
-        <tr><th scope="col"><span class="asof">Latest month</span></th>{horizons.map((h) => <th scope="col">{h}{h === 1 ? " month" : " months"}</th>)}</tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr class:list={{ core: r.id.endsWith("core"), "group-end": r.id === "cpi_core" }}>
-            <th scope="row">{r.name} <span class="asof">{month(r.asOf)}</span></th>
-            {horizons.map((h) => <td>{rate(r.latest[h])}</td>)}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-    <p class="source">Source: {attributions}. CPI over 12 months is not seasonally adjusted; all other rates are. <a href={csv} download>Download CSV</a></p>
-  </div>
+  <p class="lead">{text.lead(data, file)}</p>
 
   <figure>
-    <h3>{text.paceTitle(data)}</h3>
-    <p class="subtitle">{text.paceSubtitle(data)}</p>
-    <Panels chart="pace" families={families} />
-    <p class="source">Source: {attributions}. Shorter horizons show turns sooner but are noisier. <a href={csv} download>Download CSV</a></p>
-  </figure>
-
-  <figure>
-    <h3>{text.historyTitle(data)}</h3>
-    <p class="subtitle">Percent change from 12 months earlier.</p>
-    <div class="ranges" role="group" aria-label="Period shown">
-      {text.RANGES.map((r) => <button type="button" value={r.id} aria-pressed={String(r.id === text.DEFAULT_RANGE)}>{r.label}</button>)}
-    </div>
-    <Panels chart="history" families={families} />
-    <p class="source">
-      Source: {attributions}. The Federal Reserve’s 2% goal is for headline PCE inflation.{" "}
-      {gaps && `CPI has no 12-month rate for ${gaps}, because a month it needs was never published. `}
-      <a href={csv} download>Download CSV</a>
+    <h3>{text.dotsTitle(data, file)}</h3>
+    <p class="subtitle">
+      Percent change, annualized, over the latest 1, 3, 6 and 12 months. The number in each dot is the
+      horizon in months. Solid line: the measure’s own {years} average. Dashed line: {file.goal}%.
     </p>
+    <p class="readout" id="pulse-dots-readout" data-rest={rest}>{rest}</p>
+    <div class="plot" id="pulse-dots"><noscript>The chart needs JavaScript. The numbers are in the table below.</noscript></div>
+    <details>
+      <summary>Show all rates</summary>
+      <div class="scroll">
+        <table>
+          <caption class="subtitle">Percent change over the period, annualized</caption>
+          <thead>
+            <tr>
+              <th scope="col">Latest month</th>
+              {horizons.map((h) => <th scope="col">{h}{h === 1 ? " month" : " months"}</th>)}
+              <th scope="col">{years} average</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr class:list={{ core: r.id.endsWith("core") }}>
+                <th scope="row">{r.name} <span class="asof">{month(r.asOf)}</span></th>
+                {horizons.map((h) => <td>{rate(r.latest[h])}</td>)}
+                <td>{rate(r.average)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="source">Source: {attributions}. CPI over 12 months is not seasonally adjusted; all other rates are. The {file.goal}% goal of the Federal Reserve is defined for headline PCE. <a href={csv} download>Download CSV</a></p>
   </figure>
 
-  <script type="application/json" id="pulse-data" set:html={JSON.stringify(families).replaceAll("<", "\\u003c")} />
+  <figure>
+    <h3>{text.pathTitle(data, file)}</h3>
+    <p class="subtitle">Core inflation over the latest 3 and 12 months. Percent, annualized.</p>
+    <div class="switches"><div class="choices" id="pulse-ranges" role="group" aria-label="Period shown">
+      {text.RANGES.map((r) => <button type="button" value={r.id} aria-pressed={String(r.id === text.DEFAULT_RANGE)}>{r.label}</button>)}
+    </div></div>
+    <div class="panels">
+      {payload.paths.map((p) => (
+        <div class="panel" data-path={p.id}>
+          <h4>{p.name}</h4>
+          <p class="readout"></p>
+          <div class="plot"></div>
+        </div>
+      ))}
+    </div>
+    <p class="source">Source: {attributions}. {gapNote}<a href={csv} download>Download CSV</a></p>
+  </figure>
+
+  <script type="application/json" id="pulse-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
   <script>
-    import "../lib/charts.js";
+    import "../lib/pulse-charts.js";
   </script>
 </section>

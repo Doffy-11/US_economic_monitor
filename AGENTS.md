@@ -24,6 +24,7 @@ pyproject.toml
 config/
   categories.yaml        # single source of truth for CPI and PCE components, groupings, weights
   sources.yaml           # every series ID, its source, units and frequency
+  page.yaml              # reference values and wording thresholds used on the page
   release_calendar.yaml  # BLS and BEA release dates for the current year
 pipeline/
   fetch/                 # one module per source: bls.py, bea.py; fed_csv.py is for internal checks only

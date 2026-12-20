@@ -24,3 +24,16 @@ export const shift = (key, by) => {
   const total = Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) - 1 + by;
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
 };
+
+/** Percentage points: two decimals, because monthly contributions are small. */
+export function points(value, sign = false) {
+  const text = Math.abs(value).toFixed(2);
+  if (text === "0.00") return text;
+  return (value < 0 ? "−" : sign ? "+" : "") + text;
+}
+
+/** "Car insurance" -> "car insurance", for use inside a sentence. */
+export const inline = (name) => name[0].toLowerCase() + name.slice(1);
+
+export const list = (names) =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;

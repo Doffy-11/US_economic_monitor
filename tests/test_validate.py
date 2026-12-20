@@ -119,7 +119,7 @@ def test_command_exits_non_zero_when_a_check_fails(monkeypatch, tmp_path, comman
     monkeypatch.setattr(config, "ROOT", tmp_path)
     monkeypatch.setattr(config, "RAW_DIR", tmp_path / "raw")
     monkeypatch.setattr(config, "VALIDATION_DIR", tmp_path / "validation")
-    monkeypatch.setattr(config, "load", {"sources": SOURCES, "categories": CATEGORIES}.get)
+    monkeypatch.setattr(config, "load", {"sources": SOURCES, "categories": CATEGORIES, "page": {}}.get)
     monkeypatch.setattr(run, "fetch_all", lambda *_: None)
     monkeypatch.setattr(sys, "argv", ["run", command])
     assert run.main() == 1

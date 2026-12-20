@@ -18,6 +18,45 @@ The change in the index over 1, 3, 6 or 12 months, compounded to a yearly rate:
 `(index now / index n months ago) ^ (12 / n) - 1`. Over 12 months this is simply the 12-month
 change. The exported 1 and 12-month rates are checked against the published changes.
 
+Each measure is shown beside its own average for 2015 to 2019: the compound yearly rate from
+December 2014 to December 2019.
+
+## Contributions and what is unusual
+
+**Contribution.** A component's weight times its one-month price change, in percentage points of
+the monthly change in the index. It is not annualized. For core, weights are shares of core.
+
+- **CPI:** last month's relative importance times the seasonally adjusted change. BLS publishes
+  relative importance for unadjusted indexes, so each weight is multiplied by the item's ratio of
+  adjusted to unadjusted index, relative to the same ratio for the total. This reproduces the
+  effects BLS publishes.
+- **PCE:** the weight is the average of two spending shares at last month's prices, as for our
+  trimmed mean. Lines BEA subtracts (spending by foreign visitors, gifts sent abroad) enter with a
+  minus sign.
+
+**Average and range.** This month's contribution is compared with the mean, lowest and highest of
+the prior 12 months. Months with no published change are left out, never filled: for November 2026
+CPI the average uses 11 months, and 10 for motor vehicle insurance. A component is marked unusual
+when it is outside that range and at least 0.005 points from its average.
+
+**Not published separately.** What the listed components leave over. For CPI this is mostly
+household operations, which has a weight but no published index. Because it is the remainder,
+contributions and differences from average always add up to the total.
+
+**Checks.** CPI contributions to all items must match the effect BLS publishes for every item and
+month of the current year, to rounding. Earlier years are not compared, because BLS does not
+restate effects when it revises seasonal factors. PCE contributions must match BEA Table 2.8.8
+over 24 months. The remainder and the sum of groups have their own limits. On 2026-12-20, 429 CPI
+and 504 PCE contributions matched.
+
+## Words on the page
+
+Sentences are generated from the data with the thresholds in `config/page.yaml`. Core momentum is
+"building" or "fading" when the 3-month rate is at least 0.3 points above or below the 12-month
+rate, and "steady" otherwise. A monthly total is "close to its recent average" within 0.05 points.
+A component is named only when it is at least 0.02 points from its average. These are editorial
+choices, not statistical tests.
+
 ## Missing months
 
 A change needs both of its months. If one was never published, the change is shown as a gap.

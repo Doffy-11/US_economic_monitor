@@ -34,43 +34,56 @@ cpi:
       aggregate: {plus: [energy]}
       components:
         - {name: "Motor fuel", nsa: CUUR0000SETB, sa: CUSR0000SETB}
-        - {name: "Fuel oil and other fuels", nsa: CUUR0000SEHE, sa: CUSR0000SEHE}
+        - {name: "Fuel oil and other fuels", short: "Fuel oil and other fuels", nsa: CUUR0000SEHE, sa: CUSR0000SEHE}
         - {name: "Electricity", nsa: CUUR0000SEHF01, sa: CUSR0000SEHF01}
-        - {name: "Utility (piped) gas service", nsa: CUUR0000SEHF02, sa: CUSR0000SEHF02}
+        - {name: "Utility (piped) gas service", short: "Utility gas", nsa: CUUR0000SEHF02, sa: CUSR0000SEHF02}
     core_goods:
       name: "Core goods"
       aggregate: {plus: [core_goods]}
       other: {reason: "Vehicle items BLS weights but does not publish as an index", max_weight: 0.1}
       components:
-        - {name: "Household furnishings and supplies", nsa: CUUR0000SAH31, sa: CUSR0000SAH31}
+        - {name: "Household furnishings and supplies", short: "Household furnishings", nsa: CUUR0000SAH31, sa: CUSR0000SAH31}
         - {name: "Apparel", nsa: CUUR0000SAA, sa: CUSR0000SAA}
         - {name: "New vehicles", nsa: CUUR0000SETA01, sa: CUSR0000SETA01}
-        - {name: "Used cars and trucks", nsa: CUUR0000SETA02, sa: CUSR0000SETA02}
-        - {name: "Motor vehicle parts and equipment", nsa: CUUR0000SETC, sa: CUSR0000SETC}
+        - {name: "Used cars and trucks", short: "Used vehicles", nsa: CUUR0000SETA02, sa: CUSR0000SETA02}
+        - {name: "Motor vehicle parts and equipment", short: "Motor vehicle parts", nsa: CUUR0000SETC, sa: CUSR0000SETC}
         - {name: "Medical care commodities", nsa: CUUR0000SAM1, sa: CUSR0000SAM1}
         - {name: "Recreation commodities", nsa: CUUR0000SARC, sa: CUSR0000SARC}
-        - {name: "Education and communication commodities", nsa: CUUR0000SAEC, sa: CUSR0000SAEC}
+        - {name: "Education and communication commodities", short: "Computers, phones and other IT goods", nsa: CUUR0000SAEC, sa: CUSR0000SAEC}
         - {name: "Alcoholic beverages", nsa: CUUR0000SAF116, sa: CUSR0000SAF116}
         - {name: "Other goods", nsa: CUUR0000SAGC, sa: CUSR0000SAGC}
     shelter:
       name: "Shelter"
       aggregate: {plus: [shelter]}
       components:
-        - {name: "Rent of primary residence", nsa: CUUR0000SEHA, sa: CUSR0000SEHA}
-        - {name: "Owners' equivalent rent of residences", nsa: CUUR0000SEHC, sa: CUSR0000SEHC}
-        - {name: "Lodging away from home", nsa: CUUR0000SEHB, sa: CUSR0000SEHB}
-        - {name: "Tenants' and household insurance", nsa: CUUR0000SEHD, sa: null}
+        - {name: "Rent of primary residence", short: "Rent", nsa: CUUR0000SEHA, sa: CUSR0000SEHA}
+        - {name: "Owners' equivalent rent of residences", short: "Owners' equivalent rent", nsa: CUUR0000SEHC, sa: CUSR0000SEHC}
+        - {name: "Lodging away from home", short: "Lodging", nsa: CUUR0000SEHB, sa: CUSR0000SEHB}
+        - {name: "Tenants' and household insurance", short: "Home insurance", nsa: CUUR0000SEHD, sa: null}
     services_ex_shelter:
       name: "Services ex shelter"
       aggregate: {plus: [core_services], minus: [shelter]}
       other: {reason: "Household operations, not currently published as an index", max_weight: 1.0}
       components:
-        - {name: "Water and sewer and trash collection services", nsa: CUUR0000SEHG, sa: CUSR0000SEHG}
-        - {name: "Medical care services", nsa: CUUR0000SAM2, sa: CUSR0000SAM2}
-        - {name: "Transportation services", nsa: CUUR0000SAS4, sa: CUSR0000SAS4}
+        - {name: "Water and sewer and trash collection services", short: "Water, sewer and trash", nsa: CUUR0000SEHG, sa: CUSR0000SEHG}
+        - {name: "Professional services", short: "Doctors and other professionals", nsa: CUUR0000SEMC, sa: CUSR0000SEMC}
+        - {name: "Hospital and related services", short: "Hospitals", nsa: CUUR0000SEMD, sa: CUSR0000SEMD}
+        - {name: "Health insurance", nsa: CUUR0000SEME, sa: null}
+        - {name: "Leased cars and trucks", short: "Car leases", nsa: CUUR0000SETA03, sa: CUSR0000SETA03}
+        - {name: "Car and truck rental", short: "Car rental", nsa: CUUR0000SETA04, sa: CUSR0000SETA04}
+        - {name: "Motor vehicle maintenance and repair", short: "Car repair", nsa: CUUR0000SETD, sa: CUSR0000SETD}
+        - {name: "Motor vehicle insurance", short: "Car insurance", nsa: CUUR0000SETE, sa: CUSR0000SETE}
+        - {name: "Motor vehicle fees", short: "Car fees", nsa: CUUR0000SETF, sa: null}
+        - {name: "Airline fares", nsa: CUUR0000SETG01, sa: CUSR0000SETG01}
+        - {name: "Other intercity transportation", short: "Other intercity travel", nsa: CUUR0000SETG02, sa: CUSR0000SETG02}
+        - {name: "Intracity transportation", short: "Local transport", nsa: CUUR0000SETG03, sa: null}
         - {name: "Recreation services", nsa: CUUR0000SARS, sa: CUSR0000SARS}
-        - {name: "Education and communication services", nsa: CUUR0000SAES, sa: CUSR0000SAES}
-        - {name: "Other personal services", nsa: CUUR0000SAGS, sa: null}
+        - {name: "Tuition, other school fees, and childcare", short: "Tuition and childcare", nsa: CUUR0000SEEB, sa: CUSR0000SEEB}
+        - {name: "Postage and delivery services", short: "Postage and delivery", nsa: CUUR0000SEEC, sa: CUSR0000SEEC}
+        - {name: "Telephone services", short: "Phone services", nsa: CUUR0000SEED, sa: null}
+        - {name: "Internet services and electronic information providers", short: "Internet services", nsa: CUUR0000SEEE03, sa: CUSR0000SEEE03}
+        - {name: "Personal care services", nsa: CUUR0000SEGC, sa: null}
+        - {name: "Miscellaneous personal services", short: "Other personal services", nsa: CUUR0000SEGD, sa: CUSR0000SEGD}
   # Components of our median and trimmed-mean CPI: the list behind the Cleveland Fed's
   # measures (docs/METHODS.md). Finer than the display groups above, and separate from them.
   underlying:
@@ -151,45 +164,70 @@ pce:
       name: "Food"
       aggregate: {plus: [food]}
       components:
-        - {name: "Food and nonalcoholic beverages, off-premises", price: DTFDRG, spending: DTFDRC}
-        - {name: "Alcoholic beverages, off-premises", price: DAOPRG, spending: DAOPRC}
-        - {name: "Food produced and consumed on farms", price: DFFDRG, spending: DFFDRC}
+        - {name: "Food and nonalcoholic beverages purchased for off-premises consumption", short: "Groceries", price: DTFDRG, spending: DTFDRC}
+        - {name: "Alcoholic beverages purchased for off-premises consumption", short: "Alcohol, off-premises", price: DAOPRG, spending: DAOPRC}
+        - {name: "Food produced and consumed on farms", short: "Farm food", price: DFFDRG, spending: DFFDRC}
     energy:
       name: "Energy"
       aggregate: {plus: [energy]}
       components:
-        - {name: "Gasoline and other energy goods", price: DGOERG, spending: DGOERC}
-        - {name: "Electricity and gas", price: DELGRG, spending: DELGRC}
+        - {name: "Gasoline and other energy goods", short: "Gasoline and other fuels", price: DGOERG, spending: DGOERC}
+        - {name: "Electricity", price: DELCRG, spending: DELCRC}
+        - {name: "Natural gas", short: "Utility gas", price: DGHERG, spending: DGHERC}
     core_goods:
       name: "Core goods"
       aggregate: {plus: [core_goods]}
       components:
-        - {name: "Motor vehicles and parts", price: DMOTRG, spending: DMOTRC}
-        - {name: "Furnishings and durable household equipment", price: DFDHRG, spending: DFDHRC}
-        - {name: "Recreational goods and vehicles", price: DREQRG, spending: DREQRC}
+        - {name: "New motor vehicles", short: "New vehicles", price: DNMVRG, spending: DNMVRC}
+        - {name: "Net purchases of used motor vehicles", short: "Used vehicles", price: DNPVRG, spending: DNPVRC}
+        - {name: "Motor vehicle parts and accessories", short: "Motor vehicle parts", price: DMVPRG, spending: DMVPRC}
+        - {name: "Furnishings and durable household equipment", short: "Household furnishings", price: DFDHRG, spending: DFDHRC}
+        - {name: "Recreational goods and vehicles", short: "Recreational goods", price: DREQRG, spending: DREQRC}
         - {name: "Other durable goods", price: DODGRG, spending: DODGRC}
         - {name: "Clothing and footwear", price: DCLORG, spending: DCLORC}
-        - {name: "Other nondurable goods", price: DONGRG, spending: DONGRC}
+        - {name: "Pharmaceutical and other medical products", short: "Medicines", price: DPHMRG, spending: DPHMRC}
+        - {name: "Recreational items", short: "Toys, pets and plants", price: DREIRG, spending: DREIRC}
+        - {name: "Household supplies", price: DHOURG, spending: DHOURC}
+        - {name: "Personal care products", price: DOPCRG, spending: DOPCRC}
+        - {name: "Tobacco", price: DTOBRG, spending: DTOBRC}
+        - {name: "Magazines, newspapers, and stationery", short: "Newspapers and stationery", price: DNEWRG, spending: DNEWRC}
+        # Net lines have no price index, so their two sides are listed; sign -1 is subtracted.
+        - {name: "Expenditures abroad by U.S. residents", short: "Goods bought abroad", price: DABDRG, spending: DABDRC}
+        - {name: "Less: personal remittances in kind to nonresidents", short: "Gifts sent abroad (subtracted)", price: DREMRG, spending: DREMRC, sign: -1}
     shelter:
       name: "Shelter (housing)"
       aggregate: {plus: [housing]}
       components:
-        - {name: "Rental of tenant-occupied nonfarm housing", price: DTENRG, spending: DTENRC}
-        - {name: "Imputed rental of owner-occupied nonfarm housing", price: DOWNRG, spending: DOWNRC}
-        - {name: "Rental value of farm dwellings", price: DFARRG, spending: DFARRC}
+        - {name: "Rental of tenant-occupied nonfarm housing", short: "Rent", price: DTENRG, spending: DTENRC}
+        - {name: "Imputed rental of owner-occupied nonfarm housing", short: "Owners' imputed rent", price: DOWNRG, spending: DOWNRC}
+        - {name: "Rental value of farm dwellings", short: "Farm dwellings", price: DFARRG, spending: DFARRC}
         - {name: "Group housing", price: DGRHRG, spending: DGRHRC}
     services_ex_shelter:
       name: "Services ex shelter"
       aggregate: {plus: [core_services], minus: [housing]}
       components:
-        - {name: "Water supply and sanitation", price: DWRSRG, spending: DWRSRC}
-        - {name: "Health care", price: DHLCRG, spending: DHLCRC}
-        - {name: "Transportation services", price: DTRSRG, spending: DTRSRC}
+        - {name: "Water supply and sanitation", short: "Water, sewer and trash", price: DWRSRG, spending: DWRSRC}
+        - {name: "Outpatient services", short: "Doctors and outpatient care", price: DOUTRG, spending: DOUTRC}
+        - {name: "Hospital and nursing home services", short: "Hospitals and nursing homes", price: DHPNRG, spending: DHPNRC}
+        - {name: "Motor vehicle services", short: "Car repair, leases and rental", price: DMVSRG, spending: DMVSRC}
+        - {name: "Ground transportation", short: "Ground transport", price: DGRDRG, spending: DGRDRC}
+        - {name: "Air transportation", short: "Airline fares", price: DAITRG, spending: DAITRC}
+        - {name: "Water transportation", short: "Water transport", price: DWATRG, spending: DWATRC}
         - {name: "Recreation services", price: DRCARG, spending: DRCARC}
-        - {name: "Food services and accommodations", price: DFSARG, spending: DFSARC}
-        - {name: "Financial services and insurance", price: DIFSRG, spending: DIFSRC}
-        - {name: "Other services", price: DOTSRG, spending: DOTSRC}
-        - {name: "Final consumption expenditures of nonprofits serving households", price: DNPIRG, spending: DNPIRC}
+        - {name: "Food services", short: "Restaurants", price: DFSERG, spending: DFSERC}
+        - {name: "Accommodations", short: "Lodging", price: DACCRG, spending: DACCRC}
+        - {name: "Financial services furnished without payment", short: "Unpriced financial services", price: DIMPRG, spending: DIMPRC}
+        - {name: "Financial service charges, fees, and commissions", short: "Financial fees and advice", price: DOFIRG, spending: DOFIRC}
+        - {name: "Insurance", price: DINSRG, spending: DINSRC}
+        - {name: "Communication", short: "Phone, internet and postage", price: DCOMRG, spending: DCOMRC}
+        - {name: "Education services", short: "Education", price: DTEDRG, spending: DTEDRC}
+        - {name: "Professional and other services", short: "Legal and other professional", price: DPRSRG, spending: DPRSRC}
+        - {name: "Personal care and clothing services", short: "Personal care services", price: DPERRG, spending: DPERRC}
+        - {name: "Social services and religious activities", short: "Childcare and social services", price: DSOCRG, spending: DSOCRC}
+        - {name: "Household maintenance", price: DHHMRG, spending: DHHMRC}
+        - {name: "Foreign travel by U.S. residents", short: "Travel abroad", price: DFTRRG, spending: DFTRRC}
+        - {name: "Less: expenditures in the United States by nonresidents", short: "Foreign visitors' spending (subtracted)", price: DEXFRG, spending: DEXFRC, sign: -1}
+        - {name: "Final consumption expenditures of nonprofits serving households", short: "Nonprofit services", price: DNPIRG, spending: DNPIRC}
   # Components of our median and trimmed-mean PCE: the Dallas Fed's published list of 178,
   # less one, because BEA has since merged two tenant-occupied housing lines.
   underlying:

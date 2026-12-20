@@ -23,8 +23,14 @@ def annualized(levels: dict, month: str, horizon: int) -> float | None:
     return ((now / then) ** (12 / horizon) - 1) * 100
 
 
-def compute(data: RawData, categories: dict) -> dict:
-    """{id: {name, family, months: {month: {horizon: rate}}}}"""
+def average(levels: dict, years: list[int]) -> float:
+    """Compound yearly rate from the December before the first year to the last December."""
+    first, last = years
+    return ((levels[f"{last}-12"] / levels[f"{first - 1}-12"]) ** (1 / (last - first + 1)) - 1) * 100
+
+
+def compute(data: RawData, categories: dict, page: dict) -> dict:
+    """{id: {name, family, average, months: {month: {horizon: rate}}}}"""
     out = {}
     for key, name, family, aggregate in MEASURES:
         ids = categories[family]["aggregates"][aggregate]
@@ -39,7 +45,7 @@ def compute(data: RawData, categories: dict) -> dict:
         }
         # drop the first year, which has no 12-month rate yet
         first = min(m for m, r in months.items() if r[12] is not None)
-        out[key] = {"name": name, "family": family,
+        out[key] = {"name": name, "family": family, "average": average(year, page["reference_years"]),
                     "months": {m: r for m, r in months.items() if m >= first}}
     return out
 

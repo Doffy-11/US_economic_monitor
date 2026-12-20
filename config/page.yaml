@@ -1,0 +1,8 @@
+# Reference values and wording thresholds used on the page. Exported with the data, so no
+# number is written into the site itself. Explained in docs/METHODS.md.
+goal_percent: 2                 # Federal Reserve goal, defined for headline PCE inflation
+reference_years: [2015, 2019]   # average shown beside each measure
+wording:
+  momentum_points: 0.3          # 3-month minus 12-month rate: building or fading beyond this
+  ordinary_points: 0.05         # monthly total this close to its average is an ordinary month
+  notable_points: 0.02          # smallest gap from average for a component to be named in a sentence
