@@ -39,12 +39,8 @@ test("rows shown add up to the total, in both views", () => {
   }
 });
 
-test("breadth shares add up and the facts line is complete", () => {
-  const data = readJson("breadth.json");
-  for (const m of Object.values(data.measures)) {
-    for (const r of breadth.rows(m)) if (r.shares[0] !== null) assert.ok(Math.abs(r.shares.reduce((a, b) => a + b) - 100) < 0.01);
-  }
-  assert.doesNotMatch(breadth.facts(data), /null|NaN|undefined/);
+test("the breadth facts line is complete", () => {
+  assert.doesNotMatch(breadth.facts(readJson("breadth.json")), /null|NaN|undefined|–/);
 });
 
 test("generated text holds no verdicts", () => {
@@ -53,7 +49,7 @@ test("generated text holds no verdicts", () => {
   const text = [
     pulse.facts(rates), ...Object.values(pulse.TITLES), moved.facts(file.measures),
     ...Object.values(file.measures).flatMap((m) => [moved.groupTitle(m), moved.componentTitle(m), moved.subtitle(m), moved.averageNote(m, 11)]),
-    breadth.facts(data), ...Object.values(breadth.TITLES), breadth.notes(data, "2021-01", "buckets"), breadth.notes(data, "2021-01", "above"),
+    breadth.facts(data), ...Object.values(breadth.TITLES), breadth.largest(data), ...Object.values(data.measures).map((m) => breadth.counts(m, "buckets") + breadth.gaps(m, "2021-01", "above")),
   ].join(" ");
   assert.doesNotMatch(text, /building|fading|mixed|steady|close to|soft|firm|faster|slower|strong|weak|usual|stood out|excess|shortfall|momentum|pickup|only/i);
 });

@@ -65,6 +65,14 @@ section { padding-top: 2.5rem; }
 section + section { margin-top: 3.5rem; border-top: 1px solid var(--ink); }
 h2 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.01em; }
 .facts { margin: 0.75rem 0 0; }
+.label { display: inline-block; margin: 0.6rem 0 0; padding: 0.1rem 0.45rem; border: 1px solid var(--ink-2); color: var(--ink-2); font-size: 0.8125rem; }
+.keys { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
+.counts { margin-top: 0.5rem; }
+.paces { font-size: 0.9375rem; }
+.paces thead th[scope="colgroup"] { text-align: center; border-bottom: 1px solid var(--rule); }
+.paces tr.ref th, .paces tr.ref td { color: var(--ink-2); }
+.paces tr.ref:first-of-type, tr.ref + tr.ref { border-top: 0; }
+.paces tbody tr.ref:nth-last-child(2) { border-top: 1px solid var(--rule); }
 .read { margin: 1.25rem 0 0; padding-left: 1rem; border-left: 2px solid var(--ink); max-width: 40rem; }
 .read p { font-family: var(--serif); font-size: 1.125rem; line-height: 1.5; margin: 0.4rem 0 0; }
 .read .by { font: 600 0.8125rem/1.4 var(--sans); color: var(--ink-2); margin: 0; }

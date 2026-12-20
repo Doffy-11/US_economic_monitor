@@ -14,6 +14,9 @@ def category_series(categories: dict, include_underlying: bool = False) -> set[s
             split = extra.get("split", {})
             components += extra.get("components", []) + split.get("regions", [])
             components += [{"nsa": split["national"]}] if split else []
+            fine = {k: v for k, v in index.get("breadth", {}).items() if k != "parents"}
+            components += [c for g in fine.values() for c in g["components"]]
+            components += list(index.get("breadth", {}).get("parents", {}).values())
         for item in aggregates + components:
             ids |= {v for k, v in item.items() if k in ("sa", "nsa", "price", "spending") and v}
     return ids

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 from pipeline.measures import contributions, trimmed
+from pipeline.measures.path import yearly
 from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
 from pipeline.validate.structure import category_series
@@ -153,31 +154,59 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
     names = [f"below {limits[0]}", *(f"{a} to {b}" for a, b in zip(limits, limits[1:])), f"above {limits[-1]}"]
     rows, measures = [], {}
     for key, measure in spread.items():
-        months = [[m, *([None] * (len(names) + 1) if s is None else [*s["buckets"], s["above"]])]
-                  for m, s in measure["months"].items()]
-        months = [[m, *(None if v is None else round(v, 3) for v in values)] for m, *values in months]
+        def cells(s):
+            if s is None:
+                return [None] * (len(names) + 2)
+            return [*s["buckets"], s["above"], s["count_above"]]
+        months = [[m, *(None if v is None else round(v, 3) for v in cells(s))] for m, s in measure["months"].items()]
         as_of = max(m for m, s in measure["months"].items() if s)
         latest = measure["months"][as_of]
-        short = lambda item: item.get("short", item["name"])  # noqa: E731
         rows += [[key, m, *("" if v is None else v for v in values),
                   "" if (s := measure["months"][m]) is None else round(s["coverage"], 2)] for m, *values in months]
         measures[key] = {
-            "as_of": as_of, "attribution": licences["bls" if measure["family"] == "cpi" else "bea"],
+            "family": measure["family"], "scope": measure["scope"], "as_of": as_of,
+            "attribution": licences["bls" if measure["family"] == "cpi" else "bea"],
             "months": months, "coverage": round(latest["coverage"], 2),
-            "without_year": [short(i) for i in latest["missing"]],
-            "without_short": [short(i) for i in latest["unpaired"]],
+            "listed": latest["listed"], "categories": latest["categories"], "with_year": len(latest["components"]), "paired": latest["paired"],
+            "without_year": [i["name"] for i in latest["missing"]],
+            "without_short": [i["name"] for i in latest["unpaired"]],
+            "parents": [i["name"] for i in latest["parents"]],
             "components": [
-                {"name": short(c["item"]), "full_name": c["item"]["name"], "tag": c["item"]["tag"],
-                 "share": round(c["share"], 3), "year": round(c["year"], 3),
-                 "short": None if c["short"] is None else round(c["short"], 3), "bucket": c["bucket"]}
-                for c in sorted(latest["components"], key=lambda c: -c["year"])],
+                {"name": c["item"]["name"], "tag": c["item"]["tag"], "share": round(c["share"], 3),
+                 "year": round(c["year"], 3), "short": None if c["short"] is None else round(c["short"], 3)}
+                for c in sorted(latest["components"], key=lambda c: -c["share"])],
         }
-    fields = ["series", "month", *(n.replace(" ", "_") for n in names), "three_month_above_twelve", "coverage"]
+    fields = ["series", "month", *(n.replace(" ", "_") for n in names), "share_3m_above_12m",
+              "categories_3m_above_12m", "coverage"]
     write(folder / "breadth.csv", to_csv(fields, rows))
     write(folder / "breadth.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
-        "units": "percent of core spending covered", "buckets": names, "measures": measures},
+        "units": "percent of spending covered, or of categories", "buckets": names, "measures": measures},
         separators=(",", ":")) + "\n")
+
+
+def write_path(paths: dict, folder: Path, stamp: dict, licences: dict, page: dict) -> None:
+    """path.json and path.csv: arithmetic scenarios, not forecasts."""
+    r4 = lambda v: None if v is None else round(v, 4)  # noqa: E731
+    pct = lambda v: None if v is None else round(v * 100, 4)  # noqa: E731
+    out, rows = {}, []
+    for key, p in paths.items():
+        out[key] = {
+            "family": p["family"], "as_of": p["as_of"], "attribution": licences["bls" if p["family"] == "cpi" else "bea"],
+            "rate_now": r4(p["rate_now"]), "rate_now_adjusted": r4(p["rate_now_adjusted"]),
+            "history": [[m, r4(v)] for m, v in p["history"]],
+            "leaving": [[m, source, r4(v)] for m, source, v in p["leaving"]],
+            "paces": {k: {"monthly": pct(v), "annualized": r4(yearly(v))} for k, v in p["paces"].items()},
+            "scenarios": {k: [[m, r4(v)] for m, v in s] for k, s in p["scenarios"].items()},
+            "required": [[t, pct(v), None if v is None else r4(yearly(v))] for t, v in p["required"]],
+        }
+        rows += [[key, "history", m, "", r4(v)] for m, v in p["history"]]
+        rows += [[key, f"scenario_{k}", m, pct(p["paces"][k]), r4(v)] for k, s in p["scenarios"].items() for m, v in s]
+        rows += [[key, "leaving_window", m, "", r4(v)] for m, _, v in p["leaving"]]
+    write(folder / "path.csv", to_csv(["series", "line", "month", "monthly_pace_percent", "value_percent"], rows))
+    write(folder / "path.json", json.dumps({
+        **stamp, "as_of": {k: v["as_of"] for k, v in out.items()}, "goal": page["goal_percent"],
+        "label": "Arithmetic scenarios, not forecasts", "measures": out}, indent=1) + "\n")
 
 
 def release_dates(as_of: dict, calendar: dict) -> dict:
@@ -189,7 +218,7 @@ def release_dates(as_of: dict, calendar: dict) -> dict:
     return {**dates, "latest": None if None in dates.values() else max(dates.values())}
 
 
-def export(data, result, pulse, moved, spread, calendar, page, earlier, sources, categories, folder: Path, log: Path, now) -> int:
+def export(data, result, pulse, moved, spread, paths, calendar, page, earlier, sources, categories, folder: Path, log: Path, now) -> int:
     indexes, measures = index_rows(data, sources, categories), underlying_rows(result)
     today = now.date().isoformat()
     changed = revisions(read(folder / "indexes.csv"), indexes, today)
@@ -220,5 +249,6 @@ def export(data, result, pulse, moved, spread, calendar, page, earlier, sources,
     write(folder / "release.json", json.dumps({
         **stamp, "as_of": as_of, "released": release_dates(as_of, calendar), "author": page["author"]}, indent=2) + "\n")
     write_breadth(spread, folder, stamp, licences, page)
+    write_path(paths, folder, stamp, licences, page)
     write_contributions(moved, categories, folder, stamp, licences, page)
     return count

@@ -55,23 +55,46 @@ and 504 PCE contributions matched.
 
 ## Breadth and acceleration
 
-Covers core CPI and core PCE, using the core components of the contributions section.
+Covers core CPI and core PCE, and both excluding shelter.
 
-- **Buckets:** each component is placed by its unrounded 12-month inflation rate: below 0, 0 to 2,
+- **Categories:** the finest published categories of core that do not overlap, listed in
+  `config/categories.yaml` under `breadth`: 118 for CPI (BLS item strata, or the expenditure class
+  where it has no published strata) and 186 for PCE (the lowest lines of BEA Table 2.4.4U). These
+  are finer than the groups of "What moved this month", which keep their own list.
+- **Buckets:** each category is placed by its unrounded 12-month inflation rate: below 0, 0 to 2,
   2 to 4, 4 to 6, above 6. Each bucket includes its lower limit.
-- **3-month above 12-month:** the share of spending on components whose 3-month annualized rate is
-  above their 12-month rate. CPI 3-month rates are seasonally adjusted where BLS publishes an
-  adjusted index (health insurance, telephone services, motor vehicle fees, intracity transport,
-  personal care services and home insurance have none); 12-month CPI rates are not adjusted.
+- **3-month above 12-month:** the share of categories whose 3-month annualized rate is above
+  their 12-month rate, weighted by spending, and counted equally (each category counts once).
+  CPI 3-month rates are seasonally adjusted where BLS publishes an adjusted index; 12-month CPI
+  rates are not adjusted.
 - **Weights:** CPI relative importance from that month's row, which is the previous month's
   weight (November 2025, which has none, uses the next row). PCE uses that month's nominal spending.
-- **Base:** shares are percent of the spending covered, so they add up to 100. CPI items with no
-  published index (about 1% of core) are not covered. Lines BEA subtracts (foreign visitors'
-  spending, gifts sent abroad) are left out, so PCE coverage is slightly above 100%.
-- **Gaps:** months with no 12-month rate for the index are blank. Where one component has no rate,
-  it is left out that month and named on the page: motor vehicle insurance in November 2025 and
-  November 2026. BLS also left out leased cars in 38 months between April 2020 and March 2025.
-  Every such month is listed in `config/sources.yaml`; any other missing rate fails the run.
+- **Base:** shares are percent of the spending covered, so they add up to 100. Lines BEA subtracts
+  (foreign visitors' spending, gifts sent abroad) are left out, so PCE coverage is slightly above
+  100%. Excluding shelter, the base is core minus shelter (CPI) or housing (PCE).
+- **Missing categories:** BLS does not publish every stratum every month. In a month where one is
+  missing and its parent class is published, the parent class replaces all its children for that
+  month, at the parent's weight. Otherwise the category is left out and named on the page. A month
+  fails if the spending covered falls below the floor in `config/sources.yaml`, except for
+  categories missing for a documented reason (motor vehicle insurance in November 2025 and 2026).
+- **Gaps:** months with no 12-month core rate are blank.
+
+## Path to 2%
+
+Arithmetic scenarios, not forecasts. They use the seasonally adjusted core index.
+
+- **Changes leaving the window:** over the next 12 months, each month's 12-month rate drops the
+  monthly change from a year before it. The chart shows those changes.
+- **Scenarios:** every month after the latest changes at one constant pace: the average monthly
+  change of the latest 3 months (geometric), or the pace equal to 2% annualized
+  (1.02^(1/12) − 1). The 12-month rate follows by arithmetic.
+- **Pace needed:** the constant monthly pace g such that the 12-month rate equals 2% in the target
+  month T, h months ahead: (1 + g)^h = 1.02 × index(T − 12) / index(now). Twelve or more months
+  ahead the window holds only scenario months, so g is the 2% pace. Targets are in
+  `config/page.yaml`; a target that has passed is dropped.
+- **Check:** the 12-month rate of the adjusted index must be within 0.1 points of the published
+  rate over the last 24 months (CPI publishes it unadjusted; 0.04 points at most since 2024), and
+  each pace must reproduce 2% in its target month.
 
 ## Words on the page
 

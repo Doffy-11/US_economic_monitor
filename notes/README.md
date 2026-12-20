@@ -2,7 +2,7 @@
 
 ## My read
 
-One optional note per section, in `pulse.md`, `moved.md` or `breadth.md`:
+One optional note per section, in `pulse.md`, `moved.md`, `breadth.md` or `path.md`:
 
 ```
 ---

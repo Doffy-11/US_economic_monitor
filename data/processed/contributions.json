@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T20:08:11+00:00",
+ "generated": "2026-12-20T22:46:22+00:00",
  "inputs": [
   {
    "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
@@ -55,6 +55,62 @@
   },
   {
    "file": "bls/2026-12-20/timeseries_15b4741ebc.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_c3eba1a5f6.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_ad709ab433.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_4da783ad0e.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_a916bd1cb6.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_e7f28178d7.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_fe8aa1f0af.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_0f7f66a795.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_a8ec3f6559.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_770b1909b3.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_9e51d2eba4.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_721d318584.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_12db10a782.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_924d2885ce.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_1d18a3c9ff.json",
    "retrieved": "2026-12-20"
   },
   {

@@ -58,6 +58,9 @@ by side from 640 px and stack below that. No cards, shadows, gradients or icons.
 - On a phone, row names move above the row instead of shrinking the plot.
 - Tables sit behind a "Show all" toggle. 
 - A missing month breaks the line, and the note says why.
+- Scenarios sit on a light grey ground labelled "Scenarios", after the last published month, and
+  the section carries a boxed label: "Arithmetic scenarios, not forecasts".
+- A thin grey line beside a core line is the same measure counted by categories, not spending.
 - Source, notes and a CSV link sit under every chart and table.
 
 ## Numbers and words

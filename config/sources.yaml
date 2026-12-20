@@ -113,7 +113,15 @@ checks:
     # Core spending covered by components with a 12-month rate. Below 100 for CPI because of
     # items with no published index; above 100 for PCE because subtracted lines are left out.
     coverage_percent: {cpi: [95, 100.5], pce: [98, 103]}
+    # The finest categories are not all published every month. A missing one is left out and
+    # named on the page; these floors catch a broader loss.
+    fine_coverage_percent: {cpi: [94, 100.5], pce: [98, 103]}
     sum_tolerance: 0.000001
+  path:
+    # 12-month core rate from the seasonally adjusted index, which the scenarios use, against
+    # the published rate over the last 24 months. CPI publishes it unadjusted.
+    window_months: 24
+    tolerance_pp: 0.1
   contributions:
     # BLS prints each item's effect on the all-items change with three decimals; BEA prints
     # contributions with two. Tolerances are that rounding plus a little index rounding.
@@ -748,3 +756,303 @@ series:
   - {id: DFTRRC, source: bea, table: U20405, name: "PCE spending: Foreign travel by U.S. residents", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
   - {id: DEXFRG, source: bea, table: U20404, name: "PCE price index: Less: expenditures in the United States by nonresidents", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
   - {id: DEXFRC, source: bea, table: U20405, name: "PCE spending: Less: expenditures in the United States by nonresidents", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: CUUR0000SEHH01, source: bls, name: "CPI-U: Floor coverings", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHH02, source: bls, name: "CPI-U: Window coverings", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHH02, source: bls, name: "CPI-U: Window coverings", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHH03, source: bls, name: "CPI-U: Other linens", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHH03, source: bls, name: "CPI-U: Other linens", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHJ01, source: bls, name: "CPI-U: Bedroom furniture", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHJ02, source: bls, name: "CPI-U: Living room, kitchen, and dining room furniture", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHJ03, source: bls, name: "CPI-U: Other furniture", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHJ03, source: bls, name: "CPI-U: Other furniture", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHK01, source: bls, name: "CPI-U: Major appliances", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHK01, source: bls, name: "CPI-U: Major appliances", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHK02, source: bls, name: "CPI-U: Other appliances", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHK02, source: bls, name: "CPI-U: Other appliances", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHL01, source: bls, name: "CPI-U: Clocks, lamps, and decorator items", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHL02, source: bls, name: "CPI-U: Indoor plants and flowers", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHL02, source: bls, name: "CPI-U: Indoor plants and flowers", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHL03, source: bls, name: "CPI-U: Dishes and flatware", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHL04, source: bls, name: "CPI-U: Nonelectric cookware and tableware", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHL04, source: bls, name: "CPI-U: Nonelectric cookware and tableware", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHM01, source: bls, name: "CPI-U: Tools, hardware and supplies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHM01, source: bls, name: "CPI-U: Tools, hardware and supplies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHM02, source: bls, name: "CPI-U: Outdoor equipment and supplies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHM02, source: bls, name: "CPI-U: Outdoor equipment and supplies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHN01, source: bls, name: "CPI-U: Household cleaning products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHN01, source: bls, name: "CPI-U: Household cleaning products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHN02, source: bls, name: "CPI-U: Household paper products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHN03, source: bls, name: "CPI-U: Miscellaneous household products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHN03, source: bls, name: "CPI-U: Miscellaneous household products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAA01, source: bls, name: "CPI-U: Men's suits, sport coats, and outerwear", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAA01, source: bls, name: "CPI-U: Men's suits, sport coats, and outerwear", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAA02, source: bls, name: "CPI-U: Men's underwear, nightwear, swimwear and accessories", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAA02, source: bls, name: "CPI-U: Men's underwear, nightwear, swimwear and accessories", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAA03, source: bls, name: "CPI-U: Men's shirts and sweaters", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAA03, source: bls, name: "CPI-U: Men's shirts and sweaters", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAA04, source: bls, name: "CPI-U: Men's pants and shorts", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAA04, source: bls, name: "CPI-U: Men's pants and shorts", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAB, source: bls, name: "CPI-U: Boys' apparel", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAB, source: bls, name: "CPI-U: Boys' apparel", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAC01, source: bls, name: "CPI-U: Women's outerwear", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAC01, source: bls, name: "CPI-U: Women's outerwear", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAC02, source: bls, name: "CPI-U: Women's dresses", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAC02, source: bls, name: "CPI-U: Women's dresses", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAC03, source: bls, name: "CPI-U: Women's suits and separates", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAC03, source: bls, name: "CPI-U: Women's suits and separates", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAC04, source: bls, name: "CPI-U: Women's underwear, nightwear, swimwear and accessories", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAC04, source: bls, name: "CPI-U: Women's underwear, nightwear, swimwear and accessories", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAD, source: bls, name: "CPI-U: Girls' apparel", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAD, source: bls, name: "CPI-U: Girls' apparel", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAE01, source: bls, name: "CPI-U: Men's footwear", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAE01, source: bls, name: "CPI-U: Men's footwear", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAE02, source: bls, name: "CPI-U: Boys' and girls' footwear", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAE02, source: bls, name: "CPI-U: Boys' and girls' footwear", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAE03, source: bls, name: "CPI-U: Women's footwear", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAE03, source: bls, name: "CPI-U: Women's footwear", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAG01, source: bls, name: "CPI-U: Watches", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAG01, source: bls, name: "CPI-U: Watches", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAG02, source: bls, name: "CPI-U: Jewelry", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAG02, source: bls, name: "CPI-U: Jewelry", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETC01, source: bls, name: "CPI-U: Tires", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETC01, source: bls, name: "CPI-U: Tires", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETC02, source: bls, name: "CPI-U: Vehicle accessories other than tires", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMF01, source: bls, name: "CPI-U: Prescription drugs", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEMF01, source: bls, name: "CPI-U: Prescription drugs", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMF02, source: bls, name: "CPI-U: Nonprescription drugs", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEMF02, source: bls, name: "CPI-U: Nonprescription drugs", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMG, source: bls, name: "CPI-U: Medical equipment and supplies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERA01, source: bls, name: "CPI-U: Televisions", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERA01, source: bls, name: "CPI-U: Televisions", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERA03, source: bls, name: "CPI-U: Other video equipment", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERA03, source: bls, name: "CPI-U: Other video equipment", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERA05, source: bls, name: "CPI-U: Audio equipment", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERA05, source: bls, name: "CPI-U: Audio equipment", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERB01, source: bls, name: "CPI-U: Pets and pet products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERB01, source: bls, name: "CPI-U: Pets and pet products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERC01, source: bls, name: "CPI-U: Sports vehicles including bicycles", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERC01, source: bls, name: "CPI-U: Sports vehicles including bicycles", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERC02, source: bls, name: "CPI-U: Sports equipment", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERC02, source: bls, name: "CPI-U: Sports equipment", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERD01, source: bls, name: "CPI-U: Photographic equipment and supplies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERD01, source: bls, name: "CPI-U: Photographic equipment and supplies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERE01, source: bls, name: "CPI-U: Toys", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERE01, source: bls, name: "CPI-U: Toys", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERE02, source: bls, name: "CPI-U: Sewing machines, fabric and supplies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERE02, source: bls, name: "CPI-U: Sewing machines, fabric and supplies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERE03, source: bls, name: "CPI-U: Music instruments and accessories", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERE03, source: bls, name: "CPI-U: Music instruments and accessories", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERG01, source: bls, name: "CPI-U: Newspapers and magazines", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERG02, source: bls, name: "CPI-U: Recreational books", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEA, source: bls, name: "CPI-U: Educational books and supplies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEEA, source: bls, name: "CPI-U: Educational books and supplies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEE01, source: bls, name: "CPI-U: Computers, peripherals, and smart home assistants", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEEE01, source: bls, name: "CPI-U: Computers, peripherals, and smart home assistants", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEE02, source: bls, name: "CPI-U: Computer software and accessories", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEE04, source: bls, name: "CPI-U: Telephone hardware, calculators, and other consumer information items", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEEE04, source: bls, name: "CPI-U: Telephone hardware, calculators, and other consumer information items", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFW01, source: bls, name: "CPI-U: Beer, ale, and other malt beverages at home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFW01, source: bls, name: "CPI-U: Beer, ale, and other malt beverages at home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFW02, source: bls, name: "CPI-U: Distilled spirits at home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFW02, source: bls, name: "CPI-U: Distilled spirits at home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFW03, source: bls, name: "CPI-U: Wine at home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFW03, source: bls, name: "CPI-U: Wine at home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFX, source: bls, name: "CPI-U: Alcoholic beverages away from home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFX, source: bls, name: "CPI-U: Alcoholic beverages away from home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGA01, source: bls, name: "CPI-U: Cigarettes", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEGA01, source: bls, name: "CPI-U: Cigarettes", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGA02, source: bls, name: "CPI-U: Tobacco products other than cigarettes", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGB01, source: bls, name: "CPI-U: Hair, dental, shaving, and miscellaneous personal care products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGB02, source: bls, name: "CPI-U: Cosmetics, perfume, bath, nail preparations and implements", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHB01, source: bls, name: "CPI-U: Lodging while at school", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHB01, source: bls, name: "CPI-U: Lodging while at school", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHB02, source: bls, name: "CPI-U: Other lodging away from home including hotels and motels", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHB02, source: bls, name: "CPI-U: Other lodging away from home including hotels and motels", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHG01, source: bls, name: "CPI-U: Water and sewerage maintenance", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHG01, source: bls, name: "CPI-U: Water and sewerage maintenance", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHG02, source: bls, name: "CPI-U: Garbage and trash collection", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHG02, source: bls, name: "CPI-U: Garbage and trash collection", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHP01, source: bls, name: "CPI-U: Domestic services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHP02, source: bls, name: "CPI-U: Gardening and lawncare services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHP03, source: bls, name: "CPI-U: Moving, storage, freight expense", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHP03, source: bls, name: "CPI-U: Moving, storage, freight expense", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHP04, source: bls, name: "CPI-U: Repair of household items", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMC01, source: bls, name: "CPI-U: Physicians' services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEMC01, source: bls, name: "CPI-U: Physicians' services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMC02, source: bls, name: "CPI-U: Dental services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEMC02, source: bls, name: "CPI-U: Dental services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMC03, source: bls, name: "CPI-U: Eyeglasses and eye care", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEMC03, source: bls, name: "CPI-U: Eyeglasses and eye care", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMC04, source: bls, name: "CPI-U: Services by other medical professionals", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEMC04, source: bls, name: "CPI-U: Services by other medical professionals", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMD01, source: bls, name: "CPI-U: Hospital services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEMD01, source: bls, name: "CPI-U: Hospital services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMD02, source: bls, name: "CPI-U: Nursing homes and adult day services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEMD02, source: bls, name: "CPI-U: Nursing homes and adult day services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMD03, source: bls, name: "CPI-U: Home health care", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETD01, source: bls, name: "CPI-U: Motor vehicle body work", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETD02, source: bls, name: "CPI-U: Motor vehicle maintenance and servicing", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETD03, source: bls, name: "CPI-U: Motor vehicle repair", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETD03, source: bls, name: "CPI-U: Motor vehicle repair", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETF01, source: bls, name: "CPI-U: State motor vehicle registration and license fees", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETF03, source: bls, name: "CPI-U: Parking and other fees", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETF03, source: bls, name: "CPI-U: Parking and other fees", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERA02, source: bls, name: "CPI-U: Cable, satellite, and live streaming television service", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERA02, source: bls, name: "CPI-U: Cable, satellite, and live streaming television service", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERA04, source: bls, name: "CPI-U: Purchase, subscription, and rental of video", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERA06, source: bls, name: "CPI-U: Recorded music and music subscriptions", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERB02, source: bls, name: "CPI-U: Pet services including veterinary", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERB02, source: bls, name: "CPI-U: Pet services including veterinary", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERD02, source: bls, name: "CPI-U: Photographers and photo processing", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERF01, source: bls, name: "CPI-U: Club membership for shopping clubs, fraternal, or other organizations, or participant sports fees", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERF01, source: bls, name: "CPI-U: Club membership for shopping clubs, fraternal, or other organizations, or participant sports fees", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERF02, source: bls, name: "CPI-U: Admissions", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERF02, source: bls, name: "CPI-U: Admissions", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERF03, source: bls, name: "CPI-U: Fees for lessons or instructions", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERF03, source: bls, name: "CPI-U: Fees for lessons or instructions", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEB01, source: bls, name: "CPI-U: College tuition and fees", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEEB01, source: bls, name: "CPI-U: College tuition and fees", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEB02, source: bls, name: "CPI-U: Elementary and high school tuition and fees", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEEB02, source: bls, name: "CPI-U: Elementary and high school tuition and fees", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEB03, source: bls, name: "CPI-U: Day care and preschool", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEEB03, source: bls, name: "CPI-U: Day care and preschool", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEB04, source: bls, name: "CPI-U: Technical and vocational school tuition and fixed fees", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEEB04, source: bls, name: "CPI-U: Technical and vocational school tuition and fixed fees", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEC01, source: bls, name: "CPI-U: Postage", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEEC01, source: bls, name: "CPI-U: Postage", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEC02, source: bls, name: "CPI-U: Delivery services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEEC02, source: bls, name: "CPI-U: Delivery services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEED03, source: bls, name: "CPI-U: Wireless telephone services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEED04, source: bls, name: "CPI-U: Residential telephone services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGD01, source: bls, name: "CPI-U: Legal services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEGD01, source: bls, name: "CPI-U: Legal services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGD02, source: bls, name: "CPI-U: Funeral expenses", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEGD02, source: bls, name: "CPI-U: Funeral expenses", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGD03, source: bls, name: "CPI-U: Laundry and dry cleaning services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEGD03, source: bls, name: "CPI-U: Laundry and dry cleaning services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGD04, source: bls, name: "CPI-U: Apparel services other than laundry and dry cleaning", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGD05, source: bls, name: "CPI-U: Financial services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEGD05, source: bls, name: "CPI-U: Financial services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: IA001081, source: bea, table: U20404, name: "PCE price index: New domestic light trucks", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: LA001081, source: bea, table: U20405, name: "PCE spending: New domestic light trucks", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: IA001083, source: bea, table: U20404, name: "PCE price index: New foreign light trucks", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: LA001083, source: bea, table: U20405, name: "PCE spending: New foreign light trucks", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DARTRG, source: bea, table: U20404, name: "PCE price index: Government employees' expenditures abroad", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DARTRC, source: bea, table: U20405, name: "PCE spending: Government employees' expenditures abroad", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DARSRG, source: bea, table: U20404, name: "PCE price index: Private employees' expenditures abroad", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DARSRC, source: bea, table: U20405, name: "PCE spending: Private employees' expenditures abroad", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DHHCRG, source: bea, table: U20404, name: "PCE price index: Home health care", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DHHCRC, source: bea, table: U20405, name: "PCE spending: Home health care", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMLBRG, source: bea, table: U20404, name: "PCE price index: Medical laboratories", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMLBRC, source: bea, table: U20405, name: "PCE spending: Medical laboratories", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOMSRG, source: bea, table: U20404, name: "PCE price index: Specialty outpatient care facilities and health and allied services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOMSRC, source: bea, table: U20405, name: "PCE spending: Specialty outpatient care facilities and health and allied services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOMORG, source: bea, table: U20404, name: "PCE price index: All other professional medical services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOMORC, source: bea, table: U20405, name: "PCE spending: All other professional medical services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNPNRG, source: bea, table: U20404, name: "PCE price index: Nonprofit nursing homes' services to households", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNPNRC, source: bea, table: U20405, name: "PCE spending: Nonprofit nursing homes' services to households", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFPNRG, source: bea, table: U20404, name: "PCE price index: Proprietary and government nursing homes", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFPNRC, source: bea, table: U20405, name: "PCE spending: Proprietary and government nursing homes", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DALERG, source: bea, table: U20404, name: "PCE price index: Auto leasing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DALERC, source: bea, table: U20405, name: "PCE spending: Auto leasing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTLERG, source: bea, table: U20404, name: "PCE price index: Truck leasing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTLERC, source: bea, table: U20405, name: "PCE spending: Truck leasing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCTVRG, source: bea, table: U20404, name: "PCE price index: Cable, satellite, and other live television services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCTVRC, source: bea, table: U20405, name: "PCE spending: Cable, satellite, and other live television services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFDVRG, source: bea, table: U20404, name: "PCE price index: Photo processing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFDVRC, source: bea, table: U20405, name: "PCE spending: Photo processing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPICRG, source: bea, table: U20404, name: "PCE price index: Photo studios", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPICRC, source: bea, table: U20405, name: "PCE spending: Photo studios", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DAPIRG, source: bea, table: U20404, name: "PCE price index: Repair and rental of audio-visual, photographic, and information processing equipment", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DAPIRC, source: bea, table: U20405, name: "PCE spending: Repair and rental of audio-visual, photographic, and information processing equipment", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: IA000233, source: bea, table: U20404, name: "PCE price index: Video streaming and rental", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: LA000233, source: bea, table: U20405, name: "PCE spending: Video streaming and rental", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: IA000232, source: bea, table: U20404, name: "PCE price index: Audio streaming and radio services (including satellite radio)", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: LA000232, source: bea, table: U20405, name: "PCE spending: Audio streaming and radio services (including satellite radio)", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMLSRG, source: bea, table: U20404, name: "PCE price index: Meals at limited service eating places", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMLSRC, source: bea, table: U20405, name: "PCE spending: Meals at limited service eating places", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMOERG, source: bea, table: U20404, name: "PCE price index: Meals at other eating places", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMOERC, source: bea, table: U20405, name: "PCE spending: Meals at other eating places", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMDPRG, source: bea, table: U20404, name: "PCE price index: Meals at drinking places", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMDPRC, source: bea, table: U20405, name: "PCE spending: Meals at drinking places", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFEERG, source: bea, table: U20404, name: "PCE price index: Financial service charges and fees", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFEERC, source: bea, table: U20405, name: "PCE spending: Financial service charges and fees", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DDCERG, source: bea, table: U20404, name: "PCE price index: Exchange-listed equities", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DDCERC, source: bea, table: U20405, name: "PCE spending: Exchange-listed equities", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DDCORG, source: bea, table: U20404, name: "PCE price index: Other direct commissions", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DDCORC, source: bea, table: U20405, name: "PCE spending: Other direct commissions", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DICVRG, source: bea, table: U20404, name: "PCE price index: Over-the-counter equity securities", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DICVRC, source: bea, table: U20405, name: "PCE spending: Over-the-counter equity securities", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DICORG, source: bea, table: U20404, name: "PCE price index: Other imputed commissions", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DICORC, source: bea, table: U20405, name: "PCE spending: Other imputed commissions", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMUTRG, source: bea, table: U20404, name: "PCE price index: Mutual fund sales charges", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMUTRC, source: bea, table: U20405, name: "PCE spending: Mutual fund sales charges", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPMIRG, source: bea, table: U20404, name: "PCE price index: Portfolio management and investment advice services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPMIRC, source: bea, table: U20405, name: "PCE spending: Portfolio management and investment advice services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTRURG, source: bea, table: U20404, name: "PCE price index: Trust, fiduciary, and custody activities", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTRURC, source: bea, table: U20405, name: "PCE spending: Trust, fiduciary, and custody activities", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMINRG, source: bea, table: U20404, name: "PCE price index: Medical care and hospitalization", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMINRC, source: bea, table: U20405, name: "PCE spending: Medical care and hospitalization", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DIINRG, source: bea, table: U20404, name: "PCE price index: Income loss", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DIINRC, source: bea, table: U20405, name: "PCE spending: Income loss", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPWCRG, source: bea, table: U20404, name: "PCE price index: Workers' compensation", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPWCRC, source: bea, table: U20405, name: "PCE spending: Workers' compensation", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLOCRG, source: bea, table: U20404, name: "PCE price index: Land-line telephone services, local charges", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLOCRC, source: bea, table: U20405, name: "PCE spending: Land-line telephone services, local charges", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLDTRG, source: bea, table: U20404, name: "PCE price index: Land-line telephone services, long-distance charges", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLDTRC, source: bea, table: U20405, name: "PCE spending: Land-line telephone services, long-distance charges", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCELRG, source: bea, table: U20404, name: "PCE price index: Cellular telephone services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCELRC, source: bea, table: U20405, name: "PCE spending: Cellular telephone services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPSTRG, source: bea, table: U20404, name: "PCE price index: First-class postal service (by U.S. Postal Service)", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPSTRC, source: bea, table: U20405, name: "PCE spending: First-class postal service (by U.S. Postal Service)", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DODSRG, source: bea, table: U20404, name: "PCE price index: Other delivery services (by non-U.S. postal facilities)", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DODSRC, source: bea, table: U20405, name: "PCE spending: Other delivery services (by non-U.S. postal facilities)", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DINTRG, source: bea, table: U20404, name: "PCE price index: Internet access", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DINTRC, source: bea, table: U20405, name: "PCE spending: Internet access", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DELDRG, source: bea, table: U20404, name: "PCE price index: Homes for the elderly", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DELDRC, source: bea, table: U20405, name: "PCE spending: Homes for the elderly", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMENRG, source: bea, table: U20404, name: "PCE price index: Residential mental health and substance abuse", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMENRC, source: bea, table: U20405, name: "PCE spending: Residential mental health and substance abuse", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFAMRG, source: bea, table: U20404, name: "PCE price index: Individual and family services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFAMRC, source: bea, table: U20405, name: "PCE spending: Individual and family services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DVOCRG, source: bea, table: U20404, name: "PCE price index: Vocational rehabilitation services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DVOCRC, source: bea, table: U20405, name: "PCE spending: Vocational rehabilitation services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCFORG, source: bea, table: U20404, name: "PCE price index: Community food and housing / emergency / other relief services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCFORC, source: bea, table: U20405, name: "PCE spending: Community food and housing / emergency / other relief services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSIARG, source: bea, table: U20404, name: "PCE price index: Other social assistance, not elsewere classified", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSIARC, source: bea, table: U20405, name: "PCE spending: Other social assistance, not elsewere classified", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DAFTRG, source: bea, table: U20404, name: "PCE price index: Passenger fares for foreign travel", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DAFTRC, source: bea, table: U20405, name: "PCE spending: Passenger fares for foreign travel", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DUSTRG, source: bea, table: U20404, name: "PCE price index: U.S. travel outside the United States", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DUSTRC, source: bea, table: U20405, name: "PCE spending: U.S. travel outside the United States", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DUSSRG, source: bea, table: U20404, name: "PCE price index: U.S. student expenditures", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DUSSRC, source: bea, table: U20405, name: "PCE spending: U.S. student expenditures", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: CUUR0000SEAA, source: bls, name: "CPI-U: Men's apparel", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAA, source: bls, name: "CPI-U: Men's apparel", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAC, source: bls, name: "CPI-U: Women's apparel", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAC, source: bls, name: "CPI-U: Women's apparel", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFW, source: bls, name: "CPI-U: Alcoholic beverages at home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFW, source: bls, name: "CPI-U: Alcoholic beverages at home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHH, source: bls, name: "CPI-U: Window and floor coverings and other linens", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHH, source: bls, name: "CPI-U: Window and floor coverings and other linens", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHJ, source: bls, name: "CPI-U: Furniture and bedding", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHJ, source: bls, name: "CPI-U: Furniture and bedding", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHK, source: bls, name: "CPI-U: Appliances", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHK, source: bls, name: "CPI-U: Appliances", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHL, source: bls, name: "CPI-U: Other household equipment and furnishings", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHL, source: bls, name: "CPI-U: Other household equipment and furnishings", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHM, source: bls, name: "CPI-U: Tools, hardware, outdoor equipment and supplies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHM, source: bls, name: "CPI-U: Tools, hardware, outdoor equipment and supplies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHN, source: bls, name: "CPI-U: Housekeeping supplies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHN, source: bls, name: "CPI-U: Housekeeping supplies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHP, source: bls, name: "CPI-U: Household operations", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEMF, source: bls, name: "CPI-U: Medicinal drugs", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEMF, source: bls, name: "CPI-U: Medicinal drugs", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERC, source: bls, name: "CPI-U: Sporting goods", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERC, source: bls, name: "CPI-U: Sporting goods", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERE, source: bls, name: "CPI-U: Other recreational goods", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERE, source: bls, name: "CPI-U: Other recreational goods", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERF, source: bls, name: "CPI-U: Other recreation services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERF, source: bls, name: "CPI-U: Other recreation services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERG, source: bls, name: "CPI-U: Recreational reading materials", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERG, source: bls, name: "CPI-U: Recreational reading materials", units: "Index, base varies, SA", frequency: monthly, licence: bls}

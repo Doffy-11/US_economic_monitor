@@ -8,3 +8,6 @@ moved:
   few_months: 11                # a note names items averaged over fewer months than this
 breadth:
   limits_percent: [0, 2, 4, 6]  # limits of the 12-month inflation buckets; each includes its lower limit
+path:
+  targets: [2027-06, 2027-12, 2028-06]   # months by which the 12-month core rate reaches the goal
+  history_months: 24                     # history shown before the scenarios

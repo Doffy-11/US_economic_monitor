@@ -103,7 +103,7 @@ All Phase 1 measures are arithmetic on published indexes and weights. No models 
 | Deviation from own trend | measures/deviation.py | Component deviations add up to the aggregate's deviation |
 | Breadth buckets | measures/breadth.py | Spending shares add up to 100% |
 | Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
-| Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate |
+| Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate; labelled on the page as arithmetic scenarios, not forecasts |
 | Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist |
 | Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/trimmed.py | Compared internally with the Cleveland Fed series, which is never displayed; gaps reported |
 

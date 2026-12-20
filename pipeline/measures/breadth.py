@@ -1,16 +1,18 @@
 """Breadth and acceleration of core inflation. Definitions: docs/METHODS.md.
 
-Uses the core components of "What moved this month". Each month, spending is split by the
-component's 12-month inflation rate, and separately by whether its 3-month annualized rate is
-above its 12-month rate.
+Uses the finest published categories of core that do not overlap (config/categories.yaml,
+`breadth`). Each month, spending is split by the category's 12-month inflation rate, and by
+whether its 3-month annualized rate is above its 12-month rate. Done for core, and for core
+excluding shelter.
 """
 
 from bisect import bisect_right
 
-from pipeline.measures.contributions import GROUPS
 from pipeline.measures.rates import annualized
 from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
+
+SCOPES = {"core": ("core_goods", "shelter", "services_ex_shelter"), "core_ex_shelter": ("core_goods", "services_ex_shelter")}
 
 
 def cpi_source(data: RawData, index: dict):
@@ -37,17 +39,29 @@ def pce_source(data: RawData, index: dict):
             lambda item, month, horizon: annualized(prices[item["price"]], month, horizon))
 
 
-def split(weight, rate, items: list[dict], whole: dict, month: str, limits: list[float]) -> dict | None:
-    """Shares in percent of the spending covered; None if the index has no 12-month rate."""
-    total = weight(whole, month)
-    if rate(whole, month, 12) is None or total is None:
+def stand_ins(weight, rate, items: list[dict], parents: dict, month: str) -> tuple[list[dict], list[dict]]:
+    """Replace the children of a parent class by the parent in a month when a child is missing
+    and the parent has a weight and a 12-month rate. Returns the items and the parents used."""
+    usable = lambda i: weight(i, month) is not None and rate(i, month, 12) is not None  # noqa: E731
+    swapped = {p for p in parents if any(i.get("parent") == p and not usable(i) for i in items)}
+    swapped = {p for p in swapped if usable(parents[p])}
+    out = [i for i in items if i.get("parent") not in swapped]
+    used = [{**parents[p], "tag": next(i["tag"] for i in items if i.get("parent") == p)} for p in sorted(swapped)]
+    return out + used, used
+
+
+def split(weight, rate, items: list[dict], total: float | None, month: str, limits: list[float],
+          parents: dict | None = None) -> dict | None:
+    """Shares in percent of the spending covered; None without a total."""
+    if total is None:
         return None
-    rows, missing, absent = [], [], 0.0
+    listed = len(items)
+    items, used = stand_ins(weight, rate, items, parents or {}, month)
+    rows, missing = [], []
     for item in items:
         w, year = weight(item, month), rate(item, month, 12)
         if w is None or year is None:
-            missing.append(item)
-            absent += w or 0.0
+            missing.append({**item, "weight": w})
         else:
             rows.append((item, w, year, rate(item, month, 3)))
     if not rows:
@@ -57,12 +71,13 @@ def split(weight, rate, items: list[dict], whole: dict, month: str, limits: list
     for _, w, year, _ in rows:
         buckets[bisect_right(limits, year)] += 100 * w / covered
     paired = [(w, year, short) for _, w, year, short in rows if short is not None]
-    above = None
-    if rate(whole, month, 3) is not None and paired:
+    above = count = None
+    if paired:
         above = 100 * sum(w for w, year, short in paired if short > year) / sum(w for w, _, _ in paired)
+        count = 100 * sum(short > year for _, year, short in paired) / len(paired)
     return {
-        "buckets": buckets, "above": above, "coverage": 100 * covered / total,
-        "missing": missing, "missing_share": 100 * absent / total,
+        "buckets": buckets, "above": above, "count_above": count, "coverage": 100 * covered / total, "total": total,
+        "missing": missing, "parents": used, "listed": listed, "categories": len(items), "paired": len(paired),
         "unpaired": [item for item, _, _, short in rows if short is None],
         "components": [{"item": item, "share": 100 * w / covered, "year": year, "short": short,
                         "bucket": bisect_right(limits, year)} for item, w, year, short in rows],
@@ -70,28 +85,39 @@ def split(weight, rate, items: list[dict], whole: dict, month: str, limits: list
 
 
 def compute(data: RawData, categories: dict, page: dict) -> dict:
-    """{"cpi_core": {"family", "months": {month: split or None}}, ...}"""
+    """{"cpi_core": {...}, "cpi_core_ex_shelter": {...}, ...}; months without a core rate are None."""
     out, limits = {}, page["breadth"]["limits_percent"]
     for family, source in (("cpi", cpi_source), ("pce", pce_source)):
         index = categories[family]
         weight, rate = source(data, index)
-        # Lines BEA subtracts are not spending on a component, so they have no share.
-        items = [{**c, "tag": index["groups"][g]["tag"]} for g in GROUPS["core"]
-                 for c in index["groups"][g]["components"] if c.get("sign", 1) > 0]
-        whole = index["aggregates"]["core"]
-        levels = data.bls[whole["nsa"]] if family == "cpi" else data.bea["U20404"][whole["price"]]
-        months = {m: split(weight, rate, items, whole, m, limits) for m in sorted(levels)}
-        first = min(m for m, s in months.items() if s)
-        out[f"{family}_core"] = {"family": family, "months": {m: s for m, s in months.items() if m >= first}}
+        core, shelter = index["aggregates"]["core"], index["aggregates"]["shelter" if family == "cpi" else "housing"]
+        levels = data.bls[core["nsa"]] if family == "cpi" else data.bea["U20404"][core["price"]]
+        for scope, groups in SCOPES.items():
+            items = [{**c, "tag": index["breadth"][g]["tag"]} for g in groups for c in index["breadth"][g]["components"]]
+            parents = index["breadth"].get("parents", {})
+
+            def total(month):
+                # Months with no core rate have no split: the gap is the index's own.
+                if rate(core, month, 12) is None:
+                    return None
+                whole, roof = weight(core, month), weight(shelter, month)
+                if whole is None or roof is None:
+                    return None
+                return whole - (roof if scope == "core_ex_shelter" else 0)
+
+            months = {m: split(weight, rate, items, total(m), m, limits, parents) for m in sorted(levels)}
+            first = min(m for m, s in months.items() if s)
+            out[f"{family}_{scope}"] = {"family": family, "scope": scope,
+                                        "months": {m: s for m, s in months.items() if m >= first}}
     return out
 
 
 def check(result: dict, sources: dict) -> dict:
-    """Shares add up to 100, spending covered stays within limits, gaps are documented."""
+    """Shares add up to 100, enough spending is covered, months without a split are documented."""
     spec, problems, summary = sources["checks"]["breadth"], [], {}
-    listed = {(s, m) for gap in sources["known_item_gaps"] for s in gap["series"] for m in gap["months"]}
+    listed = {(s, m) for gap in sources.get("known_item_gaps", []) for s in gap["series"] for m in gap["months"]}
     for key, measure in result.items():
-        low, high = spec["coverage_percent"][measure["family"]]
+        low, high = spec["fine_coverage_percent"][measure["family"]]
         gaps = sources["known_gaps"][measure["family"]] or {}
         done = {m: s for m, s in measure["months"].items() if s}
         for month, s in measure["months"].items():
@@ -101,14 +127,15 @@ def check(result: dict, sources: dict) -> dict:
                 continue
             if abs(sum(s["buckets"]) - 100) > spec["sum_tolerance"]:
                 problems.append(f"{key} {month}: shares add up to {sum(s['buckets']):.4f}")
-            # Items missing for a documented reason count here; any other one fails below.
-            known = s["coverage"] + s["missing_share"]
+            # A category missing for a documented reason counts toward the floor; others do not.
+            documented = sum(
+                i["weight"] or 0.0 for i in s["missing"]
+                if {(i.get("nsa"), month), (i.get("nsa"), shift(month, -12))} & listed
+            )
+            known = s["coverage"] + 100 * documented / s["total"]
             if not low <= known <= high:
-                problems.append(f"{key} {month}: components cover {known:.1f}% of core")
-            for item in s["missing"]:
-                series = item.get("nsa") or item.get("price")
-                if not {(series, month), (series, shift(month, -12))} & listed:
-                    problems.append(f"{key} {month}: {item['name']} has no rate or weight")
+                problems.append(f"{key} {month}: categories cover {known:.1f}% of spending")
         cover = [s["coverage"] for s in done.values()]
-        summary[key] = {"from": min(done), "as_of": max(done), "coverage": [round(min(cover), 2), round(max(cover), 2)]}
+        summary[key] = {"from": min(done), "as_of": max(done), "categories": done[max(done)]["categories"],
+                        "coverage": [round(min(cover), 2), round(max(cover), 2)]}
     return {"check": "breadth", "status": "fail" if problems else "pass", "problems": problems, "summary": summary}
