@@ -9,6 +9,7 @@ export BLS_API_KEY=... BEA_API_KEY=...
 make update     # fetch, compute, validate, export (REFRESH=1 to download again today)
 make test
 make validate
+make preview    # build the page and serve it at http://localhost:4321 (needs Node)
 ```
 
 Raw downloads are not in git. Each run of the update workflow attaches them to a GitHub

@@ -1,0 +1,12 @@
+---
+const { chart, families } = Astro.props;
+---
+<div class="panels">
+  {families.map((f) => (
+    <div class="panel" data-chart={chart} data-family={f.id}>
+      <h4>{f.label}</h4>
+      <p class="readout"></p>
+      <div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file below.</noscript></div>
+    </div>
+  ))}
+</div>

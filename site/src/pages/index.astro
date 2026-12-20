@@ -1,0 +1,33 @@
+---
+import "../styles/page.css";
+import Pulse from "../components/Pulse.astro";
+import { readJson } from "../lib/data.js";
+import { day, month } from "../lib/format.js";
+
+const file = readJson("rates.json");
+const retrieved = file.inputs.map((i) => i.retrieved).sort().at(-1);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="US CPI and PCE inflation, from BLS and BEA data." />
+    <link rel="icon" href="data:," />
+    <title>US Inflation Monitor</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="masthead">
+        <h1>US Inflation Monitor</h1>
+        <p class="dates">CPI to {month(file.as_of.cpi_core)}. PCE to {month(file.as_of.pce_core)}. Data retrieved {day(retrieved)}.</p>
+      </header>
+      <Pulse file={file} />
+      <footer>
+        <p>Calculations from public data of the U.S. Bureau of Labor Statistics and the U.S. Bureau of Economic Analysis, which do not endorse this page.</p>
+        <p>Text and charts: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      </footer>
+    </main>
+  </body>
+</html>

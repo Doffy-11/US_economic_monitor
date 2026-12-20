@@ -12,13 +12,20 @@ change must be within the tolerance of the published one-decimal figure, for eac
 24 months. Both sides come from the current vintage. Changes that BLS printed earlier and
 later revised go to the revision log and never fail the check.
 
+## Annualized rates
+
+The change in the index over 1, 3, 6 or 12 months, compounded to a yearly rate:
+`(index now / index n months ago) ^ (12 / n) - 1`. Over 12 months this is simply the 12-month
+change. The exported 1 and 12-month rates are checked against the published changes.
+
 ## Missing months
 
 A change needs both of its months. If one was never published, the change is shown as a gap.
 Only gaps listed in `config/sources.yaml` are accepted; any other missing month fails the run.
 
-October 2025 CPI was never published, so one-month changes for October and November 2025 and
-twelve-month changes for October 2025 and October 2026 do not exist. Our median and
+October 2025 CPI was never published, so no CPI rate can start or end there: for example the
+one-month changes for October and November 2025, the three-month rate for January 2026 and the
+twelve-month changes for October 2025 and October 2026. Our median and
 trimmed-mean CPI follow a different rule, below.
 
 ## CPI weights

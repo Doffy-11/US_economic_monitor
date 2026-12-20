@@ -85,7 +85,24 @@ def append_log(path: Path, rows: list[list]) -> int:
     return len(fresh)
 
 
-def export(data, result, earlier, sources, categories, folder: Path, log: Path, now) -> int:
+def write_rates(pulse: dict, folder: Path, stamp: dict, licences: dict) -> None:
+    """rates.csv for download and rates.json for the page, holding the same numbers."""
+    horizons = ["1m", "3m", "6m", "12m"]
+    rows, series = [], []
+    for key, item in pulse.items():
+        months = [[m, *(None if v is None else round(v, 4) for v in r.values())]
+                  for m, r in item["months"].items()]
+        as_of = max(m for m, *values in months if any(v is not None for v in values))
+        rows += [[key, *["" if v is None else v for v in row]] for row in months]
+        series.append({"id": key, "name": item["name"], "family": item["family"], "as_of": as_of,
+                       "attribution": licences["bls" if item["family"] == "cpi" else "bea"], "months": months})
+    write(folder / "rates.csv", to_csv(["series", "month", *(f"annualized_{h}" for h in horizons)], rows))
+    write(folder / "rates.json", json.dumps({
+        **stamp, "as_of": {s["id"]: s["as_of"] for s in series}, "units": "percent, annualized",
+        "columns": ["month", *horizons], "series": series}, separators=(",", ":")) + "\n")
+
+
+def export(data, result, pulse, earlier, sources, categories, folder: Path, log: Path, now) -> int:
     indexes, measures = index_rows(data, sources, categories), underlying_rows(result)
     today = now.date().isoformat()
     changed = revisions(read(folder / "indexes.csv"), indexes, today)
@@ -111,4 +128,5 @@ def export(data, result, earlier, sources, categories, folder: Path, log: Path, 
         **stamp, "as_of": {f: max(r["coverage"]) for f, r in result.items()},
         "label": "US Inflation Monitor calculations from BLS and BEA data",
         "method": "docs/METHODS.md", "units": "percent", "attribution": licences}, indent=2) + "\n")
+    write_rates(pulse, folder, stamp, licences)
     return count

@@ -1,0 +1,72 @@
+---
+import Panels from "./Panels.astro";
+import { month, rate } from "../lib/format.js";
+import * as text from "../lib/pulse.js";
+
+const { file } = Astro.props;
+const data = text.readings(file);
+const attributions = [...new Set(file.series.map((s) => s.attribution.replace(/^Source: /, "")))].join("; ");
+
+const families = ["cpi", "pce"].map((id) => {
+  const [headline, core] = [data[`${id}_headline`], data[`${id}_core`]];
+  return {
+    id,
+    label: `${id.toUpperCase()}, to ${month(core.asOf)}`,
+    asOf: core.asOf,
+    latest: { headline: headline.latest, core: core.latest },
+    history: core.months.map((row, i) => ({ month: row.month, headline: headline.months[i][12], core: row[12] })),
+  };
+});
+const rows = ["cpi_headline", "cpi_core", "pce_headline", "pce_core"].map((id) => ({ id, ...data[id] }));
+const horizons = [1, 3, 6, 12];
+const gaps = text.missingYearRates(data);
+const csv = `${import.meta.env.BASE_URL}data/rates.csv`.replace("//", "/");
+---
+<section id="pulse">
+  <h2>Pulse</h2>
+  <p class="lead">{text.lead(data)}</p>
+
+  <div class="readings">
+    <table>
+      <caption class="subtitle">Percent change over the period, annualized</caption>
+      <thead>
+        <tr><th scope="col"><span class="asof">Latest month</span></th>{horizons.map((h) => <th scope="col">{h}{h === 1 ? " month" : " months"}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr class:list={{ core: r.id.endsWith("core"), "group-end": r.id === "cpi_core" }}>
+            <th scope="row">{r.name} <span class="asof">{month(r.asOf)}</span></th>
+            {horizons.map((h) => <td>{rate(r.latest[h])}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="source">Source: {attributions}. CPI over 12 months is not seasonally adjusted; all other rates are. <a href={csv} download>Download CSV</a></p>
+  </div>
+
+  <figure>
+    <h3>{text.paceTitle(data)}</h3>
+    <p class="subtitle">{text.paceSubtitle(data)}</p>
+    <Panels chart="pace" families={families} />
+    <p class="source">Source: {attributions}. Shorter horizons show turns sooner but are noisier. <a href={csv} download>Download CSV</a></p>
+  </figure>
+
+  <figure>
+    <h3>{text.historyTitle(data)}</h3>
+    <p class="subtitle">Percent change from 12 months earlier.</p>
+    <div class="ranges" role="group" aria-label="Period shown">
+      {text.RANGES.map((r) => <button type="button" value={r.id} aria-pressed={String(r.id === text.DEFAULT_RANGE)}>{r.label}</button>)}
+    </div>
+    <Panels chart="history" families={families} />
+    <p class="source">
+      Source: {attributions}. The Federal Reserve’s 2% goal is for headline PCE inflation.{" "}
+      {gaps && `CPI has no 12-month rate for ${gaps}, because a month it needs was never published. `}
+      <a href={csv} download>Download CSV</a>
+    </p>
+  </figure>
+
+  <script type="application/json" id="pulse-data" set:html={JSON.stringify(families).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/charts.js";
+  </script>
+</section>
