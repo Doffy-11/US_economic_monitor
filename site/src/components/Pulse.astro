@@ -1,17 +1,20 @@
 ---
 import { month, rate } from "../lib/format.js";
 import * as text from "../lib/pulse.js";
+import { DEFAULT_RANGE, start } from "../lib/ranges.js";
+import MyRead from "./MyRead.astro";
+import Ranges from "./Ranges.astro";
 
-const { file } = Astro.props;
+const { file, release } = Astro.props;
 const data = text.readings(file);
 const attributions = [...new Set(file.series.map((s) => s.attribution.replace(/^Source: /, "")))].join("; ");
 const csv = `${import.meta.env.BASE_URL}data/rates.csv`.replace("//", "/");
 const years = file.reference_years.join("–");
-const horizons = [1, 3, 6, 12];
+const horizons = text.HORIZONS;
 const rows = ["cpi_headline", "cpi_core", "pce_headline", "pce_core"].map((id) => ({ id, ...data[id] }));
 
 const last = [data.cpi_core.asOf, data.pce_core.asOf].sort().at(-1);
-const from = text.RANGES.find((r) => r.id === text.DEFAULT_RANGE).from(last);
+const from = start(DEFAULT_RANGE, last);
 const gaps = [3, 12].map((h) => [h, text.missing(data.cpi_core, h, from)]).filter(([, months]) => months);
 const gapNote = gaps.length ? `Core CPI has no ${gaps.map(([h, m]) => `${h === 3 ? "three" : "12"}-month rate for ${m}`).join(", and no ")}, because a month it needs was never published. ` : "";
 
@@ -31,10 +34,11 @@ const rest = "Point at or tap a row for its numbers.";
 ---
 <section id="pulse">
   <h2>Pulse</h2>
-  <p class="lead">{text.lead(data, file)}</p>
+  <p class="facts">{text.facts(data)}</p>
+  <MyRead section="pulse" release={release} />
 
   <figure>
-    <h3>{text.dotsTitle(data, file)}</h3>
+    <h3>{text.TITLES.dots}</h3>
     <p class="subtitle">
       Percent change, annualized, over the latest 1, 3, 6 and 12 months. The number in each dot is the
       horizon in months. Solid line: the measure’s own {years} average. Dashed line: {file.goal}%.
@@ -69,11 +73,9 @@ const rest = "Point at or tap a row for its numbers.";
   </figure>
 
   <figure>
-    <h3>{text.pathTitle(data, file)}</h3>
+    <h3>{text.TITLES.path}</h3>
     <p class="subtitle">Core inflation over the latest 3 and 12 months. Percent, annualized.</p>
-    <div class="switches"><div class="choices" id="pulse-ranges" role="group" aria-label="Period shown">
-      {text.RANGES.map((r) => <button type="button" value={r.id} aria-pressed={String(r.id === text.DEFAULT_RANGE)}>{r.label}</button>)}
-    </div></div>
+    <Ranges id="pulse-ranges" />
     <div class="panels">
       {payload.paths.map((p) => (
         <div class="panel" data-path={p.id}>

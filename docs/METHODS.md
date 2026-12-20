@@ -36,8 +36,12 @@ the monthly change in the index. It is not annualized. For core, weights are sha
 
 **Average and range.** This month's contribution is compared with the mean, lowest and highest of
 the prior 12 months. Months with no published change are left out, never filled: for November 2026
-CPI the average uses 11 months, and 10 for motor vehicle insurance. A component is marked unusual
-when it is outside that range and at least 0.005 points from its average.
+CPI the average uses 11 months, and 10 for motor vehicle insurance. The page names any item
+averaged over fewer than 11 months.
+
+**Solid dot.** A component is marked when this month is outside that range and more than 0.02
+points from its average (`moved.marker_points` in `config/page.yaml`). The second condition keeps
+out small items that leave a narrow range. It is a visual marker, not a statistical test.
 
 **Not published separately.** What the listed components leave over. For CPI this is mostly
 household operations, which has a weight but no published index. Because it is the remainder,
@@ -49,13 +53,31 @@ restate effects when it revises seasonal factors. PCE contributions must match B
 over 24 months. The remainder and the sum of groups have their own limits. On 2026-12-20, 429 CPI
 and 504 PCE contributions matched.
 
+## Breadth and acceleration
+
+Covers core CPI and core PCE, using the core components of the contributions section.
+
+- **Buckets:** each component is placed by its unrounded 12-month inflation rate: below 0, 0 to 2,
+  2 to 4, 4 to 6, above 6. Each bucket includes its lower limit.
+- **3-month above 12-month:** the share of spending on components whose 3-month annualized rate is
+  above their 12-month rate. CPI 3-month rates are seasonally adjusted where BLS publishes an
+  adjusted index (health insurance, telephone services, motor vehicle fees, intracity transport,
+  personal care services and home insurance have none); 12-month CPI rates are not adjusted.
+- **Weights:** CPI relative importance from that month's row, which is the previous month's
+  weight (November 2025, which has none, uses the next row). PCE uses that month's nominal spending.
+- **Base:** shares are percent of the spending covered, so they add up to 100. CPI items with no
+  published index (about 1% of core) are not covered. Lines BEA subtracts (foreign visitors'
+  spending, gifts sent abroad) are left out, so PCE coverage is slightly above 100%.
+- **Gaps:** months with no 12-month rate for the index are blank. Where one component has no rate,
+  it is left out that month and named on the page: motor vehicle insurance in November 2025 and
+  November 2026. BLS also left out leased cars in 38 months between April 2020 and March 2025.
+  Every such month is listed in `config/sources.yaml`; any other missing rate fails the run.
+
 ## Words on the page
 
-Sentences are generated from the data with the thresholds in `config/page.yaml`. Core momentum is
-"building" or "fading" when the 3-month rate is at least 0.3 points above or below the 12-month
-rate, and "steady" otherwise. A monthly total is "close to its recent average" within 0.05 points.
-A component is named only when it is at least 0.02 points from its average. These are editorial
-choices, not statistical tests.
+Generated text states facts only: names, months and numbers. A test rejects verdict words.
+Interpretation is written by hand in `notes/` and shown as "My read" only when its date is the
+date of the latest release in the data, from `config/release_calendar.yaml`.
 
 ## Missing months
 

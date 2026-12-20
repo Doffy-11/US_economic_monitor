@@ -23,3 +23,18 @@ export function reports(node, readout, text) {
   for (const event of ["pointerenter", "focus"]) node.addEventListener(event, () => (readout.textContent = text));
   for (const event of ["pointerleave", "blur"]) node.addEventListener(event, () => (readout.textContent = rest));
 }
+
+/** Labels in the right margin, pushed apart where they would touch. */
+export function spread(ends) {
+  const spots = ends.sort((a, b) => a.at - b.at);
+  for (let pass = 0; pass < 30; pass++) {
+    for (let i = 1; i < spots.length; i++) {
+      const overlap = 15 - (spots[i].at - spots[i - 1].at);
+      if (overlap > 0.1) {
+        spots[i - 1].at -= overlap / 2;
+        spots[i].at += overlap / 2;
+      }
+    }
+  }
+  return spots;
+}

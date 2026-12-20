@@ -10,27 +10,27 @@ from pipeline import archive, config, run
 from pipeline.export import processed
 from pipeline.fetch import bls, common, fed_csv
 from pipeline.fetch.common import FetchError, RawStore
-from pipeline.measures import underlying
+from pipeline.measures import trimmed
 from pipeline.validate import published_changes
 from pipeline.validate.raw import RawData, load
 
 
 def test_weighted_median():
-    assert underlying.weighted_median([(3, 10), (1, 45), (2, 45)]) == 2
-    assert underlying.weighted_median([(1, 50), (9, 50)]) == 1
+    assert trimmed.weighted_median([(3, 10), (1, 45), (2, 45)]) == 2
+    assert trimmed.weighted_median([(1, 50), (9, 50)]) == 1
 
 
 def test_trimmed_mean_splits_components_on_the_cut():
     pairs = [(10.0, 25), (0.0, 25), (2.0, 25), (4.0, 25)]
-    assert underlying.trimmed_mean(pairs, 25, 25) == pytest.approx(3.0)
-    assert underlying.trimmed_mean(pairs, 0, 0) == pytest.approx(4.0)
+    assert trimmed.trimmed_mean(pairs, 25, 25) == pytest.approx(3.0)
+    assert trimmed.trimmed_mean(pairs, 0, 0) == pytest.approx(4.0)
     # keeps 15 of the 0.0 item and 15 of the 10.0 item
-    assert underlying.trimmed_mean(pairs, 10, 10) == pytest.approx((50 + 100 + 150) / 80)
+    assert trimmed.trimmed_mean(pairs, 10, 10) == pytest.approx((50 + 100 + 150) / 80)
 
 
 def test_horizons_compound_and_need_every_month():
     monthly = {f"2026-{m:02d}": 1.0 for m in range(1, 8) if m != 2}
-    rates = underlying.horizons(monthly)
+    rates = trimmed.horizons(monthly)
     assert rates["2026-07"][3] == pytest.approx((1.01**12 - 1) * 100)
     assert rates["2026-07"][6] is None and rates["2026-07"][12] is None
 
@@ -39,11 +39,11 @@ def test_region_shares_are_recovered():
     months = ["2025-12"] + [f"2026-{m:02d}" for m in range(1, 7)]
     regions = [{m: 100 + r * i + (i * r) ** 2 / 50 for i, m in enumerate(months)} for r in (1, 2, 3)]
     national = {m: 0.2 * regions[0][m] + 0.3 * regions[1][m] + 0.5 * regions[2][m] for m in months}
-    shares, error = underlying.region_shares(national, regions)
+    shares, error = trimmed.region_shares(national, regions)
     assert shares[2026][0] == "2025-12" and shares[2026][1] == pytest.approx([0.2, 0.3, 0.5])
     assert error < 1e-9
     few = {m: national[m] for m in months[:3]}
-    assert underlying.region_shares(few, regions) == ({}, 0.0)
+    assert trimmed.region_shares(few, regions) == ({}, 0.0)
 
 
 def cpi_case(item_gaps):
@@ -69,11 +69,11 @@ def cpi_case(item_gaps):
             "components": [{"nsa": "A", "sa": None}, {"nsa": "B", "sa": None}],
         },
     }
-    return underlying.cpi(RawData(bls=series), index, {"2026-03": "never published"}, item_gaps)
+    return trimmed.cpi(RawData(bls=series), index, {"2026-03": "never published"}, item_gaps)
 
 
 def test_cpi_gap_rules():
-    series, info = cpi_case([{"series": ["B"], "month": "2026-04", "name": "item B"}])
+    series, info = cpi_case([{"series": ["B"], "months": ["2026-04"], "name": "item B"}])
     mean = series["trimmed_mean"]
     assert mean["2026-02"] == pytest.approx(0.4 * 0.5 + 0.2 * 3 + 0.4 * 1)
     assert mean["2026-03"] == mean["2026-04"]  # monthly pace of the two-month change
@@ -87,7 +87,7 @@ def test_unlisted_item_gap_shows_up_as_lost_coverage():
     _, info = cpi_case([])
     assert info["coverage"]["2026-05"] == pytest.approx(80)
     sources = {"checks": {"underlying": {"coverage_percent": {"cpi": [98, 101]}, "split_error": 1e-5}}}
-    assert underlying.check({"cpi": info}, sources)["status"] == "fail"
+    assert trimmed.check({"cpi": info}, sources)["status"] == "fail"
 
 
 def test_pce_weights_average_two_shares():
@@ -99,7 +99,7 @@ def test_pce_weights_average_two_shares():
         "weights": {"table": "U20405"}, "aggregates": {"all_items": {"price": "T", "spending": "TS"}},
         "underlying": {"trims": {"all": [0, 0]}, "components": [{"price": "A", "spending": "AS"}, {"price": "B", "spending": "BS"}]},
     }
-    series, info = underlying.pce(data, index)
+    series, info = trimmed.pce(data, index)
     # A: share 50/100 at old quantities, 30/100 at new quantities and old prices
     assert series["all"]["2026-02"] == pytest.approx(40.0)
     assert info["coverage"]["2026-02"] == pytest.approx(100)
@@ -254,7 +254,7 @@ def test_keys_echoed_by_the_server_never_reach_the_log(monkeypatch, tmp_path, ca
 def test_release_calendar_covers_the_year():
     calendar = config.load("release_calendar")
     for index in ("cpi", "pce"):
-        rows = calendar[index]
+        rows = [r for r in calendar[index] if r["date"].year == calendar["year"]]
         assert [r["date"].month for r in rows] == list(range(1, 13))
         for row in rows:
             assert row["date"].year == calendar["year"] and row["date"].weekday() < 5

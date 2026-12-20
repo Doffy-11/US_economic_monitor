@@ -64,7 +64,7 @@ def test_gaps_add_up_even_when_one_item_has_a_hole():
     a = {m: 0.1 + i / 50 for i, m in enumerate(MONTHS) if i != 5}
     result = {"total": total, "groups": {"g": total}, "components": [({"name": "A", "short": "a"}, "g", a)],
               "other": {m: v - a.get(m, 0) for m, v in total.items()}}
-    s = c.summary(result, {"groups": {"g": {"name": "G"}}})
+    s = c.summary(result, {"groups": {"g": {"name": "G", "tag": "g"}}}, 0.02)
     for field in ("now", "usual", "gap"):
         assert s["components"][0][field] + s["other"][field] == pytest.approx(s["total"][field])
     assert s["components"][0]["months"] == 11 and s["total"]["months"] == 12
@@ -79,3 +79,11 @@ def test_every_component_has_a_distinct_label():
 
 def test_reference_average_is_a_compound_rate():
     assert rates.average({"2014-12": 100.0, "2019-12": 110.0}, [2015, 2019]) == pytest.approx((1.1**0.2 - 1) * 100)
+
+
+def test_marker_needs_both_the_range_and_the_threshold():
+    stats = {"now": 0.05, "low": 0.0, "high": 0.04, "gap": 0.03}
+    assert c.marked(stats, 0.02)
+    assert not c.marked(stats, 0.03)  # must exceed it
+    assert not c.marked({**stats, "high": 0.06}, 0.02)
+    assert c.marked({"now": -0.05, "low": -0.01, "high": 0.04, "gap": -0.06}, 0.02)

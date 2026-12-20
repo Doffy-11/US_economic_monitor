@@ -94,7 +94,7 @@ def cpi(data: RawData, index: dict, gaps: dict, item_gaps: list[dict]) -> tuple[
 
     out: dict[str, dict[str, float]] = {name: {} for name in spec["trims"]}
     coverage, notes = {}, {}
-    absent = {(s, g["month"]): g["name"] for g in item_gaps for s in g["series"]}
+    absent = {(s, m): g["name"] for g in item_gaps for s in g["series"] for m in g["months"]}
     months = sorted(level[everything])
     for month in months:
         if level[everything][month] is None:
@@ -115,9 +115,9 @@ def cpi(data: RawData, index: dict, gaps: dict, item_gaps: list[dict]) -> tuple[
             series, weight = item["sa"] or item["nsa"], importance(item["nsa"], base)
             moved = change(series)
             gap = absent.get((series, month)) or absent.get((series, base))
-            if moved is None and gap and weight is not None:
+            if moved is None and gap:
                 left_out.append(gap)
-                unpublished += weight
+                unpublished += weight or 0.0
             pairs.append((moved, weight))
         year = int(month[:4])
         known = [y for y in shares if y <= year]

@@ -123,15 +123,21 @@ def compute(data: RawData, categories: dict) -> dict:
     return out
 
 
-def summary(result: dict, index: dict) -> dict:
+def marked(stats: dict, points: float) -> bool:
+    """Solid dot: outside the prior range, and further than `points` from the average."""
+    outside = stats["now"] < stats["low"] or stats["now"] > stats["high"]
+    return outside and abs(stats["gap"]) > points
+
+
+def summary(result: dict, index: dict, points: float) -> dict:
     """The latest month of one measure, ready for the page. Gaps add up to the total's gap."""
     month = max(result["total"])
     total = describe(result["total"], month)
-    groups = [{"name": index["groups"][k]["name"], **stats}
+    groups = [{"name": index["groups"][k]["name"], "tag": index["groups"][k]["tag"], "marked": marked(stats, points), **stats}
               for k, h in result["groups"].items() if (stats := describe(h, month))]
     components = [
         {"name": item.get("short", item["name"]), "full_name": item["name"],
-         "group": index["groups"][key]["name"], **stats}
+         "tag": index["groups"][key]["tag"], "marked": marked(stats, points), **stats}
         for item, key, h in result["components"] if (stats := describe(h, month))
     ]
     # An item with a gap of its own is averaged over fewer months, so the remainder is taken
@@ -139,7 +145,7 @@ def summary(result: dict, index: dict) -> dict:
     other = describe(result["other"], month)
     for field in ("now", "usual", "gap"):
         other[field] = total[field] - sum(c[field] for c in components)
-    return {"as_of": month, "total": total, "groups": groups, "components": components, "other": other}
+    return {"as_of": month, "total": {**total, "marked": marked(total, points)}, "groups": groups, "components": components, "other": other}
 
 
 def check(data: RawData, sources: dict, categories: dict, computed: dict) -> dict:

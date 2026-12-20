@@ -1,8 +1,9 @@
 // Draws the two Pulse charts in the browser from the numbers embedded in the page.
 import * as Plot from "@observablehq/plot";
 import { month, rate } from "./format.js";
-import { DEFAULT_RANGE, RANGES, rowReadout } from "./pulse.js";
-import { el, onWidth, reports } from "./svg.js";
+import { rowReadout } from "./pulse.js";
+import { rangeButtons, start } from "./ranges.js";
+import { el, onWidth, reports, spread } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("pulse-data").textContent);
 const style = { background: "none", color: "var(--ink-2)", fontSize: "12px" };
@@ -80,21 +81,6 @@ const LINES = [
 ];
 const RIGHT = 92;
 
-/** Labels in the right margin, pushed apart where they would touch. */
-function spread(ends) {
-  const spots = ends.sort((a, b) => a.at - b.at);
-  for (let pass = 0; pass < 30; pass++) {
-    for (let i = 1; i < spots.length; i++) {
-      const overlap = 15 - (spots[i].at - spots[i - 1].at);
-      if (overlap > 0.1) {
-        spots[i - 1].at -= overlap / 2;
-        spots[i].at += overlap / 2;
-      }
-    }
-  }
-  return spots;
-}
-
 function showLines(node, row) {
   node.replaceChildren(document.createTextNode(month(row.month)));
   for (const line of LINES) {
@@ -108,7 +94,7 @@ function showLines(node, row) {
 
 function drawPath(range) {
   const last = page.paths.map((p) => p.asOf).sort().at(-1);
-  const from = RANGES.find((r) => r.id === range).from(last);
+  const from = start(range, last);
   const paths = page.paths.map((p) => ({ ...p, rows: p.rows.filter((r) => r.month >= from).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) })) }));
   const all = paths.flatMap((p) => p.rows.flatMap((r) => [r.short, r.year])).filter((v) => v !== null);
   const domain = [Math.min(0, Math.floor(Math.min(...all))), Math.ceil(Math.max(...all))];
@@ -147,25 +133,7 @@ function drawPath(range) {
   }
 }
 
-/* ---- Range buttons, kept in the address so a link reproduces the view ---- */
-
-const buttons = [...document.querySelectorAll("#pulse-ranges button")];
-const asked = new URLSearchParams(location.search).get("range");
-let current = RANGES.some((r) => r.id === asked) ? asked : DEFAULT_RANGE;
-const draw = () => {
-  for (const b of buttons) b.setAttribute("aria-pressed", String(b.value === current));
-  drawPath(current);
-};
-for (const button of buttons) {
-  button.addEventListener("click", () => {
-    current = button.value;
-    const url = new URL(location.href);
-    if (current === DEFAULT_RANGE) url.searchParams.delete("range");
-    else url.searchParams.set("range", current);
-    history.replaceState(null, "", url);
-    draw();
-  });
-}
+const draw = rangeButtons("pulse-ranges", "range", drawPath);
 onWidth(document.getElementById("pulse-dots"), (width) => {
   drawDots(width);
   draw();

@@ -1,33 +1,31 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import * as breadth from "../src/lib/breadth.js";
 import { readJson } from "../src/lib/data.js";
 import * as moved from "../src/lib/moved.js";
+import * as pulse from "../src/lib/pulse.js";
 
-const wording = { ordinary_points: 0.05, notable_points: 0.02 };
-const row = (name, gap, extra = {}) => ({ name, now: 0.01 + gap, usual: 0.01, gap, low: 0, high: 0.02, ...extra });
-const measure = (family, gap, components, groups = []) => ({
-  family, measure: "core", as_of: "2026-11", components, groups,
-  total: { now: 0.25 + gap, usual: 0.25, gap, low: 0, high: 1, months: 12 },
-  other: { now: 0, usual: 0, gap: 0, low: 0, high: 0 },
+const file = readJson("contributions.json");
+
+test("facts line", () => {
+  const m = {
+    family: "cpi", measure: "core", as_of: "2026-11", total: { now: 0.245, usual: 0.2404 },
+    groups: [{ tag: "core goods", now: -0.027 }, { tag: "shelter", now: 0.182 }],
+  };
+  assert.match(
+    moved.facts({ cpi_core: m, pce_core: { ...m, family: "pce", as_of: "2026-10" } }),
+    /^Core CPI, November 2026: 0\.2[45]% over one month \(core goods −0\.03, shelter \+0\.18 points\); average of the prior 12 months 0\.24%\. Core PCE, October 2026/,
+  );
 });
-const say = (m) => moved.lead({ cpi_core: m, pce_core: measure("pce", 0, []) }, wording);
 
-test("an ordinary total can hide offsetting moves", () => {
-  const text = say(measure("cpi", 0.01, [row("Hotels", 0.06), row("Car insurance", 0.04), row("Used cars", -0.04), row("Rent", 0.01)]));
-  assert.match(text, /^Core CPI came in close to its recent average in November 2026, but large moves cancelled out underneath: hotels and car insurance added more than usual, used cars less\./);
-  assert.match(text, /Core PCE came in close.*no component strayed far/);
-});
-
-test("an unusual total is explained by the side that drove it", () => {
-  const rows = [row("Hotels", 0.1), row("Used cars", -0.03)];
-  assert.match(say(measure("cpi", 0.07, rows)), /rose more than usual in November 2026, mainly because of hotels, partly offset by used cars\./);
-  assert.match(say(measure("cpi", -0.06, rows)), /rose less than usual in November 2026, mainly because of used cars, partly offset by hotels\./);
-  assert.match(say(measure("cpi", 0.2, [])), /no single component behind it/);
+test("the note names items averaged over few months", () => {
+  const m = { total: { months: 11 }, components: [{ name: "Car insurance", months: 10 }, { name: "Rent", months: 11 }] };
+  assert.equal(moved.averageNote(m, 11), "Averages use the 11 of the prior 12 months that have a published change. Fewer than 11 months: car insurance (10). ");
+  assert.equal(moved.averageNote({ total: { months: 12 }, components: [{ name: "Rent", months: 12 }] }, 11), "");
 });
 
 test("rows shown add up to the total, in both views", () => {
-  const file = readJson("contributions.json");
   for (const m of Object.values(file.measures)) {
     for (const all of [false, true]) {
       const rows = moved.componentRows(m, all);
@@ -37,27 +35,25 @@ test("rows shown add up to the total, in both views", () => {
       }
     }
     assert.equal(moved.componentRows(m, false).length, 13);
+    assert.ok(m.components.every((c) => ["shelter", "core goods", "core services", "energy", "food"].includes(c.tag)));
   }
 });
 
-test("two quiet totals are described once, with what each hides", () => {
-  const rows = [row("Lodging", 0.06), row("Used vehicles", -0.04)];
-  const text = moved.lead({ cpi_core: measure("cpi", 0.01, rows), pce_core: measure("pce", 0.02, rows) }, wording);
-  assert.match(text, /both came in close to their recent averages.*In CPI, lodging added more than usual, used vehicles less\. In PCE/);
+test("breadth shares add up and the facts line is complete", () => {
+  const data = readJson("breadth.json");
+  for (const m of Object.values(data.measures)) {
+    for (const r of breadth.rows(m)) if (r.shares[0] !== null) assert.ok(Math.abs(r.shares.reduce((a, b) => a + b) - 100) < 0.01);
+  }
+  assert.doesNotMatch(breadth.facts(data), /null|NaN|undefined/);
 });
 
-test("the note names the component behind the most unusual group", () => {
-  const shelter = (gap) => [{ name: "Shelter", gap }];
-  const part = (name, gap) => row(name, gap, { group: "Shelter" });
-  const note = (gap, parts) => moved.groupNote(measure("cpi", 0, parts, shelter(gap)), wording);
-  assert.match(note(0.05, [part("Lodging", 0.06), part("Rent", -0.01)]), /^All of shelter’s excess came from lodging\./);
-  assert.match(note(-0.05, [part("Lodging", -0.03), part("Rent", -0.02)]), /^Most of shelter’s shortfall came from lodging\./);
-  assert.match(note(0.05, [part("Lodging", 0.02), part("Rent", 0.015), part("Other", 0.015)]), /^No single component/);
-  assert.equal(note(0.01, [part("Lodging", 0.01)]), "");
-});
-
-test("range flag", () => {
-  assert.equal(moved.unusual({ now: 0.03, low: 0, high: 0.02, gap: 0.02 }), true);
-  assert.equal(moved.unusual({ now: 0.02, low: 0, high: 0.02, gap: 0.02 }), false);
-  assert.equal(moved.unusual({ now: 0.021, low: 0, high: 0.02, gap: 0.004 }), false);
+test("generated text holds no verdicts", () => {
+  const rates = pulse.readings(readJson("rates.json"));
+  const data = readJson("breadth.json");
+  const text = [
+    pulse.facts(rates), ...Object.values(pulse.TITLES), moved.facts(file.measures),
+    ...Object.values(file.measures).flatMap((m) => [moved.groupTitle(m), moved.componentTitle(m), moved.subtitle(m), moved.averageNote(m, 11)]),
+    breadth.facts(data), ...Object.values(breadth.TITLES), breadth.notes(data, "2021-01", "buckets"), breadth.notes(data, "2021-01", "above"),
+  ].join(" ");
+  assert.doesNotMatch(text, /building|fading|mixed|steady|close to|soft|firm|faster|slower|strong|weak|usual|stood out|excess|shortfall|momentum|pickup|only/i);
 });

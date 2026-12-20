@@ -3,6 +3,7 @@
 import * as Plot from "@observablehq/plot";
 import { points } from "./format.js";
 import * as text from "./moved.js";
+import { setParam } from "./ranges.js";
 import { el, onWidth, reports } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("moved-data").textContent);
@@ -11,7 +12,7 @@ const COLUMNS = 104;
 
 function rangeChart(holder, readout, rows, width, color) {
   const wide = width >= 560;
-  const left = wide ? 216 : 4;
+  const left = wide ? 264 : 4;
   const step = wide ? 27 : 43;
   const top = 34;
   const height = top + rows.length * step + 26;
@@ -25,12 +26,13 @@ function rangeChart(holder, readout, rows, width, color) {
     layer.append(el("text", { ...head, x: width }, "Versus"), el("text", { ...head, x: width, y: 25 }, "average"));
     rows.forEach((r, i) => {
       const y = top + i * step + (wide ? step / 2 : step - 13);
-      const solid = text.unusual(r) && !r.rest;
+      const solid = Boolean(r.marked);
       const strong = r.total || solid;
       const row = el("g", { class: "row" });
       row.append(el("rect", { x: 0, y: top + i * step, width, height: step, fill: "transparent" }));
       if (r.total) row.append(el("line", { x1: 0, x2: width, y1: top + step, y2: top + step, stroke: "var(--rule)" }));
       row.append(el("text", { x: 0, y: wide ? y : y - 17, dy: "0.35em", "text-anchor": "start", "font-size": 13, "font-weight": strong ? 600 : 400, fill: r.rest ? "var(--ink-2)" : "var(--ink)", stroke: "var(--paper)", "stroke-width": 4, "paint-order": "stroke" }, r.name));
+      if (r.tag && r.full_name) row.lastChild.append(el("tspan", { dx: 7, fill: "var(--ink-2)", "font-size": 11, "font-weight": 400 }, r.tag));
       if (r.low !== undefined) row.append(el("line", { x1: x(r.low), x2: x(r.high), y1: y, y2: y, stroke: "var(--band)", "stroke-width": 8, "stroke-linecap": "butt" }));
       // A sum of many components has no comparable range: numbers only.
       if (!r.sum) row.append(el("line", { x1: x(r.usual), x2: x(r.usual), y1: y - 7, y2: y + 7, stroke: "var(--ink)", "stroke-width": 2 }));
@@ -75,7 +77,7 @@ function fillTable(m) {
   table.tHead.replaceChildren(line(head, "th"));
   table.tBodies[0].replaceChildren(
     line(cells(text.totalRow(m)), "td", true),
-    ...m.groups.flatMap((g) => [line(cells(g), "td", true), ...m.components.filter((c) => c.group === g.name).map((c) => line(cells(c), "td"))]),
+    ...m.groups.flatMap((g) => [line(cells(g), "td", true), ...m.components.filter((c) => c.tag === g.tag).map((c) => line(cells(c), "td"))]),
     line(cells({ ...m.other, name: "Not published separately" }), "td"),
   );
 }
@@ -93,11 +95,10 @@ function draw() {
   const m = page.measures[`${state.index}_${state.basis}`];
   const color = `var(--${state.basis})`;
   for (const b of document.querySelectorAll("#moved-switch button")) b.setAttribute("aria-pressed", String(state[b.name] === b.value));
-  byId("groups-title").textContent = text.groupTitle(m, page.wording);
-  byId("groups-note").textContent = text.groupNote(m, page.wording);
-  byId("components-title").textContent = text.componentTitle(m, page.wording);
+  byId("groups-title").textContent = text.groupTitle(m);
+  byId("components-title").textContent = text.componentTitle(m);
   for (const node of document.querySelectorAll(".moved-subtitle")) node.textContent = text.subtitle(m);
-  for (const node of document.querySelectorAll(".moved-average")) node.textContent = text.averageNote(m);
+  for (const node of document.querySelectorAll(".moved-average")) node.textContent = text.averageNote(m, page.few);
   for (const node of document.querySelectorAll(".moved-source")) node.textContent = `${m.attribution}. `;
   byId("moved-rest").hidden = m.family !== "cpi";
   byId("moved-more").textContent = state.all ? "Show only the largest differences" : `Show all ${m.components.length} components`;
@@ -108,12 +109,9 @@ function draw() {
 }
 
 function save() {
-  const url = new URL(location.href);
-  for (const [key, value, usual] of [["index", state.index, "cpi"], ["basis", state.basis, "core"], ["components", state.all ? "all" : "", ""]]) {
-    if (value === usual) url.searchParams.delete(key);
-    else url.searchParams.set(key, value);
-  }
-  history.replaceState(null, "", url);
+  setParam("index", state.index, "cpi");
+  setParam("basis", state.basis, "core");
+  setParam("components", state.all ? "all" : "", "");
   draw();
 }
 for (const button of document.querySelectorAll("#moved-switch button")) {

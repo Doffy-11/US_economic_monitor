@@ -14,6 +14,11 @@
   --core-soft: #cf8a73;
   --band: #dfe2e6;
   --axis: #8d949c;
+  --bucket-0: #a9b0b8;
+  --bucket-1: #e2a48f;
+  --bucket-2: #cf7a5c;
+  --bucket-3: #b5472a;
+  --bucket-4: #7f2b15;
   --serif: "Source Serif 4 Variable", Georgia, serif;
   --sans: "Inter Variable", system-ui, sans-serif;
 }
@@ -29,6 +34,11 @@
     --core-soft: #9c5a40;
     --band: #363c44;
     --axis: #737a83;
+    --bucket-0: #5c646e;
+    --bucket-1: #7a4632;
+    --bucket-2: #a85c3e;
+    --bucket-3: #d97a53;
+    --bucket-4: #f3ae91;
   }
 }
 
@@ -54,13 +64,15 @@ h1 { font-size: 1.375rem; line-height: 1.25; }
 section { padding-top: 2.5rem; }
 section + section { margin-top: 3.5rem; border-top: 1px solid var(--ink); }
 h2 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.01em; }
-.lead { font-size: 1.125rem; line-height: 1.55; margin: 0.75rem 0 0; max-width: 40rem; }
+.facts { margin: 0.75rem 0 0; }
+.read { margin: 1.25rem 0 0; padding-left: 1rem; border-left: 2px solid var(--ink); max-width: 40rem; }
+.read p { font-family: var(--serif); font-size: 1.125rem; line-height: 1.5; margin: 0.4rem 0 0; }
+.read .by { font: 600 0.8125rem/1.4 var(--sans); color: var(--ink-2); margin: 0; }
 
 figure { margin: 3rem 0 0; }
 h3 { font-size: 1.25rem; line-height: 1.3; }
 .subtitle { color: var(--ink-2); font-size: 0.875rem; line-height: 1.45; margin: 0.3rem 0 0; }
 .source { color: var(--ink-2); font-size: 0.75rem; line-height: 1.5; margin: 0.75rem 0 0; }
-.note { font-size: 1rem; margin: 0.5rem 0 0; max-width: 40rem; }
 .source a { white-space: nowrap; }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
@@ -79,6 +91,7 @@ tbody tr { border-bottom: 1px solid var(--grid); }
 .panel { min-width: 0; }
 .panel h4 { font: 600 0.8125rem/1.4 var(--sans); margin: 0; }
 .readout { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.4; min-height: 1.4em; margin: 0; }
+.readout.two { min-height: 2.8em; }
 .readout b { color: var(--ink); font-weight: 600; }
 .plot svg { display: block; overflow: visible; font-family: var(--sans); max-width: none; }
 .plot { touch-action: pan-y; }

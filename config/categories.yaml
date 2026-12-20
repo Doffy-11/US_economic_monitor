@@ -25,12 +25,14 @@ cpi:
   groups:
     food:
       name: "Food"
+      tag: food
       aggregate: {plus: [food]}
       components:
         - {name: "Food at home", nsa: CUUR0000SAF11, sa: CUSR0000SAF11}
         - {name: "Food away from home", nsa: CUUR0000SEFV, sa: CUSR0000SEFV}
     energy:
       name: "Energy"
+      tag: energy
       aggregate: {plus: [energy]}
       components:
         - {name: "Motor fuel", nsa: CUUR0000SETB, sa: CUSR0000SETB}
@@ -39,6 +41,7 @@ cpi:
         - {name: "Utility (piped) gas service", short: "Utility gas", nsa: CUUR0000SEHF02, sa: CUSR0000SEHF02}
     core_goods:
       name: "Core goods"
+      tag: core goods
       aggregate: {plus: [core_goods]}
       other: {reason: "Vehicle items BLS weights but does not publish as an index", max_weight: 0.1}
       components:
@@ -54,6 +57,7 @@ cpi:
         - {name: "Other goods", nsa: CUUR0000SAGC, sa: CUSR0000SAGC}
     shelter:
       name: "Shelter"
+      tag: shelter
       aggregate: {plus: [shelter]}
       components:
         - {name: "Rent of primary residence", short: "Rent", nsa: CUUR0000SEHA, sa: CUSR0000SEHA}
@@ -62,6 +66,7 @@ cpi:
         - {name: "Tenants' and household insurance", short: "Home insurance", nsa: CUUR0000SEHD, sa: null}
     services_ex_shelter:
       name: "Services ex shelter"
+      tag: core services
       aggregate: {plus: [core_services], minus: [shelter]}
       other: {reason: "Household operations, not currently published as an index", max_weight: 1.0}
       components:
@@ -162,6 +167,7 @@ pce:
   groups:
     food:
       name: "Food"
+      tag: food
       aggregate: {plus: [food]}
       components:
         - {name: "Food and nonalcoholic beverages purchased for off-premises consumption", short: "Groceries", price: DTFDRG, spending: DTFDRC}
@@ -169,6 +175,7 @@ pce:
         - {name: "Food produced and consumed on farms", short: "Farm food", price: DFFDRG, spending: DFFDRC}
     energy:
       name: "Energy"
+      tag: energy
       aggregate: {plus: [energy]}
       components:
         - {name: "Gasoline and other energy goods", short: "Gasoline and other fuels", price: DGOERG, spending: DGOERC}
@@ -176,6 +183,7 @@ pce:
         - {name: "Natural gas", short: "Utility gas", price: DGHERG, spending: DGHERC}
     core_goods:
       name: "Core goods"
+      tag: core goods
       aggregate: {plus: [core_goods]}
       components:
         - {name: "New motor vehicles", short: "New vehicles", price: DNMVRG, spending: DNMVRC}
@@ -196,6 +204,7 @@ pce:
         - {name: "Less: personal remittances in kind to nonresidents", short: "Gifts sent abroad (subtracted)", price: DREMRG, spending: DREMRC, sign: -1}
     shelter:
       name: "Shelter (housing)"
+      tag: shelter
       aggregate: {plus: [housing]}
       components:
         - {name: "Rental of tenant-occupied nonfarm housing", short: "Rent", price: DTENRG, spending: DTENRC}
@@ -204,6 +213,7 @@ pce:
         - {name: "Group housing", price: DGRHRG, spending: DGRHRC}
     services_ex_shelter:
       name: "Services ex shelter"
+      tag: core services
       aggregate: {plus: [core_services], minus: [housing]}
       components:
         - {name: "Water supply and sanitation", short: "Water, sewer and trash", price: DWRSRG, spending: DWRSRC}

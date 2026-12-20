@@ -69,7 +69,14 @@ known_gaps:
 # Single items BLS did not publish in a month when the total was published. Our median and
 # trimmed-mean CPI leave the item out of any change that needs the month, and say so.
 known_item_gaps:
-  - {series: [CUUR0000SETE, CUSR0000SETE], month: 2025-11, name: "motor vehicle insurance"}
+  - {series: [CUUR0000SETE, CUSR0000SETE], months: [2025-11], name: "motor vehicle insurance"}
+  - series: [CUUR0000SETA03, CUSR0000SETA03]
+    name: "leased cars and trucks"
+    months: [2020-04, 2020-06, 2020-07, 2020-09, 2020-10, 2020-11, 2020-12, 2021-02, 2021-03,
+      2021-04, 2021-05, 2021-06, 2021-07, 2021-08, 2021-09, 2021-10, 2021-11, 2021-12,
+      2022-01, 2022-02, 2022-03, 2022-04, 2022-05, 2022-08, 2023-02, 2023-10, 2023-11,
+      2023-12, 2024-02, 2024-04, 2024-06, 2024-08, 2024-10, 2024-11, 2024-12, 2025-01,
+      2025-02, 2025-03]
 
 checks:
   published_changes:
@@ -102,6 +109,11 @@ checks:
       cpi_median: {monthly_change: 0.11, change_12m: 0.33}
       cpi_trimmed_mean: {monthly_change: 0.04, change_12m: 0.11}
       pce_median: {monthly_change: 0.125, change_12m: 0.32}
+  breadth:
+    # Core spending covered by components with a 12-month rate. Below 100 for CPI because of
+    # items with no published index; above 100 for PCE because subtracted lines are left out.
+    coverage_percent: {cpi: [95, 100.5], pce: [98, 103]}
+    sum_tolerance: 0.000001
   contributions:
     # BLS prints each item's effect on the all-items change with three decimals; BEA prints
     # contributions with two. Tolerances are that rounding plus a little index rounding.
