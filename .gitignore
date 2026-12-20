@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.env
+.DS_Store
+node_modules/
+site/dist/
+
+# Raw downloads are release assets, listed in data/raw_manifest.csv.
+data/raw/
+data/archive/
+# One report per run, also release assets. revisions.csv is tracked.
+data/validation/*.json
+# Internal comparison data: never commit.
+data/internal/

@@ -1,0 +1,128 @@
+"""HTTP access and the raw data store shared by all fetchers.
+
+Raw files are write-once: data/raw/<source>/<retrieval date>/<name>_<request id>.json,
+with a .meta sidecar. A second download on the same day gets an _r2, _r3... suffix.
+The one change ever made to a response is removing an API key the server echoed back.
+"""
+
+import hashlib
+import json
+import os
+import re
+import time
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+import requests
+
+REDACTED = b"REDACTED"
+_NAME = re.compile(r"^(?P<stem>.+_[0-9a-f]{10})(?:_r(?P<rev>\d+))?\.json$")
+
+
+class FetchError(RuntimeError):
+    pass
+
+
+def redact_all(text: str) -> str:
+    """Remove every configured key from text about to be printed."""
+    for name in ("BLS_API_KEY", "BEA_API_KEY", "FRED_API_KEY"):
+        text = redact(text.encode(), os.environ.get(name)).decode()
+    return text
+
+
+def redact(text: bytes, secret: str | None) -> bytes:
+    if not secret:
+        return text
+    return re.sub(re.escape(secret.encode()), REDACTED, text, flags=re.IGNORECASE)
+
+
+def http(method: str, url: str, *, secret: str | None = None, retries: int = 3, **kwargs) -> bytes:
+    """Return the response body. Errors never include the key, which may be in the URL."""
+    problem = ""
+    for attempt in range(retries):
+        if attempt:
+            time.sleep(2**attempt)
+        try:
+            response = requests.request(method, url, timeout=120, **kwargs)
+        except requests.RequestException as exc:
+            problem = redact(str(exc).encode(), secret).decode()
+            continue
+        if response.status_code == 200:
+            return response.content
+        body = redact(response.content[:300], secret).decode(errors="replace")
+        problem = f"HTTP {response.status_code}: {body}"
+        if response.status_code != 429 and response.status_code < 500:
+            break
+    raise FetchError(f"{url}: {problem}") from None
+
+
+def parse_json(body: bytes, label: str) -> dict:
+    try:
+        return json.loads(body)
+    except ValueError:
+        raise FetchError(f"{label}: response is not JSON") from None
+
+
+def retrieved_at(path: Path) -> str:
+    return json.loads(path.with_suffix(".meta").read_text(encoding="utf-8"))["retrieved_at"]
+
+
+class RawStore:
+    def __init__(self, root: Path, source: str, today: date | None = None):
+        self.dir = Path(root) / source
+        self.today = today or datetime.now(UTC).date()
+
+    @staticmethod
+    def stem(name: str, request: dict) -> str:
+        digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+        return f"{name}_{digest[:10]}"
+
+    def files(self) -> list[tuple[date, int, str, Path]]:
+        """Every stored download, oldest first: (retrieval date, revision, stem, path)."""
+        found = []
+        for path in self.dir.glob("*/*.json"):
+            match = _NAME.match(path.name)
+            if match:
+                day = date.fromisoformat(path.parent.name)
+                found.append((day, int(match["rev"] or 1), match["stem"], path))
+        return sorted(found)
+
+    def latest(self) -> list[Path]:
+        """Newest copy of each distinct request, oldest first."""
+        newest = {stem: path for _, _, stem, path in self.files()}
+        return sorted(newest.values(), key=lambda p: (retrieved_at(p), p.name))
+
+    def cached(self, name: str, request: dict, max_age_days: int) -> Path | None:
+        stem = self.stem(name, request)
+        hits = [(day, path) for day, _, s, path in self.files() if s == stem]
+        if hits and (self.today - hits[-1][0]).days <= max_age_days:
+            return hits[-1][1]
+        return None
+
+    def save(self, name: str, request: dict, body: bytes, secret: str | None = None) -> Path:
+        """Write a new file; never touches an existing one. `request` must not hold a key."""
+        clean = redact(body, secret)
+        folder = self.dir / self.today.isoformat()
+        folder.mkdir(parents=True, exist_ok=True)
+        stem = self.stem(name, request)
+        temporary = folder / f".{stem}.{os.getpid()}.tmp"
+        temporary.write_bytes(clean)
+        try:
+            rev = 1
+            while True:
+                path = folder / (f"{stem}.json" if rev == 1 else f"{stem}_r{rev}.json")
+                try:
+                    os.link(temporary, path)  # fails if the file exists
+                    break
+                except FileExistsError:
+                    rev += 1
+        finally:
+            temporary.unlink()
+        meta = {
+            "retrieved_at": datetime.now(UTC).isoformat(timespec="microseconds"),
+            "request": request,
+            "sha256": hashlib.sha256(clean).hexdigest(),
+            "api_key_redacted": clean != body,
+        }
+        path.with_suffix(".meta").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        return path

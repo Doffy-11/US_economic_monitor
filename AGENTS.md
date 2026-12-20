@@ -26,15 +26,17 @@ config/
   sources.yaml           # every series ID, its source, units and frequency
   release_calendar.yaml  # BLS and BEA release dates for the current year
 pipeline/
-  fetch/                 # one module per source: bls.py, bea.py, fred.py, fed_csv.py
+  fetch/                 # one module per source: bls.py, bea.py; fed_csv.py is for internal checks only
   transform/             # cleaning, seasonal adjustment checks, rebasing, annualizing
   measures/              # one module per measure: rates.py, contributions.py, deviation.py, breadth.py ...
   validate/              # checks: sums, published aggregates, tolerances
   export/                # writes data/processed/*.json and *.csv for the site
 data/
-  raw/<source>/<YYYY-MM-DD>/   # files exactly as downloaded, never edited
+  raw/<source>/<YYYY-MM-DD>/   # files as downloaded, never edited; git-ignored, kept as release assets
+  raw_manifest.csv             # every archived raw file: source, retrieval date, SHA-256
+  internal/                    # Cleveland Fed comparison data; git-ignored, never displayed
   processed/                   # outputs read by the site, each with an as_of field
-  validation/                  # validation reports, one per run
+  validation/                  # revisions.csv; one report per run (git-ignored, kept as release assets)
 notes/                   # release notes, one Markdown file per release: YYYY-MM-DD-cpi.md
 site/                    # static front end (Astro + Observable Plot)
 tests/
@@ -63,8 +65,8 @@ Run `make site` and check the affected page before you finish any task that touc
   task needs it, and pin it in `pyproject.toml`.
 - Front end: Astro with Observable Plot. Plain CSS with variables from `docs/DESIGN.md`.
   No UI component libraries, no CSS frameworks, no chart themes from other libraries.
-- API keys (BLS, BEA, FRED) come from environment variables `BLS_API_KEY`, `BEA_API_KEY`,
-  `FRED_API_KEY`. In CI they come from GitHub Secrets. Never write a key into code, config or logs.
+- API keys (BLS, BEA) come from environment variables `BLS_API_KEY` and `BEA_API_KEY`. In CI
+  they come from GitHub Secrets. Never write a key into code, config or logs.
 
 ## Rules that must never be broken
 
@@ -74,7 +76,8 @@ Run `make site` and check the affected page before you finish any task that touc
 3. **Licence before display.** A series may appear on the page only if `config/sources.yaml`
    records a confirmed licence and its attribution text. Never add ISM, University of Michigan,
    Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg or other licensed data.
-   When using FRED, read each series' notes and skip any series marked as third-party copyright.
+   Do not use FRED: its terms forbid storing its data. Never display or commit Federal Reserve
+   median, trimmed-mean or sticky-price series; we publish our own calculations instead.
 4. **Revisions are logged, not hidden.** When BLS or BEA revise data or seasonal factors,
    the processed series is replaced and the change is written to `data/validation/revisions.csv`.
 5. **A failed check stops the run.** If any check misses its tolerance, `make update` exits
@@ -101,7 +104,7 @@ All Phase 1 measures are arithmetic on published indexes and weights. No models 
 | Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
 | Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate |
 | Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist |
-| Fed underlying gauges (Cleveland, Dallas, Atlanta) | export/fed_gauges.py | Displayed as published, with attribution, link and release date |
+| Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/underlying.py | Gap to the Cleveland Fed series within tolerance (internal check; that series is never displayed or committed). Trimmed-mean PCE has no comparison series |
 
 Tolerances are defined in `config/sources.yaml`. Do not loosen a tolerance to make a test pass;
 report the gap instead.

@@ -6,7 +6,7 @@ Dec 20, 2026 · Zo Andriantomanga
 
 The US Inflation Monitor is a public page, refreshed after every CPI and PCE release, that distills BLS and BEA component data into a few clear measures explained in plain words. It starts simple: arithmetic on published indexes and weights, no statistical models, and only sections that free sites do not already cover well.
 
-- **In scope:** US CPI and PCE, headline and core; what moved each month; breadth; the path back to 2%; published underlying gauges; a short note after each release.
+- **In scope:** US CPI and PCE, headline and core; what moved each month; breadth; the path back to 2%; our own median and trimmed-mean measures; a short note after each release.
 - **Out of scope for now:** model-based trend estimates (DFM-SV, UCSV), driver decompositions, the nowcast (a separate tool later), other countries, and any copyrighted or licensed data.
 - **Audience:** economists, market analysts and informed readers who want one page they can trust on release day.
 - **Home:** a standalone tool, linked from a Tools section on zoandriantomanga.com.
@@ -16,7 +16,7 @@ The US Inflation Monitor is a public page, refreshed after every CPI and PCE rel
 The tool is a static website rebuilt by a scheduled Python pipeline, so there is no server to run or pay for. GitHub holds the code, runs the pipeline and hosts the page; the personal site only links to it.
 
 ```
-Public data (BLS, BEA, FRED, Fed CSVs)
+Public data (BLS, BEA)
   -> GitHub Actions (checks release calendar daily; runs on release days)
   -> Python pipeline (fetch, store raw, compute measures, validate)
   -> only if checks pass: validated outputs (JSON and CSV, as-of stamped)
@@ -25,7 +25,7 @@ Public data (BLS, BEA, FRED, Fed CSVs)
   <- linked from the Tools section of your Google Site
 ```
 
-- **Repository:** one public GitHub repo, `us-inflation-monitor`, with `pipeline/` (Python), `data/raw/` and `data/processed/`, `site/` (front end), `tests/`, and `docs/` (PLAN.md, METHODS.md), plus AGENTS.md at the root.
+- **Repository:** one public GitHub repo, `us-inflation-monitor`, with `pipeline/` (Python), `data/processed/` and a manifest of raw files (the raw files are release assets, not in git), `site/` (front end), `tests/`, and `docs/` (PLAN.md, METHODS.md), plus AGENTS.md at the root.
 - **Pipeline:** Python 3.12 with pandas, numpy and requests; one command (`make update`) runs fetch, transform, compute, validate and export.
 - **Schedule:** GitHub Actions checks the BLS and BEA release calendars every morning and runs the full pipeline on release days; a manual trigger is kept for revisions.
 - **Front end:** a static site that reads the exported JSON and CSV files and draws the charts in the browser; it rebuilds after each successful pipeline run.
@@ -41,14 +41,13 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 | --- | --- | --- | --- |
 | BLS | CPI indexes and relative importance weights, PPI by stage, import prices, ECI, average hourly earnings, new tenant rent research index | Public domain (US government) | BLS API v2, free key |
 | BEA | Detailed PCE price indexes and nominal spending by category | Public domain (US government) | BEA API, free key |
-| US Treasury | Nominal and TIPS yields, used to compute breakevens ourselves | Public domain (US government) | Treasury site or FRED |
-| FRED | Convenience access to public-domain series only | Check each series’ notes: FRED flags third-party copyright | FRED API, free key |
-| Fed underlying measures | Cleveland median and trimmed-mean CPI, Dallas trimmed-mean PCE, Atlanta sticky-price CPI | Free with attribution; follow each bank’s terms (Atlanta asks for a copy of reproduced content) | CSV downloads |
+| US Treasury | Nominal and TIPS yields, used to compute breakevens ourselves | Public domain (US government) | Treasury site |
+| Cleveland Fed median and trimmed-mean CPI, median PCE | Internal check on our own calculation only; never displayed or committed | CC BY-SA 4.0 | CSV downloads |
 | Regional Fed business surveys | Prices paid and received (Philadelphia, New York, Richmond, Kansas City, Dallas) | Free with attribution; check each bank’s terms | CSV downloads |
 | Expectations surveys | NY Fed Survey of Consumer Expectations, Philadelphia Fed SPF | Free with attribution; check terms | CSV downloads |
 | Release calendars | BLS and BEA schedules | Public domain | Web pages |
 
-**Not used on the page:** ISM, University of Michigan surveys, Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg and other licensed sources. Public substitutes cover each need: regional Fed prices paid instead of ISM, NY Fed and SPF expectations instead of Michigan, the BLS new tenant rent index instead of private rents, and breakevens computed from Treasury yields.
+**Not used on the page:** FRED (its terms forbid storing data), Federal Reserve median, trimmed-mean and sticky-price series, ISM, University of Michigan surveys, Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg and other licensed sources. Public substitutes cover each need: our own median and trimmed-mean CPI and PCE instead of the Fed series, regional Fed prices paid instead of ISM, NY Fed and SPF expectations instead of Michigan, the BLS new tenant rent index instead of private rents, and breakevens computed from Treasury yields.
 
 ## Page structure
 
@@ -60,7 +59,7 @@ Phase 1 launches with six sections, each answered by one headline sentence and t
 | 2 | What moved this month | Which components drove the change? | Each component’s contribution, and how far its monthly change sits from its own 12-month average pace | Separates ordinary months from real surprises by component; not available publicly in a simple form |
 | 3 | Breadth and acceleration | Is it broad, and is it spreading? | Spending share by inflation bucket; share of spending where the 3-month pace exceeds the 12-month pace | Breadth appears in sell-side PDFs; the acceleration view is rare |
 | 4 | Path to 2% | What would it take to get back to target? | Base effects in the months ahead, and the monthly pace that brings 12-month core to 2% by chosen dates | Found only in specialist tools; here as one clear chart |
-| 5 | Underlying gauges | What is the signal under the noise? | Published Fed measures side by side with attribution, plus simple splits: core goods, shelter, services ex shelter | One view instead of five websites; no modelling |
+| 5 | Underlying gauges | What is the signal under the noise? | Our own median and trimmed-mean CPI and PCE, with the Cleveland Fed and Dallas Fed methods cited, plus simple splits: core goods, shelter, services ex shelter | CPI and PCE on the same footing in one view; no modelling |
 | 6 | Release note | What does it add up to? | 150 to 300 words after each CPI and PCE release, archived by date | A plain-language read on release day |
 
 **Later, from public data only:** upstream pressures (PPI by stage, import prices, regional Fed prices paid), expectations (NY Fed SCE, SPF, breakevens from Treasury yields), and groupings such as goods vs services and tariff-exposed categories.
@@ -80,7 +79,7 @@ Every Phase 1 measure is arithmetic on published indexes and weights, with a wri
 | Acceleration share | Spending share of components whose 3-month annualized pace exceeds their 12-month pace | Shares add up to 100% |
 | Base effects and path to 2% | Monthly changes leaving the 12-month window, and the constant monthly pace that brings 12-month core to 2% by a date | Reproduces the published 12-month rate |
 | Simple splits | Core goods, shelter, services ex shelter, from BLS and BEA aggregates | Match published aggregates where they exist |
-| Fed underlying gauges | Shown as published, with attribution, link and release date | Source date displayed |
+| Median and trimmed-mean CPI and PCE (own calculation) | Weighted median and trimmed mean of component price changes, Cleveland Fed and Dallas Fed methods cited | Gap to the Cleveland Fed series within tolerance; internal only, never displayed or committed |
 
 Model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions (sticky vs flexible, cyclical, supply vs demand) are deferred. They can be added later without changing this structure.
 
@@ -136,7 +135,7 @@ The main risks are workload, data quirks and data rights; each has a safeguard b
 | Missing months, such as the October 2025 CPI that was never published | One documented gap rule per measure; gaps shown, never filled silently |
 | BLS API daily query limits | Batched requests and cached history |
 | Third-party data rights | Licence field per series; no confirmed licence, no display |
-| Reuse of Fed published series | Attribution and link under every chart, and each bank’s terms followed |
+| Our median and trimmed-mean series mistaken for Fed series | Labelled as our own calculation, with the methods cited |
 | Employer policy | Checked before launch; disclaimer on the tool |
 | Looking generic | The design standard and its review gate |
 
@@ -146,7 +145,7 @@ The tool goes public at the end of Phase 1 with six solid sections; every later 
 
 | Phase | Content | Gate to pass before the next phase |
 | --- | --- | --- |
-| 0 · Foundation | Repo, API keys, fetchers for BLS, BEA and FRED, one category mapping file; design mock of one section on phone and laptop | Raw data reproduces published CPI and PCE totals |
+| 0 · Foundation | Repo, API keys, fetchers for BLS and BEA, one category mapping file; design mock of one section on phone and laptop | Raw data reproduces published CPI and PCE totals |
 | 1 · Launch: six sections, no models | Pulse, What moved, Breadth, Path to 2%, Underlying gauges, Release note, easy interactivity; live and linked from the personal site | All checks pass; design review passed |
 | 2 · Context from public data | Upstream pressures (PPI by stage, import prices, regional Fed prices paid); expectations (NY Fed SCE, SPF, Treasury breakevens); goods vs services and tariff groupings | Each new section passes the same review |
 | 3 · Routine | Release note after each CPI and PCE print; revision log and monthly data checks | The routine holds for several releases |
@@ -160,7 +159,7 @@ Phase 0 is where Codex starts: it is mostly plumbing, and the design mock in it 
 - [ ] **Address:** `inflation.zoandriantomanga.com`, `tools.zoandriantomanga.com/inflation`, or a standalone name.
 - [ ] **Name of the tool** (working title: US Inflation Monitor).
 - [ ] **Employer check:** confirm the Bank of Canada policy on outside public work, and the disclaimer wording on the tool itself.
-- [ ] **Licences:** read the reuse terms of each Fed source (Atlanta, Cleveland, Dallas, New York, Philadelphia) before display; licensed third-party data stays out.
+- [ ] **Licences:** read the reuse terms of each Phase 2 survey source (regional Feds, New York, Philadelphia) before display; licensed third-party data stays out.
 - [ ] **Release note language:** English only, or English and French.
 - [ ] **Main site fix:** redirect `zoandriantomanga.com` to `www.zoandriantomanga.com` at the registrar (the bare domain currently returns an error).
 

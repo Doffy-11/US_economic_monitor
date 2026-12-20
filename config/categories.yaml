@@ -1,0 +1,374 @@
+# Single source of truth for CPI and PCE components, groupings and weights.
+# Components in a group are mutually exclusive and, with "other", add up to the group.
+# `make validate` checks this against the newest weights.
+
+cpi:
+  weights:
+    # Relative importance, served by the BLS API with each not seasonally adjusted index.
+    # Timing: the value on month t's row is the weight for month t-1, the one to apply to
+    # the change from t-1 to t. January 2026's row carries BLS's December 2025 table.
+    # There is none on the November 2025 row, because October 2025 was never published.
+    source: bls
+    aspect: Relative Importance
+    id_field: nsa
+    units: percent of all items
+    lag_months: 1
+  aggregates:
+    all_items: {name: "All items", nsa: CUUR0000SA0, sa: CUSR0000SA0}
+    core: {name: "All items less food and energy", nsa: CUUR0000SA0L1E, sa: CUSR0000SA0L1E}
+    food: {name: "Food", nsa: CUUR0000SAF1, sa: CUSR0000SAF1}
+    energy: {name: "Energy", nsa: CUUR0000SA0E, sa: CUSR0000SA0E}
+    core_goods: {name: "Commodities less food and energy commodities", nsa: CUUR0000SACL1E, sa: CUSR0000SACL1E}
+    core_services: {name: "Services less energy services", nsa: CUUR0000SASLE, sa: CUSR0000SASLE}
+    shelter: {name: "Shelter", nsa: CUUR0000SAH1, sa: CUSR0000SAH1}
+  # sa: null means BLS publishes no seasonally adjusted index for that item.
+  groups:
+    food:
+      name: "Food"
+      aggregate: {plus: [food]}
+      components:
+        - {name: "Food at home", nsa: CUUR0000SAF11, sa: CUSR0000SAF11}
+        - {name: "Food away from home", nsa: CUUR0000SEFV, sa: CUSR0000SEFV}
+    energy:
+      name: "Energy"
+      aggregate: {plus: [energy]}
+      components:
+        - {name: "Motor fuel", nsa: CUUR0000SETB, sa: CUSR0000SETB}
+        - {name: "Fuel oil and other fuels", nsa: CUUR0000SEHE, sa: CUSR0000SEHE}
+        - {name: "Electricity", nsa: CUUR0000SEHF01, sa: CUSR0000SEHF01}
+        - {name: "Utility (piped) gas service", nsa: CUUR0000SEHF02, sa: CUSR0000SEHF02}
+    core_goods:
+      name: "Core goods"
+      aggregate: {plus: [core_goods]}
+      other: {reason: "Vehicle items BLS weights but does not publish as an index", max_weight: 0.1}
+      components:
+        - {name: "Household furnishings and supplies", nsa: CUUR0000SAH31, sa: CUSR0000SAH31}
+        - {name: "Apparel", nsa: CUUR0000SAA, sa: CUSR0000SAA}
+        - {name: "New vehicles", nsa: CUUR0000SETA01, sa: CUSR0000SETA01}
+        - {name: "Used cars and trucks", nsa: CUUR0000SETA02, sa: CUSR0000SETA02}
+        - {name: "Motor vehicle parts and equipment", nsa: CUUR0000SETC, sa: CUSR0000SETC}
+        - {name: "Medical care commodities", nsa: CUUR0000SAM1, sa: CUSR0000SAM1}
+        - {name: "Recreation commodities", nsa: CUUR0000SARC, sa: CUSR0000SARC}
+        - {name: "Education and communication commodities", nsa: CUUR0000SAEC, sa: CUSR0000SAEC}
+        - {name: "Alcoholic beverages", nsa: CUUR0000SAF116, sa: CUSR0000SAF116}
+        - {name: "Other goods", nsa: CUUR0000SAGC, sa: CUSR0000SAGC}
+    shelter:
+      name: "Shelter"
+      aggregate: {plus: [shelter]}
+      components:
+        - {name: "Rent of primary residence", nsa: CUUR0000SEHA, sa: CUSR0000SEHA}
+        - {name: "Owners' equivalent rent of residences", nsa: CUUR0000SEHC, sa: CUSR0000SEHC}
+        - {name: "Lodging away from home", nsa: CUUR0000SEHB, sa: CUSR0000SEHB}
+        - {name: "Tenants' and household insurance", nsa: CUUR0000SEHD, sa: null}
+    services_ex_shelter:
+      name: "Services ex shelter"
+      aggregate: {plus: [core_services], minus: [shelter]}
+      other: {reason: "Household operations, not currently published as an index", max_weight: 1.0}
+      components:
+        - {name: "Water and sewer and trash collection services", nsa: CUUR0000SEHG, sa: CUSR0000SEHG}
+        - {name: "Medical care services", nsa: CUUR0000SAM2, sa: CUSR0000SAM2}
+        - {name: "Transportation services", nsa: CUUR0000SAS4, sa: CUSR0000SAS4}
+        - {name: "Recreation services", nsa: CUUR0000SARS, sa: CUSR0000SARS}
+        - {name: "Education and communication services", nsa: CUUR0000SAES, sa: CUSR0000SAES}
+        - {name: "Other personal services", nsa: CUUR0000SAGS, sa: null}
+  # Components of our median and trimmed-mean CPI: the list behind the Cleveland Fed's
+  # measures (docs/METHODS.md). Finer than the display groups above, and separate from them.
+  underlying:
+    trims: {median: null, trimmed_mean: [8, 8]}   # percent of weight cut from each tail
+    # Owners' equivalent rent is split into four regions so that one item does not dominate.
+    # BLS publishes the regional indexes without weights or seasonal adjustment.
+    split:
+      national: CUUR0000SEHC
+      regions:
+        - {name: "Owners' equivalent rent: Northeast", nsa: CUUR0100SEHC}
+        - {name: "Owners' equivalent rent: Midwest", nsa: CUUR0200SEHC}
+        - {name: "Owners' equivalent rent: South", nsa: CUUR0300SEHC}
+        - {name: "Owners' equivalent rent: West", nsa: CUUR0400SEHC}
+    components:
+      - {name: "Cereals and bakery products", nsa: CUUR0000SAF111, sa: CUSR0000SAF111}
+      - {name: "Meats, poultry, fish, and eggs", nsa: CUUR0000SAF112, sa: CUSR0000SAF112}
+      - {name: "Dairy and related products", nsa: CUUR0000SEFJ, sa: CUSR0000SEFJ}
+      - {name: "Fresh fruits and vegetables", nsa: CUUR0000SAF1131, sa: CUSR0000SAF1131}
+      - {name: "Processed fruits and vegetables", nsa: CUUR0000SEFM, sa: CUSR0000SEFM}
+      - {name: "Nonalcoholic beverages and beverage materials", nsa: CUUR0000SAF114, sa: CUSR0000SAF114}
+      - {name: "Other food at home", nsa: CUUR0000SAF115, sa: CUSR0000SAF115}
+      - {name: "Food away from home", nsa: CUUR0000SEFV, sa: CUSR0000SEFV}
+      - {name: "Alcoholic beverages", nsa: CUUR0000SAF116, sa: CUSR0000SAF116}
+      - {name: "Rent of primary residence", nsa: CUUR0000SEHA, sa: CUSR0000SEHA}
+      - {name: "Lodging away from home", nsa: CUUR0000SEHB, sa: CUSR0000SEHB}
+      - {name: "Tenants' and household insurance", nsa: CUUR0000SEHD, sa: null}
+      - {name: "Fuel oil and other fuels", nsa: CUUR0000SEHE, sa: CUSR0000SEHE}
+      - {name: "Energy services", nsa: CUUR0000SEHF, sa: CUSR0000SEHF}
+      - {name: "Water and sewer and trash collection services", nsa: CUUR0000SEHG, sa: CUSR0000SEHG}
+      - {name: "Household furnishings and operations", nsa: CUUR0000SAH3, sa: CUSR0000SAH3}
+      - {name: "Men's and boys' apparel", nsa: CUUR0000SAA1, sa: CUSR0000SAA1}
+      - {name: "Women's and girls' apparel", nsa: CUUR0000SAA2, sa: CUSR0000SAA2}
+      - {name: "Footwear", nsa: CUUR0000SEAE, sa: CUSR0000SEAE}
+      - {name: "Infants' and toddlers' apparel", nsa: CUUR0000SEAF, sa: CUSR0000SEAF}
+      - {name: "Jewelry and watches", nsa: CUUR0000SEAG, sa: CUSR0000SEAG}
+      - {name: "New vehicles", nsa: CUUR0000SETA01, sa: CUSR0000SETA01}
+      - {name: "Used cars and trucks", nsa: CUUR0000SETA02, sa: CUSR0000SETA02}
+      - {name: "Leased cars and trucks", nsa: CUUR0000SETA03, sa: CUSR0000SETA03}
+      - {name: "Car and truck rental", nsa: CUUR0000SETA04, sa: CUSR0000SETA04}
+      - {name: "Motor fuel", nsa: CUUR0000SETB, sa: CUSR0000SETB}
+      - {name: "Motor vehicle parts and equipment", nsa: CUUR0000SETC, sa: CUSR0000SETC}
+      - {name: "Motor vehicle maintenance and repair", nsa: CUUR0000SETD, sa: CUSR0000SETD}
+      - {name: "Motor vehicle insurance", nsa: CUUR0000SETE, sa: CUSR0000SETE}
+      - {name: "Motor vehicle fees", nsa: CUUR0000SETF, sa: null}
+      - {name: "Public transportation", nsa: CUUR0000SETG, sa: CUSR0000SETG}
+      - {name: "Medical care commodities", nsa: CUUR0000SAM1, sa: CUSR0000SAM1}
+      - {name: "Medical care services", nsa: CUUR0000SAM2, sa: CUSR0000SAM2}
+      - {name: "Recreation", nsa: CUUR0000SAR, sa: CUSR0000SAR}
+      - {name: "Education", nsa: CUUR0000SAE1, sa: CUSR0000SAE1}
+      - {name: "Communication", nsa: CUUR0000SAE2, sa: CUSR0000SAE2}
+      - {name: "Tobacco and smoking products", nsa: CUUR0000SEGA, sa: CUSR0000SEGA}
+      - {name: "Personal care products", nsa: CUUR0000SEGB, sa: CUSR0000SEGB}
+      - {name: "Personal care services", nsa: CUUR0000SEGC, sa: null}
+      - {name: "Miscellaneous personal services", nsa: CUUR0000SEGD, sa: CUSR0000SEGD}
+      - {name: "Miscellaneous personal goods", nsa: CUUR0000SEGE, sa: CUSR0000SEGE}
+
+pce:
+  weights:
+    # Nominal spending (Table 2.4.5U), same line structure as the price indexes (Table 2.4.4U).
+    source: bea
+    table: U20405
+    id_field: spending
+    units: millions of dollars, seasonally adjusted annual rate
+    lag_months: 0
+  aggregates:
+    all_items: {name: "Personal consumption expenditures", price: DPCERG, spending: DPCERC}
+    core: {name: "PCE excluding food and energy", price: DPCCRG, spending: DPCCRC}
+    food: {name: "Food and beverages purchased for off-premises consumption", price: DFXARG, spending: DFXARC}
+    energy: {name: "Energy goods and services", price: DNRGRG, spending: DNRGRC}
+    core_goods: {name: "PCE goods excluding food and energy", price: IA000062, spending: LA000062}
+    core_services: {name: "PCE services excluding energy", price: IA000063, spending: LA000063}
+    housing: {name: "Housing", price: DHSGRG, spending: DHSGRC}
+  # Differences from CPI, following each agency's own core definition:
+  #   food: PCE food is off-premises only (and includes alcohol); restaurants are in services.
+  #   shelter: PCE housing excludes hotels, which sit in food services and accommodations.
+  groups:
+    food:
+      name: "Food"
+      aggregate: {plus: [food]}
+      components:
+        - {name: "Food and nonalcoholic beverages, off-premises", price: DTFDRG, spending: DTFDRC}
+        - {name: "Alcoholic beverages, off-premises", price: DAOPRG, spending: DAOPRC}
+        - {name: "Food produced and consumed on farms", price: DFFDRG, spending: DFFDRC}
+    energy:
+      name: "Energy"
+      aggregate: {plus: [energy]}
+      components:
+        - {name: "Gasoline and other energy goods", price: DGOERG, spending: DGOERC}
+        - {name: "Electricity and gas", price: DELGRG, spending: DELGRC}
+    core_goods:
+      name: "Core goods"
+      aggregate: {plus: [core_goods]}
+      components:
+        - {name: "Motor vehicles and parts", price: DMOTRG, spending: DMOTRC}
+        - {name: "Furnishings and durable household equipment", price: DFDHRG, spending: DFDHRC}
+        - {name: "Recreational goods and vehicles", price: DREQRG, spending: DREQRC}
+        - {name: "Other durable goods", price: DODGRG, spending: DODGRC}
+        - {name: "Clothing and footwear", price: DCLORG, spending: DCLORC}
+        - {name: "Other nondurable goods", price: DONGRG, spending: DONGRC}
+    shelter:
+      name: "Shelter (housing)"
+      aggregate: {plus: [housing]}
+      components:
+        - {name: "Rental of tenant-occupied nonfarm housing", price: DTENRG, spending: DTENRC}
+        - {name: "Imputed rental of owner-occupied nonfarm housing", price: DOWNRG, spending: DOWNRC}
+        - {name: "Rental value of farm dwellings", price: DFARRG, spending: DFARRC}
+        - {name: "Group housing", price: DGRHRG, spending: DGRHRC}
+    services_ex_shelter:
+      name: "Services ex shelter"
+      aggregate: {plus: [core_services], minus: [housing]}
+      components:
+        - {name: "Water supply and sanitation", price: DWRSRG, spending: DWRSRC}
+        - {name: "Health care", price: DHLCRG, spending: DHLCRC}
+        - {name: "Transportation services", price: DTRSRG, spending: DTRSRC}
+        - {name: "Recreation services", price: DRCARG, spending: DRCARC}
+        - {name: "Food services and accommodations", price: DFSARG, spending: DFSARC}
+        - {name: "Financial services and insurance", price: DIFSRG, spending: DIFSRC}
+        - {name: "Other services", price: DOTSRG, spending: DOTSRC}
+        - {name: "Final consumption expenditures of nonprofits serving households", price: DNPIRG, spending: DNPIRC}
+  # Components of our median and trimmed-mean PCE: the Dallas Fed's published list of 178,
+  # less one, because BEA has since merged two tenant-occupied housing lines.
+  underlying:
+    trims: {median: null, trimmed_mean: [24, 31]}   # percent of weight cut, lower and upper tail
+    components:
+      - {name: "New domestic autos", price: DNDCRG, spending: DNDCRC}
+      - {name: "New foreign autos", price: DNFCRG, spending: DNFCRC}
+      - {name: "New light trucks", price: DNWTRG, spending: DNWTRC}
+      - {name: "Used autos", price: DNPURG, spending: DNPURC}
+      - {name: "Used light trucks", price: DUTRRG, spending: DUTRRC}
+      - {name: "Tires", price: DTATRG, spending: DTATRC}
+      - {name: "Accessories and parts", price: DPAARG, spending: DPAARC}
+      - {name: "Furniture", price: DFNRRG, spending: DFNRRC}
+      - {name: "Clocks, lamps, lighting fixtures, and other household decorative items", price: DCLFRG, spending: DCLFRC}
+      - {name: "Carpets and other floor coverings", price: DFLRRG, spending: DFLRRC}
+      - {name: "Window coverings", price: DWCTRG, spending: DWCTRC}
+      - {name: "Major household appliances", price: DMHARG, spending: DMHARC}
+      - {name: "Small electric household appliances", price: DSEARG, spending: DSEARC}
+      - {name: "Dishes and flatware", price: DCHNRG, spending: DCHNRC}
+      - {name: "Nonelectric cookware and tableware", price: DNECRG, spending: DNECRC}
+      - {name: "Tools, hardware, and supplies", price: DHDWRG, spending: DHDWRC}
+      - {name: "Outdoor equipment and supplies", price: DLWNRG, spending: DLWNRC}
+      - {name: "Televisions", price: DTVSRG, spending: DTVSRC}
+      - {name: "Other video equipment", price: DOVARG, spending: DOVARC}
+      - {name: "Audio equipment", price: DAUDRG, spending: DAUDRC}
+      - {name: "Audio discs, tapes, vinyl, and permanent digital downloads", price: DRTDRG, spending: DRTDRC}
+      - {name: "Video discs, tapes, and permanent digital downloads", price: DOVERG, spending: DOVERC}
+      - {name: "Photographic equipment", price: DCAMRG, spending: DCAMRC}
+      - {name: "Personal computers/tablets and peripheral equipment", price: DCPPRG, spending: DCPPRC}
+      - {name: "Computer software and accessories", price: DCPSRG, spending: DCPSRC}
+      - {name: "Calculators, typewriters, and other information processing equipment", price: DOIPRG, spending: DOIPRC}
+      - {name: "Sporting equipment, supplies, guns, and ammunition", price: DSPGRG, spending: DSPGRC}
+      - {name: "Motorcycles", price: DMCYRG, spending: DMCYRC}
+      - {name: "Bicycles and accessories", price: DBCYRG, spending: DBCYRC}
+      - {name: "Pleasure boats", price: DBOARG, spending: DBOARC}
+      - {name: "Pleasure aircraft", price: DAIRRG, spending: DAIRRC}
+      - {name: "Other recreational vehicles", price: DREVRG, spending: DREVRC}
+      - {name: "Recreational books", price: DRBKRG, spending: DRBKRC}
+      - {name: "Musical instruments", price: DMSCRG, spending: DMSCRC}
+      - {name: "Jewelry", price: DJLYRG, spending: DJLYRC}
+      - {name: "Watches", price: DWTCRG, spending: DWTCRC}
+      - {name: "Therapeutic medical equipment", price: DTMERG, spending: DTMERC}
+      - {name: "Corrective eyeglasses and contact lenses", price: DEYERG, spending: DEYERC}
+      - {name: "Educational books", price: DEBKRG, spending: DEBKRC}
+      - {name: "Luggage and similar personal items", price: DLUGRG, spending: DLUGRC}
+      - {name: "Telephone and related communication equipment", price: DTCERG, spending: DTCERC}
+      - {name: "Cereals", price: DGRARG, spending: DGRARC}
+      - {name: "Bakery products", price: DBAKRG, spending: DBAKRC}
+      - {name: "Beef and veal", price: DBEERG, spending: DBEERC}
+      - {name: "Pork", price: DPORRG, spending: DPORRC}
+      - {name: "Other meats", price: DMEARG, spending: DMEARC}
+      - {name: "Poultry", price: DPOURG, spending: DPOURC}
+      - {name: "Fish and seafood", price: DFISRG, spending: DFISRC}
+      - {name: "Fresh milk", price: DMILRG, spending: DMILRC}
+      - {name: "Processed dairy products", price: DDAIRG, spending: DDAIRC}
+      - {name: "Eggs", price: DGGSRG, spending: DGGSRC}
+      - {name: "Fats and oils", price: DFATRG, spending: DFATRC}
+      - {name: "Fruit (fresh)", price: DFRURG, spending: DFRURC}
+      - {name: "Vegetables (fresh)", price: DVEGRG, spending: DVEGRC}
+      - {name: "Processed fruits and vegetables", price: DPFVRG, spending: DPFVRC}
+      - {name: "Sugar and sweets", price: DSWERG, spending: DSWERC}
+      - {name: "Food products, not elsewhere classified", price: DOFDRG, spending: DOFDRC}
+      - {name: "Coffee, tea, and other beverage materials", price: DCTMRG, spending: DCTMRC}
+      - {name: "Mineral waters, soft drinks, and vegetable juices", price: DJNBRG, spending: DJNBRC}
+      - {name: "Spirits", price: DLIQRG, spending: DLIQRC}
+      - {name: "Wine", price: DWINRG, spending: DWINRC}
+      - {name: "Beer", price: DMLTRG, spending: DMLTRC}
+      - {name: "Food produced and consumed on farms", price: DFFDRG, spending: DFFDRC}
+      - {name: "Women's and girls' clothing", price: DWGCRG, spending: DWGCRC}
+      - {name: "Men's and boys' clothing", price: DMBCRG, spending: DMBCRC}
+      - {name: "Children's and infants' clothing", price: DCICRG, spending: DCICRC}
+      - {name: "Clothing materials", price: DCSMRG, spending: DCSMRC}
+      - {name: "Standard clothing issued to military personnel", price: DMICRG, spending: DMICRC}
+      - {name: "Shoes and other footwear", price: DSHURG, spending: DSHURC}
+      - {name: "Gasoline and other motor fuel", price: DGASRG, spending: DGASRC}
+      - {name: "Lubricants and fluids", price: DLUBRG, spending: DLUBRC}
+      - {name: "Fuel oil", price: DOILRG, spending: DOILRC}
+      - {name: "Other fuels", price: DLPFRG, spending: DLPFRC}
+      - {name: "Prescription drugs", price: DRXDRG, spending: DRXDRC}
+      - {name: "Nonprescription drugs", price: DNRDRG, spending: DNRDRC}
+      - {name: "Other medical products", price: DOMPRG, spending: DOMPRC}
+      - {name: "Games, toys, and hobbies", price: DDOLRG, spending: DDOLRC}
+      - {name: "Pets and related products", price: DPRPRG, spending: DPRPRC}
+      - {name: "Flowers, seeds, and potted plants", price: DFLORG, spending: DFLORC}
+      - {name: "Film and photographic supplies", price: DFLMRG, spending: DFLMRC}
+      - {name: "Household cleaning products", price: DCLERG, spending: DCLERC}
+      - {name: "Household paper products", price: DPAPRG, spending: DPAPRC}
+      - {name: "Household linens", price: DLINRG, spending: DLINRC}
+      - {name: "Sewing items", price: DSEWRG, spending: DSEWRC}
+      - {name: "Miscellaneous household products", price: DMHPRG, spending: DMHPRC}
+      - {name: "Hair, dental, shaving, and miscellaneous personal care products except electrical products", price: DOPHRG, spending: DOPHRC}
+      - {name: "Cosmetic / perfumes / bath / nail preparations and implements", price: DCOSRG, spending: DCOSRC}
+      - {name: "Electric appliances for personal care", price: DEAPRG, spending: DEAPRC}
+      - {name: "Tobacco", price: DTOBRG, spending: DTOBRC}
+      - {name: "Newspapers and periodicals", price: DMAGRG, spending: DMAGRC}
+      - {name: "Stationery and miscellaneous printed materials", price: DSTYRG, spending: DSTYRC}
+      - {name: "Tenant-occupied mobile homes", price: DTMHRG, spending: DTMHRC}
+      - {name: "Tenant-occupied stationary homes and landlord durables", price: IA000629, spending: LA000629}
+      - {name: "Owner-occupied mobile homes", price: DOMHRG, spending: DOMHRC}
+      - {name: "Owner-occupied stationary homes", price: DOSTRG, spending: DOSTRC}
+      - {name: "Rental value of farm dwellings", price: DFARRG, spending: DFARRC}
+      - {name: "Group housing", price: DGRHRG, spending: DGRHRC}
+      - {name: "Water supply and sewage maintenance", price: DWSMRG, spending: DWSMRC}
+      - {name: "Garbage and trash collection", price: DREFRG, spending: DREFRC}
+      - {name: "Electricity", price: DELCRG, spending: DELCRC}
+      - {name: "Natural gas", price: DGHERG, spending: DGHERC}
+      - {name: "Physician services", price: DPHYRG, spending: DPHYRC}
+      - {name: "Dental services", price: DDENRG, spending: DDENRC}
+      - {name: "Paramedical services", price: DPMSRG, spending: DPMSRC}
+      - {name: "Nonprofit hospitals' services to households", price: DNPHRG, spending: DNPHRC}
+      - {name: "Proprietary hospitals", price: DFPHRG, spending: DFPHRC}
+      - {name: "Government hospitals", price: DGVHRG, spending: DGVHRC}
+      - {name: "Nursing homes", price: DNRSRG, spending: DNRSRC}
+      - {name: "Motor vehicle maintenance and repair", price: DVMRRG, spending: DVMRRC}
+      - {name: "Motor vehicle leasing", price: DMVLRG, spending: DMVLRC}
+      - {name: "Motor vehicle rental", price: DMVRRG, spending: DMVRRC}
+      - {name: "Parking fees and tolls", price: DPFTRG, spending: DPFTRC}
+      - {name: "Railway transportation", price: DIRRRG, spending: DIRRRC}
+      - {name: "Intercity buses", price: DIBURG, spending: DIBURC}
+      - {name: "Taxicabs and ride sharing services", price: DTAXRG, spending: DTAXRC}
+      - {name: "Intracity mass transit", price: DIMTRG, spending: DIMTRC}
+      - {name: "Other road transportation service", price: DORTRG, spending: DORTRC}
+      - {name: "Air transportation", price: DAITRG, spending: DAITRC}
+      - {name: "Water transportation", price: DWATRG, spending: DWATRC}
+      - {name: "Membership clubs and participant sports centers", price: DMDFRG, spending: DMDFRC}
+      - {name: "Amusement parks, campgrounds, and related recreational services", price: DORSRG, spending: DORSRC}
+      - {name: "Motion picture theaters", price: DMOVRG, spending: DMOVRC}
+      - {name: "Live entertainment, excluding sports", price: DLIGRG, spending: DLIGRC}
+      - {name: "Spectator sports", price: DSPERG, spending: DSPERC}
+      - {name: "Museums and libraries", price: DMUSRG, spending: DMUSRC}
+      - {name: "Audio-video, photographic, and information processing equipment services", price: DAVPRG, spending: DAVPRC}
+      - {name: "Casino gambling", price: DCASRG, spending: DCASRC}
+      - {name: "Lotteries", price: DLOTRG, spending: DLOTRC}
+      - {name: "Pari-mutuel net receipts", price: DPARRG, spending: DPARRC}
+      - {name: "Veterinary and other services for pets", price: DVETRG, spending: DVETRC}
+      - {name: "Package tours", price: DHOLRG, spending: DHOLRC}
+      - {name: "Maintenance and repair of recreational vehicles and sports equipment", price: DRRERG, spending: DRRERC}
+      - {name: "Elementary and secondary school lunches", price: DESLRG, spending: DESLRC}
+      - {name: "Higher education school lunches", price: DHSLRG, spending: DHSLRC}
+      - {name: "Other purchased meals", price: DOPMRG, spending: DOPMRC}
+      - {name: "Alcohol in purchased meals", price: DAPMRG, spending: DAPMRC}
+      - {name: "Food supplied to civilians", price: DCFDRG, spending: DCFDRC}
+      - {name: "Food supplied to military", price: DMFDRG, spending: DMFDRC}
+      - {name: "Hotels and motels", price: DHOTRG, spending: DHOTRC}
+      - {name: "Housing at schools", price: DSCHRG, spending: DSCHRC}
+      - {name: "Commercial banks", price: DIMCRG, spending: DIMCRC}
+      - {name: "Other depository institutions and regulated investment companies", price: DIMNRG, spending: DIMNRC}
+      - {name: "Pension funds", price: DPENRG, spending: DPENRC}
+      - {name: "Financial service charges, fees, and commissions", price: DOFIRG, spending: DOFIRC}
+      - {name: "Life insurance", price: DLIFRG, spending: DLIFRC}
+      - {name: "Net household insurance", price: DFINRG, spending: DFINRC}
+      - {name: "Net health insurance", price: DHINRG, spending: DHINRC}
+      - {name: "Net motor vehicle and other transportation insurance", price: DTINRG, spending: DTINRC}
+      - {name: "Communication", price: DCOMRG, spending: DCOMRC}
+      - {name: "Proprietary and public higher education", price: DGEDRG, spending: DGEDRC}
+      - {name: "Nonprofit private higher education services to households", price: DPEDRG, spending: DPEDRC}
+      - {name: "Elementary and secondary schools", price: DESCRG, spending: DESCRC}
+      - {name: "Day care and nursery schools", price: DNSCRG, spending: DNSCRC}
+      - {name: "Commercial and vocational schools", price: DVEDRG, spending: DVEDRC}
+      - {name: "Legal services", price: DGALRG, spending: DGALRC}
+      - {name: "Tax preparation and other related services", price: DTAPRG, spending: DTAPRC}
+      - {name: "Employment agency services", price: DGENRG, spending: DGENRC}
+      - {name: "Other personal business services", price: DTHERG, spending: DTHERC}
+      - {name: "Labor organization dues", price: DUNSRG, spending: DUNSRC}
+      - {name: "Professional association dues", price: DAXSRG, spending: DAXSRC}
+      - {name: "Funeral and burial services", price: DFUNRG, spending: DFUNRC}
+      - {name: "Hairdressing salons and personal grooming establishments", price: DBBBRG, spending: DBBBRC}
+      - {name: "Miscellaneous personal care services", price: DMPCRG, spending: DMPCRC}
+      - {name: "Laundry and drycleaning services", price: DDRYRG, spending: DDRYRC}
+      - {name: "Clothing repair, rental, and alterations", price: DLGRRG, spending: DLGRRC}
+      - {name: "Repair and hire of footwear", price: DSCLRG, spending: DSCLRC}
+      - {name: "Child care", price: DCHCRG, spending: DCHCRC}
+      - {name: "Social assistance", price: DSCWRG, spending: DSCWRC}
+      - {name: "Social advocacy and civic and social organizations", price: DSADRG, spending: DSADRC}
+      - {name: "Religious organizations' services to households", price: DRELRG, spending: DRELRC}
+      - {name: "Foundations and grantmaking and giving services to households", price: DGIVRG, spending: DGIVRC}
+      - {name: "Domestic services", price: DDMSRG, spending: DDMSRC}
+      - {name: "Moving, storage, and freight services", price: DMSERG, spending: DMSERC}
+      - {name: "Repair of furniture, furnishings, and floor coverings", price: DFRERG, spending: DFRERC}
+      - {name: "Repair of household appliances", price: DERERG, spending: DERERC}
+      - {name: "Other household services", price: DMHSRG, spending: DMHSRC}
+      - {name: "Final consumption expenditures of nonprofit institutions serving households (NPISHs)", price: DNPIRG, spending: DNPIRC}

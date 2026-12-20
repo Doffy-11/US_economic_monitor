@@ -1,0 +1,133 @@
+# Methods
+
+Everything here is arithmetic on published indexes and weights. No statistical model is
+estimated. Component lists, trims and weight sources are in `config/categories.yaml`;
+tolerances and known gaps are in `config/sources.yaml`.
+
+## Check against published changes
+
+One-month changes use seasonally adjusted indexes. Twelve-month CPI changes use indexes that
+are not seasonally adjusted, as BLS does; PCE is always seasonally adjusted. The unrounded
+change must be within the tolerance of the published one-decimal figure, for each of the last
+24 months. Both sides come from the current vintage. Changes that BLS printed earlier and
+later revised go to the revision log and never fail the check.
+
+## Missing months
+
+A change needs both of its months. If one was never published, the change is shown as a gap.
+Only gaps listed in `config/sources.yaml` are accepted; any other missing month fails the run.
+
+October 2025 CPI was never published, so one-month changes for October and November 2025 and
+twelve-month changes for October 2025 and October 2026 do not exist. Our median and
+trimmed-mean CPI follow a different rule, below.
+
+## CPI weights
+
+BLS relative importance. The API prints on month t's row the weight for month t-1, which is
+the one that applies to the change from t-1 to t. September 2025's weight, whose row would be
+October 2025, is August's weight updated by the item's price change relative to all items.
+
+## Median and trimmed-mean inflation (our own series)
+
+These are US Inflation Monitor calculations, not Federal Reserve series.
+
+Each month, components are sorted by one-month price change. The **median** is the change of
+the component at which cumulative weight reaches 50%. A **trimmed mean** cuts a fixed share of
+weight from each tail and averages the rest; a component on a cut point keeps the part of its
+weight inside. Rates over 3, 6 and 12 months compound the monthly changes.
+
+### CPI
+
+Follows the Cleveland Fed: 45 components, 8% of weight cut from each tail. Seasonally adjusted
+indexes where BLS publishes them. Starts in 2012, when the BLS API begins to carry weights.
+
+- **Owners' equivalent rent is four regional items** (Northeast, Midwest, South, West), as in
+  the Cleveland Fed's 2007 revision. How their weights are found is described below.
+- **Difference:** the Cleveland Fed seasonally adjusts the regional rent indexes itself (X-12).
+  We use them unadjusted, because that adjustment is a statistical model.
+- **Late 2025** follows its own rule, below.
+
+#### Regional rent weights
+
+The BLS API publishes the four regional rent indexes but not their weights. The weights can be
+solved for, because within a calendar year the national index is a fixed-weight average of the
+regional ones, all measured relative to the previous December:
+
+    national(t) / national(Dec) = sum over regions of share(r) x index(r, t) / index(r, Dec)
+
+The shares add up to one, so there are three unknowns and up to twelve monthly equations. Least
+squares is used only because the published indexes are rounded to three decimals; it estimates
+no behaviour. The solution must reproduce the national index: the largest error since 2007 is
+about 0.000003, or 0.0003%, which is the size of index rounding. The run fails above 0.00001
+(`split_error`). Between Decembers, each share moves with its region's relative price. A year
+needs four published months to be solved, so from January to March the previous year's shares
+are carried forward; the first months of a year can therefore be revised slightly in April.
+
+On 2026-12-20, splitting rent halved our median CPI's average monthly gap to the Cleveland Fed
+(0.035 to 0.018 percentage points) and widened the trimmed mean's (0.006 to 0.011).
+
+#### October to December 2025
+
+BLS never published October 2025, nor motor vehicle insurance for November 2025.
+
+| Month | Change used for each component | Motor vehicle insurance |
+| --- | --- | --- |
+| October 2025 | Average monthly pace from September to November | Left out |
+| November 2025 | The same average pace | Left out |
+| December 2025 | November to December, as usual | Left out: no November index |
+
+The two-month average is the Cleveland Fed's published rule. When insurance is left out, the
+other components keep their relative weights. All three rows carry a note in
+`data/processed/underlying.csv`. Both gaps are listed in `config/sources.yaml`; an item missing
+in any other month lowers coverage and fails the run.
+
+### PCE
+
+Follows the Dallas Fed: 24% of weight cut from the lower tail and 31% from the upper, and its
+published list of 178 components, less one because BEA has merged two tenant-occupied housing
+lines. A component's weight is the average of two spending shares, both at last month's
+prices: one with last month's quantities, one with this month's. Quantity is nominal spending
+divided by price. The median uses the same components and weights; the Cleveland Fed's median
+PCE uses a longer list.
+
+### Comparison with the Cleveland Fed
+
+An internal check. The Cleveland Fed data are not committed, archived or displayed; only the
+size of the gaps is kept. Gaps in percentage points on 2026-12-20, over every common month:
+
+| Series | Change | Months | Average (signed) | Average (absolute) | Largest | Limit |
+| --- | --- | --- | --- | --- | --- | --- |
+| Median CPI | 1-month | 177 | -0.002 | 0.018 | 0.104 | 0.11 |
+| Median CPI | 12-month | 166 | -0.020 | 0.062 | 0.322 | 0.33 |
+| Trimmed-mean CPI | 1-month | 177 | -0.001 | 0.011 | 0.036 | 0.04 |
+| Trimmed-mean CPI | 12-month | 166 | -0.016 | 0.022 | 0.103 | 0.11 |
+| Median PCE | 1-month | 237 | -0.000 | 0.007 | 0.119 | 0.125 |
+| Median PCE | 12-month | 226 | -0.007 | 0.037 | 0.310 | 0.32 |
+
+One-month gaps are not annualized. A gap above its limit (`checks.comparison` in
+`config/sources.yaml`) stops the run. If the Cleveland Fed site cannot be reached, the check is
+reported as skipped and the run continues. Trimmed-mean PCE has no comparison series.
+
+## Revision log
+
+`data/validation/revisions.csv` has two kinds of row. `revision`: a value in `data/processed/`
+changed between two exports. `earlier_print`: a CPI change BLS once published differs from
+today's figure, read from the reference months BLS attaches to its data; it is not always the
+first print, and not every month has one.
+
+## References
+
+- Bryan, M. F. and S. G. Cecchetti (1994), "Measuring Core Inflation", in N. G. Mankiw (ed.),
+  *Monetary Policy*, University of Chicago Press.
+- Federal Reserve Bank of Cleveland (2007), "Methodological Adjustments to the Median and 16
+  Percent Trimmed-Mean CPI Estimators".
+- Federal Reserve Bank of Cleveland, "Median Consumer Price Index",
+  https://doi.org/10.26509/frbc-mediancpi; "16 Percent Trimmed-Mean Consumer Price Index",
+  https://doi.org/10.26509/frbc-trimmedmeancpi; "Median PCE Inflation",
+  https://doi.org/10.26509/frbc-mpce
+- Federal Reserve Bank of Cleveland (2025), "Methodological Approach to Interpolating Missing
+  October 2025 CPI Data".
+- Dolmas, J. (2005), "Trimmed Mean PCE Inflation", Federal Reserve Bank of Dallas Working
+  Paper 0506.
+- Dolmas, J. (2009), "The 2009 revision to the trimmed mean PCE inflation series", Federal
+  Reserve Bank of Dallas.
