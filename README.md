@@ -16,3 +16,12 @@ Raw downloads are not in git. Each run of the update workflow attaches them to a
 release with its validation report, and `data/raw_manifest.csv` lists every file with its SHA-256.
 
 Code: MIT (`LICENSE`). Site text and charts: CC BY 4.0 (`LICENSE-CONTENT.md`).
+
+## Publishing (not yet live)
+
+`.github/workflows/deploy.yml` builds `site/` and deploys it to GitHub Pages, run by hand from
+the Actions tab. Before the first run: make the repository public (or use a paid plan), and set
+Settings > Pages > Source to "GitHub Actions". For a custom domain, set `domain` in
+`config/page.yaml`, add a DNS CNAME record for it pointing to `doffy-11.github.io`, and enter the
+same domain under Settings > Pages > Custom domain.
+

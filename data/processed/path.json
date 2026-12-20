@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T23:12:47+00:00",
+ "generated": "2026-12-20T23:41:31+00:00",
  "inputs": [
   {
    "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
@@ -114,6 +114,34 @@
    "retrieved": "2026-12-20"
   },
   {
+   "file": "bls/2026-12-20/timeseries_aa16520083.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_e52b97c0c5.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_a0f5854789.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_d2d27ef75b.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_6bc32679a0.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_8d169792af.json",
+   "retrieved": "2026-12-20"
+  },
+  {
+   "file": "bls/2026-12-20/timeseries_91a6146ed9.json",
+   "retrieved": "2026-12-20"
+  },
+  {
    "file": "bea/2026-12-20/U20404_bd55279e43.json",
    "retrieved": "2026-12-20"
   },
@@ -152,6 +180,11 @@
  },
  "goal": 2,
  "label": "Arithmetic scenarios, not forecasts",
+ "horizons": [
+  3,
+  6,
+  9
+ ],
  "measures": {
   "cpi_core": {
    "family": "cpi",

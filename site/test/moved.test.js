@@ -49,7 +49,7 @@ test("generated text holds no verdicts", () => {
   const text = [
     pulse.facts(rates), ...Object.values(pulse.TITLES), moved.facts(file.measures),
     ...Object.values(file.measures).flatMap((m) => [moved.groupTitle(m), moved.componentTitle(m), moved.subtitle(m), moved.averageNote(m, 11)]),
-    breadth.facts(data), ...Object.values(breadth.TITLES), breadth.largest(data), ...Object.values(data.measures).map((m) => breadth.counts(m, "buckets") + breadth.gaps(m, "2021-01", "above")),
+    breadth.facts(data), ...Object.values(breadth.titles(data.thresholds)), breadth.largest(data), ...Object.values(data.measures).map((m) => breadth.counts(m, "above") + breadth.gaps(m, data.thresholds, "2021-01", "faster")),
   ].join(" ");
   assert.doesNotMatch(text, /building|fading|mixed|steady|close to|soft|firm|faster|slower|strong|weak|usual|stood out|excess|shortfall|momentum|pickup|only/i);
 });

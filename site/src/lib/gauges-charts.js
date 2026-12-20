@@ -7,7 +7,7 @@ import { el, onWidth, spread } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("gauges-data").textContent);
 const toDate = (key) => new Date(`${key}-01T00:00:00Z`);
-const style = { background: "none", color: "var(--ink-2)", fontSize: "12px" };
+const style = { background: "none", color: "var(--ink)", fontSize: "12px" };
 const LINES = [
   { key: "short", label: "3 mo", stroke: "var(--core-soft)", width: 1.5 },
   { key: "year", label: "12 mo", stroke: "var(--core)", width: 2.5 },
@@ -22,13 +22,20 @@ function draw(range) {
       const s = page.series[p.dataset.series];
       return [p.dataset.series, s.months.filter(([m]) => m >= from).map(([m, short, year]) => ({ month: m, date: toDate(m), short, year }))];
     }));
-    const values = Object.values(rows).flatMap((r) => r.flatMap((x) => [x.short, x.year])).filter((v) => v !== null);
-    const domain = [Math.min(0, Math.floor(Math.min(...values))), Math.ceil(Math.max(...values))];
+    // One scale per row: CPI and PCE of the same measure compare by eye; rows differ.
+    const domains = {};
+    for (const panel of panels) {
+      const part = page.series[panel.dataset.series].part;
+      const values = rows[panel.dataset.series].flatMap((x) => [x.short, x.year]).filter((v) => v !== null);
+      const [low, high] = domains[part] ?? [0, page.goal];
+      domains[part] = [Math.min(low, Math.floor(Math.min(...values))), Math.max(high, Math.ceil(Math.max(...values)))];
+    }
     const dates = [toDate(from > "0000-01" ? from : Object.values(rows).map((r) => r[0].month).sort()[0]), toDate(last)];
     const years = (dates[1] - dates[0]) / 31557600000;
     for (const panel of panels) {
       const s = page.series[panel.dataset.series];
       const data = rows[panel.dataset.series];
+      const domain = domains[s.part];
       const end = data.findLast((r) => r.year !== null && r.short !== null) ?? data.at(-1);
       const readout = panel.querySelector(".readout");
       const say = (r) => `${month(r.month)}: 12 months ${rate(r.year)}, 3 months ${rate(r.short)}`;
@@ -39,10 +46,10 @@ function draw(range) {
         return layer;
       };
       const figure = Plot.plot({
-        width: Math.max(240, Math.floor(panel.clientWidth)), height: 180, marginLeft: 26, marginRight: 76, marginTop: 10, marginBottom: 24, style,
+        width: Math.max(240, Math.floor(panel.clientWidth)), height: 180, marginLeft: 36, marginRight: 76, marginTop: 10, marginBottom: 24, style,
         ariaLabel: `${panelName(s)}: 12-month and 3-month annualized rates; the numbers are in the CSV file`,
         x: { type: "utc", domain: dates, label: null, tickSize: 0, ticks: years < 2 ? "6 months" : years < 9 ? "2 years" : "5 years", tickFormat: years < 2 ? (d) => month(d.toISOString().slice(0, 7)) : "%Y" },
-        y: { domain, label: null, ticks: 4, tickSize: 0, tickFormat: (d) => rate(d).replace(/\.0$/, "") },
+        y: { domain, label: null, ticks: 4, tickSize: 0, tickFormat: (d) => `${rate(d).replace(/\.0$/, "")}%` },
         marks: [
           Plot.gridY({ stroke: "var(--grid)", strokeOpacity: 1, ticks: 4 }),
           domain[0] < 0 ? Plot.ruleY([0], { stroke: "var(--axis)" }) : null,

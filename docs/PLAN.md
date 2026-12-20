@@ -57,7 +57,7 @@ Phase 1 launches with six sections, each answered by one headline sentence and t
 | --- | --- | --- | --- | --- |
 | 1 | Pulse | What did the latest print say? | Headline and core CPI and PCE side by side, at 1, 3, 6 and 12-month annualized rates | One grouping for both indexes on one screen; most sites show only one |
 | 2 | What moved this month | Which components drove the change? | Each component’s contribution, and how far its monthly change sits from its own 12-month average pace | Separates ordinary months from real surprises by component; not available publicly in a simple form |
-| 3 | Breadth and acceleration | Is it broad, and is it spreading? | Spending share by inflation bucket; share of spending where the 3-month pace exceeds the 12-month pace | Breadth appears in sell-side PDFs; the acceleration view is rare |
+| 3 | Breadth and acceleration | Is it broad, and is it spreading? | Share of core spending with 12-month inflation above 3%, 5% and 7%; share of spending where the 3-month pace exceeds the 12-month pace | Breadth appears in sell-side PDFs; the acceleration view is rare |
 | 4 | Path to 2% | What would it take to get back to target? | Base effects in the months ahead, and the monthly pace that brings 12-month core to 2% by chosen dates | Found only in specialist tools; here as one clear chart |
 | 5 | Underlying gauges | What is the signal under the noise? | Our own median and trimmed-mean CPI and PCE, plus simple splits: core goods, shelter, services ex shelter | Both indexes in one view, computed openly from public data; no modelling |
 | 6 | Release note | What does it add up to? | 150 to 300 words after each CPI and PCE release, archived by date | A plain-language read on release day |
@@ -75,7 +75,7 @@ Every Phase 1 measure is arithmetic on published indexes and weights, with a wri
 | Annualized rates | Compound annualized change over 1, 3, 6 and 12 months | Matches published 1 and 12-month changes |
 | Contributions | Component change times its relative importance (CPI) or nominal spending share (PCE) | Components add up to the aggregate within a stated tolerance; any residual shown as “other” |
 | Deviation from own trend | This month’s contribution minus the component’s average monthly contribution over the prior 12 months | Deviations add up to the aggregate’s deviation |
-| Breadth buckets | Spending share of components by inflation rate: below 0, 0 to 2, 2 to 4, 4 to 6, above 6 | Shares add up to 100% |
+| Breadth above thresholds | Share of core spending with 12-month inflation above 3%, 5% and 7% (thresholds set in config) | Shares stay between 0 and 100% and fall as the threshold rises |
 | Acceleration share | Spending share of components whose 3-month annualized pace exceeds their 12-month pace | Shares add up to 100% |
 | Base effects and path to 2% | Monthly changes leaving the 12-month window, and the constant monthly pace that brings 12-month core to 2% by a date | Reproduces the published 12-month rate |
 | Simple splits | Core goods, shelter, services ex shelter, from BLS and BEA aggregates | Match published aggregates where they exist |

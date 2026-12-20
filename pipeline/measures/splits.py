@@ -101,7 +101,23 @@ def check(data, categories: dict, sources: dict, result: dict) -> dict:
         worst = max(worst, gap)
         if gap > spec["tolerance_pp"]:
             problems.append(f"cpi services ex shelter {m}: recombined change misses core services by {gap:.4f} points")
+    # Outside check against a BLS index that covers almost the same spending.
+    outside, outer = spec["outside"], 0.0
+    published = {m: r["value"] for m, r in data.bls[outside["nsa"]].items()}
+    compared = 0
+    for back in range(outside["window_months"]):
+        m, base = shift(latest, -back), shift(latest, -back - 12)
+        if None in (services.get(m), services.get(base), published.get(m), published.get(base)):
+            continue
+        compared += 1
+        gap = ((services[m] / services[base]) - (published[m] / published[base])) * 100
+        outer = max(outer, abs(gap))
+        if abs(gap) > outside["tolerance_pp"]:
+            problems.append(f"cpi services ex shelter {m}: 12-month rate {gap:+.2f} points from services less rent of shelter")
+    if not compared:
+        problems.append("cpi services ex shelter: nothing to compare with services less rent of shelter")
     for key, months in result.items():
         if not any(r[12] is not None for r in months.values()):
             problems.append(f"{key}: no 12-month rate")
-    return {"check": "splits", "status": "fail" if problems else "pass", "problems": problems, "largest_gap": round(worst, 6)}
+    return {"check": "splits", "status": "fail" if problems else "pass", "problems": problems, "largest_gap": round(worst, 6),
+            "largest_outside_gap": round(outer, 3)}

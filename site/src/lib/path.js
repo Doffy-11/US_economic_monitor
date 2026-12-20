@@ -19,7 +19,7 @@ export function facts(file) {
 export const TITLES = {
   leaving: "Monthly core changes leaving the 12\u2011month window over the next 12 months",
   path: "12\u2011month core inflation and two constant-pace scenarios",
-  needed: "Constant monthly pace that puts the 12\u2011month core rate at 2% in 3, 6 and 9 months",
+  needed: (file) => `Constant monthly pace that puts the 12\u2011month core rate at ${file.goal}% in ${list(file.horizons.map(String))} months`,
 };
 
 export const scenarioNames = (m, goal) => ({

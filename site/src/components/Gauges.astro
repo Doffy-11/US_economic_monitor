@@ -7,7 +7,7 @@ const { file, release, goal } = Astro.props;
 const attributions = [...new Set(Object.values(file.series).map((s) => s.attribution.replace(/^Source: /, "")))].join("; ");
 const csv = `${import.meta.env.BASE_URL}data/gauges.csv`.replace("//", "/");
 const panels = (group) => text.GROUPS[group].parts.flatMap((part) => ["cpi", "pce"].map((family) => file.series[`${family}_${part}`]).filter(Boolean).map((s) => ({ ...s, id: `${s.family}_${s.part}` })));
-const payload = { goal, series: Object.fromEntries(Object.entries(file.series).map(([k, s]) => [k, { name: s.name, family: s.family, as_of: s.as_of, months: s.months }])) };
+const payload = { goal, series: Object.fromEntries(Object.entries(file.series).map(([k, s]) => [k, { name: s.name, family: s.family, part: s.part, as_of: s.as_of, months: s.months }])) };
 ---
 <section id="gauges">
   <h2>Underlying gauges</h2>
@@ -18,7 +18,7 @@ const payload = { goal, series: Object.fromEntries(Object.entries(file.series).m
   {Object.keys(text.GROUPS).map((group, i) => (
     <figure class:list={{ first: i === 0 }}>
       <h3>{text.GROUPS[group].title}</h3>
-      <p class="subtitle">Percent. Thick line: change over 12 months. Thin line: change over 3 months, annualized. Dashed line: {goal}%.</p>
+      <p class="subtitle">Percent. Thick line: change over 12 months. Thin line: change over 3 months, annualized. Dashed line: {goal}%.{group === "splits" && " Each row has its own scale."}</p>
       <div class="grid" data-gauges={group}>
         {panels(group).map((s) => (
           <div class="panel" data-series={s.id}>

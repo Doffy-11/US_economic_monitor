@@ -14,11 +14,9 @@
   --core-soft: #cf8a73;
   --band: #dfe2e6;
   --axis: #8d949c;
-  --bucket-0: #a9b0b8;
-  --bucket-1: #e2a48f;
-  --bucket-2: #cf7a5c;
-  --bucket-3: #b5472a;
-  --bucket-4: #7f2b15;
+  --step-1: #d98a6c;
+  --step-2: #b5472a;
+  --step-3: #7f2b15;
   --serif: "Source Serif 4 Variable", Georgia, serif;
   --sans: "Inter Variable", system-ui, sans-serif;
 }
@@ -34,11 +32,9 @@
     --core-soft: #9c5a40;
     --band: #363c44;
     --axis: #737a83;
-    --bucket-0: #5c646e;
-    --bucket-1: #7a4632;
-    --bucket-2: #a85c3e;
-    --bucket-3: #d97a53;
-    --bucket-4: #f3ae91;
+    --step-1: #a85c3e;
+    --step-2: #d97a53;
+    --step-3: #f3ae91;
   }
 }
 
@@ -138,3 +134,4 @@ figure > .readout { margin-top: 0.75rem; min-height: 2.8em; }
 
 footer { margin-top: 3.5rem; border-top: 1px solid var(--rule); padding-top: 0.9rem; color: var(--ink-2); font-size: 0.75rem; line-height: 1.55; }
 footer p { margin: 0 0 0.4rem; }
+footer .disclaimer { color: var(--ink); }

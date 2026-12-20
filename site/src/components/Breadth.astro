@@ -8,8 +8,9 @@ const { file, release } = Astro.props;
 const ids = Object.keys(file.measures);
 const attributions = [...new Set(ids.map((id) => file.measures[id].attribution.replace(/^Source: /, "")))].join("; ");
 const csv = `${import.meta.env.BASE_URL}data/breadth.csv`.replace("//", "/");
+const titles = text.titles(file.thresholds);
 const payload = {
-  buckets: file.buckets,
+  thresholds: file.thresholds,
   measures: Object.fromEntries(ids.map((id) => {
     const { components, attribution, ...rest } = file.measures[id];
     return [id, rest];
@@ -21,33 +22,40 @@ const payload = {
   <p class="facts">{text.facts(file)}</p>
   <MyRead section="breadth" release={release} />
 
-  <div class="switches" id="breadth-scope">
+  <div class="switches" id="breadth-switch">
+    <div class="choices" role="group" aria-label="Price index">
+      <button type="button" name="family" value="cpi" aria-pressed="true">CPI</button>
+      <button type="button" name="family" value="pce" aria-pressed="false">PCE</button>
+    </div>
     <div class="choices" role="group" aria-label="Scope">
-      <button type="button" value="core" aria-pressed="true">Core</button>
-      <button type="button" value="core_ex_shelter" aria-pressed="false">Core excluding shelter</button>
+      <button type="button" name="scope" value="core" aria-pressed="true">Core</button>
+      <button type="button" name="scope" value="core_ex_shelter" aria-pressed="false">Core excluding shelter</button>
     </div>
   </div>
 
   <figure class="first">
-    <h3>{text.TITLES.buckets}</h3>
-    <p class="subtitle">Finest published categories grouped by their 12-month inflation rate in percent, weighted by spending. Each group includes its lower limit.</p>
+    <h3>{titles.above}</h3>
+    <p class="subtitle"><span class="breadth-name">Core CPI</span>. Percent of core spending on the finest published categories whose 12-month inflation is above each threshold.</p>
     <Ranges id="breadth-ranges" />
-    <div class="panels">
-      {["cpi", "pce"].map((f) => <div class="panel" data-breadth="buckets" data-family={f}><h4>{text.FAMILY[f]}</h4><p class="readout two"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>)}
-    </div>
-    <p class="source counts" id="breadth-buckets-counts"></p>
-    <p class="source">Source: {attributions}. Shares are our calculation and may not add up to 100 because of rounding. {text.largest(file)} <a href={csv} download>Download CSV</a></p>
+    <div id="breadth-above"><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
+    <p class="source counts" id="breadth-above-counts"></p>
+    <p class="source">Source: {attributions}. Shares are our calculation. {text.largest(file)} <a href={csv} download>Download CSV</a></p>
   </figure>
 
   <figure>
-    <h3>{text.TITLES.above}</h3>
-    <p class="subtitle">Percent of spending, and percent of categories counted equally. Both rates annualized; the period is set by the buttons above.</p>
-    <div class="panels">
-      {["cpi", "pce"].map((f) => <div class="panel" data-breadth="above" data-family={f}><h4>{text.FAMILY[f]}</h4><p class="readout"></p><div class="plot"></div></div>)}
-    </div>
-    <p class="source counts" id="breadth-above-counts"></p>
+    <h3>{titles.faster}</h3>
+    <p class="subtitle"><span class="breadth-name">Core CPI</span>. Percent of core spending. Both rates annualized; the period is set by the buttons above.</p>
+    <div id="breadth-faster"><p class="readout"></p><div class="plot"></div></div>
+    <p class="source counts" id="breadth-faster-counts"></p>
     <details>
-      <summary>Show all categories</summary>
+      <summary>Show all</summary>
+      <div class="scroll">
+        <table id="breadth-count-table">
+          <caption class="subtitle" id="breadth-count-caption"></caption>
+          <thead><tr><th scope="col">Month</th><th scope="col">Share of spending</th><th scope="col">Share of categories</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
       {["cpi_core", "pce_core"].map((id) => (
         <div class="scroll">
           <table>

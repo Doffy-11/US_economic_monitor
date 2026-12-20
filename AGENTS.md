@@ -24,7 +24,7 @@ pyproject.toml
 config/
   categories.yaml        # single source of truth for CPI and PCE components, groupings, weights
   sources.yaml           # every series ID, its source, units and frequency
-  page.yaml              # reference values, bucket limits and marker rules used on the page
+  page.yaml              # reference values, breadth thresholds and marker rules used on the page
   release_calendar.yaml  # BLS and BEA release dates for the current year
 pipeline/
   fetch/                 # one module per source: bls.py, bea.py; fed_csv.py is for internal checks only
@@ -101,7 +101,7 @@ All Phase 1 measures are arithmetic on published indexes and weights. No models 
 | Annualized rates (1, 3, 6, 12 months) | measures/rates.py | Matches published 1 and 12-month changes |
 | Contributions to CPI and PCE | measures/contributions.py | Components add up to the aggregate within tolerance; residual shown as "other" |
 | Deviation from own trend | measures/deviation.py | Component deviations add up to the aggregate's deviation |
-| Breadth buckets | measures/breadth.py | Spending shares add up to 100% |
+| Breadth above thresholds (share of core spending with 12-month inflation above 3%, 5% and 7%; thresholds in config/page.yaml) | measures/breadth.py | Shares stay between 0 and 100% and fall as the threshold rises |
 | Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
 | Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate; labelled on the page as arithmetic scenarios, not forecasts |
 | Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist; CPI services ex shelter is derived (docs/METHODS.md) |

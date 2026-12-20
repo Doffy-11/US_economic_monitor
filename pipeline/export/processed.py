@@ -149,15 +149,14 @@ def write_contributions(moved: dict, categories: dict, folder: Path, stamp: dict
 
 
 def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page: dict) -> None:
-    """breadth.csv and breadth.json: shares by month. A month with no rate is left empty."""
-    limits = page["breadth"]["limits_percent"]
-    names = [f"below {limits[0]}", *(f"{a} to {b}" for a, b in zip(limits, limits[1:])), f"above {limits[-1]}"]
+    """breadth.csv and breadth.json. A month with no 12-month rate is left empty."""
+    thresholds = page["breadth"]["above_percent"]
     rows, measures = [], {}
     for key, measure in spread.items():
         def cells(s):
             if s is None:
-                return [None] * (len(names) + 2)
-            return [*s["buckets"], s["above"], s["count_above"]]
+                return [None] * (len(thresholds) + 2)
+            return [*s["shares"], s["above"], s["count_above"]]
         months = [[m, *(None if v is None else round(v, 3) for v in cells(s))] for m, s in measure["months"].items()]
         as_of = max(m for m, s in measure["months"].items() if s)
         latest = measure["months"][as_of]
@@ -176,12 +175,12 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
                  "year": round(c["year"], 3), "short": None if c["short"] is None else round(c["short"], 3)}
                 for c in sorted(latest["components"], key=lambda c: -c["share"])],
         }
-    fields = ["series", "month", *(n.replace(" ", "_") for n in names), "share_3m_above_12m",
+    fields = ["series", "month", *(f"share_above_{t}" for t in thresholds), "share_3m_above_12m",
               "categories_3m_above_12m", "coverage"]
     write(folder / "breadth.csv", to_csv(fields, rows))
     write(folder / "breadth.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
-        "units": "percent of spending covered, or of categories", "buckets": names, "measures": measures},
+        "units": "percent of spending covered, or of categories", "thresholds": thresholds, "measures": measures},
         separators=(",", ":")) + "\n")
 
 
@@ -206,14 +205,14 @@ def write_path(paths: dict, folder: Path, stamp: dict, licences: dict, page: dic
     write(folder / "path.csv", to_csv(["series", "line", "month", "monthly_pace_percent", "value_percent"], rows))
     write(folder / "path.json", json.dumps({
         **stamp, "as_of": {k: v["as_of"] for k, v in out.items()}, "goal": page["goal_percent"],
-        "label": "Arithmetic scenarios, not forecasts", "measures": out}, indent=1) + "\n")
+        "label": "Arithmetic scenarios, not forecasts", "horizons": page["path"]["horizons_months"], "measures": out}, indent=1) + "\n")
 
 
 GAUGES = {"median": "Median", "trimmed_mean": "Trimmed mean", "core_goods": "Core goods",
           "shelter": "Shelter", "services_ex_shelter": "Services excluding shelter"}
 
 
-def write_gauges(result: dict, gauges: dict, folder: Path, stamp: dict, licences: dict) -> None:
+def write_gauges(result: dict, gauges: dict, folder: Path, stamp: dict, licences: dict, categories: dict) -> None:
     """gauges.json and gauges.csv: 3 and 12-month annualized rates of the underlying gauges."""
     series = {}
     for family, data in result.items():
@@ -235,7 +234,8 @@ def write_gauges(result: dict, gauges: dict, folder: Path, stamp: dict, licences
                     "attribution": licences["bls" if family == "cpi" else "bea"]}
         rows += [[key, *("" if v is None else v for v in c)] for c in cells]
     write(folder / "gauges.csv", to_csv(["series", "month", "annualized_3m", "change_12m"], rows))
-    write(folder / "gauges.json", json.dumps({**stamp, "units": "percent, annualized", "series": out},
+    trims = {f: categories[f]["underlying"]["trims"]["trimmed_mean"] for f in ("cpi", "pce")}
+    write(folder / "gauges.json", json.dumps({**stamp, "units": "percent, annualized", "trims": trims, "series": out},
                                              separators=(",", ":")) + "\n")
 
 
@@ -277,9 +277,11 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
     write_rates(pulse, folder, stamp, licences, page)
     as_of = {f: max(m for m, r in pulse[f"{f}_core"]["months"].items() if r[1] is not None) for f in ("cpi", "pce")}
     write(folder / "release.json", json.dumps({
-        **stamp, "as_of": as_of, "released": release_dates(as_of, calendar), "author": page["author"]}, indent=2) + "\n")
+        **stamp, "as_of": as_of, "released": release_dates(as_of, calendar), "author": page["author"], "repository": page["repository"],
+        "disclaimer": page["disclaimer"], "domain": page["domain"],
+        "attribution": {k: v["attribution"] for k, v in sources["licences"].items()}}, indent=2) + "\n")
     write_breadth(spread, folder, stamp, licences, page)
     write_path(paths, folder, stamp, licences, page)
-    write_gauges(result, gauges, folder, stamp, licences)
+    write_gauges(result, gauges, folder, stamp, licences, categories)
     write_contributions(moved, categories, folder, stamp, licences, page)
     return count

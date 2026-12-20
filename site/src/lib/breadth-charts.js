@@ -1,4 +1,5 @@
-// Draws the breadth charts: stacked monthly shares, and the share above over time.
+// Draws the breadth charts for the chosen index and scope: shares above each threshold, and the
+// share with a 3-month rate above the 12-month rate. The switches are kept in the address.
 import * as Plot from "@observablehq/plot";
 import { counts, gaps, name, percent, rows } from "./breadth.js";
 import { month } from "./format.js";
@@ -6,101 +7,84 @@ import { rangeButtons, setParam, start } from "./ranges.js";
 import { el, onWidth, spread } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("breadth-data").textContent);
-const last = Object.values(page.measures).map((m) => m.as_of).sort().at(-1);
+const T = page.thresholds;
 const toDate = (key) => new Date(`${key}-01T00:00:00Z`);
 const next = (date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
+const mid = (r) => new Date((+r.date + +next(r.date)) / 2);
 const style = { background: "none", color: "var(--ink-2)", fontSize: "12px" };
-let scope = new URLSearchParams(location.search).get("scope") === "ex" ? "core_ex_shelter" : "core";
+const query = new URLSearchParams(location.search);
+const state = { family: query.get("index") === "pce" ? "pce" : "cpi", scope: query.get("scope") === "ex" ? "core_ex_shelter" : "core" };
+const byId = (id) => document.getElementById(id);
+// Darker steps of the core hue for higher thresholds (docs/DESIGN.md).
+const SHADES = ["var(--step-1)", "var(--step-2)", "var(--step-3)"];
 
-function frame(panel, dates, marks, label) {
-  const years = (dates[1] - dates[0]) / 31557600000;
-  return Plot.plot({
-    width: Math.max(260, Math.floor(panel.clientWidth)), height: 250, marginLeft: 46, marginRight: 128, marginTop: 12, marginBottom: 28, style, ariaLabel: label,
-    x: { type: "utc", domain: dates, label: null, tickSize: 0, ticks: years < 2 ? "4 months" : years < 9 ? "2 years" : "5 years", tickFormat: years < 2 ? (d) => month(d.toISOString().slice(0, 7)) : "%Y" },
-    y: { domain: [0, 100], label: null, ticks: 5, tickSize: 0, tickFormat: (d) => `${d}%` },
-    marks,
+function chart(holder, rows_, lines, label) {
+  const width = Math.max(260, Math.floor(holder.clientWidth));
+  const years = (rows_.at(-1).date - rows_[0].date) / 31557600000;
+  const latest = rows_.findLast((r) => lines.some((l) => r[l.key] !== null));
+  const ends = (index, { y }, values, { width: w, marginRight }) => {
+    const layer = el("g", { "text-anchor": "start" });
+    const spots = lines.filter((l) => latest[l.key] !== null).map((l) => ({ at: y(latest[l.key]), ...l, value: latest[l.key] }));
+    for (const s of spread(spots)) {
+      layer.append(el("line", { x1: w - marginRight + 8, x2: w - marginRight + 18, y1: s.at, y2: s.at, stroke: s.stroke, "stroke-width": 2.5 }));
+      layer.append(el("text", { x: w - marginRight + 24, y: s.at, dy: "0.35em", fill: "var(--ink)" }, lines.length > 1 ? `${s.label}: ${percent(s.value)}` : percent(s.value)));
+    }
+    return layer;
+  };
+  const figure = Plot.plot({
+    width, height: 260, marginLeft: 46, marginRight: 118, marginTop: 24, marginBottom: 28, style, ariaLabel: label,
+    x: { type: "utc", domain: [rows_[0].date, next(rows_.at(-1).date)], label: null, tickSize: 0, ticks: years < 2 ? "4 months" : years < 9 ? "1 year" : "5 years", tickFormat: years < 2 ? (d) => month(d.toISOString().slice(0, 7)) : "%Y" },
+    y: { domain: [0, 100], label: "Share of core spending (%)", labelAnchor: "top", labelArrow: "none", ticks: 5, tickSize: 0 },
+    marks: [
+      Plot.gridY({ stroke: "var(--grid)", strokeOpacity: 1, ticks: 5 }),
+      Plot.ruleX(rows_, Plot.pointerX({ x: mid, stroke: "var(--rule)" })),
+      ...lines.flatMap((l) => [
+        Plot.lineY(rows_, { x: mid, y: (r) => r[l.key] ?? NaN, stroke: l.stroke, strokeWidth: 2.25, strokeLinejoin: "round", strokeLinecap: "round" }),
+        // a month between two missing ones has no line: show it as a point
+        Plot.dot(rows_.filter((r, i) => r[l.key] !== null && (rows_[i - 1]?.[l.key] ?? null) === null && (rows_[i + 1]?.[l.key] ?? null) === null), { x: mid, y: l.key, r: 1.5, fill: l.stroke }),
+      ]),
+      ends,
+    ],
   });
+  holder.querySelector(".plot").replaceChildren(figure);
+  const readout = holder.querySelector(".readout");
+  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label} ${percent(r[l.key])}`).join(", ")}`;
+  readout.textContent = say(latest);
+  figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? latest)));
 }
-
-/** Text in the right margin; `swatch` draws the colour or line the text refers to. */
-const margin = (spots) => (index, { y }, values, { width, marginRight }) => {
-  const layer = el("g", { "text-anchor": "start" });
-  for (const s of spread(spots.map((p) => ({ ...p, at: y(p.value) })))) {
-    const x = width - marginRight + 10;
-    if (s.swatch) layer.append(el("rect", { x, y: s.at - 5, width: 10, height: 10, fill: s.swatch }));
-    if (s.line) layer.append(el("line", { x1: x, x2: x + 10, y1: s.at, y2: s.at, stroke: s.line, "stroke-width": s.width }));
-    layer.append(el("text", { x: x + (s.swatch || s.line ? 16 : 0), y: s.at, dy: "0.35em", fill: "var(--ink)", "font-weight": s.bold ? 600 : 400 }, s.text));
-  }
-  return layer;
-};
-
-function attach(panel, figure, rest, say) {
-  const readout = panel.querySelector(".readout");
-  readout.textContent = say(rest);
-  figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? rest)));
-  panel.querySelector(".plot").replaceChildren(figure);
-}
-
-const solo = (r, i, all, key) => r[key] !== null && (all[i - 1]?.[key] ?? null) === null && (all[i + 1]?.[key] ?? null) === null;
 
 function draw(range) {
-  for (const b of document.querySelectorAll("#breadth-scope button")) b.setAttribute("aria-pressed", String(b.value === scope));
-  const from = start(range, last);
-  const measures = Object.entries(page.measures).filter(([, m]) => m.scope === scope);
-  const first = measures.map(([, m]) => rows(m).find((r) => r.month >= from).month).sort()[0];
-  const dates = [toDate(first), next(toDate(last))];
-  for (const kind of ["buckets", "above"]) {
-    const note = document.getElementById(`breadth-${kind}-counts`);
-    note.textContent = measures.map(([, m]) => [counts(m, kind), gaps(m, from, kind)].filter(Boolean).join(" ")).join(" ");
-  }
-  for (const panel of document.querySelectorAll("[data-breadth]")) {
-    const [id, m] = measures.find(([, x]) => x.family === panel.dataset.family);
-    panel.querySelector("h4").textContent = name(m);
-    const shown = rows(m).filter((r) => r.month >= from).map((r) => ({ ...r, date: toDate(r.month), end: next(toDate(r.month)) }));
-    const latest = shown.find((r) => r.month === m.as_of);
-    const mid = (r) => new Date((+r.date + +r.end) / 2);
-    const pointer = Plot.ruleX(shown, Plot.pointerX({ x: mid, stroke: "var(--ink)", strokeOpacity: 0.6 }));
-    if (panel.dataset.breadth === "buckets") {
-      const cells = shown.filter((r) => r.shares[0] !== null).flatMap((r) => {
-        let base = 0;
-        return r.shares.map((share, i) => ({ x1: r.date, x2: r.end, y1: base, y2: (base = i === r.shares.length - 1 ? 100 : base + share), fill: `var(--bucket-${i})` }));
-      });
-      let base = 0;
-      const spots = latest.shares.map((share, i) => {
-        base += share;
-        return { value: base - share / 2, text: `${page.buckets[i]}: ${percent(share)}`, swatch: `var(--bucket-${i})` };
-      });
-      const figure = frame(panel, dates, [
-        Plot.rect(cells, { x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "fill", inset: 0, shapeRendering: "crispEdges" }),
-        pointer, margin(spots),
-      ], `${name(m)}: shares of spending by 12-month inflation rate; the numbers are in the CSV file`);
-      attach(panel, figure, latest, (r) => `${month(r.month)}: ${r.shares[0] === null ? "no 12-month rate published" : page.buckets.map((b, i) => `${b}: ${percent(r.shares[i])}`).join(", ")}`);
-    } else {
-      const lines = [
-        { key: "above", label: "Spending", stroke: "var(--core)", width: 2.25 },
-        { key: "count", label: "Categories", stroke: "var(--ink-2)", width: 1.25 },
-      ];
-      const marks = [Plot.gridY({ stroke: "var(--grid)", strokeOpacity: 1, ticks: 5 }), pointer];
-      for (const l of lines) {
-        marks.push(Plot.lineY(shown, { x: mid, y: (r) => r[l.key] ?? NaN, stroke: l.stroke, strokeWidth: l.width, strokeLinejoin: "round", strokeLinecap: "round" }));
-        marks.push(Plot.dot(shown.filter((r, i, all) => solo(r, i, all, l.key)), { x: mid, y: l.key, r: 1.5, fill: l.stroke }));
-      }
-      const ends = lines.filter((l) => latest[l.key] !== null);
-      marks.push(Plot.dot(ends.map((l) => ({ ...l, value: latest[l.key] })), { x: () => mid(latest), y: "value", r: 3.5, fill: "stroke", stroke: "var(--paper)", strokeWidth: 2 }));
-      marks.push(margin(ends.map((l) => ({ value: latest[l.key], text: `${l.label} ${percent(latest[l.key])}`, line: l.stroke, width: l.width + 0.5, bold: l.key === "above" }))));
-      const figure = frame(panel, dates, marks, `${name(m)}: share of spending, and of categories, with a 3-month rate above the 12-month rate; the numbers are in the CSV file`);
-      figure.querySelectorAll("[fill='stroke']").forEach((n) => n.remove());
-      attach(panel, figure, latest, (r) => `${month(r.month)}: ${r.above === null ? "not available" : `spending ${percent(r.above)}, categories ${percent(r.count)}`}`);
+  for (const b of document.querySelectorAll("#breadth-switch button")) b.setAttribute("aria-pressed", String(state[b.name] === b.value));
+  const m = page.measures[`${state.family}_${state.scope}`];
+  const from = start(range, m.as_of);
+  const data = rows(m, T).filter((r) => r.month >= from).map((r) => ({ ...r, date: toDate(r.month), ...Object.fromEntries(T.map((t, i) => [`t${i}`, r.shares[i]])) }));
+  for (const node of document.querySelectorAll(".breadth-name")) node.textContent = name(m);
+  chart(byId("breadth-above"), data, T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%`, stroke: SHADES[i] })), `${name(m)}: share of core spending with 12-month inflation above each threshold; the numbers are in the CSV file`);
+  chart(byId("breadth-faster"), data, [{ key: "above", label: "3-month above 12-month", stroke: "var(--core)" }], `${name(m)}: share of core spending with a 3-month rate above its 12-month rate; the numbers are in the CSV file`);
+  byId("breadth-above-counts").textContent = [counts(m, "above"), gaps(m, T, from, "above")].filter(Boolean).join(" ");
+  byId("breadth-faster-counts").textContent = [counts(m, "faster"), gaps(m, T, from, "faster")].filter(Boolean).join(" ");
+  // the unweighted share, in the detail table
+  const body = byId("breadth-count-table").tBodies[0];
+  body.replaceChildren(...rows(m, T).slice(-13).reverse().map((r) => {
+    const tr = document.createElement("tr");
+    for (const [i, cell] of [month(r.month), percent(r.above), percent(r.count)].entries()) {
+      const node = document.createElement(i ? "td" : "th");
+      if (!i) node.scope = "row";
+      node.textContent = cell;
+      tr.append(node);
     }
-  }
+    return tr;
+  }));
+  byId("breadth-count-caption").textContent = `${name(m)}: share with a 3-month rate above the 12-month rate, latest 13 months, weighted by spending and counting each category once.`;
 }
 
 const redraw = rangeButtons("breadth-ranges", "breadth", draw);
-for (const button of document.querySelectorAll("#breadth-scope button")) {
+for (const button of document.querySelectorAll("#breadth-switch button")) {
   button.addEventListener("click", () => {
-    scope = button.value;
-    setParam("scope", scope === "core" ? "core" : "ex", "core");
+    state[button.name] = button.value;
+    setParam("index", state.family, "cpi");
+    setParam("scope", state.scope === "core" ? "core" : "ex", "core");
     redraw();
   });
 }
-onWidth(document.querySelector("#breadth .panels"), redraw);
+onWidth(byId("breadth-above"), redraw);

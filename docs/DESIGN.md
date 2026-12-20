@@ -30,15 +30,14 @@ self-hosted. Figures are tabular everywhere.
 | `--core-soft` | #cf8a73 | #9c5a40 | Core over a short, noisy horizon |
 | `--band` | #dfe2e6 | #363c44 | Range of the prior 12 months |
 | `--axis` | #8d949c | #737a83 | Zero line in contribution charts |
-| `--bucket-0` | #a9b0b8 | #5c646e | Inflation below 0 |
-| `--bucket-1` to `-4` | #e2a48f, #cf7a5c, #b5472a, #7f2b15 | #7a4632, #a85c3e, #d97a53, #f3ae91 | Inflation buckets, low to high |
+| `--step-1` to `-3` | #d98a6c, #b5472a, #7f2b15 | #a85c3e, #d97a53, #f3ae91 | Breadth thresholds, low to high |
 
 Headline and core keep these colours in every chart, for CPI and PCE alike. The pair was
 checked for colour-blind separation and contrast on both backgrounds. Core is also drawn
 thicker and labelled in bold, so colour is never the only cue. Text is never set in a series
 colour. Categories have no colours of their own: five hues that stay apart for colour-blind
 readers were tested and none passed, so each row carries a small grey group tag instead. Ordered
-buckets use steps of the core hue, checked for even steps in both themes.
+thresholds use steps of the core hue, checked for even steps in both themes.
 
 ## Layout
 
@@ -56,9 +55,11 @@ by side from 640 px and stack below that. No cards, shadows, gradients or icons.
 - Dot rows: a filled dot draws the eye, a ring recedes. In Pulse, 3 and 12 months are filled. In
   "What moved", a dot is filled only under the marker rule in `docs/METHODS.md`.
 - On a phone, row names move above the row instead of shrinking the plot.
-- Small multiples share one scale within a figure, so panels compare by eye. Series that are
+- Small multiples: panels of the same measure (CPI and PCE) share a scale; different measures
+  have their own, and then the axis labels carry a % sign and full ink. Series that are
   our calculation say so in grey beside their name.
 - The release note opens the page: serif text, signed and dated; earlier notes are listed below it.
+- The footer holds the disclaimer, data sources, licences and links to the code and methods.
 - Tables sit behind a "Show all" toggle. 
 - A missing month breaks the line, and the note says why.
 - Scenarios sit on a light grey ground labelled "Scenarios", after the last published month, and

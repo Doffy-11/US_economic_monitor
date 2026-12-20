@@ -116,7 +116,6 @@ checks:
     # The finest categories are not all published every month. A missing one is left out and
     # named on the page; these floors catch a broader loss.
     fine_coverage_percent: {cpi: [94, 100.5], pce: [98, 103]}
-    sum_tolerance: 0.000001
   splits:
     # PCE services excluding energy and housing (BEA Table 2.8.4, line 28).
     pce_services_ex_shelter: IA001260
@@ -124,6 +123,10 @@ checks:
     # must give back the published core services change, to rounding.
     window_months: 24
     tolerance_pp: 0.001
+    # Outside check: BLS services less rent of shelter. It also holds energy services and
+    # tenants' insurance (about 3.5 of its 28.5 points of weight), so the 12-month rates differ
+    # by up to 0.6 points over 2025-2026 and by 1.5 in 2022, when energy prices moved most.
+    outside: {nsa: CUUR0000SASL2RS, window_months: 24, tolerance_pp: 0.75}
   path:
     # Drift: 12-month core rate of the seasonally adjusted index, which the scenarios project,
     # against the published rate over the last 24 months. CPI publishes it unadjusted.
@@ -1064,3 +1067,5 @@ series:
   - {id: CUUR0000SERG, source: bls, name: "CPI-U: Recreational reading materials", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
   - {id: CUSR0000SERG, source: bls, name: "CPI-U: Recreational reading materials", units: "Index, base varies, SA", frequency: monthly, licence: bls}
   - {id: IA001260, source: bea, table: T20804, name: "PCE price index: PCE services excluding energy and housing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: CUUR0000SASL2RS, source: bls, name: "CPI-U: Services less rent of shelter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SASL2RS, source: bls, name: "CPI-U: Services less rent of shelter", units: "Index, base varies, SA", frequency: monthly, licence: bls}

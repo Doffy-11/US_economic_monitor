@@ -28,7 +28,8 @@ export const panelName = (s) => `${s.name}, ${FAMILIES[s.family]}`;
 export function notes(file, group) {
   const parts = [];
   if (group === "trimmed") {
-    parts.push("Our calculation from BLS and BEA components, following the published methods of the Cleveland Fed (median and 16% trimmed-mean CPI, median PCE) and the Dallas Fed (24% and 31% trimmed-mean PCE). These are not Federal Reserve series.");
+    const [cpi, pce] = [file.trims.cpi, file.trims.pce];
+    parts.push(`Our calculation from BLS and BEA components, following the published methods of the Cleveland Fed (median and ${cpi[0] + cpi[1]}% trimmed-mean CPI, median PCE) and the Dallas Fed (trimmed-mean PCE, ${pce[0]}% and ${pce[1]}% trimmed from the lower and upper tails). These are not Federal Reserve series.`);
     const averaged = [...new Set(Object.values(file.series).flatMap((s) => (GROUPS.trimmed.parts.includes(s.part) ? s.averaged : [])))];
     if (averaged.length) parts.push(`CPI was not published for October 2025: ${list(averaged.map(month))} use the average monthly pace of the two months, as the Cleveland Fed does.`);
   } else {

@@ -61,15 +61,17 @@ Covers core CPI and core PCE, and both excluding shelter.
   `config/categories.yaml` under `breadth`: 118 for CPI (BLS item strata, or the expenditure class
   where it has no published strata) and 186 for PCE (the lowest lines of BEA Table 2.4.4U). These
   are finer than the groups of "What moved this month", which keep their own list.
-- **Buckets:** each category is placed by its unrounded 12-month inflation rate: below 0, 0 to 2,
-  2 to 4, 4 to 6, above 6. Each bucket includes its lower limit.
-- **3-month above 12-month:** the share of categories whose 3-month annualized rate is above
-  their 12-month rate, weighted by spending, and counted equally (each category counts once).
+- **Above thresholds:** the share of core spending on categories whose unrounded 12-month
+  inflation is strictly above 3%, 5% and 7% (`breadth.above_percent` in `config/page.yaml`). The
+  check: each share lies between 0 and 100% and the shares fall as the threshold rises.
+- **3-month above 12-month:** the share of core spending on categories whose 3-month annualized
+  rate is above their 12-month rate. The same share counting each category once is in the table
+  under the chart.
   CPI 3-month rates are seasonally adjusted where BLS publishes an adjusted index; 12-month CPI
   rates are not adjusted.
 - **Weights:** CPI relative importance from that month's row, which is the previous month's
   weight (November 2025, which has none, uses the next row). PCE uses that month's nominal spending.
-- **Base:** shares are percent of the spending covered, so they add up to 100. Lines BEA subtracts
+- **Base:** shares are percent of the spending covered. Lines BEA subtracts
   (foreign visitors' spending, gifts sent abroad) are left out, so PCE coverage is slightly above
   100%. Excluding shelter, the base is core minus shelter (CPI) or housing (PCE).
 - **Missing categories:** BLS does not publish every stratum every month. In a month where one is
@@ -116,7 +118,12 @@ Arithmetic scenarios, not forecasts.
   rate; unadjusted ones give the 12-month rate. The chain starts in 2012, when weights begin,
   and stops at any month without weights. Its check recombines it with shelter and must return
   the published core services change; with the same weights this confirms the arithmetic
-  rather than the method.
+  rather than the method. An outside check compares its 12-month rate with BLS's published
+  services less rent of shelter. That index removes rent, owners' equivalent rent and lodging,
+  as ours does, but keeps energy services and tenants' insurance (about 3.5 of its 28.5 points of
+  weight in November 2026). Its 12-month rate differed from ours by at most 0.6 points over the
+  last 24 months and by 1.5 points in 2022, when energy prices moved most. The check allows 0.75
+  points over the last 24 months.
 
 ## Words on the page
 
