@@ -175,3 +175,4 @@ button.link:hover { text-decoration-color: currentColor; }
 .span-track input:focus-visible { outline: none; }
 .span-track input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--s1); outline-offset: 2px; }
 .span-track input:focus-visible::-moz-range-thumb { outline: 2px solid var(--s1); outline-offset: 2px; }
+.controls-note { flex-basis: 100%; margin: 0; font-size: 0.8125rem; color: var(--ink-2); }

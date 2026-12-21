@@ -145,7 +145,7 @@ const targetInput = document.getElementById("path-target");
 
 function showControls() {
   if (state.pace !== null) paceInput.value = state.pace;
-  paceOut.textContent = state.pace === null ? "not set" : `${two(state.pace)}% a month (${rate(sc.yearly(state.pace / 100))}% annualized)`;
+  paceOut.textContent = state.pace === null ? "not set; move the handle to add a line" : `${two(state.pace)}% a month (${rate(sc.yearly(state.pace / 100))}% annualized)`;
   targetInput.value = state.target;
 }
 

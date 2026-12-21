@@ -36,7 +36,8 @@ const payload = {
   </div>
 
   <fieldset class="controls" id="breadth-controls">
-    <legend>Your threshold <span class="asof">optional; adds a line to Figure 5</span></legend>
+    <legend>Your threshold</legend>
+    <p class="controls-note">Optional; adds a line to Figure 5.</p>
     <label class="control">
       <span>Share of spending above</span>
       <input type="range" id="breadth-custom" min={file.custom_range[0]} max={file.custom_range[1]} step={file.custom_range[2]} value={file.custom_range[0]} aria-describedby="breadth-custom-value" />

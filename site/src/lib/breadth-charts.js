@@ -118,7 +118,7 @@ const shown = byId("breadth-custom-value");
 function setCustom(value) {
   state.custom = value;
   url.set("breadth-custom", value === null ? null : String(value), null);
-  shown.textContent = value === null ? "not set" : customFile ? `${value}%` : `${value}% (loading)`;
+  shown.textContent = value === null ? "not set; move the handle to add a line" : customFile ? `${value}%` : `${value}% (loading)`;
   if (value === null) return redraw();
   loadCustom().then(() => {
     shown.textContent = `${state.custom}%`;
