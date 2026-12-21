@@ -3,6 +3,7 @@ import * as Plot from "@observablehq/plot";
 import { month, rate } from "./format.js";
 import { two, scenarioNames } from "./path.js";
 import { el, onWidth, spread } from "./svg.js";
+import * as feds from "./feds.js";
 
 const page = JSON.parse(document.getElementById("path-data").textContent);
 const toDate = (key) => new Date(`${key}-01T00:00:00Z`);
@@ -64,6 +65,41 @@ function scenarios(panel, m) {
   const points = [...history, ...lines.recent.slice(1).map((r, i) => ({ ...r, goal: lines.goal[i + 1].value }))];
   const readout = panel.querySelector(".readout");
   const say = (r) => (r.goal === undefined ? `${month(r.key)}: ${rate(r.value)}% published` : `${month(r.key)}: ${rate(r.value)}% at the 3-month average, ${rate(r.goal)}% at the ${page.goal}% pace`);
+  if (feds.on()) {
+    const items = [
+      { ...feds.SERIES[0], label: "Published", rows: history },
+      { ...feds.SERIES[1], label: "3-month average pace", rows: lines.recent },
+      { ...feds.SERIES[2], label: `${page.goal}% annualized pace`, rows: lines.goal },
+    ];
+    const pts = items.flatMap((s) => s.rows.filter((r) => r.value !== null).map((r) => [r.date, r.value]));
+    const gray = (index, { x }, values, d) => {
+      const g = el("g");
+      g.append(el("rect", { x: x(start.date), y: d.marginTop, width: x(end) - x(start.date), height: d.height - d.marginTop - d.marginBottom, fill: "var(--shade)" }));
+      g.append(el("text", { x: x(end) - 6, y: d.height - d.marginBottom - 8, fill: "var(--ink-2)", "text-anchor": "end", "font-size": 11 }, "Scenarios"));
+      return g;
+    };
+    const figure = Plot.plot({
+      width: width(panel), height: 260, marginLeft: 40, marginRight: 150, marginTop: 30, marginBottom: 28, style,
+      ariaLabel: `${panel.querySelector("h4").textContent}: 12-month rate and two arithmetic scenarios; the numbers are in the CSV file`,
+      x: { type: "utc", domain: [history[0].date, end], label: null },
+      y: { domain, label: null },
+      marks: [
+        gray,
+        Plot.axisX({ ticks: "1 year", tickFormat: "%Y", tickSize: 0, fill: "var(--ink-2)", fontSize: 11 }),
+        feds.yAxis("Percent", (d) => rate(d).replace(/\.0$/, "")),
+        feds.axisLines(),
+        feds.reference([page.goal]),
+        Plot.ruleX(points, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
+        ...items.map((s) => feds.line(s.rows, { x: "date", y: (r) => r.value ?? NaN }, s)),
+        feds.legend(items, pts, items.map((s) => [s.rows.at(-1).date, s.rows.at(-1).value])),
+      ],
+    });
+    readout.textContent = say(start);
+    figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? start)));
+    panel.querySelector(".plot").replaceChildren(figure);
+    panel.querySelector(".keys").replaceChildren();
+    return;
+  }
   const figure = Plot.plot({
     width: width(panel), height: 250, marginLeft: 26, marginRight: 60, marginTop: 12, marginBottom: 28, style,
     ariaLabel: `${panel.querySelector("h4").textContent}: 12-month rate and two arithmetic scenarios; the numbers are in the CSV file`,

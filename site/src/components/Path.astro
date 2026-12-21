@@ -25,13 +25,15 @@ const two = text.two;
     <p class="source">Source: {attributions}. Our calculation. <a href={csv} download>Download CSV</a></p>
   </figure>
 
-  <figure>
+  <figure class="sample">
     <h3>{text.TITLES.path}</h3>
     <p class="subtitle">Percent change from 12 months earlier. Published to the latest month; after it, arithmetic scenarios in which every month changes at one constant pace. Not forecasts.</p>
     <div class="panels">
       {ids.map((id) => <div class="panel" data-scenario={id}><h4>{text.NAMES[id]}</h4><p class="keys"></p><p class="readout"></p><div class="plot"></div></div>)}
     </div>
-    <p class="source">Source: {attributions}. Scenarios are our calculation: the seasonally adjusted index is projected, then made unadjusted with last year’s seasonal factors, so CPI scenarios start from the published rate. {text.historyGaps(file)} <a href={csv} download>Download CSV</a></p>
+    <p class="note"><b>Note:</b> Percent change from 12 months earlier. After the latest month, arithmetic scenarios, not forecasts: every month changes at one constant pace. The seasonally adjusted index is projected, then made unadjusted with last year’s seasonal factors, so CPI scenarios start from the published rate. {text.historyGaps(file)}</p>
+    <p class="source"><b>Source:</b> {attributions}; scenarios are our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
   </figure>
 
   <figure>

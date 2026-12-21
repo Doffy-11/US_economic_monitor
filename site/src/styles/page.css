@@ -20,6 +20,17 @@
   --serif: "Source Serif 4 Variable", Georgia, serif;
   --sans: "Inter Variable", system-ui, sans-serif;
 }
+/* Figure style under trial (docs/DESIGN.md). Series colours with distinct line styles. */
+:root {
+  --s1: #0b3d7a; --s2: #b5530f; --s3: #5e3c8c; --s4: #6b8e23; --s5: #333333;
+  --ref: #8a8f96; --shade: #eceef1; --axis-line: #6b7178; --title-bar: #0b3d7a; --title-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --s1: #78a2e4; --s2: #ee8a44; --s3: #e09ad4; --s4: #a6c85a; --s5: #c9cdd2;
+    --ref: #8a9099; --shade: #23282e; --axis-line: #8a9099; --title-bar: #1f4f8f; --title-ink: #ffffff;
+  }
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #15181c;
@@ -135,3 +146,22 @@ figure > .readout { margin-top: 0.75rem; min-height: 2.8em; }
 footer { margin-top: 3.5rem; border-top: 1px solid var(--rule); padding-top: 0.9rem; color: var(--ink-2); font-size: 0.75rem; line-height: 1.55; }
 footer p { margin: 0 0 0.4rem; }
 footer .disclaimer { color: var(--ink); }
+
+/* ---- Figure style under trial: only with ?style=feds, only on .sample figures ---- */
+[data-style="feds"] main { counter-reset: figure; }
+[data-style="feds"] figure { counter-increment: figure; }
+[data-style="feds"] figure.sample h3 {
+  background: var(--title-bar); color: var(--title-ink); font: 600 0.9375rem/1.35 var(--sans);
+  padding: 0.45rem 0.7rem; margin-bottom: 0.5rem;
+}
+[data-style="feds"] figure.sample h3::before { content: "Figure " counter(figure) ". "; }
+[data-style="feds"] figure.sample .subtitle { margin-top: 0; }
+[data-style="feds"] figure.sample svg [aria-label="y-axis label"] text,
+[data-style="feds"] figure.sample svg [aria-label="x-axis label"] text { font-weight: 700; fill: var(--ink); font-size: 12px; }
+figure .note, figure .csv { color: var(--ink-2); font-size: 0.75rem; line-height: 1.5; margin: 0.6rem 0 0; }
+figure .note + .source { margin-top: 0.2rem; }
+figure .note b, figure .source b { color: var(--ink); font-weight: 600; }
+figure .csv { margin-top: 0.3rem; }
+.feds-only { display: none; }
+[data-style="feds"] figure.sample .feds-only { display: inline; }
+[data-style="feds"] figure.sample .plain-only { display: none; }

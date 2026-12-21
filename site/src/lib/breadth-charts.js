@@ -5,6 +5,7 @@ import { counts, gaps, name, percent, rows } from "./breadth.js";
 import { month } from "./format.js";
 import { rangeButtons, setParam, start } from "./ranges.js";
 import { el, onWidth, spread } from "./svg.js";
+import * as feds from "./feds.js";
 
 const page = JSON.parse(document.getElementById("breadth-data").textContent);
 const T = page.thresholds;
@@ -20,6 +21,7 @@ const SHADES = ["var(--step-1)", "var(--step-2)", "var(--step-3)"];
 
 function chart(holder, rows_, lines, label) {
   const width = Math.max(260, Math.floor(holder.clientWidth));
+  if (feds.on() && lines.length > 1) return fedsChart(holder, rows_, lines, label, width);
   const years = (rows_.at(-1).date - rows_[0].date) / 31557600000;
   const latest = rows_.findLast((r) => lines.some((l) => r[l.key] !== null));
   const ends = (index, { y }, values, { width: w, marginRight }) => {
@@ -44,6 +46,32 @@ function chart(holder, rows_, lines, label) {
         Plot.dot(rows_.filter((r, i) => r[l.key] !== null && (rows_[i - 1]?.[l.key] ?? null) === null && (rows_[i + 1]?.[l.key] ?? null) === null), { x: mid, y: l.key, r: 1.5, fill: l.stroke }),
       ]),
       ends,
+    ],
+  });
+  holder.querySelector(".plot").replaceChildren(figure);
+  const readout = holder.querySelector(".readout");
+  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label} ${percent(r[l.key])}`).join(", ")}`;
+  readout.textContent = say(latest);
+  figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? latest)));
+}
+
+function fedsChart(holder, rows_, lines, label, width) {
+  const years = (rows_.at(-1).date - rows_[0].date) / 31557600000;
+  const latest = rows_.findLast((r) => lines.some((l) => r[l.key] !== null));
+  const items = lines.map((l, i) => ({ ...l, ...feds.SERIES[i] }));
+  const pts = items.flatMap((s) => rows_.filter((r) => r[s.key] !== null).map((r) => [mid(r), r[s.key]]));
+  const figure = Plot.plot({
+    width, height: 280, marginLeft: 46, marginRight: 90, marginTop: 30, marginBottom: 28, style, ariaLabel: label,
+    x: { type: "utc", domain: [rows_[0].date, next(rows_.at(-1).date)], label: null },
+    y: { domain: [0, 100], label: null },
+    marks: [
+      Plot.axisX({ ticks: years < 2 ? "4 months" : years < 9 ? "1 year" : "5 years", tickFormat: years < 2 ? (d) => month(d.toISOString().slice(0, 7)) : "%Y", tickSize: 0, fill: "var(--ink-2)", fontSize: 11 }),
+      feds.yAxis("Share of core spending (%)", (d) => d),
+      feds.axisLines(),
+      feds.reference([0, 100]),
+      Plot.ruleX(rows_, Plot.pointerX({ x: mid, stroke: "var(--rule)" })),
+      ...items.map((s) => feds.line(rows_, { x: mid, y: (r) => r[s.key] ?? NaN }, s)),
+      feds.legend(items, pts, items.map((s) => [mid(latest), latest[s.key]])),
     ],
   });
   holder.querySelector(".plot").replaceChildren(figure);

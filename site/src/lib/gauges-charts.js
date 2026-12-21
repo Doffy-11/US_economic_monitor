@@ -4,6 +4,7 @@ import { month, rate } from "./format.js";
 import { panelName } from "./gauges.js";
 import { rangeButtons, start } from "./ranges.js";
 import { el, onWidth, spread } from "./svg.js";
+import * as feds from "./feds.js";
 
 const page = JSON.parse(document.getElementById("gauges-data").textContent);
 const toDate = (key) => new Date(`${key}-01T00:00:00Z`);
@@ -45,6 +46,29 @@ function draw(range) {
         for (const p of spread(spots)) layer.append(el("text", { x: width - marginRight + 8, y: p.at, dy: "0.35em", fill: "var(--ink)", "font-weight": p.bold ? 600 : 400 }, p.text));
         return layer;
       };
+      if (feds.on() && group.dataset.gauges === "trimmed") {
+        const items = [{ ...feds.SERIES[0], key: "year", label: "12-month" }, { ...feds.SERIES[1], key: "short", label: "3-month" }];
+        const pts = items.flatMap((l) => data.filter((r) => r[l.key] !== null).map((r) => [r.date, r[l.key]]));
+        const figure = Plot.plot({
+          width: Math.max(240, Math.floor(panel.clientWidth)), height: 200, marginLeft: 40, marginRight: 116, marginTop: 30, marginBottom: 24, style,
+          ariaLabel: `${panelName(s)}: 12-month and 3-month annualized rates; the numbers are in the CSV file`,
+          x: { type: "utc", domain: dates, label: null },
+          y: { domain, label: null },
+          marks: [
+            Plot.axisX({ ticks: years < 2 ? "6 months" : years < 9 ? "2 years" : "5 years", tickFormat: years < 2 ? (d) => month(d.toISOString().slice(0, 7)) : "%Y", tickSize: 0, fill: "var(--ink-2)", fontSize: 11 }),
+            feds.yAxis("Percent", (d) => rate(d).replace(/\.0$/, ""), 4),
+            feds.axisLines(),
+            feds.reference([page.goal]),
+            Plot.ruleX(data, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
+            ...items.map((l) => feds.line(data, { x: "date", y: (r) => r[l.key] ?? NaN }, l)),
+            feds.legend(items, pts, items.map((l) => [end.date, end[l.key]])),
+          ],
+        });
+        readout.textContent = say(end);
+        figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? end)));
+        panel.querySelector(".plot").replaceChildren(figure);
+        continue;
+      }
       const figure = Plot.plot({
         width: Math.max(240, Math.floor(panel.clientWidth)), height: 180, marginLeft: 36, marginRight: 76, marginTop: 10, marginBottom: 24, style,
         ariaLabel: `${panelName(s)}: 12-month and 3-month annualized rates; the numbers are in the CSV file`,

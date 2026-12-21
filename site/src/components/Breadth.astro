@@ -33,13 +33,14 @@ const payload = {
     </div>
   </div>
 
-  <figure class="first">
+  <figure class="first sample">
     <h3>{titles.above}</h3>
     <p class="subtitle"><span class="breadth-name">Core CPI</span>. Percent of core spending on the finest published categories whose 12-month inflation is above each threshold.</p>
     <Ranges id="breadth-ranges" />
     <div id="breadth-above"><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
-    <p class="source counts" id="breadth-above-counts"></p>
-    <p class="source">Source: {attributions}. Shares are our calculation. {text.largest(file)} <a href={csv} download>Download CSV</a></p>
+    <p class="note"><b>Note:</b> Share of core spending on categories whose 12-month inflation is above each threshold. <span id="breadth-above-counts"></span> {text.largest(file)}</p>
+    <p class="source"><b>Source:</b> {attributions}; shares are our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
   </figure>
 
   <figure>

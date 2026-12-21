@@ -73,3 +73,32 @@ Rates have one decimal; contributions have two, because they are small. True min
 sign (−1.0), months as "Nov 2026". Each section opens with one generated line of facts: numbers, months and names, no adjectives or verdicts. Judgment
 appears only in the "My read" box, written by hand, set in the serif beside a rule, signed and
 dated. It is absent, not empty, when there is no note for the latest release.
+
+## Figure style under trial
+
+Proposed on 2026-12-21 and shown on one figure per section with `?style=feds` in the address.
+Not applied anywhere else until approved. If approved, it replaces the chart rules above where
+they differ, and the core rust accent gives way to the series palette.
+
+- **Title bar:** "Figure N. <descriptive title>", white sans text on a dark navy bar
+  (`--title-bar`), numbered through the page.
+- **Under the chart:** a "Note:" line (definitions, units, sample), a "Source:" line, then the
+  CSV link.
+- **Series:** colour and line style together, so charts also read in grayscale.
+
+  | Series | Light | Dark | Line |
+  | --- | --- | --- | --- |
+  | 1 | #0B3D7A navy | #78A2E4 | solid |
+  | 2 | #B5530F burnt orange | #EE8A44 | dashed |
+  | 3 | #5E3C8C purple | #E09AD4 | dotted |
+  | 4 | #6B8E23 olive | #A6C85A | dash-dot |
+  | 5 | #333333 dark gray | #C9CDD2 | thin solid |
+
+  All pass 3:1 contrast on both backgrounds. By hue alone they fail the colour-blind checks
+  (navy against purple, orange against olive), so the line styles are required, not decorative.
+- **Areas:** scenarios (and recessions, if added) on light gray shading (`--shade`).
+- **Reference lines** (0, 2%, 100): solid medium gray (`--ref`). No dashed reference lines.
+- **Legend:** inside the plot, top-left, no box. Where it would cover data, labels go at the line
+  ends instead; the chart decides this from the data each time it is drawn.
+- **Axes:** bold axis label, small gray tick labels, thin axis lines, no gridlines.
+

@@ -72,9 +72,9 @@ const rest = "Point at or tap a row for its numbers.";
     <p class="source">Source: {attributions}. CPI over 12 months is not seasonally adjusted; all other rates are. The {file.goal}% goal of the Federal Reserve is defined for headline PCE. <a href={csv} download>Download CSV</a></p>
   </figure>
 
-  <figure>
+  <figure class="sample">
     <h3>{text.TITLES.path}</h3>
-    <p class="subtitle">Core inflation over the latest 3 and 12 months. Percent, annualized.</p>
+    <p class="subtitle">Core inflation over the latest 3 and 12 months. Percent, annualized.<span class="feds-only"> Gray line: {file.goal}%.</span></p>
     <Ranges id="pulse-ranges" />
     <div class="panels">
       {payload.paths.map((p) => (
@@ -85,7 +85,9 @@ const rest = "Point at or tap a row for its numbers.";
         </div>
       ))}
     </div>
-    <p class="source">Source: {attributions}. {gapNote}<a href={csv} download>Download CSV</a></p>
+    <p class="note"><b>Note:</b> Core excludes food and energy. Percent change over the latest 3 months, annualized, and over 12 months. Seasonally adjusted, except 12-month CPI. {gapNote}</p>
+    <p class="source"><b>Source:</b> {attributions}; our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
   </figure>
 
   <script type="application/json" id="pulse-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />

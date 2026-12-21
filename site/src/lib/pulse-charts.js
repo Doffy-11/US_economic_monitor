@@ -4,6 +4,7 @@ import { month, rate } from "./format.js";
 import { rowReadout } from "./pulse.js";
 import { rangeButtons, start } from "./ranges.js";
 import { el, onWidth, reports, spread } from "./svg.js";
+import * as feds from "./feds.js";
 
 const page = JSON.parse(document.getElementById("pulse-data").textContent);
 const style = { background: "none", color: "var(--ink-2)", fontSize: "12px" };
@@ -82,6 +83,10 @@ const LINES = [
 const RIGHT = 92;
 
 function showLines(node, row) {
+  if (feds.on()) {
+    node.textContent = `${month(row.month)}: 12-month ${rate(row.year)}, 3-month ${rate(row.short)}`;
+    return;
+  }
   node.replaceChildren(document.createTextNode(month(row.month)));
   for (const line of LINES) {
     const key = document.createElement("span");
@@ -111,6 +116,29 @@ function drawPath(range) {
       for (const s of spread(spots)) layer.append(el("text", { x: width - marginRight + 10, y: s.at, dy: "0.35em", fill: s.quiet ? "var(--ink-2)" : "var(--ink)", "font-weight": s.bold ? 600 : 400 }, s.text));
       return layer;
     };
+    if (feds.on()) {
+      const items = [{ ...feds.SERIES[0], key: "year", label: "12-month" }, { ...feds.SERIES[1], key: "short", label: "3-month" }];
+      const pts = items.flatMap((s) => path.rows.filter((r) => r[s.key] !== null).map((r) => [r.date, r[s.key]]));
+      const figure = Plot.plot({
+        width: Math.max(260, Math.floor(panel.clientWidth)), height: 250, marginLeft: 40, marginRight: 120, marginTop: 30, marginBottom: 28, style,
+        ariaLabel: `${path.name}, annualized change over 3 and 12 months; the numbers are in the CSV file`,
+        x: { type: "utc", domain: dates, label: null, tickSize: 0, ticks: years < 2 ? "4 months" : years < 9 ? "1 year" : "5 years", tickFormat: years < 2 ? (d) => month(d.toISOString().slice(0, 7)) : "%Y" },
+        y: { domain, label: null },
+        marks: [
+          Plot.axisX({ tickSize: 0, fill: "var(--ink-2)", fontSize: 11 }),
+          feds.yAxis("Percent", tick),
+          feds.axisLines(),
+          feds.reference([page.goal]),
+          Plot.ruleX(path.rows, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
+          ...items.map((s) => feds.line(path.rows, { x: "date", y: (d) => d[s.key] ?? NaN }, s)),
+          feds.legend(items, pts, items.map((s) => [latest.date, latest[s.key]]).map(([d, v], i) => [d, v ?? NaN]).map((e, i) => e)),
+        ],
+      });
+      showLines(readout, latest);
+      figure.addEventListener("input", () => showLines(readout, figure.value ?? latest));
+      panel.querySelector(".plot").replaceChildren(figure);
+      continue;
+    }
     const figure = Plot.plot({
       width: Math.max(260, Math.floor(panel.clientWidth)), height: 232, marginLeft: 26, marginRight: RIGHT + 8, marginTop: 12, marginBottom: 28, style,
       ariaLabel: `${path.name}, annualized change over 3 and 12 months; the numbers are in the CSV file`,
