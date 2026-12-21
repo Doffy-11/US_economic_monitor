@@ -62,7 +62,7 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 
 ## Page structure
 
-Phase 1 launches with six sections, each answered by one headline sentence and two or three charts. Each section was kept because free sites either do not cover it or cover it only in dense, specialist form.
+Phase 1 launches with six sections, each answered by one headline sentence and two or three charts. Each section is its own topic page with its own address, reached from tabs under the masthead; an Overview page lists the latest numbers of each topic and the latest release note. Each section was kept because free sites either do not cover it or cover it only in dense, specialist form.
 
 | # | Section | Question it answers | What it shows | Why it adds value |
 | --- | --- | --- | --- | --- |

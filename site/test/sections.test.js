@@ -17,11 +17,19 @@ test("breadth facts and counts", () => {
       assert.ok(r.shares.every((v, i) => v >= 0 && v <= 100 && (i === 0 || v <= r.shares[i - 1])));
     }
   }
-  assert.match(breadth.largest(file), /^Largest categories: .*, \d+% of core CPI and .*, \d+% of core PCE\.$/);
+  for (const id of ["cpi_core", "pce_core"]) {
+    const family = id.startsWith("cpi") ? "CPI" : "PCE";
+    assert.match(breadth.largest(file.measures[id], file.measures[id].components[0]), new RegExp(`^Largest category: .*, \\d+% of core ${family} spending covered\\.$`));
+  }
   assert.match(breadth.rentNote(file), /^Owners’ equivalent rent, split here into its four published regions, is \d+% of core CPI spending covered\.$/);
   const m = { moves: [["2024-11", "2024-10", 5, -12.3, "Owners' equivalent rent: South"], ["2025-11", "2025-09", 3, -23.5, null]] };
-  assert.equal(breadth.moveNotes(m, "2021-01", 10), "Moves over 10 points: Nov 2024, above 5%: Owners' equivalent rent: South crossed 5%, −12 points; Nov 2025 (from Sep 2025), above 3%: several categories crossed, −24 points.");
-  assert.equal(breadth.moveNotes(m, "2026-01", 10), "");
+  assert.deepEqual(breadth.moveRows(m, "2021-01"), [
+    ["Nov 2024", "5%", "Owners' equivalent rent: South", "−12"],
+    ["Nov 2025 (from Sep 2025)", "3%", "Several categories", "−24"],
+  ]);
+  assert.deepEqual(breadth.moveRows(m, "2021-01", "2025-06").length, 1);
+  assert.deepEqual(breadth.moveRows(m, "2026-01"), []);
+  assert.equal(breadth.titles(file.thresholds, 4.5).above, "Share of core spending with 12\u2011month inflation above 3%, 5%, 7% and 4.5%");
 });
 
 test("path facts and the negative-pace note", () => {

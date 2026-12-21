@@ -59,8 +59,10 @@ by side from 640 px and stack below that. No cards, shadows, gradients or icons.
 
 General publication conventions; no institution's logos, colour bars, fonts or house style.
 
-- **Title:** plain bold text above the chart, "Figure N. <descriptive title>", numbered through
-  the page. It says what is shown, never what it means. The subtitle gives units and period.
+- **Title:** plain bold text above the chart, "Figure N. <descriptive title>". Numbering
+  restarts at 1 on each topic page (CSS counter on `main`); a reference from another page names
+  the page too ("Breadth, Figure 1"). Chosen over letter prefixes (Figure B1) because each page
+  has its own address and two topics start with P. It says what is shown, never what it means. The subtitle gives units and period.
 - **Under the chart:** a "Note:" line (definitions, units, sample, gaps), a "Source:" line,
   then "Download this view (CSV)", built in the browser from exactly what the figure shows
   (range, switches and settings), and "All data (CSV)", the pipeline's full file.
@@ -94,8 +96,27 @@ dated. It is absent, not empty, when there is no note for the latest release.
 
 ### Period slider
 
-Figures 2, 5 and 6 (one slider for both) and 10-11 have a two-handle month slider under the
+Pulse Figure 2, Breadth Figures 1 and 2 (one slider for both) and Gauges Figures 1 and 2 have a two-handle month slider under the
 period buttons. It shares the figure's address setting: a preset (`5y`) or a span
 (`2019-03_2024-06`). The handles stay at least 12 months apart and are clamped to the data.
 Pressing a period button returns to a preset. The CSV of the view holds exactly the months shown.
-A shared span is fixed: it does not move forward when new data arrive.
+A span that ends at the latest month is stored as `2019-03_latest` and moves forward with new
+data; a span that ends earlier stays fixed. Older links ending at the latest month are rewritten.
+
+Figures of small multiples (Gauges Figures 1 and 2) carry one key above the panels, not a legend per panel.
+Large moves in breadth are a collapsible table under Breadth Figure 1, for the selected index only.
+
+## Pages
+
+One page per topic, each with its own address: Overview (`/`), Pulse (`/pulse/`), What moved
+(`/what-moved/`), Breadth (`/breadth/`), Path to 2% (`/path/`), Gauges (`/gauges/`), Notes
+(`/notes/`). Tabs under the masthead name them; the current one is marked with a rule, and on a
+phone the row scrolls sideways with the current tab brought into view. Each page embeds only its
+own data. Controls stay next to their charts; there is no sidebar.
+
+The Overview lists a few of the latest numbers of each topic as short lines of facts under thin
+rules, each block linking to its page, then the latest release note if one is published. It is
+not a row of KPI tiles: no large numbers, no boxes.
+
+Links to the old one-page site still work: the Overview sends `#section` and any setting to the
+right page, keeping only that page's settings (`site/src/lib/topics.js`).

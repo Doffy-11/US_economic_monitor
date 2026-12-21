@@ -1,0 +1,11 @@
+---
+import Page from "../../layouts/Page.astro";
+import Pulse from "../../components/Pulse.astro";
+import { readJson } from "../../lib/data.js";
+
+const release = readJson("release.json");
+
+---
+<Page topic="pulse" title="Pulse">
+  <Pulse file={readJson("rates.json")} release={release} />
+</Page>

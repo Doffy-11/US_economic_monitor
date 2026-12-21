@@ -1,0 +1,11 @@
+---
+import Page from "../../layouts/Page.astro";
+import Gauges from "../../components/Gauges.astro";
+import { readJson } from "../../lib/data.js";
+
+const release = readJson("release.json");
+
+---
+<Page topic="gauges" title="Gauges">
+  <Gauges file={readJson("gauges.json")} release={release} goal={readJson("rates.json").goal} />
+</Page>

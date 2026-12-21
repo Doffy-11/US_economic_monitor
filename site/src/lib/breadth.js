@@ -25,8 +25,9 @@ export function facts(file) {
     .join(" ");
 }
 
-export const titles = (thresholds) => ({
-  above: `Share of core spending with 12\u2011month inflation above ${list(thresholds.map((t) => `${t}%`))}`,
+/** Figure titles; a reader's own threshold is named after the fixed ones. */
+export const titles = (thresholds, custom = null) => ({
+  above: `Share of core spending with 12\u2011month inflation above ${list([...thresholds, ...(custom === null ? [] : [custom])].map((t) => `${t}%`))}`,
   faster: "Share of core spending with a 3\u2011month rate above its 12\u2011month rate",
 });
 
@@ -44,16 +45,14 @@ export function gaps(m, thresholds, from, kind, to = "9999-12") {
   return none.length ? `${name(m)} has no value for ${list(none.map((r) => month(r.month)))}.` : "";
 }
 
-/** Facts on moves over the note threshold in the period shown: "Nov 2024: owners' ... crossed 5%: −12 points." */
-export function moveNotes(m, from, limit, to = "9999-12") {
-  const shown = m.moves.filter(([month_]) => month_ >= from && month_ <= to);
-  if (!shown.length) return "";
-  const say = ([month_, before, t, move, who]) => {
-    const points = `${move > 0 ? "" : "−"}${Math.round(Math.abs(move))} points`;
-    const since = before === shift(month_, -1) ? "" : ` (from ${month(before)})`;
-    return `${month(month_)}${since}, above ${t}%: ${who ? `${who} crossed ${t}%, ` : "several categories crossed, "}${points}`;
-  };
-  return `Moves over ${limit} points: ${shown.map(say).join("; ")}.`;
+/** Moves over the note threshold in the period shown, as table rows: month, threshold, category, points. */
+export function moveRows(m, from, to = "9999-12") {
+  return m.moves.filter(([month_]) => month_ >= from && month_ <= to).map(([month_, before, t, move, who]) => [
+    before === shift(month_, -1) ? month(month_) : `${month(month_)} (from ${month(before)})`,
+    `${t}%`,
+    who ?? "Several categories",
+    `${move > 0 ? "+" : "−"}${Math.round(Math.abs(move))}`,
+  ]);
 }
 
 /** The size of owners' equivalent rent, which is split into four regions here. */
@@ -62,13 +61,9 @@ export function rentNote(file) {
   return m.rent_share ? `Owners’ equivalent rent, split here into its four published regions, is ${percent(m.rent_share)} of core CPI spending covered.` : "";
 }
 
-export function largest(file) {
-  const top = ["cpi_core", "pce_core"].map((id) => {
-    const m = file.measures[id];
-    const item = m.components[0]; // sorted by share
-    return `${inline(item.name)}, ${percent(item.share)} of ${name(m).replace("Core", "core")}`;
-  });
-  return `Largest categories: ${list(top)}.`;
+/** The largest category of one index (`top` is its first component, sorted by share). */
+export function largest(m, top) {
+  return `Largest category: ${inline(top.name)}, ${percent(top.share)} of ${name(m).replace("Core", "core")} spending covered.`;
 }
 
 /** {month: share} for one custom threshold, from breadth_custom.json; null where no rate exists. */

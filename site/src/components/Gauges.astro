@@ -19,6 +19,7 @@ const payload = { goal, series: Object.fromEntries(Object.entries(file.series).m
     <figure class:list={{ first: i === 0 }}>
       <h3>{text.GROUPS[group].title}</h3>
       <p class="subtitle">Percent.{group === "splits" && " Each row has its own scale."}</p>
+      <p class="figure-key" aria-label="Lines in every panel"></p>
       <div class="grid" data-gauges={group}>
         {panels(group).map((s) => (
           <div class="panel" data-series={s.id}>
