@@ -150,3 +150,11 @@ button.link {
   text-decoration: underline; text-decoration-color: var(--ink-2); text-underline-offset: 0.18em;
 }
 button.link:hover { text-decoration-color: currentColor; }
+
+/* Optional controls: a plain box of labelled inputs above the figures they change. */
+.controls { min-width: 0; max-width: 100%; border: 1px solid var(--rule); margin: 2rem 0 0; padding: 0.6rem 0.9rem 0.8rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem; }
+.controls legend { font-weight: 600; font-size: 0.875rem; padding: 0 0.3rem; }
+.control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; font-size: 0.875rem; }
+.control input[type="range"] { width: min(16rem, 100%); max-width: 100%; accent-color: var(--s1); }
+.control input[type="number"] { width: 4.5rem; font: inherit; padding: 0.15rem 0.3rem; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); }
+.control output { color: var(--ink-2); min-width: 15ch; font-variant-numeric: tabular-nums; }

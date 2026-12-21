@@ -27,6 +27,21 @@ const two = text.two;
     <p class="csv"><button type="button" class="link" data-csv-view="path-leaving">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>
 
+  <fieldset class="controls" id="path-controls">
+    <legend>Your scenario <span class="asof">optional; applies to Figures 8 and 9, CPI and PCE alike</span></legend>
+    <label class="control">
+      <span>Monthly pace</span>
+      <input type="range" id="path-pace" min="-0.2" max="0.6" step="0.01" value="0.17" aria-describedby="path-pace-value" />
+      <output id="path-pace-value" for="path-pace">not set</output>
+    </label>
+    <label class="control">
+      <span>Target for the 12-month rate</span>
+      <input type="number" id="path-target" min="0" max="6" step="0.1" value={file.goal} inputmode="decimal" />
+      <span>%</span>
+    </label>
+    <button type="button" class="link" id="path-reset">Reset</button>
+  </fieldset>
+
   <figure>
     <h3>{text.TITLES.path}</h3>
     <p class="subtitle">Percent change from 12 months earlier. Published to the latest month; after it, arithmetic scenarios. Percent.</p>
@@ -39,29 +54,29 @@ const two = text.two;
   </figure>
 
   <figure>
-    <h3>{text.TITLES.needed(file)}</h3>
+    <h3 id="path-needed-title">{text.TITLES.needed(file)}</h3>
     <p class="subtitle">Constant seasonally adjusted monthly percent change, every month from the latest one to the target month, and the same pace annualized. Arithmetic, not a forecast.</p>
     <div class="scroll">
       <table class="paces">
         <thead>
-          <tr><th scope="col" rowspan="2">12-month rate at {file.goal}%</th>{ids.map((id) => <th scope="colgroup" colspan="2">{text.NAMES[id]}</th>)}</tr>
+          <tr><th scope="col" rowspan="2">12-month rate at <span class="path-target">{file.goal}</span>%</th>{ids.map((id) => <th scope="colgroup" colspan="2">{text.NAMES[id]}</th>)}</tr>
           <tr>{ids.map(() => <><th scope="col">Monthly</th><th scope="col">Annualized</th></>)}</tr>
         </thead>
         <tbody>
           {horizons.map((h, i) => (
-            <tr><th scope="row">{h} months ahead <span class="asof">{ids.map((id) => month(file.measures[id].required[i][0])).join(", ")}</span></th>{ids.map((id) => { const r = file.measures[id].required[i]; return <><td>{two(r[2])}</td><td>{rate(r[3])}</td></>; })}</tr>
+            <tr><th scope="row">{h} months ahead <span class="asof">{ids.map((id) => month(file.measures[id].required[i][0])).join(", ")}</span></th>{ids.map((id) => { const r = file.measures[id].required[i]; return <><td data-cell={`${id}-${i}-monthly`}>{two(r[2])}</td><td data-cell={`${id}-${i}-annualized`}>{rate(r[3])}</td></>; })}</tr>
           ))}
           <tr class="ref"><th scope="row">For comparison: latest 3 months</th>{ids.map((id) => <><td>{two(file.measures[id].paces.recent.monthly)}</td><td>{rate(file.measures[id].paces.recent.annualized)}</td></>)}</tr>
           <tr class="ref"><th scope="row">Latest 12 months</th>{ids.map((id) => <><td>{two(file.measures[id].paces.year.monthly)}</td><td>{rate(file.measures[id].paces.year.annualized)}</td></>)}</tr>
         </tbody>
       </table>
     </div>
-    <p class="note"><b>Note:</b> Months ahead count from each index’s latest month; the target months follow each label, CPI first, then PCE. {text.negativeNote(file)}</p>
+    <p class="note"><b>Note:</b> Months ahead count from each index’s latest month; the target months follow each label, CPI first, then PCE. <span id="path-negative">{text.negativeNote(file)}</span></p>
     <p class="source"><b>Source:</b> {attributions}; our calculation, from seasonally adjusted indexes.</p>
     <p class="csv"><button type="button" class="link" data-csv-view="path-needed">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>
 
-  <script type="application/json" id="path-data" set:html={JSON.stringify({ goal: file.goal, measures: file.measures }).replaceAll("<", "\\u003c")} />
+  <script type="application/json" id="path-data" set:html={JSON.stringify({ goal: file.goal, horizons: file.horizons, measures: file.measures }).replaceAll("<", "\\u003c")} />
   <script>
     import "../lib/path-charts.js";
   </script>

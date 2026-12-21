@@ -109,6 +109,14 @@ Arithmetic scenarios, not forecasts.
   latest data month T, for h = 3, 6 and 9 (`config/page.yaml`):
   (1 + g)^h = 1.02 × NSA(T + h − 12) ÷ (SA(T) × factor(T + h)). A negative pace means prices would
   have to fall every month until then; the page says so when it happens.
+- **Reader's pace and target:** the page can redo the scenarios for a monthly pace and a target
+  the reader chooses. It uses the same arithmetic in the browser (`site/src/lib/scenarios.js`),
+  from the index levels of the last 40 months, and tests check that at the default settings it
+  gives the pipeline's paces, scenarios and paces needed. The facts line always uses the
+  published figures.
+- **Precision:** paces are exported with 6 decimals and rounded once, for display. Until
+  2026-12-21 they were exported with 4 and rounded again to 2, which showed the October 2026
+  PCE pace for 6 months ahead as 0.09% instead of 0.08% (0.084973).
 - **Checks:** drift between the 12-month rates of the adjusted and unadjusted indexes must stay
   within 0.1 points over the last 24 months (0.04 at most since 2024), and each pace must
   reproduce 2% in its target month.

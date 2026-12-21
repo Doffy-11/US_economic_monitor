@@ -18,8 +18,8 @@ export function facts(file) {
 
 export const TITLES = {
   leaving: "Monthly core changes leaving the 12\u2011month window over the next 12 months",
-  path: "12\u2011month core inflation and two constant-pace scenarios",
-  needed: (file) => `Constant monthly pace that puts the 12\u2011month core rate at ${file.goal}% in ${list(file.horizons.map(String))} months`,
+  path: "12\u2011month core inflation and constant-pace scenarios",
+  needed: (file, target = file.goal) => `Constant monthly pace that puts the 12\u2011month core rate at ${target}% in ${list(file.horizons.map(String))} months`,
 };
 
 export const scenarioNames = (m, goal) => ({
@@ -28,8 +28,8 @@ export const scenarioNames = (m, goal) => ({
 });
 
 /** Stated whenever a required pace is below zero. */
-export const negativeNote = (file) =>
-  Object.values(file.measures).some((m) => m.required.some(([, , monthly]) => monthly !== null && monthly < 0))
+export const negativeNote = (file, required = null) =>
+  Object.entries(file.measures).some(([id, m]) => (required?.[id] ?? m.required).some(([, , monthly]) => monthly !== null && monthly < 0))
     ? "A negative pace means prices would have to fall every month until the target month."
     : "";
 

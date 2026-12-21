@@ -61,9 +61,9 @@ export function pathLeaving(measures) {
   };
 }
 
-/** `paces` optionally overrides the scenario paces with the reader's choice. */
+/** `extra` holds the reader's pace, target and the recomputed lines, when set. */
 export function pathScenarios(measures, extra = {}) {
-  const tag = extra.pace !== undefined ? `pace-${extra.pace}` : "";
+  const tag = extra.pace !== undefined ? `pace-${extra.pace.toFixed(2)}` : "";
   return {
     name: slug("path-scenarios", tag, extra.target !== undefined && `target-${extra.target}`),
     columns: ["index", "month", "kind", "change_12m"],
