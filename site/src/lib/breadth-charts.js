@@ -4,7 +4,7 @@ import * as Plot from "@observablehq/plot";
 import { counts, customShares, gaps, moveNotes, name, percent, rows } from "./breadth.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
-import { rangeButtons, start } from "./ranges.js";
+import { rangeButtons, within } from "./ranges.js";
 import { register } from "./csv.js";
 import { breadthAbove, breadthFaster } from "./tables.js";
 import * as url from "./url.js";
@@ -65,25 +65,29 @@ function chart(holder, data, lines, label) {
   figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? latest)));
 }
 
-function draw(range) {
+const bounds = () => {
+  const m = page.measures[`${state.family}_${state.scope}`];
+  return { first: m.months[0][0], last: m.as_of };
+};
+
+function draw(span) {
   for (const b of document.querySelectorAll("#breadth-switch button")) b.setAttribute("aria-pressed", String(state[b.name] === b.value));
   const key = `${state.family}_${state.scope}`;
   const m = page.measures[key];
-  const from = start(range, m.as_of);
   const custom = state.custom !== null && customFile ? customShares(customFile, key, state.custom) : null;
-  const data = rows(m, T).filter((r) => r.month >= from).map((r) => ({
+  const data = rows(m, T).filter((r) => within(span)(r.month)).map((r) => ({
     ...r, date: toDate(r.month), ...Object.fromEntries(T.map((t, i) => [`t${i}`, r.shares[i]])),
     ...(custom ? { custom: custom[r.month] ?? null } : {}),
   }));
   for (const node of document.querySelectorAll(".breadth-name")) node.textContent = name(m);
-  register("breadth-above", () => breadthAbove(m, T, from, range, custom ? { threshold: state.custom, values: custom } : null));
-  register("breadth-faster", () => breadthFaster(m, T, from, range));
+  register("breadth-above", () => breadthAbove(m, T, span, custom ? { threshold: state.custom, values: custom } : null));
+  register("breadth-faster", () => breadthFaster(m, T, span));
   const aboveLines = T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%` }));
   if (custom) aboveLines.push({ key: "custom", label: `above ${state.custom}%` });
   chart(byId("breadth-above"), data, aboveLines, `${name(m)}: share of core spending with 12-month inflation above each threshold; the numbers are in the CSV file`);
   chart(byId("breadth-faster"), data, [{ key: "above", label: "3-month above 12-month" }], `${name(m)}: share of core spending with a 3-month rate above its 12-month rate; the numbers are in the CSV file`);
-  byId("breadth-above-counts").textContent = [counts(m, "above"), gaps(m, T, from, "above"), moveNotes(m, from, page.move_points)].filter(Boolean).join(" ");
-  byId("breadth-faster-counts").textContent = [counts(m, "faster"), gaps(m, T, from, "faster")].filter(Boolean).join(" ");
+  byId("breadth-above-counts").textContent = [counts(m, "above"), gaps(m, T, span.from, "above", span.to), moveNotes(m, span.from, page.move_points, span.to)].filter(Boolean).join(" ");
+  byId("breadth-faster-counts").textContent = [counts(m, "faster"), gaps(m, T, span.from, "faster", span.to)].filter(Boolean).join(" ");
   byId("breadth-rent").hidden = m.family !== "cpi" || !m.rent_share;
   // the unweighted share, in the detail table
   const body = byId("breadth-count-table").tBodies[0];
@@ -100,7 +104,7 @@ function draw(range) {
   byId("breadth-count-caption").textContent = `${name(m)}: share with a 3-month rate above the 12-month rate, latest 13 months, weighted by spending and counting each category once.`;
 }
 
-const redraw = rangeButtons("breadth-ranges", "breadth-range", draw);
+const redraw = rangeButtons("breadth-ranges", "breadth-range", draw, bounds);
 for (const button of document.querySelectorAll("#breadth-switch button")) {
   button.addEventListener("click", () => {
     state[button.name] = button.value;

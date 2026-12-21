@@ -91,3 +91,11 @@ Rates have one decimal; contributions have two, because they are small. True min
 sign (−1.0), months as "Nov 2026". Each section opens with one generated line of facts: numbers, months and names, no adjectives or verdicts. Judgment
 appears only in the "My read" box, written by hand, set in the serif beside a rule, signed and
 dated. It is absent, not empty, when there is no note for the latest release.
+
+### Period slider
+
+Figures 2, 5 and 6 (one slider for both) and 10-11 have a two-handle month slider under the
+period buttons. It shares the figure's address setting: a preset (`5y`) or a span
+(`2019-03_2024-06`). The handles stay at least 12 months apart and are clamped to the data.
+Pressing a period button returns to a preset. The CSV of the view holds exactly the months shown.
+A shared span is fixed: it does not move forward when new data arrive.

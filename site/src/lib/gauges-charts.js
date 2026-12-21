@@ -3,7 +3,7 @@ import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
 import { panelName } from "./gauges.js";
-import { rangeButtons, start } from "./ranges.js";
+import { rangeButtons, within } from "./ranges.js";
 import { register } from "./csv.js";
 import { gauges } from "./tables.js";
 import { onWidth } from "./svg.js";
@@ -13,15 +13,16 @@ const toDate = (key) => new Date(`${key}-01T00:00:00Z`);
 const ITEMS = [{ ...fig.SERIES[0], key: "year", label: "12-month" }, { ...fig.SERIES[1], key: "short", label: "3-month" }];
 const last = Object.values(page.series).map((s) => s.as_of).sort().at(-1);
 
-function draw(range) {
-  const from = start(range, last);
+const first = Object.values(page.series).map((s) => s.months[0][0]).sort()[0];
+
+function draw(span) {
   for (const group of document.querySelectorAll("[data-gauges]")) {
     const panels = [...group.querySelectorAll(".panel")];
     const ids = panels.map((p) => p.dataset.series);
-    register(`gauges-${group.dataset.gauges}`, () => gauges(page.series, ids, from, range, group.dataset.gauges));
+    register(`gauges-${group.dataset.gauges}`, () => gauges(page.series, ids, span, group.dataset.gauges));
     const rows = Object.fromEntries(panels.map((p) => {
       const s = page.series[p.dataset.series];
-      return [p.dataset.series, s.months.filter(([m]) => m >= from).map(([m, short, year]) => ({ month: m, date: toDate(m), short, year }))];
+      return [p.dataset.series, s.months.filter(([m]) => within(span)(m)).map(([m, short, year]) => ({ month: m, date: toDate(m), short, year }))];
     }));
     // One scale per row: CPI and PCE of the same measure compare by eye; rows differ.
     const domains = {};
@@ -31,7 +32,7 @@ function draw(range) {
       const [low, high] = domains[part] ?? [0, page.goal];
       domains[part] = [Math.min(low, Math.floor(Math.min(...values))), Math.max(high, Math.ceil(Math.max(...values)))];
     }
-    const dates = [toDate(from > "0000-01" ? from : Object.values(rows).map((r) => r[0].month).sort()[0]), toDate(last)];
+    const dates = [toDate(span.from), toDate(span.to)];
     for (const panel of panels) {
       const s = page.series[panel.dataset.series];
       const data = rows[panel.dataset.series];
@@ -60,4 +61,4 @@ function draw(range) {
   }
 }
 
-onWidth(document.querySelector("#gauges .grid"), rangeButtons("gauges-ranges", "gauges-range", draw));
+onWidth(document.querySelector("#gauges .grid"), rangeButtons("gauges-ranges", "gauges-range", draw, () => ({ first, last })));

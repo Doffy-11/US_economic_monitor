@@ -4,7 +4,7 @@ import test from "node:test";
 import { toCsv } from "../src/lib/csv.js";
 import { readJson } from "../src/lib/data.js";
 import { readings } from "../src/lib/pulse.js";
-import { start } from "../src/lib/ranges.js";
+import { span } from "../src/lib/ranges.js";
 import * as tables from "../src/lib/tables.js";
 
 test("CSV cells: quoting, missing values and true numbers", () => {
@@ -17,14 +17,19 @@ test("Pulse rates: exactly the months in the range, values as published by the p
   const data = readings(file);
   const paths = ["cpi_core", "pce_core"].map((id) => ({ id, rows: data[id].months.map((m) => ({ month: m.month, short: m[3], year: m[12] })) }));
   const last = "2026-11";
-  for (const range of ["1y", "5y", "all"]) {
-    const t = tables.pulseRates(paths, start(range, last), range);
-    assert.ok(t.rows.every((r) => r[0] >= start(range, last)));
+  for (const range of ["1y", "5y", "all", "2019-03_2024-06"]) {
+    const s = span(range, "1958-01", last);
+    const t = tables.pulseRates(paths, s);
+    assert.ok(t.rows.every((r) => r[0] >= s.from && r[0] <= s.to));
+    assert.equal(t.rows.at(-1)[0], s.to);
     assert.equal(t.columns.length, t.rows[0].length);
     const source = Object.fromEntries(file.series.find((s) => s.id === "cpi_core").months.map(([m, , r3, , r12]) => [m, [r3, r12]]));
     for (const r of t.rows) if (source[r[0]]) assert.deepEqual([r[1], r[2]], source[r[0]]);
   }
-  assert.equal(tables.pulseRates(paths, start("1y", last), "1y").name, "pulse-core-rates-1y");
+  assert.equal(tables.pulseRates(paths, span("1y", "1958-01", last)).name, "pulse-core-rates-1y");
+  const custom = tables.pulseRates(paths, span("2019-03_2024-06", "1958-01", last));
+  assert.equal(custom.name, "pulse-core-rates-2019-03-2024-06");
+  assert.deepEqual([custom.rows[0][0], custom.rows.length], ["2019-03", 64]);
 });
 
 test("What moved: the rows shown, with the pipeline's numbers", () => {
@@ -45,12 +50,15 @@ test("What moved: the rows shown, with the pipeline's numbers", () => {
 test("Breadth: shares by month equal the pipeline's, for the range shown", () => {
   const file = readJson("breadth.json");
   for (const m of Object.values(file.measures)) {
-    const from = start("5y", m.as_of);
-    const t = tables.breadthAbove(m, file.thresholds, from, "5y");
+    const s = span("5y", m.months[0][0], m.as_of);
+    const from = s.from;
+    const t = tables.breadthAbove(m, file.thresholds, s);
     const source = Object.fromEntries(m.months.map(([month, ...v]) => [month, v]));
     assert.ok(t.rows.length > 50 && t.rows.every((r) => r[0] >= from));
     for (const r of t.rows) assert.deepEqual(r.slice(1), source[r[0]].slice(0, file.thresholds.length));
-    const f = tables.breadthFaster(m, file.thresholds, from, "5y");
+    const f = tables.breadthFaster(m, file.thresholds, s);
+    const narrow = tables.breadthAbove(m, file.thresholds, span("2021-01_2022-12", m.months[0][0], m.as_of));
+    assert.deepEqual([narrow.rows[0][0], narrow.rows.at(-1)[0], narrow.rows.length], ["2021-01", "2022-12", 24]);
     for (const r of f.rows) assert.deepEqual(r.slice(1), source[r[0]].slice(file.thresholds.length));
   }
 });
@@ -63,7 +71,7 @@ test("Path and gauges: tables carry the pipeline's numbers", () => {
   assert.equal(tables.pathLeaving(path.measures).rows.length, 24);
   const g = readJson("gauges.json");
   const ids = ["cpi_median", "pce_median"];
-  const t = tables.gauges(g.series, ids, "2024-01", "custom", "trimmed");
+  const t = tables.gauges(g.series, ids, span("2024-01_2026-12", "2000-01", "2026-12"), "trimmed");
   const last = g.series.cpi_median.months.at(-1);
   assert.deepEqual(t.rows.find((r) => r[0] === last[0]).slice(1, 3), [last[1], last[2]]);
   assert.ok(t.rows.every((r) => r[0] >= "2024-01"));

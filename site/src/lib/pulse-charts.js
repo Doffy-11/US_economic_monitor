@@ -3,7 +3,7 @@ import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
 import { rowReadout } from "./pulse.js";
-import { rangeButtons, start } from "./ranges.js";
+import { rangeButtons, within } from "./ranges.js";
 import { register } from "./csv.js";
 import { pulseHorizons, pulseRates } from "./tables.js";
 import { el, onWidth, reports } from "./svg.js";
@@ -82,14 +82,14 @@ function drawDots(width) {
 
 const say = (row) => `${month(row.month)}: 12-month ${rate(row.year)}, 3-month ${rate(row.short)}`;
 
-function drawPath(range) {
-  const last = page.paths.map((p) => p.asOf).sort().at(-1);
-  const from = start(range, last);
-  register("pulse-rates", () => pulseRates(page.paths, from, range));
-  const paths = page.paths.map((p) => ({ ...p, rows: p.rows.filter((r) => r.month >= from).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) })) }));
+const bounds = () => ({ first: page.paths.map((p) => p.rows[0].month).sort()[0], last: page.paths.map((p) => p.asOf).sort().at(-1) });
+
+function drawPath(span) {
+  register("pulse-rates", () => pulseRates(page.paths, span));
+  const paths = page.paths.map((p) => ({ ...p, rows: p.rows.filter((r) => within(span)(r.month)).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) })) }));
   const all = paths.flatMap((p) => p.rows.flatMap((r) => [r.short, r.year])).filter((v) => v !== null);
   const domain = [Math.min(0, Math.floor(Math.min(...all))), Math.ceil(Math.max(...all))];
-  const dates = [paths.map((p) => p.rows[0].date).sort((a, b) => a - b)[0], new Date(`${last}-01T00:00:00Z`)];
+  const dates = [new Date(`${span.from}-01T00:00:00Z`), new Date(`${span.to}-01T00:00:00Z`)];
   for (const panel of document.querySelectorAll("[data-path]")) {
     const path = paths.find((p) => p.id === panel.dataset.path);
     const readout = panel.querySelector(".readout");
@@ -116,7 +116,7 @@ function drawPath(range) {
 }
 
 register("pulse-horizons", () => pulseHorizons(page.measures, page.years));
-const draw = rangeButtons("pulse-ranges", "pulse-range", drawPath);
+const draw = rangeButtons("pulse-ranges", "pulse-range", drawPath, bounds);
 onWidth(document.getElementById("pulse-dots"), (width) => {
   drawDots(width);
   draw();
