@@ -27,10 +27,6 @@ const retrieved = file.inputs.map((i) => i.retrieved).sort().at(-1);
     <meta name="description" content="US CPI and PCE inflation, from BLS and BEA data." />
     <link rel="icon" href="data:," />
     <title>US Inflation Monitor</title>
-    <script is:inline>
-      // Figure style under trial: on only with ?style=feds (docs/DESIGN.md).
-      if (new URLSearchParams(location.search).get("style") === "feds") document.documentElement.dataset.style = "feds";
-    </script>
   </head>
   <body>
     <main class="page">

@@ -170,6 +170,9 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
             "without_year": [i["name"] for i in latest["missing"]],
             "without_short": [i["name"] for i in latest["unpaired"]],
             "parents": [i["name"] for i in latest["parents"]],
+            "moves": measure["moves"],
+            # owners' equivalent rent, all regions together, as a share of the spending covered
+            "rent_share": round(sum(c["share"] for c in latest["components"] if c["item"].get("region")), 2) or None,
             "components": [
                 {"name": c["item"]["name"], "tag": c["item"]["tag"], "share": round(c["share"], 3),
                  "year": round(c["year"], 3), "short": None if c["short"] is None else round(c["short"], 3)}
@@ -180,7 +183,8 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
     write(folder / "breadth.csv", to_csv(fields, rows))
     write(folder / "breadth.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
-        "units": "percent of spending covered, or of categories", "thresholds": thresholds, "measures": measures},
+        "units": "percent of spending covered, or of categories", "thresholds": thresholds,
+        "move_points": page["breadth"]["move_note_points"], "measures": measures},
         separators=(",", ":")) + "\n")
 
 

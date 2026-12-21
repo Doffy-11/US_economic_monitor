@@ -5,13 +5,13 @@ import { points } from "./format.js";
 import * as text from "./moved.js";
 import { setParam } from "./ranges.js";
 import { el, onWidth, reports } from "./svg.js";
-import * as feds from "./feds.js";
+import * as fig from "./figure.js";
 
 const page = JSON.parse(document.getElementById("moved-data").textContent);
 const byId = (id) => document.getElementById(id);
 const COLUMNS = 104;
 
-function rangeChart(holder, readout, rows, width, color, sample = false) {
+function rangeChart(holder, readout, rows, width, color) {
   const wide = width >= 560;
   const left = wide ? 264 : 4;
   const step = wide ? 27 : 43;
@@ -48,14 +48,12 @@ function rangeChart(holder, readout, rows, width, color, sample = false) {
   };
   const room = width - left - COLUMNS;
   holder.replaceChildren(Plot.plot({
-    width, height: height + (sample ? 14 : 0), marginLeft: left, marginRight: COLUMNS, marginTop: top, marginBottom: sample ? 40 : 26,
-    style: { background: "none", color: "var(--ink-2)", fontSize: "12px" },
+    width, height: height + 14, marginLeft: left, marginRight: COLUMNS, marginTop: top, marginBottom: 40, style: fig.style,
     ariaLabel: "Contributions this month against the prior 12 months; every number is in the table below",
-    x: { domain, label: sample ? "Percentage points" : null, labelAnchor: "center", labelArrow: "none", ticks: Math.max(3, Math.floor(room / 64)), tickSize: 0, tickFormat: (d) => String(Number(d.toFixed(2))).replace("-", "−") },
+    x: { domain, label: "Percentage points", labelAnchor: "center", labelArrow: "none", ticks: Math.max(3, Math.floor(room / 64)), tickSize: 0, tickFormat: (d) => String(Number(d.toFixed(2))).replace("-", "−") },
     marks: [
-      sample ? null : Plot.gridX({ stroke: "var(--grid)", strokeOpacity: 1, ticks: Math.max(3, Math.floor(room / 64)) }),
-      Plot.ruleX([0], { stroke: sample ? "var(--ref)" : "var(--axis)" }),
-      sample ? (index, scales, values, d) => el("line", { x1: d.marginLeft, x2: d.width - d.marginRight, y1: d.height - d.marginBottom, y2: d.height - d.marginBottom, stroke: "var(--axis-line)" }) : null,
+      Plot.ruleX([0], { stroke: "var(--ref)" }),
+      (index, scales, values, d) => el("line", { x1: d.marginLeft, x2: d.width - d.marginRight, y1: d.height - d.marginBottom, y2: d.height - d.marginBottom, stroke: "var(--axis-line)" }),
       body,
     ],
   }));
@@ -95,17 +93,18 @@ const state = {
 
 function draw() {
   const m = page.measures[`${state.index}_${state.basis}`];
-  const color = `var(--${state.basis})`;
+  // core in series 1, headline in series 3 (gray), as in Pulse
+  const color = state.basis === "core" ? "var(--s1)" : "var(--s3)";
   for (const b of document.querySelectorAll("#moved-switch button")) b.setAttribute("aria-pressed", String(state[b.name] === b.value));
   byId("groups-title").textContent = text.groupTitle(m);
   byId("components-title").textContent = text.componentTitle(m);
   for (const node of document.querySelectorAll(".moved-subtitle")) node.textContent = text.subtitle(m);
   for (const node of document.querySelectorAll(".moved-average")) node.textContent = text.averageNote(m, page.few);
-  for (const node of document.querySelectorAll(".moved-source")) node.textContent = `${node.closest(".source")?.querySelector("b") ? m.attribution.replace(/^Source: /, "") : m.attribution}. `;
+  for (const node of document.querySelectorAll(".moved-source")) node.textContent = `${m.attribution.replace(/^Source: /, "")}. `;
   byId("moved-rest").hidden = m.family !== "cpi";
   byId("moved-more").textContent = state.all ? "Show only the largest differences" : `Show all ${m.components.length} components`;
   const width = Math.floor(byId("groups-chart").clientWidth);
-  rangeChart(byId("groups-chart"), byId("groups-readout"), [text.totalRow(m), ...m.groups], width, feds.on() ? "var(--s1)" : color, feds.on());
+  rangeChart(byId("groups-chart"), byId("groups-readout"), [text.totalRow(m), ...m.groups], width, color);
   rangeChart(byId("components-chart"), byId("components-readout"), text.componentRows(m, state.all), width, color);
   fillTable(m);
 }

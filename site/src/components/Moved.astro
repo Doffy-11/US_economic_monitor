@@ -25,19 +25,19 @@ const rest = "Point at or tap a row for its numbers.";
     </div>
   </div>
 
-  <figure class="first sample">
+  <figure class="first">
     <h3 id="groups-title">{text.groupTitle(start)}</h3>
-    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span> Dot: this month. Grey bar: range over the prior 12 months. Tick: their average. A dot is solid when it is outside the bar and more than {points(file.marker_points)} points from the average.</p>
+    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span> Percentage points.</p>
     <p class="readout" id="groups-readout" data-rest={rest}>{rest}</p>
     <div class="plot" id="groups-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
-    <p class="note"><b>Note:</b> Contribution to the one-month change, not annualized. Dot: this month. Bar: range over the prior 12 months; tick: their average. <span class="moved-average">{text.averageNote(start, file.few_months)}</span>Core services exclude shelter.</p>
+    <p class="note"><b>Note:</b> Contribution to the one-month change, not annualized. Dot: this month, solid when outside the prior 12-month range and more than {points(file.marker_points)} points from the average. Bar: that range; tick: its average. <span class="moved-average">{text.averageNote(start, file.few_months)}</span>Core services exclude shelter.</p>
     <p class="source"><b>Source:</b> <span class="moved-source">{start.attribution.replace(/^Source: /, "")}. </span>Contributions are our calculation.</p>
     <p class="csv"><a href={csv} download>Download CSV</a></p>
   </figure>
 
   <figure>
     <h3 id="components-title">{text.componentTitle(start)}</h3>
-    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span> Sorted by difference from average.</p>
+    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span></p>
     <p class="readout" id="components-readout" data-rest={rest}>{rest}</p>
     <div class="plot" id="components-chart"></div>
     <button type="button" class="more" id="moved-more"></button>
@@ -45,9 +45,9 @@ const rest = "Point at or tap a row for its numbers.";
       <summary>Show all numbers</summary>
       <div class="scroll"><table id="moved-table"><caption class="subtitle">Percentage points. Lowest and highest are over the prior 12 months.</caption><thead></thead><tbody></tbody></table></div>
     </details>
-    <p class="source">
-      <span class="moved-source">{start.attribution}. </span><span class="moved-average">{text.averageNote(start, file.few_months)}</span><span id="moved-rest">“Not published separately” is mostly household operations, which BLS weights but does not publish as an index. </span>Contributions are our calculation. <a href={csv} download>Download CSV</a>
-    </p>
+    <p class="note"><b>Note:</b> Contribution to the one-month change, not annualized. Dot: this month, solid when outside the prior 12-month range and more than {points(file.marker_points)} points from the average. Bar: that range; tick: its average. Sorted by difference from average. <span class="moved-average">{text.averageNote(start, file.few_months)}</span><span id="moved-rest">“Not published separately” is mostly household operations, which BLS weights but does not publish as an index. </span></p>
+    <p class="source"><b>Source:</b> <span class="moved-source">{start.attribution.replace(/^Source: /, "")}. </span>Contributions are our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
   </figure>
 
   <script type="application/json" id="moved-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />

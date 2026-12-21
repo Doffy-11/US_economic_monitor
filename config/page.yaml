@@ -13,6 +13,7 @@ moved:
   few_months: 11                # a note names items averaged over fewer months than this
 breadth:
   above_percent: [3, 5, 7]      # share of core spending with 12-month inflation above each of these
+  move_note_points: 10          # a move larger than this, month to month, gets a note naming its cause
 path:
   horizons_months: [3, 6, 9]   # months after the latest data month in which the 12-month core rate reaches the goal
   scenario_months: 12          # length of the two constant-pace scenarios

@@ -1,5 +1,5 @@
 // Text of "Breadth and acceleration", from breadth.json. Facts only.
-import { inline, list, longMonth, month } from "./format.js";
+import { inline, list, longMonth, month, shift } from "./format.js";
 
 export const FAMILY = { cpi: "Core CPI", pce: "Core PCE" };
 export const SCOPE = { core: "", core_ex_shelter: " excluding shelter" };
@@ -42,6 +42,24 @@ export function counts(m, kind) {
 export function gaps(m, thresholds, from, kind) {
   const none = rows(m, thresholds).filter((r) => r.month >= from && (kind === "faster" ? r.above : r.shares[0]) === null);
   return none.length ? `${name(m)} has no value for ${list(none.map((r) => month(r.month)))}.` : "";
+}
+
+/** Facts on moves over the note threshold in the period shown: "Nov 2024: owners' ... crossed 5%: −12 points." */
+export function moveNotes(m, from, limit) {
+  const shown = m.moves.filter(([month_]) => month_ >= from);
+  if (!shown.length) return "";
+  const say = ([month_, before, t, move, who]) => {
+    const points = `${move > 0 ? "" : "−"}${Math.round(Math.abs(move))} points`;
+    const since = before === shift(month_, -1) ? "" : ` (from ${month(before)})`;
+    return `${month(month_)}${since}, above ${t}%: ${who ? `${who} crossed ${t}%, ` : "several categories crossed, "}${points}`;
+  };
+  return `Moves over ${limit} points: ${shown.map(say).join("; ")}.`;
+}
+
+/** The size of owners' equivalent rent, which is split into four regions here. */
+export function rentNote(file) {
+  const m = file.measures.cpi_core;
+  return m.rent_share ? `Owners’ equivalent rent, split here into its four published regions, is ${percent(m.rent_share)} of core CPI spending covered.` : "";
 }
 
 export function largest(file) {

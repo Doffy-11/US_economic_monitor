@@ -1,9 +1,9 @@
-// Figure style under trial (docs/DESIGN.md, "Figure style"). On only with ?style=feds, and only
-// for the sample figures, until it is approved.
+// Shared figure conventions (docs/DESIGN.md): series colours with line styles, reference lines,
+// axes and the in-plot legend.
 import * as Plot from "@observablehq/plot";
 import { el } from "./svg.js";
 
-export const on = () => document.documentElement.dataset.style === "feds";
+export const style = { background: "none", color: "var(--ink-2)", fontSize: "11px" };
 
 // Colour and line style together, so each series also reads in grayscale.
 export const SERIES = [
@@ -39,6 +39,16 @@ export const axisLines = () => (index, scales, values, d) => {
 /** y axis with a bold label above it and small gray tick labels. */
 export const yAxis = (label, tickFormat, ticks = 5) =>
   Plot.axisY({ label, labelAnchor: "top", labelArrow: "none", labelOffset: 0, ticks, tickSize: 0, tickFormat, fill: "var(--ink-2)", fontSize: 11 });
+
+/** x axis for months: years on long spans, months on short ones. */
+export function timeAxis(dates, month) {
+  const years = (dates[1] - dates[0]) / 31557600000;
+  return Plot.axisX({
+    ticks: years < 2 ? "4 months" : years < 9 ? "1 year" : "5 years",
+    tickFormat: years < 2 ? (d) => month(d.toISOString().slice(0, 7)) : "%Y",
+    tickSize: 0, fill: "var(--ink-2)", fontSize: 11,
+  });
+}
 
 /**
  * Legend inside the plot, top-left, no box. If it would cover a data point, draw labels at

@@ -17,7 +17,11 @@ test("breadth facts and counts", () => {
       assert.ok(r.shares.every((v, i) => v >= 0 && v <= 100 && (i === 0 || v <= r.shares[i - 1])));
     }
   }
-  assert.match(breadth.largest(file), /^Largest categories: owners' equivalent rent of residences, \d+% of core CPI/);
+  assert.match(breadth.largest(file), /^Largest categories: .*, \d+% of core CPI and .*, \d+% of core PCE\.$/);
+  assert.match(breadth.rentNote(file), /^Owners’ equivalent rent, split here into its four published regions, is \d+% of core CPI spending covered\.$/);
+  const m = { moves: [["2024-11", "2024-10", 5, -12.3, "Owners' equivalent rent: South"], ["2025-11", "2025-09", 3, -23.5, null]] };
+  assert.equal(breadth.moveNotes(m, "2021-01", 10), "Moves over 10 points: Nov 2024, above 5%: Owners' equivalent rent: South crossed 5%, −12 points; Nov 2025 (from Sep 2025), above 3%: several categories crossed, −24 points.");
+  assert.equal(breadth.moveNotes(m, "2026-01", 10), "");
 });
 
 test("path facts and the negative-pace note", () => {
@@ -31,7 +35,7 @@ test("path facts and the negative-pace note", () => {
 test("no verdicts in the new sections", () => {
   const b = readJson("breadth.json");
   const p = readJson("path.json");
-  const text = [breadth.facts(b), ...Object.values(breadth.titles(b.thresholds)), ...Object.values(b.measures).map((m) => breadth.counts(m, "faster")),
+  const text = [breadth.facts(b), ...Object.values(breadth.titles(b.thresholds)), ...Object.values(b.measures).map((m) => breadth.counts(m, "faster")), breadth.rentNote(b),
     path.facts(p), path.TITLES.leaving, path.TITLES.path, path.TITLES.needed(p), path.negativeNote(p), path.historyGaps(p)].join(" ");
   assert.doesNotMatch(text, /building|fading|mixed|steady|close to|soft|firm|faster|slower|strong|weak|usual|likely|expect|will|forecast(?!s\b)/i);
 });

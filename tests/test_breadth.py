@@ -93,3 +93,17 @@ def test_check_requires_shares_to_fall_as_the_threshold_rises():
     assert breadth.check(result, sources())["status"] == "fail"
     good["shares"] = [101, 60, 10]
     assert breadth.check(result, sources())["status"] == "fail"
+
+
+def test_move_notes_name_the_category_that_crossed():
+    def month(rows):
+        s = case(rows, {k: 25 for k in rows})
+        return s
+    a = month({"Rent": (4.9, 1), "B": (1, 1), "C": (1, 1), "D": (1, 1)})
+    b = month({"Rent": (5.1, 1), "B": (1, 1), "C": (1, 1), "D": (1, 1)})
+    c = month({"Rent": (5.2, 1), "B": (5.5, 1), "C": (5.5, 1), "D": (1, 1)})
+    notes = breadth.moves({"2026-01": a, "2026-02": b, "2026-03": None, "2026-04": c}, LIMITS, 10)
+    assert notes[0] == ["2026-02", "2026-01", 5, 25.0, "Rent"]
+    # two categories crossed together, neither alone half the move: no single name
+    assert ["2026-04", "2026-02", 5, 50.0, None] in notes
+    assert all(abs(n[3]) > 10 for n in notes)

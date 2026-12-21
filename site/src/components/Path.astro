@@ -18,16 +18,18 @@ const two = text.two;
 
   <figure class="first">
     <h3>{text.TITLES.leaving}</h3>
-    <p class="subtitle">Seasonally adjusted monthly percent change, not annualized, by the month in which it leaves the window. Dashed line: the monthly pace equal to {file.goal}% annualized.</p>
+    <p class="subtitle">Seasonally adjusted monthly percent change, not annualized, by the month in which it leaves the window.</p>
     <div class="panels">
       {ids.map((id) => <div class="panel" data-leaving={id}><h4>{text.NAMES[id]}, after {month(file.measures[id].as_of)}</h4><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>)}
     </div>
-    <p class="source">Source: {attributions}. Our calculation. <a href={csv} download>Download CSV</a></p>
+    <p class="note"><b>Note:</b> Each month, the 12-month rate drops the monthly change from a year earlier; the bars are those changes. Gray line: the monthly pace equal to {file.goal}% annualized.</p>
+    <p class="source"><b>Source:</b> {attributions}; our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
   </figure>
 
-  <figure class="sample">
+  <figure>
     <h3>{text.TITLES.path}</h3>
-    <p class="subtitle">Percent change from 12 months earlier. Published to the latest month; after it, arithmetic scenarios in which every month changes at one constant pace. Not forecasts.</p>
+    <p class="subtitle">Percent change from 12 months earlier. Published to the latest month; after it, arithmetic scenarios. Percent.</p>
     <div class="panels">
       {ids.map((id) => <div class="panel" data-scenario={id}><h4>{text.NAMES[id]}</h4><p class="keys"></p><p class="readout"></p><div class="plot"></div></div>)}
     </div>
@@ -54,7 +56,9 @@ const two = text.two;
         </tbody>
       </table>
     </div>
-    <p class="source">Source: {attributions}. Our calculation. Months ahead count from each index’s latest month (CPI, then PCE, in brackets). {text.negativeNote(file)} <a href={csv} download>Download CSV</a></p>
+    <p class="note"><b>Note:</b> Months ahead count from each index’s latest month; the target months follow each label, CPI first, then PCE. {text.negativeNote(file)}</p>
+    <p class="source"><b>Source:</b> {attributions}; our calculation, from seasonally adjusted indexes.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
   </figure>
 
   <script type="application/json" id="path-data" set:html={JSON.stringify({ goal: file.goal, measures: file.measures }).replaceAll("<", "\\u003c")} />

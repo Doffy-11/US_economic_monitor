@@ -16,9 +16,9 @@ const payload = { goal, series: Object.fromEntries(Object.entries(file.series).m
   <Ranges id="gauges-ranges" />
 
   {Object.keys(text.GROUPS).map((group, i) => (
-    <figure class:list={{ first: i === 0, sample: i === 0 }}>
+    <figure class:list={{ first: i === 0 }}>
       <h3>{text.GROUPS[group].title}</h3>
-      <p class="subtitle"><span class="plain-only">Percent. Thick line: change over 12 months. Thin line: change over 3 months, annualized. Dashed line: {goal}%.</span><span class="feds-only">Percent. Gray line: {goal}%.</span>{group === "splits" && " Each row has its own scale."}</p>
+      <p class="subtitle">Percent.{group === "splits" && " Each row has its own scale."}</p>
       <div class="grid" data-gauges={group}>
         {panels(group).map((s) => (
           <div class="panel" data-series={s.id}>
@@ -28,15 +28,9 @@ const payload = { goal, series: Object.fromEntries(Object.entries(file.series).m
           </div>
         ))}
       </div>
-      {i === 0 ? (
-        <>
-          <p class="note"><b>Note:</b> Percent change over 12 months, and over 3 months annualized. {text.notes(file, group)}</p>
+          <p class="note"><b>Note:</b> Percent change over 12 months, and over 3 months annualized. Gray line: {goal}%. {text.notes(file, group)}</p>
           <p class="source"><b>Source:</b> {attributions}.</p>
           <p class="csv"><a href={csv} download>Download CSV</a></p>
-        </>
-      ) : (
-        <p class="source">Source: {attributions}. {text.notes(file, group)} <a href={csv} download>Download CSV</a></p>
-      )}
     </figure>
   ))}
 

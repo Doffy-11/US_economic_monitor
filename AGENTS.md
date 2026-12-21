@@ -132,8 +132,9 @@ dashboard. Full details are in `docs/DESIGN.md`. In short:
 - Interactivity in Phase 1 is limited to: hover values, range buttons (1 year, 5 years, since 2019,
   all), CPI/PCE and headline/core switches, highlight on hover, CSV download, and shareable links
   that keep settings. The default view must tell the whole story without a click.
-- Fonts must be open-licensed (for example Source Serif and Inter). Do not imitate another
-  institution's branding or chart designs.
+- Fonts must be open-licensed (for example Source Serif and Inter). Use general publication
+  conventions (numbered figures, notes, sources); do not copy any institution's logos, colour
+  bars, fonts or house style.
 
 ## How to work on a task
 

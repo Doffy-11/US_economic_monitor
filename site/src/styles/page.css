@@ -10,26 +10,13 @@
   --rule: #c9cdd2;
   --grid: #e6e8eb;
   --headline: #4d535a;
-  --core: #b5472a;
-  --core-soft: #cf8a73;
+  /* Series: colour and line style together (docs/DESIGN.md). */
+  --s1: #1f4e79; --s2: #c55a11; --s3: #7f7f7f; --s4: #548235; --s5: #262626;
+  --ref: #8a8f96; --shade: #eceef1; --axis-line: #6b7178;
   --band: #dfe2e6;
   --axis: #8d949c;
-  --step-1: #d98a6c;
-  --step-2: #b5472a;
-  --step-3: #7f2b15;
   --serif: "Source Serif 4 Variable", Georgia, serif;
   --sans: "Inter Variable", system-ui, sans-serif;
-}
-/* Figure style under trial (docs/DESIGN.md). Series colours with distinct line styles. */
-:root {
-  --s1: #0b3d7a; --s2: #b5530f; --s3: #5e3c8c; --s4: #6b8e23; --s5: #333333;
-  --ref: #8a8f96; --shade: #eceef1; --axis-line: #6b7178; --title-bar: #0b3d7a; --title-ink: #ffffff;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --s1: #78a2e4; --s2: #ee8a44; --s3: #e09ad4; --s4: #a6c85a; --s5: #c9cdd2;
-    --ref: #8a9099; --shade: #23282e; --axis-line: #8a9099; --title-bar: #1f4f8f; --title-ink: #ffffff;
-  }
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -39,13 +26,10 @@
     --rule: #444a52;
     --grid: #2a2f35;
     --headline: #c3c8ce;
-    --core: #e07b52;
-    --core-soft: #9c5a40;
+    --s1: #8db8e8; --s2: #f0a36b; --s3: #a6a6a6; --s4: #9bcb7a; --s5: #e3e3e3;
+    --ref: #8a9099; --shade: #23282e; --axis-line: #8a9099;
     --band: #363c44;
     --axis: #737a83;
-    --step-1: #a85c3e;
-    --step-2: #d97a53;
-    --step-3: #f3ae91;
   }
 }
 
@@ -61,7 +45,7 @@ body {
 .page { max-width: 47.5rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 a { color: inherit; text-decoration-color: var(--ink-2); text-underline-offset: 0.18em; }
 a:hover { text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--core); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
 
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; }
 .masthead { border-bottom: 1px solid var(--ink); padding-bottom: 0.9rem; }
@@ -119,11 +103,9 @@ tbody tr { border-bottom: 1px solid var(--grid); }
 .plot svg { display: block; overflow: visible; font-family: var(--sans); max-width: none; }
 .plot { touch-action: pan-y; }
 .key { display: inline-block; width: 0.9em; height: 0; border-top: 2px solid; vertical-align: 0.28em; margin-right: 0.35em; }
-.key.short { border-color: var(--core-soft); }
-.key.year { border-color: var(--core); border-top-width: 3px; }
 .row:hover rect, .row:focus-visible rect { fill: var(--grid); fill-opacity: 0.55; }
 .row:focus { outline: none; }
-.row:focus-visible { outline: 2px solid var(--core); }
+.row:focus-visible { outline: 2px solid var(--s1); }
 
 .switches { display: flex; flex-wrap: wrap; gap: 0 2.5rem; margin-top: 0.75rem; }
 .choices { display: flex; gap: 0 1.25rem; }
@@ -147,21 +129,14 @@ footer { margin-top: 3.5rem; border-top: 1px solid var(--rule); padding-top: 0.9
 footer p { margin: 0 0 0.4rem; }
 footer .disclaimer { color: var(--ink); }
 
-/* ---- Figure style under trial: only with ?style=feds, only on .sample figures ---- */
-[data-style="feds"] main { counter-reset: figure; }
-[data-style="feds"] figure { counter-increment: figure; }
-[data-style="feds"] figure.sample h3 {
-  background: var(--title-bar); color: var(--title-ink); font: 600 0.9375rem/1.35 var(--sans);
-  padding: 0.45rem 0.7rem; margin-bottom: 0.5rem;
-}
-[data-style="feds"] figure.sample h3::before { content: "Figure " counter(figure) ". "; }
-[data-style="feds"] figure.sample .subtitle { margin-top: 0; }
-[data-style="feds"] figure.sample svg [aria-label="y-axis label"] text,
-[data-style="feds"] figure.sample svg [aria-label="x-axis label"] text { font-weight: 700; fill: var(--ink); font-size: 12px; }
+/* ---- Figures: numbered titles, Note and Source lines (docs/DESIGN.md) ---- */
+main { counter-reset: figure; }
+figure { counter-increment: figure; }
+figure > h3 { font: 700 1.0625rem/1.35 var(--sans); }
+figure > h3::before { content: "Figure " counter(figure) ". "; }
+figure svg [aria-label="y-axis label"] text,
+figure svg [aria-label="x-axis label"] text { font-weight: 700; fill: var(--ink); font-size: 12px; }
 figure .note, figure .csv { color: var(--ink-2); font-size: 0.75rem; line-height: 1.5; margin: 0.6rem 0 0; }
 figure .note + .source { margin-top: 0.2rem; }
 figure .note b, figure .source b { color: var(--ink); font-weight: 600; }
 figure .csv { margin-top: 0.3rem; }
-.feds-only { display: none; }
-[data-style="feds"] figure.sample .feds-only { display: inline; }
-[data-style="feds"] figure.sample .plain-only { display: none; }

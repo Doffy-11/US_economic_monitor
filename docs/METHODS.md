@@ -69,6 +69,16 @@ Covers core CPI and core PCE, and both excluding shelter.
   under the chart.
   CPI 3-month rates are seasonally adjusted where BLS publishes an adjusted index; 12-month CPI
   rates are not adjusted.
+- **Owners' equivalent rent (CPI):** split into its four published regions, as for our median
+  CPI, so that no single item is a third of core. Each region's weight is the national weight
+  times its share, solved from the published indexes. Regional indexes are not seasonally
+  adjusted, so their 3-month rates are unadjusted. The page states the total size of owners'
+  equivalent rent.
+- **Default view:** PCE, which has finer categories, no single dominant item, and the same
+  categories every month.
+- **Notes on large moves:** when a share moves by more than 10 points from one month to the next
+  (`breadth.move_note_points`), the page names the category whose crossing of the threshold
+  accounts for more than half of the move, or says that several categories crossed. Facts only.
 - **Weights:** CPI relative importance from that month's row, which is the previous month's
   weight (November 2025, which has none, uses the next row). PCE uses that month's nominal spending.
 - **Base:** shares are percent of the spending covered. Lines BEA subtracts
