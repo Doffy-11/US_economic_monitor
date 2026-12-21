@@ -16,14 +16,25 @@ The US Inflation Monitor is a public page, refreshed after every CPI and PCE rel
 The tool is a static website rebuilt by a scheduled Python pipeline, so there is no server to run or pay for. GitHub holds the code, runs the pipeline and hosts the page; the personal site only links to it.
 
 ```
-Public data (BLS, BEA)
+Public data (BLS, BEA, Fed CSVs)
   -> GitHub Actions (checks release calendar daily; runs on release days)
   -> Python pipeline (fetch, store raw, compute measures, validate)
   -> only if checks pass: validated outputs (JSON and CSV, as-of stamped)
   -> static site build (Astro + Observable Plot, light and dark themes)
-  -> GitHub Pages on your subdomain
+  -> GitHub Pages
   <- linked from the Tools section of your Google Site
 ```
+
+Nothing publishes unless validation passes; there is no server to maintain\
+Public data · BLS, BEA and FRED APIs · Fed CSVs, surveys, rents\
+GitHub Actions · Checks the release calendar · daily; runs on release days\
+Python pipeline · Fetch, store raw, compute · measures, validate\
+only if validation passes\
+Validated outputs · JSON and CSV files, · stamped with as-of date\
+Static site build · Astro and Observable Plot · light and dark themes\
+GitHub Pages · Free hosting on your · own subdomain\
+links to each tool\
+Personal site · Google Site with a · Tools section
 
 - **Repository:** one public GitHub repo, `us-inflation-monitor`, with `pipeline/` (Python), `data/processed/` and a manifest of raw files (the raw files are release assets, not in git), `site/` (front end), `tests/`, and `docs/` (PLAN.md, METHODS.md), plus AGENTS.md at the root.
 - **Pipeline:** Python 3.12 with pandas, numpy and requests; one command (`make update`) runs fetch, transform, compute, validate and export.
@@ -57,14 +68,14 @@ Phase 1 launches with six sections, each answered by one headline sentence and t
 | --- | --- | --- | --- | --- |
 | 1 | Pulse | What did the latest print say? | Headline and core CPI and PCE side by side, at 1, 3, 6 and 12-month annualized rates | One grouping for both indexes on one screen; most sites show only one |
 | 2 | What moved this month | Which components drove the change? | Each component’s contribution, and how far its monthly change sits from its own 12-month average pace | Separates ordinary months from real surprises by component; not available publicly in a simple form |
-| 3 | Breadth and acceleration | Is it broad, and is it spreading? | Share of core spending with 12-month inflation above 3%, 5% and 7%; share of spending where the 3-month pace exceeds the 12-month pace | Breadth appears in sell-side PDFs; the acceleration view is rare |
+| 3 | Breadth and acceleration | Is it broad, and is it spreading? | Share of core spending with 12-month inflation above 3%, 5% and 7% (three lines); share of spending where the 3-month pace exceeds the 12-month pace | Breadth appears in sell-side PDFs; the acceleration view is rare |
 | 4 | Path to 2% | What would it take to get back to target? | Base effects in the months ahead, and the monthly pace that brings 12-month core to 2% by chosen dates | Found only in specialist tools; here as one clear chart |
 | 5 | Underlying gauges | What is the signal under the noise? | Our own median and trimmed-mean CPI and PCE, plus simple splits: core goods, shelter, services ex shelter | Both indexes in one view, computed openly from public data; no modelling |
 | 6 | Release note | What does it add up to? | 150 to 300 words after each CPI and PCE release, archived by date | A plain-language read on release day |
 
 **Later, from public data only:** upstream pressures (PPI by stage, import prices, regional Fed prices paid), expectations (NY Fed SCE, SPF, breakevens from Treasury yields), and groupings such as goods vs services and tariff-exposed categories.
 
-**Interactivity in Phase 1 (easy wins only):** exact values on hover; range buttons (1 year, 5 years, since 2019, all); CPI/PCE and headline/core switches; highlighting a component on hover; CSV downloads; shareable links that keep the reader’s settings. The default view tells the whole story without a click. Custom chart builders are not planned.
+**Interactivity for analysts:** every setting saved in the link; CSV of exactly what is shown; CPI/PCE and headline/core switches; a pace slider and editable target in Path to 2%; any past month, sorting, group filters and a category history panel in What moved; a custom threshold line next to the fixed 3/5/7 lines, a 6 or 12-month horizon and weighted or counted shares in Breadth; a two-handle date slider on the time-series figures. All computed in the browser from precomputed data, loaded on first use, and tested to match the pipeline exactly. The default view tells the whole story without a click. Custom chart builders are not planned.
 
 ## Measures and checks
 
@@ -75,7 +86,7 @@ Every Phase 1 measure is arithmetic on published indexes and weights, with a wri
 | Annualized rates | Compound annualized change over 1, 3, 6 and 12 months | Matches published 1 and 12-month changes |
 | Contributions | Component change times its relative importance (CPI) or nominal spending share (PCE) | Components add up to the aggregate within a stated tolerance; any residual shown as “other” |
 | Deviation from own trend | This month’s contribution minus the component’s average monthly contribution over the prior 12 months | Deviations add up to the aggregate’s deviation |
-| Breadth above thresholds | Share of core spending with 12-month inflation above 3%, 5% and 7% (thresholds set in config) | Shares stay between 0 and 100% and fall as the threshold rises |
+| Breadth above thresholds | Spending share of components with 12-month inflation above 3%, 5% and 7% (thresholds set in config) | Shares stay between 0 and 100% and fall as the threshold rises |
 | Acceleration share | Spending share of components whose 3-month annualized pace exceeds their 12-month pace | Shares add up to 100% |
 | Base effects and path to 2% | Monthly changes leaving the 12-month window, and the constant monthly pace that brings 12-month core to 2% by a date | Reproduces the published 12-month rate |
 | Simple splits | Core goods, shelter, services ex shelter, from BLS and BEA aggregates | Match published aggregates where they exist |
@@ -146,10 +157,21 @@ The tool goes public at the end of Phase 1 with six solid sections; every later 
 | Phase | Content | Gate to pass before the next phase |
 | --- | --- | --- |
 | 0 · Foundation | Repo, API keys, fetchers for BLS and BEA, one category mapping file; design mock of one section on phone and laptop | Raw data reproduces published CPI and PCE totals |
-| 1 · Launch: six sections, no models | Pulse, What moved, Breadth, Path to 2%, Underlying gauges, Release note, easy interactivity; live and linked from the personal site | All checks pass; design review passed |
+| 1 · Launch: six sections, no models | Pulse, What moved, Breadth, Path to 2%, Underlying gauges, Release note; interactivity for analysts; live and linked from the personal site | All checks pass; design review passed |
 | 2 · Context from public data | Upstream pressures (PPI by stage, import prices, regional Fed prices paid); expectations (NY Fed SCE, SPF, Treasury breakevens); goods vs services and tariff groupings | Each new section passes the same review |
 | 3 · Routine | Release note after each CPI and PCE print; revision log and monthly data checks | The routine holds for several releases |
 | 4 · Later, optional | Model-based trends (DFM-SV, UCSV) and driver decompositions; then the nowcast as a separate tool | None |
+
+Phases are not to scale; dates are set once Phase 0 is done\
+Phase 0 · Foundation · Repo, API keys, fetchers for BLS, BEA and FRED, one category mapping file for CPI and PCE · Design mock of one section on phone and laptop, approved before any chart is built\
+Gate: raw data reproduces published CPI and PCE totals\
+Phase 1 · Launch: six sections, no models · Pulse, What moved, Breadth, Path to 2%, Underlying gauges, Release note, with easy interactivity · Live on the subdomain and linked from the Tools section of the personal site\
+Gate: all checks pass; design review passed\
+Phase 2 · Context from public data · Upstream pressures: PPI by stage, import prices, regional Fed prices paid · Expectations from the NY Fed SCE, SPF and Treasury breakevens; goods vs services and tariff groupings\
+Gate: each new section passes the same review\
+Phase 3 · Routine · Release note after each CPI and PCE print, archived by date · Revision log and data checks run every month\
+Gate: the routine holds for several releases\
+Phase 4 · Later, optional · Model-based trends (DFM-SV, UCSV) and driver decompositions · Then the nowcast, as a separate tool on the same data layer
 
 Phase 0 is where Codex starts: it is mostly plumbing, and the design mock in it decides the look of everything after.
 
