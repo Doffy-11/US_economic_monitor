@@ -1,0 +1,96 @@
+---
+import { month, rate } from "../lib/format.js";
+import * as text from "../lib/pulse.js";
+import { DEFAULT_RANGE, start } from "../lib/ranges.js";
+import MyRead from "./MyRead.astro";
+import Ranges from "./Ranges.astro";
+
+const { file, release } = Astro.props;
+const data = text.readings(file);
+const attributions = [...new Set(file.series.map((s) => s.attribution.replace(/^Source: /, "")))].join("; ");
+const csv = `${import.meta.env.BASE_URL}data/rates.csv`.replace("//", "/");
+const years = file.reference_years.join("–");
+const horizons = text.HORIZONS;
+const rows = ["cpi_headline", "cpi_core", "pce_headline", "pce_core"].map((id) => ({ id, ...data[id] }));
+
+const last = [data.cpi_core.asOf, data.pce_core.asOf].sort().at(-1);
+const from = start(DEFAULT_RANGE, last);
+const gaps = [3, 12].map((h) => [h, text.missing(data.cpi_core, h, from)]).filter(([, months]) => months);
+const gapNote = gaps.length ? `Core CPI has no ${gaps.map(([h, m]) => `${h === 3 ? "three" : "12"}-month rate for ${m}`).join(", and no ")}, because a month it needs was never published. ` : "";
+
+const payload = {
+  goal: file.goal,
+  years: file.reference_years,
+  measures: rows.map((r) => ({
+    name: r.name, asOf: r.asOf, average: r.average, core: r.id.endsWith("core"), latest: r.latest,
+    rates: Object.fromEntries(horizons.map((h) => [h, r.latest[h]])),
+  })),
+  paths: ["cpi_core", "pce_core"].map((id) => ({
+    id, name: data[id].name, asOf: data[id].asOf,
+    rows: data[id].months.map((m) => ({ month: m.month, short: m[3], year: m[12] })),
+  })),
+};
+const rest = "Point at or tap a row for its numbers.";
+---
+<section id="pulse">
+  <h2>Pulse</h2>
+  <p class="facts">{text.facts(data)}</p>
+  <MyRead section="pulse" release={release} />
+
+  <figure>
+    <h3>{text.TITLES.dots}</h3>
+    <p class="subtitle">Percent change over the latest 1, 3, 6 and 12 months, annualized. Latest month of each index.</p>
+    <p class="readout" id="pulse-dots-readout" data-rest={rest}>{rest}</p>
+    <div class="plot" id="pulse-dots"><noscript>The chart needs JavaScript. The numbers are in the table below.</noscript></div>
+    <details>
+      <summary>Show all rates</summary>
+      <div class="scroll">
+        <table>
+          <caption class="subtitle">Percent change over the period, annualized</caption>
+          <thead>
+            <tr>
+              <th scope="col">Latest month</th>
+              {horizons.map((h) => <th scope="col">{h}{h === 1 ? " month" : " months"}</th>)}
+              <th scope="col">{years} average</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr class:list={{ core: r.id.endsWith("core") }}>
+                <th scope="row">{r.name} <span class="asof">{month(r.asOf)}</span></th>
+                {horizons.map((h) => <td>{rate(r.latest[h])}</td>)}
+                <td>{rate(r.average)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="note"><b>Note:</b> The number in each dot is the horizon in months; dots for 3 and 12 months are filled. Core in blue, headline in gray. Black tick: the measure’s own {years} average. Gray line: {file.goal}%, the Federal Reserve’s goal, defined for headline PCE. CPI over 12 months is not seasonally adjusted; all other rates are.</p>
+    <p class="source"><b>Source:</b> {attributions}; our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
+  </figure>
+
+  <figure>
+    <h3>{text.TITLES.path}</h3>
+    <p class="subtitle">Core inflation over the latest 3 and 12 months, annualized. Percent.</p>
+    <Ranges id="pulse-ranges" />
+    <div class="panels">
+      {payload.paths.map((p) => (
+        <div class="panel" data-path={p.id}>
+          <h4>{p.name}</h4>
+          <p class="readout"></p>
+          <div class="plot"></div>
+        </div>
+      ))}
+    </div>
+    <p class="note"><b>Note:</b> Core excludes food and energy. Percent change over the latest 3 months, annualized, and over 12 months. Seasonally adjusted, except 12-month CPI. Gray line: {file.goal}%. {gapNote}</p>
+    <p class="source"><b>Source:</b> {attributions}; our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
+  </figure>
+
+  <script type="application/json" id="pulse-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/pulse-charts.js";
+  </script>
+</section>

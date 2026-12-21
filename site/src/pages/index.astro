@@ -1,0 +1,50 @@
+---
+import ThemeScript from "../components/ThemeScript.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import "../styles/page.css";
+import Breadth from "../components/Breadth.astro";
+import Moved from "../components/Moved.astro";
+import Path from "../components/Path.astro";
+import Footer from "../components/Footer.astro";
+import Gauges from "../components/Gauges.astro";
+import ReleaseNote from "../components/ReleaseNote.astro";
+import Pulse from "../components/Pulse.astro";
+import { readJson } from "../lib/data.js";
+import { day, month } from "../lib/format.js";
+
+const file = readJson("rates.json");
+const contributions = readJson("contributions.json");
+const breadth = readJson("breadth.json");
+const release = readJson("release.json");
+const path = readJson("path.json");
+const gauges = readJson("gauges.json");
+const retrieved = file.inputs.map((i) => i.retrieved).sort().at(-1);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="US CPI and PCE inflation, from BLS and BEA data." />
+    <link rel="icon" href="data:," />
+    <ThemeScript />
+    <title>US Inflation Monitor</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="masthead">
+        <h1>US Inflation Monitor</h1>
+        <ThemeToggle />
+        <p class="dates">CPI to {month(file.as_of.cpi_core)}. PCE to {month(file.as_of.pce_core)}. Data retrieved {day(retrieved)}.</p>
+      </header>
+      <ReleaseNote release={release} />
+      <Pulse file={file} release={release} />
+      <Moved file={contributions} release={release} />
+      <Breadth file={breadth} release={release} />
+      <Path file={path} release={release} />
+      <Gauges file={gauges} release={release} goal={file.goal} />
+      <Footer release={release} />
+    </main>
+  </body>
+</html>

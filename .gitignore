@@ -6,6 +6,7 @@ __pycache__/
 .DS_Store
 node_modules/
 site/dist/
+site/.astro/
 
 # Raw downloads are release assets, listed in data/raw_manifest.csv.
 data/raw/
@@ -14,3 +15,10 @@ data/archive/
 data/validation/*.json
 # Internal comparison data: never commit.
 data/internal/
+
+# Local screenshots of the page.
+site/screenshots/
+
+# Duplicates made by iCloud Drive syncing ("name 2.ext", "folder 2"): never commit.
+* 2.*
+* 2/

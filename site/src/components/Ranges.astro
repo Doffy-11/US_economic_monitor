@@ -1,0 +1,6 @@
+---
+import { DEFAULT_RANGE, RANGES } from "../lib/ranges.js";
+---
+<div class="switches"><div class="choices" id={Astro.props.id} role="group" aria-label="Period shown">
+  {RANGES.map((r) => <button type="button" value={r.id} aria-pressed={String(r.id === DEFAULT_RANGE)}>{r.label}</button>)}
+</div></div>

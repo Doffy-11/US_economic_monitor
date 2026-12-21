@@ -1,4 +1,4 @@
-# BLS and BEA release dates for 2027, copied from the official schedules on 2026-12-20.
+# BLS and BEA release dates for 2027 and the last ones of 2026, copied from the official schedules on 2026-12-20.
 # Agencies change dates (for example after a lapse in funding): recheck before relying on them.
 year: 2027
 time: "08:30 America/New_York"
@@ -6,6 +6,7 @@ sources:
   cpi: https://www.bls.gov/schedule/news_release/cpi.htm
   pce: https://www.bea.gov/news/schedule/next-year
 cpi:
+  - {reference: "2026-11", date: 2026-12-10}
   - {reference: "2026-12", date: 2027-01-13}
   - {reference: "2027-01", date: 2027-02-11}
   - {reference: "2027-02", date: 2027-03-10}
@@ -19,6 +20,8 @@ cpi:
   - {reference: "2027-10", date: 2027-11-10}
   - {reference: "2027-11", date: 2027-12-10}
 pce:   # Personal Income and Outlays
+  - {reference: "2026-10", date: 2026-11-25}
+  - {reference: "2026-11", date: 2026-12-23}
   - {reference: "2026-12", date: 2027-01-28}
   - {reference: "2027-01", date: 2027-02-25}
   - {reference: "2027-02", date: 2027-03-31}

@@ -12,13 +12,143 @@ change must be within the tolerance of the published one-decimal figure, for eac
 24 months. Both sides come from the current vintage. Changes that BLS printed earlier and
 later revised go to the revision log and never fail the check.
 
+## Annualized rates
+
+The change in the index over 1, 3, 6 or 12 months, compounded to a yearly rate:
+`(index now / index n months ago) ^ (12 / n) - 1`. Over 12 months this is simply the 12-month
+change. The exported 1 and 12-month rates are checked against the published changes.
+
+Each measure is shown beside its own average for 2015 to 2019: the compound yearly rate from
+December 2014 to December 2019.
+
+## Contributions and what is unusual
+
+**Contribution.** A component's weight times its one-month price change, in percentage points of
+the monthly change in the index. It is not annualized. For core, weights are shares of core.
+
+- **CPI:** last month's relative importance times the seasonally adjusted change. BLS publishes
+  relative importance for unadjusted indexes, so each weight is multiplied by the item's ratio of
+  adjusted to unadjusted index, relative to the same ratio for the total. This reproduces the
+  effects BLS publishes.
+- **PCE:** the weight is the average of two spending shares at last month's prices, as for our
+  trimmed mean. Lines BEA subtracts (spending by foreign visitors, gifts sent abroad) enter with a
+  minus sign.
+
+**Average and range.** This month's contribution is compared with the mean, lowest and highest of
+the prior 12 months. Months with no published change are left out, never filled: for November 2026
+CPI the average uses 11 months, and 10 for motor vehicle insurance. The page names any item
+averaged over fewer than 11 months.
+
+**Solid dot.** A component is marked when this month is outside that range and more than 0.02
+points from its average (`moved.marker_points` in `config/page.yaml`). The second condition keeps
+out small items that leave a narrow range. It is a visual marker, not a statistical test.
+
+**Not published separately.** What the listed components leave over. For CPI this is mostly
+household operations, which has a weight but no published index. Because it is the remainder,
+contributions and differences from average always add up to the total.
+
+**Checks.** CPI contributions to all items must match the effect BLS publishes for every item and
+month of the current year, to rounding. Earlier years are not compared, because BLS does not
+restate effects when it revises seasonal factors. PCE contributions must match BEA Table 2.8.8
+over 24 months. The remainder and the sum of groups have their own limits. On 2026-12-20, 429 CPI
+and 504 PCE contributions matched.
+
+## Breadth and acceleration
+
+Covers core CPI and core PCE, and both excluding shelter.
+
+- **Categories:** the finest published categories of core that do not overlap, listed in
+  `config/categories.yaml` under `breadth`: 118 for CPI (BLS item strata, or the expenditure class
+  where it has no published strata) and 186 for PCE (the lowest lines of BEA Table 2.4.4U). These
+  are finer than the groups of "What moved this month", which keep their own list.
+- **Above thresholds:** the share of core spending on categories whose unrounded 12-month
+  inflation is strictly above 3%, 5% and 7% (`breadth.above_percent` in `config/page.yaml`). The
+  check: each share lies between 0 and 100% and the shares fall as the threshold rises.
+- **3-month above 12-month:** the share of core spending on categories whose 3-month annualized
+  rate is above their 12-month rate. The same share counting each category once is in the table
+  under the chart.
+  CPI 3-month rates are seasonally adjusted where BLS publishes an adjusted index; 12-month CPI
+  rates are not adjusted.
+- **Owners' equivalent rent (CPI):** split into its four published regions, as for our median
+  CPI, so that no single item is a third of core. Each region's weight is the national weight
+  times its share, solved from the published indexes. Regional indexes are not seasonally
+  adjusted, so their 3-month rates are unadjusted. The page states the total size of owners'
+  equivalent rent.
+- **Default view:** PCE, which has finer categories, no single dominant item, and the same
+  categories every month.
+- **Notes on large moves:** when a share moves by more than 10 points from one month to the next
+  (`breadth.move_note_points`), the page names the category whose crossing of the threshold
+  accounts for more than half of the move, or says that several categories crossed. Facts only.
+- **Weights:** CPI relative importance from that month's row, which is the previous month's
+  weight (November 2025, which has none, uses the next row). PCE uses that month's nominal spending.
+- **Base:** shares are percent of the spending covered. Lines BEA subtracts
+  (foreign visitors' spending, gifts sent abroad) are left out, so PCE coverage is slightly above
+  100%. Excluding shelter, the base is core minus shelter (CPI) or housing (PCE).
+- **Missing categories:** BLS does not publish every stratum every month. In a month where one is
+  missing and its parent class is published, the parent class replaces all its children for that
+  month, at the parent's weight. Otherwise the category is left out and named on the page. A month
+  fails if the spending covered falls below the floor in `config/sources.yaml`, except for
+  categories missing for a documented reason (motor vehicle insurance in November 2025 and 2026).
+- **Gaps:** months with no 12-month core rate are blank.
+
+## Path to 2%
+
+Arithmetic scenarios, not forecasts.
+
+- **Changes leaving the window:** over the next 12 months, each month's 12-month rate drops the
+  seasonally adjusted monthly change from a year before it. The chart shows those changes.
+- **Scenarios:** every month after the latest changes at one constant pace in the seasonally
+  adjusted index: the average monthly change of the latest 3 months (geometric), or the pace equal
+  to 2% annualized (1.02^(1/12) − 1).
+- **Starting point:** each projected adjusted level is turned into an unadjusted level with the
+  seasonal factor (unadjusted ÷ adjusted) of the same calendar month a year earlier, or two years
+  earlier if that month was not published. 12-month rates are then computed from unadjusted
+  levels, as BLS publishes them, so a CPI scenario continues exactly from the published 12-month
+  rate. PCE is published adjusted only, so its factors are 1.
+- **Pace needed:** the constant monthly pace g that puts the 12-month rate at 2% h months after the
+  latest data month T, for h = 3, 6 and 9 (`config/page.yaml`):
+  (1 + g)^h = 1.02 × NSA(T + h − 12) ÷ (SA(T) × factor(T + h)). A negative pace means prices would
+  have to fall every month until then; the page says so when it happens.
+- **Checks:** drift between the 12-month rates of the adjusted and unadjusted indexes must stay
+  within 0.1 points over the last 24 months (0.04 at most since 2024), and each pace must
+  reproduce 2% in its target month.
+
+## Underlying gauges
+
+3-month annualized and 12-month rates of:
+
+- **Median and trimmed means:** our series above. The 12-month rate compounds the monthly
+  changes, so for CPI it includes the October and November 2025 average pace.
+- **Core goods and shelter:** published indexes. CPI: commodities less food and energy
+  commodities, and shelter. PCE: goods excluding food and energy, and housing.
+- **Services excluding shelter:** PCE publishes it (services excluding energy and housing, Table
+  2.8.4). BLS does not, so for CPI it is chained from core services and shelter: between two
+  published months the change is (w × change of core services − s × change of shelter) ÷ (w − s),
+  with their weights for the first month. Adjusted indexes and adjusted weights give the 3-month
+  rate; unadjusted ones give the 12-month rate. The chain starts in 2012, when weights begin,
+  and stops at any month without weights. Its check recombines it with shelter and must return
+  the published core services change; with the same weights this confirms the arithmetic
+  rather than the method. An outside check compares its 12-month rate with BLS's published
+  services less rent of shelter. That index removes rent, owners' equivalent rent and lodging,
+  as ours does, but keeps energy services and tenants' insurance (about 3.5 of its 28.5 points of
+  weight in November 2026). Its 12-month rate differed from ours by at most 0.6 points over the
+  last 24 months and by 1.5 points in 2022, when energy prices moved most. The check allows 0.75
+  points over the last 24 months.
+
+## Words on the page
+
+Generated text states facts only: names, months and numbers. A test rejects verdict words.
+Interpretation is written by hand in `notes/` and shown as "My read" only when its date is the
+date of the latest release in the data, from `config/release_calendar.yaml`.
+
 ## Missing months
 
 A change needs both of its months. If one was never published, the change is shown as a gap.
 Only gaps listed in `config/sources.yaml` are accepted; any other missing month fails the run.
 
-October 2025 CPI was never published, so one-month changes for October and November 2025 and
-twelve-month changes for October 2025 and October 2026 do not exist. Our median and
+October 2025 CPI was never published, so no CPI rate can start or end there: for example the
+one-month changes for October and November 2025, the three-month rate for January 2026 and the
+twelve-month changes for October 2025 and October 2026. Our median and
 trimmed-mean CPI follow a different rule, below.
 
 ## CPI weights

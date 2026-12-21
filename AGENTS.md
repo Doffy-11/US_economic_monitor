@@ -24,6 +24,7 @@ pyproject.toml
 config/
   categories.yaml        # single source of truth for CPI and PCE components, groupings, weights
   sources.yaml           # every series ID, its source, units and frequency
+  page.yaml              # reference values, breadth thresholds and marker rules used on the page
   release_calendar.yaml  # BLS and BEA release dates for the current year
 pipeline/
   fetch/                 # one module per source: bls.py, bea.py; fed_csv.py is for internal checks only
@@ -37,7 +38,7 @@ data/
   internal/                    # Cleveland Fed comparison data; git-ignored, never displayed
   processed/                   # outputs read by the site, each with an as_of field
   validation/                  # revisions.csv; one report per run (git-ignored, kept as release assets)
-notes/                   # release notes, one Markdown file per release: YYYY-MM-DD-cpi.md
+notes/                   # release notes (release-YYYY-MM-DD.md) and dated "My read" notes, by hand
 site/                    # static front end (Astro + Observable Plot)
 tests/
 docs/
@@ -100,11 +101,11 @@ All Phase 1 measures are arithmetic on published indexes and weights. No models 
 | Annualized rates (1, 3, 6, 12 months) | measures/rates.py | Matches published 1 and 12-month changes |
 | Contributions to CPI and PCE | measures/contributions.py | Components add up to the aggregate within tolerance; residual shown as "other" |
 | Deviation from own trend | measures/deviation.py | Component deviations add up to the aggregate's deviation |
-| Breadth buckets | measures/breadth.py | Spending shares add up to 100% |
+| Breadth above thresholds (share of core spending with 12-month inflation above 3%, 5% and 7%; thresholds in config/page.yaml) | measures/breadth.py | Shares stay between 0 and 100% and fall as the threshold rises |
 | Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
-| Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate |
-| Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist |
-| Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/underlying.py | Gap to the Cleveland Fed series within tolerance (internal check; that series is never displayed or committed). Trimmed-mean PCE has no comparison series |
+| Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate; labelled on the page as arithmetic scenarios, not forecasts |
+| Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist; CPI services ex shelter is derived (docs/METHODS.md) |
+| Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/trimmed.py | Compared internally with the Cleveland Fed series, which is never displayed; gaps reported |
 
 Tolerances are defined in `config/sources.yaml`. Do not loosen a tolerance to make a test pass;
 report the gap instead.
@@ -117,7 +118,11 @@ dashboard. Full details are in `docs/DESIGN.md`. In short:
 - One reading column, about 720 px wide, left-aligned text, mobile-first.
 - One serif for headings, one sans for text and numbers, tabular figures.
 - No gradients, shadows, cards, emoji or decorative icons. No rows of KPI tiles.
-- Each chart title states the finding in plain words; the subtitle gives units and period.
+- Chart titles are descriptive (what is shown), never a judgment; the subtitle gives units and period.
+- Each section opens with one automatic line of facts: numbers only, no adjectives, no verdicts
+  such as "building", "fading" or "close to average". Code never writes interpretation.
+- Interpretation is written by the author only: the release note, and an optional dated "My read"
+  line per section, stored as Markdown in notes/ and shown only if dated for the latest release.
 - Direct labels at line ends instead of legends. Light grid lines. No chart borders.
 - A restrained palette: dark grey for main series, one accent colour for the series that matters,
   muted tones for the rest. A category keeps the same colour everywhere (shelter is always the same hue).
@@ -127,8 +132,9 @@ dashboard. Full details are in `docs/DESIGN.md`. In short:
 - Interactivity in Phase 1 is limited to: hover values, range buttons (1 year, 5 years, since 2019,
   all), CPI/PCE and headline/core switches, highlight on hover, CSV download, and shareable links
   that keep settings. The default view must tell the whole story without a click.
-- Fonts must be open-licensed (for example Source Serif and Inter). Do not imitate another
-  institution's branding or chart designs.
+- Fonts must be open-licensed (for example Source Serif and Inter). Use general publication
+  conventions (numbered figures, notes, sources); do not copy any institution's logos, colour
+  bars, fonts or house style.
 
 ## How to work on a task
 

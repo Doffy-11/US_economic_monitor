@@ -1,0 +1,84 @@
+---
+import MyRead from "./MyRead.astro";
+import Ranges from "./Ranges.astro";
+import { rate } from "../lib/format.js";
+import * as text from "../lib/breadth.js";
+
+const { file, release } = Astro.props;
+const ids = Object.keys(file.measures);
+const attributions = [...new Set(ids.map((id) => file.measures[id].attribution.replace(/^Source: /, "")))].join("; ");
+const csv = `${import.meta.env.BASE_URL}data/breadth.csv`.replace("//", "/");
+const titles = text.titles(file.thresholds);
+const payload = {
+  thresholds: file.thresholds,
+  move_points: file.move_points,
+  measures: Object.fromEntries(ids.map((id) => {
+    const { components, attribution, ...rest } = file.measures[id];
+    return [id, rest];
+  })),
+};
+---
+<section id="breadth">
+  <h2>Breadth and acceleration</h2>
+  <p class="facts">{text.facts(file)}</p>
+  <MyRead section="breadth" release={release} />
+
+  <div class="switches" id="breadth-switch">
+    <div class="choices" role="group" aria-label="Price index">
+      <button type="button" name="family" value="pce" aria-pressed="true">PCE</button>
+      <button type="button" name="family" value="cpi" aria-pressed="false">CPI</button>
+    </div>
+    <div class="choices" role="group" aria-label="Scope">
+      <button type="button" name="scope" value="core" aria-pressed="true">Core</button>
+      <button type="button" name="scope" value="core_ex_shelter" aria-pressed="false">Core excluding shelter</button>
+    </div>
+  </div>
+
+  <figure class="first">
+    <h3>{titles.above}</h3>
+    <p class="subtitle"><span class="breadth-name">Core PCE</span>. Percent of core spending on the finest published categories whose 12-month inflation is above each threshold.</p>
+    <Ranges id="breadth-ranges" />
+    <div id="breadth-above"><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
+    <p class="note"><b>Note:</b> Share of core spending on categories whose 12-month inflation is above each threshold. <span id="breadth-above-counts"></span> <span id="breadth-rent" hidden>{text.rentNote(file)} </span>{text.largest(file)}</p>
+    <p class="source"><b>Source:</b> {attributions}; shares are our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
+  </figure>
+
+  <figure>
+    <h3>{titles.faster}</h3>
+    <p class="subtitle"><span class="breadth-name">Core PCE</span>. Percent of core spending. Both rates annualized; the period is set by the buttons above.</p>
+    <div id="breadth-faster"><p class="readout"></p><div class="plot"></div></div>
+
+    <details>
+      <summary>Show all</summary>
+      <div class="scroll">
+        <table id="breadth-count-table">
+          <caption class="subtitle" id="breadth-count-caption"></caption>
+          <thead><tr><th scope="col">Month</th><th scope="col">Share of spending</th><th scope="col">Share of categories</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      {["cpi_core", "pce_core"].map((id) => (
+        <div class="scroll">
+          <table>
+            <caption class="subtitle">{text.name(file.measures[id])}, latest month. Share of spending covered, and rates, in percent.</caption>
+            <thead><tr><th scope="col">Category</th><th scope="col">Group</th><th scope="col">Share</th><th scope="col">12 months</th><th scope="col">3 months, annualized</th></tr></thead>
+            <tbody>
+              {file.measures[id].components.map((c) => (
+                <tr><th scope="row">{c.name}</th><td>{c.tag}</td><td>{rate(c.share)}</td><td>{rate(c.year)}</td><td>{rate(c.short)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </details>
+    <p class="note"><b>Note:</b> Share of core spending on categories whose 3-month annualized rate is above their 12-month rate; the share by category count is under “Show all”. <span id="breadth-faster-counts"></span> 3-month rates are seasonally adjusted where an adjusted index exists; 12-month CPI rates are not.</p>
+    <p class="source"><b>Source:</b> {attributions}; shares are our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
+  </figure>
+
+  <script type="application/json" id="breadth-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/breadth-charts.js";
+  </script>
+</section>

@@ -1,0 +1,194 @@
+{
+  "generated": "2026-12-21T14:38:38+00:00",
+  "inputs": [
+    {
+      "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_1d71d4fe17.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_52161f432a.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_7bf56e4b6f.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_53705f8094.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_eabfb4631d.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_219dfff62d.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_1c3d823fda.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_ad953a2db4_r2.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_f045251525_r2.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_a237b6da00_r2.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_4329ff4145.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_39538995ee.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_15b4741ebc.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_c3eba1a5f6.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_ad709ab433.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_4da783ad0e.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_a916bd1cb6.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_e7f28178d7.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_fe8aa1f0af.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_0f7f66a795.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_a8ec3f6559.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_770b1909b3.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_9e51d2eba4.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_721d318584.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_12db10a782.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_924d2885ce.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-20/timeseries_1d18a3c9ff.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bls/2026-12-21/timeseries_aa16520083.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bls/2026-12-21/timeseries_e52b97c0c5.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bls/2026-12-21/timeseries_a0f5854789.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bls/2026-12-21/timeseries_d2d27ef75b.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bls/2026-12-21/timeseries_6bc32679a0.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bls/2026-12-21/timeseries_8d169792af.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bls/2026-12-21/timeseries_91a6146ed9.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bea/2026-12-20/U20404_bd55279e43.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bea/2026-12-20/U20405_e131700d63.json",
+      "retrieved": "2026-12-20"
+    },
+    {
+      "file": "bea/2026-12-21/T20804_fe07bc5178.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bea/2026-12-21/T20807_34bdd3c204.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bea/2026-12-21/T20811_a8521387a6.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bea/2026-12-21/T20808_5149a8b7a6.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bea/2026-12-21/U20404_52065f9b1a.json",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "file": "bea/2026-12-21/U20405_62080b32eb.json",
+      "retrieved": "2026-12-21"
+    }
+  ],
+  "as_of": {
+    "cpi": "2026-11",
+    "pce": "2026-10"
+  },
+  "released": {
+    "cpi": "2026-12-10",
+    "pce": "2026-11-25",
+    "latest": "2026-12-10"
+  },
+  "author": "Zo Andriantomanga",
+  "repository": "https://github.com/Doffy-11/US_inflation_monitor",
+  "disclaimer": "Views are my own and do not represent the Bank of Canada.",
+  "domain": null,
+  "attribution": {
+    "bls": "Source: U.S. Bureau of Labor Statistics",
+    "bea": "Source: U.S. Bureau of Economic Analysis"
+  }
+}

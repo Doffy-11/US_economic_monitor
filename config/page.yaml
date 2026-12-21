@@ -1,0 +1,20 @@
+# Reference values used on the page. Exported with the data, so no number is written into the
+# site itself. Explained in docs/METHODS.md.
+author: Zo Andriantomanga       # signs the "My read" and release notes
+repository: https://github.com/Doffy-11/US_inflation_monitor
+disclaimer: "Views are my own and do not represent the Bank of Canada."
+# Custom domain for GitHub Pages, for example inflation.example.com. Empty until chosen: the
+# site is then built for https://doffy-11.github.io/US_inflation_monitor/.
+domain:
+goal_percent: 2                 # Federal Reserve goal, defined for headline PCE inflation
+reference_years: [2015, 2019]   # average shown beside each measure
+moved:
+  marker_points: 0.02           # solid dot: outside the prior range and further than this from average
+  few_months: 11                # a note names items averaged over fewer months than this
+breadth:
+  above_percent: [3, 5, 7]      # share of core spending with 12-month inflation above each of these
+  move_note_points: 10          # a move larger than this, month to month, gets a note naming its cause
+path:
+  horizons_months: [3, 6, 9]   # months after the latest data month in which the 12-month core rate reaches the goal
+  scenario_months: 12          # length of the two constant-pace scenarios
+  history_months: 24           # history shown before the scenarios

@@ -1,0 +1,16 @@
+---
+// Shown only when the note's date is the date of the latest release.
+import { getCollection, render } from "astro:content";
+import { day } from "../lib/format.js";
+import { current } from "../lib/reads.js";
+
+const { section, release } = Astro.props;
+const note = current(await getCollection("reads"), section, release.released.latest);
+const Content = note && (await render(note)).Content;
+---
+{note && (
+  <aside class="read" aria-label="My read">
+    <p class="by">My read. {release.author}, {day(release.released.latest)}</p>
+    <Content />
+  </aside>
+)}

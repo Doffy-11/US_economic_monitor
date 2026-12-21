@@ -11,7 +11,8 @@ from pipeline import config
 from pipeline.export import processed
 from pipeline.fetch import bea, bls, fed_csv, fred
 from pipeline.fetch.common import FetchError, RawStore, redact_all
-from pipeline.measures import underlying
+from pipeline.measures import breadth, contributions, rates, splits, trimmed
+from pipeline.measures import path as scenarios
 from pipeline.validate import published_changes, raw, structure
 
 
@@ -43,7 +44,7 @@ def compare(sources: dict, result: dict, refresh: bool, offline: bool) -> dict:
     ours = {k: v for family in result.values() for k, v in family["series"].items()}
 
     def yearly(monthly):
-        return {m: r[12] for m, r in underlying.horizons(monthly).items() if r[12] is not None}
+        return {m: r[12] for m, r in trimmed.horizons(monthly).items() if r[12] is not None}
 
     sizes, problems = {}, []
     for name, limits in sources["checks"]["comparison"]["tolerance_pp"].items():
@@ -67,10 +68,21 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
         structure.sums(data, sources, categories),
         published_changes.run(data, sources),
     ]
-    result = None
+    result = pulse = moved = spread = paths = gauges = None
+    page = config.load("page")
     if checks[1]["status"] == "pass":  # every series is present
-        result = underlying.compute(data, sources, categories)
-        checks.append(underlying.check(result, sources))
+        result = trimmed.compute(data, sources, categories)
+        pulse = rates.compute(data, categories, page)
+        checks.append(rates.check(pulse, checks[3]))
+        moved = contributions.compute(data, categories)
+        checks.append(contributions.check(data, sources, categories, moved))
+        spread = breadth.compute(data, categories, page)
+        checks.append(breadth.check(spread, sources))
+        paths = scenarios.compute(data, categories, page)
+        checks.append(scenarios.check(paths, sources, page))
+        gauges = splits.compute(data, categories, sources)
+        checks.append(splits.check(data, categories, sources, gauges))
+        checks.append(trimmed.check(result, sources))
         checks.append(compare(sources, result, refresh, offline=not update))
     good = all(c["status"] in ("pass", "skipped") for c in checks)
     now = datetime.now(UTC)
@@ -99,7 +111,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
             print(f"        largest gap, {name}: {largest}")
     if update and good:
         logged = processed.export(
-            data, result, published_changes.earlier_prints(data, sources), sources, categories,
+            data, result, pulse, moved, spread, paths, gauges, config.load("release_calendar"), page, published_changes.earlier_prints(data, sources), sources, categories,
             config.PROCESSED_DIR, config.VALIDATION_DIR / "revisions.csv", now,
         )
         print(f"export: data/processed/ written, {logged} rows added to the revision log")

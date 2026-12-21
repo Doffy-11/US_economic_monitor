@@ -1,0 +1,6 @@
+<script is:inline>
+  // Light unless the reader chose dark on an earlier visit. Runs before the first paint.
+  try {
+    if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
+  } catch {}
+</script>

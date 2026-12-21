@@ -2,7 +2,7 @@ PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 # REFRESH=1 downloads again even if today's copy exists (use it after a release).
 REFRESH ?=
 
-.PHONY: update test validate archive site
+.PHONY: update test validate archive site preview
 
 update:
 	$(PYTHON) -m pipeline.run update $(if $(REFRESH),--refresh)
@@ -17,5 +17,13 @@ validate:
 archive:
 	$(PYTHON) -m pipeline.archive $(TAG)
 
-site:
-	@echo "The front end is not part of Phase 0; there is no site to build yet." >&2; exit 1
+site: site/node_modules
+	cd site && npm test && npm run build
+
+# Builds the page and serves it at http://localhost:4321
+preview: site
+	cd site && npm run preview
+
+site/node_modules: site/package-lock.json
+	cd site && npm ci
+	@touch $@

@@ -14,6 +14,9 @@ def category_series(categories: dict, include_underlying: bool = False) -> set[s
             split = extra.get("split", {})
             components += extra.get("components", []) + split.get("regions", [])
             components += [{"nsa": split["national"]}] if split else []
+            fine = {k: v for k, v in index.get("breadth", {}).items() if k != "parents"}
+            components += [c for g in fine.values() for c in g["components"]]
+            components += list(index.get("breadth", {}).get("parents", {}).values())
         for item in aggregates + components:
             ids |= {v for k, v in item.items() if k in ("sa", "nsa", "price", "spending") and v}
     return ids
@@ -85,7 +88,7 @@ def sums(data: RawData, sources: dict, categories: dict) -> dict:
             for group_name, group in index["groups"].items():
                 target = total(group["aggregate"]["plus"]) - total(group["aggregate"].get("minus", []))
                 grand += target
-                parts = sum(weight[c[field]] for c in group["components"])
+                parts = sum(c.get("sign", 1) * weight[c[field]] for c in group["components"])
                 other = target - parts
                 # A documented unpublished remainder is shown as "other", up to its stated size.
                 ceiling = (group.get("other") or {}).get("max_weight", 0)

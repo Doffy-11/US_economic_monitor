@@ -1,0 +1,68 @@
+---
+import MyRead from "./MyRead.astro";
+import { month, rate } from "../lib/format.js";
+import * as text from "../lib/path.js";
+
+const { file, release } = Astro.props;
+const ids = Object.keys(file.measures);
+const attributions = [...new Set(ids.map((id) => file.measures[id].attribution.replace(/^Source: /, "")))].join("; ");
+const csv = `${import.meta.env.BASE_URL}data/path.csv`.replace("//", "/");
+const horizons = file.measures.cpi_core.required.map(([, h]) => h);
+const two = text.two;
+---
+<section id="path">
+  <h2>Path to 2%</h2>
+  <p class="label">{file.label}.</p>
+  <p class="facts">{text.facts(file)}</p>
+  <MyRead section="path" release={release} />
+
+  <figure class="first">
+    <h3>{text.TITLES.leaving}</h3>
+    <p class="subtitle">Seasonally adjusted monthly percent change, not annualized, by the month in which it leaves the window.</p>
+    <div class="panels">
+      {ids.map((id) => <div class="panel" data-leaving={id}><h4>{text.NAMES[id]}, after {month(file.measures[id].as_of)}</h4><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>)}
+    </div>
+    <p class="note"><b>Note:</b> Each month, the 12-month rate drops the monthly change from a year earlier; the bars are those changes. Gray line: the monthly pace equal to {file.goal}% annualized.</p>
+    <p class="source"><b>Source:</b> {attributions}; our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
+  </figure>
+
+  <figure>
+    <h3>{text.TITLES.path}</h3>
+    <p class="subtitle">Percent change from 12 months earlier. Published to the latest month; after it, arithmetic scenarios. Percent.</p>
+    <div class="panels">
+      {ids.map((id) => <div class="panel" data-scenario={id}><h4>{text.NAMES[id]}</h4><p class="keys"></p><p class="readout"></p><div class="plot"></div></div>)}
+    </div>
+    <p class="note"><b>Note:</b> Percent change from 12 months earlier. After the latest month, arithmetic scenarios, not forecasts: every month changes at one constant pace. The seasonally adjusted index is projected, then made unadjusted with last year’s seasonal factors, so CPI scenarios start from the published rate. {text.historyGaps(file)}</p>
+    <p class="source"><b>Source:</b> {attributions}; scenarios are our calculation.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
+  </figure>
+
+  <figure>
+    <h3>{text.TITLES.needed(file)}</h3>
+    <p class="subtitle">Constant seasonally adjusted monthly percent change, every month from the latest one to the target month, and the same pace annualized. Arithmetic, not a forecast.</p>
+    <div class="scroll">
+      <table class="paces">
+        <thead>
+          <tr><th scope="col" rowspan="2">12-month rate at {file.goal}%</th>{ids.map((id) => <th scope="colgroup" colspan="2">{text.NAMES[id]}</th>)}</tr>
+          <tr>{ids.map(() => <><th scope="col">Monthly</th><th scope="col">Annualized</th></>)}</tr>
+        </thead>
+        <tbody>
+          {horizons.map((h, i) => (
+            <tr><th scope="row">{h} months ahead <span class="asof">{ids.map((id) => month(file.measures[id].required[i][0])).join(", ")}</span></th>{ids.map((id) => { const r = file.measures[id].required[i]; return <><td>{two(r[2])}</td><td>{rate(r[3])}</td></>; })}</tr>
+          ))}
+          <tr class="ref"><th scope="row">For comparison: latest 3 months</th>{ids.map((id) => <><td>{two(file.measures[id].paces.recent.monthly)}</td><td>{rate(file.measures[id].paces.recent.annualized)}</td></>)}</tr>
+          <tr class="ref"><th scope="row">Latest 12 months</th>{ids.map((id) => <><td>{two(file.measures[id].paces.year.monthly)}</td><td>{rate(file.measures[id].paces.year.annualized)}</td></>)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><b>Note:</b> Months ahead count from each index’s latest month; the target months follow each label, CPI first, then PCE. {text.negativeNote(file)}</p>
+    <p class="source"><b>Source:</b> {attributions}; our calculation, from seasonally adjusted indexes.</p>
+    <p class="csv"><a href={csv} download>Download CSV</a></p>
+  </figure>
+
+  <script type="application/json" id="path-data" set:html={JSON.stringify({ goal: file.goal, measures: file.measures }).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/path-charts.js";
+  </script>
+</section>

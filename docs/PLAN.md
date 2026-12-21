@@ -57,9 +57,9 @@ Phase 1 launches with six sections, each answered by one headline sentence and t
 | --- | --- | --- | --- | --- |
 | 1 | Pulse | What did the latest print say? | Headline and core CPI and PCE side by side, at 1, 3, 6 and 12-month annualized rates | One grouping for both indexes on one screen; most sites show only one |
 | 2 | What moved this month | Which components drove the change? | Each component’s contribution, and how far its monthly change sits from its own 12-month average pace | Separates ordinary months from real surprises by component; not available publicly in a simple form |
-| 3 | Breadth and acceleration | Is it broad, and is it spreading? | Spending share by inflation bucket; share of spending where the 3-month pace exceeds the 12-month pace | Breadth appears in sell-side PDFs; the acceleration view is rare |
+| 3 | Breadth and acceleration | Is it broad, and is it spreading? | Share of core spending with 12-month inflation above 3%, 5% and 7%; share of spending where the 3-month pace exceeds the 12-month pace | Breadth appears in sell-side PDFs; the acceleration view is rare |
 | 4 | Path to 2% | What would it take to get back to target? | Base effects in the months ahead, and the monthly pace that brings 12-month core to 2% by chosen dates | Found only in specialist tools; here as one clear chart |
-| 5 | Underlying gauges | What is the signal under the noise? | Our own median and trimmed-mean CPI and PCE, with the Cleveland Fed and Dallas Fed methods cited, plus simple splits: core goods, shelter, services ex shelter | CPI and PCE on the same footing in one view; no modelling |
+| 5 | Underlying gauges | What is the signal under the noise? | Our own median and trimmed-mean CPI and PCE, plus simple splits: core goods, shelter, services ex shelter | Both indexes in one view, computed openly from public data; no modelling |
 | 6 | Release note | What does it add up to? | 150 to 300 words after each CPI and PCE release, archived by date | A plain-language read on release day |
 
 **Later, from public data only:** upstream pressures (PPI by stage, import prices, regional Fed prices paid), expectations (NY Fed SCE, SPF, breakevens from Treasury yields), and groupings such as goods vs services and tariff-exposed categories.
@@ -75,11 +75,11 @@ Every Phase 1 measure is arithmetic on published indexes and weights, with a wri
 | Annualized rates | Compound annualized change over 1, 3, 6 and 12 months | Matches published 1 and 12-month changes |
 | Contributions | Component change times its relative importance (CPI) or nominal spending share (PCE) | Components add up to the aggregate within a stated tolerance; any residual shown as “other” |
 | Deviation from own trend | This month’s contribution minus the component’s average monthly contribution over the prior 12 months | Deviations add up to the aggregate’s deviation |
-| Breadth buckets | Spending share of components by inflation rate: below 0, 0 to 2, 2 to 4, 4 to 6, above 6 | Shares add up to 100% |
+| Breadth above thresholds | Share of core spending with 12-month inflation above 3%, 5% and 7% (thresholds set in config) | Shares stay between 0 and 100% and fall as the threshold rises |
 | Acceleration share | Spending share of components whose 3-month annualized pace exceeds their 12-month pace | Shares add up to 100% |
 | Base effects and path to 2% | Monthly changes leaving the 12-month window, and the constant monthly pace that brings 12-month core to 2% by a date | Reproduces the published 12-month rate |
 | Simple splits | Core goods, shelter, services ex shelter, from BLS and BEA aggregates | Match published aggregates where they exist |
-| Median and trimmed-mean CPI and PCE (own calculation) | Weighted median and trimmed mean of component price changes, Cleveland Fed and Dallas Fed methods cited | Gap to the Cleveland Fed series within tolerance; internal only, never displayed or committed |
+| Median and trimmed means | Our own median and trimmed means from BLS and BEA components, following the published Cleveland Fed and Dallas Fed methods with citation | Compared internally with the Cleveland Fed series (not displayed); gaps reported |
 
 Model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions (sticky vs flexible, cyclical, supply vs demand) are deferred. They can be added later without changing this structure.
 
@@ -95,7 +95,7 @@ The page should read like a central bank note or a Financial Times chart page, n
 
 **Charts**
 
-- Each chart title states the finding (“Shelter is now the main source of core inflation”), with a smaller subtitle for units and period.
+- Chart titles are descriptive (“Core inflation at 1, 3, 6 and 12-month annualized rates”), with a smaller subtitle for units and period. Titles never state a judgment.
 - Direct labels at line ends instead of legends; light grid lines; no chart borders.
 - One restrained palette: dark grey for the main series, one accent colour for the series that matters, muted tones for the rest. The same colour always means the same thing across the page (shelter is always the same hue).
 - Source and notes line under every chart, and a CSV download.
@@ -104,7 +104,7 @@ The page should read like a central bank note or a Financial Times chart page, n
 **Numbers and language**
 
 - Consistent formats: one decimal for rates, “annualized” stated once in the subtitle, dates as “Nov 2026”.
-- Every section opens with one plain sentence that answers its question for the latest month.
+- Every section opens with one automatic line of facts for the latest month: numbers only, no adjectives or verdicts. Interpretation is written by the author: in the release note, and optionally in a dated “My read” line per section that is shown only when written for the latest release.
 - Light and dark themes, both checked.
 
 **Review gate:** no section ships until it has been checked on a phone and a laptop, and compared side by side with the Atlanta Fed dashboard and an FT chart page.
@@ -116,7 +116,7 @@ These rules are non-negotiable and are copied into AGENTS.md so Codex follows th
 1. **Raw data is never edited.** Each download is saved as received, stamped with its retrieval date, and only transformed downstream.
 2. **Every output carries its as-of date** and the vintage of each input it used.
 3. **Published history is never rewritten silently.** When BLS or BEA revise data or seasonal factors, the page shows the revised series and logs the revision.
-4. **No hard-coded numbers in charts or text.** Headline sentences are generated from the data, then edited by hand in the release note.
+4. **No hard-coded numbers in charts or text.** Automatic lines state facts only; any judgment is written by hand.
 5. **A failed check does not publish.** The pipeline stops and the page keeps the last good build.
 6. **Tests run on every change:** unit tests for each measure, the checks in the measures table, and a check that every chart renders.
 7. **One source of truth for categories:** a single mapping file defines components, weights and groupings for CPI and PCE.
