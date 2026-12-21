@@ -1,14 +1,17 @@
 ---
+import ThemeScript from "../../components/ThemeScript.astro";
+import ThemeToggle from "../../components/ThemeToggle.astro";
 // One page per release note, for the archive.
 import "../../styles/page.css";
 import { getCollection, render } from "astro:content";
 import { day } from "../../lib/format.js";
 import { readJson } from "../../lib/data.js";
-import { sorted } from "../../lib/releases.js";
+import { published, sorted } from "../../lib/releases.js";
 import Footer from "../../components/Footer.astro";
 
 export async function getStaticPaths() {
-  return sorted(await getCollection("releases")).map((note) => ({ params: { date: note.date }, props: { note } }));
+  const latest = readJson("release.json").released.latest;
+  return published(sorted(await getCollection("releases")), latest).map((note) => ({ params: { date: note.date }, props: { note } }));
 }
 const { note } = Astro.props;
 const { Content } = await render(note);
@@ -23,14 +26,15 @@ const home = import.meta.env.BASE_URL;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <link rel="icon" href="data:," />
+    <ThemeScript />
     <title>Release note, {day(note.date)} · US Inflation Monitor</title>
   </head>
   <body>
     <main class="page">
-      <header class="masthead"><h1><a href={home}>US Inflation Monitor</a></h1></header>
+      <header class="masthead"><h1><a href={home}>US Inflation Monitor</a></h1><ThemeToggle /></header>
       <section id="release-note">
         <h2>Release note{note.data.title && `: ${note.data.title}`}</h2>
-        <p class="by">{author}, {day(note.date)}</p>
+        <p class="by">{note.data.author ?? author}, {day(note.date)}</p>
         <div class="note-body"><Content /></div>
       </section>
       <Footer release={release} />

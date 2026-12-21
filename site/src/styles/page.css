@@ -1,9 +1,9 @@
 @import "@fontsource-variable/source-serif-4/opsz.css";
 @import "@fontsource-variable/inter/wght.css";
 
-/* Tokens are documented in docs/DESIGN.md. */
+/* Tokens are documented in docs/DESIGN.md. Light by default; dark when the reader chooses it. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --paper: #ffffff;
   --ink: #1d2126;
   --ink-2: #555c64;
@@ -18,19 +18,18 @@
   --serif: "Source Serif 4 Variable", Georgia, serif;
   --sans: "Inter Variable", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #15181c;
-    --ink: #e8eaed;
-    --ink-2: #a7adb5;
-    --rule: #444a52;
-    --grid: #2a2f35;
-    --headline: #c3c8ce;
-    --s1: #8db8e8; --s2: #f0a36b; --s3: #a6a6a6; --s4: #9bcb7a; --s5: #e3e3e3;
-    --ref: #8a9099; --shade: #23282e; --axis-line: #8a9099;
-    --band: #363c44;
-    --axis: #737a83;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #15181c;
+  --ink: #e8eaed;
+  --ink-2: #a7adb5;
+  --rule: #444a52;
+  --grid: #2a2f35;
+  --headline: #c3c8ce;
+  --s1: #8db8e8; --s2: #f0a36b; --s3: #a6a6a6; --s4: #9bcb7a; --s5: #e3e3e3;
+  --ref: #8a9099; --shade: #23282e; --axis-line: #8a9099;
+  --band: #363c44;
+  --axis: #737a83;
 }
 
 * { box-sizing: border-box; }
@@ -48,8 +47,14 @@ a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
 
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; }
-.masthead { border-bottom: 1px solid var(--ink); padding-bottom: 0.9rem; }
 h1 { font-size: 1.375rem; line-height: 1.25; }
+.masthead { border-bottom: 1px solid var(--ink); padding-bottom: 0.9rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.masthead .dates { flex-basis: 100%; }
+.theme {
+  appearance: none; background: none; border: 1px solid var(--rule); border-radius: 0; color: var(--ink-2);
+  font: inherit; font-size: 0.8125rem; padding: 0.2rem 0.55rem; cursor: pointer;
+}
+.theme:hover { color: var(--ink); border-color: var(--ink-2); }
 .dates { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.8125rem; }
 
 section { padding-top: 2.5rem; }

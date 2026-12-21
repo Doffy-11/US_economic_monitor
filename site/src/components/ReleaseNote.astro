@@ -1,10 +1,10 @@
 ---
 import { getCollection, render } from "astro:content";
 import { day } from "../lib/format.js";
-import { sorted } from "../lib/releases.js";
+import { published, sorted } from "../lib/releases.js";
 
-const { author } = Astro.props;
-const notes = sorted(await getCollection("releases"));
+const { release } = Astro.props;
+const notes = published(sorted(await getCollection("releases")), release.released.latest);
 const latest = notes[0];
 const Content = latest && (await render(latest)).Content;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 {latest && (
   <section id="release-note">
     <h2>Release note</h2>
-    <p class="by">{author}, {day(latest.date)}</p>
+    <p class="by">{latest.data.author ?? release.author}, {day(latest.date)}</p>
     <div class="note-body"><Content /></div>
     {notes.length > 1 && (
       <details>

@@ -18,3 +18,7 @@ data/internal/
 
 # Local screenshots of the page.
 site/screenshots/
+
+# Duplicates made by iCloud Drive syncing ("name 2.ext", "folder 2"): never commit.
+* 2.*
+* 2/

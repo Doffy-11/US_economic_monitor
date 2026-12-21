@@ -18,6 +18,10 @@ self-hosted. Figures are tabular everywhere.
 
 ## Colour
 
+Light by default. A "Dark theme" button in the header switches to the dark column below; the
+choice is kept in the browser (`localStorage`) and applied before the page is drawn.
+
+
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | `--paper` | #ffffff | #15181c | Background |

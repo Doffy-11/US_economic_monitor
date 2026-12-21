@@ -1,4 +1,6 @@
 ---
+import ThemeScript from "../components/ThemeScript.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 import "../styles/page.css";
 import Breadth from "../components/Breadth.astro";
 import Moved from "../components/Moved.astro";
@@ -26,15 +28,17 @@ const retrieved = file.inputs.map((i) => i.retrieved).sort().at(-1);
     <meta name="robots" content="noindex" />
     <meta name="description" content="US CPI and PCE inflation, from BLS and BEA data." />
     <link rel="icon" href="data:," />
+    <ThemeScript />
     <title>US Inflation Monitor</title>
   </head>
   <body>
     <main class="page">
       <header class="masthead">
         <h1>US Inflation Monitor</h1>
+        <ThemeToggle />
         <p class="dates">CPI to {month(file.as_of.cpi_core)}. PCE to {month(file.as_of.pce_core)}. Data retrieved {day(retrieved)}.</p>
       </header>
-      <ReleaseNote author={release.author} />
+      <ReleaseNote release={release} />
       <Pulse file={file} release={release} />
       <Moved file={contributions} release={release} />
       <Breadth file={breadth} release={release} />

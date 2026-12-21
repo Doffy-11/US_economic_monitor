@@ -19,13 +19,17 @@ release arrives, until you rewrite it with the new date. Nothing in the code wri
 
 `release-YYYY-MM-DD.md`, one per release, dated by its file name. The newest is shown at the top
 of the page with your name and that date; earlier ones are listed below it, each on its own page.
-An optional `title` goes in the front matter:
+Front matter is optional: `title`, and `date` and `author` (the date must match the file name;
+the author defaults to `author` in `config/page.yaml`):
 
 ```
 ---
-title: November CPI
+title: December 2026 CPI
+date: 2027-01-13
+author: Zo Andriantomanga
 ---
 Your text, in Markdown.
 ```
 
-`release-2026-12-10.md` is a placeholder: replace its text before publishing.
+A note appears only once it has text and its date has been reached by the data on the page, so a
+template can be prepared ahead of a release.

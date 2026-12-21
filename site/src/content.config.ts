@@ -10,6 +10,6 @@ export const collections = {
   }),
   releases: defineCollection({
     loader: glob({ base: "../notes", pattern: "release-*.md" }),
-    schema: z.object({ title: z.string().optional() }),
+    schema: z.object({ title: z.string().optional(), date: z.coerce.date().optional(), author: z.string().optional() }),
   }),
 };
