@@ -30,7 +30,7 @@ const payload = { goal, series: Object.fromEntries(Object.entries(file.series).m
       </div>
           <p class="note"><b>Note:</b> Percent change over 12 months, and over 3 months annualized. Gray line: {goal}%. {text.notes(file, group)}</p>
           <p class="source"><b>Source:</b> {attributions}.</p>
-          <p class="csv"><a href={csv} download>Download CSV</a></p>
+          <p class="csv"><button type="button" class="link" data-csv-view={`gauges-${group}`}>Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
     </figure>
   ))}
 

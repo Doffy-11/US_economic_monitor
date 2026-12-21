@@ -1,0 +1,73 @@
+// Every setting is kept in the address, so a view can be shared. Each name starts with its
+// section. The parsing is pure so it can be tested; the last part wires it to the page.
+
+/** All settings, by name. A name not listed here is refused, so two sections cannot share one. */
+export const NAMES = [
+  "pulse-range",
+  "moved-index", "moved-basis", "moved-components",
+  "breadth-index", "breadth-scope", "breadth-range", "breadth-custom",
+  "path-pace", "path-target",
+  "gauges-range",
+];
+
+/** Names used before settings were prefixed, still read so older links keep working.
+ * `index` was first What moved's switch, so it goes there. */
+export const ALIASES = {
+  range: "pulse-range", index: "moved-index", basis: "moved-basis", components: "moved-components",
+  scope: "breadth-scope", breadth: "breadth-range", gauges: "gauges-range",
+};
+
+const known = (name) => {
+  if (!NAMES.includes(name)) throw new Error(`Unknown setting: ${name}`);
+  return name;
+};
+
+/** Parse a query string, translating old names. A new name wins over its old alias. */
+export function normalise(search) {
+  const input = new URLSearchParams(search);
+  const out = new URLSearchParams();
+  for (const [key, value] of input) {
+    const name = ALIASES[key] ?? key;
+    if (NAMES.includes(name) && !out.has(name) && !(name !== key && input.has(name))) out.set(name, value);
+  }
+  return out;
+}
+
+/** The value of a setting, or `fallback` when it is missing or not allowed. */
+export function read(params, name, allowed, fallback) {
+  const value = params.get(known(name));
+  const ok = typeof allowed === "function" ? allowed(value) : allowed.includes(value);
+  return value !== null && ok ? value : fallback;
+}
+
+/** Store a setting; the default is not written, so a plain view has a plain address. */
+export function write(params, name, value, fallback) {
+  if (value === fallback || value === null || value === undefined || value === "") params.delete(known(name));
+  else params.set(known(name), String(value));
+  return params;
+}
+
+/* ---- in the page ---- */
+
+let current = null;
+
+function params() {
+  if (current === null) {
+    current = normalise(location.search);
+    sync(); // rewrite old names at once
+  }
+  return current;
+}
+
+function sync() {
+  const url = new URL(location.href);
+  url.search = current.toString();
+  history.replaceState(null, "", url);
+}
+
+export const get = (name, allowed, fallback) => read(params(), name, allowed, fallback);
+
+export function set(name, value, fallback) {
+  write(params(), name, value, fallback);
+  sync();
+}

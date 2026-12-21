@@ -91,6 +91,8 @@ Run `make site` and check the affected page before you finish any task that touc
    `config/categories.yaml`. Do not redefine categories inside modules.
 8. **Do not change a method silently.** Any change to how a measure is computed updates
    `docs/METHODS.md` in the same commit, with a one-line reason.
+9. **Browser numbers match the pipeline.** Every number computed in the browser must equal the
+   pipeline's to the published precision, with a test for each control that compares them.
 
 ## Phase 1 measures and their checks
 
@@ -129,9 +131,20 @@ dashboard. Full details are in `docs/DESIGN.md`. In short:
 - A source and notes line under every chart, and a CSV download link.
 - Numbers: one decimal for rates; dates written as "Nov 2026"; "annualized" stated in the subtitle.
 - Light and dark themes must both be checked.
-- Interactivity in Phase 1 is limited to: hover values, range buttons (1 year, 5 years, since 2019,
-  all), CPI/PCE and headline/core switches, highlight on hover, CSV download, and shareable links
-  that keep settings. The default view must tell the whole story without a click.
+- Interactivity, all optional, for analysts. The default view must tell the whole story without
+  a click. No custom chart builders. Allowed controls:
+  - every setting stored in the URL, so a view can be shared;
+  - CSV download of exactly what is shown (current range, switches and settings);
+  - hover values, highlight on hover, range buttons (1 year, 5 years, since 2019, all);
+  - CPI/PCE and headline/core switches wherever both exist;
+  - a two-handle date slider on the time-series figures only (Pulse 3- and 12-month rates,
+    the two breadth figures, the gauges); no brush;
+  - Path to 2%: a monthly pace slider and an editable target level, labelled as scenarios;
+  - Breadth: one custom threshold line next to the fixed 3/5/7 lines, a 6 or 12-month horizon
+    (no 3-month horizon), weighted or counted shares, and 3 or 6 against 12 months for
+    acceleration;
+  - What moved: any past month, sorting, a group filter, and a category history panel.
+  Larger data for a control is loaded the first time it is used, never with the default view.
 - Fonts must be open-licensed (for example Source Serif and Inter). Use general publication
   conventions (numbered figures, notes, sources); do not copy any institution's logos, colour
   bars, fonts or house style.

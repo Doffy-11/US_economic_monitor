@@ -39,14 +39,14 @@ export function counts(m, kind) {
   return parts.join(" ");
 }
 
-export function gaps(m, thresholds, from, kind) {
-  const none = rows(m, thresholds).filter((r) => r.month >= from && (kind === "faster" ? r.above : r.shares[0]) === null);
+export function gaps(m, thresholds, from, kind, to = "9999-12") {
+  const none = rows(m, thresholds).filter((r) => r.month >= from && r.month <= to && (kind === "faster" ? r.above : r.shares[0]) === null);
   return none.length ? `${name(m)} has no value for ${list(none.map((r) => month(r.month)))}.` : "";
 }
 
 /** Facts on moves over the note threshold in the period shown: "Nov 2024: owners' ... crossed 5%: −12 points." */
-export function moveNotes(m, from, limit) {
-  const shown = m.moves.filter(([month_]) => month_ >= from);
+export function moveNotes(m, from, limit, to = "9999-12") {
+  const shown = m.moves.filter(([month_]) => month_ >= from && month_ <= to);
   if (!shown.length) return "";
   const say = ([month_, before, t, move, who]) => {
     const points = `${move > 0 ? "" : "−"}${Math.round(Math.abs(move))} points`;
@@ -69,4 +69,11 @@ export function largest(file) {
     return `${inline(item.name)}, ${percent(item.share)} of ${name(m).replace("Core", "core")}`;
   });
   return `Largest categories: ${list(top)}.`;
+}
+
+/** {month: share} for one custom threshold, from breadth_custom.json; null where no rate exists. */
+export function customShares(file, key, threshold) {
+  const i = file.thresholds.indexOf(threshold);
+  if (i < 0) return null;
+  return Object.fromEntries(Object.entries(file.measures[key]).map(([m, v]) => [m, v === null ? null : v[i]]));
 }

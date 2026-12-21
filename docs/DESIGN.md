@@ -62,7 +62,8 @@ General publication conventions; no institution's logos, colour bars, fonts or h
 - **Title:** plain bold text above the chart, "Figure N. <descriptive title>", numbered through
   the page. It says what is shown, never what it means. The subtitle gives units and period.
 - **Under the chart:** a "Note:" line (definitions, units, sample, gaps), a "Source:" line,
-  then the CSV link.
+  then "Download this view (CSV)", built in the browser from exactly what the figure shows
+  (range, switches and settings), and "All data (CSV)", the pipeline's full file.
 - **Axes:** bold axis label above the y axis (or under the x axis), small gray tick labels, thin
   axis lines on the left and bottom, no gridlines.
 - **Reference lines** (0, the 2% goal, 100): solid medium gray. No dashed reference lines; dashes
@@ -79,6 +80,8 @@ General publication conventions; no institution's logos, colour bars, fonts or h
 - **Scenarios** sit on the light gray shading, labelled "Scenarios", and the section carries the
   label "Arithmetic scenarios, not forecasts".
 - Each line chart has hover values, and a row of period buttons where it shows time.
+- Every setting is kept in the address under a name that starts with its section
+  (`site/src/lib/url.js`), so a link reproduces the view; defaults are left out of the address.
 - The release note opens the page; the footer holds the disclaimer, sources, licences and links.
 - Tables sit behind a "Show all" toggle.
 
@@ -88,3 +91,11 @@ Rates have one decimal; contributions have two, because they are small. True min
 sign (−1.0), months as "Nov 2026". Each section opens with one generated line of facts: numbers, months and names, no adjectives or verdicts. Judgment
 appears only in the "My read" box, written by hand, set in the serif beside a rule, signed and
 dated. It is absent, not empty, when there is no note for the latest release.
+
+### Period slider
+
+Figures 2, 5 and 6 (one slider for both) and 10-11 have a two-handle month slider under the
+period buttons. It shares the figure's address setting: a preset (`5y`) or a span
+(`2019-03_2024-06`). The handles stay at least 12 months apart and are clamped to the data.
+Pressing a period button returns to a preset. The CSV of the view holds exactly the months shown.
+A shared span is fixed: it does not move forward when new data arrive.

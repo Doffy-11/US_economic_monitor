@@ -145,3 +145,34 @@ figure .note, figure .csv { color: var(--ink-2); font-size: 0.75rem; line-height
 figure .note + .source { margin-top: 0.2rem; }
 figure .note b, figure .source b { color: var(--ink); font-weight: 600; }
 figure .csv { margin-top: 0.3rem; }
+button.link {
+  appearance: none; background: none; border: 0; padding: 0; color: var(--ink); font: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--ink-2); text-underline-offset: 0.18em;
+}
+button.link:hover { text-decoration-color: currentColor; }
+
+/* Optional controls: a plain box of labelled inputs above the figures they change. */
+.controls { min-width: 0; max-width: 100%; border: 1px solid var(--rule); margin: 2rem 0 0; padding: 0.6rem 0.9rem 0.8rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem; }
+.controls legend { font-weight: 600; font-size: 0.875rem; padding: 0 0.3rem; }
+.control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; font-size: 0.875rem; }
+.control input[type="range"] { width: min(16rem, 100%); max-width: 100%; accent-color: var(--s1); }
+.control input[type="number"] { width: 4.5rem; font: inherit; padding: 0.15rem 0.3rem; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); }
+.control output { color: var(--ink-2); min-width: 15ch; font-variant-numeric: tabular-nums; }
+
+/* The period slider: two range inputs on one track; only their handles take the pointer. */
+.ranges { align-items: center; gap: 0.5rem 1.5rem; }
+.span { display: flex; align-items: center; gap: 0.75rem; font-size: 0.875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.span-track { position: relative; display: block; flex: none; width: 14rem; height: 1.5rem; }
+@media (max-width: 34rem) { .span { flex-wrap: wrap; width: 100%; } .span-track { width: min(20rem, 100%); } }
+.span output { white-space: nowrap; }
+.span-track::after { content: ""; position: absolute; top: calc(50% - 1px); height: 2px; background: var(--ink); left: calc(7px + (100% - 14px) * var(--a, 0)); right: calc(7px + (100% - 14px) * (1 - var(--b, 1))); }
+.span-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--rule); }
+.span-track input { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none; appearance: none; -webkit-appearance: none; }
+.span-track input::-webkit-slider-runnable-track { background: none; height: 1.5rem; }
+.span-track input::-moz-range-track { background: none; }
+.span-track input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 14px; height: 14px; margin-top: calc(0.75rem - 7px); border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); cursor: ew-resize; }
+.span-track input::-moz-range-thumb { pointer-events: auto; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); cursor: ew-resize; }
+.span-track input:focus-visible { outline: none; }
+.span-track input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--s1); outline-offset: 2px; }
+.span-track input:focus-visible::-moz-range-thumb { outline: 2px solid var(--s1); outline-offset: 2px; }
+.controls-note { flex-basis: 100%; margin: 0; font-size: 0.8125rem; color: var(--ink-2); }

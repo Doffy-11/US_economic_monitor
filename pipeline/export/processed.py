@@ -178,20 +178,34 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
                  "year": round(c["year"], 3), "short": None if c["short"] is None else round(c["short"], 3)}
                 for c in sorted(latest["components"], key=lambda c: -c["share"])],
         }
+    # Shares for a reader's own threshold, loaded by the page only when the control is used.
+    custom = next(iter(spread.values()))["custom"]
+    write(folder / "breadth_custom.json", json.dumps({
+        **stamp, "units": "percent of spending covered", "thresholds": custom,
+        "measures": {key: {m: None if s is None else [round(s["custom"][t], 3) for t in custom]
+                           for m, s in measure["months"].items()} for key, measure in spread.items()}},
+        separators=(",", ":")) + "\n")
     fields = ["series", "month", *(f"share_above_{t}" for t in thresholds), "share_3m_above_12m",
               "categories_3m_above_12m", "coverage"]
     write(folder / "breadth.csv", to_csv(fields, rows))
     write(folder / "breadth.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
         "units": "percent of spending covered, or of categories", "thresholds": thresholds,
-        "move_points": page["breadth"]["move_note_points"], "measures": measures},
+        "move_points": page["breadth"]["move_note_points"], "custom_range": page["breadth"]["custom_percent"],
+        "measures": measures},
         separators=(",", ":")) + "\n")
+
+
+LEVEL_MONTHS = 40  # covers 24 months of history plus seasonal factors two years back
 
 
 def write_path(paths: dict, folder: Path, stamp: dict, licences: dict, page: dict) -> None:
     """path.json and path.csv: arithmetic scenarios, not forecasts."""
     r4 = lambda v: None if v is None else round(v, 4)  # noqa: E731
-    pct = lambda v: None if v is None else round(v * 100, 4)  # noqa: E731
+    # Paces carry 6 decimals: the page rounds them to 2, and rounding a 4-decimal value again
+    # can go the wrong way (0.084950 is 0.08, but its 4-decimal 0.0850 would show as 0.09).
+    pct = lambda v: None if v is None else round(v * 100, 6)  # noqa: E731
+    r6 = lambda v: None if v is None else round(v, 6)  # noqa: E731
     out, rows = {}, []
     for key, p in paths.items():
         out[key] = {
@@ -199,9 +213,11 @@ def write_path(paths: dict, folder: Path, stamp: dict, licences: dict, page: dic
             "rate_now": r4(p["rate_now"]),
             "history": [[m, r4(v)] for m, v in p["history"]],
             "leaving": [[m, source, r4(v)] for m, source, v in p["leaving"]],
-            "paces": {k: {"monthly": pct(v), "annualized": r4(yearly(v))} for k, v in p["paces"].items()},
+            "paces": {k: {"monthly": pct(v), "annualized": r6(yearly(v))} for k, v in p["paces"].items()},
             "scenarios": {k: [[m, r4(v)] for m, v in s] for k, s in p["scenarios"].items()},
-            "required": [[t, h, pct(v), None if v is None else r4(yearly(v))] for t, h, v in p["required"]],
+            "required": [[t, h, pct(v), None if v is None else r6(yearly(v))] for t, h, v in p["required"]],
+            # Index levels the page needs to redo the scenarios for a reader's pace and target.
+            "levels": {kind: {m: v for m, v in sorted(p[kind].items())[-LEVEL_MONTHS:]} for kind in ("adjusted", "plain")},
         }
         rows += [[key, "history", m, "", r4(v)] for m, v in p["history"]]
         rows += [[key, f"scenario_{k}", m, pct(p["paces"][k]), r4(v)] for k, s in p["scenarios"].items() for m, v in s]

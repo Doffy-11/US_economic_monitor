@@ -32,7 +32,7 @@ const rest = "Point at or tap a row for its numbers.";
     <div class="plot" id="groups-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
     <p class="note"><b>Note:</b> Contribution to the one-month change, not annualized. Dot: this month, solid when outside the prior 12-month range and more than {points(file.marker_points)} points from the average. Bar: that range; tick: its average. <span class="moved-average">{text.averageNote(start, file.few_months)}</span>Core services exclude shelter.</p>
     <p class="source"><b>Source:</b> <span class="moved-source">{start.attribution.replace(/^Source: /, "")}. </span>Contributions are our calculation.</p>
-    <p class="csv"><a href={csv} download>Download CSV</a></p>
+    <p class="csv"><button type="button" class="link" data-csv-view="moved-groups">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>
 
   <figure>
@@ -47,7 +47,7 @@ const rest = "Point at or tap a row for its numbers.";
     </details>
     <p class="note"><b>Note:</b> Contribution to the one-month change, not annualized. Dot: this month, solid when outside the prior 12-month range and more than {points(file.marker_points)} points from the average. Bar: that range; tick: its average. Sorted by difference from average. <span class="moved-average">{text.averageNote(start, file.few_months)}</span><span id="moved-rest">“Not published separately” is mostly household operations, which BLS weights but does not publish as an index. </span></p>
     <p class="source"><b>Source:</b> <span class="moved-source">{start.attribution.replace(/^Source: /, "")}. </span>Contributions are our calculation.</p>
-    <p class="csv"><a href={csv} download>Download CSV</a></p>
+    <p class="csv"><button type="button" class="link" data-csv-view="moved-components">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>
 
   <script type="application/json" id="moved-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
