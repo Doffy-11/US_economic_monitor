@@ -1,4 +1,4 @@
-series,month,share_above_3,share_above_5,share_above_7,share_3m_above_12m,categories_3m_above_12m,coverage
+series,month,share y/y above 3%,share y/y above 5%,share y/y above 7%,share 3m ann. above y/y,categories 3m ann. above y/y,coverage
 cpi_core,2012-02,18.938,10.228,1.894,58.153,52.5,98.54
 cpi_core,2012-03,23.486,10.46,2.112,46.262,47.107,98.54
 cpi_core,2012-04,24.193,10.337,2.332,45.076,41.525,98.63

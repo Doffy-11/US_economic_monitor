@@ -12,11 +12,31 @@ change must be within the tolerance of the published one-decimal figure, for eac
 24 months. Both sides come from the current vintage. Changes that BLS printed earlier and
 later revised go to the revision log and never fail the check.
 
-## Annualized rates
+## Glossary
 
-The change in the index over 1, 3, 6 or 12 months, compounded to a yearly rate:
-`(index now / index n months ago) ^ (12 / n) - 1`. Over 12 months this is simply the 12-month
-change. The exported 1 and 12-month rates are checked against the published changes.
+The same short labels are used on every page, in CSV headers and here.
+
+- **m/m:** percent change from the previous month, seasonally adjusted, not annualized.
+  This is the monthly change BLS and BEA print in their releases.
+- **3m ann.:** percent change over 3 months, annualized: `(index now / index 3 months ago) ^ 4 - 1`.
+- **6m ann.:** percent change over 6 months, annualized: `(index now / index 6 months ago) ^ 2 - 1`.
+- **y/y:** percent change over 12 months. Not seasonally adjusted for CPI, as BLS publishes it.
+- **q/q ann.:** percent change of the quarterly average index from the previous quarter,
+  annualized: `(average this quarter / average last quarter) ^ 4 - 1`. Seasonally adjusted.
+- **Quarterly y/y:** percent change of the quarterly average index from the same quarter a year
+  earlier.
+- **pp:** percentage points, used for contributions.
+
+## Rates
+
+m/m and y/y are plain percent changes; 3m ann. and 6m ann. are compounded to a yearly rate,
+`(index now / index n months ago) ^ (12 / n) - 1`. The exported m/m and y/y are checked against
+the published changes. Until 2026-12-21 the 1-month change was exported annualized; it is now
+m/m, not annualized, to match the BLS and BEA releases.
+
+Quarterly rates use the average index of the quarter's three months, and only quarters with
+all three months published: CPI has no 2025Q4, because October 2025 was never published, so it
+has no q/q ann. for 2025Q4 or 2026Q1.
 
 Each measure is shown beside its own average for 2015 to 2019: the compound yearly rate from
 December 2014 to December 2019.

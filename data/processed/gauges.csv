@@ -1,4 +1,4 @@
-series,month,annualized_3m,change_12m
+series,month,3m ann.,y/y
 cpi_median,2012-05,1.8369,
 cpi_median,2012-06,1.7071,
 cpi_median,2012-07,1.9454,

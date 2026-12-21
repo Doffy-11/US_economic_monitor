@@ -1,4 +1,4 @@
-index,measure,component,group,month,contribution,average_prior_12,difference,lowest_prior_12,highest_prior_12,months_averaged,marked
+index,measure,component,group,month,contribution to m/m,average_prior_12,difference,lowest_prior_12,highest_prior_12,months_averaged,marked
 cpi,core,total,,2026-11,0.24478,0.24037,0.00441,-0.01666,0.37646,11,0
 cpi,core,total,,2026-10,0.29626,0.23478,0.06148,-0.01666,0.37646,10,0
 cpi,core,total,,2026-09,0.33485,0.22307,0.11178,-0.01666,0.37646,10,0
