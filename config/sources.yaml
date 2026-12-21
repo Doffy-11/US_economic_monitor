@@ -1,0 +1,637 @@
+# Every series the project may use: source, units, frequency, licence and attribution.
+# A series may be displayed only if its licence below is "confirmed".
+
+licences:
+  bls:
+    status: confirmed
+    terms: "Public domain, except previously copyrighted photographs and illustrations"
+    url: https://www.bls.gov/bls/linksite.htm
+    checked: 2026-12-20
+    attribution: "Source: U.S. Bureau of Labor Statistics"
+  bea:
+    status: confirmed
+    terms: "May be used or reproduced without specific permission unless stated otherwise"
+    url: https://www.bea.gov/help/faq/147
+    checked: 2026-12-20
+    attribution: "Source: U.S. Bureau of Economic Analysis"
+
+# Never fetched or displayed.
+excluded:
+  - {name: "Dallas Fed trimmed mean PCE", reason: "Replaced by our own trimmed-mean PCE; the bank allows reuse only when not for private gain"}
+  - {name: "Atlanta Fed sticky-price CPI", reason: "Terms of use not confirmed"}
+  - {name: "FRED", reason: "Terms forbid storing, caching or archiving content: https://fred.stlouisfed.org/legal/"}
+
+# Later phases. Not fetched yet.
+planned:
+  - {name: "Breakeven inflation (Phase 2)", source: "US Treasury nominal and real yield curve data, not FRED", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates"}
+
+# Used only to measure how far our own series are from a published one. The data stay in
+# data/internal/ (git-ignored), are left out of release archives, and are never displayed.
+internal_comparison:
+  cleveland_fed:
+    display: false
+    url: https://www.clevelandfed.org/-/media/files/webcharts
+    terms: "CC BY-SA 4.0, https://doi.org/10.26509/frbc-mediancpi"
+    files:
+      - {series: cpi_median, path: mediancpi/mcpi_revised.csv, date: date, column: mcpi_monthly_chg, to_percent: 100}
+      - {series: cpi_trimmed_mean, path: mediancpi/trim_revised.csv, date: date, column: trim_monthly_chg, to_percent: 100}
+      - {series: pce_median, path: medianpce/median-pce-full-history.csv, date: Date, column: "Median PCE Inflation, monthly percent change", to_percent: 1}
+
+sources:
+  bls:
+    url: https://api.bls.gov/publicAPI/v2/timeseries/data/
+    history_start: 2007
+    history_max_age_days: 365   # years outside the current window are downloaded once a year
+    limits:
+      registered: {queries_per_day: 500, series_per_query: 50, years_per_query: 20}
+      unregistered: {queries_per_day: 25, series_per_query: 25, years_per_query: 10}
+  bea:
+    url: https://apps.bea.gov/api/data
+    tables:
+      - {table: T20804, dataset: NIPA, history_start: 2007, title: "Price indexes for PCE by major type of product"}
+      - {table: T20807, dataset: NIPA, history_start: 2007, title: "Percent change from preceding month in PCE prices"}
+      - {table: T20811, dataset: NIPA, history_start: 2007, title: "Percent change from month one year ago; price lines 32 to 42"}
+      - {table: U20404, dataset: NIUnderlyingDetail, history_start: 2007, title: "Price indexes for PCE by type of product"}
+      - {table: U20405, dataset: NIUnderlyingDetail, history_start: 2007, title: "PCE by type of product, current dollars"}
+  fred:
+    url: https://api.stlouisfed.org/fred
+    # https://fred.stlouisfed.org/legal/ forbids storing, caching or archiving FRED content,
+    # and this pipeline archives every download. BLS and BEA are used directly instead.
+    storage_permitted: false
+
+# Months that were never published. Any change that needs one is reported as a gap.
+known_gaps:
+  cpi:
+    2025-10: "Not published: 2025 lapse in appropriations"
+  pce: {}
+
+# Single items BLS did not publish in a month when the total was published. Our median and
+# trimmed-mean CPI leave the item out of any change that needs the month, and say so.
+known_item_gaps:
+  - {series: [CUUR0000SETE, CUSR0000SETE], month: 2025-11, name: "motor vehicle insurance"}
+
+checks:
+  published_changes:
+    window_months: 24
+    # Published changes have one decimal (up to 0.05 of rounding); indexes have three,
+    # which adds less than 0.001.
+    tolerance_pp: 0.051
+    targets:
+      - {id: cpi_headline_1m, family: cpi, horizon: 1, index: {source: bls, series: CUSR0000SA0}, published: {source: bls, series: CUSR0000SA0}}
+      - {id: cpi_headline_12m, family: cpi, horizon: 12, index: {source: bls, series: CUUR0000SA0}, published: {source: bls, series: CUUR0000SA0}}
+      - {id: cpi_core_1m, family: cpi, horizon: 1, index: {source: bls, series: CUSR0000SA0L1E}, published: {source: bls, series: CUSR0000SA0L1E}}
+      - {id: cpi_core_12m, family: cpi, horizon: 12, index: {source: bls, series: CUUR0000SA0L1E}, published: {source: bls, series: CUUR0000SA0L1E}}
+      - {id: pce_headline_1m, family: pce, horizon: 1, index: {source: bea, table: T20804, series: DPCERG}, published: {source: bea, table: T20807, series: DPCERGM}}
+      - {id: pce_headline_12m, family: pce, horizon: 12, index: {source: bea, table: T20804, series: DPCERG}, published: {source: bea, table: T20811, series: BPCERO}}
+      - {id: pce_core_1m, family: pce, horizon: 1, index: {source: bea, table: T20804, series: DPCCRG}, published: {source: bea, table: T20807, series: DPCCRGM}}
+      - {id: pce_core_12m, family: pce, horizon: 12, index: {source: bea, table: T20804, series: DPCCRG}, published: {source: bea, table: T20811, series: BPCCRO}}
+  group_sums:
+    # Rounding only: CPI weights have three decimals; PCE spending is in millions of dollars.
+    tolerance: {cpi: 0.005, pce: 5}
+  underlying:
+    # Share of the index covered by the components of our median and trimmed-mean measures.
+    coverage_percent: {cpi: [98, 100.5], pce: [98, 101]}
+    # Recovered regional rent shares must reproduce the national index: rounding only.
+    split_error: 0.00001
+  comparison:
+    # Largest gap allowed to the Cleveland Fed series in any month, in percentage points.
+    # Set just above the largest gaps on 2026-12-20, so that a sudden break stops the run.
+    # Our trimmed-mean PCE has no comparison series.
+    tolerance_pp:
+      cpi_median: {monthly_change: 0.11, change_12m: 0.33}
+      cpi_trimmed_mean: {monthly_change: 0.04, change_12m: 0.11}
+      pce_median: {monthly_change: 0.125, change_12m: 0.32}
+
+series:
+  - {id: CUUR0000SA0, source: bls, name: "CPI-U: All items", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SA0, source: bls, name: "CPI-U: All items", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SA0L1E, source: bls, name: "CPI-U: All items less food and energy", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SA0L1E, source: bls, name: "CPI-U: All items less food and energy", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAF1, source: bls, name: "CPI-U: Food", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF1, source: bls, name: "CPI-U: Food", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SA0E, source: bls, name: "CPI-U: Energy", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SA0E, source: bls, name: "CPI-U: Energy", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SACL1E, source: bls, name: "CPI-U: Commodities less food and energy commodities", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SACL1E, source: bls, name: "CPI-U: Commodities less food and energy commodities", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SASLE, source: bls, name: "CPI-U: Services less energy services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SASLE, source: bls, name: "CPI-U: Services less energy services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAH1, source: bls, name: "CPI-U: Shelter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAH1, source: bls, name: "CPI-U: Shelter", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAF11, source: bls, name: "CPI-U: Food at home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF11, source: bls, name: "CPI-U: Food at home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFV, source: bls, name: "CPI-U: Food away from home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFV, source: bls, name: "CPI-U: Food away from home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETB, source: bls, name: "CPI-U: Motor fuel", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETB, source: bls, name: "CPI-U: Motor fuel", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHE, source: bls, name: "CPI-U: Fuel oil and other fuels", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHE, source: bls, name: "CPI-U: Fuel oil and other fuels", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHF01, source: bls, name: "CPI-U: Electricity", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHF01, source: bls, name: "CPI-U: Electricity", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHF02, source: bls, name: "CPI-U: Utility (piped) gas service", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHF02, source: bls, name: "CPI-U: Utility (piped) gas service", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAH31, source: bls, name: "CPI-U: Household furnishings and supplies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAH31, source: bls, name: "CPI-U: Household furnishings and supplies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAA, source: bls, name: "CPI-U: Apparel", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAA, source: bls, name: "CPI-U: Apparel", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETA01, source: bls, name: "CPI-U: New vehicles", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETA01, source: bls, name: "CPI-U: New vehicles", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETA02, source: bls, name: "CPI-U: Used cars and trucks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETA02, source: bls, name: "CPI-U: Used cars and trucks", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETC, source: bls, name: "CPI-U: Motor vehicle parts and equipment", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETC, source: bls, name: "CPI-U: Motor vehicle parts and equipment", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAM1, source: bls, name: "CPI-U: Medical care commodities", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAM1, source: bls, name: "CPI-U: Medical care commodities", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SARC, source: bls, name: "CPI-U: Recreation commodities", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SARC, source: bls, name: "CPI-U: Recreation commodities", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAEC, source: bls, name: "CPI-U: Education and communication commodities", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAEC, source: bls, name: "CPI-U: Education and communication commodities", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAF116, source: bls, name: "CPI-U: Alcoholic beverages", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF116, source: bls, name: "CPI-U: Alcoholic beverages", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAGC, source: bls, name: "CPI-U: Other goods", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAGC, source: bls, name: "CPI-U: Other goods", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHA, source: bls, name: "CPI-U: Rent of primary residence", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHA, source: bls, name: "CPI-U: Rent of primary residence", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHC, source: bls, name: "CPI-U: Owners' equivalent rent of residences", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHC, source: bls, name: "CPI-U: Owners' equivalent rent of residences", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHB, source: bls, name: "CPI-U: Lodging away from home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHB, source: bls, name: "CPI-U: Lodging away from home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHD, source: bls, name: "CPI-U: Tenants' and household insurance", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHG, source: bls, name: "CPI-U: Water and sewer and trash collection services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHG, source: bls, name: "CPI-U: Water and sewer and trash collection services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAM2, source: bls, name: "CPI-U: Medical care services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAM2, source: bls, name: "CPI-U: Medical care services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAS4, source: bls, name: "CPI-U: Transportation services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAS4, source: bls, name: "CPI-U: Transportation services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SARS, source: bls, name: "CPI-U: Recreation services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SARS, source: bls, name: "CPI-U: Recreation services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAES, source: bls, name: "CPI-U: Education and communication services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAES, source: bls, name: "CPI-U: Education and communication services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAGS, source: bls, name: "CPI-U: Other personal services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: DPCERG, source: bea, table: U20404, name: "PCE price index: Personal consumption expenditures", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPCERC, source: bea, table: U20405, name: "PCE spending: Personal consumption expenditures", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPCCRG, source: bea, table: U20404, name: "PCE price index: PCE excluding food and energy", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPCCRC, source: bea, table: U20405, name: "PCE spending: PCE excluding food and energy", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFXARG, source: bea, table: U20404, name: "PCE price index: Food and beverages purchased for off-premises consumption", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFXARC, source: bea, table: U20405, name: "PCE spending: Food and beverages purchased for off-premises consumption", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNRGRG, source: bea, table: U20404, name: "PCE price index: Energy goods and services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNRGRC, source: bea, table: U20405, name: "PCE spending: Energy goods and services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: IA000062, source: bea, table: U20404, name: "PCE price index: PCE goods excluding food and energy", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: LA000062, source: bea, table: U20405, name: "PCE spending: PCE goods excluding food and energy", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: IA000063, source: bea, table: U20404, name: "PCE price index: PCE services excluding energy", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: LA000063, source: bea, table: U20405, name: "PCE spending: PCE services excluding energy", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DHSGRG, source: bea, table: U20404, name: "PCE price index: Housing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DHSGRC, source: bea, table: U20405, name: "PCE spending: Housing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTFDRG, source: bea, table: U20404, name: "PCE price index: Food and nonalcoholic beverages, off-premises", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTFDRC, source: bea, table: U20405, name: "PCE spending: Food and nonalcoholic beverages, off-premises", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DAOPRG, source: bea, table: U20404, name: "PCE price index: Alcoholic beverages, off-premises", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DAOPRC, source: bea, table: U20405, name: "PCE spending: Alcoholic beverages, off-premises", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFFDRG, source: bea, table: U20404, name: "PCE price index: Food produced and consumed on farms", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFFDRC, source: bea, table: U20405, name: "PCE spending: Food produced and consumed on farms", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGOERG, source: bea, table: U20404, name: "PCE price index: Gasoline and other energy goods", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGOERC, source: bea, table: U20405, name: "PCE spending: Gasoline and other energy goods", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DELGRG, source: bea, table: U20404, name: "PCE price index: Electricity and gas", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DELGRC, source: bea, table: U20405, name: "PCE spending: Electricity and gas", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMOTRG, source: bea, table: U20404, name: "PCE price index: Motor vehicles and parts", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMOTRC, source: bea, table: U20405, name: "PCE spending: Motor vehicles and parts", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFDHRG, source: bea, table: U20404, name: "PCE price index: Furnishings and durable household equipment", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFDHRC, source: bea, table: U20405, name: "PCE spending: Furnishings and durable household equipment", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DREQRG, source: bea, table: U20404, name: "PCE price index: Recreational goods and vehicles", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DREQRC, source: bea, table: U20405, name: "PCE spending: Recreational goods and vehicles", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DODGRG, source: bea, table: U20404, name: "PCE price index: Other durable goods", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DODGRC, source: bea, table: U20405, name: "PCE spending: Other durable goods", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCLORG, source: bea, table: U20404, name: "PCE price index: Clothing and footwear", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCLORC, source: bea, table: U20405, name: "PCE spending: Clothing and footwear", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DONGRG, source: bea, table: U20404, name: "PCE price index: Other nondurable goods", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DONGRC, source: bea, table: U20405, name: "PCE spending: Other nondurable goods", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTENRG, source: bea, table: U20404, name: "PCE price index: Rental of tenant-occupied nonfarm housing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTENRC, source: bea, table: U20405, name: "PCE spending: Rental of tenant-occupied nonfarm housing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOWNRG, source: bea, table: U20404, name: "PCE price index: Imputed rental of owner-occupied nonfarm housing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOWNRC, source: bea, table: U20405, name: "PCE spending: Imputed rental of owner-occupied nonfarm housing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFARRG, source: bea, table: U20404, name: "PCE price index: Rental value of farm dwellings", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFARRC, source: bea, table: U20405, name: "PCE spending: Rental value of farm dwellings", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGRHRG, source: bea, table: U20404, name: "PCE price index: Group housing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGRHRC, source: bea, table: U20405, name: "PCE spending: Group housing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DWRSRG, source: bea, table: U20404, name: "PCE price index: Water supply and sanitation", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DWRSRC, source: bea, table: U20405, name: "PCE spending: Water supply and sanitation", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DHLCRG, source: bea, table: U20404, name: "PCE price index: Health care", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DHLCRC, source: bea, table: U20405, name: "PCE spending: Health care", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTRSRG, source: bea, table: U20404, name: "PCE price index: Transportation services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTRSRC, source: bea, table: U20405, name: "PCE spending: Transportation services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DRCARG, source: bea, table: U20404, name: "PCE price index: Recreation services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DRCARC, source: bea, table: U20405, name: "PCE spending: Recreation services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFSARG, source: bea, table: U20404, name: "PCE price index: Food services and accommodations", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFSARC, source: bea, table: U20405, name: "PCE spending: Food services and accommodations", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DIFSRG, source: bea, table: U20404, name: "PCE price index: Financial services and insurance", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DIFSRC, source: bea, table: U20405, name: "PCE spending: Financial services and insurance", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOTSRG, source: bea, table: U20404, name: "PCE price index: Other services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOTSRC, source: bea, table: U20405, name: "PCE spending: Other services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNPIRG, source: bea, table: U20404, name: "PCE price index: Final consumption expenditures of nonprofits serving households", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNPIRC, source: bea, table: U20405, name: "PCE spending: Final consumption expenditures of nonprofits serving households", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPCERGM, source: bea, table: T20807, name: "PCE prices (published change)", units: "Percent change, 1 month, SA", frequency: monthly, licence: bea}
+  - {id: DPCCRGM, source: bea, table: T20807, name: "Core PCE prices (published change)", units: "Percent change, 1 month, SA", frequency: monthly, licence: bea}
+  - {id: BPCERO, source: bea, table: T20811, name: "PCE prices (published change)", units: "Percent change, 12 months", frequency: monthly, licence: bea}
+  - {id: BPCCRO, source: bea, table: T20811, name: "Core PCE prices (published change)", units: "Percent change, 12 months", frequency: monthly, licence: bea}
+  - {id: CUUR0000SAF111, source: bls, name: "CPI-U: Cereals and bakery products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF111, source: bls, name: "CPI-U: Cereals and bakery products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAF112, source: bls, name: "CPI-U: Meats, poultry, fish, and eggs", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF112, source: bls, name: "CPI-U: Meats, poultry, fish, and eggs", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFJ, source: bls, name: "CPI-U: Dairy and related products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFJ, source: bls, name: "CPI-U: Dairy and related products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAF1131, source: bls, name: "CPI-U: Fresh fruits and vegetables", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF1131, source: bls, name: "CPI-U: Fresh fruits and vegetables", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFM, source: bls, name: "CPI-U: Processed fruits and vegetables", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFM, source: bls, name: "CPI-U: Processed fruits and vegetables", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAF114, source: bls, name: "CPI-U: Nonalcoholic beverages and beverage materials", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF114, source: bls, name: "CPI-U: Nonalcoholic beverages and beverage materials", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAF115, source: bls, name: "CPI-U: Other food at home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF115, source: bls, name: "CPI-U: Other food at home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHF, source: bls, name: "CPI-U: Energy services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHF, source: bls, name: "CPI-U: Energy services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAH3, source: bls, name: "CPI-U: Household furnishings and operations", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAH3, source: bls, name: "CPI-U: Household furnishings and operations", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAA1, source: bls, name: "CPI-U: Men's and boys' apparel", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAA1, source: bls, name: "CPI-U: Men's and boys' apparel", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAA2, source: bls, name: "CPI-U: Women's and girls' apparel", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAA2, source: bls, name: "CPI-U: Women's and girls' apparel", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAE, source: bls, name: "CPI-U: Footwear", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAE, source: bls, name: "CPI-U: Footwear", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAF, source: bls, name: "CPI-U: Infants' and toddlers' apparel", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAF, source: bls, name: "CPI-U: Infants' and toddlers' apparel", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEAG, source: bls, name: "CPI-U: Jewelry and watches", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEAG, source: bls, name: "CPI-U: Jewelry and watches", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETA03, source: bls, name: "CPI-U: Leased cars and trucks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETA03, source: bls, name: "CPI-U: Leased cars and trucks", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETA04, source: bls, name: "CPI-U: Car and truck rental", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETA04, source: bls, name: "CPI-U: Car and truck rental", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETD, source: bls, name: "CPI-U: Motor vehicle maintenance and repair", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETD, source: bls, name: "CPI-U: Motor vehicle maintenance and repair", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETE, source: bls, name: "CPI-U: Motor vehicle insurance", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETE, source: bls, name: "CPI-U: Motor vehicle insurance", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETF, source: bls, name: "CPI-U: Motor vehicle fees", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETG, source: bls, name: "CPI-U: Public transportation", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETG, source: bls, name: "CPI-U: Public transportation", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAR, source: bls, name: "CPI-U: Recreation", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAR, source: bls, name: "CPI-U: Recreation", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAE1, source: bls, name: "CPI-U: Education", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAE1, source: bls, name: "CPI-U: Education", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAE2, source: bls, name: "CPI-U: Communication", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAE2, source: bls, name: "CPI-U: Communication", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGA, source: bls, name: "CPI-U: Tobacco and smoking products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEGA, source: bls, name: "CPI-U: Tobacco and smoking products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGB, source: bls, name: "CPI-U: Personal care products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEGB, source: bls, name: "CPI-U: Personal care products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGC, source: bls, name: "CPI-U: Personal care services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGD, source: bls, name: "CPI-U: Miscellaneous personal services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEGD, source: bls, name: "CPI-U: Miscellaneous personal services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGE, source: bls, name: "CPI-U: Miscellaneous personal goods", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEGE, source: bls, name: "CPI-U: Miscellaneous personal goods", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0100SEHC, source: bls, name: "CPI-U: Owners' equivalent rent of residences, Northeast", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0200SEHC, source: bls, name: "CPI-U: Owners' equivalent rent of residences, Midwest", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0300SEHC, source: bls, name: "CPI-U: Owners' equivalent rent of residences, South", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0400SEHC, source: bls, name: "CPI-U: Owners' equivalent rent of residences, West", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: DNDCRG, source: bea, table: U20404, name: "PCE price index: New domestic autos", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNDCRC, source: bea, table: U20405, name: "PCE spending: New domestic autos", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNFCRG, source: bea, table: U20404, name: "PCE price index: New foreign autos", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNFCRC, source: bea, table: U20405, name: "PCE spending: New foreign autos", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNWTRG, source: bea, table: U20404, name: "PCE price index: New light trucks", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNWTRC, source: bea, table: U20405, name: "PCE spending: New light trucks", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNPURG, source: bea, table: U20404, name: "PCE price index: Used autos", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNPURC, source: bea, table: U20405, name: "PCE spending: Used autos", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DUTRRG, source: bea, table: U20404, name: "PCE price index: Used light trucks", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DUTRRC, source: bea, table: U20405, name: "PCE spending: Used light trucks", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTATRG, source: bea, table: U20404, name: "PCE price index: Tires", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTATRC, source: bea, table: U20405, name: "PCE spending: Tires", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPAARG, source: bea, table: U20404, name: "PCE price index: Accessories and parts", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPAARC, source: bea, table: U20405, name: "PCE spending: Accessories and parts", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFNRRG, source: bea, table: U20404, name: "PCE price index: Furniture", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFNRRC, source: bea, table: U20405, name: "PCE spending: Furniture", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCLFRG, source: bea, table: U20404, name: "PCE price index: Clocks, lamps, lighting fixtures, and other household decorative items", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCLFRC, source: bea, table: U20405, name: "PCE spending: Clocks, lamps, lighting fixtures, and other household decorative items", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFLRRG, source: bea, table: U20404, name: "PCE price index: Carpets and other floor coverings", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFLRRC, source: bea, table: U20405, name: "PCE spending: Carpets and other floor coverings", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DWCTRG, source: bea, table: U20404, name: "PCE price index: Window coverings", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DWCTRC, source: bea, table: U20405, name: "PCE spending: Window coverings", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMHARG, source: bea, table: U20404, name: "PCE price index: Major household appliances", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMHARC, source: bea, table: U20405, name: "PCE spending: Major household appliances", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSEARG, source: bea, table: U20404, name: "PCE price index: Small electric household appliances", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSEARC, source: bea, table: U20405, name: "PCE spending: Small electric household appliances", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCHNRG, source: bea, table: U20404, name: "PCE price index: Dishes and flatware", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCHNRC, source: bea, table: U20405, name: "PCE spending: Dishes and flatware", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNECRG, source: bea, table: U20404, name: "PCE price index: Nonelectric cookware and tableware", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNECRC, source: bea, table: U20405, name: "PCE spending: Nonelectric cookware and tableware", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DHDWRG, source: bea, table: U20404, name: "PCE price index: Tools, hardware, and supplies", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DHDWRC, source: bea, table: U20405, name: "PCE spending: Tools, hardware, and supplies", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLWNRG, source: bea, table: U20404, name: "PCE price index: Outdoor equipment and supplies", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLWNRC, source: bea, table: U20405, name: "PCE spending: Outdoor equipment and supplies", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTVSRG, source: bea, table: U20404, name: "PCE price index: Televisions", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTVSRC, source: bea, table: U20405, name: "PCE spending: Televisions", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOVARG, source: bea, table: U20404, name: "PCE price index: Other video equipment", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOVARC, source: bea, table: U20405, name: "PCE spending: Other video equipment", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DAUDRG, source: bea, table: U20404, name: "PCE price index: Audio equipment", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DAUDRC, source: bea, table: U20405, name: "PCE spending: Audio equipment", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DRTDRG, source: bea, table: U20404, name: "PCE price index: Audio discs, tapes, vinyl, and permanent digital downloads", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DRTDRC, source: bea, table: U20405, name: "PCE spending: Audio discs, tapes, vinyl, and permanent digital downloads", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOVERG, source: bea, table: U20404, name: "PCE price index: Video discs, tapes, and permanent digital downloads", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOVERC, source: bea, table: U20405, name: "PCE spending: Video discs, tapes, and permanent digital downloads", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCAMRG, source: bea, table: U20404, name: "PCE price index: Photographic equipment", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCAMRC, source: bea, table: U20405, name: "PCE spending: Photographic equipment", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCPPRG, source: bea, table: U20404, name: "PCE price index: Personal computers/tablets and peripheral equipment", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCPPRC, source: bea, table: U20405, name: "PCE spending: Personal computers/tablets and peripheral equipment", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCPSRG, source: bea, table: U20404, name: "PCE price index: Computer software and accessories", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCPSRC, source: bea, table: U20405, name: "PCE spending: Computer software and accessories", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOIPRG, source: bea, table: U20404, name: "PCE price index: Calculators, typewriters, and other information processing equipment", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOIPRC, source: bea, table: U20405, name: "PCE spending: Calculators, typewriters, and other information processing equipment", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSPGRG, source: bea, table: U20404, name: "PCE price index: Sporting equipment, supplies, guns, and ammunition", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSPGRC, source: bea, table: U20405, name: "PCE spending: Sporting equipment, supplies, guns, and ammunition", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMCYRG, source: bea, table: U20404, name: "PCE price index: Motorcycles", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMCYRC, source: bea, table: U20405, name: "PCE spending: Motorcycles", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DBCYRG, source: bea, table: U20404, name: "PCE price index: Bicycles and accessories", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DBCYRC, source: bea, table: U20405, name: "PCE spending: Bicycles and accessories", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DBOARG, source: bea, table: U20404, name: "PCE price index: Pleasure boats", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DBOARC, source: bea, table: U20405, name: "PCE spending: Pleasure boats", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DAIRRG, source: bea, table: U20404, name: "PCE price index: Pleasure aircraft", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DAIRRC, source: bea, table: U20405, name: "PCE spending: Pleasure aircraft", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DREVRG, source: bea, table: U20404, name: "PCE price index: Other recreational vehicles", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DREVRC, source: bea, table: U20405, name: "PCE spending: Other recreational vehicles", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DRBKRG, source: bea, table: U20404, name: "PCE price index: Recreational books", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DRBKRC, source: bea, table: U20405, name: "PCE spending: Recreational books", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMSCRG, source: bea, table: U20404, name: "PCE price index: Musical instruments", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMSCRC, source: bea, table: U20405, name: "PCE spending: Musical instruments", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DJLYRG, source: bea, table: U20404, name: "PCE price index: Jewelry", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DJLYRC, source: bea, table: U20405, name: "PCE spending: Jewelry", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DWTCRG, source: bea, table: U20404, name: "PCE price index: Watches", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DWTCRC, source: bea, table: U20405, name: "PCE spending: Watches", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTMERG, source: bea, table: U20404, name: "PCE price index: Therapeutic medical equipment", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTMERC, source: bea, table: U20405, name: "PCE spending: Therapeutic medical equipment", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DEYERG, source: bea, table: U20404, name: "PCE price index: Corrective eyeglasses and contact lenses", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DEYERC, source: bea, table: U20405, name: "PCE spending: Corrective eyeglasses and contact lenses", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DEBKRG, source: bea, table: U20404, name: "PCE price index: Educational books", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DEBKRC, source: bea, table: U20405, name: "PCE spending: Educational books", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLUGRG, source: bea, table: U20404, name: "PCE price index: Luggage and similar personal items", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLUGRC, source: bea, table: U20405, name: "PCE spending: Luggage and similar personal items", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTCERG, source: bea, table: U20404, name: "PCE price index: Telephone and related communication equipment", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTCERC, source: bea, table: U20405, name: "PCE spending: Telephone and related communication equipment", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGRARG, source: bea, table: U20404, name: "PCE price index: Cereals", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGRARC, source: bea, table: U20405, name: "PCE spending: Cereals", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DBAKRG, source: bea, table: U20404, name: "PCE price index: Bakery products", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DBAKRC, source: bea, table: U20405, name: "PCE spending: Bakery products", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DBEERG, source: bea, table: U20404, name: "PCE price index: Beef and veal", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DBEERC, source: bea, table: U20405, name: "PCE spending: Beef and veal", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPORRG, source: bea, table: U20404, name: "PCE price index: Pork", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPORRC, source: bea, table: U20405, name: "PCE spending: Pork", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMEARG, source: bea, table: U20404, name: "PCE price index: Other meats", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMEARC, source: bea, table: U20405, name: "PCE spending: Other meats", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPOURG, source: bea, table: U20404, name: "PCE price index: Poultry", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPOURC, source: bea, table: U20405, name: "PCE spending: Poultry", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFISRG, source: bea, table: U20404, name: "PCE price index: Fish and seafood", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFISRC, source: bea, table: U20405, name: "PCE spending: Fish and seafood", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMILRG, source: bea, table: U20404, name: "PCE price index: Fresh milk", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMILRC, source: bea, table: U20405, name: "PCE spending: Fresh milk", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DDAIRG, source: bea, table: U20404, name: "PCE price index: Processed dairy products", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DDAIRC, source: bea, table: U20405, name: "PCE spending: Processed dairy products", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGGSRG, source: bea, table: U20404, name: "PCE price index: Eggs", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGGSRC, source: bea, table: U20405, name: "PCE spending: Eggs", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFATRG, source: bea, table: U20404, name: "PCE price index: Fats and oils", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFATRC, source: bea, table: U20405, name: "PCE spending: Fats and oils", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFRURG, source: bea, table: U20404, name: "PCE price index: Fruit (fresh)", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFRURC, source: bea, table: U20405, name: "PCE spending: Fruit (fresh)", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DVEGRG, source: bea, table: U20404, name: "PCE price index: Vegetables (fresh)", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DVEGRC, source: bea, table: U20405, name: "PCE spending: Vegetables (fresh)", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPFVRG, source: bea, table: U20404, name: "PCE price index: Processed fruits and vegetables", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPFVRC, source: bea, table: U20405, name: "PCE spending: Processed fruits and vegetables", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSWERG, source: bea, table: U20404, name: "PCE price index: Sugar and sweets", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSWERC, source: bea, table: U20405, name: "PCE spending: Sugar and sweets", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOFDRG, source: bea, table: U20404, name: "PCE price index: Food products, not elsewhere classified", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOFDRC, source: bea, table: U20405, name: "PCE spending: Food products, not elsewhere classified", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCTMRG, source: bea, table: U20404, name: "PCE price index: Coffee, tea, and other beverage materials", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCTMRC, source: bea, table: U20405, name: "PCE spending: Coffee, tea, and other beverage materials", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DJNBRG, source: bea, table: U20404, name: "PCE price index: Mineral waters, soft drinks, and vegetable juices", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DJNBRC, source: bea, table: U20405, name: "PCE spending: Mineral waters, soft drinks, and vegetable juices", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLIQRG, source: bea, table: U20404, name: "PCE price index: Spirits", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLIQRC, source: bea, table: U20405, name: "PCE spending: Spirits", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DWINRG, source: bea, table: U20404, name: "PCE price index: Wine", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DWINRC, source: bea, table: U20405, name: "PCE spending: Wine", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMLTRG, source: bea, table: U20404, name: "PCE price index: Beer", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMLTRC, source: bea, table: U20405, name: "PCE spending: Beer", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DWGCRG, source: bea, table: U20404, name: "PCE price index: Women's and girls' clothing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DWGCRC, source: bea, table: U20405, name: "PCE spending: Women's and girls' clothing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMBCRG, source: bea, table: U20404, name: "PCE price index: Men's and boys' clothing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMBCRC, source: bea, table: U20405, name: "PCE spending: Men's and boys' clothing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCICRG, source: bea, table: U20404, name: "PCE price index: Children's and infants' clothing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCICRC, source: bea, table: U20405, name: "PCE spending: Children's and infants' clothing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCSMRG, source: bea, table: U20404, name: "PCE price index: Clothing materials", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCSMRC, source: bea, table: U20405, name: "PCE spending: Clothing materials", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMICRG, source: bea, table: U20404, name: "PCE price index: Standard clothing issued to military personnel", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMICRC, source: bea, table: U20405, name: "PCE spending: Standard clothing issued to military personnel", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSHURG, source: bea, table: U20404, name: "PCE price index: Shoes and other footwear", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSHURC, source: bea, table: U20405, name: "PCE spending: Shoes and other footwear", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGASRG, source: bea, table: U20404, name: "PCE price index: Gasoline and other motor fuel", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGASRC, source: bea, table: U20405, name: "PCE spending: Gasoline and other motor fuel", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLUBRG, source: bea, table: U20404, name: "PCE price index: Lubricants and fluids", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLUBRC, source: bea, table: U20405, name: "PCE spending: Lubricants and fluids", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOILRG, source: bea, table: U20404, name: "PCE price index: Fuel oil", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOILRC, source: bea, table: U20405, name: "PCE spending: Fuel oil", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLPFRG, source: bea, table: U20404, name: "PCE price index: Other fuels", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLPFRC, source: bea, table: U20405, name: "PCE spending: Other fuels", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DRXDRG, source: bea, table: U20404, name: "PCE price index: Prescription drugs", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DRXDRC, source: bea, table: U20405, name: "PCE spending: Prescription drugs", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNRDRG, source: bea, table: U20404, name: "PCE price index: Nonprescription drugs", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNRDRC, source: bea, table: U20405, name: "PCE spending: Nonprescription drugs", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOMPRG, source: bea, table: U20404, name: "PCE price index: Other medical products", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOMPRC, source: bea, table: U20405, name: "PCE spending: Other medical products", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DDOLRG, source: bea, table: U20404, name: "PCE price index: Games, toys, and hobbies", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DDOLRC, source: bea, table: U20405, name: "PCE spending: Games, toys, and hobbies", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPRPRG, source: bea, table: U20404, name: "PCE price index: Pets and related products", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPRPRC, source: bea, table: U20405, name: "PCE spending: Pets and related products", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFLORG, source: bea, table: U20404, name: "PCE price index: Flowers, seeds, and potted plants", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFLORC, source: bea, table: U20405, name: "PCE spending: Flowers, seeds, and potted plants", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFLMRG, source: bea, table: U20404, name: "PCE price index: Film and photographic supplies", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFLMRC, source: bea, table: U20405, name: "PCE spending: Film and photographic supplies", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCLERG, source: bea, table: U20404, name: "PCE price index: Household cleaning products", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCLERC, source: bea, table: U20405, name: "PCE spending: Household cleaning products", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPAPRG, source: bea, table: U20404, name: "PCE price index: Household paper products", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPAPRC, source: bea, table: U20405, name: "PCE spending: Household paper products", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLINRG, source: bea, table: U20404, name: "PCE price index: Household linens", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLINRC, source: bea, table: U20405, name: "PCE spending: Household linens", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSEWRG, source: bea, table: U20404, name: "PCE price index: Sewing items", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSEWRC, source: bea, table: U20405, name: "PCE spending: Sewing items", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMHPRG, source: bea, table: U20404, name: "PCE price index: Miscellaneous household products", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMHPRC, source: bea, table: U20405, name: "PCE spending: Miscellaneous household products", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOPHRG, source: bea, table: U20404, name: "PCE price index: Hair, dental, shaving, and miscellaneous personal care products except electrical products", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOPHRC, source: bea, table: U20405, name: "PCE spending: Hair, dental, shaving, and miscellaneous personal care products except electrical products", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCOSRG, source: bea, table: U20404, name: "PCE price index: Cosmetic / perfumes / bath / nail preparations and implements", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCOSRC, source: bea, table: U20405, name: "PCE spending: Cosmetic / perfumes / bath / nail preparations and implements", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DEAPRG, source: bea, table: U20404, name: "PCE price index: Electric appliances for personal care", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DEAPRC, source: bea, table: U20405, name: "PCE spending: Electric appliances for personal care", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTOBRG, source: bea, table: U20404, name: "PCE price index: Tobacco", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTOBRC, source: bea, table: U20405, name: "PCE spending: Tobacco", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMAGRG, source: bea, table: U20404, name: "PCE price index: Newspapers and periodicals", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMAGRC, source: bea, table: U20405, name: "PCE spending: Newspapers and periodicals", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSTYRG, source: bea, table: U20404, name: "PCE price index: Stationery and miscellaneous printed materials", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSTYRC, source: bea, table: U20405, name: "PCE spending: Stationery and miscellaneous printed materials", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTMHRG, source: bea, table: U20404, name: "PCE price index: Tenant-occupied mobile homes", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTMHRC, source: bea, table: U20405, name: "PCE spending: Tenant-occupied mobile homes", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: IA000629, source: bea, table: U20404, name: "PCE price index: Tenant-occupied stationary homes and landlord durables", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: LA000629, source: bea, table: U20405, name: "PCE spending: Tenant-occupied stationary homes and landlord durables", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOMHRG, source: bea, table: U20404, name: "PCE price index: Owner-occupied mobile homes", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOMHRC, source: bea, table: U20405, name: "PCE spending: Owner-occupied mobile homes", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOSTRG, source: bea, table: U20404, name: "PCE price index: Owner-occupied stationary homes", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOSTRC, source: bea, table: U20405, name: "PCE spending: Owner-occupied stationary homes", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DWSMRG, source: bea, table: U20404, name: "PCE price index: Water supply and sewage maintenance", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DWSMRC, source: bea, table: U20405, name: "PCE spending: Water supply and sewage maintenance", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DREFRG, source: bea, table: U20404, name: "PCE price index: Garbage and trash collection", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DREFRC, source: bea, table: U20405, name: "PCE spending: Garbage and trash collection", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DELCRG, source: bea, table: U20404, name: "PCE price index: Electricity", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DELCRC, source: bea, table: U20405, name: "PCE spending: Electricity", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGHERG, source: bea, table: U20404, name: "PCE price index: Natural gas", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGHERC, source: bea, table: U20405, name: "PCE spending: Natural gas", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPHYRG, source: bea, table: U20404, name: "PCE price index: Physician services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPHYRC, source: bea, table: U20405, name: "PCE spending: Physician services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DDENRG, source: bea, table: U20404, name: "PCE price index: Dental services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DDENRC, source: bea, table: U20405, name: "PCE spending: Dental services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPMSRG, source: bea, table: U20404, name: "PCE price index: Paramedical services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPMSRC, source: bea, table: U20405, name: "PCE spending: Paramedical services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNPHRG, source: bea, table: U20404, name: "PCE price index: Nonprofit hospitals' services to households", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNPHRC, source: bea, table: U20405, name: "PCE spending: Nonprofit hospitals' services to households", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFPHRG, source: bea, table: U20404, name: "PCE price index: Proprietary hospitals", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFPHRC, source: bea, table: U20405, name: "PCE spending: Proprietary hospitals", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGVHRG, source: bea, table: U20404, name: "PCE price index: Government hospitals", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGVHRC, source: bea, table: U20405, name: "PCE spending: Government hospitals", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNRSRG, source: bea, table: U20404, name: "PCE price index: Nursing homes", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNRSRC, source: bea, table: U20405, name: "PCE spending: Nursing homes", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DVMRRG, source: bea, table: U20404, name: "PCE price index: Motor vehicle maintenance and repair", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DVMRRC, source: bea, table: U20405, name: "PCE spending: Motor vehicle maintenance and repair", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMVLRG, source: bea, table: U20404, name: "PCE price index: Motor vehicle leasing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMVLRC, source: bea, table: U20405, name: "PCE spending: Motor vehicle leasing", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMVRRG, source: bea, table: U20404, name: "PCE price index: Motor vehicle rental", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMVRRC, source: bea, table: U20405, name: "PCE spending: Motor vehicle rental", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPFTRG, source: bea, table: U20404, name: "PCE price index: Parking fees and tolls", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPFTRC, source: bea, table: U20405, name: "PCE spending: Parking fees and tolls", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DIRRRG, source: bea, table: U20404, name: "PCE price index: Railway transportation", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DIRRRC, source: bea, table: U20405, name: "PCE spending: Railway transportation", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DIBURG, source: bea, table: U20404, name: "PCE price index: Intercity buses", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DIBURC, source: bea, table: U20405, name: "PCE spending: Intercity buses", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTAXRG, source: bea, table: U20404, name: "PCE price index: Taxicabs and ride sharing services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTAXRC, source: bea, table: U20405, name: "PCE spending: Taxicabs and ride sharing services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DIMTRG, source: bea, table: U20404, name: "PCE price index: Intracity mass transit", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DIMTRC, source: bea, table: U20405, name: "PCE spending: Intracity mass transit", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DORTRG, source: bea, table: U20404, name: "PCE price index: Other road transportation service", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DORTRC, source: bea, table: U20405, name: "PCE spending: Other road transportation service", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DAITRG, source: bea, table: U20404, name: "PCE price index: Air transportation", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DAITRC, source: bea, table: U20405, name: "PCE spending: Air transportation", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DWATRG, source: bea, table: U20404, name: "PCE price index: Water transportation", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DWATRC, source: bea, table: U20405, name: "PCE spending: Water transportation", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMDFRG, source: bea, table: U20404, name: "PCE price index: Membership clubs and participant sports centers", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMDFRC, source: bea, table: U20405, name: "PCE spending: Membership clubs and participant sports centers", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DORSRG, source: bea, table: U20404, name: "PCE price index: Amusement parks, campgrounds, and related recreational services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DORSRC, source: bea, table: U20405, name: "PCE spending: Amusement parks, campgrounds, and related recreational services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMOVRG, source: bea, table: U20404, name: "PCE price index: Motion picture theaters", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMOVRC, source: bea, table: U20405, name: "PCE spending: Motion picture theaters", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLIGRG, source: bea, table: U20404, name: "PCE price index: Live entertainment, excluding sports", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLIGRC, source: bea, table: U20405, name: "PCE spending: Live entertainment, excluding sports", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSPERG, source: bea, table: U20404, name: "PCE price index: Spectator sports", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSPERC, source: bea, table: U20405, name: "PCE spending: Spectator sports", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMUSRG, source: bea, table: U20404, name: "PCE price index: Museums and libraries", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMUSRC, source: bea, table: U20405, name: "PCE spending: Museums and libraries", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DAVPRG, source: bea, table: U20404, name: "PCE price index: Audio-video, photographic, and information processing equipment services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DAVPRC, source: bea, table: U20405, name: "PCE spending: Audio-video, photographic, and information processing equipment services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCASRG, source: bea, table: U20404, name: "PCE price index: Casino gambling", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCASRC, source: bea, table: U20405, name: "PCE spending: Casino gambling", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLOTRG, source: bea, table: U20404, name: "PCE price index: Lotteries", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLOTRC, source: bea, table: U20405, name: "PCE spending: Lotteries", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPARRG, source: bea, table: U20404, name: "PCE price index: Pari-mutuel net receipts", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPARRC, source: bea, table: U20405, name: "PCE spending: Pari-mutuel net receipts", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DVETRG, source: bea, table: U20404, name: "PCE price index: Veterinary and other services for pets", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DVETRC, source: bea, table: U20405, name: "PCE spending: Veterinary and other services for pets", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DHOLRG, source: bea, table: U20404, name: "PCE price index: Package tours", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DHOLRC, source: bea, table: U20405, name: "PCE spending: Package tours", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DRRERG, source: bea, table: U20404, name: "PCE price index: Maintenance and repair of recreational vehicles and sports equipment", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DRRERC, source: bea, table: U20405, name: "PCE spending: Maintenance and repair of recreational vehicles and sports equipment", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DESLRG, source: bea, table: U20404, name: "PCE price index: Elementary and secondary school lunches", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DESLRC, source: bea, table: U20405, name: "PCE spending: Elementary and secondary school lunches", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DHSLRG, source: bea, table: U20404, name: "PCE price index: Higher education school lunches", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DHSLRC, source: bea, table: U20405, name: "PCE spending: Higher education school lunches", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOPMRG, source: bea, table: U20404, name: "PCE price index: Other purchased meals", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOPMRC, source: bea, table: U20405, name: "PCE spending: Other purchased meals", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DAPMRG, source: bea, table: U20404, name: "PCE price index: Alcohol in purchased meals", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DAPMRC, source: bea, table: U20405, name: "PCE spending: Alcohol in purchased meals", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCFDRG, source: bea, table: U20404, name: "PCE price index: Food supplied to civilians", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCFDRC, source: bea, table: U20405, name: "PCE spending: Food supplied to civilians", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMFDRG, source: bea, table: U20404, name: "PCE price index: Food supplied to military", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMFDRC, source: bea, table: U20405, name: "PCE spending: Food supplied to military", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DHOTRG, source: bea, table: U20404, name: "PCE price index: Hotels and motels", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DHOTRC, source: bea, table: U20405, name: "PCE spending: Hotels and motels", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSCHRG, source: bea, table: U20404, name: "PCE price index: Housing at schools", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSCHRC, source: bea, table: U20405, name: "PCE spending: Housing at schools", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DIMCRG, source: bea, table: U20404, name: "PCE price index: Commercial banks", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DIMCRC, source: bea, table: U20405, name: "PCE spending: Commercial banks", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DIMNRG, source: bea, table: U20404, name: "PCE price index: Other depository institutions and regulated investment companies", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DIMNRC, source: bea, table: U20405, name: "PCE spending: Other depository institutions and regulated investment companies", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPENRG, source: bea, table: U20404, name: "PCE price index: Pension funds", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPENRC, source: bea, table: U20405, name: "PCE spending: Pension funds", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DOFIRG, source: bea, table: U20404, name: "PCE price index: Financial service charges, fees, and commissions", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DOFIRC, source: bea, table: U20405, name: "PCE spending: Financial service charges, fees, and commissions", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLIFRG, source: bea, table: U20404, name: "PCE price index: Life insurance", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLIFRC, source: bea, table: U20405, name: "PCE spending: Life insurance", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFINRG, source: bea, table: U20404, name: "PCE price index: Net household insurance", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFINRC, source: bea, table: U20405, name: "PCE spending: Net household insurance", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DHINRG, source: bea, table: U20404, name: "PCE price index: Net health insurance", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DHINRC, source: bea, table: U20405, name: "PCE spending: Net health insurance", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTINRG, source: bea, table: U20404, name: "PCE price index: Net motor vehicle and other transportation insurance", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTINRC, source: bea, table: U20405, name: "PCE spending: Net motor vehicle and other transportation insurance", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCOMRG, source: bea, table: U20404, name: "PCE price index: Communication", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCOMRC, source: bea, table: U20405, name: "PCE spending: Communication", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGEDRG, source: bea, table: U20404, name: "PCE price index: Proprietary and public higher education", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGEDRC, source: bea, table: U20405, name: "PCE spending: Proprietary and public higher education", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DPEDRG, source: bea, table: U20404, name: "PCE price index: Nonprofit private higher education services to households", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DPEDRC, source: bea, table: U20405, name: "PCE spending: Nonprofit private higher education services to households", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DESCRG, source: bea, table: U20404, name: "PCE price index: Elementary and secondary schools", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DESCRC, source: bea, table: U20405, name: "PCE spending: Elementary and secondary schools", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DNSCRG, source: bea, table: U20404, name: "PCE price index: Day care and nursery schools", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DNSCRC, source: bea, table: U20405, name: "PCE spending: Day care and nursery schools", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DVEDRG, source: bea, table: U20404, name: "PCE price index: Commercial and vocational schools", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DVEDRC, source: bea, table: U20405, name: "PCE spending: Commercial and vocational schools", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGALRG, source: bea, table: U20404, name: "PCE price index: Legal services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGALRC, source: bea, table: U20405, name: "PCE spending: Legal services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTAPRG, source: bea, table: U20404, name: "PCE price index: Tax preparation and other related services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTAPRC, source: bea, table: U20405, name: "PCE spending: Tax preparation and other related services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGENRG, source: bea, table: U20404, name: "PCE price index: Employment agency services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGENRC, source: bea, table: U20405, name: "PCE spending: Employment agency services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DTHERG, source: bea, table: U20404, name: "PCE price index: Other personal business services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DTHERC, source: bea, table: U20405, name: "PCE spending: Other personal business services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DUNSRG, source: bea, table: U20404, name: "PCE price index: Labor organization dues", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DUNSRC, source: bea, table: U20405, name: "PCE spending: Labor organization dues", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DAXSRG, source: bea, table: U20404, name: "PCE price index: Professional association dues", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DAXSRC, source: bea, table: U20405, name: "PCE spending: Professional association dues", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFUNRG, source: bea, table: U20404, name: "PCE price index: Funeral and burial services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFUNRC, source: bea, table: U20405, name: "PCE spending: Funeral and burial services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DBBBRG, source: bea, table: U20404, name: "PCE price index: Hairdressing salons and personal grooming establishments", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DBBBRC, source: bea, table: U20405, name: "PCE spending: Hairdressing salons and personal grooming establishments", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMPCRG, source: bea, table: U20404, name: "PCE price index: Miscellaneous personal care services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMPCRC, source: bea, table: U20405, name: "PCE spending: Miscellaneous personal care services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DDRYRG, source: bea, table: U20404, name: "PCE price index: Laundry and drycleaning services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DDRYRC, source: bea, table: U20405, name: "PCE spending: Laundry and drycleaning services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DLGRRG, source: bea, table: U20404, name: "PCE price index: Clothing repair, rental, and alterations", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DLGRRC, source: bea, table: U20405, name: "PCE spending: Clothing repair, rental, and alterations", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSCLRG, source: bea, table: U20404, name: "PCE price index: Repair and hire of footwear", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSCLRC, source: bea, table: U20405, name: "PCE spending: Repair and hire of footwear", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DCHCRG, source: bea, table: U20404, name: "PCE price index: Child care", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DCHCRC, source: bea, table: U20405, name: "PCE spending: Child care", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSCWRG, source: bea, table: U20404, name: "PCE price index: Social assistance", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSCWRC, source: bea, table: U20405, name: "PCE spending: Social assistance", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DSADRG, source: bea, table: U20404, name: "PCE price index: Social advocacy and civic and social organizations", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DSADRC, source: bea, table: U20405, name: "PCE spending: Social advocacy and civic and social organizations", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DRELRG, source: bea, table: U20404, name: "PCE price index: Religious organizations' services to households", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DRELRC, source: bea, table: U20405, name: "PCE spending: Religious organizations' services to households", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DGIVRG, source: bea, table: U20404, name: "PCE price index: Foundations and grantmaking and giving services to households", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DGIVRC, source: bea, table: U20405, name: "PCE spending: Foundations and grantmaking and giving services to households", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DDMSRG, source: bea, table: U20404, name: "PCE price index: Domestic services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DDMSRC, source: bea, table: U20405, name: "PCE spending: Domestic services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMSERG, source: bea, table: U20404, name: "PCE price index: Moving, storage, and freight services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMSERC, source: bea, table: U20405, name: "PCE spending: Moving, storage, and freight services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DFRERG, source: bea, table: U20404, name: "PCE price index: Repair of furniture, furnishings, and floor coverings", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DFRERC, source: bea, table: U20405, name: "PCE spending: Repair of furniture, furnishings, and floor coverings", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DERERG, source: bea, table: U20404, name: "PCE price index: Repair of household appliances", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DERERC, source: bea, table: U20405, name: "PCE spending: Repair of household appliances", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}
+  - {id: DMHSRG, source: bea, table: U20404, name: "PCE price index: Other household services", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
+  - {id: DMHSRC, source: bea, table: U20405, name: "PCE spending: Other household services", units: "Millions of dollars, SAAR", frequency: monthly, licence: bea}

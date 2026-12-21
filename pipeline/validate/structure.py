@@ -1,0 +1,108 @@
+"""Checks on the configuration: licences, and that each grouping adds up to its aggregate."""
+
+from pipeline.validate.raw import RawData
+
+
+def category_series(categories: dict, include_underlying: bool = False) -> set[str]:
+    """Series IDs in the display groups of categories.yaml, plus the underlying lists if asked."""
+    ids = set()
+    for index in categories.values():
+        aggregates = list(index["aggregates"].values())
+        components = [c for group in index["groups"].values() for c in group["components"]]
+        if include_underlying:
+            extra = index.get("underlying", {})
+            split = extra.get("split", {})
+            components += extra.get("components", []) + split.get("regions", [])
+            components += [{"nsa": split["national"]}] if split else []
+        for item in aggregates + components:
+            ids |= {v for k, v in item.items() if k in ("sa", "nsa", "price", "spending") and v}
+    return ids
+
+
+def licences(sources: dict, categories: dict) -> dict:
+    problems = []
+    for series in sources["series"]:
+        licence = sources["licences"].get(series["licence"]) or {}
+        if licence.get("status") != "confirmed" or not licence.get("attribution"):
+            problems.append(f"{series['id']}: licence not confirmed or no attribution text")
+    unknown = category_series(categories, include_underlying=True) - {s["id"] for s in sources["series"]}
+    problems += [f"{s}: in categories.yaml but not in sources.yaml" for s in sorted(unknown)]
+    return {"check": "licences", "status": "fail" if problems else "pass", "problems": problems}
+
+
+def coverage(data: RawData, sources: dict) -> dict:
+    """Every configured BLS and BEA series has at least one value in the raw data."""
+    problems = []
+    for series in sources["series"]:
+        if series["source"] == "bls":
+            found = any(r["value"] is not None for r in data.bls.get(series["id"], {}).values())
+        elif series["source"] == "bea":
+            months = data.bea.get(series["table"], {}).get(series["id"], {})
+            found = any(v is not None for v in months.values())
+        else:
+            continue  # no fetcher yet
+        if not found:
+            problems.append(f"{series['id']}: no data in {series['source']} downloads")
+    return {"check": "coverage", "status": "fail" if problems else "pass", "problems": problems}
+
+
+def weights(data: RawData, index: dict) -> tuple[str, dict[str, float]]:
+    """Weights by series ID for the newest month that has them for the whole index."""
+    source = index["weights"]
+    if source["source"] == "bls":
+        table = {
+            series: {
+                m: float(row["aspects"][source["aspect"]])
+                for m, row in months.items()
+                if row["aspects"].get(source["aspect"]) not in (None, "-")
+            }
+            for series, months in data.bls.items()
+        }
+        total = index["aggregates"]["all_items"]["nsa"]
+    else:
+        table = data.bea.get(source["table"], {})
+        total = index["aggregates"]["all_items"]["spending"]
+    months = [m for m, v in table.get(total, {}).items() if v is not None]
+    if not months:
+        return "", {}
+    month = max(months)
+    return month, {s: v[month] for s, v in table.items() if v.get(month) is not None}
+
+
+def sums(data: RawData, sources: dict, categories: dict) -> dict:
+    results = []
+    for name, index in categories.items():
+        tolerance = sources["checks"]["group_sums"]["tolerance"][name]
+        month, weight = weights(data, index)
+        field = index["weights"]["id_field"]
+
+        def total(keys):
+            return sum(weight[index["aggregates"][k][field]] for k in keys)
+
+        rows = []
+        try:
+            grand = 0.0
+            for group_name, group in index["groups"].items():
+                target = total(group["aggregate"]["plus"]) - total(group["aggregate"].get("minus", []))
+                grand += target
+                parts = sum(weight[c[field]] for c in group["components"])
+                other = target - parts
+                # A documented unpublished remainder is shown as "other", up to its stated size.
+                ceiling = (group.get("other") or {}).get("max_weight", 0)
+                good = -tolerance <= other <= ceiling + tolerance
+                rows.append({"group": group_name, "aggregate": target, "components": parts,
+                             "other": round(other, 4), "status": "pass" if good else "fail"})
+            gap = total(["all_items"]) - grand
+            rows.append({"group": "all_items", "aggregate": total(["all_items"]), "components": grand,
+                         "other": round(gap, 4), "status": "pass" if abs(gap) <= tolerance else "fail"})
+        except KeyError as exc:
+            rows.append({"group": "?", "status": "fail", "reason": f"no weight for {exc}"})
+        for row in rows:
+            for k in ("aggregate", "components"):
+                if k in row:
+                    row[k] = round(row[k], 4)
+        good = all(r["status"] == "pass" for r in rows)
+        results.append({"index": name, "as_of": month, "tolerance": tolerance,
+                        "status": "pass" if good else "fail", "groups": rows})
+    good = all(r["status"] == "pass" for r in results)
+    return {"check": "group_sums", "status": "pass" if good else "fail", "indexes": results}

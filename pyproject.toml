@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "us-inflation-monitor"
+version = "0.1.0"
+description = "Data pipeline for a public monitor of US CPI and PCE inflation"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy==2.5.5",
+  "pandas==3.1.2",
+  "pyyaml==6.0.5",
+  "requests==2.34.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+include = ["pipeline*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
