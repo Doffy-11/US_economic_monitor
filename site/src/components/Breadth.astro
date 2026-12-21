@@ -37,7 +37,7 @@ const payload = {
 
   <fieldset class="controls" id="breadth-controls">
     <legend>Your threshold</legend>
-    <p class="controls-note">Optional; adds a line to Figure 5.</p>
+    <p class="controls-note">Optional; adds a line to Figure 1.</p>
     <label class="control">
       <span>Inflation threshold</span>
       <input type="range" id="breadth-custom" min={file.custom_range[0]} max={file.custom_range[1]} step={file.custom_range[2]} value={file.custom_range[0]} aria-describedby="breadth-custom-value" />
@@ -68,7 +68,7 @@ const payload = {
 
   <figure>
     <h3>{titles.faster}</h3>
-    <p class="subtitle"><span class="breadth-name">Core PCE</span>. Percent of core spending. Both rates annualized; the period is set above Figure 5.</p>
+    <p class="subtitle"><span class="breadth-name">Core PCE</span>. Percent of core spending. Both rates annualized; the period is set above Figure 1.</p>
     <div id="breadth-faster"><p class="readout"></p><div class="plot"></div></div>
 
     <details>

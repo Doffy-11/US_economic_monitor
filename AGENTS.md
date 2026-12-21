@@ -8,8 +8,8 @@ method details and references are in `docs/METHODS.md`.
 
 A public, static website that monitors US inflation. It is refreshed after every CPI
 and PCE release. It distills BLS and BEA component data into a few clear measures,
-using arithmetic on published indexes and weights only, and shows them on one carefully
-designed page. There is no server: a scheduled Python pipeline writes data files, and a
+using arithmetic on published indexes and weights only, and shows them on a few carefully
+designed topic pages (Overview, Pulse, What moved, Breadth, Path to 2%, Gauges, Notes). There is no server: a scheduled Python pipeline writes data files, and a
 static front end draws the charts from those files.
 
 Phase 1 has no statistical models. Do not add model-based trends (DFM-SV, UCSV),
