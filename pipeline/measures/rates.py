@@ -56,10 +56,18 @@ def previous_quarter(q: str, back: int = 1) -> str:
 def quarters(short: dict, year: dict) -> dict:
     """{quarter: {"qq": q/q ann., "yy": y/y}} for complete quarters; a missing side is None."""
     sa, plain = quarterly(short), quarterly(year)
+    if not sa:
+        return {}
+    # every quarter from the first to the last complete one; an incomplete quarter has no rates,
+    # so a chart shows a gap there instead of joining its neighbours
+    every, q = [], min(sa)
+    while q <= max(sa):
+        every.append(q)
+        q = previous_quarter(q, -1)
     out = {}
-    for q in sa:
+    for q in every:
         before, last_year = sa.get(previous_quarter(q)), plain.get(previous_quarter(q, 4))
-        out[q] = {"qq": None if before is None else ((sa[q] / before) ** 4 - 1) * 100,
+        out[q] = {"qq": None if before is None or q not in sa else ((sa[q] / before) ** 4 - 1) * 100,
                   "yy": None if last_year is None or q not in plain else (plain[q] / last_year - 1) * 100}
     first = min((q for q, r in out.items() if r["yy"] is not None), default=None)
     return {q: r for q, r in out.items() if first and q >= first}

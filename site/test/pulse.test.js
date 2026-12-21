@@ -26,10 +26,11 @@ test("formats", () => {
 
 test("the facts line holds numbers only", () => {
   assert.equal(
-    facts(data([2.4, 3.4, 3, 3.1], [3.6, 3.6, 3, 3.3])),
-    "Core CPI, November 2026: 1-month 2.4%, 3-month 3.4%, 6-month 3.0%, 12-month 3.1%. Core PCE, October 2026: 1-month 3.6%, 3-month 3.6%, 6-month 3.0%, 12-month 3.3% (annualized).",
+    facts(data([0.2, 3.4, 3, 3.1], [0.3, 3.6, 3, 3.3])),
+    "Core CPI, November 2026: change from the previous month, seasonally adjusted, not annualized (m/m) 0.2%; 3-month change, annualized (3m ann.) 3.4%; " +
+      "6-month change, annualized (6m ann.) 3.0%; 12-month change (y/y) 3.1%. Core PCE, October 2026: m/m 0.3%; 3m ann. 3.6%; 6m ann. 3.0%; y/y 3.3%.",
   );
-  assert.match(facts(data([1, 1, 1, null], [1, 1, 1, 1])), /12-month not available\. Core PCE/);
+  assert.match(facts(data([1, 1, 1, null], [1, 1, 1, 1])), /\(y\/y\) not available\. Core PCE/);
   assert.equal(missing(data([1, 1, 1, 1], [1, 1, 1, 1]).cpi_core, 12), "Oct 2026");
 });
 
@@ -41,10 +42,16 @@ test("a note shows only for the latest release", () => {
   assert.equal(current(notes, "pulse", null), null ?? undefined);
 });
 
-test("the Figure 2 gap note names only months inside the period shown", async () => {
-  const { gapNote } = await import("../src/lib/pulse.js");
-  const item = { months: [["2025-09", 1, 1], ["2025-10", null, null], ["2026-01", null, 1], ["2026-10", 1, null]].map(([month, a, b]) => ({ month, 3: a, 12: b })) };
-  assert.equal(gapNote(item, "2021-01", "2026-11"), "Core CPI has no three-month rate for Oct 2025 and Jan 2026, and no 12-month rate for Oct 2025 and Oct 2026, because a month it needs was never published.");
-  assert.equal(gapNote(item, "2025-11", "2026-11"), "Core CPI has no three-month rate for Jan 2026, and no 12-month rate for Oct 2026, because a month it needs was never published.");
-  assert.equal(gapNote(item, "2019-01", "2024-12"), "");
+
+test("quarters and the table of rates left empty", async () => {
+  const { gapRows, quarterEnd, quarterName } = await import("../src/lib/pulse.js");
+  assert.equal(quarterEnd("2026Q3"), "2026-09");
+  assert.equal(quarterName("2026Q1"), "Q1 2026");
+  const paths = [{ name: "Core CPI",
+    rows: [["2025-09", 1, 1], ["2025-10", null, null], ["2026-01", null, 1], ["2026-10", 1, null]].map(([month, short, year]) => ({ month, short, year })),
+    quarters: [{ quarter: "2025Q3", month: "2025-09", qq: 1, yy: 1 }, { quarter: "2026Q1", month: "2026-03", qq: null, yy: 2 }] }];
+  assert.deepEqual(gapRows(paths, "2021-01", "2026-11"), [["Core CPI", "Oct 2025", "3m ann., y/y"], ["Core CPI", "Jan 2026", "3m ann."], ["Core CPI", "Oct 2026", "y/y"]]);
+  assert.deepEqual(gapRows(paths, "2025-11", "2026-06"), [["Core CPI", "Jan 2026", "3m ann."]]);
+  assert.deepEqual(gapRows(paths, "2021-01", "2026-11", "q"), [["Core CPI", "Q1 2026", "q/q ann."]]);
+  assert.deepEqual(gapRows(paths, "2019-01", "2024-12"), []);
 });

@@ -41,7 +41,8 @@ def test_quarters_need_all_three_months():
     levels = {m: 100 * 1.003 ** i for i, m in enumerate(months)}
     levels["2025-10"] = None  # never published
     q = rates.quarters(levels, levels)
-    assert "2025Q4" not in q and q["2026Q1"]["qq"] is None  # no previous quarter to compare
+    assert q["2025Q4"] == {"qq": None, "yy": None}  # incomplete: kept as a gap, with no rates
+    assert q["2026Q1"]["qq"] is None  # no previous quarter to compare
     assert q["2026Q2"]["qq"] == pytest.approx((1.003 ** 12 - 1) * 100)
     assert q["2025Q3"]["yy"] == pytest.approx((1.003 ** 12 - 1) * 100)
     assert min(q) == "2025Q1"  # the first year has no y/y

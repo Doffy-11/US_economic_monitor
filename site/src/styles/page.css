@@ -197,3 +197,7 @@ button.link:hover { text-decoration-color: currentColor; }
 .overview h3 a::after { content: " →"; color: var(--ink-2); }
 .overview ul { margin: 0.35rem 0 0; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .overview li + li { margin-top: 0.3rem; }
+
+/* One descriptive line under a figure subtitle. */
+.howto { margin: 0.3rem 0 0; font-size: 0.875rem; color: var(--ink-2); }
+.howto b { font-weight: 600; color: var(--ink); }
