@@ -3,7 +3,7 @@
 import * as Plot from "@observablehq/plot";
 import { points } from "./format.js";
 import * as text from "./moved.js";
-import { setParam } from "./ranges.js";
+import * as url from "./url.js";
 import { el, onWidth, reports } from "./svg.js";
 import * as fig from "./figure.js";
 
@@ -84,11 +84,10 @@ function fillTable(m) {
 
 /* ---- Switches, kept in the address ---- */
 
-const query = new URLSearchParams(location.search);
 const state = {
-  index: query.get("index") === "pce" ? "pce" : "cpi",
-  basis: query.get("basis") === "headline" ? "headline" : "core",
-  all: query.get("components") === "all",
+  index: url.get("moved-index", ["cpi", "pce"], "cpi"),
+  basis: url.get("moved-basis", ["core", "headline"], "core"),
+  all: url.get("moved-components", ["all"], "") === "all",
 };
 
 function draw() {
@@ -110,9 +109,9 @@ function draw() {
 }
 
 function save() {
-  setParam("index", state.index, "cpi");
-  setParam("basis", state.basis, "core");
-  setParam("components", state.all ? "all" : "", "");
+  url.set("moved-index", state.index, "cpi");
+  url.set("moved-basis", state.basis, "core");
+  url.set("moved-components", state.all ? "all" : "", "");
   draw();
 }
 for (const button of document.querySelectorAll("#moved-switch button")) {

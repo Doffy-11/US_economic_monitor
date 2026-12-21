@@ -112,7 +112,7 @@ function drawPath(range) {
   }
 }
 
-const draw = rangeButtons("pulse-ranges", "range", drawPath);
+const draw = rangeButtons("pulse-ranges", "pulse-range", drawPath);
 onWidth(document.getElementById("pulse-dots"), (width) => {
   drawDots(width);
   draw();

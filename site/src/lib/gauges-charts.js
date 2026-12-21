@@ -56,4 +56,4 @@ function draw(range) {
   }
 }
 
-onWidth(document.querySelector("#gauges .grid"), rangeButtons("gauges-ranges", "gauges", draw));
+onWidth(document.querySelector("#gauges .grid"), rangeButtons("gauges-ranges", "gauges-range", draw));

@@ -4,7 +4,8 @@ import * as Plot from "@observablehq/plot";
 import { counts, gaps, moveNotes, name, percent, rows } from "./breadth.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
-import { rangeButtons, setParam, start } from "./ranges.js";
+import { rangeButtons, start } from "./ranges.js";
+import * as url from "./url.js";
 import { el, onWidth } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("breadth-data").textContent);
@@ -12,9 +13,11 @@ const T = page.thresholds;
 const toDate = (key) => new Date(`${key}-01T00:00:00Z`);
 const next = (date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
 const mid = (r) => new Date((+r.date + +next(r.date)) / 2);
-const query = new URLSearchParams(location.search);
 // PCE first: finer categories and a denominator that does not change (docs/METHODS.md).
-const state = { family: query.get("index") === "cpi" ? "cpi" : "pce", scope: query.get("scope") === "ex" ? "core_ex_shelter" : "core" };
+const state = {
+  family: url.get("breadth-index", ["cpi", "pce"], "pce"),
+  scope: url.get("breadth-scope", ["core", "ex"], "core") === "ex" ? "core_ex_shelter" : "core",
+};
 const byId = (id) => document.getElementById(id);
 
 function chart(holder, data, lines, label) {
@@ -72,12 +75,12 @@ function draw(range) {
   byId("breadth-count-caption").textContent = `${name(m)}: share with a 3-month rate above the 12-month rate, latest 13 months, weighted by spending and counting each category once.`;
 }
 
-const redraw = rangeButtons("breadth-ranges", "breadth", draw);
+const redraw = rangeButtons("breadth-ranges", "breadth-range", draw);
 for (const button of document.querySelectorAll("#breadth-switch button")) {
   button.addEventListener("click", () => {
     state[button.name] = button.value;
-    setParam("index", state.family, "pce");
-    setParam("scope", state.scope === "core" ? "core" : "ex", "core");
+    url.set("breadth-index", state.family, "pce");
+    url.set("breadth-scope", state.scope === "core" ? "core" : "ex", "core");
     redraw();
   });
 }

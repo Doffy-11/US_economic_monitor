@@ -1,6 +1,7 @@
 // Period buttons shared by the time charts. The choice is kept in the address, so a link
 // reproduces the view.
 import { shift } from "./format.js";
+import * as url from "./url.js";
 
 export const RANGES = [
   { id: "1y", label: "1 year", from: (last) => shift(last, -12) },
@@ -11,18 +12,10 @@ export const RANGES = [
 export const DEFAULT_RANGE = "5y";
 export const start = (id, last) => RANGES.find((r) => r.id === id).from(last);
 
-export function setParam(key, value, usual) {
-  const url = new URL(location.href);
-  if (value === usual) url.searchParams.delete(key);
-  else url.searchParams.set(key, value);
-  history.replaceState(null, "", url);
-}
-
 /** Wire a row of period buttons; returns a function that redraws with the current choice. */
-export function rangeButtons(id, param, draw) {
+export function rangeButtons(id, name, draw) {
   const buttons = [...document.querySelectorAll(`#${id} button`)];
-  const asked = new URLSearchParams(location.search).get(param);
-  let current = RANGES.some((r) => r.id === asked) ? asked : DEFAULT_RANGE;
+  let current = url.get(name, RANGES.map((r) => r.id), DEFAULT_RANGE);
   const redraw = () => {
     for (const b of buttons) b.setAttribute("aria-pressed", String(b.value === current));
     draw(current);
@@ -30,7 +23,7 @@ export function rangeButtons(id, param, draw) {
   for (const button of buttons) {
     button.addEventListener("click", () => {
       current = button.value;
-      setParam(param, current, DEFAULT_RANGE);
+      url.set(name, current, DEFAULT_RANGE);
       redraw();
     });
   }

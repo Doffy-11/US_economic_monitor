@@ -79,6 +79,8 @@ General publication conventions; no institution's logos, colour bars, fonts or h
 - **Scenarios** sit on the light gray shading, labelled "Scenarios", and the section carries the
   label "Arithmetic scenarios, not forecasts".
 - Each line chart has hover values, and a row of period buttons where it shows time.
+- Every setting is kept in the address under a name that starts with its section
+  (`site/src/lib/url.js`), so a link reproduces the view; defaults are left out of the address.
 - The release note opens the page; the footer holds the disclaimer, sources, licences and links.
 - Tables sit behind a "Show all" toggle.
 
