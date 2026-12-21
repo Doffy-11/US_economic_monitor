@@ -40,3 +40,11 @@ test("a note shows only for the latest release", () => {
   assert.equal(current(notes, "moved", "2026-12-10"), undefined);
   assert.equal(current(notes, "pulse", null), null ?? undefined);
 });
+
+test("the Figure 2 gap note names only months inside the period shown", async () => {
+  const { gapNote } = await import("../src/lib/pulse.js");
+  const item = { months: [["2025-09", 1, 1], ["2025-10", null, null], ["2026-01", null, 1], ["2026-10", 1, null]].map(([month, a, b]) => ({ month, 3: a, 12: b })) };
+  assert.equal(gapNote(item, "2021-01", "2026-11"), "Core CPI has no three-month rate for Oct 2025 and Jan 2026, and no 12-month rate for Oct 2025 and Oct 2026, because a month it needs was never published.");
+  assert.equal(gapNote(item, "2025-11", "2026-11"), "Core CPI has no three-month rate for Jan 2026, and no 12-month rate for Oct 2026, because a month it needs was never published.");
+  assert.equal(gapNote(item, "2019-01", "2024-12"), "");
+});

@@ -15,7 +15,7 @@ const payload = {
   move_points: file.move_points,
   measures: Object.fromEntries(ids.map((id) => {
     const { components, attribution, ...rest } = file.measures[id];
-    return [id, rest];
+    return [id, { ...rest, top: { name: components[0].name, share: components[0].share } }];
   })),
 };
 ---
@@ -39,7 +39,7 @@ const payload = {
     <legend>Your threshold</legend>
     <p class="controls-note">Optional; adds a line to Figure 5.</p>
     <label class="control">
-      <span>Share of spending above</span>
+      <span>Inflation threshold</span>
       <input type="range" id="breadth-custom" min={file.custom_range[0]} max={file.custom_range[1]} step={file.custom_range[2]} value={file.custom_range[0]} aria-describedby="breadth-custom-value" />
       <output id="breadth-custom-value" for="breadth-custom">not set</output>
     </label>
@@ -47,11 +47,21 @@ const payload = {
   </fieldset>
 
   <figure class="first">
-    <h3>{titles.above}</h3>
+    <h3 id="breadth-above-title">{titles.above}</h3>
     <p class="subtitle"><span class="breadth-name">Core PCE</span>. Percent of core spending on the finest published categories whose 12-month inflation is above each threshold.</p>
     <Ranges id="breadth-ranges" />
     <div id="breadth-above"><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
-    <p class="note"><b>Note:</b> Share of core spending on categories whose 12-month inflation is above each threshold. <span id="breadth-above-counts"></span> <span id="breadth-rent" hidden>{text.rentNote(file)} </span>{text.largest(file)}</p>
+    <p class="note"><b>Note:</b> Share of core spending on categories whose 12-month inflation is above each threshold. <span id="breadth-above-counts"></span> <span id="breadth-rent" hidden>{text.rentNote(file)} </span><span id="breadth-largest">{text.largest(file.measures.pce_core, file.measures.pce_core.components[0])}</span></p>
+    <details id="breadth-moves">
+      <summary></summary>
+      <div class="scroll">
+        <table>
+          <caption class="subtitle" id="breadth-moves-caption"></caption>
+          <thead><tr><th scope="col">Month</th><th scope="col">Threshold</th><th scope="col">Category</th><th scope="col">Points</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
     <p class="source"><b>Source:</b> {attributions}; shares are our calculation.</p>
     <p class="csv"><button type="button" class="link" data-csv-view="breadth-above">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>
@@ -84,7 +94,7 @@ const payload = {
         </div>
       ))}
     </details>
-    <p class="note"><b>Note:</b> Share of core spending on categories whose 3-month annualized rate is above their 12-month rate; the share by category count is under “Show all”. <span id="breadth-faster-counts"></span> 3-month rates are seasonally adjusted where an adjusted index exists; 12-month CPI rates are not.</p>
+    <p class="note"><b>Note:</b> Share of core spending on categories whose 3-month annualized rate is above their 12-month rate. Gray line: 50%, half of core spending; the share by category count is under “Show all”. <span id="breadth-faster-counts"></span> 3-month rates are seasonally adjusted where an adjusted index exists; 12-month CPI rates are not.</p>
     <p class="source"><b>Source:</b> {attributions}; shares are our calculation.</p>
     <p class="csv"><button type="button" class="link" data-csv-view="breadth-faster">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>

@@ -1,7 +1,7 @@
 // Draws the breadth charts for the chosen index and scope: shares above each threshold, and the
 // share with a 3-month rate above the 12-month rate. The switches are kept in the address.
 import * as Plot from "@observablehq/plot";
-import { counts, customShares, gaps, moveNotes, name, percent, rows } from "./breadth.js";
+import { counts, customShares, gaps, largest, moveRows, name, percent, rows, titles } from "./breadth.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
 import { rangeButtons, within } from "./ranges.js";
@@ -36,7 +36,7 @@ function loadCustom() {
 }
 const byId = (id) => document.getElementById(id);
 
-function chart(holder, data, lines, label) {
+function chart(holder, data, lines, label, refs = [0, 100]) {
   const width = Math.max(260, Math.floor(holder.clientWidth));
   const latest = data.findLast((r) => lines.some((l) => r[l.key] !== null));
   const items = lines.map((l, i) => ({ ...l, ...fig.SERIES[i] }));
@@ -52,7 +52,7 @@ function chart(holder, data, lines, label) {
     y: { domain: [0, 100], label: null },
     marks: [
       fig.timeAxis(dates, month), fig.yAxis("Share of core spending (%)", (d) => d), fig.axisLines(),
-      fig.reference([0, 100]),
+      fig.reference(refs),
       Plot.ruleX(data, Plot.pointerX({ x: mid, stroke: "var(--rule)" })),
       ...items.map((s) => fig.line(data, { x: mid, y: (r) => r[s.key] ?? NaN }, s)),
       ends,
@@ -85,8 +85,25 @@ function draw(span) {
   const aboveLines = T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%` }));
   if (custom) aboveLines.push({ key: "custom", label: `above ${state.custom}%` });
   chart(byId("breadth-above"), data, aboveLines, `${name(m)}: share of core spending with 12-month inflation above each threshold; the numbers are in the CSV file`);
-  chart(byId("breadth-faster"), data, [{ key: "above", label: "3-month above 12-month" }], `${name(m)}: share of core spending with a 3-month rate above its 12-month rate; the numbers are in the CSV file`);
-  byId("breadth-above-counts").textContent = [counts(m, "above"), gaps(m, T, span.from, "above", span.to), moveNotes(m, span.from, page.move_points, span.to)].filter(Boolean).join(" ");
+  chart(byId("breadth-faster"), data, [{ key: "above", label: "3-month above 12-month" }], `${name(m)}: share of core spending with a 3-month rate above its 12-month rate; the numbers are in the CSV file`, [0, 50, 100]);
+  byId("breadth-above-title").textContent = titles(T, custom ? state.custom : null).above;
+  byId("breadth-largest").textContent = largest(m, m.top);
+  const moves = moveRows(m, span.from, span.to);
+  const box = byId("breadth-moves");
+  box.hidden = !moves.length;
+  box.querySelector("summary").textContent = `Moves over ${page.move_points} points in the period shown (${moves.length})`;
+  byId("breadth-moves-caption").textContent = `${name(m)}: months in which the share above a threshold moved more than ${page.move_points} points from the previous month with a value. Category: the one that explains more than half of the move.`;
+  box.querySelector("tbody").replaceChildren(...moves.map((cells) => {
+    const tr = document.createElement("tr");
+    cells.forEach((cell, i) => {
+      const node = document.createElement(i ? "td" : "th");
+      if (!i) node.scope = "row";
+      node.textContent = cell;
+      tr.append(node);
+    });
+    return tr;
+  }));
+  byId("breadth-above-counts").textContent = [counts(m, "above"), gaps(m, T, span.from, "above", span.to)].filter(Boolean).join(" ");
   byId("breadth-faster-counts").textContent = [counts(m, "faster"), gaps(m, T, span.from, "faster", span.to)].filter(Boolean).join(" ");
   byId("breadth-rent").hidden = m.family !== "cpi" || !m.rent_share;
   // the unweighted share, in the detail table

@@ -15,11 +15,18 @@ test("presets end at the latest month and start no earlier than the data", () =>
 
 test("a custom span is kept, clamped to the data, and never narrower than the minimum", () => {
   assert.deepEqual(span("2019-03_2024-06", FIRST, LAST), { id: "2019-03_2024-06", preset: false, from: "2019-03", to: "2024-06" });
-  assert.equal(span("1990-01_2030-12", FIRST, LAST).id, `${FIRST}_${LAST}`);
+  assert.equal(span("1990-01_2030-12", FIRST, LAST).id, `${FIRST}_latest`);
   assert.equal(span("2024-01_2024-03", FIRST, LAST).id, "2024-01_2025-01");
-  assert.equal(span("2026-08_2026-10", FIRST, LAST).id, `2025-11_${LAST}`);
+  assert.equal(span("2026-08_2026-10", FIRST, LAST).id, "2025-11_latest");
   const n = (s) => (s.to.slice(0, 4) - s.from.slice(0, 4)) * 12 + (s.to.slice(5) - s.from.slice(5));
   for (const v of ["2024-01_2024-02", "2026-10_2026-11", "1999-01_2000-02"]) assert.ok(n(span(v, FIRST, LAST)) >= MIN_SPAN, v);
+});
+
+test("a span ending at the latest month moves forward with new data", () => {
+  assert.deepEqual(span("2019-03_2026-11", FIRST, LAST), { id: "2019-03_latest", preset: false, from: "2019-03", to: LAST });
+  assert.deepEqual(span("2019-03_latest", FIRST, "2027-02"), { id: "2019-03_latest", preset: false, from: "2019-03", to: "2027-02" });
+  assert.equal(span("2026-06_latest", FIRST, LAST).id, "2025-11_latest");
+  assert.equal(valid("latest_2020-01"), false);
 });
 
 test("anything else in the address falls back to the default", () => {

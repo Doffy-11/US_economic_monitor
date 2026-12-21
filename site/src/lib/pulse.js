@@ -29,8 +29,14 @@ export const TITLES = {
 };
 
 /** Months since `from` with no rate at `horizon`, as "Oct 2025 and Jan 2026". */
-export function missing(item, horizon, from = "0000-01") {
-  return list(item.months.filter((m) => m.month >= from && m[horizon] === null).map((m) => month(m.month)));
+export function missing(item, horizon, from = "0000-01", to = "9999-12") {
+  return list(item.months.filter((m) => m.month >= from && m.month <= to && m[horizon] === null).map((m) => month(m.month)));
+}
+
+/** Figure 2 note: the core CPI months with no rate, inside the period shown only. */
+export function gapNote(item, from, to) {
+  const gaps = [3, 12].map((h) => [h, missing(item, h, from, to)]).filter(([, months]) => months);
+  return gaps.length ? `Core CPI has no ${gaps.map(([h, m]) => `${h === 3 ? "three" : "12"}-month rate for ${m}`).join(", and no ")}, because a month it needs was never published.` : "";
 }
 
 export function rowReadout(item, years) {

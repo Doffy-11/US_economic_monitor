@@ -176,3 +176,7 @@ button.link:hover { text-decoration-color: currentColor; }
 .span-track input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--s1); outline-offset: 2px; }
 .span-track input:focus-visible::-moz-range-thumb { outline: 2px solid var(--s1); outline-offset: 2px; }
 .controls-note { flex-basis: 100%; margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
+
+/* One key for a figure of small multiples. */
+.figure-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--ink); }
+.figure-key span { display: inline-flex; align-items: center; gap: 0.4rem; }

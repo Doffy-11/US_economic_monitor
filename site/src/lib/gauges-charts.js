@@ -15,6 +15,24 @@ const last = Object.values(page.series).map((s) => s.as_of).sort().at(-1);
 
 const first = Object.values(page.series).map((s) => s.months[0][0]).sort()[0];
 
+/** One key for the whole figure, above its panels, in place of a legend in every panel. */
+function key(holder) {
+  const svg = "http://www.w3.org/2000/svg";
+  holder.replaceChildren(...ITEMS.map((item) => {
+    const entry = document.createElement("span");
+    const sample = document.createElementNS(svg, "svg");
+    sample.setAttribute("width", "24");
+    sample.setAttribute("height", "10");
+    sample.setAttribute("aria-hidden", "true");
+    const line = document.createElementNS(svg, "line");
+    for (const [k, v] of Object.entries({ x1: 0, x2: 24, y1: 5, y2: 5, stroke: item.stroke, "stroke-width": item.width, "stroke-dasharray": item.dash ?? "none" })) line.setAttribute(k, v);
+    sample.append(line);
+    entry.append(sample, ` ${item.label}${item.key === "short" ? ", annualized" : ""}`);
+    return entry;
+  }));
+}
+for (const holder of document.querySelectorAll("#gauges .figure-key")) key(holder);
+
 function draw(span) {
   for (const group of document.querySelectorAll("[data-gauges]")) {
     const panels = [...group.querySelectorAll(".panel")];
@@ -39,9 +57,8 @@ function draw(span) {
       const end = data.findLast((r) => r.year !== null && r.short !== null) ?? data.at(-1);
       const readout = panel.querySelector(".readout");
       const say = (r) => `${month(r.month)}: 12-month ${rate(r.year)}, 3-month ${rate(r.short)}`;
-      const points = ITEMS.flatMap((l) => data.filter((r) => r[l.key] !== null).map((r) => [r.date, r[l.key]]));
       const figure = Plot.plot({
-        width: Math.max(240, Math.floor(panel.clientWidth)), height: 200, marginLeft: 40, marginRight: 70, marginTop: 30, marginBottom: 24, style: fig.style,
+        width: Math.max(240, Math.floor(panel.clientWidth)), height: 200, marginLeft: 40, marginRight: 12, marginTop: 30, marginBottom: 24, style: fig.style,
         ariaLabel: `${panelName(s)}: 12-month and 3-month annualized rates; the numbers are in the CSV file`,
         x: { type: "utc", domain: dates, label: null },
         y: { domain: domains[s.part], label: null },
@@ -51,7 +68,6 @@ function draw(span) {
           domains[s.part][0] < 0 ? fig.reference([0]) : null,
           Plot.ruleX(data, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
           ...ITEMS.map((l) => fig.line(data, { x: "date", y: (r) => r[l.key] ?? NaN }, l)),
-          fig.legend(ITEMS, points, ITEMS.map((l) => [end.date, end[l.key]])),
         ],
       });
       readout.textContent = say(end);

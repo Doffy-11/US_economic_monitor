@@ -14,8 +14,9 @@ export const DEFAULT_RANGE = "5y";
 export const MIN_SPAN = 12; // months between the two handles
 export const start = (id, last) => RANGES.find((r) => r.id === id).from(last);
 
-const CUSTOM = /^(\d{4}-(0[1-9]|1[0-2]))_(\d{4}-(0[1-9]|1[0-2]))$/;
-export const valid = (v) => RANGES.some((r) => r.id === v) || (CUSTOM.test(v ?? "") && v.slice(0, 7) < v.slice(8));
+// A custom span: "2019-03_2024-06", or "2019-03_latest" to move forward with new data.
+const CUSTOM = /^(\d{4}-(0[1-9]|1[0-2]))_(\d{4}-(0[1-9]|1[0-2])|latest)$/;
+export const valid = (v) => RANGES.some((r) => r.id === v) || (CUSTOM.test(v ?? "") && (v.slice(8) === "latest" || v.slice(0, 7) < v.slice(8)));
 const months = (a, b) => (b.slice(0, 4) - a.slice(0, 4)) * 12 + (b.slice(5, 7) - a.slice(5, 7));
 
 /**
@@ -30,13 +31,13 @@ export function span(value, first, last) {
   }
   if (!valid(value)) return span(DEFAULT_RANGE, first, last);
   let [from, to] = [value.slice(0, 7), value.slice(8)];
-  if (to > last) to = last;
+  if (to === "latest" || to > last) to = last;
   if (from < first) from = first;
   if (months(from, to) < MIN_SPAN) {
     to = shift(from, MIN_SPAN) > last ? last : shift(from, MIN_SPAN);
     from = months(from, to) < MIN_SPAN ? (shift(to, -MIN_SPAN) < first ? first : shift(to, -MIN_SPAN)) : from;
   }
-  return { id: `${from}_${to}`, preset: false, from, to };
+  return { id: `${from}_${to === last ? "latest" : to}`, preset: false, from, to };
 }
 
 /** A span is inside it: the month filter every chart and CSV table uses. */
@@ -73,6 +74,8 @@ export function rangeButtons(id, name, draw, bounds) {
   };
   const redraw = () => {
     place();
+    // An older link ending at the latest month is rewritten as "latest", so it moves forward.
+    if (!current.preset && value !== current.id) url.set(name, (value = current.id), DEFAULT_RANGE);
     draw(current);
   };
   for (const button of buttons) {

@@ -98,4 +98,8 @@ Figures 2, 5 and 6 (one slider for both) and 10-11 have a two-handle month slide
 period buttons. It shares the figure's address setting: a preset (`5y`) or a span
 (`2019-03_2024-06`). The handles stay at least 12 months apart and are clamped to the data.
 Pressing a period button returns to a preset. The CSV of the view holds exactly the months shown.
-A shared span is fixed: it does not move forward when new data arrive.
+A span that ends at the latest month is stored as `2019-03_latest` and moves forward with new
+data; a span that ends earlier stays fixed. Older links ending at the latest month are rewritten.
+
+Figures of small multiples (10 and 11) carry one key above the panels, not a legend per panel.
+Large moves in breadth are a collapsible table under Figure 5, for the selected index only.

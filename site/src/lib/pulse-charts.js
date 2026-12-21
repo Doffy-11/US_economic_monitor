@@ -2,7 +2,7 @@
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
-import { rowReadout } from "./pulse.js";
+import { rowReadout, gapNote } from "./pulse.js";
 import { rangeButtons, within } from "./ranges.js";
 import { register } from "./csv.js";
 import { pulseHorizons, pulseRates } from "./tables.js";
@@ -86,6 +86,8 @@ const bounds = () => ({ first: page.paths.map((p) => p.rows[0].month).sort()[0],
 
 function drawPath(span) {
   register("pulse-rates", () => pulseRates(page.paths, span));
+  const cpi = page.paths.find((p) => p.id === "cpi_core");
+  document.getElementById("pulse-gaps").textContent = gapNote({ months: cpi.rows.map((r) => ({ month: r.month, 3: r.short, 12: r.year })) }, span.from, span.to);
   const paths = page.paths.map((p) => ({ ...p, rows: p.rows.filter((r) => within(span)(r.month)).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) })) }));
   const all = paths.flatMap((p) => p.rows.flatMap((r) => [r.short, r.year])).filter((v) => v !== null);
   const domain = [Math.min(0, Math.floor(Math.min(...all))), Math.ceil(Math.max(...all))];
