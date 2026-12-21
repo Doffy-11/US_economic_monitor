@@ -41,7 +41,7 @@ const payload = {
     <div id="breadth-above"><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
     <p class="note"><b>Note:</b> Share of core spending on categories whose 12-month inflation is above each threshold. <span id="breadth-above-counts"></span> <span id="breadth-rent" hidden>{text.rentNote(file)} </span>{text.largest(file)}</p>
     <p class="source"><b>Source:</b> {attributions}; shares are our calculation.</p>
-    <p class="csv"><a href={csv} download>Download CSV</a></p>
+    <p class="csv"><button type="button" class="link" data-csv-view="breadth-above">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>
 
   <figure>
@@ -74,7 +74,7 @@ const payload = {
     </details>
     <p class="note"><b>Note:</b> Share of core spending on categories whose 3-month annualized rate is above their 12-month rate; the share by category count is under “Show all”. <span id="breadth-faster-counts"></span> 3-month rates are seasonally adjusted where an adjusted index exists; 12-month CPI rates are not.</p>
     <p class="source"><b>Source:</b> {attributions}; shares are our calculation.</p>
-    <p class="csv"><a href={csv} download>Download CSV</a></p>
+    <p class="csv"><button type="button" class="link" data-csv-view="breadth-faster">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>
 
   <script type="application/json" id="breadth-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />

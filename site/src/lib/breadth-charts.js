@@ -5,6 +5,8 @@ import { counts, gaps, moveNotes, name, percent, rows } from "./breadth.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
 import { rangeButtons, start } from "./ranges.js";
+import { register } from "./csv.js";
+import { breadthAbove, breadthFaster } from "./tables.js";
 import * as url from "./url.js";
 import { el, onWidth } from "./svg.js";
 
@@ -55,6 +57,8 @@ function draw(range) {
   const from = start(range, m.as_of);
   const data = rows(m, T).filter((r) => r.month >= from).map((r) => ({ ...r, date: toDate(r.month), ...Object.fromEntries(T.map((t, i) => [`t${i}`, r.shares[i]])) }));
   for (const node of document.querySelectorAll(".breadth-name")) node.textContent = name(m);
+  register("breadth-above", () => breadthAbove(m, T, from, range));
+  register("breadth-faster", () => breadthFaster(m, T, from, range));
   chart(byId("breadth-above"), data, T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%` })), `${name(m)}: share of core spending with 12-month inflation above each threshold; the numbers are in the CSV file`);
   chart(byId("breadth-faster"), data, [{ key: "above", label: "3-month above 12-month" }], `${name(m)}: share of core spending with a 3-month rate above its 12-month rate; the numbers are in the CSV file`);
   byId("breadth-above-counts").textContent = [counts(m, "above"), gaps(m, T, from, "above"), moveNotes(m, from, page.move_points)].filter(Boolean).join(" ");

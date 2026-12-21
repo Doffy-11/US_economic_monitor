@@ -4,6 +4,8 @@ import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
 import { rowReadout } from "./pulse.js";
 import { rangeButtons, start } from "./ranges.js";
+import { register } from "./csv.js";
+import { pulseHorizons, pulseRates } from "./tables.js";
 import { el, onWidth, reports } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("pulse-data").textContent);
@@ -83,6 +85,7 @@ const say = (row) => `${month(row.month)}: 12-month ${rate(row.year)}, 3-month $
 function drawPath(range) {
   const last = page.paths.map((p) => p.asOf).sort().at(-1);
   const from = start(range, last);
+  register("pulse-rates", () => pulseRates(page.paths, from, range));
   const paths = page.paths.map((p) => ({ ...p, rows: p.rows.filter((r) => r.month >= from).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) })) }));
   const all = paths.flatMap((p) => p.rows.flatMap((r) => [r.short, r.year])).filter((v) => v !== null);
   const domain = [Math.min(0, Math.floor(Math.min(...all))), Math.ceil(Math.max(...all))];
@@ -112,6 +115,7 @@ function drawPath(range) {
   }
 }
 
+register("pulse-horizons", () => pulseHorizons(page.measures, page.years));
 const draw = rangeButtons("pulse-ranges", "pulse-range", drawPath);
 onWidth(document.getElementById("pulse-dots"), (width) => {
   drawDots(width);

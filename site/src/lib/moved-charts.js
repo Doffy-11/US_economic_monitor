@@ -3,6 +3,8 @@
 import * as Plot from "@observablehq/plot";
 import { points } from "./format.js";
 import * as text from "./moved.js";
+import { register } from "./csv.js";
+import { movedComponents, movedGroups } from "./tables.js";
 import * as url from "./url.js";
 import { el, onWidth, reports } from "./svg.js";
 import * as fig from "./figure.js";
@@ -106,6 +108,8 @@ function draw() {
   rangeChart(byId("groups-chart"), byId("groups-readout"), [text.totalRow(m), ...m.groups], width, color);
   rangeChart(byId("components-chart"), byId("components-readout"), text.componentRows(m, state.all), width, color);
   fillTable(m);
+  register("moved-groups", () => movedGroups(m));
+  register("moved-components", () => movedComponents(m, state.all));
 }
 
 function save() {

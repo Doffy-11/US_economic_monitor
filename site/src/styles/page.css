@@ -145,3 +145,8 @@ figure .note, figure .csv { color: var(--ink-2); font-size: 0.75rem; line-height
 figure .note + .source { margin-top: 0.2rem; }
 figure .note b, figure .source b { color: var(--ink); font-weight: 600; }
 figure .csv { margin-top: 0.3rem; }
+button.link {
+  appearance: none; background: none; border: 0; padding: 0; color: var(--ink); font: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--ink-2); text-underline-offset: 0.18em;
+}
+button.link:hover { text-decoration-color: currentColor; }

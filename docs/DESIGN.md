@@ -62,7 +62,8 @@ General publication conventions; no institution's logos, colour bars, fonts or h
 - **Title:** plain bold text above the chart, "Figure N. <descriptive title>", numbered through
   the page. It says what is shown, never what it means. The subtitle gives units and period.
 - **Under the chart:** a "Note:" line (definitions, units, sample, gaps), a "Source:" line,
-  then the CSV link.
+  then "Download this view (CSV)", built in the browser from exactly what the figure shows
+  (range, switches and settings), and "All data (CSV)", the pipeline's full file.
 - **Axes:** bold axis label above the y axis (or under the x axis), small gray tick labels, thin
   axis lines on the left and bottom, no gridlines.
 - **Reference lines** (0, the 2% goal, 100): solid medium gray. No dashed reference lines; dashes

@@ -4,6 +4,8 @@ import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
 import { panelName } from "./gauges.js";
 import { rangeButtons, start } from "./ranges.js";
+import { register } from "./csv.js";
+import { gauges } from "./tables.js";
 import { onWidth } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("gauges-data").textContent);
@@ -15,6 +17,8 @@ function draw(range) {
   const from = start(range, last);
   for (const group of document.querySelectorAll("[data-gauges]")) {
     const panels = [...group.querySelectorAll(".panel")];
+    const ids = panels.map((p) => p.dataset.series);
+    register(`gauges-${group.dataset.gauges}`, () => gauges(page.series, ids, from, range, group.dataset.gauges));
     const rows = Object.fromEntries(panels.map((p) => {
       const s = page.series[p.dataset.series];
       return [p.dataset.series, s.months.filter(([m]) => m >= from).map(([m, short, year]) => ({ month: m, date: toDate(m), short, year }))];

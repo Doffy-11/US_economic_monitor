@@ -68,7 +68,7 @@ const rest = "Point at or tap a row for its numbers.";
     </details>
     <p class="note"><b>Note:</b> The number in each dot is the horizon in months; dots for 3 and 12 months are filled. Core in blue, headline in gray. Black tick: the measure’s own {years} average. Gray line: {file.goal}%, the Federal Reserve’s goal, defined for headline PCE. CPI over 12 months is not seasonally adjusted; all other rates are.</p>
     <p class="source"><b>Source:</b> {attributions}; our calculation.</p>
-    <p class="csv"><a href={csv} download>Download CSV</a></p>
+    <p class="csv"><button type="button" class="link" data-csv-view="pulse-horizons">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>
 
   <figure>
@@ -86,7 +86,7 @@ const rest = "Point at or tap a row for its numbers.";
     </div>
     <p class="note"><b>Note:</b> Core excludes food and energy. Percent change over the latest 3 months, annualized, and over 12 months. Seasonally adjusted, except 12-month CPI. Gray line: {file.goal}%. {gapNote}</p>
     <p class="source"><b>Source:</b> {attributions}; our calculation.</p>
-    <p class="csv"><a href={csv} download>Download CSV</a></p>
+    <p class="csv"><button type="button" class="link" data-csv-view="pulse-rates">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>
 
   <script type="application/json" id="pulse-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />

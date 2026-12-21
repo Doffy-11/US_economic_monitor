@@ -3,6 +3,8 @@ import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
 import { two } from "./path.js";
+import { register } from "./csv.js";
+import { pathLeaving, pathNeeded, pathScenarios } from "./tables.js";
 import { el, onWidth } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("path-data").textContent);
@@ -79,6 +81,9 @@ function scenarios(panel, m) {
   panel.querySelector(".plot").replaceChildren(figure);
 }
 
+register("path-leaving", () => pathLeaving(page.measures));
+register("path-scenarios", () => pathScenarios(page.measures));
+register("path-needed", () => pathNeeded(page.measures));
 onWidth(document.querySelector("#path .panels"), () => {
   for (const panel of document.querySelectorAll("[data-leaving]")) leaving(panel, page.measures[panel.dataset.leaving]);
   for (const panel of document.querySelectorAll("[data-scenario]")) scenarios(panel, page.measures[panel.dataset.scenario]);
