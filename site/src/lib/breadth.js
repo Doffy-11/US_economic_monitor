@@ -70,3 +70,10 @@ export function largest(file) {
   });
   return `Largest categories: ${list(top)}.`;
 }
+
+/** {month: share} for one custom threshold, from breadth_custom.json; null where no rate exists. */
+export function customShares(file, key, threshold) {
+  const i = file.thresholds.indexOf(threshold);
+  if (i < 0) return null;
+  return Object.fromEntries(Object.entries(file.measures[key]).map(([m, v]) => [m, v === null ? null : v[i]]));
+}

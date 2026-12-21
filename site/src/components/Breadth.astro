@@ -11,6 +11,7 @@ const csv = `${import.meta.env.BASE_URL}data/breadth.csv`.replace("//", "/");
 const titles = text.titles(file.thresholds);
 const payload = {
   thresholds: file.thresholds,
+  custom_range: file.custom_range,
   move_points: file.move_points,
   measures: Object.fromEntries(ids.map((id) => {
     const { components, attribution, ...rest } = file.measures[id];
@@ -33,6 +34,16 @@ const payload = {
       <button type="button" name="scope" value="core_ex_shelter" aria-pressed="false">Core excluding shelter</button>
     </div>
   </div>
+
+  <fieldset class="controls" id="breadth-controls">
+    <legend>Your threshold <span class="asof">optional; adds a line to Figure 5</span></legend>
+    <label class="control">
+      <span>Share of spending above</span>
+      <input type="range" id="breadth-custom" min={file.custom_range[0]} max={file.custom_range[1]} step={file.custom_range[2]} value={file.custom_range[0]} aria-describedby="breadth-custom-value" />
+      <output id="breadth-custom-value" for="breadth-custom">not set</output>
+    </label>
+    <button type="button" class="link" id="breadth-custom-reset">Remove</button>
+  </fieldset>
 
   <figure class="first">
     <h3>{titles.above}</h3>

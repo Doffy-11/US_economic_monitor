@@ -1,7 +1,7 @@
 // Draws the breadth charts for the chosen index and scope: shares above each threshold, and the
 // share with a 3-month rate above the 12-month rate. The switches are kept in the address.
 import * as Plot from "@observablehq/plot";
-import { counts, gaps, moveNotes, name, percent, rows } from "./breadth.js";
+import { counts, customShares, gaps, moveNotes, name, percent, rows } from "./breadth.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
 import { rangeButtons, start } from "./ranges.js";
@@ -15,11 +15,25 @@ const T = page.thresholds;
 const toDate = (key) => new Date(`${key}-01T00:00:00Z`);
 const next = (date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
 const mid = (r) => new Date((+r.date + +next(r.date)) / 2);
+const [LOW, HIGH, STEP] = page.custom_range;
+const allowed = (v) => /^\d+(\.\d+)?$/.test(v ?? "") && Number(v) >= LOW && Number(v) <= HIGH && Math.abs((Number(v) - LOW) / STEP - Math.round((Number(v) - LOW) / STEP)) < 1e-9;
 // PCE first: finer categories and a denominator that does not change (docs/METHODS.md).
 const state = {
   family: url.get("breadth-index", ["cpi", "pce"], "pce"),
   scope: url.get("breadth-scope", ["core", "ex"], "core") === "ex" ? "core_ex_shelter" : "core",
+  custom: (() => { const v = url.get("breadth-custom", allowed, null); return v === null ? null : Number(v); })(),
 };
+
+/* ---- The reader's threshold: its shares are loaded the first time it is used ---- */
+
+let customFile = null;
+let loading = null;
+function loadCustom() {
+  loading ??= fetch(`${import.meta.env.BASE_URL}data/breadth-custom.json`.replace("//", "/"))
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .then((data) => (customFile = data));
+  return loading;
+}
 const byId = (id) => document.getElementById(id);
 
 function chart(holder, data, lines, label) {
@@ -53,13 +67,20 @@ function chart(holder, data, lines, label) {
 
 function draw(range) {
   for (const b of document.querySelectorAll("#breadth-switch button")) b.setAttribute("aria-pressed", String(state[b.name] === b.value));
-  const m = page.measures[`${state.family}_${state.scope}`];
+  const key = `${state.family}_${state.scope}`;
+  const m = page.measures[key];
   const from = start(range, m.as_of);
-  const data = rows(m, T).filter((r) => r.month >= from).map((r) => ({ ...r, date: toDate(r.month), ...Object.fromEntries(T.map((t, i) => [`t${i}`, r.shares[i]])) }));
+  const custom = state.custom !== null && customFile ? customShares(customFile, key, state.custom) : null;
+  const data = rows(m, T).filter((r) => r.month >= from).map((r) => ({
+    ...r, date: toDate(r.month), ...Object.fromEntries(T.map((t, i) => [`t${i}`, r.shares[i]])),
+    ...(custom ? { custom: custom[r.month] ?? null } : {}),
+  }));
   for (const node of document.querySelectorAll(".breadth-name")) node.textContent = name(m);
-  register("breadth-above", () => breadthAbove(m, T, from, range));
+  register("breadth-above", () => breadthAbove(m, T, from, range, custom ? { threshold: state.custom, values: custom } : null));
   register("breadth-faster", () => breadthFaster(m, T, from, range));
-  chart(byId("breadth-above"), data, T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%` })), `${name(m)}: share of core spending with 12-month inflation above each threshold; the numbers are in the CSV file`);
+  const aboveLines = T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%` }));
+  if (custom) aboveLines.push({ key: "custom", label: `above ${state.custom}%` });
+  chart(byId("breadth-above"), data, aboveLines, `${name(m)}: share of core spending with 12-month inflation above each threshold; the numbers are in the CSV file`);
   chart(byId("breadth-faster"), data, [{ key: "above", label: "3-month above 12-month" }], `${name(m)}: share of core spending with a 3-month rate above its 12-month rate; the numbers are in the CSV file`);
   byId("breadth-above-counts").textContent = [counts(m, "above"), gaps(m, T, from, "above"), moveNotes(m, from, page.move_points)].filter(Boolean).join(" ");
   byId("breadth-faster-counts").textContent = [counts(m, "faster"), gaps(m, T, from, "faster")].filter(Boolean).join(" ");
@@ -88,4 +109,26 @@ for (const button of document.querySelectorAll("#breadth-switch button")) {
     redraw();
   });
 }
+const slider = byId("breadth-custom");
+const shown = byId("breadth-custom-value");
+function setCustom(value) {
+  state.custom = value;
+  url.set("breadth-custom", value === null ? null : String(value), null);
+  shown.textContent = value === null ? "not set" : customFile ? `${value}%` : `${value}% (loading)`;
+  if (value === null) return redraw();
+  loadCustom().then(() => {
+    shown.textContent = `${state.custom}%`;
+    redraw();
+  }, () => (shown.textContent = "could not load the data"));
+}
+slider.addEventListener("input", () => setCustom(Number(slider.value)));
+byId("breadth-custom-reset").addEventListener("click", () => {
+  slider.value = LOW;
+  setCustom(null);
+});
+if (state.custom !== null) {
+  slider.value = state.custom;
+  setCustom(state.custom);
+}
+
 onWidth(byId("breadth-above"), redraw);

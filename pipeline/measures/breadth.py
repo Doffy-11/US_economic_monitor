@@ -144,7 +144,11 @@ def split(weight, rate, items: list[dict], total: float | None, month: str, thre
 
 def compute(data: RawData, categories: dict, page: dict) -> dict:
     """{"cpi_core": {...}, "cpi_core_ex_shelter": {...}, ...}; months without a core rate are None."""
-    out, thresholds = {}, page["breadth"]["above_percent"]
+    fixed = page["breadth"]["above_percent"]
+    low, high, step = page["breadth"]["custom_percent"]
+    custom = [round(low + i * step, 2) for i in range(int(round((high - low) / step)) + 1)]
+    # Every share is computed in one pass, fixed and custom thresholds together.
+    out, thresholds = {}, sorted(set(fixed) | set(custom))
     for family, source in (("cpi", cpi_source), ("pce", pce_source)):
         index = categories[family]
         weight, base_weight = None, source(data, index)[0]
@@ -170,8 +174,14 @@ def compute(data: RawData, categories: dict, page: dict) -> dict:
             months = {m: split(weight, rate, items, total(m), m, thresholds, parents) for m in sorted(levels)}
             first = min(m for m, s in months.items() if s)
             kept = {m: s for m, s in months.items() if m >= first}
+            for s in kept.values():
+                if s:
+                    s["custom"] = {t: s["shares"][thresholds.index(t)] for t in custom}
+                    s["shares"] = [s["shares"][thresholds.index(t)] for t in fixed]
+                    s["fixed"] = fixed
             out[f"{family}_{scope}"] = {"family": family, "scope": scope, "months": kept,
-                                        "moves": moves(kept, thresholds, page["breadth"]["move_note_points"])}
+                                        "custom": custom,
+                                        "moves": moves(kept, fixed, page["breadth"]["move_note_points"])}
     return out
 
 
@@ -189,7 +199,8 @@ def check(result: dict, sources: dict) -> dict:
                 if month not in gaps and shift(month, -12) not in gaps:
                     problems.append(f"{key} {month}: no split, and no documented gap explains it")
                 continue
-            shares = s["shares"]
+            # fixed and custom thresholds together, in order: each share must be no larger
+            shares = [v for _, v in sorted({**dict(zip(s.get("fixed", []), s["shares"])), **s.get("custom", {})}.items())] or s["shares"]
             if any(not 0 <= v <= 100 for v in shares) or any(a < b for a, b in zip(shares, shares[1:])):
                 problems.append(f"{key} {month}: shares {[round(v, 2) for v in shares]} out of order or range")
             # A category missing for a documented reason counts toward the floor; others do not.

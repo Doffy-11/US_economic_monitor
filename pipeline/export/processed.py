@@ -178,13 +178,21 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
                  "year": round(c["year"], 3), "short": None if c["short"] is None else round(c["short"], 3)}
                 for c in sorted(latest["components"], key=lambda c: -c["share"])],
         }
+    # Shares for a reader's own threshold, loaded by the page only when the control is used.
+    custom = next(iter(spread.values()))["custom"]
+    write(folder / "breadth_custom.json", json.dumps({
+        **stamp, "units": "percent of spending covered", "thresholds": custom,
+        "measures": {key: {m: None if s is None else [round(s["custom"][t], 3) for t in custom]
+                           for m, s in measure["months"].items()} for key, measure in spread.items()}},
+        separators=(",", ":")) + "\n")
     fields = ["series", "month", *(f"share_above_{t}" for t in thresholds), "share_3m_above_12m",
               "categories_3m_above_12m", "coverage"]
     write(folder / "breadth.csv", to_csv(fields, rows))
     write(folder / "breadth.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
         "units": "percent of spending covered, or of categories", "thresholds": thresholds,
-        "move_points": page["breadth"]["move_note_points"], "measures": measures},
+        "move_points": page["breadth"]["move_note_points"], "custom_range": page["breadth"]["custom_percent"],
+        "measures": measures},
         separators=(",", ":")) + "\n")
 
 

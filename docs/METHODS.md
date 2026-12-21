@@ -76,6 +76,10 @@ Covers core CPI and core PCE, and both excluding shelter.
   equivalent rent.
 - **Default view:** PCE, which has finer categories, no single dominant item, and the same
   categories every month.
+- **A reader's own threshold:** the pipeline also computes the share above every threshold from
+  1% to 10% in 0.5-point steps (`breadth.custom_percent`), in the same pass as 3/5/7, and the order
+  check covers all of them. The page loads these (`breadth_custom.json`, about 40 KB compressed)
+  only when the control is first used, and shows them as published; it computes nothing itself.
 - **Notes on large moves:** when a share moves by more than 10 points from one month to the next
   (`breadth.move_note_points`), the page names the category whose crossing of the threshold
   accounts for more than half of the move, or says that several categories crossed. Facts only.

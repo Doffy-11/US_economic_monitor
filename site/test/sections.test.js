@@ -39,3 +39,19 @@ test("no verdicts in the new sections", () => {
     path.facts(p), path.TITLES.leaving, path.TITLES.path, path.TITLES.needed(p), path.negativeNote(p), path.historyGaps(p)].join(" ");
   assert.doesNotMatch(text, /building|fading|mixed|steady|close to|soft|firm|faster|slower|strong|weak|usual|likely|expect|will|forecast(?!s\b)/i);
 });
+
+test("custom breadth thresholds: the fixed ones agree with the published lines", () => {
+  const file = readJson("breadth.json");
+  const custom = readJson("breadth_custom.json");
+  assert.deepEqual([custom.thresholds[0], custom.thresholds.at(-1), custom.thresholds.length], [file.custom_range[0], file.custom_range[1], 19]);
+  for (const [key, m] of Object.entries(file.measures)) {
+    file.thresholds.forEach((t, i) => {
+      const line = breadth.customShares(custom, key, t);
+      for (const [month, ...values] of m.months) assert.equal(line[month], values[i], `${key} ${month} above ${t}`);
+    });
+    for (const shares of Object.values(custom.measures[key])) {
+      if (shares) assert.ok(shares.every((v, i) => v >= 0 && v <= 100 && (i === 0 || v <= shares[i - 1])));
+    }
+  }
+  assert.equal(breadth.customShares(custom, "pce_core", 2.75), null);
+});

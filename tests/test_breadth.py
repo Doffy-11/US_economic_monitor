@@ -107,3 +107,12 @@ def test_move_notes_name_the_category_that_crossed():
     # two categories crossed together, neither alone half the move: no single name
     assert ["2026-04", "2026-02", 5, 50.0, None] in notes
     assert all(abs(n[3]) > 10 for n in notes)
+
+
+def test_custom_thresholds_are_checked_in_order_with_the_fixed_ones():
+    good = case({"A": (1, 2), "B": (3.5, 2), "C": (5.5, 2), "D": (8, 2)})
+    good["fixed"], good["custom"] = LIMITS, {2.0: 75.0, 6.0: 25.0}
+    result = {"cpi_core": {"family": "cpi", "months": {"2026-11": good}}}
+    assert breadth.check(result, sources())["status"] == "pass"
+    good["custom"][6.0] = 60.0  # above the share for 5%
+    assert breadth.check(result, sources())["status"] == "fail"
