@@ -249,12 +249,12 @@ function drawHistory() {
     y: { domain, label: null },
     marks: [
       Plot.axisX({ tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT, tickFormat: (k, i) => (rows.length > 24 ? (k.endsWith("-01") ? k.slice(0, 4) : "") : i % Math.ceil(rows.length / 5) ? "" : monthName(k)) }),
-      fig.grid((d) => String(Number(d.toFixed(2))).replace("-", "−"), 4),
+      fig.grid((d) => String(Number(d.toFixed(3))).replace("-", "−"), 4),
       Plot.ruleY([0], { stroke: "var(--axis-line)" }),
       Plot.barY(rows, { x: "month", y: (r) => r.now ?? NaN, fill: (r) => (r.marked ? "var(--s1)" : "var(--band)") }),
       Plot.tickY(rows, { x: "month", y: (r) => r.usual ?? NaN, stroke: "var(--ink)", strokeWidth: 2 }),
       ...fig.unpublished(page.unpublished[state.index], (k) => rows.some((r) => r.month === k), (k) => k, monthName),
-      fig.gridLabels((d) => String(Number(d.toFixed(2))).replace("-", "−"), 4),
+      fig.gridLabels((d) => String(Number(d.toFixed(3))).replace("-", "−"), 4),
     ],
   });
   const readout = byId("moved-history-readout");
