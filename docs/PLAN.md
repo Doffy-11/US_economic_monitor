@@ -163,7 +163,7 @@ The tool goes public at the end of Phase 1 with six solid sections; every later 
 | 4 · Later, optional | Model-based trends (DFM-SV, UCSV) and driver decompositions; then the nowcast as a separate tool | None |
 
 Phases are not to scale; dates are set once Phase 0 is done\
-Phase 0 · Foundation · Repo, API keys, fetchers for BLS, BEA and FRED, one category mapping file for CPI and PCE · Design mock of one section on phone and laptop, approved before any chart is built\
+Phase 0 · Foundation · Repo, API keys, fetchers for BLS and BEA (FRED dropped: its terms forbid storing data), one category mapping file for CPI and PCE · Design mock of one section on phone and laptop, approved before any chart is built\
 Gate: raw data reproduces published CPI and PCE totals\
 Phase 1 · Launch: six sections, no models · Pulse, What moved, Breadth, Path to 2%, Underlying gauges, Release note, with easy interactivity · Live on the subdomain and linked from the Tools section of the personal site\
 Gate: all checks pass; design review passed\
@@ -175,9 +175,34 @@ Phase 4 · Later, optional · Model-based trends (DFM-SV, UCSV) and driver decom
 
 Phase 0 is where Codex starts: it is mostly plumbing, and the design mock in it decides the look of everything after.
 
+## Status, 22 December 2026
+
+**Done (Phase 0 and the Phase 1 build).**
+- Pipeline: BLS and BEA fetchers, raw archive with checksums, one mapping file, 12 checks that stop the run on failure, revision log; data to November 2026 (CPI) and October 2026 (PCE).
+- Pages, one design system, light and dark, phone and laptop: Overview, Inflation rates, PCE breakdown (every BEA line, nested), Alternative measures (18 measures and "Make your own"), Underlying inflation (our median and trimmed mean), What moved this month, How widespread (shares or contributions, by spending or counted equally), Path to 2%, Release notes, Methods and glossary.
+- Every view stored in the link, CSV of each view, numbers computed in the browser tested against the pipeline (104 pipeline tests, 81 page tests).
+- Removed on review: the 2016–2019 "normal" and the 2015–2019 average; a thin 2% reference line is the only benchmark. What moved keeps its prior 12-month average; Path to 2% keeps its three-month pace scenario.
+
+**Left before launch.**
+- Repository secrets `BLS_API_KEY` and `BEA_API_KEY` (none are set yet), then one manual run of "Update data" in GitHub Actions to check the pipeline in CI.
+- Turn on the daily calendar check in `update.yml` (it is manual only) and the deploy after a successful update.
+- Choose the address; set `domain` in `config/page.yaml` and the DNS record if it is a custom domain.
+- Make the repository public (or keep it private on a paid plan) and turn on GitHub Pages.
+- Employer check and the disclaimer wording (see open decisions); the footer disclaimer is in place.
+- Refresh with the 23 December 2026 PCE release and write the first release note by hand; recheck the 2027 release calendar.
+- A last review of the live site on a phone and a laptop, in both themes.
+
+**Later (Phase 2 and after), each with its terms checked first.**
+- PPI by stage and import prices.
+- Wages (employment cost index, average hourly earnings).
+- Inflation expectations (NY Fed SCE, SPF, Treasury breakevens), after reading each source's reuse terms.
+- A CPI versus PCE page (weights, scope and the gap between them).
+- The source BEA uses for each PCE price; supply and demand splits.
+- The nowcast, as a separate tool on the same data layer.
+
 ## Open decisions
 
-- [ ] **Front end:** Astro with Observable Plot (full control over the look, recommended) or Quarto (faster to build, looks more generic).
+- [x] **Front end:** Astro with Observable Plot.
 - [ ] **Address:** `inflation.zoandriantomanga.com`, `tools.zoandriantomanga.com/inflation`, or a standalone name.
 - [ ] **Name of the tool** (working title: US Inflation Monitor).
 - [ ] **Employer check:** confirm the Bank of Canada policy on outside public work, and the disclaimer wording on the tool itself.
