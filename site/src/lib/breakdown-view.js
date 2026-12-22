@@ -246,7 +246,8 @@ export function atMonth(rows, history, month) {
     if (!h || i < 0) return r;
     const at = (k, j) => (j >= 0 ? (h[k][j] ?? null) : null);
     const contribution = (k, j) => {
-      const rate = at(k, j);
+      // a row that shows a published rate (core services excluding housing) contributes at ours
+      const rate = h[`contribution_${k}`] ? at(`contribution_${k}`, j) : at(k, j);
       const share = at("share", j - SPAN[k]);
       return rate === null || share === null ? null : (share * rate) / 100;
     };

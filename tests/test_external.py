@@ -76,7 +76,7 @@ def raw_ready():
 @pytest.mark.skipif(not raw_ready(), reason="no Bank or Treasury files on disk")
 def test_each_source_parses_into_months():
     for spec in SOURCES["external"]:
-        series, retrieved = ex.parse(spec, config.RAW_DIR)
+        series, retrieved, _ = ex.parse(spec, config.RAW_DIR)
         assert series, spec["id"]
         for key, months in series.items():
             assert all(len(m) == 7 and m[4] == "-" for m in months), key
@@ -100,3 +100,9 @@ def test_our_measures_do_not_change_with_the_outside_series():
         assert theirs[rid]["latest"] == latest, rid
     added = [r for r in theirs.values() if r.get("credit")]
     assert len(added) == 22 and all(r["average"] is None for r in added)
+
+
+def test_a_month_of_daily_data_is_to_date_until_its_last_weekday():
+    assert ext.to_date("2026-12-21") is True   # Monday; weekdays remain in December
+    assert ext.to_date("2026-10-30") is False  # Friday 30 October: no weekday left
+    assert ext.to_date(None) is False

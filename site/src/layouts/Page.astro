@@ -8,7 +8,7 @@ import { noindex, readJson } from "../lib/data.js";
 import { day, month } from "../lib/format.js";
 import { groups } from "../lib/topics.js";
 
-const { topic, title, description = "US CPI and PCE inflation, from BLS and BEA data." } = Astro.props;
+const { topic, title, description = "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
 const rates = readJson("rates.json");
 const release = readJson("release.json");
 const retrieved = rates.inputs.map((i) => i.retrieved).sort().at(-1);
@@ -38,7 +38,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
         </div>
         <nav id="site-nav" class="site-nav" aria-label="Pages">
           {groups().map((g) => (
-            <div class="nav-group">
+            <div class={`nav-group${g.group ? " headed" : ""}`}>
               {g.group && <p class="nav-heading">{g.group}</p>}
               <ul>
                 {g.items.map((t) => (

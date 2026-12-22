@@ -38,7 +38,6 @@ function draw(span) {
   sync([`${month(span.from)} to ${month(span.to)}`]);
   byId("rates-title").textContent = view.title(state);
   byId("rates-subtitle").textContent = view.subtitle(state, span);
-  byId("rates-reading").textContent = view.reading(data, state, span).join(" ");
   byId("rates-howto").textContent = view.howto(state, page.goal);
   byId("rates-note").textContent = view.note(state, page.goal);
   byId("rates-source").textContent = view.source(state);

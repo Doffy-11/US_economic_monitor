@@ -157,7 +157,6 @@ function draw() {
   const rows = [text.totalRow(m), ...groups, ...text.chartRows(m, { group: state.group, sort: state.sort, all: state.all })];
   byId("moved-title").textContent = state.group === "all" ? text.componentTitle(m) : `${text.componentTitle(m)}: ${state.group}`;
   byId("moved-subtitle").textContent = `${text.subtitle(m)} Sorted by ${{ now: "contribution", gap: "difference from average", name: "name" }[state.sort]}.`;
-  byId("moved-reading").textContent = text.reading(m, state.group).join(" ");
   byId("moved-average").textContent = text.averageNote(m);
   const few = text.fewRows(m, page.few);
   const box = byId("moved-few");
@@ -175,9 +174,14 @@ function draw() {
     const t = movedComponents(m, state.all);
     return { ...t, name: [t.name, state.group !== "all" && state.group, state.sort !== "gap" && `by-${state.sort}`].filter(Boolean).join("-").replace(/[^a-z0-9-]+/gi, "-"), rows: [text.totalRow(m), ...groups, ...rows.slice(1 + groups.length)].map((r) => [r.full_name ?? r.name, r.tag ?? "", r.now, r.usual, r.gap, r.low ?? null, r.high ?? null, r.months ?? null, r.marked ? 1 : 0]) };
   });
-  const names = m.components.map((c) => c.full_name).sort();
-  if (state.item && !names.includes(state.item)) state.item = null;
-  itemSelect.replaceChildren(option("", "Choose an item", !state.item), ...names.map((n) => option(n, n, n === state.item)));
+  // the menu shows the chart's short names; BEA's full name is the value, the tooltip and the panel's
+  const items = text.itemChoices(m.components);
+  if (state.item && !items.some((c) => c.full === state.item)) state.item = null;
+  itemSelect.replaceChildren(option("", "Choose an item", !state.item), ...items.map((c) => {
+    const o = option(c.full, c.short, c.full === state.item);
+    o.title = c.full;
+    return o;
+  }));
   if (state.item) drawHistory();
 }
 
@@ -196,7 +200,9 @@ function pick(name) {
 
 function drawHistory() {
   const holder = byId("moved-history-chart");
-  byId("moved-history-name").textContent = state.item ?? "choose a row in the chart";
+  const chosen = page.measures[state.index] && text.itemChoices(page.measures[state.index].components).find((c) => c.full === state.item);
+  byId("moved-history-name").textContent = state.item ? (chosen?.short ?? state.item) : "choose a row in the chart";
+  byId("moved-history-full").textContent = state.item && chosen && chosen.short !== state.item ? `${state.index.startsWith("cpi") ? "BLS" : "BEA"} name: ${state.item}.` : "";
   if (!state.item) return holder.replaceChildren();
   if (!history) {
     byId("moved-history-readout").textContent = "Loading…";

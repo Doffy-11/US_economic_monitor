@@ -113,6 +113,15 @@ def compute(data: RawData, categories: dict) -> dict:
         own = spending[node]
         share = {m: sign * own[m] / total[m] * 100 for m in months if own.get(m) is not None and total.get(m)}
         rates = {h: {m: as_rate(change(prices, spending, cfg, node, m, h), h) for m in months} for h in HORIZONS}
+        # the rate shown: BEA's published index where the row has one (core services excluding
+        # housing); the contribution keeps our own rate, consistent with the rows that add up
+        shown = rates
+        published = cfg["derived"].get(node, {}).get("published") if node in cfg["derived"] else None
+        index = data.bea.get(published["table"], {}).get(published["series"]) if published else None
+        if index:
+            shown = {h: {m: as_rate(cumulative(index, m, h), h) for m in months} for h in HORIZONS}
+        else:
+            published = None  # not downloaded (as in small test data): our own rate is shown
         entry = {**row, "share": share.get(latest), "share_history": share, "share_start": {}, "latest": {}, "contribution": {}, "change": {}, "recent": {}, "history": {}}
 
         def contribution(h, m):
@@ -120,15 +129,18 @@ def compute(data: RawData, categories: dict) -> dict:
             return None if r is None or start is None else start / 100 * r
 
         for h in HORIZONS:
-            entry["latest"][KEYS[h]] = rates[h].get(latest)
+            entry["latest"][KEYS[h]] = shown[h].get(latest)
             # the share the contribution uses: at the start of the window
             entry["share_start"][KEYS[h]] = share.get(shift(latest, -h))
             entry["contribution"][KEYS[h]] = contribution(h, latest)
             # this month's contribution minus last month's, at the same rate
             now, before = contribution(h, latest), contribution(h, shift(latest, -1))
             entry["change"][KEYS[h]] = None if now is None or before is None else now - before
-            entry["history"][KEYS[h]] = {m: rates[h][m] for m in months if rates[h].get(m) is not None}
-            entry["recent"][KEYS[h]] = [[m, rates[h].get(m)] for m in months[-RECENT:]]
+            entry["history"][KEYS[h]] = {m: shown[h][m] for m in months if shown[h].get(m) is not None}
+            entry["recent"][KEYS[h]] = [[m, shown[h].get(m)] for m in months[-RECENT:]]
+        if published:
+            # the page rebuilds past months' contributions from rates; this row's uses ours
+            entry["contribution_rate"] = {KEYS[h]: {m: rates[h][m] for m in months if rates[h].get(m) is not None} for h in HORIZONS}
         entry["share_year"] = {y: _average_share(share, y) for y in range(int(latest[:4]) - 1, int(latest[:4]))}
         out["rows"].append(entry)
     return out

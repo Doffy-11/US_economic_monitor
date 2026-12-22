@@ -81,8 +81,8 @@ Covers core CPI and core PCE, and both excluding shelter.
   `config/categories.yaml` under `breadth`: 118 for CPI (BLS item strata, or the expenditure class
   where it has no published strata) and 186 for PCE (the lowest lines of BEA Table 2.4.4U). These
   are finer than the groups of "What moved this month", which keep their own list.
-- **Above thresholds:** the share of core spending on categories whose unrounded 12-month
-  inflation is strictly above 3%, 5% and 7% (`breadth.above_percent` in `config/page.yaml`). The
+- **At or above thresholds:** the share of core spending on categories whose unrounded 12-month
+  inflation is at or above 3%, 5% and 7% (`breadth.above_percent` in `config/page.yaml`). The
   check: each share lies between 0 and 100% and the shares fall as the threshold rises.
 - **3-month above 12-month:** the share of core spending on categories whose 3-month annualized
   rate is above their 12-month rate. The same share counting each category once is in the table
@@ -90,9 +90,9 @@ Covers core CPI and core PCE, and both excluding shelter.
   CPI 3-month rates are seasonally adjusted where BLS publishes an adjusted index; 12-month CPI
   rates are not adjusted.
 - **Count (page setting):** weighted by spending (default), or counted equally: the number of
-  categories above the threshold out of all categories with a y/y that month.
-- **Show (page setting):** the share above each threshold (default), or the contribution of the
-  categories above it to the covered spending's y/y, in percentage points: the sum of share of
+  categories at or above the threshold out of all categories with a y/y that month.
+- **Show (page setting):** the share at or above each threshold (default), or the contribution of the
+  categories at or above it to the covered spending's y/y, in percentage points: the sum of share of
   the spending covered times y/y. "Counted equally" applies to shares only; contributions are
   always weighted by spending (the equal-count version was removed in December 2026, as it has
   no clear meaning as a contribution). All categories together give the covered spending's
@@ -107,7 +107,7 @@ Covers core CPI and core PCE, and both excluding shelter.
   equivalent rent.
 - **Default view:** PCE, which has finer categories, no single dominant item, and the same
   categories every month.
-- **A reader's own threshold:** the pipeline also computes the share above every threshold from
+- **A reader's own threshold:** the pipeline also computes the share at or above every threshold from
   1% to 10% in 0.5-point steps (`breadth.custom_percent`), in the same pass as 3/5/7, and the order
   check covers all of them. The page loads these (`breadth_custom.json`, about 40 KB compressed)
   only when the control is first used, and shows them as published; it computes nothing itself.
@@ -221,10 +221,12 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   "contribution above normal" and "difference from normal" bars, and the color bands built on
   it. Reason: a single 2% reference is simpler to read and does not suggest that each category
   has its own target.
-- **Core services excluding housing.** BEA publishes no index for it. Over each window, its
-  change is core services' change (line 376) with housing (153) taken out by spending share at
-  the start of the window: (change of 376 − s × change of 153) / (1 − s). The change is taken
-  over the window, then annualized.
+- **Core services excluding housing.** The rate shown is BEA's published index for PCE
+  services excluding energy and housing (Table 2.8.4), as on All measures. Its contribution is
+  our calculation: core services' change (line 376) with housing (153) taken out by spending
+  share at the start of the window, (change of 376 − s × change of 153) / (1 − s), times its
+  share, so that the parts of core still add up. For this row only, share times the rate shown
+  differs slightly from the contribution.
 - **Sums are approximate.** BEA's aggregates are chained (Fisher) indexes; adding children with
   fixed start-of-window shares does not reproduce them exactly. On the 25 Nov 2026 data, adding
   the three parts of PCE gives a y/y within 0.01 point of the published one, and core's three
@@ -258,8 +260,8 @@ original source and listed with it in `config/categories.yaml`:
   categories, each counted once) with y/y at or above 3% and 4%, and below 0%. All items adds food
   and energy to the core categories: for PCE the lowest lines of Table 2.4.4U for food and drink
   at home and energy; for CPI the food and energy expenditure classes of our median CPI (`breadth.measures` in
-  `config/page.yaml`; "at or above" includes the threshold, unlike the How widespread page's
-  "above"). Shares have no m/m, 3m or 6m.
+  `config/page.yaml`; "at or above" includes the threshold, on this page and on How widespread
+  alike). Shares have no m/m, 3m or 6m.
 - **Producer and import prices:** BLS PPI final demand and final demand less foods, energy and
   trade services (seasonally adjusted for the short rates); the PPI industry indexes for selected
   health care industries, hospitals, general hospitals, physicians' offices, nursing care,
@@ -286,14 +288,36 @@ and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's ra
 - **Median and trimmed mean, all items:** the existing calculation (see "Median and
   trimmed-mean inflation", PCE). They cover all of PCE, food and energy included, not core only:
   the 177 components are the Dallas Fed's list for its trimmed-mean PCE, and the 24% and 31%
-  cuts are the Dallas Fed's published method. Our own calculation, not the Dallas Fed's series;
-  no Federal Reserve data are displayed. Monthly values, compounded over 3, 6 and 12 months.
+  cuts are the Dallas Fed's published method. Our own calculation, not the Dallas Fed's series,
+  which is shown beside it, credited to the Bank. Monthly values, compounded over 3, 6 and 12
+  months.
 - **Make your own** (in the page): the same arithmetic on every line of the PCE breakdown. It
   starts from published PCE, or from PCE excluding food, excluding energy or core PCE when food,
   energy or both are left out, so that leaving nothing out gives published PCE and leaving out
   food and energy gives published core PCE exactly. "Less:" lines enter with a negative share.
   The page's tests compare it with the pipeline for core excluding housing, health care and
   both, and for the published starting points.
+
+## All measures: how the table is built
+
+- Rates come from BEA's and BLS's price indexes; m/m and y/y are not annualized. Each index's m/m,
+  3m ann. and 6m ann. use its seasonally adjusted index where one exists, and y/y the unadjusted
+  one; producer price indexes for industries and import prices are not seasonally adjusted.
+- Quarterly GDP price indexes (Tables 1.1.4 and 1.6.4) are dated by quarter ("Q3 2026"). The
+  3m ann. column holds q/q ann., the 6m ann. column two quarters annualized, and y/y four
+  quarters; they have no m/m. The cells and the CSV say so.
+- Measures that leave lines out take them out of the published total by their share of its
+  spending at the start of each window, so they do not match a chained index exactly.
+- "How widespread" rows are shares, in percent, of spending or of categories with y/y at or above
+  a threshold, or below zero (see "How widespread").
+- CPI services excluding shelter is derived, as BLS publishes no such index. The median and 16%
+  trimmed-mean CPI follow the Cleveland Fed's method; the PCE median and trimmed mean cover all of
+  PCE and follow the Dallas Fed's method (above). All four are our calculation.
+- Federal Reserve Bank and Treasury series are described in the next section.
+- Main groups (PCE, CPI, producer prices, import prices, GDP prices, expectations) and their
+  subheadings open and close; PCE and CPI open with their headline measures, parts and underlying
+  measures, and the rest start closed (`config/categories.yaml`, `closed_sections` and `closed`).
+  Sorting lists only the measures under open headings.
 
 ## Federal Reserve Bank and Treasury series
 

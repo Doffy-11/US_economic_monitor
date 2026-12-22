@@ -17,7 +17,8 @@ export const facts = (measures) => [measures.cpi_core, measures.pce_core].map(fa
 export const groupTitle = (m) => `Contributions to ${label(m)} by group`;
 export const componentTitle = (m) => `Contributions to ${label(m)} by component`;
 
-export const subtitle = (m) => `Contributions to m/m in ${label(m)}, ${month(m.as_of)}, in pp.`;
+// with the index's m/m and its average over the prior 12 months (the average is shown nowhere else)
+export const subtitle = (m) => `Contributions to m/m in ${label(m)}, ${month(m.as_of)}, in pp. ${label(m)[0].toUpperCase()}${label(m).slice(1)} m/m ${points(m.total.now)}%; average of the prior 12 months ${points(m.total.usual)}%.`;
 
 /** Missing data in the averages, as method: how many of the prior 12 months they use. */
 export function averageNote(m) {
@@ -76,24 +77,6 @@ export function chartRows(m, { group = "all", sort = "gap", all = false } = {}) 
   return [...rows.filter((r) => !r.rest).sort(order), ...rest];
 }
 
-/** "Latest reading": plain sentences for the month, index and group shown. */
-export function reading(m, group = "all") {
-  const name = label(m);
-  const prev = (() => { const [y, mo] = [Number(m.as_of.slice(0, 4)), Number(m.as_of.slice(5))]; return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`; })();
-  const verb = m.total.now < 0 ? "fell" : "rose";
-  const out = [
-    `In ${longMonth(m.as_of)}, ${name} ${verb} ${points(Math.abs(m.total.now))}% from ${longMonth(prev, false)}, seasonally adjusted (m/m: the change from one month to the next, not annualized); its average over the prior 12 months was ${points(m.total.usual)}%.`,
-    `By group, ${m.groups.map((g, i) => `${g.tag} contributed ${points(g.now)} ${i ? "pp" : "percentage points (pp)"}`).join(", ")}.`,
-  ];
-  const pool = group === "all" ? m.components : m.components.filter((c) => c.tag === group);
-  if (pool.length) {
-    const sorted = [...pool].sort((a, b) => b.gap - a.gap);
-    const where = group === "all" ? "Of all components" : `Within ${group}`;
-    const [top, bottom] = [sorted[0], sorted.at(-1)];
-    out.push(`${where}, ${top.full_name ?? top.name} was furthest above its own average (${points(top.gap, true)} pp) and ${bottom.full_name ?? bottom.name} furthest below (${points(bottom.gap, true)} pp).`);
-  }
-  return out;
-}
 
 /** Category history panel: [month, contribution, average, marked] for one item, oldest first. */
 export function itemHistory(history, key, fullName) {
@@ -109,4 +92,13 @@ export function itemHistory(history, key, fullName) {
     const cell = row && [...row.components, ...row.groups].find((c) => c[0] === i);
     return { month: monthKey, now: cell ? cell[1] : null, usual: cell ? cell[2] : null, marked: cell ? Boolean(cell[7]) : false };
   });
+}
+
+/** The Item menu: each component's short name as in the chart (with its group when two share
+ * one), sorted by it, and BEA's full name, which identifies it. [{short, full}] */
+export function itemChoices(components) {
+  const count = new Map();
+  for (const c of components) count.set(c.name, (count.get(c.name) ?? 0) + 1);
+  return components.map((c) => ({ short: count.get(c.name) > 1 ? `${c.name} (${c.tag})` : c.name, full: c.full_name }))
+    .sort((a, b) => a.short.localeCompare(b.short));
 }

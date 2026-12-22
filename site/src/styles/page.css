@@ -70,9 +70,14 @@ a:hover { text-decoration-color: currentColor; }
 .site-date { margin: var(--s-1) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 .retrieved { margin: 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 .nav-group { margin-top: var(--s-5); }
-.nav-heading { margin: 0 0 var(--s-1); font-size: var(--t-small); line-height: 20px; color: var(--muted); letter-spacing: 0; }
+/* section headings: the links' size, semibold, main text color, not clickable; more space above than below */
+.site-nav .nav-heading { margin: 0 0 2px; font-size: var(--t-body); line-height: 24px; font-weight: 600; color: var(--ink); letter-spacing: 0; cursor: default; }
+.site-nav .nav-group.headed { margin-top: var(--s-5); }
+.site-nav .nav-group:not(.headed) { margin-top: var(--s-4); }
 .site-nav li a { font-size: var(--t-body); line-height: 24px; padding: var(--s-1) var(--s-3); margin-left: calc(-1 * var(--s-3)); border-left: 3px solid transparent; border-radius: 0 var(--radius) var(--radius) 0; color: var(--ink); }
 .site-nav li a:hover { background: var(--control); text-decoration: none; }
+/* links under a heading sit one small step in, in regular weight; Overview stays aligned with the headings */
+.site-nav .nav-group.headed li a { margin-left: 0; padding-left: var(--s-3); font-weight: 400; }
 .site-nav li a[aria-current="page"] { color: var(--accent); border-left-color: var(--accent); font-weight: 600; background: var(--surface); }
 .nav-foot { margin-top: var(--s-6); }
 
@@ -391,7 +396,6 @@ td.month.tone-falling { background: var(--cool-soft); }
 .alt-table .explain { font-size: 13px; line-height: 18px; color: var(--muted); font-weight: 400; }
 .alt-table th.cat { min-width: 12rem; white-space: normal; }
 /* group headings line up with the measure names */
-.alt-table tr.group-row th { padding: var(--s-4) 0 6px; text-align: left; font-size: var(--t-small); font-weight: 600; color: var(--accent); border-bottom: 1px solid var(--line); }
 .breakdown-table th.num, .breakdown-table td.num { text-align: right; padding-right: var(--s-2); }
 .alt-table td.sorted { font-weight: 600; }
 .sort { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
@@ -432,6 +436,63 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 10px; }
 .page-links a { font-weight: 600; }
 .page-links span { color: var(--muted); }
 /* All measures: section headings (PCE, CPI, producer and import prices) open and close */
-.alt-table tr.section-row th { padding: var(--s-5) 0 var(--s-2); text-align: left; font: 600 var(--t-body)/24px var(--sans); color: var(--ink); border-bottom: 2px solid var(--line); }
-.alt-table tr.section-row .cat-inner { align-items: center; }
 .alt-table .credit { font-size: 12px; line-height: 16px; color: var(--muted); font-style: italic; }
+
+/* All measures: groups open and close; By month fits whole columns, names and headings fixed */
+.table-tools { margin: var(--s-2) 0 0; font-size: var(--t-small); }
+.alt-table.months .explain, .alt-table.months .credit { display: none; }
+.alt-table.months th.cat { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--grid); width: var(--name, 14rem); min-width: var(--name, 14rem); max-width: var(--name, 14rem); box-sizing: border-box; padding-right: var(--s-2); overflow-wrap: anywhere; }
+.alt-table.months tr.chosen th.cat { background: var(--accent-soft); }
+.alt-table.months th.month, .alt-table.months td.month { width: 54px; min-width: 54px; max-width: 54px; padding: 6px 8px 6px 0; box-sizing: border-box; }
+.alt-table.months td.month.tone-above { background: var(--warm-soft); }
+.alt-table.months td.month.tone-falling { background: var(--cool-soft); }
+.alt-table.months { table-layout: fixed; width: max-content; min-width: 0; }
+.breakdown-scroll:has(.alt-table.months) { scroll-snap-type: x mandatory; }
+.alt-table.months th.month { scroll-snap-align: start; }
+.alt-table.months th.month.avg { padding-right: 0; letter-spacing: -0.01em; white-space: nowrap; font-size: var(--t-small); line-height: 1.2; vertical-align: bottom; }
+.alt-table.months th.month.avg .line { display: block; }
+.alt-table.months th.month.avg .line { font-size: 11px; }
+
+/* All measures: two heading levels. The whole line is one button: arrow, name, count on the right. */
+.alt-table tr.section-row th, .alt-table tr.group-row th { padding: 0; text-align: left; }
+.alt-table .head-toggle { display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 36px; margin: 0; padding: 6px var(--s-2) 6px 4px; border: 0; border-radius: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.alt-table .head-toggle .arrow { flex: none; width: 16px; height: 16px; color: var(--ink); transition: transform 0.12s; }
+.alt-table .head-toggle[aria-expanded="true"] .arrow { transform: rotate(90deg); }
+.alt-table .head-toggle .head-name { flex: 1 1 auto; }
+.alt-table .head-toggle .count { flex: none; margin-left: auto; color: var(--muted); font-size: var(--t-small); font-weight: 400; font-variant-numeric: tabular-nums; }
+.alt-table .head-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* main group: a light neutral band across the table, bold name */
+.alt-table tr.section-row th { border-top: var(--s-3) solid var(--surface); }
+.alt-table tr.section-row .head-toggle { background: var(--shade); font-weight: 700; font-size: var(--t-body); min-height: 40px; }
+.alt-table tr.section-row .head-toggle:hover { background: var(--band); }
+/* subheading: one step in, no band, smaller arrow, medium weight, normal text color */
+.alt-table tr.group-row .head-toggle { padding-left: 20px; font-weight: 500; font-size: var(--t-small); border-bottom: 1px solid var(--line); }
+.alt-table tr.group-row .head-toggle .arrow { width: 14px; height: 14px; color: var(--muted); }
+.alt-table tr.group-row .head-toggle:hover { background: var(--shade); }
+/* measures one step under their subheading */
+.alt-table th.cat.level-1 { padding-left: 20px; }
+.alt-table th.cat.level-2 { padding-left: 40px; }
+@media (max-width: 640px) {
+  .alt-table tr.section-row .head-toggle, .alt-table tr.group-row .head-toggle { min-height: 44px; }
+  .alt-table th.cat.level-1 { padding-left: 12px; }
+  .alt-table th.cat.level-2 { padding-left: 24px; }
+  .alt-table tr.group-row .head-toggle { padding-left: 14px; }
+}
+/* By month: headings stay in view while the months scroll */
+.alt-table.months .head-toggle { position: sticky; left: 0; width: var(--box, 100%); }
+.alt-table .qtag { display: block; font-size: 11px; line-height: 1.1; color: var(--muted); }
+
+/* Path to 2%: the pace slider. Set: a filled handle on a blue track. Not set: an empty handle on a gray track. */
+input[type="range"].pace { -webkit-appearance: none; appearance: none; height: 20px; background: transparent; }
+input[type="range"].pace::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--accent); }
+input[type="range"].pace::-moz-range-track { height: 4px; border-radius: 2px; background: var(--accent); }
+input[type="range"].pace::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--accent); border: 2px solid var(--accent); cursor: pointer; }
+input[type="range"].pace::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--accent); cursor: pointer; }
+input[type="range"].pace.unset::-webkit-slider-runnable-track { background: var(--line); }
+input[type="range"].pace.unset::-moz-range-track { background: var(--line); }
+input[type="range"].pace.unset::-webkit-slider-thumb { background: var(--surface); border-color: var(--muted); }
+input[type="range"].pace.unset::-moz-range-thumb { background: var(--surface); border-color: var(--muted); }
+input[type="range"].pace:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table.paces td.when { color: var(--muted); white-space: nowrap; }
+.site-nav .nav-group.headed li a[aria-current="page"] { font-weight: 600; }
+.site-nav .nav-group:not(.headed) li a { margin-left: calc(-1 * var(--s-3) - 3px); }

@@ -18,7 +18,7 @@ def case(rates, weights=None, total=100):
 
 def test_shares_above_each_threshold():
     s = case({"A": (2.9, 1), "B": (3, 1), "C": (5.5, 1), "D": (8, 9)})
-    assert s["shares"] == [50, 50, 25]  # strictly above: 3.0 is not above 3
+    assert s["shares"] == [75, 50, 25]  # at or above: 3.0 counts for 3
     assert s["above"] == 25 and s["coverage"] == 100 and s["count_above"] == 25
 
 
@@ -29,7 +29,7 @@ def test_weighted_and_counted_shares_differ():
 
 def test_missing_rate_is_left_out_and_shares_still_add_up():
     s = case({"A": (1, 2), "B": (3, 2), "C": (None, 2), "D": (5, None)})
-    assert s["shares"] == pytest.approx([100 / 3, 0, 0]) and s["coverage"] == 75
+    assert s["shares"] == pytest.approx([200 / 3, 100 / 3, 0]) and s["coverage"] == 75  # B (3) and D (5) at or above
     assert [i["name"] for i in s["missing"]] == ["C"] and [i["name"] for i in s["unpaired"]] == ["D"]
     assert s["above"] == 50 and s["paired"] == 2 and s["categories"] == 4
 
@@ -71,7 +71,7 @@ def test_a_parent_stands_in_for_its_children_only_when_one_is_missing():
                                  items, 100, "2026-11", LIMITS, {"P": {"name": "P"}})
     s = go(rates)
     assert [i["name"] for i in s["parents"]] == ["P"] and s["missing"] == [] and s["coverage"] == 100
-    assert s["shares"] == [0, 0, 0] and s["categories"] == 2
+    assert s["shares"] == [60, 0, 0] and s["categories"] == 2  # B, at exactly 3, counts as at or above 3
     s = go({**rates, "A2": (1.5, 2)})
     assert s["parents"] == [] and s["categories"] == 3
     s = go({**rates, "P": (None, 3)})
@@ -144,8 +144,9 @@ def test_bands_at_or_above_and_below_zero():
     rates = {"A": (-1, 2), "B": (3, 2), "C": (4, 2), "D": (2.9, 2)}
     s = breadth.split(lambda i, m: w[i["name"]], lambda i, m, h: rates[i["name"]][0 if h == 12 else 1],
                       [{"name": k} for k in rates], 100, "2026-11", LIMITS, None, {"at_or_above": [3, 4], "below": [0]})
-    # 3.0 counts as at or above 3 (but not as above 3)
+    # 3.0 counts as at or above 3, on All measures and How widespread alike
     assert s["bands"]["ge3"] == {"spending": 50, "count": 50}
     assert s["bands"]["ge4"] == {"spending": 30, "count": 25}
     assert s["bands"]["lt0"] == {"spending": 10, "count": 25}
-    assert s["shares"][0] == 30  # strictly above 3: only C
+    assert s["shares"][0] == 50  # at or above 3: B and C, the same rule as the bands
+    assert s["shares"][0] == s["bands"]["ge3"]["spending"]

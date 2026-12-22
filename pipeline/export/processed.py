@@ -241,9 +241,9 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
                         for m, s in measure["months"].items()} for key, measure in spread.items()}
            for kind, own in (("counts", "custom_counts"), ("contrib", "custom_contrib"))}},
         separators=(",", ":")) + "\n")
-    fields = ["series", "month", *(f"share y/y above {t}%" for t in thresholds), "share 3m ann. above y/y",
-              "categories 3m ann. above y/y", *(f"categories y/y above {t}%" for t in thresholds),
-              *(f"contribution of categories above {t}%, pp" for t in thresholds), "coverage"]
+    fields = ["series", "month", *(f"share y/y at or above {t}%" for t in thresholds), "share 3m ann. above y/y",
+              "categories 3m ann. above y/y", *(f"categories y/y at or above {t}%" for t in thresholds),
+              *(f"contribution of categories at or above {t}%, pp" for t in thresholds), "coverage"]
     write(folder / "breadth.csv", to_csv(fields, rows))
     write(folder / "breadth.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
@@ -371,7 +371,10 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
     write(folder / "pce_breakdown_history.json", json.dumps({
         **stamp, "as_of": breakdown["as_of"], "months": every,
         "rows": {str(row["id"]): {**{k: [r6(h.get(m)) for m in every] for k, h in row["history"].items()},
-                                  "share": [r6(row["share_history"].get(m)) for m in every]} for row in breakdown["rows"]}},
+                                  "share": [r6(row["share_history"].get(m)) for m in every],
+                                  # a row showing a published rate keeps our own rate for its contribution
+                                  **{f"contribution_{k}": [r6(h.get(m)) for m in every] for k, h in row.get("contribution_rate", {}).items()}}
+                 for row in breakdown["rows"]}},
         separators=(",", ":")) + "\n")
     write(folder / "pce_breakdown.json", json.dumps({
         **stamp, "as_of": breakdown["as_of"], "months": months, "goal": page["goal_percent"],
@@ -398,12 +401,15 @@ def write_alternatives(alt: dict, custom: dict, outside: dict, folder: Path, sta
         rows = []
         for r in g["rows"]:
             rows.append({k: r[k] for k in ("id", "name", "explain", "source", "family", "as_of", "frequency", "only", "unit")}
-                        | {k: r[k] for k in ("credit", "page", "retrieved", "status", "unit_label", "digits", "publisher") if k in r} | {"rate": {k: r4(v) for k, v in r["latest"].items()}, "average": r4(r["average"])})
+                        | {k: r[k] for k in ("credit", "page", "retrieved", "status", "unit_label", "digits", "publisher", "through", "to_date") if k in r} | {"rate": {k: r4(v) for k, v in r["latest"].items()}, "average": r4(r["average"])})
             history[r["id"]] = {k: [None if h.get(m) is None else round(h[m], PRECISION) for m in every] for k, h in r["history"].items()}
-            csv_rows.append([g["label"], r["id"], r["name"], r["as_of"], *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r4(r["average"]), r["source"],
+            # quarterly rows name their quarter, and say what the 3m and 6m columns hold
+            period = f"Q{(int(r['as_of'][5:7]) + 2) // 3} {r['as_of'][:4]}" if r.get("frequency") == "quarterly" and r.get("as_of") else r["as_of"]
+            source = f"{r['source']}; quarterly: 3m ann. column is q/q ann., 6m ann. column two quarters annualized" if r.get("frequency") == "quarterly" else r["source"]
+            csv_rows.append([g["label"], r["id"], r["name"], period, *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r4(r["average"]), source,
                              r.get("credit", "")])
-        groups.append({"id": g["id"], "label": g["label"], "section": g["section"], "rows": rows})
-    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"], "average_years": cfg_years, "sections": alt["sections"],
+        groups.append({"id": g["id"], "label": g["label"], "section": g["section"], "closed": g["closed"], "rows": rows})
+    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"], "average_years": cfg_years, "sections": alt["sections"], "closed_sections": alt["closed_sections"],
         "publishers": {k: v["publisher"] for k, v in outside["sources"].items()},
         "reference": {k: r4(v) for k, v in pce_breakdown.reference(page["goal_percent"]).items()},
         # what our median and trimmed mean are built from: all of PCE, food and energy included

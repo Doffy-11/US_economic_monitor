@@ -35,7 +35,6 @@ const rest = "Point at or tap a row for its numbers; choose a row to see its his
       <p class="subtitle"><span id="moved-subtitle">{text.subtitle(start)}</span><span class="readout" id="moved-readout" data-rest={rest}>{rest}</span></p>
       <div class="plot" id="moved-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
       <button type="button" class="more" id="moved-more"></button>
-      <div class="reading"><h4>Latest reading</h4><p id="moved-reading">{text.reading(start).join(" ")}</p></div>
     </figure>
   </div>
 
@@ -54,6 +53,7 @@ const rest = "Point at or tap a row for its numbers; choose a row to see its his
   </div>
 
   <h3 class="section-title">Category history: <span id="moved-history-name">choose a row in the chart</span></h3>
+  <p class="subtitle" id="moved-history-full"></p>
   <div class="chart-panel" id="moved-history">
     <div class="toolbar-body"><label class="tool"><span class="tool-name">Item</span><select id="moved-history-item"><option value="">Choose an item</option></select></label></div>
     <p class="subtitle"><span id="moved-history-subtitle">Contribution to m/m by month, pp, with the item’s average of the prior 12 months. Loaded when you choose a row.</span><span class="readout" id="moved-history-readout"></span></p>

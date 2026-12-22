@@ -10,7 +10,7 @@ const contents = headings.filter((h) => h.depth === 2);
 <Page topic="methods" title="Methods and glossary">
   <section id="methods" class="topic-page">
     <h2>Methods and glossary</h2>
-    <p class="intro">This page explains how every number on the site is built, from published BLS and BEA indexes and weights. It starts with the meaning of each rate label.</p>
+    <p class="intro">This page explains how every number on the site is built, from published BLS and BEA indexes and weights, and where the Federal Reserve Bank and Treasury series on All measures come from. It starts with the meaning of each rate label.</p>
     <nav class="contents" aria-label="Contents">
       <p class="nav-heading">Contents</p>
       <ol>{contents.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>

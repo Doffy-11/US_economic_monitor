@@ -13,7 +13,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 // the category list for "Make your own": plain and official names, nesting, latest share
 const categories = tree.rows.filter((r) => r.id !== "1").map((r) => ({ id: r.id, parent: r.parent, depth: r.depth, name: r.name, bea: r.bea, share: r.share }));
 const payload = { ...file, release: release.released.pce, released: release.released, unpublished: release.unpublished, categories };
-const count = file.groups.reduce((n, g) => n + g.rows.length, 0);
 // every month of the history, for the month menus (newest first)
 const history = readJson("pce_alternatives_history.json");
 // every month that any measure has a value for
@@ -25,7 +24,7 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
 ---
 <section id="alternatives" class="topic-page">
   <h2>All measures</h2>
-  <p class="intro">This page shows every measure of inflation on the site in one table: PCE and CPI with their parts, core with more left out, our median and trimmed means, how widespread price increases are, and producer, import and GDP prices. Choose a month or a run of months, sort by group, latest release or any rate, open a measure for its history, or leave out categories yourself and compare the result with core PCE.</p>
+  <p class="intro">Every measure of inflation on the site in one table: PCE, CPI, producer, import and GDP prices, and expectations, with measures from the Federal Reserve Banks beside our own. Choose a month or a run of months, open a group, or choose a measure to see its history.</p>
   <MyRead section="alternatives" release={release} />
 
   <div class="breakdown-layout">
@@ -44,8 +43,10 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
         </div>
       </Toolbar>
       <figure class="main-figure">
-        <h3 id="alt-title">Inflation, measured {count} ways: m/m, 3m ann., 6m ann. and y/y</h3>
+        <h3 id="alt-title">All measures: m/m, 3m ann., 6m ann. and y/y</h3>
         <p class="subtitle" id="alt-subtitle">Percent, {month(file.as_of)}. Choose a column heading to sort by it.</p>
+        <p class="legend" id="alt-legend" hidden><span class="swatch tone-above"></span> <span id="alt-legend-above"></span> <span class="swatch tone-falling"></span> Prices falling <span class="swatch tone-none"></span> No color: in between, or not a rate in percent</p>
+        <p class="table-tools"><button type="button" class="link" id="alt-open-all">Open all</button> · <button type="button" class="link" id="alt-close-all">Close all</button></p>
         <div class="scroll breakdown-scroll">
           <table class="breakdown-table alt-table" id="alt-table">
             <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === "mm" ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}</tr></thead>
@@ -98,8 +99,7 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
   <div class="below">
     <p class="howto"><b>How to read this:</b> Each row is one way to measure inflation. Choose a month or a run of months, a column heading to sort, or a measure to see its history.</p>
     <div class="fine">
-      <p class="note"><b>Note:</b> Rates come from BEA’s price indexes; m/m and y/y are not annualized. Measures that leave lines out take them out of the published total by their share of its spending at the start of each window, and so do not match a chained index exactly. Each index's m/m, 3m ann. and 6m ann. use its seasonally adjusted index where one exists, and y/y the unadjusted one; producer price indexes for industries and import prices are not seasonally adjusted. Quarterly GDP price indexes show q/q ann. in the 3m ann. column, two quarters annualized in the 6m ann. column and four quarters in y/y. "How widespread" rows are shares, in percent, of core spending or core categories with y/y at or above a threshold, or below zero. CPI services excluding shelter is derived, as BLS publishes no such index. The median and 16% trimmed-mean CPI follow the Cleveland Fed's method, our calculation. The PCE median and trimmed mean cover all of PCE, food and energy included, not core only: each month, {file.middle.components} PCE components are ranked by their one-month price change and weighted by spending. The median is the change where cumulative weight reaches 50%. The trimmed mean averages the changes after cutting {file.middle.trims[0]}% of weight from the lower tail and {file.middle.trims[1]}% from the upper; these cuts and the list of components follow the Dallas Fed’s published method for its trimmed-mean PCE (its list of 178, less one, because BEA has since merged two housing lines). Rates over 3, 6 and 12 months compound the monthly values. Both are our own calculation, not the Dallas Fed’s or any Federal Reserve published series, and no Federal Reserve data are shown.</p>
-      <p class="note"><b>Federal Reserve Bank and Treasury series</b> (Expectations, Fed measures, and the Dallas Fed trimmed mean) are shown as each publisher releases them, credited as its terms ask (the full credit is in each measure's panel and in the CSV), and are not under this site's CC BY license. They are fetched from each publisher's own site, never mixed into our calculations, and kept with their date if a source cannot be read. Expectations, indexes and contributions are levels in their own units, shown in the last column. Breakeven inflation is the nominal Treasury yield less the TIPS yield, averaged over the month; the 5-year, 5-year forward rate is ((1 + 10-year)^10 / (1 + 5-year)^5)^(1/5) − 1. There is no 1-year breakeven: Treasury's real (TIPS) yield curve starts at 5 years, so the 1-year real yield it would need is not published.</p>
+      <p class="note"><b>Note:</b> Rates come from published BEA and BLS indexes; m/m and y/y are not annualized, and quarterly GDP price rows show q/q ann. and two quarters annualized in the 3m ann. and 6m ann. columns. Measures that leave lines out, the medians, trimmed means and "how widespread" shares are our calculation; Federal Reserve Bank and Treasury series are shown as their publishers release them, credited in each panel and in the CSV, and are not under this site's CC BY license. How each measure is built, including the breakeven formula and why there is no 1-year breakeven, is in <a href={`${base}methods/#all-measures-how-the-table-is-built`}>Methods</a>.</p>
       <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis (PCE Tables 2.4.4U, 2.4.5U and 2.8.4; GDP Tables 1.1.4 and 1.6.4) and U.S. Bureau of Labor Statistics (CPI, PPI, import prices); measures that leave lines out, the medians, trimmed means and shares are our calculation. Each measure's series is in its panel.</p>
       <p class="csv"><a href={`${base}data/pce-alternatives.csv`} download>All data (CSV)</a></p>
     </div>

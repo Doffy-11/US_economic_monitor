@@ -43,7 +43,7 @@ test("a Less: line enters with a negative share", () => {
 
 test("every measure in its section and group; empty sections hidden; a column heading sorts, fastest first", () => {
   assert.equal(alt.rows(data).length, 101);
-  assert.deepEqual(alt.sections(data).map((x) => x.label), ["PCE", "CPI", "Producer and import prices", "Expectations", "Fed measures"]);
+  assert.deepEqual(alt.sections(data).map((x) => x.label), ["PCE", "CPI", "Producer prices (PPI)", "Import prices", "GDP prices (quarterly)", "Expectations"]);
   assert.deepEqual(Object.values(alt.RATES), ["m/m", "3m ann.", "6m ann.", "y/y"]);
   assert.deepEqual(alt.sorted(data, "groups").map((r) => r.id), alt.rows(data).map((r) => r.id));
   for (const key of Object.keys(alt.RATES)) {
@@ -175,4 +175,77 @@ test("Bank and Treasury rows: as published, with units, credit and retrieval dat
   const t = alt.table(data, [sce], {});
   assert.equal(t.rows[0].at(-1), sce.credit);
   assert.equal(t.rows[0].at(-2), "%");
+});
+
+test("first view: PCE and CPI open with headline measures, parts and underlying measures; the rest closed", () => {
+  const { shut, closed } = alt.defaultOpenness(data);
+  assert.deepEqual(shut, ["expectations", "gdp", "imports", "ppi"]);
+  assert.deepEqual(closed, ["cpi_all_breadth", "cpi_banks", "cpi_breadth", "pce_all_breadth", "pce_banks", "pce_breadth"]);
+  const lines = alt.layout(data, alt.rows(data), new Set(shut), new Set(closed));
+  const heads = lines.filter((l) => l.kind !== "row").map((l) => `${l.kind === "section" ? "" : "  "}${l.label} ${l.open ? "open" : "closed"} ${l.count}`);
+  assert.deepEqual(heads.filter((h) => !h.startsWith(" ")), ["PCE open 46", "CPI open 29", "Producer prices (PPI) closed 15", "Import prices closed 2", "GDP prices (quarterly) closed 2", "Expectations closed 7"]);
+  assert.ok(heads.includes("  Median and trimmed mean open 3"));
+  assert.ok(heads.includes("  Core excluding more items open 4"));
+  const shown = lines.filter((l) => l.kind === "row").map((l) => l.row.group);
+  assert.deepEqual([...new Set(shown)], ["published", "parts", "less", "middle", "cpi_published", "cpi_parts", "cpi_middle"]);
+});
+
+test("closing a main group keeps its subheadings as they were; open and close all", () => {
+  const shut = new Set();
+  const closed = new Set(["parts"]);
+  const rowsOf = () => alt.layout(data, alt.rows(data), shut, closed).filter((l) => l.kind === "row").map((l) => l.row.group);
+  assert.ok(!rowsOf().includes("parts") && rowsOf().includes("less"));
+  shut.add("pce");
+  assert.ok(!rowsOf().some((g) => ["published", "parts", "less"].includes(g)));
+  // the PCE heading stays, its subheadings are hidden, and "parts" is still remembered as closed
+  assert.ok(alt.layout(data, alt.rows(data), shut, closed).some((l) => l.kind === "section" && l.id === "pce" && !l.open));
+  shut.delete("pce");
+  assert.ok(!rowsOf().includes("parts") && rowsOf().includes("less"));
+  // a main group with one subheading shows no subheading line; its measures sit one step in
+  const ppi = alt.layout(data, alt.rows(data), new Set(), new Set()).filter((l) => l.row?.section === "ppi" || l.id === "ppi");
+  assert.equal(ppi.filter((l) => l.kind === "group").length, 0);
+  assert.ok(ppi.filter((l) => l.kind === "row").every((l) => l.level === 1));
+});
+
+test("the address keeps the open and closed state", () => {
+  const { shut } = alt.defaultOpenness(data);
+  assert.equal(alt.encodeSet(new Set(shut)), "expectations.gdp.imports.ppi");
+  assert.deepEqual([...alt.decodeSet("cpi.pce", shut)], ["cpi", "pce"]);
+  assert.deepEqual([...alt.decodeSet("none", shut)], []);
+  assert.deepEqual([...alt.decodeSet("bad value!", shut)], shut);
+  assert.deepEqual([...alt.decodeSet(alt.encodeSet(new Set(["parts", "less"])), [])], ["less", "parts"]);
+});
+
+test("sorting ignores closed headings", () => {
+  const { shut, closed } = alt.defaultOpenness(data);
+  const open = alt.openRows(data, alt.rows(data), new Set(shut), new Set(closed));
+  const fast = alt.sorted(data, "yy", open);
+  assert.ok(fast.every((r) => ["pce", "cpi"].includes(r.section)));
+  assert.ok(!fast.some((r) => r.group.endsWith("breadth") || r.group.endsWith("banks")));
+});
+
+test("each Fed measure sits with its subject, the Bank in its name; GDP rows name their quarter", () => {
+  const at = (id) => alt.rows(data).find((r) => r.id === id);
+  assert.equal(at("dallas_trimmed").section, "pce");
+  assert.match(at("dallas_trimmed").name, /\(Dallas Fed\)$/);
+  for (const id of ["sf_cyclical", "sf_ismi", "ny_mct"]) assert.equal(at(id).section, "pce", id);
+  for (const id of ["atl_sticky", "atl_core_flexible"]) assert.equal(at(id).section, "cpi", id);
+  for (const id of ["ny_sce_1y", "atl_bie", "be5"]) assert.equal(at(id).section, "expectations", id);
+  assert.match(at("sf_cyclical").name, /San Francisco Fed/);
+  assert.match(at("atl_sticky").name, /Atlanta Fed/);
+  assert.equal(alt.quarterLabel("2026-09"), "Q3 2026");
+  assert.equal(alt.quarterLabel("2026-12"), "Q4 2026");
+  const gdp = alt.rows(data).filter((r) => r.section === "gdp");
+  const csv = alt.table(data, gdp, {});
+  const mi = csv.columns.indexOf("month");
+  assert.ok(csv.rows.every((r) => /^Q[1-4] \d{4}$/.test(r[mi])));
+  assert.ok(csv.rows.every((r) => /q\/q ann\./.test(r[csv.columns.indexOf("units")])));
+});
+
+test("breakevens: two decimals, the running month labeled to date", () => {
+  const b = row("be5y5y");
+  assert.equal(b.digits, 2);
+  assert.equal(b.to_date, true);
+  assert.match(b.through, /^2026-12-\d\d$/);
+  assert.equal(row("be5").as_of, "2026-12");
 });

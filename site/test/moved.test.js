@@ -4,6 +4,7 @@ import test from "node:test";
 import * as breadth from "../src/lib/breadth.js";
 import { readJson } from "../src/lib/data.js";
 import * as moved from "../src/lib/moved.js";
+import { points } from "../src/lib/format.js";
 import * as pulse from "../src/lib/pulse.js";
 
 const file = readJson("contributions.json");
@@ -81,8 +82,8 @@ test("what moved: sort, group filter, reading and item history", () => {
   assert.ok(shelter.every((r, i) => i === 0 || shelter[i - 1].now >= r.now));
   const byName = moved.chartRows(m, { sort: "name", all: true }).filter((r) => !r.rest);
   assert.deepEqual(byName.map((r) => r.name), [...byName.map((r) => r.name)].sort((a, b) => a.localeCompare(b)));
-  const text = moved.reading(m, "shelter").join(" ");
-  assert.match(text, /^In November 2026, core CPI rose 0\.2\d% from October, seasonally adjusted \(m\/m: .*\); its average over the prior 12 months was 0\.\d\d%\. By group, core goods contributed .* percentage points \(pp\), shelter contributed .* pp, core services contributed .* pp\. Within shelter, .* was furthest above its own average \(\+\d\.\d\d pp\) and .* furthest below/);
+  // the 12-month average m/m, once in the "Latest reading" box, is in the chart subtitle
+  assert.equal(moved.subtitle(m), `Contributions to m/m in core CPI, Nov 2026, in pp. Core CPI m/m ${points(m.total.now)}%; average of the prior 12 months ${points(m.total.usual)}%.`);
   const h = moved.itemHistory(history, "cpi_core", m.components[0].full_name);
   assert.equal(h.at(-1).now, m.components[0].now);
   assert.ok(h.every((r, i) => i === 0 || h[i - 1].month < r.month));
@@ -102,4 +103,18 @@ test("overview: the five largest contributions to headline PCE, and five years o
   const pce = readJson("rates.json").series.find((s) => s.id === "pce_headline");
   assert.equal(rows.at(-1).month, pce.as_of);
   assert.equal(rows.at(-1).headline, pce.months.find(([k]) => k === pce.as_of)[4]);
+});
+
+test("what moved: the Item menu uses the chart's short names; the full name identifies each item", () => {
+  for (const id of ["pce_core", "cpi_core", "pce", "cpi"]) {
+    const comps = file.measures[id]?.components ?? [];
+    if (!comps.length) continue;
+    const items = moved.itemChoices(comps);
+    assert.equal(items.length, comps.length);
+    assert.equal(new Set(items.map((c) => c.short)).size, items.length, `${id}: short names unique`);
+    assert.deepEqual(new Set(items.map((c) => c.full)), new Set(comps.map((c) => c.full_name)));
+    for (const c of comps) assert.ok(items.some((x) => x.full === c.full_name && x.short.startsWith(c.name)));
+  }
+  const pce = moved.itemChoices(file.measures.pce_core.components);
+  assert.ok(pce.some((c) => c.short === "Airline fares" && c.full === "Air transportation"));
 });

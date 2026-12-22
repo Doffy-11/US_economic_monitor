@@ -21,7 +21,7 @@ def collect(sources: dict, root: Path, previous: Path) -> dict:
     for spec in sources.get("external", []):
         base = {"licence": spec["licence"], "page": spec["page"], "publisher": spec["publisher"]}
         try:
-            series, retrieved = ex.parse(spec, root)
+            series, retrieved, last_day = ex.parse(spec, root)
             status, problem = "ok", None
         except FetchError as exc:
             old = before["sources"].get(spec["id"])
@@ -29,11 +29,25 @@ def collect(sources: dict, root: Path, previous: Path) -> dict:
                 out["sources"][spec["id"]] = {**base, "retrieved": None, "status": "missing", "problem": str(exc), "series": []}
                 continue
             series = {k: before["series"][k]["months"] for k in old["series"] if k in before["series"]}
-            retrieved, status, problem = old["retrieved"], "stale", str(exc)
-        out["sources"][spec["id"]] = {**base, "retrieved": retrieved, "status": status, "problem": problem, "series": sorted(series)}
+            retrieved, status, problem, last_day = old["retrieved"], "stale", str(exc), old.get("through")
+        out["sources"][spec["id"]] = {**base, "retrieved": retrieved, "status": status, "problem": problem, "series": sorted(series),
+                                      "through": last_day, "to_date": to_date(last_day)}
         for key, months in series.items():
             out["series"][key] = {"source": spec["id"], "months": months}
     return out
+
+
+def to_date(day: str | None) -> bool:
+    """Whether a month of daily data is not complete yet: weekdays remain after its last day."""
+    if not day:
+        return False
+    from datetime import date, timedelta
+    d = date.fromisoformat(day) + timedelta(days=1)
+    while d.month == date.fromisoformat(day).month:
+        if d.weekday() < 5:
+            return True
+        d += timedelta(days=1)
+    return False
 
 
 KEYS = {"3m": 3, "6m": 6, "yy": 12}

@@ -186,6 +186,17 @@ def treasury(bodies: dict) -> dict:
     return out
 
 
+def through(bodies: dict) -> str | None:
+    """The last day with both curves: the latest month's average runs to it."""
+    last = None
+    for body in bodies.values():
+        f = pd.read_csv(io.BytesIO(body), dtype=str)
+        for text in f[f.columns[0]]:
+            d = datetime.strptime(text, "%m/%d/%Y").date()
+            last = d if last is None or d > last else last
+    return last.isoformat() if last else None
+
+
 PARSERS = {"dallas_trimmed": dallas, "sf_cyclical": sf_cyclical, "sf_supply_demand": sf_supply_demand, "sf_ismi": sf_ismi,
            "ny_mct": ny_mct, "ny_sce": ny_sce, "atlanta_sticky": atlanta_sticky, "atlanta_bie": atlanta_bie}
 KINDS = {"daily_treasury_yield_curve": "nominal", "daily_treasury_real_yield_curve": "real"}
@@ -210,8 +221,9 @@ def fetch(spec: dict, root: Path, refresh: bool = False, today: date | None = No
     return paths
 
 
-def parse(spec: dict, root: Path) -> tuple[dict, str]:
-    """The latest files of one source on disk: (series, retrieval date). Raises on any problem."""
+def parse(spec: dict, root: Path) -> tuple[dict, str, str | None]:
+    """The latest files of one source on disk: (series, retrieval date, last day of daily data
+    or None). Raises on any problem."""
     store = Store(root, spec["id"])
     if spec["format"] == "treasury":
         bodies, dates = {}, []
@@ -221,7 +233,7 @@ def parse(spec: dict, root: Path) -> tuple[dict, str]:
             dates.append(path.parent.name)
         if not bodies:
             raise FetchError(f"{spec['id']}: no file on disk")
-        return treasury(bodies), max(dates)
+        return treasury(bodies), max(dates), through(bodies)
     last = store.latest(f"{spec['id']}.{spec['format']}")
     if not last:
         raise FetchError(f"{spec['id']}: no file on disk")
@@ -233,4 +245,4 @@ def parse(spec: dict, root: Path) -> tuple[dict, str]:
         raise FetchError(f"{spec['id']}: the file has changed ({type(exc).__name__}: {exc})") from None
     if not series or not any(series.values()):
         raise FetchError(f"{spec['id']}: no values found")
-    return series, last.parent.name
+    return series, last.parent.name, None
