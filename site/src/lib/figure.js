@@ -3,8 +3,6 @@
 import * as Plot from "@observablehq/plot";
 import { el } from "./svg.js";
 
-export const style = { background: "none", color: "var(--ink-2)", fontSize: "11px" };
-
 // Colour and line style together, so each series also reads in grayscale.
 export const SERIES = [
   { stroke: "var(--s1)", dash: null, width: 2.25 },
@@ -28,21 +26,9 @@ export function line(data, options, series) {
 /** Solid medium-gray reference lines (0, the 2% goal, 100). */
 export const reference = (values) => Plot.ruleY(values, { stroke: "var(--ref)", strokeWidth: 1 });
 
-/** Thin axis lines on the left and bottom of the plot area. */
-export const axisLines = () => (index, scales, values, d) => {
-  const g = el("g", { stroke: "var(--axis-line)", "stroke-width": 1 });
-  const [l, r, t, b] = [d.marginLeft, d.width - d.marginRight, d.marginTop, d.height - d.marginBottom];
-  g.append(el("line", { x1: l, x2: l, y1: t, y2: b }), el("line", { x1: l, x2: r, y1: b, y2: b }));
-  return g;
-};
+/* ---- Chart style (docs/DESIGN.md): gridlines, tick labels inside the plot, 13 px chart text ---- */
 
-/** y axis with a bold label above it and small gray tick labels. */
-export const yAxis = (label, tickFormat, ticks = 5) =>
-  Plot.axisY({ label, labelAnchor: "top", labelArrow: "none", labelOffset: 0, ticks, tickSize: 0, tickFormat, fill: "var(--ink-2)", fontSize: 11 });
-
-/* ---- Design system (docs/DESIGN.md, 2026-12-22): gridlines, tick labels inside the plot ---- */
-
-export const polishedStyle = { background: "none", color: "var(--muted)", fontSize: "13px", fontFamily: "var(--sans)" };
+export const chartStyle = { background: "none", color: "var(--muted)", fontSize: "13px", fontFamily: "var(--sans)" };
 
 /** Light horizontal gridlines with their labels sitting on the line at the plot's left edge. */
 export const grid = (tickFormat, ticks = 5) => Plot.gridY({ ticks, stroke: "var(--grid)", strokeOpacity: 1, strokeWidth: 1 });

@@ -32,64 +32,69 @@ const choices = {
   <p class="intro">This page shows how much of core spending is on goods and services with inflation above 3%, 5% and 7%, and how much is speeding up. Use it to see whether price increases are spread across many items or limited to a few.</p>
   <MyRead section="breadth" release={release} />
 
-  <Toolbar id="breadth-settings" selected={{ view: "above", family: "pce", scope: "core" }} more={true} controls={[
-    { key: "view", label: "View", options: choices.view, kind: "select" },
-    { key: "family", label: "Index", options: choices.family },
-    { key: "scope", label: "Spending", options: choices.scope },
-  ]}>
-    <div class="tool" id="breadth-custom-setting" slot="more">
-      <label class="tool-name" for="breadth-custom">Your threshold</label>
-      <input type="range" id="breadth-custom" min={file.custom_range[0]} max={file.custom_range[1]} step={file.custom_range[2]} value={file.custom_range[0]} aria-describedby="breadth-custom-value" />
-      <output id="breadth-custom-value" for="breadth-custom">not set</output>
-      <button type="button" class="link" id="breadth-custom-reset">Remove</button>
-    </div>
-  </Toolbar>
-
-  <figure class="main-figure">
-    <h3 id="breadth-title">{text.viewTitle(m, "above", file.thresholds)}</h3>
-    <p class="subtitle" id="breadth-subtitle">Percent of core spending, monthly.</p>
-    <div id="breadth-chart"><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
-    <div class="period"><Ranges id="breadth-ranges" /></div>
-    <div class="reading"><h4>Latest reading</h4><p id="breadth-reading">{text.viewReading(m, file.thresholds, "above", shown.from, shown.to).join(" ")}</p></div>
-    <p class="howto"><b>How to read this:</b> <span id="breadth-howto">{text.viewHowto("above")}</span></p>
-    <p class="note"><b>Note:</b> <span id="breadth-note">{text.viewNote("above")}</span></p>
-    <details id="breadth-coverage">
-      <summary>Categories, stand-ins and gaps</summary>
-      <div class="scroll"><table><caption class="subtitle" id="breadth-coverage-caption"></caption><tbody></tbody></table></div>
-    </details>
-    <details id="breadth-moves">
-      <summary></summary>
-      <div class="scroll">
-        <table>
-          <caption class="subtitle" id="breadth-moves-caption"></caption>
-          <thead><tr><th scope="col">Month</th><th scope="col">Threshold</th><th scope="col">Category</th><th scope="col">Change, points</th></tr></thead>
-          <tbody></tbody>
-        </table>
+  <div class="chart-panel">
+    <Toolbar id="breadth-settings" selected={{ view: "above", family: "pce", scope: "core" }} more={true} controls={[
+      { key: "view", label: "View", options: choices.view, kind: "select" },
+      { key: "family", label: "Index", options: choices.family },
+      { key: "scope", label: "Spending", options: choices.scope },
+    ]}>
+      <div class="tool" id="breadth-custom-setting" slot="more">
+        <label class="tool-name" for="breadth-custom">Your threshold</label>
+        <input type="range" id="breadth-custom" min={file.custom_range[0]} max={file.custom_range[1]} step={file.custom_range[2]} value={file.custom_range[0]} aria-describedby="breadth-custom-value" />
+        <output id="breadth-custom-value" for="breadth-custom">not set</output>
+        <button type="button" class="link" id="breadth-custom-reset">Remove</button>
       </div>
-    </details>
-    <details id="breadth-count" hidden>
-      <summary>Share by number of categories, latest 13 months</summary>
-      <div class="scroll"><table id="breadth-count-table"><caption class="subtitle" id="breadth-count-caption"></caption><thead><tr><th scope="col">Month</th><th scope="col">Share of spending</th><th scope="col">Share of categories</th></tr></thead><tbody></tbody></table></div>
-    </details>
-    <details>
-      <summary>All categories, latest month</summary>
-      {["cpi_core", "pce_core"].map((id) => (
+    </Toolbar>
+    <figure class="main-figure">
+      <h3 id="breadth-title">{text.viewTitle(m, "above", file.thresholds)}</h3>
+      <div id="breadth-chart"><p class="subtitle"><span id="breadth-subtitle">Percent of core spending, monthly.</span><span class="readout"></span></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
+      <div class="period"><Ranges id="breadth-ranges" /></div>
+      <div class="reading"><h4>Latest reading</h4><p id="breadth-reading">{text.viewReading(m, file.thresholds, "above", shown.from, shown.to).join(" ")}</p></div>
+    </figure>
+  </div>
+
+  <div class="below">
+    <p class="howto"><b>How to read this:</b> <span id="breadth-howto">{text.viewHowto("above")}</span></p>
+    <div class="fine">
+      <p class="note"><b>Note:</b> <span id="breadth-note">{text.viewNote("above")}</span></p>
+      <details id="breadth-coverage">
+        <summary>Categories, stand-ins and gaps</summary>
+        <div class="scroll"><table><caption class="subtitle" id="breadth-coverage-caption"></caption><tbody></tbody></table></div>
+      </details>
+      <details id="breadth-moves">
+        <summary></summary>
         <div class="scroll">
           <table>
-            <caption class="subtitle">{text.name(file.measures[id])}, latest month. Share of spending covered, and rates, in percent.</caption>
-            <thead><tr><th scope="col">Category</th><th scope="col">Group</th><th scope="col">Share</th><th scope="col">y/y</th><th scope="col">3m ann.</th></tr></thead>
-            <tbody>
-              {file.measures[id].components.map((c) => (
-                <tr><th scope="row">{c.name}</th><td>{c.tag}</td><td>{rate(c.share)}</td><td>{rate(c.year)}</td><td>{rate(c.short)}</td></tr>
-              ))}
-            </tbody>
+            <caption class="subtitle" id="breadth-moves-caption"></caption>
+            <thead><tr><th scope="col">Month</th><th scope="col">Threshold</th><th scope="col">Category</th><th scope="col">Change, points</th></tr></thead>
+            <tbody></tbody>
           </table>
         </div>
-      ))}
-    </details>
-    <p class="source"><b>Source:</b> <span id="breadth-source">U.S. Bureau of Economic Analysis</span>; shares are our calculation.</p>
-    <p class="csv"><button type="button" class="link" data-csv-view="breadth-view">Download this view (CSV)</button> · <a href={`${base}data/breadth.csv`} download>All data (CSV)</a></p>
-  </figure>
+      </details>
+      <details id="breadth-count" hidden>
+        <summary>Share by number of categories, latest 13 months</summary>
+        <div class="scroll"><table id="breadth-count-table"><caption class="subtitle" id="breadth-count-caption"></caption><thead><tr><th scope="col">Month</th><th scope="col">Share of spending</th><th scope="col">Share of categories</th></tr></thead><tbody></tbody></table></div>
+      </details>
+      <details>
+        <summary>All categories, latest month</summary>
+        {["cpi_core", "pce_core"].map((id) => (
+          <div class="scroll">
+            <table>
+              <caption class="subtitle">{text.name(file.measures[id])}, latest month. Share of spending covered, and rates, in percent.</caption>
+              <thead><tr><th scope="col">Category</th><th scope="col">Group</th><th scope="col">Share</th><th scope="col">y/y</th><th scope="col">3m ann.</th></tr></thead>
+              <tbody>
+                {file.measures[id].components.map((c) => (
+                  <tr><th scope="row">{c.name}</th><td>{c.tag}</td><td>{rate(c.share)}</td><td>{rate(c.year)}</td><td>{rate(c.short)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </details>
+      <p class="source"><b>Source:</b> <span id="breadth-source">U.S. Bureau of Economic Analysis</span>; shares are our calculation.</p>
+      <p class="csv"><button type="button" class="link" data-csv-view="breadth-view">Download this view (CSV)</button> · <a href={`${base}data/breadth.csv`} download>All data (CSV)</a></p>
+    </div>
+  </div>
 
   <script type="application/json" id="breadth-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
   <script>

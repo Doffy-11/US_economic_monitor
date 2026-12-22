@@ -15,9 +15,11 @@ const { Content } = await render(note);
 const author = readJson("release.json").author;
 ---
 <Page topic="notes" title={`Release note, ${day(note.date)}`}>
-  <section id="release-note">
+  <section id="release-note" class="topic-page">
     <h2>Release note{note.data.title && `: ${note.data.title}`}</h2>
-    <p class="by">{note.data.author ?? author}, {day(note.date)}</p>
-    <div class="note-body"><Content /></div>
+    <div class="table-panel note-panel">
+      <p class="by">{note.data.author ?? author}, {day(note.date)}</p>
+      <div class="note-body"><Content /></div>
+    </div>
   </section>
 </Page>

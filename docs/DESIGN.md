@@ -142,10 +142,11 @@ The Overview has two sentences on what the site does, the table of latest rates,
 page saying what question it answers. Methods and glossary is `docs/METHODS.md` rendered at build
 time, glossary first, with a list of contents.
 
-## Design system (2026-12-22)
+## Design system
 
-Applied first to Inflation rates and the Overview (pages that pass `polished` to the layout,
-styles in `site/src/styles/polished.css`); the other pages follow after review. Restraint stays:
+The site's one style system, on every page; all styles are in `site/src/styles/page.css`
+and the chart style in `site/src/lib/figure.js` (`chartStyle`, `grid`, `gridLabels`,
+`baseline`). Where older sections of this file differ, this section wins. Restraint stays:
 no gradients, heavy shadows, emoji, decorative icons or KPI tiles. General chart-page
 conventions only; no other site's branding, colours, fonts or layout.
 
@@ -207,6 +208,10 @@ One framed unit on `--surface`: 1 px `--line` border, radius 6 px, padding 24 px
 4. Period presets styled as a segmented control, the two-handle slider beside them.
 5. Latest reading: a tinted callout (`--accent-soft`, radius 6, padding 16/24) with a small
    label and the sentences at 18 px.
+
+Lines are always named at their ends (no legend box), on every chart. Secondary charts and
+tables (the What moved category history, snapshot and pace tables) sit in their own panel under a
+section title.
 
 Below the panel: How to read this in body text, a divider, then Note, collapsibles, Source and
 Download in small muted text, 12 px apart.

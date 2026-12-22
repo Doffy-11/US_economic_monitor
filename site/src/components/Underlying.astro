@@ -1,6 +1,7 @@
 ---
 // Underlying inflation: one series at a time, chosen in the settings toolbar.
 import * as view from "../lib/underlying-view.js";
+import { month } from "../lib/format.js";
 import { DEFAULT_RANGE, span } from "../lib/ranges.js";
 import MyRead from "./MyRead.astro";
 import Ranges from "./Ranges.astro";
@@ -24,47 +25,52 @@ const choices = {
   <p class="intro">This page shows measures that look past the month’s largest price swings, the median and the trimmed mean, and the three main parts of core inflation: goods, shelter and other services. Use it to see whether inflation is broad or concentrated, and which part of core is moving.</p>
   <MyRead section="gauges" release={release} />
 
-  <Toolbar id="gauges-settings" selected={s} controls={[
-    { key: "series", label: "Series", options: choices.series },
-    { key: "index", label: "Index", options: choices.index },
-    { key: "rate", label: "Rate", options: choices.rate },
-  ]} />
+  <div class="chart-panel">
+    <Toolbar id="gauges-settings" selected={s} controls={[
+      { key: "series", label: "Series", options: choices.series },
+      { key: "index", label: "Index", options: choices.index },
+      { key: "rate", label: "Rate", options: choices.rate },
+    ]} />
+    <figure class="main-figure">
+      <h3 id="gauges-title">{view.title(s)}</h3>
+      <p class="subtitle"><span id="gauges-subtitle">{view.subtitle(s, shown)}</span><span class="readout" id="gauges-readout"></span></p>
+      <div class="plot" id="gauges-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
+      <div class="period"><Ranges id="gauges-ranges" /></div>
+      <div class="reading"><h4>Latest reading</h4><p id="gauges-reading">{view.reading(file, s, shown).join(" ")}</p></div>
+    </figure>
+  </div>
 
-  <figure class="main-figure">
-    <h3 id="gauges-title">{view.title(s)}</h3>
-    <p class="subtitle" id="gauges-subtitle">{view.subtitle(s, shown)}</p>
-    <p class="readout" id="gauges-readout"></p>
-    <div class="plot" id="gauges-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
-    <div class="period"><Ranges id="gauges-ranges" /></div>
-    <div class="reading"><h4>Latest reading</h4><p id="gauges-reading">{view.reading(file, s, shown).join(" ")}</p></div>
+  <div class="below">
     <p class="howto"><b>How to read this:</b> <span id="gauges-howto">{view.howto(s, goal)}</span></p>
-    <p class="note"><b>Note:</b> <span id="gauges-note">{view.note(file, s)}</span> The gray line is {goal}%.</p>
-    <details id="gauges-gaps" hidden><summary></summary><div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Left empty</th></tr></thead><tbody></tbody></table></div></details>
-    <details id="gauges-filled" hidden={!filled.length}>
-      <summary>Months filled by the average-pace rule (<span id="gauges-filled-count">{filled.length}</span>)</summary>
-      <div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Rule</th></tr></thead><tbody>
-        {filled.map((m) => <tr><th scope="row">{m}</th><td>Average m/m of the two months spanning a CPI month that was never published</td></tr>)}
-      </tbody></table></div>
-    </details>
-    <p class="source"><b>Source:</b> <span id="gauges-source">{view.source(s)}</span>; <span id="gauges-ours">{view.ours(file, s) ? "our calculation from published components" : "published index; rates are our calculation"}</span>.</p>
-    <p class="csv"><button type="button" class="link" data-csv-view="gauges-view">Download this view (CSV)</button> · <a href={`${base}data/gauges.csv`} download>All data (CSV)</a></p>
-  </figure>
+    <div class="fine">
+      <p class="note"><b>Note:</b> <span id="gauges-note">{view.note(file, s)}</span> The gray line is {goal}%.</p>
+      <details id="gauges-gaps" hidden><summary></summary><div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Left empty</th></tr></thead><tbody></tbody></table></div></details>
+      <details id="gauges-filled" hidden={!filled.length}>
+        <summary>Months filled by the average-pace rule (<span id="gauges-filled-count">{filled.length}</span>)</summary>
+        <div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Rule</th></tr></thead><tbody>
+          {filled.map((m) => <tr><th scope="row">{m}</th><td>Average m/m of the two months spanning a CPI month that was never published</td></tr>)}
+        </tbody></table></div>
+      </details>
+      <p class="source"><b>Source:</b> <span id="gauges-source">{view.source(s)}</span>; <span id="gauges-ours">{view.ours(file, s) ? "our calculation from published components" : "published index; rates are our calculation"}</span>.</p>
+      <p class="csv"><button type="button" class="link" data-csv-view="gauges-view">Download this view (CSV)</button> · <a href={`${base}data/gauges.csv`} download>All data (CSV)</a></p>
+    </div>
+  </div>
 
-  <div class="snapshot">
-    <h3 class="plain">Latest readings, all series</h3>
-    <p class="subtitle">Percent. y/y: 12-month change; 3m ann.: 3-month change, annualized.</p>
+  <h3 class="section-title">Latest readings, all series</h3>
+  <div class="table-panel">
     <div class="scroll">
-      <table class="snapshot-table">
+      <table class="snapshot-table series-table">
         <thead>
-          <tr><th scope="col" rowspan="2">Series</th><th scope="colgroup" colspan="3">CPI</th><th scope="colgroup" colspan="3">PCE</th></tr>
-          <tr>{["cpi", "pce"].map(() => <><th scope="col">y/y</th><th scope="col">3m ann.</th><th scope="col">Month</th></>)}</tr>
+          <tr><th scope="col" rowspan="2">Series</th><th scope="colgroup" colspan="2">CPI</th><th scope="colgroup" colspan="2">PCE</th></tr>
+          <tr>{["cpi", "pce"].map(() => <><th scope="col">y/y</th><th scope="col">3m ann.</th></>)}</tr>
         </thead>
         <tbody>
-          {view.snapshot(file).map(([name, ...cells], i) => <tr data-row={view.SERIES[i]} class:list={{ selected: view.SERIES[i] === s.series }}><th scope="row">{name}</th>{cells.map((c) => <td>{c}</td>)}</tr>)}
+          {view.snapshot(file).map(([name, cy, c3, , py, p3], i) => <tr data-row={view.SERIES[i]} class:list={{ selected: view.SERIES[i] === s.series }}><th scope="row">{name}</th><td>{cy}</td><td>{c3}</td><td>{py}</td><td>{p3}</td></tr>)}
         </tbody>
       </table>
     </div>
   </div>
+  <p class="table-note">Percent. y/y: 12-month change; 3m ann.: 3-month change, annualized. CPI to {month(file.series.cpi_median.as_of)}, PCE to {month(file.series.pce_median.as_of)}.</p>
 
   <script type="application/json" id="gauges-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
   <script>
