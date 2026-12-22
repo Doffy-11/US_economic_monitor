@@ -44,7 +44,8 @@ the raw downloads (API keys removed) and the validation report to a GitHub relea
 `data/raw_manifest.csv` lists every raw file with its SHA-256. `.github/workflows/deploy.yml`
 builds `site/` from the committed data and publishes it to GitHub Pages (Settings > Pages >
 Source: "GitHub Actions"). For a custom domain, set `domain` in `config/page.yaml`, add a DNS
-CNAME record pointing to `doffy-11.github.io`, and enter the domain under Settings > Pages.
+CNAME record pointing to `doffy-11.github.io`, and enter the domain under Settings > Pages. `noindex: true` in `config/page.yaml` asks search engines not to index any page (on for the
+quiet launch); set it to `false` to allow indexing.
 
 Only public-domain data from the U.S. Bureau of Labor Statistics and the U.S. Bureau of Economic
 Analysis is shown. The median and trimmed-mean series are our own calculation, not Federal
