@@ -151,11 +151,12 @@ function draw() {
   monthSelect.replaceChildren(...months.map((mk) => option(mk, monthName(mk), mk === (state.month ?? base.as_of))));
   const m = measure();
   if (!m) {
-    byId("moved-month-note").textContent = "loading…";
-    loadHistory().then(draw, () => (byId("moved-month-note").textContent = "could not load earlier months"));
+    byId("moved-title").textContent = "";
+    byId("moved-subtitle").textContent = "";
+    showLoading(byId("moved-chart"), "the month");
+    loadHistory().then(draw, () => showFailed(byId("moved-chart"), draw, "the month"));
     return;
   }
-  byId("moved-month-note").textContent = "";
   const tags = m.groups.map((g) => g.tag);
   if (state.group !== "all" && !tags.includes(state.group)) state.group = "all";
   groupSelect.replaceChildren(option("all", "All groups", state.group === "all"), ...tags.map((t) => option(t, t[0].toUpperCase() + t.slice(1), t === state.group)));

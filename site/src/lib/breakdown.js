@@ -184,6 +184,7 @@ function draw() {
   const monthRows = rowsForMonth();
   if (monthRows === false) {
     showLoading(byId("breakdown-count"), "the month");
+    if (state.row) waitPanel();
     return;
   }
   if (shownMonth !== state.month || monthRows !== idx.rows) {
@@ -216,6 +217,7 @@ function draw() {
   head(months);
   byId("breakdown-table").classList.toggle("months", months);
   const failed = () => showFailed(byId("breakdown-count"), draw, "the months");
+  const monthsMissing = months && (!recent || (!full && !period.every((m) => recent.months.includes(m))));
   if (months && !recent) loadFor("breakdown-recent.json", (d) => { recent = d; }, failed);
   if (months && recent && !full && !period.every((m) => recent.months.includes(m))) loadFor("breakdown-history.json", (h) => { full = h; }, failed);
   const body = rows.map(({ row, level, hasKids, open: isOpen }) => {
@@ -263,7 +265,8 @@ function draw() {
   const scroller = document.querySelector(".breakdown-scroll");
   fitBox(scroller);
   if (months) scroller.scrollLeft = scroller.scrollWidth;
-  byId("breakdown-count").textContent = `${rows.length} ${rows.length === 1 ? "row" : "rows"} shown${state.query ? ` for “${state.query}”` : ""}.`;
+  if (monthsMissing) showLoading(byId("breakdown-count"), "the months");
+  else byId("breakdown-count").textContent = `${rows.length} ${rows.length === 1 ? "row" : "rows"} shown${state.query ? ` for “${state.query}”` : ""}.`;
   register("breakdown-view", () => (months
     ? view.monthsTable(data, rows, state, period, (id) => monthValues(id) ?? period.map(() => null), { release: data.release })
     : view.table(data, rows, state, { release: data.release, month: state.month })));
@@ -321,6 +324,15 @@ document.addEventListener("keydown", (e) => {
 function needHistory(id) {
   if (history.has(id)) return null;
   return load(`${data.index}-breakdown/${id}.json`).then((h) => history.set(id, h));
+}
+
+/** The panel while the month's numbers load: its name, no older numbers, and "Loading…". */
+function waitPanel() {
+  panelNode.hidden = false;
+  byId("detail-title").textContent = idx.byId.get(state.row).name;
+  byId("detail-facts").replaceChildren();
+  byId("detail-parts-block").hidden = true;
+  showLoading(byId("detail-chart"), "the month");
 }
 
 function drawPanel() {
