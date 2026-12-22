@@ -8,6 +8,7 @@ import { pulseHorizons } from "./tables.js";
 import { onWidth } from "./svg.js";
 import * as url from "./url.js";
 import * as view from "./rates-view.js";
+import { toolbar } from "./toolbar.js";
 
 const page = JSON.parse(document.getElementById("rates-data").textContent);
 const data = readings({ series: Object.entries(page.series).map(([id, s]) => ({ id, name: s.name, as_of: s.asOf, average: s.average,
@@ -30,13 +31,10 @@ function chart(span) {
 }
 
 function draw(span) {
-  for (const [key, setting] of Object.entries(view.SETTINGS)) {
-    for (const b of document.querySelectorAll(`#rates-settings [data-setting="${key}"] button`)) b.setAttribute("aria-pressed", String(b.value === state[key]));
-    url.set(setting.name, state[key], setting.fallback);
-  }
-  // The rate setting applies to the monthly view only.
+  for (const [key, setting] of Object.entries(view.SETTINGS)) url.set(setting.name, state[key], setting.fallback);
+  // The rate setting applies to the monthly view only; quarterly shows q/q ann. and y/y.
   document.querySelector('#rates-settings [data-setting="rate"]').hidden = state.freq === "q";
-  byId("rate-note").hidden = state.freq !== "q";
+  sync([`${month(span.from)} to ${month(span.to)}`]);
   byId("rates-title").textContent = view.title(state);
   byId("rates-subtitle").textContent = view.subtitle(state, span);
   byId("rates-reading").textContent = view.reading(data, state, span).join(" ");
@@ -55,11 +53,6 @@ function draw(span) {
 
 register("pulse-horizons", () => pulseHorizons(["cpi_headline", "cpi_core", "pce_headline", "pce_core"].map((id) => ({
   name: data[id].name, asOf: data[id].asOf, rates: data[id].latest, average: data[id].average })), page.years));
+const sync = toolbar("rates-settings", state, () => redraw());
 const redraw = rangeButtons("pulse-ranges", "pulse-range", draw, bounds);
-for (const button of document.querySelectorAll("#rates-settings [data-setting] button")) {
-  button.addEventListener("click", () => {
-    state[button.name] = button.value;
-    redraw();
-  });
-}
 onWidth(byId("rates-chart"), () => redraw());

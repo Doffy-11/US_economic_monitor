@@ -1,10 +1,10 @@
 ---
-// Underlying inflation: one series at a time, chosen in the settings box.
+// Underlying inflation: one series at a time, chosen in the settings toolbar.
 import * as view from "../lib/underlying-view.js";
 import { DEFAULT_RANGE, span } from "../lib/ranges.js";
 import MyRead from "./MyRead.astro";
 import Ranges from "./Ranges.astro";
-import Settings from "./Settings.astro";
+import Toolbar from "./Toolbar.astro";
 
 const { file, release, goal } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -24,13 +24,18 @@ const choices = {
   <p class="intro">This page shows measures that look past the month’s largest price swings, the median and the trimmed mean, and the three main parts of core inflation: goods, shelter and other services. Use it to see whether inflation is broad or concentrated, and which part of core is moving.</p>
   <MyRead section="gauges" release={release} />
 
-  <Settings id="gauges-settings" choices={choices} names={{ series: "Series", index: "Index", rate: "Rate" }} selected={s} range="gauges-ranges" />
+  <Toolbar id="gauges-settings" selected={s} controls={[
+    { key: "series", label: "Series", options: choices.series },
+    { key: "index", label: "Index", options: choices.index },
+    { key: "rate", label: "Rate", options: choices.rate },
+  ]} />
 
   <figure class="main-figure">
     <h3 id="gauges-title">{view.title(s)}</h3>
     <p class="subtitle" id="gauges-subtitle">{view.subtitle(s, shown)}</p>
     <p class="readout" id="gauges-readout"></p>
     <div class="plot" id="gauges-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
+    <div class="period"><Ranges id="gauges-ranges" /></div>
     <div class="reading"><h4>Latest reading</h4><p id="gauges-reading">{view.reading(file, s, shown).join(" ")}</p></div>
     <p class="howto"><b>How to read this:</b> <span id="gauges-howto">{view.howto(s, goal)}</span></p>
     <p class="note"><b>Note:</b> <span id="gauges-note">{view.note(file, s)}</span> The gray line is {goal}%.</p>

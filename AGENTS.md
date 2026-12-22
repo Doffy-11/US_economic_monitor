@@ -118,7 +118,7 @@ The page must look like a central bank note or a Financial Times chart page, not
 dashboard. Full details are in `docs/DESIGN.md`. In short:
 
 - A grouped left sidebar (a menu on phones) and one reading column, about 720 px wide,
-  left-aligned text, mobile-first. One page template: intro, one Chart settings box, one chart,
+  left-aligned text, mobile-first. One page template: intro, a one-row settings toolbar, one chart,
   Latest reading in plain sentences, How to read this, Note, Source, Download (docs/DESIGN.md).
 - One serif for headings, one sans for text and numbers, tabular figures.
 - No gradients, shadows, cards, emoji or decorative icons. No rows of KPI tiles.

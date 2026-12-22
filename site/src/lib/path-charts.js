@@ -4,6 +4,7 @@ import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
 import { NAMES, TITLES, negativeNote, reading, two } from "./path.js";
 import { fillRows } from "./rate-chart.js";
+import { toolbar } from "./toolbar.js";
 import * as sc from "./scenarios.js";
 import * as url from "./url.js";
 import { register } from "./csv.js";
@@ -106,8 +107,8 @@ function custom() {
 }
 
 function drawAll() {
-  for (const b of document.querySelectorAll("#path-settings [data-setting] button")) b.setAttribute("aria-pressed", String(b.value === state.index));
   url.set("path-index", state.index, "cpi_core");
+  sync([state.pace === null ? "" : `pace ${two(state.pace)}%`, `target ${state.target}%`].filter(Boolean));
   const required = fillTable();
   const m = page.measures[state.index];
   const { lines } = compute(m);
@@ -158,11 +159,6 @@ document.getElementById("path-reset").addEventListener("click", () => {
   drawAll();
 });
 
-for (const button of document.querySelectorAll("#path-settings [data-setting] button")) {
-  button.addEventListener("click", () => {
-    state.index = button.value;
-    drawAll();
-  });
-}
+const sync = toolbar("path-settings", state, () => drawAll());
 showControls();
 onWidth(document.getElementById("path-chart"), drawAll);

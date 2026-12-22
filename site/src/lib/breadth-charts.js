@@ -3,6 +3,7 @@
 import * as Plot from "@observablehq/plot";
 import { coverageRows, customShares, moveRows, name, percent, rows, viewHowto, viewNote, viewReading, viewTitle } from "./breadth.js";
 import { fillRows } from "./rate-chart.js";
+import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
 import { rangeButtons, within } from "./ranges.js";
@@ -73,7 +74,6 @@ const bounds = () => {
 };
 
 function draw(span) {
-  for (const b of document.querySelectorAll("#breadth-settings [data-setting] button")) b.setAttribute("aria-pressed", String(state[b.name] === b.value));
   url.set("breadth-view", state.view, "above");
   url.set("breadth-index", state.family, "pce");
   url.set("breadth-scope", state.scope === "core" ? "core" : "ex", "core");
@@ -87,6 +87,8 @@ function draw(span) {
     ...(custom ? { custom: custom[r.month] ?? null } : {}),
   }));
   byId("breadth-custom-setting").hidden = !above;
+  byId("breadth-settings").querySelector(".more-options").hidden = !above;
+  sync([...(custom ? [`threshold ${state.custom}%`] : []), `${month(span.from)} to ${month(span.to)}`]);
   byId("breadth-title").textContent = viewTitle(m, state.view, T, custom ? state.custom : null);
   byId("breadth-subtitle").textContent = `Percent of core spending, monthly, ${month(span.from)} to ${month(span.to)}.`;
   byId("breadth-reading").textContent = viewReading(m, T, state.view, span.from, span.to, extra).join(" ");
@@ -115,13 +117,8 @@ function draw(span) {
   byId("breadth-count-caption").textContent = `${name(m)}: share with 3m ann. above y/y, weighted by spending and counting each category once.`;
 }
 
+const sync = toolbar("breadth-settings", state, () => redraw());
 const redraw = rangeButtons("breadth-ranges", "breadth-range", draw, bounds);
-for (const button of document.querySelectorAll("#breadth-settings [data-setting] button")) {
-  button.addEventListener("click", () => {
-    state[button.name] = button.value;
-    redraw();
-  });
-}
 const slider = byId("breadth-custom");
 const shown = byId("breadth-custom-value");
 function setCustom(value) {
@@ -142,6 +139,9 @@ byId("breadth-custom-reset").addEventListener("click", () => {
 if (state.custom !== null) {
   slider.value = state.custom;
   setCustom(state.custom);
+  // a shared link with a threshold opens "More options", so the setting is visible
+  byId("breadth-settings-more").hidden = false;
+  byId("breadth-settings").querySelector(".more-options").setAttribute("aria-expanded", "true");
 }
 
 onWidth(byId("breadth-chart"), redraw);

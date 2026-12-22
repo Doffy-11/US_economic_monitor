@@ -1,7 +1,7 @@
 ---
-// Path to 2%: one index at a time, the reader's pace and target in the settings box.
+// Path to 2%: one index at a time, the reader's pace and target in the settings toolbar.
 import MyRead from "./MyRead.astro";
-import Settings from "./Settings.astro";
+import Toolbar from "./Toolbar.astro";
 import { month, rate } from "../lib/format.js";
 import * as text from "../lib/path.js";
 
@@ -18,23 +18,19 @@ const gaps = text.historyGaps(file);
   <p class="intro">This page shows what the 12-month rate of core inflation would be if prices rose at one steady monthly pace from now on, and which monthly pace would bring it to 2%. These are arithmetic scenarios, not forecasts: use them to see how far recent monthly changes are from that pace.</p>
   <MyRead section="path" release={release} />
 
-  <Settings id="path-settings" choices={{ index: [["cpi_core", "Core CPI"], ["pce_core", "Core PCE"]] }} names={{ index: "Index" }} selected={{ index: "cpi_core" }}>
-    <div class="setting">
-      <span class="setting-name"><label for="path-pace">Your m/m pace</label></span>
-      <div class="control">
-        <input type="range" id="path-pace" min="-0.2" max="0.6" step="0.01" value="0.17" aria-describedby="path-pace-value" />
-        <output id="path-pace-value" for="path-pace">not set</output>
-      </div>
+  <Toolbar id="path-settings" selected={{ index: "cpi_core" }} controls={[{ key: "index", label: "Index", options: [["cpi_core", "Core CPI"], ["pce_core", "Core PCE"]] }]}>
+    <div class="tool">
+      <label class="tool-name" for="path-pace">Your m/m pace</label>
+      <input type="range" id="path-pace" min="-0.2" max="0.6" step="0.01" value="0.17" aria-describedby="path-pace-value" />
+      <output id="path-pace-value" for="path-pace">not set</output>
     </div>
-    <div class="setting">
-      <span class="setting-name"><label for="path-target">Target for y/y</label></span>
-      <div class="control">
-        <input type="number" id="path-target" min="0" max="6" step="0.1" value={file.goal} inputmode="decimal" />
-        <span>%</span>
-        <button type="button" class="link" id="path-reset">Reset</button>
-      </div>
+    <div class="tool">
+      <label class="tool-name" for="path-target">Target for y/y</label>
+      <input type="number" id="path-target" min="0" max="6" step="0.1" value={file.goal} inputmode="decimal" />
+      <span class="tool-name">%</span>
+      <button type="button" class="more-options" id="path-reset">Reset</button>
     </div>
-  </Settings>
+  </Toolbar>
 
   <figure class="main-figure">
     <h3 id="path-title">{text.NAMES.cpi_core}: y/y and constant-pace scenarios</h3>

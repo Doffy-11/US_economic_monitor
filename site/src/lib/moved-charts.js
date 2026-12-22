@@ -8,6 +8,7 @@ import { movedComponents, movedGroups } from "./tables.js";
 import * as url from "./url.js";
 import { el, onWidth, reports } from "./svg.js";
 import { fillRows } from "./rate-chart.js";
+import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
 
 const page = JSON.parse(document.getElementById("moved-data").textContent);
@@ -130,7 +131,7 @@ function draw() {
   const base = page.measures[KEY()];
   const months = page.months[KEY()];
   if (state.month && !months.includes(state.month)) state.month = null;
-  monthSelect.replaceChildren(...months.map((mk) => option(mk, monthName(mk) + (mk === base.as_of ? " (latest)" : ""), mk === (state.month ?? base.as_of))));
+  monthSelect.replaceChildren(...months.map((mk) => option(mk, monthName(mk), mk === (state.month ?? base.as_of))));
   const m = measure();
   if (!m) {
     byId("moved-month-note").textContent = "loading…";
@@ -141,7 +142,7 @@ function draw() {
   const tags = m.groups.map((g) => g.tag);
   if (state.group !== "all" && !tags.includes(state.group)) state.group = "all";
   groupSelect.replaceChildren(option("all", "All groups", state.group === "all"), ...tags.map((t) => option(t, t[0].toUpperCase() + t.slice(1), t === state.group)));
-  for (const b of document.querySelectorAll("#moved-settings [data-setting] button")) b.setAttribute("aria-pressed", String(state[b.name] === b.value));
+  sync();
   url.set("moved-index", state.index, "cpi");
   url.set("moved-basis", state.basis, "core");
   url.set("moved-components", state.all ? "all" : "", "");
@@ -228,11 +229,10 @@ function drawHistory() {
   byId("moved-history-subtitle").textContent = `Contribution to m/m by month, pp; blue bars are months marked solid in the chart above. Tick: average of the prior 12 months. ${rows.filter((r) => r.now === null).length ? "Months with no bar have no published change." : ""}`;
 }
 
-for (const button of document.querySelectorAll("#moved-settings [data-setting] button")) {
-  button.addEventListener("click", () => {
-    state[button.name] = button.value;
-    draw();
-  });
+const sync = toolbar("moved-settings", state, () => draw());
+if (state.group !== "all") {
+  byId("moved-settings-more").hidden = false;
+  byId("moved-settings").querySelector(".more-options").setAttribute("aria-expanded", "true");
 }
 monthSelect.addEventListener("change", () => {
   state.month = monthSelect.value;

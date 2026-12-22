@@ -256,3 +256,38 @@ details summary { overflow-wrap: anywhere; }
 .methods-body code { font-size: 0.875em; overflow-wrap: anywhere; }
 .methods-body table { font-size: 0.8125rem; display: block; overflow-x: auto; }
 .methods-body pre { overflow-x: auto; font-size: 0.8125rem; }
+
+/* Toolbar: chart settings in one row above the chart (docs/DESIGN.md). */
+.toolbar { margin-top: 1.5rem; padding: 0.55rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.toolbar-summary { display: none; margin: 0; font-size: 0.875rem; color: var(--ink); }
+.toolbar-body { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+.toolbar-body > :empty { display: none; }
+.tool { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; }
+.tool[hidden] { display: none; }
+.tool-name { color: var(--ink-2); font-size: 0.8125rem; }
+.tool select { font: inherit; font-size: 0.875rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); padding: 0.2rem 0.35rem; max-width: 16rem; }
+.toggle { gap: 0; }
+.toggle button { appearance: none; font: inherit; font-size: 0.8125rem; color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule); padding: 0.2rem 0.6rem; cursor: pointer; }
+.toggle button + button { border-left: 0; }
+.toggle button[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.tool input[type="range"] { width: 8rem; accent-color: var(--s1); }
+.tool input[type="number"] { width: 4rem; font: inherit; font-size: 0.875rem; padding: 0.15rem 0.3rem; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); }
+.tool output { color: var(--ink-2); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.more-options, .change { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 0.8125rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-2); text-underline-offset: 0.18em; cursor: pointer; }
+.toolbar-more { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; align-items: center; margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px dotted var(--rule); }
+.toolbar-more[hidden] { display: none; }
+.period { margin-top: 0.5rem; }
+.period .switches.ranges { margin-top: 0; }
+@media (max-width: 40rem) {
+  .toolbar-summary { display: block; }
+  .toolbar-body { display: none; padding-top: 0.6rem; }
+  .toolbar.open .toolbar-body { display: flex; }
+  .toolbar:not(.open) .toolbar-more { display: none; }
+  .main-figure { margin-top: 0.9rem; }
+}
+@media (max-width: 40rem) {
+  .topic-page { padding-top: 1.25rem; }
+  .topic-page > h2 { font-size: 1.75rem; }
+  .intro { font-size: 0.9375rem; line-height: 1.5; }
+  .toolbar { margin-top: 1rem; }
+}

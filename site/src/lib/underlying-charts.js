@@ -5,6 +5,8 @@ import { rangeButtons, within } from "./ranges.js";
 import { onWidth } from "./svg.js";
 import * as url from "./url.js";
 import * as view from "./underlying-view.js";
+import { toolbar } from "./toolbar.js";
+import { month } from "./format.js";
 
 const file = JSON.parse(document.getElementById("gauges-data").textContent);
 const byId = (id) => document.getElementById(id);
@@ -15,10 +17,8 @@ const bounds = () => {
 };
 
 function draw(span) {
-  for (const [key, setting] of Object.entries(view.SETTINGS)) {
-    for (const b of document.querySelectorAll(`#gauges-settings [data-setting="${key}"] button`)) b.setAttribute("aria-pressed", String(b.value === state[key]));
-    url.set(setting.name, state[key], setting.fallback);
-  }
+  for (const [key, setting] of Object.entries(view.SETTINGS)) url.set(setting.name, state[key], setting.fallback);
+  sync([`${month(span.from)} to ${month(span.to)}`]);
   byId("gauges-title").textContent = view.title(state);
   byId("gauges-subtitle").textContent = view.subtitle(state, span);
   byId("gauges-reading").textContent = view.reading(file, state, span).join(" ");
@@ -39,11 +39,6 @@ function draw(span) {
   });
 }
 
+const sync = toolbar("gauges-settings", state, () => redraw());
 const redraw = rangeButtons("gauges-ranges", "gauges-range", draw, bounds);
-for (const button of document.querySelectorAll("#gauges-settings [data-setting] button")) {
-  button.addEventListener("click", () => {
-    state[button.name] = button.value;
-    redraw();
-  });
-}
 onWidth(byId("gauges-chart"), () => redraw());

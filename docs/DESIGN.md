@@ -126,10 +126,14 @@ has a redirect page that keeps the settings and anchor. Each page embeds only it
 Every topic page follows one template:
 1. Title and a two-sentence intro: what the page shows and what a reader learns from it.
    Guidance, never a verdict.
-2. One "Chart settings" box holding every control for the page. No tabs inside pages. Every
-   setting is in the address.
+2. A compact settings toolbar in one row above the chart (`Toolbar.astro`, `lib/toolbar.js`):
+   dropdowns for choices with three or more options (and View), two-button toggles for two.
+   Rarely used settings (custom threshold, group filter) sit behind "More options", which opens
+   by itself when a shared link sets one. On phones the toolbar folds into a one-line summary of
+   the current settings with a "Change" button. No tabs inside pages. Every setting is in the
+   address.
 3. One large chart with a descriptive title (no figure numbers) and a subtitle with units and
-   period. What used to be a second chart is a setting or a small table under the chart.
+   period. The period presets and slider sit directly under the chart. What used to be a second chart is a setting or a small table under the chart.
 4. "Latest reading": plain sentences that follow the settings ("In November 2026, core CPI rose
    0.2% from October…"), each rate label defined in words on first use. Facts only.
 5. How to read this, Note, collapsible tables, Source, Download.

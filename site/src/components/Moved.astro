@@ -1,10 +1,10 @@
 ---
-// What moved this month: one chart of contributions; month, sort and group in the settings box.
+// What moved this month: one chart of contributions; month, sort and group in the settings toolbar.
 import { points } from "../lib/format.js";
 import * as text from "../lib/moved.js";
 import { readJson } from "../lib/data.js";
 import MyRead from "./MyRead.astro";
-import Settings from "./Settings.astro";
+import Toolbar from "./Toolbar.astro";
 
 const { file, release } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -20,17 +20,15 @@ const rest = "Point at or tap a row for its numbers; choose a row to see its his
   <p class="intro">This page splits the monthly change in prices into the contributions of each group and component, and sets each one against its own range over the prior 12 months. Use it to see which items drove the month’s change and which were out of line with their recent past.</p>
   <MyRead section="moved" release={release} />
 
-  <Settings id="moved-settings" choices={{ index: [["cpi", "CPI"], ["pce", "PCE"]], basis: [["core", "Core"], ["headline", "Headline"]], sort: Object.entries(text.SORTS) }}
-    names={{ index: "Index", basis: "Measure", sort: "Sort" }} selected={{ index: "cpi", basis: "core", sort: "gap" }}>
-    <div class="setting">
-      <span class="setting-name"><label for="moved-month">Month</label></span>
-      <div class="control"><select id="moved-month"></select> <span class="setting-note-inline" id="moved-month-note"></span></div>
-    </div>
-    <div class="setting">
-      <span class="setting-name"><label for="moved-group">Group</label></span>
-      <div class="control"><select id="moved-group"></select></div>
-    </div>
-  </Settings>
+  <Toolbar id="moved-settings" selected={{ index: "cpi", basis: "core", sort: "gap" }} more={true} controls={[
+    { key: "index", label: "Index", options: [["cpi", "CPI"], ["pce", "PCE"]] },
+    { key: "basis", label: "Measure", options: [["core", "Core"], ["headline", "Headline"]] },
+  ]}>
+    <label class="tool"><span class="tool-name">Month</span><select id="moved-month"></select></label>
+    <label class="tool" data-setting="sort"><span class="tool-name">Sort</span><select name="sort">{Object.entries(text.SORTS).map(([v, l]) => <option value={v} selected={v === "gap"}>{l}</option>)}</select></label>
+    <span class="tool-name" id="moved-month-note" aria-live="polite"></span>
+    <label class="tool" slot="more"><span class="tool-name">Group</span><select id="moved-group"></select></label>
+  </Toolbar>
 
   <figure class="main-figure">
     <h3 id="moved-title">{text.componentTitle(start)}</h3>

@@ -1,5 +1,5 @@
 ---
-// Inflation rates: one chart, one settings box, and the latest rates of all four indexes.
+// Inflation rates: one chart, a settings toolbar, and the latest rates of all four indexes.
 import { month, rate } from "../lib/format.js";
 import { HORIZON_KEY, LABELS, short } from "../lib/labels.js";
 import * as text from "../lib/pulse.js";
@@ -7,6 +7,7 @@ import * as view from "../lib/rates-view.js";
 import { DEFAULT_RANGE, span } from "../lib/ranges.js";
 import MyRead from "./MyRead.astro";
 import Ranges from "./Ranges.astro";
+import Toolbar from "./Toolbar.astro";
 
 const { file, release } = Astro.props;
 const data = text.readings(file);
@@ -28,35 +29,25 @@ const choices = {
   freq: [["m", "Monthly"], ["q", "Quarterly"]],
   rate: [["3m", "3m ann."], ["6m", "6m ann."], ["mm", "m/m"]],
 };
-const names = { index: "Index", measure: "Measure", freq: "Frequency", rate: "Rate" };
 ---
 <section id="pulse" class="topic-page">
   <h2>Inflation rates</h2>
   <p class="intro">This page shows how fast consumer prices are rising, for headline and core CPI and PCE, over one month, three months, six months and a year. Use it to compare recent price changes with the past year and with the {file.goal}% goal.</p>
   <MyRead section="pulse" release={release} />
 
-  <fieldset class="settings" id="rates-settings">
-    <legend>Chart settings</legend>
-    {Object.entries(choices).map(([key, options]) => (
-      <div class="setting" data-setting={key}>
-        <span class="setting-name" id={`setting-${key}`}>{names[key]}</span>
-        <div class="choices" role="group" aria-labelledby={`setting-${key}`}>
-          {options.map(([value, label]) => <button type="button" name={key} value={value} aria-pressed={String(value === s[key])}>{label}</button>)}
-        </div>
-      </div>
-    ))}
-    <p class="setting-note" id="rate-note" hidden>Quarterly view shows q/q ann. and y/y.</p>
-    <div class="setting setting-period">
-      <span class="setting-name">Period</span>
-      <Ranges id="pulse-ranges" />
-    </div>
-  </fieldset>
+  <Toolbar id="rates-settings" selected={s} controls={[
+    { key: "index", label: "Index", options: choices.index },
+    { key: "measure", label: "Measure", options: choices.measure },
+    { key: "freq", label: "Frequency", options: choices.freq },
+    { key: "rate", label: "Rate", options: choices.rate },
+  ]} />
 
   <figure class="main-figure">
     <h3 id="rates-title">{view.title(s)}</h3>
     <p class="subtitle" id="rates-subtitle">{view.subtitle(s, shown)}</p>
     <p class="readout" id="rates-readout"></p>
     <div class="plot" id="rates-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
+    <div class="period"><Ranges id="pulse-ranges" /></div>
 
     <div class="reading">
       <h4>Latest reading</h4>
