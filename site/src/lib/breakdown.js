@@ -44,7 +44,8 @@ function head() {
   const months = state.view === "months";
   const cells = [el("th", { scope: "col", text: "Category" }), el("th", { scope: "col", class: "wide", text: "Share, %" }),
     el("th", { scope: "col", text: view.RATES[state.rate] }), el("th", { scope: "col", class: "wide", text: "Normal" })];
-  if (months) data.months.forEach((m, i) => cells.push(el("th", { scope: "col", class: `month${i < data.months.length - 3 ? " wide" : ""}`, text: month(m).replace(" 20", " ") })));
+  // newest month first, so it is always in view; phones keep the three newest
+  if (months) [...data.months].reverse().forEach((m, i) => cells.push(el("th", { scope: "col", class: `month${i >= 3 ? " wide" : ""}`, text: month(m).replace(" 20", " ") })));
   else cells.push(el("th", { scope: "col", class: "barcol", text: view.BARS[state.bar] }));
   byId("breakdown-table").tHead.replaceChildren(el("tr", {}, ...cells));
 }
@@ -102,8 +103,8 @@ function draw() {
     const tr = el("tr", { "data-id": row.id, class: `${state.row === row.id ? "chosen " : ""}level-${state.layout === "ranked" ? "flat" : Math.min(level, 3)}` }, th,
       el("td", { class: "wide", text: fmtShare(row.share) }), el("td", { text: fmtRate(view.rateValue(row, state)) }), el("td", { class: "wide muted", text: fmtRate(row.normals[state.rate]) }));
     if (months) {
-      const recent = detail?.rows[row.id]?.recent[state.rate] ?? data.months.map(() => null);
-      recent.forEach((v, i) => tr.append(el("td", { class: `month tone-${view.tone(v, row.normals[state.rate], state.rate) || "near"}${i < recent.length - 3 ? " wide" : ""}`, text: detail ? fmtRate(v) : "…" })));
+      const recent = [...(detail?.rows[row.id]?.recent[state.rate] ?? data.months.map(() => null))].reverse();
+      recent.forEach((v, i) => tr.append(el("td", { class: `month tone-${view.tone(v, row.normals[state.rate], state.rate) || "near"}${i >= 3 ? " wide" : ""}`, text: detail ? fmtRate(v) : "…" })));
     } else tr.append(bar(view.barValue(row, state), scale));
     return tr;
   });
