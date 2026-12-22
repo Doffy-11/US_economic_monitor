@@ -44,6 +44,9 @@ export function index(rows) {
   return { byId, kids };
 }
 
+/** Why a CPI contribution is not the weight shown times the rate shown. */
+export const WEIGHTS_CHANGE = "Weight times rate can differ from the contribution: BLS changes the weights every January, and each month counts with its own weight.";
+
 export const barValue = (row, s) => row[s.bar][s.rate];
 export const rateValue = (row, s) => row.rate[s.rate];
 /** The share a contribution uses: at the start of the window of the chosen rate. */
@@ -303,6 +306,22 @@ export function monthRange(months, from, to) {
   if (a > b) [a, b] = [b, a];
   a = Math.max(a, b - MAX_MONTHS + 1, 0);
   return months.slice(a, b + 1);
+}
+
+/**
+ * From and To of By month: the end just chosen stands, and the other follows when they cross or
+ * are more than twelve months apart. Call the returned function on each change of a setting.
+ */
+export function monthEnds(state) {
+  let last = [state.pfrom, state.pto];
+  return (months) => {
+    const [a, b] = [state.pfrom, state.pto].map((m) => months.indexOf(m));
+    if (a >= 0 && b >= 0 && (a > b || b - a >= MAX_MONTHS)) {
+      if (state.pfrom !== last[0]) state.pto = months[Math.min(a + MAX_MONTHS - 1, months.length - 1)];
+      else state.pfrom = months[Math.max(b - MAX_MONTHS + 1, 0)];
+    }
+    last = [state.pfrom, state.pto];
+  };
 }
 
 /** "Download this view" for By month: one row per category, one column per month shown. */

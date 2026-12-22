@@ -69,7 +69,7 @@ export function drawSeries(holder, keyNode, model) {
     fig.crosshair(chart, pts, say, readout);
     const unit = model.kind === "columns" ? "m/m" : model.label;
     fig.describe(holder, chart,
-      `${model.kind === "columns" ? "Column" : "Line"} chart of ${model.title}, ${unit}, monthly from ${month(pts[0].month)} to ${month(pts.at(-1).month)}${model.reference === null || model.reference === undefined ? "" : `, with a gray line at ${model.referenceLabel}`}${model.compare ? `, compared with ${model.compare.name}` : ""}. In ${month(pts.at(-1).month)}, ${fmtRate(pts.at(-1).value)}%.`,
+      `${model.kind === "columns" ? "Column" : "Line"} chart of ${model.title.endsWith(unit) ? model.title : `${model.title}, ${unit}`}, monthly from ${month(pts[0].month)} to ${month(pts.at(-1).month)}${model.reference === null || model.reference === undefined ? "" : `, with a gray line at ${model.referenceLabel}`}${model.compare ? `, compared with ${model.compare.name}` : ""}. In ${month(pts.at(-1).month)}, ${fmtRate(pts.at(-1).value)}%.`,
       ["Month", `${model.label}, %`, ...(model.compare ? [`${model.compare.name}, %`] : [])],
       pts.map((p) => [month(p.month), p.value === null ? "–" : fmtRate(p.value), ...(model.compare ? [byMonth.get(p.month) == null ? "–" : fmtRate(byMonth.get(p.month))] : [])]));
   }

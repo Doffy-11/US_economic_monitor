@@ -5,6 +5,7 @@ import * as fig from "./figure.js";
 import { month, shift } from "./format.js";
 import { quarterName } from "./pulse.js";
 import { DEFAULT_RANGE, dateControl, span, valid } from "./ranges.js";
+import { getData } from "./load.js";
 import { onWidth } from "./svg.js";
 import { showFailed, showLoading } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
@@ -52,15 +53,18 @@ for (const name of ["pulse-index", "pulse-measure", "pulse-freq", "pulse-rate", 
 // links once left the series out when they were core and headline PCE; a new link always names
 // its series unless it is the page's plain address
 const implied = ["chart-freq", "chart-range", "chart-base"].some((name) => url.get(name, (v) => v !== null, null) !== null) ? view.FORMER_DEFAULT : view.DEFAULT;
+const left = { unknown: [], rates: [], over: 0 }; // what the link asked for and this site lacks
+const linked = view.decode(setting("chart-series", view.readable, old ?? implied), catalog, left);
 const state = {
-  items: view.decode(setting("chart-series", view.readable, old ?? implied), catalog),
+  // a link to nothing this site has opens the default chart, and says so
+  items: linked.length || !left.unknown.length ? linked : view.decode(view.DEFAULT, catalog),
   freq: setting("chart-freq", (v) => v === "m" || v === "q", OLD.freq ?? "m"),
   range: setting("chart-range", valid, oldRange ?? DEFAULT_RANGE),
   base: setting("chart-base", isMonth, ""),
   rate: "yy",
 };
 state.items = view.toFrequency(state.items, state.freq, catalog);
-let message = "";
+let message = view.leftOut(left);
 if (adding) {
   for (const x of view.decode(adding, catalog)) {
     const got = view.add(state.items, catalog.get(x.id), x.rate);
@@ -90,7 +94,7 @@ const files = new Map();
 const pending = new Map();
 function load(id) {
   if (!pending.has(id)) {
-    pending.set(id, fetch(`${base}data/series/${id}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    pending.set(id, getData(`series/${id}.json`)
       .then((f) => files.set(id, f)).catch((e) => { pending.delete(id); throw e; }));
   }
   return pending.get(id);
@@ -99,12 +103,15 @@ function load(id) {
 /* ---- The list of series: a tag each, with its line, its rate, hide and remove ---- */
 
 const nameOf = (item) => `${catalog.get(item.id).name}, ${view.rateLabel(catalog.get(item.id), item.rate, state.freq)}`;
+const many = () => state.items.length > 3; // then the latest values are in this list
+const openTags = new Set(); // phones: rows whose rate, Hide and remove are in view
+const key = (item) => `${item.id}*${item.slot}`;
 function drawTags(notes) {
   const focus = document.activeElement?.closest?.("#builder-tags") ? document.activeElement.dataset.control : null;
   byId("builder-tags").replaceChildren(...state.items.map((item, i) => {
     const entry = catalog.get(item.id);
-    const key = `${item.id}*${item.slot}`;
-    const rates = el("select", { "aria-label": `Rate of ${entry.name}`, "data-control": `rate ${key}` },
+    const id = key(item);
+    const rates = el("select", { "aria-label": `Rate of ${entry.name}`, "data-control": `rate ${id}` },
       ...view.options(entry, state.freq).map((o) => {
         const option = el("option", { value: o.key, text: o.why ? `${o.label} (${o.why})` : o.label });
         option.disabled = Boolean(o.why);
@@ -121,13 +128,13 @@ function drawTags(notes) {
       }
       draw();
     });
-    const hide = el("button", { type: "button", class: "link", text: item.hidden ? "Show" : "Hide", "aria-label": `${item.hidden ? "Show" : "Hide"} ${nameOf(item)}`, "data-control": `hide ${key}` });
+    const hide = el("button", { type: "button", class: "link", text: item.hidden ? "Show" : "Hide", "aria-label": `${item.hidden ? "Show" : "Hide"} ${nameOf(item)}`, "data-control": `hide ${id}` });
     hide.addEventListener("click", () => {
       item.hidden = !item.hidden;
       message = "";
       draw();
     });
-    const remove = el("button", { type: "button", class: "remove", "aria-label": `Remove ${nameOf(item)}`, "data-control": `remove ${key}` }, el("span", { class: "tag-x", "aria-hidden": "true", text: "×" }));
+    const remove = el("button", { type: "button", class: "remove", "aria-label": `Remove ${nameOf(item)}`, "data-control": `remove ${id}` }, el("span", { class: "tag-x", "aria-hidden": "true", text: "×" }));
     remove.addEventListener("click", () => {
       state.items.splice(i, 1);
       message = `Removed ${entry.name}.`;
@@ -135,15 +142,32 @@ function drawTags(notes) {
       (byId("builder-tags").querySelectorAll(".remove")[Math.min(i, state.items.length - 1)] ?? byId("builder-search")).focus();
     });
     const note = item.hidden ? "hidden" : notes.get(item);
-    return el("li", { class: `series-tag${item.hidden ? " off" : ""}`, "data-id": item.id, "data-slot": String(item.slot) },
+    const edit = el("button", { type: "button", class: "link tag-edit", text: openTags.has(id) ? "Done" : "Edit", "aria-expanded": String(openTags.has(id)), "aria-label": `${openTags.has(id) ? "Close" : "Edit"} ${entry.name}`, "data-control": `edit ${id}` });
+    edit.addEventListener("click", () => {
+      if (!openTags.delete(id)) openTags.add(id);
+      drawTags(notes);
+      showValues();
+    });
+    return el("li", { class: `series-tag${item.hidden ? " off" : ""}${openTags.has(id) ? " open" : ""}`, "data-id": item.id, "data-slot": String(item.slot) },
       el("span", { class: "tag-letter", "aria-hidden": "true", text: LETTERS[item.slot] }), sample(item.slot),
       el("span", { class: "tag-name" }, el("span", { text: entry.name }), el("span", { class: "visually-hidden", text: `, ${STYLES[item.slot]} line` }),
         ...(note ? [el("span", { class: "tag-note", text: note })] : [])),
-      rates, hide, remove);
+      ...(many() ? [el("span", { class: "tag-value" }), edit] : []), el("span", { class: "tag-tools" }, rates, hide, remove));
   }));
+  byId("builder-tags").classList.toggle("many", many());
   if (focus) byId("builder-tags").querySelector(`[data-control="${CSS.escape(focus)}"]`)?.focus();
   byId("builder-count").textContent = `${state.items.length} of ${data.most} series`;
   byId("builder-message").textContent = message;
+}
+
+/** With more than three series, each one's value in its row: the latest, or the month pointed at. */
+const values = new Map(); // slot -> {text, month}
+function showValues(at = null) {
+  if (!many()) return;
+  for (const row of byId("builder-tags").children) {
+    const now = at?.get(Number(row.dataset.slot)) ?? values.get(Number(row.dataset.slot));
+    row.querySelector(".tag-value").replaceChildren(...(now ? [el("b", { text: now.text }), el("span", { text: ` ${now.month}` })] : []));
+  }
 }
 
 /* ---- The charts ---- */
@@ -202,7 +226,7 @@ const gapsOf = (lines) => ({ ...(lines.some((l) => l.entry.family === "cpi") && 
 const open = new Set(); // "Numbers in this chart" tables left open
 
 function block(chart, shown, at) {
-  const id = `builder-plot-${chart.unit}`;
+  const id = `builder-plot-${chart.key}`;
   const s = { freq: state.freq, base: at };
   const holder = el("div", { class: "plot", id });
   const readout = el("p", { class: "chart-readout", "aria-live": "polite" });
@@ -219,27 +243,62 @@ function block(chart, shown, at) {
     const ends = lines.map((l) => ({ l, p: l.shown.findLast((p) => p.value !== null) }));
     const same = new Set(ends.map((e) => e.p.month)).size === 1;
     const rest = `${same ? `${periodName(ends[0].p.month)}: ` : ""}${ends.map(({ l, p }) => `${named(l)} ${view.text(p.value, l.entry, l.rate)}${same ? "" : ` (${periodName(p.month)})`}`).join("; ")}`;
-    fig.crosshair(figure, rows, say, readout, undefined, rest);
+    if (many()) {
+      for (const { l, p } of ends) values.set(l.slot, { text: view.text(p.value, l.entry, l.rate), month: periodName(p.month) });
+      // the list above the charts shows the values, so the line here names only the month
+      const point = (r) => showValues(r && new Map(lines.map((l, i) => [l.slot, { text: r.values[i] === undefined || r.values[i] === null ? "–" : view.text(r.values[i], l.entry, l.rate), month: periodName(r.month) }])));
+      fig.crosshair(figure, rows, (r) => `${periodName(r.month)}: values in the list above.`, readout, undefined, "Latest values are in the list above.", point);
+    } else fig.crosshair(figure, rows, say, readout, undefined, rest);
     fig.describe(holder, figure, `Line chart: ${view.title(chart)}. ${view.subtitle(chart, s, shown)} Latest, ${rest}.`,
       [state.freq === "q" ? "Quarter" : "Month", ...lines.map((l) => `${l.entry.name}, ${l.unitLabel}`)],
       rows.map((r) => [periodName(r.month), ...r.values.map((v, i) => (v === undefined ? "" : view.number(v, lines[i].entry, lines[i].rate)))]));
     const table = byId(`${id}-numbers`);
-    table.open = open.has(chart.unit);
-    table.addEventListener("toggle", () => (table.open ? open.add(chart.unit) : open.delete(chart.unit)));
+    table.open = open.has(chart.key);
+    table.addEventListener("toggle", () => (table.open ? open.add(chart.key) : open.delete(chart.key)));
   } };
 }
 
+/** The downloads work only when a chart is on show; the text in its place says why. */
+function downloads(on) {
+  for (const b of [document.querySelector('[data-csv-view="builder-view"]'), byId("builder-png")]) {
+    b.disabled = !on;
+    if (on) b.removeAttribute("aria-describedby");
+    else b.setAttribute("aria-describedby", "builder-charts");
+  }
+}
+const NO_QUARTERS = "Quarterly is off: these series are published monthly and have no quarterly values.";
+let asked = 0; // the latest request for files: an older one never draws, nor says it failed
 let current = null; // {lines, charts, shown, at}: what is on show, for the downloads
 function draw() {
+  // a chart of monthly series only is never left empty at Quarterly
+  const quarters = !state.items.length || view.hasQuarters(state.items, catalog);
+  if (state.freq === "q" && !quarters) {
+    state.freq = lastFreq = "m";
+    state.items = view.toFrequency(state.items, "m", catalog);
+    message = [message, "Shown monthly: these series have no quarterly values."].filter(Boolean).join(" ");
+  }
   const { first, last, shown } = period();
   state.rate = view.commonRate(state.items);
   save();
   const missing = state.items.filter((x) => !x.hidden && !files.has(x.id)).map((x) => x.id);
   const { lines, notes, at } = linesFor(shown);
   drawTags(notes);
+  const turn = ++asked;
   // settings
   const root = byId("builder-settings");
-  for (const o of root.querySelectorAll('select[name="rate"] option')) o.hidden = o.disabled = state.freq === "q" ? ["6m", "3m", "mm"].includes(o.value) : o.value === "qq";
+  for (const o of root.querySelectorAll('select[name="rate"] option')) {
+    // "Each its own" describes a mix; it is not a rate to choose
+    o.hidden = o.value ? (state.freq === "q" ? ["6m", "3m", "mm"].includes(o.value) : o.value === "qq") : state.rate !== "";
+    const none = Boolean(o.value) && state.items.length > 0 && view.without(state.items, o.value, catalog, state.freq).length === state.items.length;
+    o.disabled = o.hidden || none || !o.value;
+    if (o.value) o.textContent = `${view.RATES[o.value]}${none && !o.hidden ? " (no series here has it)" : ""}`;
+  }
+  const quarterly = root.querySelector('button[name="freq"][value="q"]');
+  quarterly.disabled = !quarters;
+  if (quarters) quarterly.removeAttribute("aria-describedby");
+  else quarterly.setAttribute("aria-describedby", "builder-off");
+  byId("builder-off").hidden = quarters;
+  byId("builder-off").textContent = quarters ? "" : NO_QUARTERS;
   root.querySelector('[data-setting="base"]').hidden = !usesIndex();
   const months = monthsBetween(first, last);
   fillMonths(root.querySelector('select[name="base"]'), months, state.base, [el("option", { value: "", text: "First month shown" })]);
@@ -252,12 +311,18 @@ function draw() {
   // charts
   const box = byId("builder-charts");
   if (missing.length) {
-    if (!box.querySelector(".builder-chart")) showLoading(box, "the series");
-    Promise.all(missing.map(load)).then(draw, () => showFailed(box, draw, "a series"));
+    // the last chart never stays under the new series' names; its height does, so the page is still
+    box.style.minHeight = `${box.offsetHeight}px`;
+    showLoading(box, "the series");
+    downloads(false);
+    Promise.all(missing.map(load)).then(() => (turn === asked ? draw() : null), () => (turn === asked ? showFailed(box, draw, "a series") : null));
     return;
   }
+  box.style.minHeight = "";
   const charts = view.charts(lines);
   current = { lines, charts, shown, at };
+  values.clear();
+  downloads(charts.length > 0);
   if (!charts.length) box.replaceChildren(el("p", { class: "state-empty", text: state.items.length ? "No line to show. Show a hidden series, or change the rate, the frequency or the dates." : "No series yet. Search for one above, or start from a ready-made chart." }));
   else {
     const blocks = charts.map((c) => block(c, shown, at));
@@ -265,6 +330,7 @@ function draw() {
     const width = Math.max(260, Math.floor(box.clientWidth));
     for (const b of blocks) b.finish(width);
   }
+  showValues();
   const from = view.sources(lines.map((l) => l.entry).filter((e, i, all) => all.indexOf(e) === i));
   byId("builder-sources").replaceChildren(...from.map((s) => el("li", {}, `${s.names.join("; ")}: `, el("a", { href: `${base}methods/#${s.anchor}`, text: s.text }), s.credit ? `. ${view.creditText(s)}` : ".")));
   register("builder-view", () => view.table(lines, state.freq, shown));
@@ -347,11 +413,18 @@ list.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") e.p
 /* ---- Settings, dates, ready-made charts, downloads ---- */
 
 const sync = toolbar("builder-settings", state, () => {
+  let said = "";
   // a new frequency keeps each series' rate where it can; otherwise the one rate was changed
   if (state.freq !== lastFreq) state.items = view.toFrequency(state.items, state.freq, catalog);
-  else if (state.rate) state.items = view.rateForAll(state.items, state.rate, catalog, state.freq);
+  else if (state.rate) {
+    const stay = view.without(state.items, state.rate, catalog, state.freq);
+    const before = state.items.length;
+    state.items = view.rateForAll(state.items, state.rate, catalog, state.freq);
+    said = [stay.length ? `${view.RATES[state.rate]} for the series that have it. ${stay.map((x) => `${x.name} stayed ${x.rate === "val" ? "as published" : `at ${view.RATES[x.rate]} (${x.why})`}`).join("; ")}.` : "",
+      state.items.length < before ? "A series now twice at the same rate is shown once." : ""].filter(Boolean).join(" ");
+  }
   lastFreq = state.freq;
-  message = "";
+  message = said;
   draw();
 });
 let lastFreq = state.freq;
@@ -360,11 +433,14 @@ const reset = byId("builder-settings").querySelector(".reset-settings").cloneNod
 byId("builder-settings").querySelector(".reset-settings").replaceWith(reset);
 reset.id = "builder-reset";
 reset.classList.remove("reset-settings");
-reset.addEventListener("click", () => {
+function startAgain() {
   Object.assign(state, freshState());
   lastFreq = "m";
   message = "Back to headline PCE.";
   draw();
+}
+reset.addEventListener("click", () => {
+  startAgain();
   input.focus();
 });
 const showDates = dateControl("builder-dates", period, (value) => {
@@ -373,7 +449,7 @@ const showDates = dateControl("builder-dates", period, (value) => {
 });
 byId("builder-ready").addEventListener("change", (e) => {
   const chosen = view.READY.find(([id]) => id === e.target.value);
-  if (!chosen) return draw(); // "Choose a chart" is not a chart: the one on show stays
+  if (!chosen) return startAgain(); // "Choose a chart": the page as it first opens
   state.items = view.toFrequency(view.decode(chosen[2].join("."), catalog), state.freq, catalog);
   message = "";
   draw();
@@ -399,7 +475,7 @@ byId("builder-png").addEventListener("click", async (e) => {
     const blob = await toPng(charts.map((c) => ({
       title: view.title(c), subtitle: view.subtitle(c, { freq: state.freq, base: at }, shown), height: 380,
       draw: (width) => {
-        const { figure } = drawLines(c, shown, { width, most: 52, reference: view.reference(c.unit, data), gaps: gapsOf(c.lines), label: view.title(c) });
+        const { figure } = drawLines(c, shown, { width, reference: view.reference(c.unit, data), gaps: gapsOf(c.lines), label: view.title(c) });
         return figure.tagName.toLowerCase() === "svg" ? figure : figure.querySelector("svg");
       },
     })), [`Sources. ${view.sources(lines.map((l) => l.entry).filter((x, i, all) => all.indexOf(x) === i)).map(view.sourceText).join(" ")}`, `US Inflation Monitor, ${location.origin}${base}`]);

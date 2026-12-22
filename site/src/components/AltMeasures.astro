@@ -59,7 +59,7 @@ import Method from "./Method.astro";
 
         <details class="make-own" id="alt-own">
           <summary>Make your own: choose what to leave out</summary>
-          <p class="subtitle">Tick any category to leave it out; leaving out a group leaves out all its parts. Latest month, {month(file.as_of)}.</p>
+          <p class="subtitle">Tick any category to leave it out; leaving out a group leaves out all its parts. Latest month, {month(tree.as_of)}.</p>
           <div class="own-result" id="alt-result">
             <table class="breakdown-table">
               <thead><tr><th scope="col" class="cat">Measure</th>{Object.values(alt.RATES).map((l) => <th scope="col" class="num">{l}</th>)}</tr></thead>
@@ -69,6 +69,7 @@ import Method from "./Method.astro";
           <div class="own-tags" id="alt-tags" aria-live="polite"></div>
           <div class="own-shortcuts" id="alt-shortcuts"></div>
           <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="alt-search" placeholder="Category" autocomplete="off" /></label>
+          <p class="subtitle own-shares">In brackets, the share of PCE spending in {month(tree.as_of)}. The Breakdown shows the share at the start of each rate’s window, so the two can differ.</p>
           <div class="own-list" id="alt-list"></div>
         </details>
       </figure>

@@ -6,10 +6,11 @@ import { month, rate, rateOf, shortMonth, signed } from "./format.js";
 import { chevron, nameWithIcon } from "./icons.js";
 import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
-import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
+import { fitBox, fitMonths, panelByView, placePanel, showFailed, showLoading, watchBox, wide } from "./table-ui.js";
+import { getData } from "./load.js";
 import * as url from "./url.js";
 import * as alt from "./alternatives-view.js";
-import { cutsFor, drawShades, legend as toneLegend, monthRange, panel, panelBounds, tone } from "./breakdown-view.js";
+import { cutsFor, drawShades, legend as toneLegend, monthEnds, monthRange, panel, panelBounds, tone } from "./breakdown-view.js";
 import { DEFAULT_RANGE, dateControl, span as spanOf, valid } from "./ranges.js";
 import { drawSeries } from "./series-panel.js";
 
@@ -35,8 +36,9 @@ for (const c of data.categories) if (c.parent && c.parent !== "1") kids.set(c.pa
 const state = Object.fromEntries(Object.entries(alt.SETTINGS).map(([k, v]) => [k, url.get(v.name, v.values, v.fallback)]));
 // wide screens start with the panel of PCE open; elsewhere it opens when a measure is chosen.
 // The address says "none" when a reader has closed it
-const START_ROW = window.matchMedia("(min-width: 88rem)").matches ? "pce" : null;
-state.row = url.get("alt-row", (v) => v === "none" || alt.rows(data).some((r) => r.id === v), START_ROW);
+const OPENS = window.matchMedia("(min-width: 88rem)").matches;
+const startRow = () => (OPENS && state.view !== "months" ? "pce" : null); // By month needs the whole width
+state.row = url.get("alt-row", (v) => v === "none" || alt.rows(data).some((r) => r.id === v), startRow());
 if (state.row === "none") state.row = null;
 state.range = url.get("alt-range", valid, DEFAULT_RANGE);
 state.outs = new Set((url.get("alt-out", (v) => /^[0-9.]+$/.test(v ?? ""), "") || "").split(".").filter((id) => cats.has(id)));
@@ -44,7 +46,7 @@ state.outs = new Set((url.get("alt-out", (v) => /^[0-9.]+$/.test(v ?? ""), "") |
 const cache = new Map();
 const load = (path) => {
   // a failed load is forgotten, so Retry fetches again
-  if (!cache.has(path)) cache.set(path, fetch(`${base}data/${path}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+  if (!cache.has(path)) cache.set(path, getData(path)
     .catch((e) => { cache.delete(path); throw e; }));
   return cache.get(path);
 };
@@ -53,7 +55,7 @@ let history = null;
 
 function save() {
   for (const [key, setting] of Object.entries(alt.SETTINGS)) url.set(setting.name, state[key], setting.fallback);
-  url.set("alt-row", state.row ?? (START_ROW ? "none" : ""), START_ROW ?? "");
+  url.set("alt-row", state.row ?? (startRow() ? "none" : ""), startRow() ?? "");
   url.set("alt-range", state.range, DEFAULT_RANGE);
   url.set("alt-out", [...state.outs].join("."), "");
 }
@@ -121,32 +123,6 @@ function head(months, period) {
     ? el("th", { scope: "col", class: "num month avg", title: avgHead() }, el("span", { class: "line", text: `${y0}–${String(y1).slice(2)}` }), el("span", { class: "line", text: "avg." }))
     : el("th", { scope: "col", class: "num wide", text: avgHead() }));
   byId("alt-table").tHead.replaceChildren(el("tr", {}, ...cells));
-}
-
-/** By month: the box shows whole columns only. Month columns have a fixed whole-pixel width; the
- * name column takes what is left once as many months as fit are counted, so the box always ends
- * on a column edge, scrolls a column at a time, and opens at the newest month. */
-// the measure column narrows (names wrap) before months are dropped: 12 months fit at 1280 px
-const NAME_MIN = 110;
-function fitMonths(months) {
-  const table = byId("alt-table");
-  const scroller = table.closest(".breakdown-scroll");
-  scroller.style.scrollPaddingLeft = "";
-  table.style.removeProperty("--name");
-  table.style.setProperty("--box", `${scroller.clientWidth}px`);
-  if (!months) {
-    scroller.scrollLeft = 0;
-    return;
-  }
-  const cols = table.tHead.querySelectorAll("th.month").length;
-  const step = table.tHead.querySelector("th.month")?.offsetWidth ?? 0;
-  if (!step) return;
-  const room = scroller.clientWidth;
-  const fit = Math.max(1, Math.min(cols, Math.floor((room - NAME_MIN) / step)));
-  const name = room - fit * step;
-  table.style.setProperty("--name", `${name}px`);
-  scroller.style.scrollPaddingLeft = `${name}px`;
-  scroller.scrollLeft = scroller.scrollWidth;
 }
 
 function draw() {
@@ -241,7 +217,7 @@ function draw() {
   byId("alt-legend").hidden = !months;
   const legend = toneLegend(data, key ?? "yy");
   drawShades(byId("alt-shades"), legend.shades);
-  fitMonths(months);
+  fitMonths(byId("alt-table"), months);
   // the box's scroll mode first, then open on the newest month (a mode change resets the scroll)
   const tableBox = byId("alt-table").closest(".breakdown-scroll");
   fitBox(tableBox);
@@ -278,7 +254,7 @@ byId("alt-close-all").addEventListener("click", () => {
 });
 watchBox(byId("alt-table").closest(".breakdown-scroll"), () => {
   const box = byId("alt-table").closest(".breakdown-scroll");
-  fitMonths(state.view === "months");
+  fitMonths(byId("alt-table"), state.view === "months");
   fitBox(box);
   box.scrollLeft = state.view === "months" ? box.scrollWidth : 0;
 });
@@ -304,7 +280,8 @@ function toggle(id, on) {
 function resultRows() {
   const core = alt.rows(data).find((r) => r.id === "core");
   const row = (name, values, cls = "") => el("tr", { class: cls }, el("th", { scope: "row", class: "cat", text: name }), ...KEYS.map((k) => el("td", { class: "num", text: fmt(values[k], k) })));
-  if (!state.outs.size) return [row("Your measure: nothing left out yet", {}, "yours"), row(core.name, core.rate)];
+  // nothing left out: that is PCE as BEA publishes it
+  if (!state.outs.size) return [row("Your measure: PCE as published, nothing left out", alt.rows(data).find((r) => r.id === "pce").rate, "yours"), row(core.name, core.rate)];
   if (!customData) {
     load("pce-custom.json").then((d) => { customData = d; drawOwn(); }, () => showFailed(byId("alt-tags"), drawOwn, "your measure's data"));
     return [row("Your measure (loading)", {}, "yours"), row(core.name, core.rate)];
@@ -387,21 +364,17 @@ if (state.outs.size) byId("alt-own").open = true;
 /* ---- The measure panel: the rate is chosen here ---- */
 
 const panelNode = byId("alt-detail");
-const narrow = () => !window.matchMedia("(min-width: 88rem)").matches;
 function choose(id) {
   state.row = id;
   panelNode.hidden = false;
   draw();
-  if (narrow()) {
-    panelNode.classList.add("overlay");
-    byId("alt-detail-close").focus();
-  }
+  placePanel(panelNode, state.view === "months");
+  if (!wide() || state.view === "months") byId("alt-detail-close").focus();
 }
 byId("alt-detail-close").addEventListener("click", () => {
   const last = state.row;
   state.row = null;
   panelNode.hidden = true;
-  panelNode.classList.remove("overlay");
   draw();
   document.querySelector(`#alt-table tr[data-id="${last}"] .pick`)?.focus();
 });
@@ -484,9 +457,15 @@ byId("alt-copy").addEventListener("click", async (e) => {
   }
   setTimeout(() => (e.target.textContent = "Copy link"), 2000);
 });
-const sync = toolbar("alt-settings", state, () => draw(), { pto: LAST_CORE, pfrom: monthRange(data.all_months, null, LAST_CORE)[0] });
+const ends = monthEnds(state);
+const views = panelByView(panelNode, state, startRow);
+const sync = toolbar("alt-settings", state, () => {
+  views();
+  ends(data.all_months);
+  draw();
+}, { pto: LAST_CORE, pfrom: monthRange(data.all_months, null, LAST_CORE)[0] });
 if (state.row) {
   panelNode.hidden = false;
-  if (narrow()) panelNode.classList.add("overlay");
+  placePanel(panelNode, state.view === "months");
 }
 draw();

@@ -51,6 +51,56 @@ export function watchBox(scroller, after = () => {}) {
   fitBox(scroller);
 }
 
+/** By month: the box shows whole columns only. Month columns have a fixed whole-pixel width; the
+ * name column takes what is left once as many months as fit are counted, so the box always ends
+ * on a column edge, scrolls a column at a time, and opens at the newest month. */
+// the name column narrows (names wrap) before months are dropped: 12 months fit at 1280 px
+const NAME_MIN = 110;
+export function fitMonths(table, months) {
+  const scroller = table.closest(".breakdown-scroll");
+  scroller.style.scrollPaddingLeft = "";
+  table.style.removeProperty("--name");
+  table.style.setProperty("--box", `${scroller.clientWidth}px`);
+  if (!months) {
+    scroller.scrollLeft = 0;
+    return;
+  }
+  const cols = table.tHead.querySelectorAll("th.month").length;
+  const step = table.tHead.querySelector("th.month")?.offsetWidth ?? 0;
+  if (step) { // phones hide the older months: the table then fits as it is
+    const room = scroller.clientWidth;
+    const fit = Math.max(1, Math.min(cols, Math.floor((room - NAME_MIN) / step)));
+    const name = room - fit * step;
+    table.style.setProperty("--name", `${name}px`);
+    scroller.style.scrollPaddingLeft = `${name}px`;
+  }
+  scroller.scrollLeft = scroller.scrollWidth;
+}
+
+/* ---- The side panel: beside the table; below it in By month, which needs the whole width; over
+   the page on smaller screens ---- */
+
+export const wide = () => window.matchMedia("(min-width: 88rem)").matches;
+const phone = () => !window.matchMedia("(min-width: 40.01rem)").matches;
+export function placePanel(panel, months) {
+  const below = months && !phone();
+  panel.classList.toggle("under", below);
+  panel.classList.toggle("overlay", !below && !wide());
+  if (below && !panel.hidden) panel.scrollIntoView({ block: "nearest" });
+}
+/** Call on each change of a setting: By month closes the panel, and leaving it brings it back. */
+export function panelByView(panel, state, startRow) {
+  let [last, kept] = [state.view, undefined];
+  return () => {
+    if (state.view === last) return;
+    last = state.view;
+    if (last === "months") [kept, state.row] = [state.row, null];
+    else state.row = state.row ?? (kept === undefined ? startRow() : kept);
+    panel.hidden = state.row === null;
+    placePanel(panel, last === "months");
+  };
+}
+
 /* ---- Loading, no data, and failed-to-load states, the same words everywhere ---- */
 
 /** Show "Loading…" in `holder`. */

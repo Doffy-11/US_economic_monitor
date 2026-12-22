@@ -9,6 +9,7 @@ import { month } from "./format.js";
 import { dates, within } from "./ranges.js";
 import { register } from "./csv.js";
 import { breadthAbove, breadthFaster } from "./tables.js";
+import { getData } from "./load.js";
 import * as url from "./url.js";
 import { el, onWidth } from "./svg.js";
 
@@ -35,8 +36,7 @@ let moreFile = null;
 let moreLoading = null;
 const needsMore = () => settings(state).weight === "equal" || (state.view === "above" && state.show === "contribution");
 function loadMore() {
-  moreLoading ??= fetch(`${import.meta.env.BASE_URL}data/breadth-more.json`.replace("//", "/"))
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+  moreLoading ??= getData("breadth-more.json")
     .then((data) => (moreFile = data))
     .catch((e) => { moreLoading = null; throw e; }); // a failed load is forgotten, so Retry fetches again
   return moreLoading;
@@ -47,8 +47,7 @@ function loadMore() {
 let customFile = null;
 let loading = null;
 function loadCustom() {
-  loading ??= fetch(`${import.meta.env.BASE_URL}data/breadth-custom.json`.replace("//", "/"))
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+  loading ??= getData("breadth-custom.json")
     .then((data) => (customFile = data))
     .catch((e) => { loading = null; throw e; });
   return loading;

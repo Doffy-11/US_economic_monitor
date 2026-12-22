@@ -68,20 +68,18 @@ import Method from "./Method.astro";
 
   <h3 class="section-title" id="path-needed-title">{text.TITLES.needed(file)}</h3>
   <div class="table-panel">
-    <div class="scroll">
-      <table class="paces">
-        <thead>
-          <tr><th scope="col" rowspan="2">y/y at <span class="path-target">{file.goal}</span>%</th>{ids.map((id) => <th scope="colgroup" colspan="3">{text.NAMES[id]}</th>)}</tr>
-          <tr>{ids.map(() => <><th scope="col">Target month</th><th scope="col">m/m</th><th scope="col">Annualized</th></>)}</tr>
-        </thead>
-        <tbody>
-          {horizons.map((h, i) => (
-            <tr><th scope="row">{h} months ahead</th>{ids.map((id) => { const r = file.measures[id].required[i]; return <><td class="when" data-cell={`${id}-${i}-month`}>{month(r[0])}</td><td data-cell={`${id}-${i}-monthly`}>{two(r[2])}</td><td data-cell={`${id}-${i}-annualized`}>{rate(r[3])}</td></>; })}</tr>
-          ))}
-          <tr class="ref"><th scope="row">For comparison: average m/m, latest 3 months</th>{ids.map((id) => <><td></td><td>{two(file.measures[id].paces.recent.monthly)}</td><td>{rate(file.measures[id].paces.recent.annualized)}</td></>)}</tr>
-          <tr class="ref"><th scope="row">Average m/m, latest 12 months</th>{ids.map((id) => <><td></td><td>{two(file.measures[id].paces.year.monthly)}</td><td>{rate(file.measures[id].paces.year.annualized)}</td></>)}</tr>
-        </tbody>
-      </table>
+    <div class="paces-pair">
+      {ids.map((id) => (
+        <div class="scroll"><table class="paces">
+          <caption>{text.NAMES[id]}</caption>
+          <thead><tr><th scope="col">y/y at <span class="path-target">{file.goal}</span>%</th><th scope="col">Target month</th><th scope="col">m/m</th><th scope="col">Annualized</th></tr></thead>
+          <tbody>
+            {horizons.map((h, i) => { const r = file.measures[id].required[i]; return <tr><th scope="row">{h} months ahead</th><td class="when" data-cell={`${id}-${i}-month`}>{month(r[0])}</td><td data-cell={`${id}-${i}-monthly`}>{two(r[2])}</td><td data-cell={`${id}-${i}-annualized`}>{rate(r[3])}</td></tr>; })}
+            <tr class="ref"><th scope="row" colspan="2">For comparison: average m/m, latest 3 months</th><td>{two(file.measures[id].paces.recent.monthly)}</td><td>{rate(file.measures[id].paces.recent.annualized)}</td></tr>
+            <tr class="ref"><th scope="row" colspan="2">Average m/m, latest 12 months</th><td>{two(file.measures[id].paces.year.monthly)}</td><td>{rate(file.measures[id].paces.year.annualized)}</td></tr>
+          </tbody>
+        </table></div>
+      ))}
     </div>
   </div>
   <p class="table-note">m/m, percent, and the same pace annualized. Each pace is the one constant seasonally adjusted m/m that, applied every month from the latest month to the target month, makes y/y equal the target. Each index has its own target month, as its latest data differ. <button type="button" class="link" data-csv-view="path-needed">Download this table (CSV)</button></p>

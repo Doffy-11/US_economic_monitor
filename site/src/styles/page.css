@@ -100,7 +100,7 @@ h3, h3.plain, figure > h3 { font: 600 var(--t-section)/28px var(--sans); margin:
   font: 400 var(--t-small)/1 var(--sans); color: var(--ink); background-color: var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius); appearance: none; -webkit-appearance: none;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position: calc(100% - 15px) 14px, calc(100% - 10px) 14px; background-size: 5px 5px; background-repeat: no-repeat;
+  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
 }
 .main-figure { margin: 0; }
 .main-figure .subtitle { margin: var(--s-1) 0 var(--s-3); font-size: var(--t-small); line-height: 20px; color: var(--muted); }
@@ -205,7 +205,11 @@ figure { margin: 0; }
 
 /* Path to 2%: the pace-needed table. Its row labels may wrap on phones. */
 .table-panel .paces tbody th[scope="row"], .table-panel .series-table tbody th[scope="row"] { white-space: normal; }
-.paces thead th[scope="colgroup"] { text-align: center; }
+/* one table per index: side by side, or one above the other on phones */
+.paces-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+@media (min-width: 64rem) { .paces-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.paces caption { font: 600 var(--t-body)/24px var(--sans); color: var(--ink); }
+@media (max-width: 40rem) { .table-panel .paces { font-size: var(--t-small); } }
 .paces tr.ref th, .paces tr.ref td { color: var(--muted); }
 
 /* "My read" and release notes: the author's own words, in the serif. */
@@ -248,7 +252,7 @@ figure { margin: 0; }
 /* ---- Breakdown: the nested table, in-cell bars, the category panel ---- */
 .breakdown-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-items: start; margin-top: var(--s-5); }
 .breakdown-layout .chart-panel { margin-top: 0; }
-@media (min-width: 88rem) { .breakdown-layout:has(.detail:not([hidden])) { grid-template-columns: minmax(0, 1fr) 340px; } }
+@media (min-width: 88rem) { .breakdown-layout:has(.detail:not([hidden], .under)) { grid-template-columns: minmax(0, 1fr) 340px; } }
 .tool-search input { height: var(--control-h); width: 9rem; padding: 0 var(--s-3); font: inherit; font-size: var(--t-small); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .secondary { height: var(--control-h); padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--t-small); cursor: pointer; }
 .secondary:hover { border-color: var(--muted); }
@@ -270,8 +274,8 @@ figure { margin: 0; }
 .twisty[aria-expanded="true"] .arrow { transform: rotate(90deg); }
 .twisty-space { display: inline-block; width: 30px; }
 .pick:hover { color: var(--accent); text-decoration: underline; }
-.breakdown-table tr.chosen th, .breakdown-table tr.chosen td { background: var(--accent-soft); }
-.breakdown-table tr.chosen .pick { color: var(--accent); }
+/* the chosen row: a bar at its left and a bold name; its cells keep their colors (blue means falling prices) */
+.breakdown-table tr.chosen .pick, .breakdown-table tr.chosen .pick-name { font-weight: 600; }
 .barcol { width: 40%; min-width: 9rem; }
 .bar-cell { display: flex; align-items: center; gap: var(--s-2); }
 th.barcol { text-align: left; }
@@ -283,11 +287,17 @@ th.barcol { text-align: left; }
 .bar-fill.plain { background: var(--muted); }
 .bar-num { width: 3.5rem; text-align: right; }
 td.month { text-align: right; padding-right: var(--s-2); }
+/* By month: twelve months of one width, and the names take the rest (lib/table-ui.js) */
+@media (min-width: 40.01rem) {
+  #breakdown-table.months { table-layout: fixed; width: max-content; }
+  #breakdown-table.months th.cat { width: var(--name, 14rem); min-width: var(--name, 14rem); max-width: var(--name, 14rem); box-sizing: border-box; }
+  #breakdown-table.months th.month, #breakdown-table.months td.month { width: 56px; min-width: 56px; max-width: 56px; padding-left: 0; padding-right: 6px; box-sizing: border-box; }
+  #breakdown-table.months th.month { font-size: var(--t-note); white-space: nowrap; }
+}
 /* By month: the category column stays in view while the months scroll */
 .breakdown-table.months th.cat { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--grid); padding-right: var(--s-2); }
 /* its heading stays above the months' headings as they pass under it */
 .breakdown-table.months thead th.cat { z-index: 3; }
-.breakdown-table.months tr.chosen th.cat { background: var(--accent-soft); }
 td.month.tone-above { background: var(--warm-soft); }
 td.month.tone-falling { background: var(--cool-soft); }
 td.month.tone-above2 { background: var(--warm-mid); }
@@ -303,7 +313,8 @@ td.month.tone-above3 { background: var(--warm-strong); }
 .swatch.tone-none { background: var(--surface); border: 1px solid var(--line); }
 .table-count { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--muted); }
 .detail { padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-@media (min-width: 88rem) { .detail { position: sticky; top: var(--s-5); } }
+@media (min-width: 88rem) { .detail:not(.under) { position: sticky; top: var(--s-5); } }
+.detail.under .detail-facts { max-width: 28rem; }
 .detail-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--s-1) var(--s-3); }
 .detail-head h3 { flex: 1; min-width: 0; }
 .detail-head .origin { order: 1; flex-basis: 100%; }
@@ -400,7 +411,6 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .table-tools { margin: var(--s-2) 0 0; font-size: var(--t-small); }
 .alt-table.months .explain, .alt-table.months .credit { display: none; }
 .alt-table.months th.cat { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--grid); width: var(--name, 14rem); min-width: var(--name, 14rem); max-width: var(--name, 14rem); box-sizing: border-box; padding-right: var(--s-2); overflow-wrap: break-word; hyphens: auto; }
-.alt-table.months tr.chosen th.cat { background: var(--accent-soft); }
 /* month columns: the widest heading ("Sep 26", about 51 px) plus 12 px of clear space */
 .alt-table.months th.month, .alt-table.months td.month { width: 63px; min-width: 63px; max-width: 63px; padding: 6px var(--s-3) 6px 0; box-sizing: border-box; }
 .alt-table.months td.month.tone-above { background: var(--warm-soft); }
@@ -534,7 +544,8 @@ td.month[class*="tone-above"], td.month.tone-falling { color: var(--ink); }
   .toggle { padding: 2px; }
   .tool select, .tool input[type="number"], .tool input[type="search"], .tool input[type="text"] { height: 44px; }
   .tool input[type="range"], input[type="range"].pace { height: 44px; }
-  summary { display: flex; align-items: center; min-height: 44px; }
+  /* 44 px tall by its padding, so that it stays a list item and keeps its triangle */
+  summary { padding-block: 12px; line-height: 20px; min-height: 44px; }
   button.link, .more-options, .reset-settings, .actions .link { display: inline-flex; align-items: center; min-height: 44px; }
   .pick, .crumb { display: inline-flex; align-items: center; min-height: 44px; }
   table a, .more a, .back-link a, .site-nav li a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -589,6 +600,13 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 .tag-letter { display: none; flex: none; font-weight: 600; }
 .tag-name { flex: 1 1 auto; min-width: 0; }
 .tag-note { display: block; font-size: var(--t-note); line-height: 18px; color: var(--muted); }
+#builder-settings select[name="rate"] { width: 9rem; }
+.tag-tools { flex: none; display: flex; align-items: center; gap: var(--s-2); }
+.tag-edit { display: none; }
+/* more than three series: one line each, with its value */
+@media (min-width: 40.01rem) { .series-tags.many { grid-template-columns: minmax(0, 1fr); } }
+.tag-value { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+.tag-value b { color: var(--ink); font-weight: 600; }
 .series-tag select { flex: none; width: 8rem; height: 28px; padding: 0 var(--s-1); font: 400 var(--t-small)/1 var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .series-tag .link { flex: none; min-width: 2.4rem; }
 .remove { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: var(--radius); background: none; cursor: pointer; }
@@ -605,6 +623,13 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
   .finder-option { min-height: 44px; align-content: center; }
   .series-tag { flex-wrap: wrap; }
   .series-tag .tag-name { flex-basis: calc(100% - 4.5rem); }
+  .tag-tools { flex: 1 1 100%; }
+  .many .series-tag { min-height: 48px; }
+  .many .series-tag .tag-name { flex: 1 1 0; }
+  .many .tag-value { text-align: right; line-height: 18px; }
+  .many .tag-value span { display: block; font-size: var(--t-note); }
+  .many .tag-edit { display: block; min-width: 44px; min-height: 44px; }
+  .many .series-tag:not(.open) .tag-tools { display: none; }
   .series-tag select { height: 44px; flex: 1 1 8rem; }
   .series-tag .link { min-height: 44px; }
   .remove { width: 44px; height: 44px; }

@@ -5,6 +5,7 @@ import { points } from "./format.js";
 import * as text from "./moved.js";
 import { register } from "./csv.js";
 import { movedComponents, movedGroups } from "./tables.js";
+import { getData } from "./load.js";
 import * as url from "./url.js";
 import { DEFAULT_RANGE, dateControl, span, valid, within } from "./ranges.js";
 import { el, onWidth, reports } from "./svg.js";
@@ -15,7 +16,8 @@ import { addLink } from "./builder-view.js";
 
 const page = JSON.parse(document.getElementById("moved-data").textContent);
 const byId = (id) => document.getElementById(id);
-const COLUMNS = 104;
+const COLUMNS = 116; // the two columns of numbers at the right
+const NOW = 64; // the right edge of "This month": clear of "Versus average"
 
 function rangeChart(holder, readout, rows, width, color, onPick = null) {
   const wide = width >= 560;
@@ -29,7 +31,7 @@ function rangeChart(holder, readout, rows, width, color, onPick = null) {
   const body = (index, { x }) => {
     const layer = el("g");
     const head = { y: 12, "text-anchor": "end", fill: "var(--muted)", "font-size": fig.TEXT };
-    layer.append(el("text", { ...head, x: width - 52 }, "This"), el("text", { ...head, x: width - 52, y: 25 }, "month"));
+    layer.append(el("text", { ...head, x: width - NOW }, "This"), el("text", { ...head, x: width - NOW, y: 25 }, "month"));
     layer.append(el("text", { ...head, x: width }, "Versus"), el("text", { ...head, x: width, y: 25 }, "average"));
     rows.forEach((r, i) => {
       const y = top + i * step + (wide ? step / 2 : step - 13);
@@ -45,7 +47,7 @@ function rangeChart(holder, readout, rows, width, color, onPick = null) {
       if (!r.sum) row.append(el("line", { x1: x(r.usual), x2: x(r.usual), y1: y - 7, y2: y + 7, stroke: "var(--ink)", "stroke-width": 2 }));
       if (!r.sum) row.append(el("circle", { cx: x(r.now), cy: y, r: 5, fill: solid ? color : "var(--paper)", stroke: solid ? "var(--paper)" : color, "stroke-width": solid ? 1.5 : 2 }));
       const number = { y, dy: "0.35em", "text-anchor": "end", "font-size": fig.TEXT, fill: "var(--ink)" };
-      row.append(el("text", { ...number, x: width - 52 }, points(r.now)));
+      row.append(el("text", { ...number, x: width - NOW }, points(r.now)));
       row.append(el("text", { ...number, x: width, "font-weight": strong ? 600 : 400 }, points(r.gap, true)));
       reports(row, readout, text.readout(r));
       if (r.full_name && onPick) {
@@ -124,8 +126,7 @@ const period = { value: url.get("moved-range", valid, DEFAULT_RANGE), months: nu
 let history = null;
 let loading = null;
 function loadHistory() {
-  loading ??= fetch(`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}data/contributions-history.json`)
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+  loading ??= getData("contributions-history.json")
     .then((data) => (history = data))
     .catch((e) => { loading = null; throw e; }); // a failed load is forgotten, so Retry fetches again
   return loading;
