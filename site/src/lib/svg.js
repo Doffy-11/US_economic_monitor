@@ -8,9 +8,15 @@ export const el = (name, attributes = {}, text) => {
 /** Redraw when the container's width changes, and once at the start. */
 export function onWidth(container, draw) {
   let seen = 0;
+  let frame = 0;
+  // redraw on the next frame, not inside the observer's callback: a redraw that changes the
+  // container's size there makes browsers report a resize loop
   new ResizeObserver(() => {
-    const now = Math.floor(container.clientWidth);
-    if (now && now !== seen) draw((seen = now));
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const now = Math.floor(container.clientWidth);
+      if (now && now !== seen) draw((seen = now));
+    });
   }).observe(container);
 }
 

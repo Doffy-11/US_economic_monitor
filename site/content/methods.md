@@ -294,10 +294,10 @@ weight updated by the item's price change relative to all items.
   *Monetary Policy*, University of Chicago Press.
 - Federal Reserve Bank of Cleveland (2007), "Methodological Adjustments to the Median and 16
   Percent Trimmed-Mean CPI Estimators".
-- Federal Reserve Bank of Cleveland, "Median Consumer Price Index",
-  https://doi.org/10.26509/frbc-mediancpi; "16 Percent Trimmed-Mean Consumer Price Index",
-  https://doi.org/10.26509/frbc-trimmedmeancpi; "Median PCE Inflation",
-  https://doi.org/10.26509/frbc-mpce
+- Federal Reserve Bank of Cleveland, ["Median Consumer Price Index"](https://doi.org/10.26509/frbc-mediancpi)
+  (doi:10.26509/frbc-mediancpi); ["16 Percent Trimmed-Mean Consumer Price Index"](https://doi.org/10.26509/frbc-trimmedmeancpi)
+  (doi:10.26509/frbc-trimmedmeancpi); ["Median PCE Inflation"](https://doi.org/10.26509/frbc-mpce)
+  (doi:10.26509/frbc-mpce).
 - Federal Reserve Bank of Cleveland (2025), "Methodological Approach to Interpolating Missing
   October 2025 CPI Data".
 - Dolmas, J. (2005), "Trimmed Mean PCE Inflation", Federal Reserve Bank of Dallas Working
