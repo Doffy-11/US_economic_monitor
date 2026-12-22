@@ -5,6 +5,7 @@
 :root {
   color-scheme: light;
   --s1: #1f4e79; --s2: #c55a11; --s3: #7f7f7f; --s4: #548235; --s5: #262626; --s6: #a02fc0; --s7: #8c2f3e; --s8: #0a8fba;
+  --part1: #1f4e79; --part2: #c55a11; --part3: #0a8fba; /* parts of a stacked bar: checked for color blindness, all pairs */
   --ref: #8a8f96; --shade: #eceef1; --axis-line: #b4bac1; --band: #dfe2e6; --headline: #4d535a;
   --serif: "Source Serif 4 Variable", Georgia, serif;
   --sans: "Inter Variable", system-ui, sans-serif;
@@ -12,6 +13,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --s1: #8db8e8; --s2: #f0a36b; --s3: #a6a6a6; --s4: #9bcb7a; --s5: #e3e3e3; --s6: #c07be8; --s7: #ea6078; --s8: #35a7bd;
+  --part1: #3f78c0; --part2: #e08a50; --part3: #7fd0d8;
   --ref: #8a9099; --shade: #23282e; --axis-line: #4a5058; --band: #363c44; --headline: #c3c8ce;
 }
 

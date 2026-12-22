@@ -54,7 +54,7 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 | BEA | Detailed PCE price indexes and nominal spending by category | Public domain (US government) | BEA API, free key |
 | US Treasury | Nominal and TIPS yields, used to compute breakevens ourselves | Public domain (US government) | Treasury site |
 | Cleveland Fed median and trimmed-mean CPI, median PCE | Internal check on our own calculation only; never displayed or committed | CC BY-SA 4.0 | CSV downloads |
-| Dallas, San Francisco, New York and Atlanta Feds; Treasury | Published series on All measures (`docs/METHODS.md`) | Terms recorded in `config/sources.yaml`; credited, outside our CC BY license | Each publisher's own files |
+| Dallas, San Francisco, New York and Atlanta Feds; Treasury | Published series on All measures, Supply and demand and Expectations (`docs/METHODS.md`) | Terms recorded in `config/sources.yaml`; credited, outside our CC BY license | Each publisher's own files |
 | Regional Fed business surveys (not used yet) | Prices paid and received (Philadelphia, New York, Richmond, Kansas City, Dallas) | Free with attribution; check each bank’s terms | CSV downloads |
 | Expectations surveys | NY Fed Survey of Consumer Expectations and Atlanta Fed Business Inflation Expectations (used); Philadelphia Fed SPF (not used yet) | Recorded for the two used; check terms for SPF | CSV downloads |
 | Release calendars | BLS and BEA schedules | Public domain | Web pages |
@@ -69,14 +69,14 @@ exists, and every old address redirects, keeping its settings.
 | Group | Page | What it shows | State |
 | --- | --- | --- | --- |
 | | Overview | Latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over five years, what moved, next releases, links to the pages, the latest release note | Live |
-| How high is inflation? | Chart builder | Any series of the site, up to eight at once, at any valid rate and dates; ready-made charts | Next; replaces Inflation rates |
+| How high is inflation? | Chart builder | Any series of the site, up to eight at once, at any valid rate and dates; ready-made charts | Live |
 | | All measures | Every measure in one table, by month or over a run of months; Make your own | Live |
-| What is behind it? | Breakdown | Every PCE category, nested, with rate, share, contribution, history and By month; then the same for CPI, with a switch | PCE live; CPI to build |
-| | Goods, housing and services | What core goods, housing and core services excluding housing each add to core inflation, month by month | To build |
+| What is behind it? | Breakdown | Every category, nested, with rate, share, contribution, history and By month; PCE or CPI | Live |
+| | Goods, housing and services | What core goods, housing and core services excluding housing each add to core inflation, month by month | Live |
 | | What moved this month | Each component's contribution against its prior 12 months | Live |
 | | How widespread | Share of spending or categories at or above 3%, 5% and 7%, and the share speeding up | Live |
-| | Supply and demand | The San Francisco Fed's supply-driven, demand-driven and ambiguous contributions, and its cyclical and acyclical core PCE, exactly as published | To build |
-| What could come next? | Expectations | Three separate charts: households (New York Fed), firms' unit costs (Atlanta Fed), bond markets (Treasury breakevens) | To build |
+| | Supply and demand | The San Francisco Fed's supply-driven, demand-driven and ambiguous contributions, and its cyclical and acyclical core PCE, exactly as published | Live |
+| What could come next? | Expectations | Three separate charts: households (New York Fed), firms' unit costs (Atlanta Fed), bond markets (Treasury breakevens) | Live |
 | | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |
 | Reference | Release notes | The author's notes, by hand | Live |
 | | Methods and glossary | How each number is built | Live |
@@ -165,20 +165,18 @@ The order from December 2026. Each step is finished, checked and live before the
 
 | Step | Content | Gate |
 | --- | --- | --- |
-| Done | Foundation; the first pages; All measures and the PCE breakdown; Federal Reserve Bank and Treasury series; the design and usability pass | Passed |
-| 1 · Chart builder and navigation | Sidebar grouped by question; Chart builder replaces Inflation rates; Add to chart from every panel | Builder values equal the pipeline's for every series and rate; three browsers, phone, themes, accessibility |
-| 2 · New pages | CPI in the Breakdown; Goods, housing and services; Supply and demand; Expectations | CPI contributions match BLS's published effects; same tests |
-| 3 · Launch | Search listing on (`noindex: false`), scheduled updates on, address chosen, first release note | A scheduled run completes in CI; a last review on phone and laptop |
-| 4 · CPI and PCE compared | Weights, scope and the gap between the two, using BEA Tables 9.1U (reconciliation) and 2.4.4U-D | Their terms and timeliness are checked first |
-| 5 · Inflation nowcast | On the same data layer | Its own plan and method note first |
+| Done | Foundation; the first pages; All measures and the PCE breakdown; Federal Reserve Bank and Treasury series; the design and usability pass; the Chart builder and the pages grouped by question; the CPI breakdown and the three new pages | Passed |
+| 1 · Launch | Search listing on (`noindex: false`), scheduled updates on, address chosen, first release note | A scheduled run completes in CI; a last review on phone and laptop |
+| 2 · CPI and PCE compared | Weights, scope and the gap between the two, using BEA Tables 9.1U (reconciliation) and 2.4.4U-D | Their terms and timeliness are checked first |
+| 3 · Inflation nowcast | On the same data layer | Its own plan and method note first |
 
 Every release: update the data, run the checks, write the note by hand, keep the revision log.
 
 ## Status, 22 December 2026
 
 **Done.**
-- Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 12 checks that stop the run on failure, revision log; data to November 2026 (CPI) and October 2026 (PCE).
-- Live, with search listing off: Overview, Inflation rates, PCE breakdown, All measures (with Make your own), What moved this month, How widespread, Path to 2%, Release notes, Methods and glossary.
+- Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI) and October 2026 (PCE).
+- Live, with search listing off: Overview, Chart builder, All measures (with Make your own), Breakdown (PCE and CPI), Goods, housing and services, What moved this month, How widespread, Supply and demand, Expectations, Path to 2%, Release notes, Methods and glossary.
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.
 - Every view stored in the link, CSV of each view, browser numbers tested against the pipeline.
 - Reuse terms read and recorded in `config/sources.yaml` for every Bank and Treasury series shown.

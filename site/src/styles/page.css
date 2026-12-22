@@ -631,3 +631,17 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
   .builder-period .choices { width: 100%; }
   .builder-period .choices button { flex: 1; }
 }
+
+/* Breakdown: the reasons for dashes, under the table and in the panel */
+#breakdown-dashes ul { margin: var(--s-1) 0 0; padding-left: var(--s-4); }
+#breakdown-gap:empty { display: none; }
+.detail-facts .fact-why { grid-column: 1 / -1; text-align: left; font-size: var(--t-note); line-height: 18px; color: var(--muted); font-weight: 400; }
+
+/* Goods, housing and services; Supply and demand; Expectations: monthly charts (TimeFigure) */
+.time-figure .figure-legend { margin-bottom: var(--s-2); }
+.time-figure .legend-item { display: inline-block; margin-right: var(--s-4); }
+.swatch-line { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--ink); vertical-align: 4px; }
+.chart-panel + .chart-panel { margin-top: var(--s-5); }
+.chart-panel .figure-note { margin: var(--s-3) 0 0; max-width: var(--measure); font-size: var(--t-small); line-height: 20px; color: var(--muted); }
+.word-list { margin: var(--s-3) 0 0; }
+.word-list li { margin-bottom: var(--s-1); }

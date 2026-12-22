@@ -29,7 +29,9 @@ function build() {
   const tree = readJson("pce_breakdown.json");
   const treeHistory = readJson("pce_breakdown_history.json");
   const extra = readJson("chart_series.json");
-  const names = new Map(tree.rows.map((r) => [r.id, r]));
+  const cpi = readJson("cpi_breakdown.json");
+  const cpiHistory = readJson("cpi_breakdown_history.json");
+  const names = new Map([...tree.rows, ...cpi.rows].map((r) => [r.id, r]));
   const rowOf = Object.fromEntries(Object.entries(extra.alias).map(([row, id]) => [id, row]));
   const catalog = [];
   const files = {};
@@ -66,7 +68,7 @@ function build() {
       const row = names.get(rowOf[r.id]);
       add({
         id: r.id, name: HEADLINE[r.id] ?? named(r.name, g.section), group: only(g) ? measures.sections[g.section] : `${measures.sections[g.section]}: ${g.label}`, explain: r.explain,
-        words: [row?.bea, row?.name].filter(Boolean).join(" "), family: r.family, quarterly: r.frequency === "quarterly" || undefined,
+        words: [row?.bea, row?.official, row?.name].filter(Boolean).join(" "), family: r.family, quarterly: r.frequency === "quarterly" || undefined,
         // what the values are, so that only like is drawn with like
         unit: r.unit === "share" ? "share" : r.publisher === "atlanta_bie" ? "cost" : r.unit === "level" ? UNITS[r.unit_label] : "pct",
         digits: r.unit === "level" ? r.digits : undefined, bank: r.publisher ? true : undefined,
@@ -85,6 +87,17 @@ function build() {
       source: `BEA Table ${tree.tables.prices}, line ${r.line}`, origin: "Published by the U.S. Bureau of Economic Analysis", anchor: "data-sources",
     }, treeHistory.rows[r.id], treeHistory.months, "rate");
   }
+  for (const r of cpi.rows) {
+    if (extra.alias[r.id]) continue;
+    const top = [];
+    for (let p = names.get(r.parent); p && p.parent !== null; p = names.get(p.parent)) top.unshift(p.name);
+    add({
+      id: `cpi-${r.id}`, name: named(r.name, "cpi"), group: `CPI categories: ${top[0] === "Core CPI" ? top[1] ?? "Core CPI" : top[0] ?? r.name}`,
+      explain: top.length ? `In ${top.join(" › ")}` : "", words: [r.official, r.id].join(" "), family: "cpi", unit: "pct",
+      source: r.adjusted ? `BLS series CUSR0000${r.id} (m/m, 3m, 6m) and CUUR0000${r.id} (y/y)` : `BLS series CUUR0000${r.id}, not seasonally adjusted`,
+      origin: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources",
+    }, cpiHistory.rows[r.id], cpiHistory.months, "rate");
+  }
   cache = { catalog, files, alias: extra.alias, goal: tree.goal, pace: tree.reference.mm };
   return cache;
 }
@@ -93,7 +106,10 @@ export const catalog = () => build().catalog;
 /** The id of each category by its agency's name, for "Add to chart" on What moved: {pce: {name: id}}. */
 export function catalogIds() {
   const { alias } = build();
-  return { pce: Object.fromEntries(readJson("pce_breakdown.json").rows.map((r) => [r.bea, alias[r.id] ?? `pce-${r.id}`])) };
+  const items = readJson("cpi_breakdown.json").rows;
+  // the item's official name, or the short name this site gives it
+  const cpi = Object.fromEntries(items.flatMap((r) => [[r.official, r], [r.name, r]]).map(([name, r]) => [name, alias[r.id] ?? `cpi-${r.id}`]));
+  return { cpi, pce: Object.fromEntries(readJson("pce_breakdown.json").rows.map((r) => [r.bea, alias[r.id] ?? `pce-${r.id}`])) };
 }
 export const files = () => build().files;
 export const settings = () => ({ alias: build().alias, goal: build().goal, pace: build().pace });

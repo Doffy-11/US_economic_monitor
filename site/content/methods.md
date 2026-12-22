@@ -33,7 +33,7 @@ The same short labels are used on every page, in every CSV file and here.
 - **U.S. Bureau of Economic Analysis (BEA):** the price index for personal consumption
   expenditures (PCE) and its components, PCE spending, and the GDP price indexes.
 - **Federal Reserve Banks of Dallas, San Francisco, New York and Atlanta, and the U.S. Department
-  of the Treasury:** the series on All measures credited to them (see "Federal Reserve Bank and
+  of the Treasury:** the series credited to them (see "Federal Reserve Bank and
   Treasury series" below).
 
 BLS and BEA data are public domain. The Bank and Treasury series are shown under each publisher's
@@ -73,7 +73,7 @@ was never published, so it has no q/q ann. for 2025Q4 or 2026Q1.
 
 ### Breakdown
 
-Every PCE category from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), nested as BEA
+**PCE.** Every PCE category from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), nested as BEA
 nests them.
 
 - **Top levels:** PCE = food and drink at home + energy + core PCE. Core = core goods + housing +
@@ -100,6 +100,50 @@ nests them.
   within 0.05. A few small rows with very large price swings (fuel oil; spending in the United
   States by nonresidents) do not add up closely to their parts: about one parent row in seven is
   more than 0.1 point off.
+
+**CPI.** Every CPI item BLS publishes for the U.S. city average, nested as BLS nests them.
+
+- **Top levels:** CPI = food + energy + core CPI. Core = core goods + core services.
+- **Rates:** m/m, 3m ann. and 6m ann. use the seasonally adjusted index where BLS publishes one;
+  y/y uses the unadjusted index, as BLS does.
+- **Relative importance:** BLS's weight of the item, in percent of all items, at the start of the
+  window. Where BLS printed none for a month, the last one is carried forward by prices within the
+  same calendar year. The lowest rows have no published weight, so they show a rate only.
+- **Contribution:** each month's price change times that month's own weight, added up over the
+  window. A window that crosses January uses the old weights before it and the new ones after.
+  So weight times rate is close to the contribution but not equal to it.
+- **Checks:** our 12-month contributions, in every month, and one-month contributions of the
+  current year are compared with the effects BLS publishes. One that differs by more than 0.0015
+  percentage point is not shown. 3m ann. and 6m ann. contributions have no published counterpart.
+- **Main parts and the total:** the line under the table adds up food, energy and core and gives
+  the gap to the total. The parts lower down can add up to less than their row, because BLS does not
+  publish every item.
+- **Dashes:** the reason for each one is given under the table, on the cell and in the panel.
+
+### Goods, housing and services
+
+What core goods, housing and all other core services each add to core inflation.
+
+- **PCE:** a part's share of core PCE spending at the start of the window times its rate.
+- **CPI:** the arithmetic of the CPI breakdown, with weights in core CPI. Housing is BLS's shelter
+  index; other services are core services less shelter, which BLS does not publish.
+- **Gap:** the three contributions do not add up exactly to the published core rate. The page gives
+  the gap for the latest month and the largest one shown. For PCE it comes from BEA's chained
+  index; for 3m ann., from annualizing and from seasonal adjustment.
+
+### Supply and demand
+
+Two sets of San Francisco Fed series, as published. The Bank compares each PCE category's price
+and quantity in a month with what a statistical model expected. If both moved the same way, the
+category is demand-driven that month; if they moved opposite ways, supply-driven; if either moved
+too little to tell, ambiguous. Cyclical core PCE covers the categories whose prices have moved with
+the state of the job market; acyclical covers the others.
+
+### Expectations
+
+Three charts, because the series measure different things: households' expected inflation (New York
+Fed survey), firms' expected growth in their own unit costs, which is not inflation (Atlanta Fed
+survey), and breakeven rates from Treasury yields, which also include risk and liquidity premiums.
 
 ### All measures
 
@@ -244,7 +288,7 @@ Arithmetic scenarios, not forecasts.
 
 ## Federal Reserve Bank and Treasury series
 
-Shown on All measures as each publisher releases them, credited as its terms ask (the full credit
+Shown on All measures, Supply and demand, Expectations and in the Chart builder as each publisher releases them, credited as its terms ask (the full credit
 is in each measure's panel and in the CSV), and not covered by this site's license. They are never
 mixed into our calculations. If a source cannot be read, its last good data stay, with the date
 they were retrieved.

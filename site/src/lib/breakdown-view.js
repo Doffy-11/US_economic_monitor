@@ -1,23 +1,36 @@
-// PCE breakdown page: which rows show, in what order, and the text around the table.
-// Pure functions of pce_breakdown.json and the settings. The browser computes no new numbers:
+// Breakdown page, PCE and CPI: which rows show, in what order, and the text around the table.
+// Pure functions of pce_breakdown.json or cpi_breakdown.json and the settings. The browser computes no new numbers:
 // every value shown comes from the pipeline (AGENTS.md rule 9).
-import { rate, signed } from "./format.js";
+import { list, month as monthName, rate, shift, signed } from "./format.js";
 
 /** "By month" shows at most this many months. */
 export const MAX_MONTHS = 12;
 export const RATES = { yy: "y/y", "6m": "6m ann.", "3m": "3m ann.", mm: "m/m" };
 export const BARS = { contribution: "Contribution", change: "Change from last month" };
-// Rows the table can start from; their names come from the data.
-export const STARTS = ["1", "73", "371", "375", "153", "xh"];
-export const startName = (idx, id) => (id === "1" ? "All PCE" : idx.byId.get(id).name);
-export const ORDERS = { bea: "BEA order", bar: "Largest bar", rate: "Fastest rate", change: "Largest change from last month" };
+/**
+ * What differs between the two indexes: the top row, core's row, the rows the table can start
+ * from (their names come from the data), the rows open at first, and the words.
+ */
+export const INDEXES = {
+  pce: { label: "PCE", root: "1", core: "374", starts: ["1", "73", "371", "375", "153", "xh"], open: ["1", "371", "374"], agency: "BEA",
+    all: "All PCE", share: "Share, %", shareOf: "share of spending", shareFact: "Share of PCE spending",
+    source: (data) => `U.S. Bureau of Economic Analysis, Tables ${data.tables.prices} and ${data.tables.spending}; our calculation` },
+  cpi: { label: "CPI", root: "SA0", core: "SA0L1E", starts: ["SA0", "SAF1", "SA0E", "SACL1E", "SAH1", "SASLE"], open: ["SA0", "SA0E", "SA0L1E"], agency: "BLS",
+    all: "All CPI", share: "Weight, %", shareOf: "relative importance", shareFact: "Relative importance (weight in CPI)",
+    source: () => "U.S. Bureau of Labor Statistics, Consumer Price Index; contributions are our calculation" },
+};
+export const indexOf = (idx) => (idx.byId.has("SA0") ? INDEXES.cpi : INDEXES.pce);
+export const STARTS = INDEXES.pce.starts;
+export const startName = (idx, id) => (id === indexOf(idx).root ? indexOf(idx).all : idx.byId.get(id).name);
+export const ORDERS = { bea: "Published order", bar: "Largest bar", rate: "Fastest rate", change: "Largest change from last month" };
 // An array, not an object: a numeric key ("2016") would be listed first.
 export const RANGES = [["2y", "2 years"], ["5y", "5 years"], ["2016", "Since 2016"], ["all", "All"]];
-export const COMPARES = { none: "Nothing", core: "Core PCE", parent: "The group above" };
+export const COMPARES = { none: "Nothing", core: "Core", parent: "The group above" };
 export const SETTINGS = {
+  index: { name: "breakdown-index", values: Object.keys(INDEXES), fallback: "pce" },
   rate: { name: "breakdown-rate", values: Object.keys(RATES), fallback: "yy" },
   bar: { name: "breakdown-bar", values: Object.keys(BARS), fallback: "contribution" },
-  from: { name: "breakdown-from", values: STARTS, fallback: "1" },
+  from: { name: "breakdown-from", values: [...INDEXES.pce.starts, ...INDEXES.cpi.starts], fallback: "1" },
   order: { name: "breakdown-order", values: Object.keys(ORDERS), fallback: "bea" },
   layout: { name: "breakdown-layout", values: ["nested", "ranked"], fallback: "nested" },
   view: { name: "breakdown-view", values: ["bars", "months"], fallback: "bars" },
@@ -72,14 +85,16 @@ export function trail(idx, id) {
   return out;
 }
 
-// search finds the plain name, BEA's official name, or the line number
-const matches = (row, query) => !query || row.name.toLowerCase().includes(query) || (row.bea ?? "").toLowerCase().includes(query) || String(row.line ?? "") === query;
+/** The agency's own name for a row. */
+export const official = (row) => row.bea ?? row.official ?? null;
+// search finds the plain name, the agency's official name, BEA's line number or BLS's item code
+const matches = (row, query) => !query || row.name.toLowerCase().includes(query) || (official(row) ?? "").toLowerCase().includes(query) || String(row.line ?? row.id).toLowerCase() === query;
 
 function sorter(s) {
   if (s.order === "bar") return (a, b) => Math.abs(barValue(b, s) ?? 0) - Math.abs(barValue(a, s) ?? 0);
   if (s.order === "rate") return (a, b) => (rateValue(b, s) ?? -Infinity) - (rateValue(a, s) ?? -Infinity);
   if (s.order === "change") return (a, b) => Math.abs(b.change[s.rate] ?? 0) - Math.abs(a.change[s.rate] ?? 0);
-  return null; // BEA order, as stored
+  return null; // the agency's order, as stored
 }
 
 /**
@@ -89,7 +104,7 @@ function sorter(s) {
  */
 export function visible(data, idx, s, open, query = "") {
   const q = query.trim().toLowerCase();
-  const start = idx.byId.get(s.from) ?? idx.byId.get("1");
+  const start = idx.byId.get(s.from) ?? idx.byId.get(indexOf(idx).root);
   const order = sorter(s);
   const sortIds = (ids) => (order ? [...ids].sort((a, b) => order(idx.byId.get(a), idx.byId.get(b))) : ids);
   if (s.layout === "ranked") {
@@ -127,10 +142,10 @@ export function visible(data, idx, s, open, query = "") {
   return out;
 }
 
-/** Ids opened by default: from all PCE, the top of the tree (food, energy's two parts, core's
- * three parts); from any other start, its own parts. */
+/** Ids opened by default: from the total, the top of the tree (food, energy's parts, core's
+ * parts); from any other start, its own parts. */
 export function defaultOpen(idx, from) {
-  return new Set(from === "1" ? ["1", "371", "374"] : [from]);
+  return new Set(from === indexOf(idx).root ? indexOf(idx).open : [from]);
 }
 
 /** Every row with children under the start row. */
@@ -195,11 +210,12 @@ export { points };
 
 /** "Download this view": exactly the rows, rate and measure shown, with source and release. */
 export function table(data, rows, s, meta = {}) {
-  const source = `U.S. Bureau of Economic Analysis, Tables ${data.tables.prices} and ${data.tables.spending}; our calculation`;
+  const ix = INDEXES[data.index ?? "pce"];
+  const source = ix.source(data);
   return {
-    name: `pce-breakdown-${s.from}-${s.rate}-${s.bar}-${s.layout}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    columns: ["row", "BEA line", "category", "level", `share of PCE at start of ${RATES[s.rate]} window, %`, `${RATES[s.rate]}`, `${BARS[s.bar]}, pp`, "month", "source", "release"],
-    rows: rows.map(({ row, level }) => [row.id, row.line ?? "", row.name, level, shareValue(row, s), rateValue(row, s), barValue(row, s),
+    name: `${ix.label}-breakdown-${s.from}-${s.rate}-${s.bar}-${s.layout}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    columns: ["row", ix.agency === "BEA" ? "BEA line" : "BLS item", "category", "level", `${ix.agency === "BEA" ? "share of PCE" : "relative importance"} at start of ${RATES[s.rate]} window, %`, `${RATES[s.rate]}`, `${BARS[s.bar]}, pp`, "month", "source", "release"],
+    rows: rows.map(({ row, level }) => [row.id, row.line ?? (ix.agency === "BLS" ? row.id : ""), row.name, level, shareValue(row, s), rateValue(row, s), barValue(row, s),
       meta.month ?? data.as_of, source, meta.release ?? ""]),
   };
 }
@@ -212,10 +228,10 @@ export function parts(idx, id, s, most = 6) {
     .sort((a, b) => Math.abs(barValue(b, s) ?? 0) - Math.abs(barValue(a, s) ?? 0)).slice(0, most);
 }
 
-/** The row to compare with: core PCE, or the group above; null for nothing or itself. */
+/** The row to compare with: core, or the group above; null for nothing or itself. */
 export function compareWith(idx, id, choice) {
   const row = idx.byId.get(id);
-  const other = choice === "core" ? "374" : choice === "parent" ? row.parent : null;
+  const other = choice === "core" ? indexOf(idx).core : choice === "parent" ? row.parent : null;
   return other && other !== id ? idx.byId.get(other) : null;
 }
 
@@ -268,6 +284,8 @@ export function atMonth(rows, history, month) {
     if (!h || i < 0) return r;
     const at = (k, j) => (j >= 0 ? (h[k][j] ?? null) : null);
     const contribution = (k, j) => {
+      // CPI contributions add up each month at its own weight: the pipeline's own values
+      if (h.points) return j >= 0 ? (h.points[k][j] ?? null) : null;
       // a row that shows a published rate (core services excluding housing) contributes at ours
       const rate = h[`contribution_${k}`] ? at(`contribution_${k}`, j) : at(k, j);
       const share = at("share", j - SPAN[k]);
@@ -298,11 +316,12 @@ export function monthRange(months, from, to) {
 
 /** "Download this view" for By month: one row per category, one column per month shown. */
 export function monthsTable(data, rows, s, shown, values, meta = {}) {
-  const source = `U.S. Bureau of Economic Analysis, Tables ${data.tables.prices} and ${data.tables.spending}; our calculation`;
+  const ix = INDEXES[data.index ?? "pce"];
+  const source = ix.source(data);
   return {
-    name: `pce-breakdown-${s.from}-${s.rate}-${shown[0]}-to-${shown.at(-1)}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    columns: ["row", "BEA line", "category", "level", ...shown.map((m) => `${RATES[s.rate]} ${m}`), "source", "release"],
-    rows: rows.map(({ row, level }) => [row.id, row.line ?? "", row.name, level, ...values(row.id), source, meta.release ?? ""]),
+    name: `${ix.label}-breakdown-${s.from}-${s.rate}-${shown[0]}-to-${shown.at(-1)}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    columns: ["row", ix.agency === "BEA" ? "BEA line" : "BLS item", "category", "level", ...shown.map((m) => `${RATES[s.rate]} ${m}`), "source", "release"],
+    rows: rows.map(({ row, level }) => [row.id, row.line ?? (ix.agency === "BLS" ? row.id : ""), row.name, level, ...values(row.id), source, meta.release ?? ""]),
   };
 }
 
@@ -317,4 +336,50 @@ export function drawShades(holder, list) {
     label.append(sw, ` ${text}`);
     return [label, " "];
   }));
+}
+
+/* ---- How far the main parts are from the total, and why a number is a dash ---- */
+
+/** Food, energy and core against the total, at one rate: {names, sum, total, gap}, or null. */
+export function mainGap(idx, key) {
+  const { root } = indexOf(idx);
+  const kids = idx.kids.get(root).map((id) => idx.byId.get(id));
+  const values = kids.map((r) => r.contribution[key]);
+  const total = idx.byId.get(root).contribution[key];
+  if (total === null || values.includes(null)) return null;
+  const sum = values.reduce((a, b) => a + b, 0);
+  return { names: kids.map((r) => r.name), sum, total, gap: sum - total };
+}
+export function mainGapText(idx, s) {
+  const g = mainGap(idx, s.rate);
+  if (!g) return "";
+  const d = digitsFor(s);
+  const small = 10 ** -d;
+  const names = g.names.map((n, i) => (i ? n[0].toLowerCase() + n.slice(1) : n)).map((n) => n.replace(/^core (PCE|CPI)$/, "core"));
+  return `${list(names)} add up to ${points(g.sum, d)} pp, against ${points(g.total, d)} for ${indexOf(idx).label}: a gap of ${Math.abs(g.gap) < small / 2 ? `less than ${small} pp` : `${points(g.gap, d)} pp`}.`;
+}
+
+/**
+ * Why a CPI number is not shown, or "" when it is not known: `what` is "rate", "share",
+ * "contribution" or "change". An item's gaps, last month and first weight come from the pipeline.
+ */
+export function why(data, row, key, month, what = "rate") {
+  if (!row.gaps) return "";
+  const start = shift(month, -SPAN[key]);
+  const never = data.unpublished ?? {};
+  const absent = (m) => row.gaps.includes(m) || m > row.last;
+  const reason = (m) => (never[m] ? `BLS published no all-items index for ${monthName(m)} (2025 lapse in appropriations)` : `BLS did not publish this item for ${monthName(m)}`);
+  if (what !== "rate" && !row.weight_from) return "BLS publishes no weight for this item";
+  if (row.last < start) return `BLS last published this item for ${monthName(row.last)}`;
+  if (what === "share") return absent(start) ? reason(start) : start < row.weight_from ? `weights are available from ${monthName(row.weight_from)}` : `BLS published no weight for this item for ${monthName(start)}`;
+  for (const m of [month, start]) {
+    if (absent(m)) return row.last < month && !never[m] ? `BLS last published this item for ${monthName(row.last)}` : reason(m);
+    if (m < row.first) return `this item is published from ${monthName(row.first)}`;
+    if (what !== "rate" && never[m]) return reason(m);
+  }
+  if (what === "rate") return "";
+  if (row.withheld?.[key]?.includes(month)) return "our figure differs from the effect BLS publishes, so it is not shown";
+  if (start < row.weight_from) return `weights are available from ${monthName(row.weight_from)}`;
+  if (what === "change") return why(data, row, key, shift(month, -1), "contribution");
+  return row.gaps.some((m) => m > start && m < month) ? "BLS did not publish this item in every month needed" : "";
 }

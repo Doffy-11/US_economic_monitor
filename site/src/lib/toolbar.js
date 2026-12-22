@@ -56,7 +56,7 @@ export function toolbar(id, state, change, defaults = {}) {
     panel.hidden = !panel.hidden;
     more.setAttribute("aria-expanded", String(!panel.hidden));
   });
-  return function sync(extra = []) {
+  function sync(extra = []) {
     for (const button of root.querySelectorAll(".tool[data-setting] button")) button.setAttribute("aria-pressed", String(state[button.name] === button.value));
     for (const select of root.querySelectorAll(".tool[data-setting] select")) if (state[select.name] !== undefined) select.value = state[select.name];
     // The phone summary: every visible choice, then anything the page adds (the period).
@@ -72,5 +72,7 @@ export function toolbar(id, state, change, defaults = {}) {
       .map((tool) => SETTING_HELP[tool.dataset.setting]?.[state[tool.dataset.setting]]).filter(Boolean);
     help.textContent = lines.join(" ");
     help.hidden = !lines.length;
-  };
+  }
+  sync.defaults = initial; // a page whose menus change with a setting updates these
+  return sync;
 }

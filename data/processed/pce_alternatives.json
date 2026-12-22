@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T18:52:11+00:00",
+ "generated": "2026-12-22T21:36:28+00:00",
  "inputs": [
   {
    "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
@@ -175,6 +175,58 @@
   },
   {
    "file": "bls/2026-12-22/timeseries_c5810ffdc5.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_a1cd10e190.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_2d28e5ddb6.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_edd7447702.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_77821b4c04.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_96454b5cc9.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_4790119f7d.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_b054ea9cc2.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_48974ed437.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_801d6b807f.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_2fa0925cbb.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_883a139f0d.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_5829d0478a.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_6e639f3d7b.json",
    "retrieved": "2026-12-22"
   },
   {
@@ -703,7 +755,7 @@
      "id": "median",
      "name": "Median PCE, all items",
      "explain": "Each month, the middle price change of all PCE spending, food and energy included.",
-     "source": "Our calculation from BEA PCE components (docs/METHODS.md)",
+     "source": "Our calculation from BEA PCE components (see Methods)",
      "family": "pce",
      "as_of": "2026-10",
      "frequency": "monthly",
@@ -721,7 +773,7 @@
      "id": "trimmed",
      "name": "Trimmed-mean PCE, all items",
      "explain": "Each month, the average change of all PCE, food and energy included, without the extremes.",
-     "source": "Our calculation from BEA PCE components (docs/METHODS.md)",
+     "source": "Our calculation from BEA PCE components (see Methods)",
      "family": "pce",
      "as_of": "2026-10",
      "frequency": "monthly",
@@ -1498,7 +1550,7 @@
      "id": "cpi_median",
      "name": "Median CPI",
      "explain": "Each month, the middle price change of CPI spending (Cleveland Fed method, our calculation).",
-     "source": "Our calculation from BLS CPI components (docs/METHODS.md)",
+     "source": "Our calculation from BLS CPI components (see Methods)",
      "family": "cpi",
      "as_of": "2026-11",
      "frequency": "monthly",
@@ -1516,7 +1568,7 @@
      "id": "cpi_trimmed",
      "name": "16% trimmed-mean CPI",
      "explain": "Each month, the average change without the 8% of spending at each end (our calculation).",
-     "source": "Our calculation from BLS CPI components (docs/METHODS.md)",
+     "source": "Our calculation from BLS CPI components (see Methods)",
      "family": "cpi",
      "as_of": "2026-11",
      "frequency": "monthly",

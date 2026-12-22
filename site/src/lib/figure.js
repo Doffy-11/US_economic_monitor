@@ -68,15 +68,16 @@ export const baseline = () => (index, scales, values, d) =>
   el("line", { x1: d.marginLeft, x2: d.width - d.marginRight, y1: d.height - d.marginBottom, y2: d.height - d.marginBottom, stroke: "var(--line)", "stroke-width": 1 });
 
 /** x axis for months: years on long spans, months on short ones. */
-export function timeAxis(dates, month, fontSize = TEXT) {
+export function timeAxis(dates, month, fontSize = TEXT, width = Infinity) {
   const years = (dates[1] - dates[0]) / 31557600000;
   return Plot.axisX({
-    ticks: years < 2 ? "4 months" : years < 9 ? "1 year" : "5 years",
+    // `width`: of the plot in pixels, so that years never run into each other on a phone
+    ticks: years < 2 ? "4 months" : years < 9 ? (width / years < 40 ? "2 years" : "1 year") : width / years < 8 ? "10 years" : "5 years",
     tickFormat: years < 2 ? (d) => month(d.toISOString().slice(0, 7)) : "%Y",
     tickSize: 0, fill: "var(--ink-2)", fontSize,
   });
 }
-export const timeAxis13 = (dates, month) => timeAxis(dates, month, TEXT);
+export const timeAxis13 = (dates, month, width) => timeAxis(dates, month, TEXT, width);
 
 /**
  * Legend inside the plot, top-left, no box. If it would cover a data point, draw labels at

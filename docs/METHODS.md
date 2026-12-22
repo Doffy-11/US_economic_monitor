@@ -5,7 +5,7 @@ on the site is written for readers (`site/content/methods.md`); keep the two in 
 formula and known limitation in both.
 
 Every number the site calculates is arithmetic on published indexes and weights. No statistical
-model is estimated. Some Federal Reserve Bank series shown on All measures come from the Banks'
+model is estimated. Some Federal Reserve Bank series shown on this site come from the Banks'
 own models; they are shown as published and never enter our calculations. Component lists, trims
 and weight sources are in `config/categories.yaml`; tolerances and known gaps are in
 `config/sources.yaml`.
@@ -253,6 +253,75 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   (fuel oil; spending in the United States by nonresidents, a "Less:" line) do not add up
   closely to their parts: 16 of 111 parents are more than 0.1 point off.
 
+## CPI breakdown
+
+Every CPI item BLS publishes for the U.S. city average, nested as in BLS's own detailed table
+(`cpi_breakdown` in `config/categories.yaml`; 336 rows). Written before the code, December 2026.
+
+- **Tree.** CPI = food + energy + all items less food and energy. Core = commodities less food and
+  energy commodities (core goods) + services less energy services (core services). Below these the
+  nesting is BLS's, down to the lowest published level. The lowest rows of all (BLS codes that
+  start with SS, such as bread other than white) are indexes BLS publishes without a weight: they
+  have rates, but no relative importance and no contribution.
+- **Check of the tree.** In every month since 2012, the relative importance of a row's parts adds
+  up to the row's, within rounding (0.0006 for each number). Where BLS keeps an item unpublished
+  (legal services, household repair, "unsampled" items), the parts may add up to less, never to
+  more. Food + energy + core, and the parts of each, must add up exactly.
+- **Rates.** m/m, 3m ann. and 6m ann. from the seasonally adjusted index where BLS publishes one,
+  otherwise the unadjusted one; y/y from the unadjusted index, as BLS does.
+- **Relative importance.** The weight of an item in a month, in percent of all items. BLS prints
+  the weight of month t with the index of month t + 1. The weight of December already holds the
+  new spending weights that take effect in January. Where BLS printed none (November 2025, and
+  items published every other month), the last printed weight is carried forward by prices within
+  the same calendar year of weights, which is how BLS defines relative importance:
+  w(t) = w(s) × (item index t / item index s) / (all-items index t / all-items index s).
+- **Contribution over a window.** Each month's change counts with that month's own weight, so a
+  window that crosses January uses the old weights before it and the new ones after. With W the
+  weight (percent), I the item's index and T the all-items index, over the months m in the window,
+  contribution = Σ W(m) × (I(m+1) / I(m) − 1) × T(m) / T(start), in percentage points of the
+  change in CPI. This is how a fixed-weight index moves, so the parts add up to the total.
+  Contributions to m/m, 3m ann. and 6m ann. use adjusted indexes, with each weight multiplied by
+  the item's ratio of adjusted to unadjusted index, relative to the same ratio for all items.
+- **3 and 6 months, annualized.** The contributions over the window are all multiplied by one
+  number, the annualized rate of CPI divided by its change over the window, so that they add up to
+  the annualized rate.
+- **A month never published** (October 2025, or an item's own gap) is stepped over: the change from
+  the last published month to the next counts with the weight of the last published month. No value
+  is made up for the missing month, and a rate or contribution that starts or ends there is a dash.
+  BLS did publish a few items for October 2025 (gasoline, for example): their rates are shown, but
+  no contribution, which needs the all-items index.
+  A step over a missing December is not made, as the weights change there.
+- **Check against BLS.** BLS publishes each item's effect on all items for one month (adjusted) and
+  for 12 months (unadjusted), with three decimals. Our 12-month contributions are compared with
+  them in every month since 2013, and our one-month ones for the current year, since BLS does not
+  restate effects when it revises seasonal factors. A contribution further than 0.0015 point from
+  BLS's is not shown: a dash and the reason take its place. If this happens to CPI, food, energy
+  or core in the latest month, the run stops. Contributions at 3m ann. and 6m ann. have no
+  published counterpart; they come from the same code.
+- **How far the main parts are from the total.** The page gives the sum of food, energy and core,
+  the CPI rate and the gap between them, for the month and rate shown. At y/y the gap is rounding;
+  at m/m it is larger, as BLS adjusts all items from its adjusted parts. The run stops above 0.03
+  point at m/m or 0.005 at y/y over the last 24 months.
+
+## Goods, housing and services
+
+What core goods, housing (shelter in the CPI) and core services excluding housing each add to core
+inflation, every month, at y/y or 3m ann. (`pipeline/measures/core_parts.py`). Written before the
+code, December 2026.
+
+- **PCE.** The part's share of core PCE spending at the start of the window times its rate, the
+  arithmetic of the PCE breakdown with core instead of total PCE as the whole. Core services
+  excluding housing uses our own rate for its contribution and BEA's published rate as its rate.
+- **CPI.** The arithmetic of the CPI breakdown with core CPI as the whole: each month's change at
+  that month's weight in core. Core services excluding shelter is core services minus shelter;
+  its own rate is our derived one, as on All measures.
+- **The gap.** The sum of the three contributions minus the published core rate, given on the page
+  for the latest month and as the largest over the months shown. It comes from BEA's chained
+  indexes for PCE, and at 3m ann. from adding up annualized rates; for the CPI, from BLS
+  adjusting core from its adjusted parts. The run stops if it passes the limit in
+  `config/sources.yaml` (`core_parts`).
+- A month whose window starts or ends in a month never published has no bar.
+
 ## All measures
 
 The table shows any month (from the measures' monthly history) or a run of up to twelve months
@@ -345,7 +414,7 @@ rates):
 
 ## Federal Reserve Bank and Treasury series
 
-Shown on All measures under each publisher's terms (`config/sources.yaml`, `licences`), with the
+Shown on All measures, Supply and demand, Expectations and in the Chart builder under each publisher's terms (`config/sources.yaml`, `licences`), with the
 credit those terms ask for, and outside this site's CC BY license. Each file is fetched from the
 publisher's own site, never from FRED, kept as received in `data/raw/<source>/<date>/`, and read
 by `pipeline/fetch/external.py`:

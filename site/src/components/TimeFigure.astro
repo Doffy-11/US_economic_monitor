@@ -1,0 +1,12 @@
+---
+// The frame of one monthly chart (lib/time-figure.js fills it in): title, unit, legend, readout,
+// plot. `heading`: h3, or h4 under a section heading.
+const { id, title } = Astro.props;
+---
+<figure class="main-figure time-figure" id={id}>
+  <h3 class="figure-title">{title}</h3>
+  <p class="subtitle figure-unit"></p>
+  <p class="legend figure-legend" hidden></p>
+  <p class="chart-readout" aria-live="polite"></p>
+  <div class="plot" id={`${id}-plot`}><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
+</figure>

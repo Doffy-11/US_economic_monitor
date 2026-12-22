@@ -1564,6 +1564,162 @@ pce_breakdown:
     374: "PCE excluding food and energy"
     375: "PCE goods excluding food and energy"
 
+# CPI breakdown: BLS's own item structure, down to the lowest published level (docs/METHODS.md,
+# "CPI breakdown"). Codes are BLS item codes: CUUR0000 + code is the unadjusted index, CUSR0000 +
+# code the adjusted one, where it exists. Names come from config/sources.yaml unless listed here.
+cpi_breakdown:
+  children:
+    SA0: [SAF1, SA0E, SA0L1E]
+    SAF1: [SAF11, SEFV]
+    SAF11: [SAF111, SAF112, SEFJ, SAF113, SAF114, SAF115]
+    SAF111: [SEFA, SEFB]
+    SEFA: [SEFA01, SEFA02, SEFA03]
+    SEFA03: [SS01031]
+    SEFB: [SEFB01, SEFB02, SEFB03, SEFB04]
+    SEFB01: [SS02011, SS02021]
+    SEFB03: [SS02041, SS02042]
+    SEFB04: [SS02063, SS0206A, SS0206B]
+    SAF112: [SAF1121, SEFH]
+    SAF1121: [SAF11211, SEFF, SEFG]
+    SAF11211: [SEFC, SEFD, SEFE]
+    SEFC: [SEFC01, SEFC02, SEFC03, SEFC04]
+    SEFD: [SEFD01, SEFD02, SEFD03, SEFD04]
+    SEFD01: [SS04011, SS04012]
+    SEFD02: [SS04031]
+    SEFE: [SS05011, SS0501A]
+    SEFF: [SEFF01, SEFF02]
+    SEFF01: [SS06011, SS06021]
+    SEFG: [SEFG01, SEFG02]
+    SEFG02: [SS07011, SS07021]
+    SEFJ: [SEFJ01, SEFJ02, SEFJ03, SEFJ04]
+    SEFJ01: [SS09011, SS09021]
+    SAF113: [SAF1131, SEFM]
+    SAF1131: [SEFK, SEFL]
+    SEFK: [SEFK01, SEFK02, SEFK03, SEFK04]
+    SEFK03: [SS11031]
+    SEFL: [SEFL01, SEFL02, SEFL03, SEFL04]
+    SEFM: [SEFM01, SEFM02, SEFM03]
+    SEFM01: [SS13031, SS14021]
+    SEFM02: [SS14011]
+    SEFM03: [SS14022]
+    SAF114: [SEFN, SEFP]
+    SEFN: [SEFN01, SEFN02, SEFN03]
+    SEFP: [SEFP01, SEFP02]
+    SEFP01: [SS17031, SS17032]
+    SAF115: [SEFR, SEFS, SEFT]
+    SEFR: [SEFR01, SEFR02, SEFR03]
+    SEFS: [SEFS01, SEFS02, SEFS03]
+    SEFS01: [SS10011, SS16011]
+    SEFS03: [SS16014]
+    SEFT: [SEFT01, SEFT02, SEFT03, SEFT04, SEFT05, SEFT06]
+    SEFT04: [SS18041, SS18042, SS18043, SS1804B]
+    SEFT06: [SS18064]
+    SEFV: [SEFV01, SEFV02, SEFV03, SEFV04, SEFV05]
+    SEFV03: [SSFV031A]
+    SA0E: [SACE, SEHF]
+    SACE: [SEHE, SETB]
+    SEHE: [SEHE01, SEHE02]
+    SETB: [SETB01, SETB02]
+    SETB01: [SS47014, SS47015, SS47016]
+    SEHF: [SEHF01, SEHF02]
+    SA0L1E: [SACL1E, SASLE]
+    SACL1E: [SAH31, SAA, SATCLTB, SAM1, SARC, SAEC, SAF116, SAGC]
+    SAH31: [SEHH, SEHJ, SEHK, SEHL, SEHM, SEHN]
+    SEHH: [SEHH01, SEHH02, SEHH03]
+    SEHJ: [SEHJ01, SEHJ02, SEHJ03]
+    SEHK: [SEHK01, SEHK02]
+    SEHK01: [SS30021]
+    SEHL: [SEHL01, SEHL02, SEHL03, SEHL04]
+    SEHM: [SEHM01, SEHM02]
+    SEHN: [SEHN01, SEHN02, SEHN03]
+    SEHN03: [SS33032]
+    SAA: [SAA1, SAA2, SEAE, SEAF, SEAG]
+    SAA1: [SEAA, SEAB]
+    SEAA: [SEAA01, SEAA02, SEAA03, SEAA04]
+    SAA2: [SEAC, SEAD]
+    SEAC: [SEAC01, SEAC02, SEAC03, SEAC04]
+    SEAE: [SEAE01, SEAE02, SEAE03]
+    SEAG: [SEAG01, SEAG02]
+    SATCLTB: [SETA01, SETA02, SETC]
+    SETA01: [SS45011, SS45021]
+    SETC: [SETC01, SETC02]
+    SETC02: [SS48021, SS47021]
+    SAM1: [SEMF, SEMG]
+    SEMF: [SEMF01, SEMF02]
+    SARC: [SERAC, SERB01, SERC, SERD01, SERG, SERE]
+    SERAC: [SERA01, SERA03, SERA05, SERA06]
+    SERB01: [SS61031, SS61032]
+    SERC: [SERC01, SERC02]
+    SERD01: [SS61023]
+    SERG: [SERG01, SERG02]
+    SERE: [SERE01, SERE02, SERE03]
+    SERE01: [SS61011]
+    SAEC: [SEEA, SEEEC]
+    SEEA: [SSEA011]
+    SEEEC: [SEEE01, SEEE02, SEEE04]
+    SEEE04: [SSEE041]
+    SAF116: [SEFW, SEFX]
+    SEFW: [SEFW01, SEFW02, SEFW03]
+    SEFW02: [SS20021, SS20022]
+    SEFX: [SS20051, SS20052, SS20053]
+    SAGC: [SEGA, SEGB, SEGE]
+    SEGA: [SEGA01, SEGA02]
+    SEGB: [SEGB01, SEGB02]
+    SASLE: [SAH1, SEHG, SEHP, SAM2, SAS4, SARS, SAES, SAGS]
+    SAH1: [SEHA, SEHB, SEHC, SEHD]
+    SEHB: [SEHB01, SEHB02]
+    SEHC: [SEHC01]
+    SEHG: [SEHG01, SEHG02]
+    SEHP: [SEHP01, SEHP02, SEHP03, SEHP04]
+    SAM2: [SEMC, SEMD, SEME]
+    SEMC: [SEMC01, SEMC02, SEMC03, SEMC04]
+    SEMD: [SEMD01, SEMD02, SEMD03]
+    SEMD01: [SS5702, SS5703]
+    SAS4: [SETA03, SETA04, SETD, SETE, SETF, SETG]
+    SETD: [SETD01, SETD02, SETD03]
+    SETF: [SETF01, SETF03]
+    SETF03: [SS52051]
+    SETG: [SETG01, SETG02, SETG03]
+    SETG02: [SS53023]
+    SARS: [SERAS, SERB02, SERD02, SERF]
+    SERAS: [SERA02, SERA04]
+    SERA04: [SS31022, SS62055]
+    SERB02: [SS62053, SS62054]
+    SERF: [SERF01, SERF02, SERF03]
+    SERF02: [SS62031, SS62032]
+    SAES: [SEEB, SEEC, SEED, SEEE03]
+    SEEB: [SEEB01, SEEB02, SEEB03, SEEB04]
+    SEEC: [SEEC01, SEEC02]
+    SEED: [SEED03, SEED04]
+    SAGS: [SEGC, SEGD]
+    SEGC: [SEGC01]
+    SEGD: [SEGD01, SEGD02, SEGD03, SEGD04, SEGD05]
+    SEGD05: [SS68021, SS68023]
+  # these must add up exactly in weight; elsewhere BLS keeps some items unpublished
+  exact: [SA0, SA0L1E, SAF1, SA0E]
+  plain:
+    SA0: "CPI"
+    SA0L1E: "Core CPI"
+    SACL1E: "Core goods"
+    SASLE: "Core services"
+    SATCLTB: "Vehicles and parts"
+    SEHF02: "Utility gas"
+    SEHC: "Owners' equivalent rent"
+    SEHC01: "Owners' equivalent rent, main home"
+    SEHA: "Rent"
+    SAF114: "Nonalcoholic drinks"
+    SEFP: "Coffee, tea and other drink mixes"
+    SERF01: "Club memberships and participant sports fees"
+    SEEE04: "Telephones, calculators and other devices"
+    SEEE03: "Internet services"
+    SEGB01: "Hair, dental and shaving products"
+    SEGB02: "Cosmetics, perfume, bath and nail products"
+    SEEB04: "Technical and vocational school tuition"
+    SEHM: "Tools, hardware and outdoor equipment"
+    SEHB02: "Hotels, motels and other lodging"
+    SETB01: "Gasoline"
+    SERA02: "Cable, satellite and live streaming television"
+
 # Alternative measures page: other ways to measure PCE inflation, in five groups. Lines are
 # BEA Table 2.4.4U (prices) and 2.4.5U (spending). "out" rows take lines out of `base` by
 # spending share at the start of each window; "trimmed" rows use our median and trimmed mean.

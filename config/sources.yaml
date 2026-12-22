@@ -203,6 +203,17 @@ checks:
     # against the published rate over the last 24 months. CPI publishes it unadjusted.
     window_months: 24
     tolerance_pp: 0.1
+  core_parts:   # goods + housing + services against published core, points, every month shown.
+    # Largest gaps in December 2026: PCE 0.061 (y/y) and 0.110 (3m ann.); CPI 0.001 and 0.144.
+    pce: {yy: 0.07, 3m: 0.12}
+    cpi: {yy: 0.002, 3m: 0.15}
+  cpi_breakdown:
+    # against the effects BLS publishes with three decimals; a number further off is not shown
+    effect_tolerance_pp: 0.0015
+    weight_tolerance: 0.0006     # for each printed weight, in percent of all items
+    rate_tolerance_pp: 0.051     # published one-decimal changes
+    rate_months: 24
+    main_gap_pp: {mm: 0.03, yy: 0.005}   # food + energy + core against all items, last 24 months
   contributions:
     # BLS prints each item's effect on the all-items change with three decimals; BEA prints
     # contributions with two. Tolerances are that rounding plus a little index rounding.
@@ -1162,6 +1173,288 @@ series:
   - {id: "PCUASTDSVASTDSV", source: bls, name: "PPI: Other selected services less trade, transportation, and warehousing industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
   - {id: "EIUIR", source: bls, name: "Import price index: All imports", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
   - {id: "EIUIREXFUELS", source: bls, name: "Import price index: All imports excluding fuels", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  # CPI breakdown: the other published items (docs/METHODS.md, "CPI breakdown")
+  - {id: CUUR0000SEFA, source: bls, name: "CPI-U: Cereals and cereal products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFA, source: bls, name: "CPI-U: Cereals and cereal products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFA01, source: bls, name: "CPI-U: Flour and prepared flour mixes", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFA01, source: bls, name: "CPI-U: Flour and prepared flour mixes", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFA02, source: bls, name: "CPI-U: Breakfast cereal", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFA02, source: bls, name: "CPI-U: Breakfast cereal", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFA03, source: bls, name: "CPI-U: Rice, pasta, cornmeal", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFA03, source: bls, name: "CPI-U: Rice, pasta, cornmeal", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS01031, source: bls, name: "CPI-U: Rice", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFB, source: bls, name: "CPI-U: Bakery products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFB, source: bls, name: "CPI-U: Bakery products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFB01, source: bls, name: "CPI-U: Bread", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFB01, source: bls, name: "CPI-U: Bread", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS02011, source: bls, name: "CPI-U: White bread", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS02021, source: bls, name: "CPI-U: Bread other than white", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFB02, source: bls, name: "CPI-U: Fresh biscuits, rolls, muffins", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFB02, source: bls, name: "CPI-U: Fresh biscuits, rolls, muffins", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFB03, source: bls, name: "CPI-U: Cakes, cupcakes, and cookies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFB03, source: bls, name: "CPI-U: Cakes, cupcakes, and cookies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS02041, source: bls, name: "CPI-U: Fresh cakes and cupcakes", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS02042, source: bls, name: "CPI-U: Cookies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS02042, source: bls, name: "CPI-U: Cookies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFB04, source: bls, name: "CPI-U: Other bakery products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFB04, source: bls, name: "CPI-U: Other bakery products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS02063, source: bls, name: "CPI-U: Fresh sweetrolls, coffeecakes, doughnuts", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS0206A, source: bls, name: "CPI-U: Crackers, bread, and cracker products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS0206A, source: bls, name: "CPI-U: Crackers, bread, and cracker products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS0206B, source: bls, name: "CPI-U: Frozen and refrigerated bakery products, pies, tarts, turnovers", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS0206B, source: bls, name: "CPI-U: Frozen and refrigerated bakery products, pies, tarts, turnovers", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAF1121, source: bls, name: "CPI-U: Meats, poultry, and fish", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF1121, source: bls, name: "CPI-U: Meats, poultry, and fish", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAF11211, source: bls, name: "CPI-U: Meats", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF11211, source: bls, name: "CPI-U: Meats", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFC, source: bls, name: "CPI-U: Beef and veal", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFC, source: bls, name: "CPI-U: Beef and veal", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFC01, source: bls, name: "CPI-U: Uncooked ground beef", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFC01, source: bls, name: "CPI-U: Uncooked ground beef", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFC02, source: bls, name: "CPI-U: Uncooked beef roasts", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFC02, source: bls, name: "CPI-U: Uncooked beef roasts", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFC03, source: bls, name: "CPI-U: Uncooked beef steaks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFC03, source: bls, name: "CPI-U: Uncooked beef steaks", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFC04, source: bls, name: "CPI-U: Uncooked other beef and veal", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFD, source: bls, name: "CPI-U: Pork", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFD, source: bls, name: "CPI-U: Pork", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFD01, source: bls, name: "CPI-U: Bacon, breakfast sausage, and related products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFD01, source: bls, name: "CPI-U: Bacon, breakfast sausage, and related products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS04011, source: bls, name: "CPI-U: Bacon and related products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS04011, source: bls, name: "CPI-U: Bacon and related products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS04012, source: bls, name: "CPI-U: Breakfast sausage and related products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS04012, source: bls, name: "CPI-U: Breakfast sausage and related products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFD02, source: bls, name: "CPI-U: Ham", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFD02, source: bls, name: "CPI-U: Ham", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS04031, source: bls, name: "CPI-U: Ham, excluding canned", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS04031, source: bls, name: "CPI-U: Ham, excluding canned", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFD03, source: bls, name: "CPI-U: Pork chops", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFD03, source: bls, name: "CPI-U: Pork chops", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFD04, source: bls, name: "CPI-U: Other pork including roasts, steaks, and ribs", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFD04, source: bls, name: "CPI-U: Other pork including roasts, steaks, and ribs", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFE, source: bls, name: "CPI-U: Other meats", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFE, source: bls, name: "CPI-U: Other meats", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS05011, source: bls, name: "CPI-U: Frankfurters", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS05011, source: bls, name: "CPI-U: Frankfurters", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS0501A, source: bls, name: "CPI-U: Lunchmeats", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS0501A, source: bls, name: "CPI-U: Lunchmeats", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFF, source: bls, name: "CPI-U: Poultry", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFF, source: bls, name: "CPI-U: Poultry", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFF01, source: bls, name: "CPI-U: Chicken", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFF01, source: bls, name: "CPI-U: Chicken", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS06011, source: bls, name: "CPI-U: Fresh whole chicken", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS06011, source: bls, name: "CPI-U: Fresh whole chicken", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS06021, source: bls, name: "CPI-U: Fresh and frozen chicken parts", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS06021, source: bls, name: "CPI-U: Fresh and frozen chicken parts", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFF02, source: bls, name: "CPI-U: Other uncooked poultry including turkey", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFF02, source: bls, name: "CPI-U: Other uncooked poultry including turkey", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFG, source: bls, name: "CPI-U: Fish and seafood", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFG, source: bls, name: "CPI-U: Fish and seafood", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFG01, source: bls, name: "CPI-U: Fresh fish and seafood", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFG01, source: bls, name: "CPI-U: Fresh fish and seafood", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFG02, source: bls, name: "CPI-U: Processed fish and seafood", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFG02, source: bls, name: "CPI-U: Processed fish and seafood", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS07011, source: bls, name: "CPI-U: Shelf stable fish and seafood", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS07011, source: bls, name: "CPI-U: Shelf stable fish and seafood", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS07021, source: bls, name: "CPI-U: Frozen fish and seafood", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS07021, source: bls, name: "CPI-U: Frozen fish and seafood", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFH, source: bls, name: "CPI-U: Eggs", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFH, source: bls, name: "CPI-U: Eggs", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFJ01, source: bls, name: "CPI-U: Milk", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFJ01, source: bls, name: "CPI-U: Milk", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS09011, source: bls, name: "CPI-U: Fresh whole milk", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS09011, source: bls, name: "CPI-U: Fresh whole milk", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS09021, source: bls, name: "CPI-U: Fresh milk other than whole", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS09021, source: bls, name: "CPI-U: Fresh milk other than whole", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFJ02, source: bls, name: "CPI-U: Cheese and related products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFJ02, source: bls, name: "CPI-U: Cheese and related products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFJ03, source: bls, name: "CPI-U: Ice cream and related products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFJ03, source: bls, name: "CPI-U: Ice cream and related products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFJ04, source: bls, name: "CPI-U: Other dairy and related products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFJ04, source: bls, name: "CPI-U: Other dairy and related products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SAF113, source: bls, name: "CPI-U: Fruits and vegetables", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SAF113, source: bls, name: "CPI-U: Fruits and vegetables", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFK, source: bls, name: "CPI-U: Fresh fruits", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFK, source: bls, name: "CPI-U: Fresh fruits", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFK01, source: bls, name: "CPI-U: Apples", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFK01, source: bls, name: "CPI-U: Apples", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFK02, source: bls, name: "CPI-U: Bananas", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFK02, source: bls, name: "CPI-U: Bananas", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFK03, source: bls, name: "CPI-U: Citrus fruits", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFK03, source: bls, name: "CPI-U: Citrus fruits", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS11031, source: bls, name: "CPI-U: Oranges, including tangerines", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS11031, source: bls, name: "CPI-U: Oranges, including tangerines", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFK04, source: bls, name: "CPI-U: Other fresh fruits", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFK04, source: bls, name: "CPI-U: Other fresh fruits", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFL, source: bls, name: "CPI-U: Fresh vegetables", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFL, source: bls, name: "CPI-U: Fresh vegetables", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFL01, source: bls, name: "CPI-U: Potatoes", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFL01, source: bls, name: "CPI-U: Potatoes", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFL02, source: bls, name: "CPI-U: Lettuce", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFL02, source: bls, name: "CPI-U: Lettuce", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFL03, source: bls, name: "CPI-U: Tomatoes", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFL03, source: bls, name: "CPI-U: Tomatoes", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFL04, source: bls, name: "CPI-U: Other fresh vegetables", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFL04, source: bls, name: "CPI-U: Other fresh vegetables", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFM01, source: bls, name: "CPI-U: Canned fruits and vegetables", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFM01, source: bls, name: "CPI-U: Canned fruits and vegetables", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS13031, source: bls, name: "CPI-U: Canned fruits", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS13031, source: bls, name: "CPI-U: Canned fruits", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS14021, source: bls, name: "CPI-U: Canned vegetables", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS14021, source: bls, name: "CPI-U: Canned vegetables", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFM02, source: bls, name: "CPI-U: Frozen fruits and vegetables", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFM02, source: bls, name: "CPI-U: Frozen fruits and vegetables", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS14011, source: bls, name: "CPI-U: Frozen vegetables", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS14011, source: bls, name: "CPI-U: Frozen vegetables", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFM03, source: bls, name: "CPI-U: Other processed fruits and vegetables including dried", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFM03, source: bls, name: "CPI-U: Other processed fruits and vegetables including dried", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS14022, source: bls, name: "CPI-U: Dried beans, peas, and lentils", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFN, source: bls, name: "CPI-U: Juices and nonalcoholic drinks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFN, source: bls, name: "CPI-U: Juices and nonalcoholic drinks", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFN01, source: bls, name: "CPI-U: Carbonated drinks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFN01, source: bls, name: "CPI-U: Carbonated drinks", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFN02, source: bls, name: "CPI-U: Frozen noncarbonated juices and drinks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFN03, source: bls, name: "CPI-U: Nonfrozen noncarbonated juices and drinks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFN03, source: bls, name: "CPI-U: Nonfrozen noncarbonated juices and drinks", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFP, source: bls, name: "CPI-U: Beverage materials including coffee and tea", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFP, source: bls, name: "CPI-U: Beverage materials including coffee and tea", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFP01, source: bls, name: "CPI-U: Coffee", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFP01, source: bls, name: "CPI-U: Coffee", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS17031, source: bls, name: "CPI-U: Roasted coffee", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS17031, source: bls, name: "CPI-U: Roasted coffee", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS17032, source: bls, name: "CPI-U: Instant coffee", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFP02, source: bls, name: "CPI-U: Other beverage materials including tea", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFP02, source: bls, name: "CPI-U: Other beverage materials including tea", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFR, source: bls, name: "CPI-U: Sugar and sweets", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFR, source: bls, name: "CPI-U: Sugar and sweets", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFR01, source: bls, name: "CPI-U: Sugar and sugar substitutes", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFR01, source: bls, name: "CPI-U: Sugar and sugar substitutes", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFR02, source: bls, name: "CPI-U: Candy and chewing gum", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFR02, source: bls, name: "CPI-U: Candy and chewing gum", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFR03, source: bls, name: "CPI-U: Other sweets", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFR03, source: bls, name: "CPI-U: Other sweets", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFS, source: bls, name: "CPI-U: Fats and oils", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFS, source: bls, name: "CPI-U: Fats and oils", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFS01, source: bls, name: "CPI-U: Butter and margarine", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFS01, source: bls, name: "CPI-U: Butter and margarine", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS10011, source: bls, name: "CPI-U: Butter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS10011, source: bls, name: "CPI-U: Butter", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS16011, source: bls, name: "CPI-U: Margarine", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS16011, source: bls, name: "CPI-U: Margarine", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFS02, source: bls, name: "CPI-U: Salad dressing", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFS02, source: bls, name: "CPI-U: Salad dressing", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFS03, source: bls, name: "CPI-U: Other fats and oils including peanut butter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFS03, source: bls, name: "CPI-U: Other fats and oils including peanut butter", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS16014, source: bls, name: "CPI-U: Peanut butter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFT, source: bls, name: "CPI-U: Other foods", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFT, source: bls, name: "CPI-U: Other foods", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFT01, source: bls, name: "CPI-U: Soups", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFT01, source: bls, name: "CPI-U: Soups", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFT02, source: bls, name: "CPI-U: Frozen and freeze dried prepared foods", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFT02, source: bls, name: "CPI-U: Frozen and freeze dried prepared foods", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFT03, source: bls, name: "CPI-U: Snacks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFT03, source: bls, name: "CPI-U: Snacks", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFT04, source: bls, name: "CPI-U: Spices, seasonings, condiments, sauces", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFT04, source: bls, name: "CPI-U: Spices, seasonings, condiments, sauces", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS18041, source: bls, name: "CPI-U: Salt and other seasonings and spices", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS18041, source: bls, name: "CPI-U: Salt and other seasonings and spices", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS18042, source: bls, name: "CPI-U: Olives, pickles, relishes", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS18042, source: bls, name: "CPI-U: Olives, pickles, relishes", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS18043, source: bls, name: "CPI-U: Sauces and gravies", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS18043, source: bls, name: "CPI-U: Sauces and gravies", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS1804B, source: bls, name: "CPI-U: Other condiments", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS1804B, source: bls, name: "CPI-U: Other condiments", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFT05, source: bls, name: "CPI-U: Baby food and formula", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFT06, source: bls, name: "CPI-U: Other miscellaneous foods", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFT06, source: bls, name: "CPI-U: Other miscellaneous foods", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS18064, source: bls, name: "CPI-U: Prepared salads", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS18064, source: bls, name: "CPI-U: Prepared salads", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFV01, source: bls, name: "CPI-U: Full service meals and snacks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFV01, source: bls, name: "CPI-U: Full service meals and snacks", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFV02, source: bls, name: "CPI-U: Limited service meals and snacks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFV03, source: bls, name: "CPI-U: Food at employee sites and schools", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFV03, source: bls, name: "CPI-U: Food at employee sites and schools", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SSFV031A, source: bls, name: "CPI-U: Food at elementary and secondary schools", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SSFV031A, source: bls, name: "CPI-U: Food at elementary and secondary schools", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFV04, source: bls, name: "CPI-U: Food from vending machines and mobile vendors", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEFV05, source: bls, name: "CPI-U: Other food away from home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEFV05, source: bls, name: "CPI-U: Other food away from home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SACE, source: bls, name: "CPI-U: Energy commodities", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SACE, source: bls, name: "CPI-U: Energy commodities", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHE01, source: bls, name: "CPI-U: Fuel oil", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHE01, source: bls, name: "CPI-U: Fuel oil", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHE02, source: bls, name: "CPI-U: Propane, kerosene, and firewood", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHE02, source: bls, name: "CPI-U: Propane, kerosene, and firewood", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETB01, source: bls, name: "CPI-U: Gasoline (all types)", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETB01, source: bls, name: "CPI-U: Gasoline (all types)", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS47014, source: bls, name: "CPI-U: Gasoline, unleaded regular", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS47014, source: bls, name: "CPI-U: Gasoline, unleaded regular", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS47015, source: bls, name: "CPI-U: Gasoline, unleaded midgrade", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS47015, source: bls, name: "CPI-U: Gasoline, unleaded midgrade", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS47016, source: bls, name: "CPI-U: Gasoline, unleaded premium", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS47016, source: bls, name: "CPI-U: Gasoline, unleaded premium", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SETB02, source: bls, name: "CPI-U: Other motor fuels", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SETB02, source: bls, name: "CPI-U: Other motor fuels", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS30021, source: bls, name: "CPI-U: Laundry equipment", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS30021, source: bls, name: "CPI-U: Laundry equipment", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS33032, source: bls, name: "CPI-U: Stationery, stationery supplies, gift wrap", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS33032, source: bls, name: "CPI-U: Stationery, stationery supplies, gift wrap", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SATCLTB, source: bls, name: "CPI-U: Transportation commodities less motor fuel", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SATCLTB, source: bls, name: "CPI-U: Transportation commodities less motor fuel", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS45011, source: bls, name: "CPI-U: New cars", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS45011, source: bls, name: "CPI-U: New cars", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS45021, source: bls, name: "CPI-U: New trucks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS45021, source: bls, name: "CPI-U: New trucks", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS48021, source: bls, name: "CPI-U: Vehicle parts and equipment other than tires", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS47021, source: bls, name: "CPI-U: Motor oil, coolant, and fluids", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERAC, source: bls, name: "CPI-U: Video and audio products", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERAC, source: bls, name: "CPI-U: Video and audio products", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS61031, source: bls, name: "CPI-U: Pet food and treats", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS61031, source: bls, name: "CPI-U: Pet food and treats", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS61032, source: bls, name: "CPI-U: Purchase of pets, pet supplies, accessories", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS61032, source: bls, name: "CPI-U: Purchase of pets, pet supplies, accessories", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS61023, source: bls, name: "CPI-U: Photographic equipment", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS61023, source: bls, name: "CPI-U: Photographic equipment", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS61011, source: bls, name: "CPI-U: Toys, games, hobbies and playground equipment", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS61011, source: bls, name: "CPI-U: Toys, games, hobbies and playground equipment", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SSEA011, source: bls, name: "CPI-U: College textbooks", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEEEC, source: bls, name: "CPI-U: Information technology commodities", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEEEC, source: bls, name: "CPI-U: Information technology commodities", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SSEE041, source: bls, name: "CPI-U: Smartphones", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS20021, source: bls, name: "CPI-U: Whiskey at home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS20021, source: bls, name: "CPI-U: Whiskey at home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS20022, source: bls, name: "CPI-U: Distilled spirits, excluding whiskey, at home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS20022, source: bls, name: "CPI-U: Distilled spirits, excluding whiskey, at home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS20051, source: bls, name: "CPI-U: Beer, ale, and other malt beverages away from home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS20052, source: bls, name: "CPI-U: Wine away from home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS20053, source: bls, name: "CPI-U: Distilled spirits away from home", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS20053, source: bls, name: "CPI-U: Distilled spirits away from home", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEHC01, source: bls, name: "CPI-U: Owners' equivalent rent of primary residence", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SEHC01, source: bls, name: "CPI-U: Owners' equivalent rent of primary residence", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS5702, source: bls, name: "CPI-U: Inpatient hospital services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS5702, source: bls, name: "CPI-U: Inpatient hospital services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS5703, source: bls, name: "CPI-U: Outpatient hospital services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS5703, source: bls, name: "CPI-U: Outpatient hospital services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS52051, source: bls, name: "CPI-U: Parking fees and tolls", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS52051, source: bls, name: "CPI-U: Parking fees and tolls", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS53023, source: bls, name: "CPI-U: Ship fare", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS53023, source: bls, name: "CPI-U: Ship fare", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SERAS, source: bls, name: "CPI-U: Video and audio services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SERAS, source: bls, name: "CPI-U: Video and audio services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS31022, source: bls, name: "CPI-U: Video discs and other media", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS62055, source: bls, name: "CPI-U: Subscription and rental of video and video games", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS62053, source: bls, name: "CPI-U: Pet services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS62053, source: bls, name: "CPI-U: Pet services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS62054, source: bls, name: "CPI-U: Veterinarian services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS62054, source: bls, name: "CPI-U: Veterinarian services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS62031, source: bls, name: "CPI-U: Admission to movies, theaters, and concerts", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS62031, source: bls, name: "CPI-U: Admission to movies, theaters, and concerts", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS62032, source: bls, name: "CPI-U: Admission to sporting events", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS62032, source: bls, name: "CPI-U: Admission to sporting events", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SEGC01, source: bls, name: "CPI-U: Haircuts and other personal care services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS68021, source: bls, name: "CPI-U: Checking account and other bank services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUUR0000SS68023, source: bls, name: "CPI-U: Tax return preparation and other accounting fees", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: CUSR0000SS68023, source: bls, name: "CPI-U: Tax return preparation and other accounting fees", units: "Index, base varies, SA", frequency: monthly, licence: bls}
 
 # Federal Reserve Bank and Treasury files, fetched from each publisher's own site (never FRED).
 # A source that is late, missing or changed keeps its last good data, with its date; it never

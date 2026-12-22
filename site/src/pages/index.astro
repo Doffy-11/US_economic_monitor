@@ -11,9 +11,12 @@ import { TOPICS } from "../lib/topics.js";
 const ANSWERS = {
   builder: "Any series of the site, up to eight in one view",
   alternatives: "Every measure by month, sortable, or make your own",
-  breakdown: "Every PCE category: rate, share and contribution",
+  breakdown: "Every PCE or CPI category: rate, weight and contribution",
+  parts: "What each adds to core inflation, month by month",
   moved: "Contributions this month against the prior 12 months",
   breadth: "Share of spending at or above 3%, 5% and 7%",
+  supply: "The San Francisco Fed's supply- and demand-driven inflation",
+  expect: "What households, firms and bond markets expect",
   path: "The monthly pace that brings y/y to 2%",
   notes: "The author's note on each release",
   methods: "How each number is built; rate labels",
@@ -35,7 +38,7 @@ const next = release.next;
 <Page topic="overview" title="Overview">
   <section id="overview" class="topic-page">
     <h2>Overview</h2>
-    <p class="tagline">US consumer price inflation after every CPI and PCE release, from BLS and BEA data, with Federal Reserve Bank and Treasury series on All measures.</p>
+    <p class="tagline">US consumer price inflation after every CPI and PCE release, from BLS and BEA data, with Federal Reserve Bank and Treasury series on All measures, Supply and demand, and Expectations.</p>
     <h3 class="section-title">Latest rates</h3>
     <div class="table-panel">
       <div class="scroll">

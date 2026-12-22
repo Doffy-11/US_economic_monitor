@@ -200,6 +200,74 @@ for (const name of wanted) {
           await done(page);
         }
       });
+      await t.test("breakdown: PCE to CPI by keyboard, the link restores it, dashes give their reason, CPI items go to the chart", async () => {
+        const page = await open("breakdown/");
+        await page.focus('#breakdown-settings button[value="cpi"]');
+        await page.keyboard.press("Enter");
+        await page.waitForSelector('#breakdown-table tr[data-id="SA0L1E"]');
+        assert.equal(await param(page, "breakdown-index"), "cpi");
+        assert.match(await page.textContent("#breakdown-gap"), /for CPI: a gap of/);
+        const file = JSON.parse(readFileSync(new URL("../../../data/processed/cpi_breakdown.json", import.meta.url)));
+        const energy = file.rows.find((r) => r.id === "SA0E");
+        assert.match(await page.textContent('#breakdown-table tr[data-id="SA0E"]'), new RegExp(energy.contribution.yy.toFixed(2).replace(".", "\\.")));
+        await page.selectOption('#breakdown-settings select[name="from"]', "SASLE");
+        await page.selectOption('#breakdown-settings select[name="month"]', "2026-01");
+        await page.waitForFunction(() => /Jan 2026/.test(document.querySelector("#breakdown .subtitle").textContent));
+        const before = await page.textContent("#breakdown-table");
+        const again = await open(page.url().slice(BASE.length));
+        await again.waitForFunction((x) => document.querySelector("#breakdown-table").textContent === x, before);
+        await done(again);
+        await page.goto(`${BASE}breakdown/?breakdown-index=cpi&breakdown-view=months&breakdown-to=2025-12`, { waitUntil: "networkidle" });
+        await page.waitForFunction(() => /no all-items index for Oct 2025/.test(document.getElementById("breakdown-dashes").textContent));
+        await page.goto(`${BASE}breakdown/?breakdown-index=cpi&breakdown-row=SETE`, { waitUntil: "networkidle" });
+        await page.waitForFunction(() => /BLS did not publish this item for Nov 2025/.test(document.getElementById("breakdown-detail").textContent));
+        await page.click("#detail-add");
+        await drawn(page);
+        assert.ok((await tags(page)).some(([id]) => id === "cpi-SETE"));
+        await page.goto(`${BASE}breakdown/?breakdown-index=cpi`, { waitUntil: "networkidle" });
+        await page.click('#breakdown-settings button[value="pce"]');
+        await page.waitForSelector('#breakdown-table tr[data-id="374"]');
+        assert.equal(await param(page, "breakdown-index"), null);
+        await done(page);
+      });
+
+      await t.test("new pages: settings by keyboard, links, arrow keys on the chart, CSV, Chart builder link, 390 px in both themes", async () => {
+        const page = await open("goods-housing-services/");
+        await page.waitForSelector("#parts-chart svg");
+        const file = JSON.parse(readFileSync(new URL("../../../data/processed/core_parts.json", import.meta.url)));
+        const last = file.series.cpi["3m"].at(-1);
+        for (const v of ["cpi", "3m"]) {
+          await page.focus(`#parts-settings button[value="${v}"]`);
+          await page.keyboard.press("Enter");
+        }
+        assert.match(await page.textContent("#parts-chart .chart-readout"), new RegExp(`Core CPI ${last[1].toFixed(2)}%, core goods \\+?−?${Math.abs(last[2]).toFixed(2)} pp`));
+        assert.match(await page.textContent("#parts-gap"), /a gap of/);
+        const shown = await page.textContent("#parts-chart .chart-readout");
+        await page.focus("#parts-chart .plot svg");
+        await page.keyboard.press("ArrowLeft");
+        assert.notEqual(await page.textContent("#parts-chart .chart-readout"), shown);
+        const again = await open(page.url().slice(BASE.length));
+        assert.equal(await again.textContent("#parts-chart .chart-readout"), shown);
+        await done(again);
+        const [file2] = await Promise.all([page.waitForEvent("download"), page.click('[data-csv-view="parts-chart"]')]);
+        assert.match(readFileSync(await file2.path(), "utf8"), /Core CPI, %.*Sum of the parts minus core/);
+        await page.click("#parts-builder");
+        await drawn(page);
+        assert.deepEqual(await tags(page), [["cpi_core", "3m"], ["cpi_core_goods", "3m"], ["cpi_shelter", "3m"], ["cpi_services_ex_shelter", "3m"]]);
+        await done(page);
+        const supply = await open("supply-and-demand/?supply-scope=core&supply-range=1y");
+        assert.match(await supply.textContent("#supply-chart .figure-title"), /^Core PCE/);
+        assert.equal((await supply.$$("#supply .plot svg")).length, 2);
+        await done(supply);
+        for (const theme of ["light", "dark"]) {
+          for (const path of ["breakdown/?breakdown-index=cpi", "goods-housing-services/", "supply-and-demand/", "expectations/"]) {
+            const phone = await open(path, { width: 390, theme });
+            assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, path);
+            if (path === "expectations/") assert.equal((await phone.$$("#expect .plot svg")).length, 3);
+            await done(phone);
+          }
+        }
+      });
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();
