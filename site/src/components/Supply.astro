@@ -1,0 +1,44 @@
+---
+// Supply and demand: San Francisco Fed series, exactly as published and credited.
+import Method from "./Method.astro";
+import Ranges from "./Ranges.astro";
+import TimeFigure from "./TimeFigure.astro";
+import Toolbar from "./Toolbar.astro";
+import * as view from "../lib/supply-view.js";
+import { bankSeries } from "../lib/bank-data.js";
+import { day } from "../lib/format.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const data = bankSeries([...view.ids("headline"), ...view.ids("core"), ...view.CYCLICAL]);
+const payload = { base, months: data.months, rows: data.rows };
+const [one, two] = [data.rows[view.ids("headline")[0]], data.rows[view.CYCLICAL[0]]];
+const got = (r) => (r.retrieved ? ` Retrieved ${day(r.retrieved)}${r.stale ? "; the latest update could not be read" : ""}.` : "");
+---
+<section id="supply" class="topic-page">
+  <h2>Supply and demand</h2>
+  <p class="intro">This page shows the San Francisco Fed’s split of PCE inflation into supply-driven, demand-driven and ambiguous parts, and its cyclical and acyclical core PCE inflation. The numbers are the Bank’s, as published.</p>
+  <ul class="word-list intro">{view.WORDS.map(([w, t]) => <li><b>{w}:</b> {t}</li>)}</ul>
+  <div class="chart-panel">
+    <Toolbar id="supply-settings" selected={{ scope: "headline" }} controls={[{ key: "scope", label: "PCE", options: Object.entries(view.SCOPES) }]} />
+    <TimeFigure id="supply-chart" title={view.title("headline")} />
+    <div class="period"><Ranges id="supply-ranges" /></div>
+    <p class="figure-note"><a id="supply-builder" href={`${base}chart-builder/`}>Open in the Chart builder</a> · <button type="button" class="link" data-csv-view="supply-chart">Download this view (CSV)</button></p>
+  </div>
+  <div class="chart-panel">
+    <TimeFigure id="supply-cyclical" title="Cyclical and acyclical core PCE, y/y" />
+    <p class="figure-note">Cyclical: the core PCE categories whose prices have moved with the state of the job market. Acyclical: all the others. The period is the one chosen above.</p>
+    <p class="figure-note"><a id="supply-builder-2" href={`${base}chart-builder/`}>Open in the Chart builder</a> · <button type="button" class="link" data-csv-view="supply-cyclical">Download this view (CSV)</button></p>
+  </div>
+  <div class="below">
+    <p class="howto"><b>How to read this:</b> In the first chart, each bar is one month, and its pieces are what each group of categories adds to y/y PCE inflation; pieces below zero lower it. In the second, each line is the y/y of one group of core categories.</p>
+    <div class="fine">
+      <p class="source"><b>{one.credit.split(":")[0]}:</b>{one.credit.slice(one.credit.indexOf(":") + 1)}, supply- and demand-driven PCE inflation.{got(one)}</p>
+      <p class="source"><b>{two.credit.split(":")[0]}:</b>{two.credit.slice(two.credit.indexOf(":") + 1)}, cyclical and acyclical core PCE inflation.{got(two)}</p>
+      <Method><p>The Bank sorts PCE categories each month with a statistical model of prices and quantities, and adds up the contributions of each group. This site does not change, combine or check these numbers. They are not covered by this site’s license. More in <a href={`${base}methods/#data-sources`}>Methods</a>.</p></Method>
+    </div>
+  </div>
+  <script type="application/json" id="supply-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/supply.js";
+  </script>
+</section>

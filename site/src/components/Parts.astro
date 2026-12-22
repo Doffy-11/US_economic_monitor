@@ -1,0 +1,46 @@
+---
+// Goods, housing and services: what each adds to core inflation, month by month.
+import Method from "./Method.astro";
+import Ranges from "./Ranges.astro";
+import TimeFigure from "./TimeFigure.astro";
+import Toolbar from "./Toolbar.astro";
+import * as view from "../lib/parts-view.js";
+import { readJson } from "../lib/data.js";
+
+const file = readJson("core_parts.json");
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const payload = { base, series: file.series, unpublished: readJson("release.json").unpublished };
+const selected = { index: "pce", rate: "yy", what: "contribution" };
+const only = { pce: { "data-index": "pce" }, cpi: { "data-index": "cpi", hidden: true } };
+---
+<section id="parts" class="topic-page">
+  <h2>Goods, housing and services</h2>
+  <p class="intro">This page splits core inflation, which leaves out food and energy, into three parts: goods, housing, and all other services. It shows what each one adds, month by month.</p>
+  <div class="chart-panel">
+    <Toolbar id="parts-settings" selected={selected} controls={[
+      { key: "index", label: "Index", options: Object.entries(view.INDEXES) },
+      { key: "rate", label: "Rate", options: Object.entries(view.RATES) },
+      { key: "what", label: "Show", options: Object.entries(view.SHOWS) },
+    ]} />
+    <TimeFigure id="parts-chart" title={view.title(selected)} />
+    <div class="period"><Ranges id="parts-ranges" /></div>
+    <p class="figure-note" id="parts-gap" hidden></p>
+  </div>
+  <div class="below">
+    <p class="howto"><b>How to read this:</b> <span id="parts-howto"></span></p>
+    <div class="fine">
+      <p class="source" {...only.pce}><b>Source:</b> {view.SOURCE.pce}.</p>
+      <p class="source" {...only.cpi}><b>Source:</b> {view.SOURCE.cpi}.</p>
+      <p class="csv"><a id="parts-builder" href={`${base}chart-builder/`}>Open in the Chart builder</a> · <button type="button" class="link" data-csv-view="parts-chart">Download this view (CSV)</button> · <a href={`${base}data/core-parts.csv`} download>All data (CSV)</a></p>
+      <Method>
+        <p {...only.pce}>A part’s contribution is its share of core PCE spending at the start of the window times its own rate. Core services excluding housing is core services less housing. The three contributions do not add up exactly to published core PCE, because BEA’s index is chained: its weights move every month. The gap is given under the chart and in the numbers.</p>
+        <p {...only.cpi}>A part’s contribution adds up each month’s price change times the part’s weight in core CPI that month. Housing is BLS’s shelter index. BLS publishes no index for core services excluding shelter: its contribution is core services less shelter. 3m ann. contributions are scaled to the annualized core rate, and the parts and core are seasonally adjusted separately, so a gap can remain; it is given under the chart and in the numbers. A rate that starts or ends in October 2025, which BLS never published, is left empty.</p>
+        <p>More in <a href={`${base}methods/#goods-housing-and-services`}>Methods</a>.</p>
+      </Method>
+    </div>
+  </div>
+  <script type="application/json" id="parts-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/parts.js";
+  </script>
+</section>

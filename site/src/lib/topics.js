@@ -9,8 +9,11 @@ export const TOPICS = [
   // All measures took in Underlying inflation (once "gauges"): its old addresses come here
   { id: "alternatives", label: "All measures", path: "all-measures/", section: "gauges", prefix: "alt-", group: "How high is inflation?", old: ["alternative-measures/", "underlying-inflation/", "gauges/"] },
   { id: "breakdown", label: "Breakdown", path: "breakdown/", prefix: "breakdown-", group: "What is behind it?", old: ["pce-breakdown/"] },
+  { id: "parts", label: "Goods, housing and services", path: "goods-housing-services/", prefix: "parts-", group: "What is behind it?" },
   { id: "moved", label: "What moved this month", path: "what-moved-this-month/", section: "moved", prefix: "moved-", group: "What is behind it?", old: ["what-moved/"] },
   { id: "breadth", label: "How widespread", path: "how-widespread/", section: "breadth", prefix: "breadth-", group: "What is behind it?", old: ["breadth/"] },
+  { id: "supply", label: "Supply and demand", path: "supply-and-demand/", prefix: "supply-", group: "What is behind it?" },
+  { id: "expect", label: "Expectations", path: "expectations/", prefix: "expect-", group: "What could come next?" },
   { id: "path", label: "Path to 2%", path: "path-to-2-percent/", section: "path", prefix: "path-", group: "What could come next?", old: ["path/"] },
   { id: "notes", label: "Release notes", path: "release-notes/", section: "release-note", group: "Reference", old: ["notes/"] },
   { id: "methods", label: "Methods and glossary", path: "methods/", group: "Reference" },

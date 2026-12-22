@@ -9,6 +9,8 @@ import { el } from "./svg.js";
 
 export const LETTERS = "ABCDEFGH";
 const toDate = (m) => new Date(`${m}-01T00:00:00Z`);
+/** A line's style: its slot's, or one given by the page (a category that keeps its color). */
+const lookOf = (l) => l.look ?? fig.SERIES[l.slot];
 const short = (text, most) => (text.length <= most ? text : `${text.slice(0, most - 1).trimEnd()}…`);
 
 /** Labels at the line ends, pushed apart; a line that stops early is labeled at the same margin. */
@@ -18,7 +20,7 @@ function ends(lines, names, most) {
     const right = d.width - d.marginRight;
     const spots = lines.map((l, i) => {
       const last = l.shown.findLast((p) => p.value !== null);
-      return last ? { name: names[i], full: names[i], look: fig.SERIES[l.slot], at: y(last.value), to: y(last.value), px: x(last.date) } : null;
+      return last ? { name: names[i], full: names[i], look: lookOf(l), at: y(last.value), to: y(last.value), px: x(last.date) } : null;
     }).filter(Boolean).sort((a, b) => a.at - b.at);
     const step = 16;
     const [top, bottom] = [d.marginTop + 2, d.height - d.marginBottom - 4];
@@ -65,13 +67,13 @@ export function drawLines(chart, span, o) {
     width: o.width, height: o.height ?? 380, marginLeft: 0, marginRight: right, marginTop: 20, marginBottom: 28, style: fig.chartStyle, ariaLabel: o.label,
     x: { type: "utc", domain: dates, label: null }, y: { domain, label: null },
     marks: [
-      fig.timeAxis13(dates, month), fig.grid(tick), fig.baseline(),
+      fig.timeAxis13(dates, month, o.width - right), fig.grid(tick), fig.baseline(),
       domain[0] < 0 && domain[1] > 0 && chart.unit !== "idx" ? fig.reference([0]) : null,
       ...(o.reference ? [fig.reference([o.reference.value])] : []),
       ...lines.flatMap((l) => [
-        fig.line(l.shown, { x: "date", y: (p) => p.value ?? NaN }, fig.SERIES[l.slot]),
+        fig.line(l.shown, { x: "date", y: (p) => p.value ?? NaN }, lookOf(l)),
         // the eighth style is a thin line with round marks
-        fig.SERIES[l.slot].marks ? Plot.dot(l.shown.filter((p, i) => p.value !== null && i % keep === 0), { x: "date", y: "value", r: 3, fill: "var(--surface)", stroke: fig.SERIES[l.slot].stroke, strokeWidth: 1.75 }) : null,
+        lookOf(l).marks ? Plot.dot(l.shown.filter((p, i) => p.value !== null && i % keep === 0), { x: "date", y: "value", r: 3, fill: "var(--surface)", stroke: lookOf(l).stroke, strokeWidth: 1.75 }) : null,
       ]),
       // the reference is named on the plot, over the line, where the names at the right leave it room
       ...(o.reference ? [Plot.text([o.reference.value], { y: (d) => d, frameAnchor: "right", textAnchor: "end", dx: -4, dy: -8, text: () => o.reference.label, fill: "var(--muted)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4 })] : []),

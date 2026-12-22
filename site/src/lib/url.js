@@ -10,6 +10,8 @@ export const NAMES = [
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view", "breadth-weight", "breadth-show",
   "breakdown-index", "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month",
   "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-closed", "alt-shut",
+  "parts-index", "parts-rate", "parts-what", "parts-range",
+  "supply-scope", "supply-range", "expect-range",
   "path-pace", "path-target", "path-index",
 ];
 
