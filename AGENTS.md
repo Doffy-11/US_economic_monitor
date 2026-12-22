@@ -76,9 +76,13 @@ Run `make site` and check the affected page before you finish any task that touc
 2. **Every output carries its as-of date** and the retrieval date of each input it used.
 3. **Licence before display.** A series may appear on the page only if `config/sources.yaml`
    records a confirmed licence and its attribution text. Never add ISM, University of Michigan,
-   Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg or other licensed data.
-   Do not use FRED: its terms forbid storing its data. Never display or commit Federal Reserve
-   median, trimmed-mean or sticky-price series; we publish our own calculations instead.
+   Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg or other licensed data
+   without written permission recorded there. Do not use FRED as a source: its terms forbid
+   storing its data. Federal Reserve Bank data may be shown when the Bank's own terms allow
+   non-commercial reuse with credit: record the terms, the link and the date checked in
+   `config/sources.yaml`, credit the Bank by name, and fetch from the Bank, never from FRED.
+   Third-party data keep their own terms: they are excluded from our CC BY license
+   (`LICENSE-CONTENT.md`), and the page says so.
 4. **Revisions are logged, not hidden.** When BLS or BEA revise data or seasonal factors,
    the processed series is replaced and the change is written to `data/validation/revisions.csv`.
 5. **A failed check stops the run.** If any check misses its tolerance, `make update` exits
@@ -175,6 +179,7 @@ dashboard. Full details are in `docs/DESIGN.md`. In short:
 - Model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions.
 - Nowcasting or forecasting models.
 - Countries other than the United States.
-- Paid, copyrighted or licence-restricted data of any kind.
+- Paid, copyrighted or licence-restricted data of any kind, unless written permission is
+  recorded in `config/sources.yaml`.
 - Custom chart builders.
 - Any backend server, database or user accounts.

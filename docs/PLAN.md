@@ -58,7 +58,7 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 | Expectations surveys | NY Fed Survey of Consumer Expectations, Philadelphia Fed SPF | Free with attribution; check terms | CSV downloads |
 | Release calendars | BLS and BEA schedules | Public domain | Web pages |
 
-**Not used on the page:** FRED (its terms forbid storing data), Federal Reserve median, trimmed-mean and sticky-price series, ISM, University of Michigan surveys, Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg and other licensed sources. Public substitutes cover each need: our own median and trimmed-mean CPI and PCE instead of the Fed series, regional Fed prices paid instead of ISM, NY Fed and SPF expectations instead of Michigan, the BLS new tenant rent index instead of private rents, and breakevens computed from Treasury yields.
+**Not used on the page:** FRED (its terms forbid storing data); Federal Reserve Bank series unless the Bank's terms allow non-commercial reuse with credit (recorded in `config/sources.yaml`); ISM, University of Michigan surveys, Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg and other licensed sources. Public substitutes cover each need: our own median and trimmed-mean CPI and PCE instead of the Fed series, regional Fed prices paid instead of ISM, NY Fed and SPF expectations instead of Michigan, the BLS new tenant rent index instead of private rents, and breakevens computed from Treasury yields.
 
 ## Page structure
 

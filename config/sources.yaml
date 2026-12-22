@@ -15,6 +15,11 @@ licences:
     checked: 2026-12-20
     attribution: "Source: U.S. Bureau of Economic Analysis"
 
+# Federal Reserve Bank data may be shown when the Bank's own terms allow non-commercial reuse
+# with credit (AGENTS.md rule 3). Each Bank gets an entry under `licences` with status, terms,
+# url, checked (the date) and attribution, and a series uses it only once status is
+# "confirmed". Such data stay under the Bank's terms, outside our CC BY license.
+
 # Never fetched or displayed.
 excluded:
   - {name: "Dallas Fed trimmed mean PCE", reason: "Replaced by our own trimmed-mean PCE; the bank allows reuse only when not for private gain"}
