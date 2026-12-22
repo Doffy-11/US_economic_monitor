@@ -1,8 +1,4 @@
 ---
-import Page from "../../layouts/Page.astro";
-import InflationRates from "../../components/InflationRates.astro";
-import { readJson } from "../../lib/data.js";
+import Redirect from "../../components/Redirect.astro";
 ---
-<Page topic="pulse" title="Inflation rates">
-  <InflationRates file={readJson("rates.json")} release={readJson("release.json")} />
-</Page>
+<Redirect to="chart-builder/" label="Chart builder" />

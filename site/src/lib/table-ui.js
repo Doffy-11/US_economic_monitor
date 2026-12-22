@@ -72,3 +72,17 @@ export function showFailed(holder, retry, what = "the data") {
   p.append(`Could not load ${what}. Check the connection, then try again.`, button);
   holder.replaceChildren(p);
 }
+
+/** Fill a table body with rows of cells; the first cell is a row header. */
+export function fillRows(tbody, rows) {
+  tbody.replaceChildren(...rows.map((cells) => {
+    const tr = document.createElement("tr");
+    cells.forEach((cell, i) => {
+      const node = document.createElement(i ? "td" : "th");
+      if (!i) node.scope = "row";
+      node.textContent = cell;
+      tr.append(node);
+    });
+    return tr;
+  }));
+}

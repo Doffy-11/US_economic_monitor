@@ -9,9 +9,9 @@ import { TOPICS } from "../lib/topics.js";
 
 // One short line per page, in sidebar order.
 const ANSWERS = {
-  pulse: "CPI and PCE at m/m, 3m ann., 6m ann. and y/y",
-  breakdown: "Every PCE category: rate, share and contribution",
+  builder: "Any series of the site, up to eight in one view",
   alternatives: "Every measure by month, sortable, or make your own",
+  breakdown: "Every PCE category: rate, share and contribution",
   moved: "Contributions this month against the prior 12 months",
   breadth: "Share of spending at or above 3%, 5% and 7%",
   path: "The monthly pace that brings y/y to 2%",
@@ -21,7 +21,9 @@ const ANSWERS = {
 
 const release = readJson("release.json");
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const pulse = TOPICS.find((t) => t.id === "pulse");
+const builder = TOPICS.find((t) => t.id === "builder");
+// each index opens the Chart builder with that index
+const SERIES = { pce_core: "core", pce_headline: "pce", cpi_core: "cpi_core", cpi_headline: "cpi" };
 const rows = overview.rows(readJson("rates.json"));
 const keys = overview.columns();
 const rates = readJson("rates.json");
@@ -44,7 +46,7 @@ const next = release.next;
           <tbody>
             {rows.map((r) => (
               <tr class:list={{ core: r.id.endsWith("core") }}>
-                <th scope="row"><a href={`${base}${pulse.path}?${new URLSearchParams({ ...(r.id.startsWith("pce") ? { "pulse-index": "pce" } : {}), ...(r.id.endsWith("headline") ? { "pulse-measure": "headline" } : {}) })}`.replace(/\?$/, "")}>{r.name}</a></th>
+                <th scope="row"><a href={`${base}${builder.path}?chart-series=${SERIES[r.id]}*yy`}>{r.name}</a></th>
                 {r.values.map((v, i) => <td>{rateOf(keys[i], v)}</td>)}
                 <td><span class="long-month">{month(r.asOf)}</span><span class="short-month">{shortMonth(r.asOf)}</span></td>
               </tr>
@@ -53,13 +55,14 @@ const next = release.next;
         </table>
       </div>
     </div>
-    <p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens Inflation rates.</p>
+    <p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens the Chart builder.</p>
 
     <div class="overview-grid">
       <div class="chart-panel overview-chart">
         <h3>Core and headline PCE, y/y</h3>
         <p class="subtitle">Percent, monthly, {month(series[0].month)} to {month(series.at(-1).month)}; the gray line is {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
         <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
+        <p class="more"><a href={`${base}${builder.path}`}>Open in the Chart builder</a></p>
       </div>
 
       <div class="overview-side">

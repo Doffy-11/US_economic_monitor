@@ -43,48 +43,8 @@ test("a note shows only for the latest release", () => {
 });
 
 
-test("quarters and the table of rates left empty", async () => {
-  const { gapRows, quarterEnd, quarterName } = await import("../src/lib/pulse.js");
+test("quarters", async () => {
+  const { quarterEnd, quarterName } = await import("../src/lib/pulse.js");
   assert.equal(quarterEnd("2026Q3"), "2026-09");
   assert.equal(quarterName("2026Q1"), "Q1 2026");
-  const paths = [{ name: "Core CPI",
-    rows: [["2025-09", 1, 1], ["2025-10", null, null], ["2026-01", null, 1], ["2026-10", 1, null]].map(([month, short, year]) => ({ month, short, year })),
-    quarters: [{ quarter: "2025Q3", month: "2025-09", qq: 1, yy: 1 }, { quarter: "2026Q1", month: "2026-03", qq: null, yy: 2 }] }];
-  assert.deepEqual(gapRows(paths, "2021-01", "2026-11"), [["Core CPI", "Oct 2025", "3m ann., y/y"], ["Core CPI", "Jan 2026", "3m ann."], ["Core CPI", "Oct 2026", "y/y"]]);
-  assert.deepEqual(gapRows(paths, "2025-11", "2026-06"), [["Core CPI", "Jan 2026", "3m ann."]]);
-  assert.deepEqual(gapRows(paths, "2021-01", "2026-11", "q"), [["Core CPI", "Q1 2026", "q/q ann."]]);
-  assert.deepEqual(gapRows(paths, "2019-01", "2024-12"), []);
-});
-
-test("inflation rates: the latest reading follows the settings, in plain sentences", async () => {
-  const view = await import("../src/lib/rates-view.js");
-  const { span } = await import("../src/lib/ranges.js");
-  const { readJson } = await import("../src/lib/data.js");
-  const file = readJson("rates.json");
-  const all = readings(file);
-  const s = { index: "cpi", measure: "core", freq: "m", rate: "3m" };
-  const cpi = file.series.find((x) => x.id === "cpi_core");
-  const [, mm, r3, r6, r12] = cpi.months.find(([m]) => m === cpi.as_of);
-  // the "Latest reading" box is gone: the page's table of latest rates holds these numbers
-  assert.equal(view.reading, undefined);
-  assert.ok([mm, r3, r6, r12].every((v) => typeof v === "number"));
-});
-
-test("inflation rates: the view CSV holds exactly the series, rates and months shown", async () => {
-  const view = await import("../src/lib/rates-view.js");
-  const { span } = await import("../src/lib/ranges.js");
-  const { readJson } = await import("../src/lib/data.js");
-  const file = readJson("rates.json");
-  const all = readings(file);
-  const pce = file.series.find((x) => x.id === "pce_headline");
-  const sp = span("2022-01_2023-12", "2008-01", pce.as_of);
-  const t = view.table(all, { index: "pce", measure: "headline", freq: "m", rate: "6m" }, sp);
-  assert.deepEqual(t.columns, ["month", "pce_headline 6m ann.", "pce_headline y/y"]);
-  assert.equal(t.rows.length, 24);
-  const source = Object.fromEntries(pce.months.map(([m, , , r6, r12]) => [m, [r6, r12]]));
-  for (const r of t.rows) assert.deepEqual(r.slice(1), source[r[0]]);
-  const mm = view.table(all, { index: "pce", measure: "headline", freq: "m", rate: "mm" }, sp);
-  assert.deepEqual(mm.columns, ["month", "pce_headline m/m"]);
-  const q = view.table(all, { index: "cpi", measure: "core", freq: "q", rate: "3m" }, span("2025-01_latest", "2008-01", "2026-11"));
-  assert.deepEqual(q.rows.find((r) => r[0] === "2025Q4"), ["2025Q4", null, null]);
 });

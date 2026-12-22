@@ -2,7 +2,7 @@
 // share with 3m ann. above y/y. The switches are kept in the address.
 import * as Plot from "@observablehq/plot";
 import { EQUAL_OFF, coverageRows, customKind, customShares, moveRows, name, percent, pick, rows, settings, valueText, viewHowto, viewNote, viewTitle, wording } from "./breadth.js";
-import { fillRows } from "./rate-chart.js";
+import { fillRows } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";

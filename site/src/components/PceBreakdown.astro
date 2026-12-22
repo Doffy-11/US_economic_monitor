@@ -15,7 +15,7 @@ const history = readJson("pce_breakdown_history.json");
 const allMonths = history.months.filter((m, i) => history.rows["1"].mm[i] !== null);
 const monthOptions = [...allMonths].reverse().map((m) => [m, month(m)]);
 const payload = { as_of: file.as_of, months: file.months, all_months: allMonths, goal: file.goal, reference: file.reference, tables: file.tables,
-  release: release.released.pce, rows: file.rows.map(({ recent, ...row }) => row) };
+  release: release.released.pce, alias: readJson("chart_series.json").alias, rows: file.rows.map(({ recent, ...row }) => row) };
 const s = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v.fallback]));
 Object.assign(s, { month: file.as_of, pto: file.as_of, pfrom: view.monthRange(allMonths, null, file.as_of)[0] });
 const idx = view.index(payload.rows);
@@ -24,7 +24,7 @@ const starts = view.STARTS.map((id) => [id, view.startName(idx, id)]);
 import Method from "./Method.astro";
 ---
 <section id="breakdown" class="topic-page">
-  <h2>PCE breakdown</h2>
+  <h2>Breakdown</h2>
   <p class="intro">This page shows every PCE category BEA publishes, from total PCE down to the finest items, with each one’s inflation, its share of spending and its contribution. Open a row to see what it is made of, or choose one to see its history and where it sits.</p>
   <MyRead section="breakdown" release={release} />
 
@@ -91,6 +91,7 @@ import Method from "./Method.astro";
         <h4 class="detail-sub" id="detail-parts-title">Largest parts</h4>
         <ol class="detail-parts" id="detail-parts"></ol>
       </div>
+      <p class="detail-add"><a class="secondary" id="detail-add" href={`${base}chart-builder/`}>Add to chart</a></p>
       <p class="detail-source" id="detail-source"></p>
     </aside>
   </div>

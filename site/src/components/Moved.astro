@@ -12,9 +12,10 @@ const start = file.measures.pce_core;
 const history = readJson("contributions_history.json");
 // Only the list of months goes in the page; their numbers load when a reader picks one.
 const months = Object.fromEntries(Object.entries(history.measures).map(([k, h]) => [k, Object.keys(h.months).sort().reverse()]));
-const payload = { few: file.few_months, measures: file.measures, months, unpublished: release.unpublished };
+const payload = { few: file.few_months, measures: file.measures, months, unpublished: release.unpublished, chart: catalogIds() };
 const rest = "Point at or tap a row for its numbers; choose a row to see its history below.";
 import Method from "./Method.astro";
+import { catalogIds } from "../lib/builder-data.js";
 ---
 <section id="moved" class="topic-page">
   <h2>What moved this month</h2>
@@ -60,6 +61,7 @@ import Method from "./Method.astro";
     <div class="toolbar-body"><label class="tool"><span class="tool-name">Item</span><select id="moved-history-item"><option value="">Choose an item</option></select></label></div>
     <p class="subtitle"><span id="moved-history-subtitle">Contribution to m/m by month, pp, with the item’s average of the prior 12 months. Loaded when you choose a row.</span><span class="readout" id="moved-history-readout"></span></p>
     <div class="plot" id="moved-history-chart"></div>
+    <p class="detail-add" id="moved-add-line" hidden><a class="secondary" id="moved-add" href={`${base}chart-builder/`}>Add to chart</a></p>
   </div>
 
   <script type="application/json" id="moved-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />

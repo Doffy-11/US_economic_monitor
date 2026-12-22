@@ -3,7 +3,8 @@
 // own arithmetic on its inputs (lib/alternatives-view.js; tested against the pipeline).
 import { register } from "./csv.js";
 import { month, rate, rateOf, shortMonth, signed } from "./format.js";
-import { chevron } from "./icons.js";
+import { chartIcon, chevron } from "./icons.js";
+import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
 import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
 import * as url from "./url.js";
@@ -31,7 +32,11 @@ const cats = new Map(data.categories.map((c) => [c.id, c]));
 const kids = new Map();
 for (const c of data.categories) if (c.parent && c.parent !== "1") kids.set(c.parent, [...(kids.get(c.parent) ?? []), c.id]);
 const state = Object.fromEntries(Object.entries(alt.SETTINGS).map(([k, v]) => [k, url.get(v.name, v.values, v.fallback)]));
-state.row = url.get("alt-row", (v) => alt.rows(data).some((r) => r.id === v), null);
+// wide screens start with the panel of PCE open; elsewhere it opens when a measure is chosen.
+// The address says "none" when a reader has closed it
+const START_ROW = window.matchMedia("(min-width: 88rem)").matches ? "pce" : null;
+state.row = url.get("alt-row", (v) => v === "none" || alt.rows(data).some((r) => r.id === v), START_ROW);
+if (state.row === "none") state.row = null;
 state.range = url.get("alt-range", RANGES.map(([v]) => v), null);
 state.outs = new Set((url.get("alt-out", (v) => /^[0-9.]+$/.test(v ?? ""), "") || "").split(".").filter((id) => cats.has(id)));
 
@@ -47,7 +52,7 @@ let history = null;
 
 function save() {
   for (const [key, setting] of Object.entries(alt.SETTINGS)) url.set(setting.name, state[key], setting.fallback);
-  url.set("alt-row", state.row ?? "", "");
+  url.set("alt-row", state.row ?? (START_ROW ? "none" : ""), START_ROW ?? "");
   url.set("alt-range", state.range ?? "", "");
   url.set("alt-out", [...state.outs].join("."), "");
 }
@@ -204,7 +209,8 @@ function draw() {
       continue;
     }
     const r = line.row;
-    const pick = el("button", { type: "button", class: "pick", text: months && r.unit === "level" && r.unit_label !== "%" ? `${r.name} (${r.unit_label})` : r.name, "aria-pressed": String(state.row === r.id) });
+    const pick = el("button", { type: "button", class: "pick", "aria-pressed": String(state.row === r.id) },
+      el("span", {}, el("span", { class: "pick-name", text: months && r.unit === "level" && r.unit_label !== "%" ? `${r.name} (${r.unit_label})` : r.name }), chartIcon()));
     pick.addEventListener("click", () => choose(r.id));
     const credit = r.publisher ? [el("span", { class: "credit", text: `${data.publishers?.[r.publisher] ?? ""}${r.status === "stale" ? ` · last good data, retrieved ${r.retrieved}` : ""}` })] : [];
     const name = el("th", { scope: "row", class: `cat level-${line.level}` }, el("div", { class: "measure" }, pick, el("span", { class: "explain", text: r.explain }), ...credit));
@@ -422,6 +428,7 @@ function drawPanel() {
   }
   for (const b of document.querySelectorAll("#alt-ranges button")) b.setAttribute("aria-pressed", String(b.value === range));
   byId("alt-detail-compare").value = state.compare;
+  byId("alt-detail-add").href = addLink(base, row.id, row.unit === "rate" ? rateKey : "val");
   // where the numbers come from, linked to the Methods section that explains them
   const from = alt.origin(row, data.publishers);
   byId("alt-detail-origin").textContent = from.text;

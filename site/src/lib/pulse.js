@@ -31,25 +31,7 @@ export function facts(data) {
   return `${parts.join(". ")}.`;
 }
 
-export const TITLES = {
-  dots: "Headline and core inflation: 3m ann., 6m ann. and y/y",
-  path: "Core inflation: 3m ann. and y/y",
-  quarterly: "Core inflation by quarter: q/q ann. and y/y",
-};
-
 /** Months since `from` with no rate at `horizon`, as "Oct 2025 and Jan 2026". */
 export function missing(item, horizon, from = "0000-01", to = "9999-12") {
   return list(item.months.filter((m) => m.month >= from && m.month <= to && m[horizon] === null).map((m) => month(m.month)));
-}
-
-/** Pulse Figure 2, collapsible table: [index, month, rates left empty] inside the period shown. */
-export function gapRows(paths, from, to, freq = "m") {
-  return paths.flatMap((p) => {
-    if (freq === "q") {
-      return p.quarters.filter((r) => r.month >= from && r.month <= to && (r.qq === null || r.yy === null))
-        .map((r) => [p.name, quarterName(r.quarter), [r.qq === null && short("qq"), r.yy === null && short("yy")].filter(Boolean).join(", ")]);
-    }
-    return p.rows.filter((r) => r.month >= from && r.month <= to && (r.short === null || r.year === null))
-      .map((r) => [p.name, month(r.month), [r.short === null && short("ann3"), r.year === null && short("yy")].filter(Boolean).join(", ")]);
-  });
 }

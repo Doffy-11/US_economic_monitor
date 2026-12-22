@@ -3,7 +3,8 @@
 import { register } from "./csv.js";
 import { month, rate, rateOf } from "./format.js";
 import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
-import { chevron } from "./icons.js";
+import { chartIcon, chevron } from "./icons.js";
+import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
 import * as url from "./url.js";
 import * as view from "./breakdown-view.js";
@@ -27,7 +28,11 @@ const el = (tag, attrs = {}, ...kids) => {
 
 const state = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, url.get(v.name, v.values, v.fallback)]));
 state.query = url.get("breakdown-q", (v) => typeof v === "string" && v.length <= 40, "");
-state.row = url.get("breakdown-row", (v) => idx.byId.has(v), null);
+// wide screens start with the panel of total PCE open; elsewhere it opens when a row is chosen.
+// The address says "none" when a reader has closed it
+const START_ROW = window.matchMedia("(min-width: 88rem)").matches ? "1" : null;
+state.row = url.get("breakdown-row", (v) => v === "none" || idx.byId.has(v), START_ROW);
+if (state.row === "none") state.row = null;
 state.range = url.get("breakdown-range", view.RANGES.map(([v]) => v), null); // null: the rate's default
 // the month of the bars, and the period of "By month" (at most twelve months); latest by default
 const isMonth = (v) => data.all_months.includes(v);
@@ -105,7 +110,7 @@ function bar(value, scale) {
 function saveSettings() {
   for (const [key, setting] of Object.entries(view.SETTINGS)) url.set(setting.name, state[key], setting.fallback);
   url.set("breakdown-q", state.query, "");
-  url.set("breakdown-row", state.row ?? "", "");
+  url.set("breakdown-row", state.row ?? (START_ROW ? "none" : ""), START_ROW ?? "");
   url.set("breakdown-range", state.range ?? "", "");
   url.set("breakdown-month", state.month, data.as_of);
   url.set("breakdown-to", state.pto, data.as_of);
@@ -167,7 +172,7 @@ function draw() {
       });
       name.append(twisty);
     } else name.append(el("span", { class: "twisty-space" }));
-    const pick = el("button", { type: "button", class: "pick", text: row.name, "aria-pressed": String(state.row === row.id) });
+    const pick = el("button", { type: "button", class: "pick", "aria-pressed": String(state.row === row.id) }, el("span", {}, el("span", { class: "pick-name", text: row.name }), chartIcon()));
     pick.addEventListener("click", () => choose(row.id));
     name.append(pick);
     const tr = el("tr", { "data-id": row.id, class: `${state.row === row.id ? "chosen " : ""}level-${state.layout === "ranked" ? "flat" : Math.min(level, 3)}` }, th);
@@ -279,6 +284,7 @@ function drawPanel() {
     button.addEventListener("click", () => choose(p.id, true));
     return el("li", {}, button, el("span", { class: "part-num", text: `${view.points(view.barValue(p, state), view.digitsFor(state))} ${unit()}` }));
   }));
+  byId("detail-add").href = addLink(base, data.alias[row.id] ?? `pce-${row.id}`, state.rate);
   byId("detail-source").textContent = row.line
     ? `BEA Table ${data.tables.prices}, line ${row.line}; spending from Table ${data.tables.spending}.`
     : "Our calculation: core services (Table 2.4.4U, line 376) without housing (line 153), by spending share.";

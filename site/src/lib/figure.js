@@ -10,6 +10,10 @@ export const SERIES = [
   { stroke: "var(--s3)", dash: "1.5 3.5", width: 2.5 },
   { stroke: "var(--s4)", dash: "9 3 2 3", width: 2.25 },
   { stroke: "var(--s5)", dash: null, width: 1.25 },
+  // the Chart builder only, where a reader can show up to eight lines
+  { stroke: "var(--s6)", dash: "15 4", width: 2.25 },
+  { stroke: "var(--s7)", dash: "9 3 2 3 2 3", width: 2.25 },
+  { stroke: "var(--s8)", dash: null, width: 1.5, marks: true },
 ];
 
 /** The line, plus a dot for any month with no neighbor (a line cannot draw one point). */
@@ -125,9 +129,9 @@ const SVGNS = "http://www.w3.org/2000/svg";
 /**
  * `chart`: a Plot figure with a "utc" x scale. `rows`: [{date, ...}] in date order. `say(row)`:
  * the readout text ("Oct 2026: core PCE 3.3%, headline PCE 3.8%"). `readout`: the element that
- * shows it; when the pointer leaves, it shows the latest row again.
+ * shows it; when the pointer leaves, it shows the latest row again, or the text `rest`.
  */
-export function crosshair(chart, rows, say, readout, key = (r) => r.month) {
+export function crosshair(chart, rows, say, readout, key = (r) => r.month, rest = null) {
   const svg = chart.tagName.toLowerCase() === "svg" ? chart : chart.querySelector("svg");
   if (!svg || !rows.length) return;
   const x = chart.scale("x");
@@ -146,7 +150,7 @@ export function crosshair(chart, rows, say, readout, key = (r) => r.month) {
     line.setAttribute("x1", px);
     line.setAttribute("x2", px);
     line.setAttribute("visibility", visible ? "visible" : "hidden");
-    if (readout) readout.textContent = say(rows[at]);
+    if (readout) readout.textContent = !visible && rest !== null ? rest : say(rows[at]);
   };
   const nearest = (px) => {
     let best = 0;

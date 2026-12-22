@@ -1,0 +1,74 @@
+---
+// Chart builder: any series of the site, up to eight at once, in one chart per unit.
+import Toolbar from "./Toolbar.astro";
+import Method from "./Method.astro";
+import MyRead from "./MyRead.astro";
+import * as view from "../lib/builder-view.js";
+import { catalog, settings } from "../lib/builder-data.js";
+import { RANGES, DEFAULT_RANGE } from "../lib/ranges.js";
+
+const { release } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const list = catalog();
+const payload = { ...settings(), unpublished: release.unpublished, most: view.MOST, catalog: list };
+const count = list.length;
+---
+<section id="builder" class="topic-page">
+  <h2>Chart builder</h2>
+  <p class="intro">Draw any series on this site: {count} measures and PCE categories, up to {view.MOST} at once, at any rate they have and over any period. Start from a ready-made chart or search for a series.</p>
+  <MyRead section="builder" release={release} />
+
+  <div class="chart-panel builder">
+    <div class="ready" role="group" aria-labelledby="ready-label">
+      <span class="tool-name" id="ready-label">Ready-made charts</span>
+      {view.READY.map(([id, name]) => <button type="button" class="secondary" data-ready={id} aria-pressed={String(id === "pce")}>{name}</button>)}
+    </div>
+
+    <div class="finder">
+      <label class="tool-name" for="builder-search">Add a series</label>
+      <div class="finder-box">
+        <input type="text" id="builder-search" role="combobox" aria-expanded="false" aria-controls="builder-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Name, everyday word or source" />
+        <div id="builder-list" class="finder-list" role="listbox" aria-label="Series" hidden></div>
+      </div>
+      <p class="finder-count" id="builder-count" aria-live="polite"></p>
+    </div>
+    <p class="finder-note" id="builder-message" role="status"></p>
+    <ul class="series-tags" id="builder-tags" aria-label="Series in the chart"></ul>
+
+    <Toolbar id="builder-settings" selected={{ rate: "yy", freq: "m", base: "" }} controls={[
+      { key: "rate", label: "Rate for all", options: [["", "Each its own"], ["yy", "y/y"], ["6m", "6m ann."], ["3m", "3m ann."], ["mm", "m/m"], ["qq", "q/q ann."], ["idx", "Index"]], kind: "select" },
+      { key: "freq", label: "Frequency", options: [["m", "Monthly"], ["q", "Quarterly"]] },
+      { key: "base", label: "Index = 100 in", options: [["", "First month shown"]], kind: "select" },
+    ]} />
+
+    <div id="builder-charts" class="builder-charts"><noscript>The chart needs JavaScript. The numbers are in the CSV files below.</noscript></div>
+
+    <div class="builder-period">
+      <div class="ranges"><div class="choices" id="builder-presets" role="group" aria-label="Period shown">
+        {RANGES.map((r) => <button type="button" value={r.id} aria-pressed={String(r.id === DEFAULT_RANGE)}>{r.label}</button>)}
+      </div></div>
+      <label class="tool"><span class="tool-name">From</span><select id="builder-from"></select></label>
+      <label class="tool"><span class="tool-name">To</span><select id="builder-to"></select></label>
+    </div>
+    <p class="actions builder-actions">
+      <button type="button" class="link" id="builder-copy">Copy link</button>
+      <button type="button" class="link" data-csv-view="builder-view">Download CSV</button>
+      <button type="button" class="link" id="builder-png">Download image (PNG)</button>
+      <button type="button" class="link" id="builder-reset">Reset</button>
+    </p>
+  </div>
+
+  <div class="below">
+    <p class="howto"><b>How to read this:</b> Each line is one series, named where it ends. Series in different units are drawn in separate charts, one above the other, over the same dates. The gray line is {payload.goal}% a year.</p>
+    <div class="fine">
+      <div class="source"><b>Sources:</b><ul class="source-list" id="builder-sources"></ul></div>
+      <p class="csv">Headline and core CPI and PCE, every month: <a href={`${base}data/rates.csv`} download>monthly (CSV)</a> · <a href={`${base}data/rates-quarterly.csv`} download>quarterly (CSV)</a></p>
+      <Method><p>m/m and y/y are plain changes; 3m ann., 6m ann. and q/q ann. are compounded to a yearly rate. CPI and producer prices use the seasonally adjusted index where BLS publishes one, and the unadjusted index for y/y. An index is the published price index divided by its value in the chosen month, times 100. Quarterly rates use the average index of the quarter’s three months, when all three were published. A rate that a series does not have is grayed out with the reason. Federal Reserve Bank series are shown only as the Banks publish them: they are never averaged, annualized or turned into an index. More in <a href={`${base}methods/#chart-builder`}>Methods</a>.</p></Method>
+    </div>
+  </div>
+
+  <script type="application/json" id="builder-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/builder.js";
+  </script>
+</section>

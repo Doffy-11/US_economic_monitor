@@ -58,9 +58,12 @@ visit.
 
 ## Our calculations, page by page
 
-### Inflation rates
+### Chart builder
 
-The four rates above for headline and core CPI and PCE, from the published indexes. The 1-month
+The rates above for every measure and PCE category that has them, from the published indexes. An
+index is the published one divided by its value in the chosen month, times 100; series with no
+published index have none. Federal Reserve Bank series are shown only as the Banks publish them:
+never averaged, annualized or indexed. For headline and core CPI and PCE, the 1-month
 and 12-month changes are checked against those BLS and BEA publish, to their one decimal, for
 each of the last 24 months.
 
@@ -68,7 +71,7 @@ Quarterly rates use the average index of the quarter's three months, and only qu
 three months published. CPI has no average for the fourth quarter of 2025, because October 2025
 was never published, so it has no q/q ann. for 2025Q4 or 2026Q1.
 
-### PCE breakdown
+### Breakdown
 
 Every PCE category from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), nested as BEA
 nests them.

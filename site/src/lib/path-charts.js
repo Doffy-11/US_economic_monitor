@@ -3,7 +3,7 @@ import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
 import { NAMES, TITLES, mineLine, negativeNote, two } from "./path.js";
-import { fillRows } from "./rate-chart.js";
+import { fillRows } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
 import * as sc from "./scenarios.js";
 import * as url from "./url.js";
