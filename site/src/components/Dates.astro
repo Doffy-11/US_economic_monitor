@@ -1,0 +1,17 @@
+---
+// The date control of every time-series chart: four periods, then From and To. It is the last
+// line of the settings, directly above the chart title (docs/STANDARDS.md). In a side panel,
+// `folded` puts From and To behind "Custom". lib/ranges.js wires it.
+import { DEFAULT_RANGE, RANGES } from "../lib/ranges.js";
+const { id, folded = false } = Astro.props;
+---
+<div class:list={["dates", { folded }]} id={id} role="group" aria-label="Dates">
+  <div class="toggle" role="group" aria-label="Period">
+    {RANGES.map((r) => <button type="button" value={r.id} aria-pressed={String(r.id === DEFAULT_RANGE)}>{r.label}</button>)}
+  </div>
+  {folded && <button type="button" class="link dates-custom" aria-expanded="false" aria-controls={`${id}-span`}>Custom</button>}
+  <div class="dates-span" id={`${id}-span`} hidden={folded}>
+    <label class="tool"><span class="tool-name">From</span><select data-end="from"></select></label>
+    <label class="tool"><span class="tool-name">To</span><select data-end="to"></select></label>
+  </div>
+</div>

@@ -1,8 +1,9 @@
 ---
 // Expectations: households, firms and bond markets, in three charts that are never mixed.
 import Method from "./Method.astro";
-import Ranges from "./Ranges.astro";
+import Dates from "./Dates.astro";
 import TimeFigure from "./TimeFigure.astro";
+import Toolbar from "./Toolbar.astro";
 import { CHARTS } from "../lib/expect-view.js";
 import { bankSeries } from "../lib/bank-data.js";
 import { day } from "../lib/format.js";
@@ -14,22 +15,22 @@ const payload = { base, months: data.months, rows: data.rows };
 <section id="expect" class="topic-page">
   <h2>Expectations</h2>
   <p class="intro">This page shows what households, firms and bond markets expect. The three measure different things, so each has its own chart.</p>
-  <div class="page-period period"><Ranges id="expect-ranges" /></div>
-  {CHARTS.map((c) => {
+  {CHARTS.map((c, i) => {
     const r = data.rows[c.ids[0]];
     return (
       <div class="chart-panel">
+        {i === 0 && <Toolbar id="expect-settings"><Dates id="expect-dates" slot="dates" /></Toolbar>}
         <TimeFigure id={`expect-${c.id}`} title={c.title} />
-        <p class="figure-note">{c.note}{r.through && r.through.length === 10 ? ` The latest month is an average of the days to ${day(r.through)}.` : ""}</p>
+        <p class="figure-note">{i > 0 ? "The dates are those chosen above. " : ""}{c.note}{r.through && r.through.length === 10 ? ` The latest month is an average of the days to ${day(r.through)}.` : ""}</p>
         <p class="figure-note">{r.credit}{/[.]$/.test(r.credit) ? "" : "."}{r.retrieved ? ` Retrieved ${day(r.retrieved)}${r.stale ? "; the latest update could not be read" : ""}.` : ""}</p>
         <p class="figure-note"><a id={`expect-${c.id}-builder`} href={`${base}chart-builder/`}>Open in the Chart builder</a> · <button type="button" class="link" data-csv-view={`expect-${c.id}`}>Download this view (CSV)</button></p>
       </div>
     );
   })}
   <div class="below">
-    <p class="howto"><b>How to read this:</b> Each line is what that group expected in that month, not what happened later. The charts share the period chosen at the top but not their scales. A chart starts later if its series does.</p>
+    <p class="howto"><b>How to read this:</b> Each line is what that group expected in that month, not what happened later. The charts share the dates chosen above the first one, but not their scales. A chart starts later if its series does.</p>
     <div class="fine">
-      <Method><p>The survey numbers are the Banks’, as published. A breakeven is the nominal Treasury yield less the inflation-protected yield of the same maturity; the 5-year, 5-year forward rate is the breakeven for the five years that start five years from now, worked out from the 5- and 10-year breakevens; both are our calculation, averaged over the days of the month. These series are not covered by this site’s license. More in <a href={`${base}methods/#data-sources`}>Methods</a>.</p></Method>
+      <Method><p>The survey numbers are the Banks’, as published. A breakeven is the nominal Treasury yield less the inflation-protected yield of the same maturity; the 5-year forward, starting in 5 years, is worked out from the 5- and 10-year breakevens; both are our calculation, averaged over the days of the month. These series are not covered by this site’s license. More in <a href={`${base}methods/#data-sources`}>Methods</a>.</p></Method>
     </div>
   </div>
   <script type="application/json" id="expect-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />

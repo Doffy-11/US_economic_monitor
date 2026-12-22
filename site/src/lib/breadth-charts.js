@@ -6,7 +6,7 @@ import { fillRows } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
-import { rangeButtons, within } from "./ranges.js";
+import { dates, within } from "./ranges.js";
 import { register } from "./csv.js";
 import { breadthAbove, breadthFaster } from "./tables.js";
 import * as url from "./url.js";
@@ -163,7 +163,7 @@ function draw(span) {
 }
 
 const sync = toolbar("breadth-settings", state, () => redraw());
-const redraw = rangeButtons("breadth-ranges", "breadth-range", draw, bounds);
+const redraw = dates("breadth-dates", "breadth-range", draw, bounds);
 const slider = byId("breadth-custom");
 const shown = byId("breadth-custom-value");
 function setCustom(value) {

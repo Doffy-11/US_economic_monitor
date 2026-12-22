@@ -35,6 +35,15 @@ export const negativeNote = (file, required = null) =>
     ? "A negative pace means prices would have to fall every month until the target month."
     : "";
 
+/** The file with every published y/y of each index (rates.json) as the chart's history. */
+export function withHistory(file, rates) {
+  const measures = Object.fromEntries(Object.entries(file.measures).map(([id, m]) => {
+    const months = rates.series.find((s) => s.id === id).months.filter(([k]) => k <= m.as_of).map(([k, , , , yy]) => [k, yy]);
+    return [id, { ...m, history: months.slice(months.findIndex(([, v]) => v !== null)) }];
+  }));
+  return { ...file, measures };
+}
+
 /** Collapsible table under Figure 2: months in the history shown with no published y/y. [index, months] */
 export const historyGaps = (file) =>
   Object.entries(file.measures)

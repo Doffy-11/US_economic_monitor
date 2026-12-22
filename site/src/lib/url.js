@@ -6,13 +6,13 @@ export const NAMES = [
   "chart-series", "chart-freq", "chart-range", "chart-base", "chart-add",
   // Inflation rates, now the Chart builder, which reads them and opens the same chart
   "pulse-range", "pulse-freq", "pulse-index", "pulse-measure", "pulse-rate",
-  "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group",
+  "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group", "moved-item", "moved-range",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view", "breadth-weight", "breadth-show",
   "breakdown-index", "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month",
   "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-closed", "alt-shut",
   "parts-index", "parts-rate", "parts-what", "parts-range",
   "supply-scope", "supply-range", "expect-range",
-  "path-pace", "path-target", "path-index",
+  "path-pace", "path-target", "path-index", "path-range", "overview-range",
 ];
 
 /** Names used before settings were prefixed, still read so older links keep working.

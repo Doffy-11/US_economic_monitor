@@ -25,5 +25,5 @@ export function pceYears(file, years = 5) {
   const last = h.asOf;
   const first = `${Number(last.slice(0, 4)) - years}-${last.slice(5, 7)}`;
   const core = new Map(c.months.map((m) => [m.month, m[12]]));
-  return h.months.filter((m) => m.month > first && m.month <= last).map((m) => ({ month: m.month, headline: m[12], core: core.get(m.month) ?? null }));
+  return h.months.filter((m) => m.month > first && m.month <= last && m[12] !== null).map((m) => ({ month: m.month, headline: m[12], core: core.get(m.month) ?? null }));
 }

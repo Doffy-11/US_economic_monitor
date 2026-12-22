@@ -1,7 +1,7 @@
 ---
 // Goods, housing and services: what each adds to core inflation, month by month.
 import Method from "./Method.astro";
-import Ranges from "./Ranges.astro";
+import Dates from "./Dates.astro";
 import TimeFigure from "./TimeFigure.astro";
 import Toolbar from "./Toolbar.astro";
 import * as view from "../lib/parts-view.js";
@@ -19,11 +19,10 @@ const only = { pce: { "data-index": "pce" }, cpi: { "data-index": "cpi", hidden:
   <div class="chart-panel">
     <Toolbar id="parts-settings" selected={selected} controls={[
       { key: "index", label: "Index", options: Object.entries(view.INDEXES) },
-      { key: "rate", label: "Rate", options: Object.entries(view.RATES) },
       { key: "what", label: "Show", options: Object.entries(view.SHOWS) },
-    ]} />
+      { key: "rate", label: "Rate", options: Object.entries(view.RATES) },
+    ]}><Dates id="parts-dates" slot="dates" /></Toolbar>
     <TimeFigure id="parts-chart" title={view.title(selected)} />
-    <div class="period"><Ranges id="parts-ranges" /></div>
     <p class="figure-note" id="parts-gap" hidden></p>
   </div>
   <div class="below">

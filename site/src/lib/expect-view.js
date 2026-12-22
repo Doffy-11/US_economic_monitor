@@ -12,7 +12,7 @@ export const CHARTS = [
   },
   {
     id: "markets", heading: "Bond markets", title: "Bond markets: breakeven inflation rates", unit: "Percent, average of the days",
-    ids: ["be5", "be10", "be5y5y"], names: ["5-year", "10-year", "5-year, 5-year forward"], short: ["5-year", "10-year", "5y5y forward"], digits: 2, csvUnit: "breakeven, %",
+    ids: ["be5", "be10", "be5y5y"], names: ["5-year", "10-year", "5-year forward, starting in 5 years"], short: ["5-year", "10-year", "5y5y forward"], digits: 2, csvUnit: "breakeven, %",
     note: "Breakevens also include risk and liquidity premiums, so they are not a pure measure of expected inflation.",
   },
 ];

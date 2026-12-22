@@ -1,7 +1,7 @@
 // Goods, housing and services: stacked contributions with core as a line, or each part's own rate.
 import * as view from "./parts-view.js";
 import { month } from "./format.js";
-import { rangeButtons, within } from "./ranges.js";
+import { dates, within } from "./ranges.js";
 import { onWidth } from "./svg.js";
 import { show } from "./time-figure.js";
 import { toolbar } from "./toolbar.js";
@@ -49,5 +49,5 @@ function draw(span) {
 }
 
 const sync = toolbar("parts-settings", state, () => redraw());
-const redraw = rangeButtons("parts-ranges", "parts-range", draw, bounds);
+const redraw = dates("parts-dates", "parts-range", draw, bounds);
 onWidth(byId("parts-chart"), redraw);

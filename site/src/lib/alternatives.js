@@ -3,13 +3,14 @@
 // own arithmetic on its inputs (lib/alternatives-view.js; tested against the pipeline).
 import { register } from "./csv.js";
 import { month, rate, rateOf, shortMonth, signed } from "./format.js";
-import { chartIcon, chevron } from "./icons.js";
+import { chevron, nameWithIcon } from "./icons.js";
 import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
 import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
 import * as url from "./url.js";
 import * as alt from "./alternatives-view.js";
-import { RANGES, cutsFor, defaultRange, drawShades, legend as toneLegend, monthRange, panel, tone } from "./breakdown-view.js";
+import { cutsFor, drawShades, legend as toneLegend, monthRange, panel, panelBounds, tone } from "./breakdown-view.js";
+import { DEFAULT_RANGE, dateControl, span as spanOf, valid } from "./ranges.js";
 import { drawSeries } from "./series-panel.js";
 
 const data = JSON.parse(document.getElementById("alt-data").textContent);
@@ -37,7 +38,7 @@ const state = Object.fromEntries(Object.entries(alt.SETTINGS).map(([k, v]) => [k
 const START_ROW = window.matchMedia("(min-width: 88rem)").matches ? "pce" : null;
 state.row = url.get("alt-row", (v) => v === "none" || alt.rows(data).some((r) => r.id === v), START_ROW);
 if (state.row === "none") state.row = null;
-state.range = url.get("alt-range", RANGES.map(([v]) => v), null);
+state.range = url.get("alt-range", valid, DEFAULT_RANGE);
 state.outs = new Set((url.get("alt-out", (v) => /^[0-9.]+$/.test(v ?? ""), "") || "").split(".").filter((id) => cats.has(id)));
 
 const cache = new Map();
@@ -53,7 +54,7 @@ let history = null;
 function save() {
   for (const [key, setting] of Object.entries(alt.SETTINGS)) url.set(setting.name, state[key], setting.fallback);
   url.set("alt-row", state.row ?? (START_ROW ? "none" : ""), START_ROW ?? "");
-  url.set("alt-range", state.range ?? "", "");
+  url.set("alt-range", state.range, DEFAULT_RANGE);
   url.set("alt-out", [...state.outs].join("."), "");
 }
 
@@ -210,7 +211,7 @@ function draw() {
     }
     const r = line.row;
     const pick = el("button", { type: "button", class: "pick", "aria-pressed": String(state.row === r.id) },
-      el("span", {}, el("span", { class: "pick-name", text: months && r.unit === "level" && r.unit_label !== "%" ? `${r.name} (${r.unit_label})` : r.name }), chartIcon()));
+      nameWithIcon(months && r.unit === "level" && r.unit_label !== "%" ? `${r.name} (${r.unit_label})` : r.name));
     pick.addEventListener("click", () => choose(r.id));
     const credit = r.publisher ? [el("span", { class: "credit", text: `${data.publishers?.[r.publisher] ?? ""}${r.status === "stale" ? ` · last good data, retrieved ${r.retrieved}` : ""}` })] : [];
     const name = el("th", { scope: "row", class: `cat level-${line.level}` }, el("div", { class: "measure" }, pick, el("span", { class: "explain", text: r.explain }), ...credit));
@@ -411,7 +412,6 @@ function drawPanel() {
   const row = alt.rows(data).find((r) => r.id === state.row);
   // a share has y/y only; a quarterly series has no m/m (its q/q ann. is in the 3m column)
   const rateKey = row.only ?? (row.frequency === "quarterly" && state.rate === "mm" ? "3m" : state.rate);
-  const range = state.range ?? defaultRange(rateKey);
   panelNode.hidden = false;
   byId("alt-detail-title").textContent = row.name;
   byId("alt-detail-explain").textContent = row.explain;
@@ -424,9 +424,8 @@ function drawPanel() {
       el("dd", { text: row.rate[k] === null ? "–" : row.unit === "level" ? `${rate(row.rate[k], row.digits ?? 1)}${row.unit_label === "%" ? "%" : ` ${row.unit_label}`}` : `${fmt(row.rate[k], k)}%` })]));
   for (const b of document.querySelectorAll("#alt-rates button")) {
     b.setAttribute("aria-pressed", String(b.value === rateKey));
-    b.disabled = Boolean(row.only && b.value !== row.only) || (row.frequency === "quarterly" && b.value === "mm");
+    b.hidden = Boolean(row.only && b.value !== row.only) || (row.frequency === "quarterly" && b.value === "mm");
   }
-  for (const b of document.querySelectorAll("#alt-ranges button")) b.setAttribute("aria-pressed", String(b.value === range));
   byId("alt-detail-compare").value = state.compare;
   byId("alt-detail-add").href = addLink(base, row.id, row.unit === "rate" ? rateKey : "val");
   // where the numbers come from, linked to the Methods section that explains them
@@ -445,7 +444,10 @@ function drawPanel() {
   const h = (id) => ({ months: history.months, ...history.rows[id] });
   const core = alt.rows(data).find((r) => r.id === "core");
   const other = state.compare === "core" && row.id !== "core" ? core : null;
-  const model = panel(data, row, h(row.id), { ...state, rate: rateKey }, range, other, other ? h("core") : null);
+  panelDates = panelBounds(h(row.id), rateKey);
+  const shown = spanOf(state.range, panelDates.first, panelDates.last);
+  showDates(shown);
+  const model = panel(data, row, h(row.id), { ...state, rate: rateKey }, shown, other, other ? h("core") : null);
   // a share is not a rate: no 2% line
   // the 2% line is for percent rates and expectations, not shares, indexes or contributions
   const noLine = row.unit === "share" || (row.unit === "level" && row.unit_label !== "%");
@@ -456,18 +458,16 @@ function drawPanel() {
 for (const b of document.querySelectorAll("#alt-rates button")) {
   b.addEventListener("click", () => {
     state.rate = b.value;
-    state.range = null;
     save();
     drawPanel();
   });
 }
-for (const b of document.querySelectorAll("#alt-ranges button")) {
-  b.addEventListener("click", () => {
-    state.range = b.value === defaultRange(state.rate) ? null : b.value;
-    save();
-    drawPanel();
-  });
-}
+let panelDates = null; // the first and last month of the measure on show
+const showDates = dateControl("alt-dates", () => panelDates, (value) => {
+  state.range = value;
+  save();
+  drawPanel();
+});
 byId("alt-detail-compare").addEventListener("change", (e) => {
   state.compare = e.target.value;
   save();

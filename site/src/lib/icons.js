@@ -19,3 +19,14 @@ export function chartIcon(size = 14) {
   svg.append(path);
   return svg;
 }
+
+/** A name with its chart icon: the icon stays on the line of the name's last word. */
+export function nameWithIcon(name) {
+  const span = (className, ...kids) => {
+    const node = Object.assign(document.createElement("span"), { className });
+    node.append(...kids);
+    return node;
+  };
+  const cut = name.lastIndexOf(" ") + 1;
+  return span("", ...(cut ? [span("pick-name", name.slice(0, cut))] : []), span("keep", span("pick-name", name.slice(cut)), chartIcon()));
+}

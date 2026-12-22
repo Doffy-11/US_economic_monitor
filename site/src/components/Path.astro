@@ -2,10 +2,15 @@
 // Path to 2%: one index at a time, the reader's pace and target in the settings toolbar.
 import MyRead from "./MyRead.astro";
 import Toolbar from "./Toolbar.astro";
+import Dates from "./Dates.astro";
+import { withHistory } from "../lib/path.js";
+import { readJson } from "../lib/data.js";
 import { month, rate } from "../lib/format.js";
 import * as text from "../lib/path.js";
 
-const { file, release } = Astro.props;
+const { file: source, release } = Astro.props;
+// the published y/y of every month, not only the months the scenarios file carries
+const file = withHistory(source, readJson("rates.json"));
 const ids = Object.keys(file.measures);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const horizons = file.measures.cpi_core.required.map(([, h]) => h);
@@ -30,12 +35,13 @@ import Method from "./Method.astro";
         <label class="tool-name" for="path-target">Target for y/y</label>
         <input type="number" id="path-target" min="0" max="6" step="0.1" value={file.goal} inputmode="decimal" />
         <span class="tool-name">%</span>
-        <button type="button" class="more-options" id="path-reset">Reset</button>
+        <button type="button" class="link" id="path-reset">Reset</button>
       </div>
+      <Dates id="path-dates" slot="dates" />
     </Toolbar>
     <figure class="main-figure">
       <h3 id="path-title">{text.NAMES.pce_core}: y/y and constant-pace scenarios</h3>
-      <div id="path-chart"><p class="subtitle"><span>y/y, percent. Published to the latest month; after it, arithmetic scenarios, not forecasts.</span><span id="path-mine"></span><span class="readout"></span></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
+      <div id="path-chart"><p class="subtitle"><span>y/y, percent. Published to the latest month; after it, when the dates reach that month, arithmetic scenarios, not forecasts.</span><span id="path-mine"></span><span class="readout"></span></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
     </figure>
   </div>
 
