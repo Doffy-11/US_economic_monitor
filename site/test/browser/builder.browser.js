@@ -199,7 +199,7 @@ for (const name of wanted) {
           const page = await open("chart-builder/?chart-series=core*yy.pce*yy.cpi*yy.cpi_core*yy.median*yy.trimmed*yy.goods*yy.services*yy", { width: 390, theme });
           await drawn(page);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-          assert.equal((await page.$$eval(".line-ends text", (x) => x.map((e) => e.textContent))).sort().join(""), "ABCDEFGH");
+          assert.equal((await page.$$eval(".line-ends text", (x) => x.map((e) => e.firstChild.textContent))).sort().join(""), "ABCDEFGH");
           const small = await page.$$eval(".builder button, .builder select, .builder input", (x) => x.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.id || e.className || e.textContent));
           assert.deepEqual(small, []);
           await page.click("#builder-search");
