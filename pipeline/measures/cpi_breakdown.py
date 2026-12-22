@@ -143,7 +143,8 @@ def compute(data: RawData, sources: dict, categories: dict) -> dict:
     for row in nodes(categories["cpi_breakdown"]):
         node = row["id"]
         own = cpi.index(node, False)
-        rates = {h: {m: v for m in months if (v := as_rate(cumulative(cpi.index(node, h != 12), m, h), h)) is not None} for h in HORIZONS}
+        # every month the item itself was published, also where the all-items index was not
+        rates = {h: {m: v for m in cpi.index(node, h != 12) if (v := as_rate(cumulative(cpi.index(node, h != 12), m, h), h)) is not None} for h in HORIZONS}
         shown, withheld = contributions(cpi, node, months), {}
         for h in (1, 12):
             off = []

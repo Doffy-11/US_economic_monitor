@@ -20,5 +20,5 @@ export const spelled = (key) => `${LABELS[key].long} (${LABELS[key].short})`;
 export const SETTING_HELP = {
   weight: { spending: "Larger spending categories count more.", equal: "Every category counts the same." },
   show: { share: "How much is rising at least this fast.", contribution: "How much of inflation comes from those categories." },
-  bar: { contribution: "Share of spending times inflation rate.", change: "This month's contribution minus last month's." },
+  bar: { contribution: "The category's weight times its price change.", change: "This month's contribution minus last month's." },
 };

@@ -631,3 +631,8 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
   .builder-period .choices { width: 100%; }
   .builder-period .choices button { flex: 1; }
 }
+
+/* Breakdown: the reasons for dashes, under the table and in the panel */
+#breakdown-dashes ul { margin: var(--s-1) 0 0; padding-left: var(--s-4); }
+#breakdown-gap:empty { display: none; }
+.detail-facts .fact-why { grid-column: 1 / -1; text-align: left; font-size: var(--t-note); line-height: 18px; color: var(--muted); font-weight: 400; }

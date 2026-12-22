@@ -13,13 +13,15 @@ const catalog = new Map(list.map((e) => [e.id, e]));
 const files = buildFiles();
 const measures = readJson("pce_alternatives_history.json");
 const tree = readJson("pce_breakdown_history.json");
+const items = readJson("cpi_breakdown_history.json");
 const extra = readJson("chart_series.json");
-const published = (id) => (id.startsWith("pce-") && tree.rows[id.slice(4)] ? [tree.months, tree.rows[id.slice(4)]] : [measures.months, measures.rows[id]]);
+const published = (id) => (id.startsWith("pce-") && tree.rows[id.slice(4)] ? [tree.months, tree.rows[id.slice(4)]] : id.startsWith("cpi-") ? [items.months, items.rows[id.slice(4)]] : [measures.months, measures.rows[id]]);
 const close = (a, b, tolerance, label) => assert.ok(Math.abs(a - b) <= tolerance, `${label}: ${a} and ${b}`);
 
-test("the catalog holds every measure and every PCE category once", () => {
+test("the catalog holds every measure and every PCE and CPI category once", () => {
   const rows = readJson("pce_alternatives.json").groups.flatMap((g) => g.rows.map((r) => r.id));
   const categories = readJson("pce_breakdown.json").rows.map((r) => extra.alias[r.id] ?? `pce-${r.id}`);
+  categories.push(...readJson("cpi_breakdown.json").rows.map((r) => extra.alias[r.id] ?? `cpi-${r.id}`));
   assert.deepEqual([...catalog.keys()].sort(), [...new Set([...rows, ...categories])].sort());
   assert.equal(new Set(list.map((e) => e.name)).size, list.length, "names are unique");
 });
