@@ -155,7 +155,7 @@ function draw() {
   const groups = m.groups.filter((g) => state.group === "all" || g.tag === state.group).map((g, i, list) => ({ ...g, group: true, lastGroup: i === list.length - 1 }));
   const rows = [text.totalRow(m), ...groups, ...text.chartRows(m, { group: state.group, sort: state.sort, all: state.all })];
   byId("moved-title").textContent = state.group === "all" ? text.componentTitle(m) : `${text.componentTitle(m)}: ${state.group}`;
-  byId("moved-subtitle").textContent = `${text.subtitle(m)} Sorted by ${text.SORTS[state.sort].toLowerCase()}.`;
+  byId("moved-subtitle").textContent = `${text.subtitle(m)} Sorted by ${{ now: "contribution", gap: "difference from average", name: "name" }[state.sort]}.`;
   byId("moved-reading").textContent = text.reading(m, state.group).join(" ");
   byId("moved-average").textContent = text.averageNote(m);
   const few = text.fewRows(m, page.few);

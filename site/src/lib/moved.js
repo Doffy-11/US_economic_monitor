@@ -48,7 +48,7 @@ export const readout = (r) =>
 
 /* ---- What moved this month page: month, sort, group filter, history ---- */
 
-export const SORTS = { gap: "Versus average", now: "This month", name: "Name" };
+export const SORTS = { now: "Contribution", gap: "Vs. average", name: "A–Z" };
 
 /** One month of contributions_history.json in the shape of contributions.json's measure. */
 export function fromHistory(history, key, monthKey, base) {
