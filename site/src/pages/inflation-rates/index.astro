@@ -1,0 +1,8 @@
+---
+import Page from "../../layouts/Page.astro";
+import InflationRates from "../../components/InflationRates.astro";
+import { readJson } from "../../lib/data.js";
+---
+<Page topic="pulse" title="Inflation rates">
+  <InflationRates file={readJson("rates.json")} release={readJson("release.json")} />
+</Page>

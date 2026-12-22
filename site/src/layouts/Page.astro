@@ -6,7 +6,7 @@ import Footer from "../components/Footer.astro";
 import "../styles/page.css";
 import { readJson } from "../lib/data.js";
 import { day, month } from "../lib/format.js";
-import { TOPICS } from "../lib/topics.js";
+import { groups } from "../lib/topics.js";
 
 const { topic, title, description = "US CPI and PCE inflation, from BLS and BEA data." } = Astro.props;
 const rates = readJson("rates.json");
@@ -27,25 +27,45 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     <slot name="head" />
   </head>
   <body>
-    <main class="page">
-      <header class="masthead">
-        <h1><a href={base}>US Inflation Monitor</a></h1>
-        <ThemeToggle />
-        <p class="dates">CPI to {month(rates.as_of.cpi_core)}. PCE to {month(rates.as_of.pce_core)}. Data retrieved {day(retrieved)}.</p>
-      </header>
-      <nav class="topics" aria-label="Topics">
-        <ul>
-          {TOPICS.map((t) => (
-            <li><a href={`${base}${t.path}`} aria-current={t.id === topic ? "page" : undefined}>{t.label}</a></li>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Site">
+        <div class="brand">
+          <p class="site"><a href={base}>US Inflation Monitor</a></p>
+          <button type="button" class="menu" id="menu-button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        </div>
+        <nav id="site-nav" class="site-nav" aria-label="Pages">
+          {groups().map((g) => (
+            <div class="nav-group">
+              {g.group && <p class="nav-heading">{g.group}</p>}
+              <ul>
+                {g.items.map((t) => (
+                  <li>{t.external
+                    ? <a href={`${release.repository}/blob/main/${t.external}`}>{t.label}</a>
+                    : <a href={`${base}${t.path}`} aria-current={t.id === topic ? "page" : undefined}>{t.label}</a>}</li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
-      </nav>
-      <slot />
-      <Footer release={release} />
-    </main>
+          <div class="nav-foot">
+            <p class="dates">CPI to {month(rates.as_of.cpi_core)}. PCE to {month(rates.as_of.pce_core)}. Data retrieved {day(retrieved)}.</p>
+            <ThemeToggle />
+          </div>
+        </nav>
+      </aside>
+      <main class="page">
+        <slot />
+        <Footer release={release} />
+      </main>
+    </div>
     <script>
-      // On a phone the tabs scroll sideways: keep the current one in view.
-      document.querySelector('.topics [aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+      // Phones: the sidebar folds into a menu button.
+      const button = document.getElementById("menu-button");
+      const nav = document.getElementById("site-nav");
+      button.addEventListener("click", () => {
+        const open = button.getAttribute("aria-expanded") !== "true";
+        button.setAttribute("aria-expanded", String(open));
+        nav.classList.toggle("open", open);
+      });
     </script>
   </body>
 </html>

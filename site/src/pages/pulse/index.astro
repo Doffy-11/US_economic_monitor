@@ -1,11 +1,16 @@
 ---
-import Page from "../../layouts/Page.astro";
-import Pulse from "../../components/Pulse.astro";
-import { readJson } from "../../lib/data.js";
-
-const release = readJson("release.json");
-
+// The page moved to /inflation-rates/. Old links keep their settings and anchor.
+const target = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}inflation-rates/`;
 ---
-<Page topic="pulse" title="Pulse">
-  <Pulse file={readJson("rates.json")} release={release} />
-</Page>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={target} />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <title>Inflation rates · US Inflation Monitor</title>
+    <script is:inline define:vars={{ target }}>location.replace(target + location.search + location.hash);</script>
+  </head>
+  <body><p>This page moved to <a href={target}>Inflation rates</a>.</p></body>
+</html>

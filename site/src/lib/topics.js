@@ -4,13 +4,26 @@ import { normalise } from "./url.js";
 
 export const TOPICS = [
   { id: "overview", label: "Overview", path: "" },
-  { id: "pulse", label: "Pulse", path: "pulse/", section: "pulse", prefix: "pulse-" },
-  { id: "moved", label: "What moved", path: "what-moved/", section: "moved", prefix: "moved-" },
-  { id: "breadth", label: "Breadth", path: "breadth/", section: "breadth", prefix: "breadth-" },
-  { id: "path", label: "Path to 2%", path: "path/", section: "path", prefix: "path-" },
-  { id: "gauges", label: "Gauges", path: "gauges/", section: "gauges", prefix: "gauges-" },
-  { id: "notes", label: "Notes", path: "notes/", section: "release-note" },
+  { id: "pulse", label: "Inflation rates", path: "inflation-rates/", section: "pulse", prefix: "pulse-", group: "Where inflation is", old: ["pulse/"] },
+  { id: "gauges", label: "Underlying inflation", path: "gauges/", section: "gauges", prefix: "gauges-", group: "Where inflation is" },
+  { id: "moved", label: "What moved this month", path: "what-moved/", section: "moved", prefix: "moved-", group: "What drives it" },
+  { id: "breadth", label: "How widespread", path: "breadth/", section: "breadth", prefix: "breadth-", group: "What drives it" },
+  { id: "path", label: "Path to 2%", path: "path/", section: "path", prefix: "path-", group: "Where it could go" },
+  { id: "notes", label: "Release notes", path: "notes/", section: "release-note", group: "Reference" },
+  // Methods and glossary live in docs/METHODS.md; the link is built from the repository address.
+  { id: "methods", label: "Methods and glossary", external: "docs/METHODS.md#glossary", group: "Reference" },
 ];
+
+/** The sidebar: [{ group (null for Overview), items }], in order. */
+export function groups() {
+  const out = [];
+  for (const t of TOPICS) {
+    const last = out.at(-1);
+    if (last && last.group === (t.group ?? null)) last.items.push(t);
+    else out.push({ group: t.group ?? null, items: [t] });
+  }
+  return out;
+}
 
 /**
  * Where an address of the old one-page site belongs: the page named by its #section, or else

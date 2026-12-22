@@ -7,6 +7,16 @@ import { LABELS, short } from "../lib/labels.js";
 import * as overview from "../lib/overview.js";
 import { TOPICS } from "../lib/topics.js";
 
+// What each page answers, one line each, in sidebar order.
+const ANSWERS = {
+  pulse: "How fast are prices rising, over one month, three months, six months and a year?",
+  gauges: "What do measures that set aside the largest price swings show?",
+  moved: "Which items added most to this month’s change, compared with their recent average?",
+  breadth: "How much of core spending has inflation above 3%, 5% or 7%, and how much is speeding up?",
+  path: "What monthly pace would bring the 12-month rate to 2%, and when?",
+  notes: "What did the author write about the latest release?",
+};
+
 const release = readJson("release.json");
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const pulse = TOPICS.find((t) => t.id === "pulse");
@@ -14,8 +24,10 @@ const rows = overview.rows(readJson("rates.json"));
 const keys = overview.columns();
 ---
 <Page topic="overview">
-  <section id="overview">
-    <h2>Latest numbers</h2>
+  <section id="overview" class="topic-page">
+    <h2>US Inflation Monitor</h2>
+    <p class="intro">This site follows US consumer price inflation after every CPI and PCE release, using only published BLS and BEA data and simple arithmetic. Start with the table of the latest rates, then open a page for the question you have.</p>
+    <h3 class="plain table-title">Latest rates</h3>
     <p class="subtitle">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}.</p>
     <div class="scroll">
       <table class="overview-table">
@@ -25,7 +37,7 @@ const keys = overview.columns();
         <tbody>
           {rows.map((r) => (
             <tr class:list={{ core: r.id.endsWith("core") }}>
-              <th scope="row"><a href={`${base}${pulse.path}`}>{r.name}</a></th>
+              <th scope="row"><a href={`${base}${pulse.path}?${new URLSearchParams({ ...(r.id.startsWith("pce") ? { "pulse-index": "pce" } : {}), ...(r.id.endsWith("headline") ? { "pulse-measure": "headline" } : {}) })}`.replace(/\?$/, "")}>{r.name}</a></th>
               {r.values.map((v) => <td>{rate(v)}</td>)}
               <td>{month(r.asOf)}</td>
             </tr>
@@ -33,7 +45,10 @@ const keys = overview.columns();
         </tbody>
       </table>
     </div>
-    <p class="subtitle">Each index links to Pulse, which shows these rates over time. Contributions, breadth, scenarios and underlying gauges are on their own pages, in the tabs above.</p>
+    <h3 class="plain table-title">Pages</h3>
+    <ul class="answers">
+      {TOPICS.filter((t) => ANSWERS[t.id]).map((t) => <li><a href={`${base}${t.path}`}>{t.label}</a>: {ANSWERS[t.id]}</li>)}
+    </ul>
   </section>
   <ReleaseNote release={release} />
   <script>
