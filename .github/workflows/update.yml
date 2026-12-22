@@ -1,6 +1,6 @@
 name: Update data
 
-# Manual only for now. Needs two repository secrets: BLS_API_KEY and BEA_API_KEY.
+# Manual only for now. Uses the repository secrets BLS_API_KEY and BEA_API_KEY (both set).
 on:
   workflow_dispatch:
 
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       TAG: raw-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
@@ -33,19 +33,35 @@ jobs:
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
       - run: make archive TAG="$TAG"
       - name: Commit outputs and the raw data manifest
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/processed data/validation/revisions.csv data/raw_manifest.csv
-          git commit -m "Update data ($TAG)"
+          # nothing new apart from the run's own stamps (time, retrieval dates): finish
+          # successfully, without a commit, a push or a release
+          if [ "$(python -m pipeline.changed)" = "unchanged" ]; then
+            echo "No changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git add data/processed data/validation/revisions.csv data/raw_manifest.csv
+            git commit -m "Update data ($TAG)"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Push (if main moved during the run, rebase and retry once; never force)
+        if: steps.commit.outputs.changed == 'true'
+        run: |
+          if ! git push origin HEAD:main; then
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
       - name: Publish raw data as a release asset
+        if: steps.commit.outputs.changed == 'true'
         run: |
           gh release create "$TAG" "data/archive/$TAG.tar.gz" data/validation/*.json --latest=false \
             --title "Raw data, $(date -u +%F)" \
             --notes "BLS and BEA downloads as received, API keys removed. Checksums: data/raw_manifest.csv."
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: git push
       - name: Keep the evidence of a failed run
         if: failure()
         uses: actions/upload-artifact@v4
