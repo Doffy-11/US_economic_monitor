@@ -1,8 +1,8 @@
 """Breadth and acceleration of core inflation. Definitions: docs/METHODS.md.
 
 Uses the finest published categories of core that do not overlap (config/categories.yaml,
-`breadth`). Each month: the share of spending on categories whose 12-month inflation is above
-each threshold, and the share whose 3-month annualized rate is above its 12-month rate. Done for
+`breadth`). Each month: the share of spending on categories whose 12-month inflation is at or
+above each threshold, and the share whose 3-month annualized rate is above its 12-month rate. Done for
 core, and for core excluding shelter.
 """
 
@@ -87,7 +87,7 @@ def moves(months: dict, thresholds: list[float], limit: float) -> list[list]:
                 if abs(move) <= limit:
                     continue
                 crossed = [c for c in now["components"] if c["item"]["name"] in last
-                           and (c["year"] > t) != (last[c["item"]["name"]]["year"] > t)]
+                           and (c["year"] >= t) != (last[c["item"]["name"]]["year"] >= t)]
                 top = max(crossed, key=lambda c: c["share"], default=None)
                 name = top["item"]["name"] if top and top["share"] > abs(move) / 2 else None
                 out.append([month, before[0], t, move, name])  # rounded once, on the page
@@ -139,11 +139,11 @@ def split(weight, rate, items: list[dict], total: float | None, month: str, thre
     if not rows:
         return None
     covered = sum(w for _, w, _, _ in rows)
-    shares = [100 * sum(w for _, w, year, _ in rows if year > t) / covered for t in thresholds]
+    shares = [100 * sum(w for _, w, year, _ in rows if year >= t) / covered for t in thresholds]
     # The same, counting each category once; and the categories' contribution to the covered
     # spending's y/y, in percentage points (weighted by spending only).
-    counts = [100 * sum(year > t for _, _, year, _ in rows) / len(rows) for t in thresholds]
-    contrib = [sum(w * year for _, w, year, _ in rows if year > t) / covered for t in thresholds]
+    counts = [100 * sum(year >= t for _, _, year, _ in rows) / len(rows) for t in thresholds]
+    contrib = [sum(w * year for _, w, year, _ in rows if year >= t) / covered for t in thresholds]
     paired = [(w, year, short) for _, w, year, short in rows if short is not None]
     above = count = None
     if paired:

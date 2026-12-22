@@ -50,7 +50,7 @@ export function breadthAbove(m, thresholds, span, extra = null, s = { weight: "s
   // contributions are weighted by spending only
   const contribution = s.show === "contribution";
   const equal = !contribution && s.weight === "equal";
-  const head = (t) => (contribution ? `contribution of categories with y/y above ${t}%, pp` : `share of ${equal ? "categories" : "spending"} y/y above ${t}%`);
+  const head = (t) => (contribution ? `contribution of categories with y/y at or above ${t}%, pp` : `share of ${equal ? "categories" : "spending"} y/y at or above ${t}%`);
   const columns = ["month", ...thresholds.map(head)];
   if (extra) columns.push(head(extra.threshold));
   const pickRow = (r) => (contribution ? r.contrib : equal ? r.counts : r.shares) ?? thresholds.map(() => null);

@@ -59,7 +59,7 @@ const byId = (id) => document.getElementById(id);
 function chart(holder, data, lines, label, refs = [0, 100], domain = [0, 100], fmt = percent) {
   const width = Math.max(260, Math.floor(holder.clientWidth));
   const latest = data.findLast((r) => lines.some((l) => r[l.key] !== null));
-  // each line is named at its end with its latest value: "above 3%: 51%"
+  // each line is named at its end with its latest value: "at or above 3%: 51%"
   const items = lines.map((l, i) => ({ ...l, ...fig.SERIES[i], label: `${l.label}: ${fmt(latest[l.key])}` }));
   const points = items.flatMap((s) => data.filter((r) => r[s.key] !== null).map((r) => [mid(r), r[s.key]]));
   const dates = [data[0].date, next(data.at(-1).date)];
@@ -128,8 +128,8 @@ function draw(span) {
   byId("breadth-settings").querySelector('[data-setting="show"]').hidden = !above;
   byId("breadth-source").textContent = m.family === "cpi" ? "U.S. Bureau of Labor Statistics" : "U.S. Bureau of Economic Analysis";
   if (above) {
-    const lines = T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%` }));
-    if (custom) lines.push({ key: "custom", label: `above ${state.custom}%` });
+    const lines = T.map((t, i) => ({ key: `t${i}`, label: `at or above ${t}%` }));
+    if (custom) lines.push({ key: "custom", label: `at or above ${state.custom}%` });
     // contributions: from zero to the largest value shown, in whole points
     const top = contribution ? Math.max(1, Math.ceil(Math.max(...data.flatMap((r) => [...T.map((t, i) => r[`t${i}`]), r.custom ?? null]).filter((v) => v !== null)))) : 100;
     chart(byId("breadth-chart"), data, lines, `${viewTitle(m, "above", T, custom ? state.custom : null, s)}; the numbers are in the CSV file`, contribution ? [0] : [0, 100], [0, top], fmt);
@@ -142,7 +142,7 @@ function draw(span) {
   const box = byId("breadth-moves");
   box.hidden = !above || !moves.length;
   box.querySelector("summary").textContent = `Months when a share moved more than ${page.move_points} points (${moves.length})`;
-  byId("breadth-moves-caption").textContent = `${name(m)}: months in which the share above a threshold moved more than ${page.move_points} points from the previous month with a value. Category: the one that explains more than half of the move.`;
+  byId("breadth-moves-caption").textContent = `${name(m)}: months in which the share at or above a threshold moved more than ${page.move_points} points from the previous month with a value. Category: the one that explains more than half of the move.`;
   fillRows(box.querySelector("tbody"), moves);
   byId("breadth-coverage-caption").textContent = `${name(m)}, period shown.`;
   fillRows(byId("breadth-coverage").querySelector("tbody"), coverageRows(m, T, span.from, span.to));

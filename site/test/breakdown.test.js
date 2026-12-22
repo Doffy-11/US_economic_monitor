@@ -86,6 +86,7 @@ test("the share column is the share at the start of the window: share x rate = c
     for (const r of data.rows) {
       const share = view.shareValue(r, { rate: key });
       if (share === null || r.rate[key] === null || r.contribution[key] === null) continue;
+      if (r.id === "xh") continue; // shows BEA's published rate; its contribution uses our own (tested below)
       assert.ok(Math.abs((share * r.rate[key]) / 100 - r.contribution[key]) < 1e-4, `${r.id} ${key}`);
     }
   }
@@ -226,4 +227,14 @@ test("By month shows any period, at most twelve months", () => {
   const t = view.monthsTable(data, [{ row: idx.byId.get("1"), level: 0 }], { ...base, rate: "mm" }, ["2026-09", "2026-10"], () => [0.1, 0.2], { release: "2026-11-25" });
   assert.deepEqual(t.columns.slice(4, 6), ["m/m 2026-09", "m/m 2026-10"]);
   assert.deepEqual(t.rows[0].slice(4, 6), [0.1, 0.2]);
+});
+
+test("core services excluding housing: BEA's published rate, our own contribution", () => {
+  const xh = idx.byId.get("xh");
+  const altFile = readJson("pce_alternatives.json");
+  const bea = altFile.groups.flatMap((g) => g.rows).find((r) => r.id === "services_ex_housing");
+  for (const k of ["mm", "3m", "6m", "yy"]) assert.ok(Math.abs(xh.rate[k] - bea.rate[k]) < 1e-6, k);
+  const i = fullHistory.months.indexOf(file.as_of);
+  const own = fullHistory.rows.xh.contribution_yy[i];
+  assert.ok(Math.abs((xh.share_start.yy * own) / 100 - xh.contribution.yy) < 1e-6);
 });

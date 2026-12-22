@@ -1,6 +1,6 @@
 // Inflation rates page: what the chart shows for the settings, and the plain sentences under it.
 // Pure functions of rates.json and the settings, so tests can check them against the pipeline.
-import { longMonth, month, rate } from "./format.js";
+import { month, rate } from "./format.js";
 import { quarterName } from "./pulse.js";
 import { within } from "./ranges.js";
 
@@ -46,52 +46,6 @@ const moved = (v, annual = false, digits = 1) => {
   const verb = v > 0 ? "rose" : "fell";
   return annual ? `${verb} at a ${rate(Math.abs(v), digits)}% annual pace` : `${verb} ${rate(Math.abs(v), digits)}%`;
 };
-const QUARTER = ["first", "second", "third", "fourth"];
-const quarterWords = (q) => `the ${QUARTER[Number(q[5]) - 1]} quarter of ${q.slice(0, 4)}`;
-const previousQuarter = (q) => (q[5] === "1" ? `${q.slice(0, 4) - 1}Q4` : `${q.slice(0, 5)}${Number(q[5]) - 1}`);
-
-/**
- * "Latest reading": plain sentences for the last period inside the span, facts only.
- * Each label is defined in words the first time it appears.
- */
-export function reading(data, s, span) {
-  const name = seriesName(s);
-  const lower = name[0].toLowerCase() + name.slice(1);
-  const item = data[seriesId(s)];
-  if (s.freq === "q") {
-    const q = [...item.quarters].reverse().find((r) => within(span)(r.month) && (r.qq !== null || r.yy !== null));
-    if (!q) return [`There is no complete quarter for ${lower} in the period shown.`];
-    const out = [];
-    const qq = moved(q.qq, true);
-    out.push(qq
-      ? `In ${quarterWords(q.quarter)}, the average level of ${lower} ${qq} from ${quarterWords(previousQuarter(q.quarter))} (q/q ann.: the change in the quarterly average from the previous quarter, compounded to a yearly rate).`
-      : `There is no q/q ann. for ${quarterName(q.quarter)}, because a quarter it needs is incomplete.`);
-    const yy = moved(q.yy);
-    if (yy) out.push(`Compared with the same quarter a year earlier, it ${yy} (y/y).`);
-    return out;
-  }
-  return monthlyReading(item, lower, span);
-}
-
-/** Plain sentences for the last month in the span with a value: m/m, 3m ann., 6m ann., y/y. */
-export function monthlyReading(item, lower, span) {
-  const m = [...item.months].reverse().find((r) => within(span)(r.month) && [1, 3, 6, 12].some((h) => r[h] !== null));
-  if (!m) return [`There is no reading for ${lower} in the period shown.`];
-  const LABEL = { 1: "m/m", 3: "3m ann.", 6: "6m ann.", 12: "y/y" };
-  const say = (h, text) => (m[h] === null || m[h] === undefined ? `There is no ${LABEL[h]} for ${month(m.month)}, because a month it needs was never published.` : text);
-  return [
-    say(1, `In ${longMonth(m.month)}, ${lower} ${moved(m[1], false, 2)} from ${longMonth(previousMonth(m.month), false)}, seasonally adjusted (m/m: the change from one month to the next, not annualized).`),
-    say(3, `Over the past three months, it ${moved(m[3], true)} (3m ann.).`),
-    say(6, `Over the past six months, it ${moved(m[6], true)} (6m ann.).`),
-    say(12, `Over the past year, it ${moved(m[12])} (y/y: the change from the same month a year earlier).`),
-  ];
-}
-
-const previousMonth = (key) => {
-  const [y, mo] = [Number(key.slice(0, 4)), Number(key.slice(5))];
-  return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`;
-};
-
 /** One descriptive line on how to read the chart. */
 export function howto(s, goal) {
   if (alone(s)) return `Each bar is one month’s change. Bars above the gray line are larger than the monthly change that adds up to ${goal}% over a year.`;

@@ -2,7 +2,7 @@
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
-import { NAMES, TITLES, negativeNote, reading, two } from "./path.js";
+import { NAMES, TITLES, mineLine, negativeNote, two } from "./path.js";
 import { fillRows } from "./rate-chart.js";
 import { toolbar } from "./toolbar.js";
 import * as sc from "./scenarios.js";
@@ -92,7 +92,8 @@ function scenarios(panel, m) {
 function fillTable() {
   const required = Object.fromEntries(Object.entries(page.measures).map(([id, m]) => [id, compute(m).required]));
   for (const [id, rows] of Object.entries(required)) {
-    rows.forEach(([, , monthlyPct, annualized], i) => {
+    rows.forEach(([target, , monthlyPct, annualized], i) => {
+      document.querySelector(`[data-cell="${id}-${i}-month"]`).textContent = month(target);
       document.querySelector(`[data-cell="${id}-${i}-monthly"]`).textContent = two(monthlyPct);
       document.querySelector(`[data-cell="${id}-${i}-annualized"]`).textContent = rate(annualized);
     });
@@ -116,8 +117,8 @@ function drawAll() {
   const { lines } = compute(m);
   const mineEnd = lines.mine?.at(-1);
   document.getElementById("path-title").textContent = `${NAMES[state.index]}: y/y and constant-pace scenarios`;
-  document.getElementById("path-reading").textContent = reading(m, state.index, state.target, required[state.index],
-    mineEnd ? { pace: state.pace, month: mineEnd[0], value: mineEnd[1] } : null).join(" ");
+  // the one number of the old reading shown nowhere else: y/y at the end of the reader's pace
+  document.getElementById("path-mine").textContent = mineEnd ? ` ${mineLine(state.pace, mineEnd[0], mineEnd[1])}` : "";
   document.getElementById("path-source").textContent = state.index.startsWith("cpi") ? "U.S. Bureau of Labor Statistics" : "U.S. Bureau of Economic Analysis";
   fillRows(document.querySelector("#path-leaving tbody"), m.leaving.map(([key, source, value]) => [month(key), month(source), two(value)]));
   const one = { [state.index]: m };
@@ -134,6 +135,9 @@ const targetInput = document.getElementById("path-target");
 
 function showControls() {
   if (state.pace !== null) paceInput.value = state.pace;
+  // with no pace, the slider shows an empty handle on a gray track: nothing is set
+  paceInput.classList.toggle("unset", state.pace === null);
+  paceInput.setAttribute("aria-valuetext", state.pace === null ? "not set" : `${two(state.pace)}% m/m`);
   paceOut.textContent = state.pace === null ? "not set" : `${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% annualized)`;
   targetInput.value = state.target;
 }

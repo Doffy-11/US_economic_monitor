@@ -95,7 +95,7 @@ const back = (key, by) => {
   return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
 };
 /** A reason that comes with the kind of series rather than with a gap in the data. */
-export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series");
+export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series") || why.startsWith("a level") || why.startsWith("not in the");
 
 /**
  * Why a value is missing, in a few words: the month was never published, or the rate needs a
@@ -103,7 +103,10 @@ export const structural = (why) => why.startsWith("a share of") || why.startsWit
  * `unpublished` is release.json's {family: {month: reason}}; `name(month)` formats a month.
  */
 export function reason(row, month, key, unpublished, name, first = null) {
+  if (row.unit === "level" && key !== row.only) return `a level (${row.unit_label}), not a rate: shown in the last column`;
   if (row.only && key !== row.only) return `a share of spending or categories, on ${RATES[row.only]} only`;
+  // a Bank's series: the columns it does not publish stay empty
+  if (row.credit && month <= (row.as_of ?? month)) return "not in the source's data";
   if (row.frequency === "quarterly" && key === "mm") return "quarterly series: no m/m";
   if (row.frequency === "quarterly" && !/-(03|06|09|12)$/.test(month)) return "quarterly series: values at quarter ends";
   if (row.as_of && month > row.as_of) return "not yet released";
@@ -121,10 +124,14 @@ export function table(data, shown, meta = {}) {
   const avg = meta.avg ? [`average y/y ${data.average_years.join("-")}`] : [];
   return {
     name: `all-measures-${meta.month ?? "latest"}`,
-    columns: ["group", "measure", "explanation", ...Object.values(RATES), ...avg, "month", "source", "release"],
+    // third-party rows carry their publisher's credit; they are not under our CC BY license
+    columns: ["group", "measure", "explanation", ...Object.values(RATES), ...avg, "month", "source", "release", "units", "credit (third-party data, not under our CC BY license)"],
     // each row's own month when showing the latest; the release date of its index where known
     rows: shown.map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), ...(meta.avg ? [r.average] : []),
-      meta.month ?? r.as_of ?? data.as_of, r.source, meta.released?.[r.family ?? "pce"] ?? meta.release ?? ""]),
+      // quarterly rows name their quarter, and say which quarterly rate each column holds
+      r.frequency === "quarterly" ? quarterLabel(meta.month ?? r.as_of ?? data.as_of) : (meta.month ?? r.as_of ?? data.as_of), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? "pce"] ?? meta.release ?? ""),
+      r.unit === "level" ? r.unit_label : r.unit === "share" ? "percent of spending or categories"
+        : r.frequency === "quarterly" ? `percent; quarterly: the ${RATES["3m"]} column holds q/q ann., the ${RATES["6m"]} column two quarters annualized, no m/m` : "percent", r.credit ?? ""]),
   };
 }
 
@@ -132,7 +139,71 @@ export function table(data, shown, meta = {}) {
 export function monthsTable(shown, key, months, values, meta = {}) {
   return {
     name: `all-measures-${key}-${months[0]}-to-${months.at(-1)}`,
-    columns: ["group", "measure", ...months.map((m) => `${MONTH_RATES[key]} ${m}`), "source", "release"],
-    rows: shown.map((r) => [r.groupLabel, r.name, ...values(r.id), r.source, meta.release ?? ""]),
+    columns: ["group", "measure", ...months.map((m) => `${MONTH_RATES[key]} ${m}`), "source", "release", "credit (third-party data, not under our CC BY license)"],
+    rows: shown.map((r) => [r.groupLabel, r.name, ...values(r.id), r.source, meta.release ?? "", r.credit ?? ""]),
   };
 }
+
+/* ---- Two levels that open and close: main groups (sections) and their subheadings (groups) ---- */
+
+/** The page's first view: main groups and subheadings closed as set in config. */
+export const defaultOpenness = (data) => ({
+  shut: [...(data.closed_sections ?? [])].sort(),
+  closed: data.groups.filter((g) => g.closed).map((g) => g.id).sort(),
+});
+
+/** Address value for a set: its ids joined by dots, "none" when empty. */
+export const encodeSet = (set) => [...set].sort().join(".") || "none";
+/** Read an address value back; a missing or malformed one gives the default. */
+export function decodeSet(text, fallback) {
+  if (text === "none") return new Set();
+  if (!text || !/^[a-z0-9_.]+$/.test(text)) return new Set(fallback);
+  return new Set(text.split(".").filter(Boolean));
+}
+
+/** Whether a row is on show: its main group open and its subheading open. Closing a main group
+ * leaves its subheadings' own state untouched, so reopening it shows them as they were. */
+export const isOpen = (r, shut, closed) => !shut.has(r.section) && !closed.has(r.group);
+
+/** The table's lines when grouped: a heading for each main group, then (unless the main group has
+ * a single subheading) a heading for each subheading, then its rows. Counts are all the measures
+ * under the heading, open or not.
+ * [{kind: "section"|"group"|"row", id, label, count, open, level, row}] */
+export function layout(data, list, shut, closed) {
+  const out = [];
+  const bySection = new Map();
+  for (const g of data.groups) if (g.rows.length) bySection.set(g.section, [...(bySection.get(g.section) ?? []), g]);
+  let section = null;
+  let group = null;
+  for (const r of list) {
+    const groups = bySection.get(r.section) ?? [];
+    const single = groups.length === 1;
+    if (r.section !== section) {
+      section = r.section;
+      group = null;
+      out.push({ kind: "section", id: section, label: data.sections[section], count: groups.reduce((n, g) => n + g.rows.length, 0), open: !shut.has(section), level: 0 });
+    }
+    if (shut.has(section)) continue;
+    if (!single && r.group !== group) {
+      group = r.group;
+      const g = groups.find((x) => x.id === group);
+      out.push({ kind: "group", id: group, label: g.label, count: g.rows.length, open: !closed.has(group), level: 1 });
+    }
+    if (!single && closed.has(r.group)) continue;
+    out.push({ kind: "row", id: r.id, row: r, level: single ? 1 : 2 });
+  }
+  return out;
+}
+
+/** Rows for a sorted view: only those under open headings. A main group with a single
+ * subheading shows its rows whatever that subheading's state, as on the grouped view. */
+export function openRows(data, list, shut, closed) {
+  const single = new Set();
+  const count = new Map();
+  for (const g of data.groups) if (g.rows.length) count.set(g.section, (count.get(g.section) ?? 0) + 1);
+  for (const [s, n] of count) if (n === 1) single.add(s);
+  return list.filter((r) => !shut.has(r.section) && (single.has(r.section) || !closed.has(r.group)));
+}
+
+/** Quarterly rows: their month is the quarter's last month, written "Q3 2026". */
+export const quarterLabel = (key) => `Q${Math.ceil(Number(key.slice(5, 7)) / 3)} ${key.slice(0, 4)}`;

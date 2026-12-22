@@ -1,6 +1,7 @@
 # US Inflation Monitor
 
-A public, static site that tracks US inflation from BLS and BEA component data, refreshed after
+A public, static site that tracks US inflation from BLS and BEA component data (with credited
+Federal Reserve Bank and Treasury series on All measures), refreshed after
 every CPI and PCE release. It uses arithmetic on published indexes and spending weights only: no
 models, no forecasts. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design: `docs/DESIGN.md`.
 

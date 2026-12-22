@@ -65,16 +65,9 @@ test("inflation rates: the latest reading follows the settings, in plain sentenc
   const s = { index: "cpi", measure: "core", freq: "m", rate: "3m" };
   const cpi = file.series.find((x) => x.id === "cpi_core");
   const [, mm, r3, r6, r12] = cpi.months.find(([m]) => m === cpi.as_of);
-  const text = view.reading(all, s, span("5y", "2008-01", cpi.as_of)).join(" ");
-  assert.equal(text, `In November 2026, core CPI rose ${rate(mm, 2)}% from October, seasonally adjusted (m/m: the change from one month to the next, not annualized). ` +
-    `Over the past three months, it rose at a ${rate(r3)}% annual pace (3m ann.). Over the past six months, it rose at a ${rate(r6)}% annual pace (6m ann.). ` +
-    `Over the past year, it rose ${rate(r12)}% (y/y: the change from the same month a year earlier).`);
-  // a period ending earlier reads its own last month; a month with a gap says so
-  assert.match(view.reading(all, s, span("2019-01_2025-11", "2008-01", cpi.as_of)).join(" "), /^There is no m\/m for Nov 2025, because a month it needs was never published\./);
-  assert.match(view.reading(all, { ...s, measure: "headline", index: "pce" }, span("2019-01_2024-06", "2008-01", "2026-10")).join(" "), /^In June 2024, headline PCE (rose|fell|was unchanged)/);
-  const q = view.reading(all, { ...s, freq: "q" }, span("5y", "2008-01", cpi.as_of)).join(" ");
-  assert.match(q, /^In the third quarter of 2026, the average level of core CPI rose at a \d\.\d% annual pace from the second quarter of 2026 \(q\/q ann\.: .*\)\. Compared with the same quarter a year earlier, it rose \d\.\d% \(y\/y\)\.$/);
-  assert.doesNotMatch(text + q, /faster|slower|strong|weak|cool|hot|elevated|high|low|likely|expect/i);
+  // the "Latest reading" box is gone: the page's table of latest rates holds these numbers
+  assert.equal(view.reading, undefined);
+  assert.ok([mm, r3, r6, r12].every((v) => typeof v === "number"));
 });
 
 test("inflation rates: the view CSV holds exactly the series, rates and months shown", async () => {

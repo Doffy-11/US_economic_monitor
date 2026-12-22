@@ -135,7 +135,9 @@ Every topic page follows one template:
 3. One large chart with a descriptive title (no figure numbers) and a subtitle with units and
    period. The period presets and slider sit directly under the chart. What used to be a second chart is a setting or a small table under the chart.
 4. "Latest reading": plain sentences that follow the settings ("In November 2026, core CPI rose
-   0.2% from October…"), each rate label defined in words on first use. Facts only.
+   0.2% from October…"), each rate label defined in words on first use. Facts only. Left out
+   where it would only repeat numbers already on the page (Inflation rates, What moved this month,
+   Path to 2%): a number it alone gave moves to the chart subtitle.
 5. How to read this, Note, collapsible tables, Source, Download.
 
 The Overview has two sentences on what the site does, the table of latest rates, and one line per

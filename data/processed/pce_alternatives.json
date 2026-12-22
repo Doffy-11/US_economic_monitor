@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T17:16:01+00:00",
+ "generated": "2026-12-22T18:16:05+00:00",
  "inputs": [
   {
    "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
@@ -228,9 +228,27 @@
  "sections": {
   "pce": "PCE",
   "cpi": "CPI",
-  "producer": "Producer and import prices",
-  "expectations": "Expectations",
-  "fed": "Fed measures"
+  "ppi": "Producer prices (PPI)",
+  "imports": "Import prices",
+  "gdp": "GDP prices (quarterly)",
+  "expectations": "Expectations"
+ },
+ "closed_sections": [
+  "ppi",
+  "imports",
+  "gdp",
+  "expectations"
+ ],
+ "publishers": {
+  "dallas_trimmed": "Federal Reserve Bank of Dallas",
+  "sf_cyclical": "Federal Reserve Bank of San Francisco",
+  "sf_supply_demand": "Federal Reserve Bank of San Francisco",
+  "sf_ismi": "Federal Reserve Bank of San Francisco",
+  "ny_mct": "Federal Reserve Bank of New York",
+  "ny_sce": "Federal Reserve Bank of New York, Survey of Consumer Expectations",
+  "atlanta_sticky": "Federal Reserve Bank of Atlanta",
+  "atlanta_bie": "Federal Reserve Bank of Atlanta",
+  "treasury_yields": "U.S. Department of the Treasury; breakevens are our calculation"
  },
  "reference": {
   "mm": 0.16515813,
@@ -250,6 +268,7 @@
    "id": "published",
    "label": "Published by BEA",
    "section": "pce",
+   "closed": false,
    "rows": [
     {
      "id": "pce",
@@ -365,6 +384,7 @@
    "id": "parts",
    "label": "Parts",
    "section": "pce",
+   "closed": false,
    "rows": [
     {
      "id": "goods",
@@ -568,8 +588,9 @@
   },
   {
    "id": "less",
-   "label": "Leave more out",
+   "label": "Core excluding more items",
    "section": "pce",
+   "closed": false,
    "rows": [
     {
      "id": "core_ex_housing",
@@ -647,8 +668,9 @@
   },
   {
    "id": "middle",
-   "label": "The middle",
+   "label": "Median and trimmed mean",
    "section": "pce",
+   "closed": false,
    "rows": [
     {
      "id": "median",
@@ -685,6 +707,311 @@
       "yy": 2.37100799
      },
      "average": 1.82545891
+    },
+    {
+     "id": "dallas_trimmed",
+     "name": "Trimmed-mean PCE (Dallas Fed)",
+     "explain": "The Dallas Fed's own trimmed mean, as it publishes it: 6-month annualized and 12-month rates.",
+     "source": "Federal Reserve Bank of Dallas; shown as published",
+     "family": "dallas_fed",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "credit": "Source: Federal Reserve Bank of Dallas, Trimmed Mean PCE Inflation Rate",
+     "page": "https://www.dallasfed.org/research/pce",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "dallas_trimmed",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": 2.39,
+      "yy": 2.37
+     },
+     "average": null
+    }
+   ]
+  },
+  {
+   "id": "pce_banks",
+   "label": "Federal Reserve Banks",
+   "section": "pce",
+   "closed": true,
+   "rows": [
+    {
+     "id": "sf_cyclical",
+     "name": "Cyclical core PCE (San Francisco Fed)",
+     "explain": "Core PCE categories whose prices move with the business cycle, y/y.",
+     "source": "Federal Reserve Bank of San Francisco; shown as published",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "credit": "Source: Federal Reserve Bank of San Francisco",
+     "page": "https://www.frbsf.org/research-and-insights/data-and-indicators/cyclical-and-acyclical-core-pce-inflation/",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "sf_cyclical",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 3.54
+     },
+     "average": null
+    },
+    {
+     "id": "sf_acyclical",
+     "name": "Acyclical core PCE (San Francisco Fed)",
+     "explain": "Core PCE categories whose prices do not move with the business cycle, y/y.",
+     "source": "Federal Reserve Bank of San Francisco; shown as published",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "credit": "Source: Federal Reserve Bank of San Francisco",
+     "page": "https://www.frbsf.org/research-and-insights/data-and-indicators/cyclical-and-acyclical-core-pce-inflation/",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "sf_cyclical",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 3.18
+     },
+     "average": null
+    },
+    {
+     "id": "sf_supply_headline",
+     "name": "Supply-driven PCE inflation (San Francisco Fed)",
+     "explain": "Contribution of supply-driven categories to PCE y/y, in percentage points.",
+     "source": "Federal Reserve Bank of San Francisco; shown as published",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Federal Reserve Bank of San Francisco",
+     "page": "https://www.frbsf.org/research-and-insights/data-and-indicators/supply-and-demand-driven-pce-inflation/",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "pp",
+     "digits": 1,
+     "publisher": "sf_supply_demand",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 1.23000002
+     },
+     "average": null
+    },
+    {
+     "id": "sf_demand_headline",
+     "name": "Demand-driven PCE inflation (San Francisco Fed)",
+     "explain": "Contribution of demand-driven categories to PCE y/y, in percentage points.",
+     "source": "Federal Reserve Bank of San Francisco; shown as published",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Federal Reserve Bank of San Francisco",
+     "page": "https://www.frbsf.org/research-and-insights/data-and-indicators/supply-and-demand-driven-pce-inflation/",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "pp",
+     "digits": 1,
+     "publisher": "sf_supply_demand",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 1.21000004
+     },
+     "average": null
+    },
+    {
+     "id": "sf_ambiguous_headline",
+     "name": "Ambiguous PCE inflation (San Francisco Fed)",
+     "explain": "Contribution of categories neither clearly supply- nor demand-driven, in percentage points.",
+     "source": "Federal Reserve Bank of San Francisco; shown as published",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Federal Reserve Bank of San Francisco",
+     "page": "https://www.frbsf.org/research-and-insights/data-and-indicators/supply-and-demand-driven-pce-inflation/",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "pp",
+     "digits": 1,
+     "publisher": "sf_supply_demand",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 1.39999998
+     },
+     "average": null
+    },
+    {
+     "id": "sf_supply_core",
+     "name": "Supply-driven core PCE inflation (San Francisco Fed)",
+     "explain": "Contribution of supply-driven categories to core PCE y/y, in percentage points.",
+     "source": "Federal Reserve Bank of San Francisco; shown as published",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Federal Reserve Bank of San Francisco",
+     "page": "https://www.frbsf.org/research-and-insights/data-and-indicators/supply-and-demand-driven-pce-inflation/",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "pp",
+     "digits": 1,
+     "publisher": "sf_supply_demand",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 1.08000004
+     },
+     "average": null
+    },
+    {
+     "id": "sf_demand_core",
+     "name": "Demand-driven core PCE inflation (San Francisco Fed)",
+     "explain": "Contribution of demand-driven categories to core PCE y/y, in percentage points.",
+     "source": "Federal Reserve Bank of San Francisco; shown as published",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Federal Reserve Bank of San Francisco",
+     "page": "https://www.frbsf.org/research-and-insights/data-and-indicators/supply-and-demand-driven-pce-inflation/",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "pp",
+     "digits": 1,
+     "publisher": "sf_supply_demand",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 1.26999998
+     },
+     "average": null
+    },
+    {
+     "id": "sf_ambiguous_core",
+     "name": "Ambiguous core PCE inflation (San Francisco Fed)",
+     "explain": "Contribution of ambiguous categories to core PCE y/y, in percentage points.",
+     "source": "Federal Reserve Bank of San Francisco; shown as published",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Federal Reserve Bank of San Francisco",
+     "page": "https://www.frbsf.org/research-and-insights/data-and-indicators/supply-and-demand-driven-pce-inflation/",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "pp",
+     "digits": 1,
+     "publisher": "sf_supply_demand",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 0.91000003
+     },
+     "average": null
+    },
+    {
+     "id": "sf_ismi",
+     "name": "Inflation Shock Momentum Index (San Francisco Fed)",
+     "explain": "Spending-weighted share of categories with rising price momentum, less those with falling.",
+     "source": "Federal Reserve Bank of San Francisco; shown as published",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Federal Reserve Bank of San Francisco",
+     "page": "https://www.frbsf.org/research-and-insights/data-and-indicators/inflation-shock-momentum-index/",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "index",
+     "digits": 2,
+     "publisher": "sf_ismi",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": -0.08473486
+     },
+     "average": null
+    },
+    {
+     "id": "ny_mct",
+     "name": "Multivariate Core Trend inflation (New York Fed)",
+     "explain": "The New York Fed's estimate of persistent PCE inflation, in percent.",
+     "source": "Federal Reserve Bank of New York; shown as published",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "\u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
+     "page": "https://www.newyorkfed.org/research/policy/mct",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "ny_mct",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 3.34
+     },
+     "average": null
     }
    ]
   },
@@ -692,6 +1019,7 @@
    "id": "pce_breadth",
    "label": "How widespread: core PCE, y/y",
    "section": "pce",
+   "closed": true,
    "rows": [
     {
      "id": "pce_ge3",
@@ -807,6 +1135,7 @@
    "id": "pce_all_breadth",
    "label": "How widespread: all-items PCE, y/y",
    "section": "pce",
+   "closed": true,
    "rows": [
     {
      "id": "pce_all_ge3",
@@ -922,6 +1251,7 @@
    "id": "cpi_published",
    "label": "Published by BLS",
    "section": "cpi",
+   "closed": false,
    "rows": [
     {
      "id": "cpi",
@@ -983,6 +1313,7 @@
    "id": "cpi_parts",
    "label": "Parts",
    "section": "cpi",
+   "closed": false,
    "rows": [
     {
      "id": "cpi_core_goods",
@@ -1132,8 +1463,9 @@
   },
   {
    "id": "cpi_middle",
-   "label": "The middle",
+   "label": "Median and trimmed mean",
    "section": "cpi",
+   "closed": false,
    "rows": [
     {
      "id": "cpi_median",
@@ -1174,9 +1506,126 @@
    ]
   },
   {
+   "id": "cpi_banks",
+   "label": "Federal Reserve Bank of Atlanta",
+   "section": "cpi",
+   "closed": true,
+   "rows": [
+    {
+     "id": "atl_sticky",
+     "name": "Sticky-price CPI (Atlanta Fed)",
+     "explain": "CPI items whose prices change slowly: 3-month annualized and 12-month rates.",
+     "source": "Federal Reserve Bank of Atlanta; shown as published",
+     "family": "atlanta_fed",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "credit": "Source: Federal Reserve Bank of Atlanta",
+     "page": "https://www.atlantafed.org/research/inflationproject/stickyprice",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "atlanta_sticky",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": 3.75700602,
+      "6m": null,
+      "yy": 3.24039127
+     },
+     "average": null
+    },
+    {
+     "id": "atl_core_sticky",
+     "name": "Core sticky-price CPI (Atlanta Fed)",
+     "explain": "The same, without food and energy.",
+     "source": "Federal Reserve Bank of Atlanta; shown as published",
+     "family": "atlanta_fed",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "credit": "Source: Federal Reserve Bank of Atlanta",
+     "page": "https://www.atlantafed.org/research/inflationproject/stickyprice",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "atlanta_sticky",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": 3.76094192,
+      "6m": null,
+      "yy": 3.21535644
+     },
+     "average": null
+    },
+    {
+     "id": "atl_flexible",
+     "name": "Flexible-price CPI (Atlanta Fed)",
+     "explain": "CPI items whose prices change often: 3-month annualized and 12-month rates.",
+     "source": "Federal Reserve Bank of Atlanta; shown as published",
+     "family": "atlanta_fed",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "credit": "Source: Federal Reserve Bank of Atlanta",
+     "page": "https://www.atlantafed.org/research/inflationproject/stickyprice",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "atlanta_sticky",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": 3.65032301,
+      "6m": null,
+      "yy": 4.97035485
+     },
+     "average": null
+    },
+    {
+     "id": "atl_core_flexible",
+     "name": "Core flexible-price CPI (Atlanta Fed)",
+     "explain": "The same, without food and energy.",
+     "source": "Federal Reserve Bank of Atlanta; shown as published",
+     "family": "atlanta_fed",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "credit": "Source: Federal Reserve Bank of Atlanta",
+     "page": "https://www.atlantafed.org/research/inflationproject/stickyprice",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "atlanta_sticky",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": 2.45948944,
+      "6m": null,
+      "yy": 1.39708498
+     },
+     "average": null
+    }
+   ]
+  },
+  {
    "id": "cpi_breadth",
    "label": "How widespread: core CPI, y/y",
    "section": "cpi",
+   "closed": true,
    "rows": [
     {
      "id": "cpi_ge3",
@@ -1292,6 +1741,7 @@
    "id": "cpi_all_breadth",
    "label": "How widespread: all-items CPI, y/y",
    "section": "cpi",
+   "closed": true,
    "rows": [
     {
      "id": "cpi_all_ge3",
@@ -1406,7 +1856,8 @@
   {
    "id": "ppi",
    "label": "Producer prices (PPI)",
-   "section": "producer",
+   "section": "ppi",
+   "closed": false,
    "rows": [
     {
      "id": "ppi_fd",
@@ -1683,7 +2134,8 @@
   {
    "id": "imports",
    "label": "Import prices",
-   "section": "producer",
+   "section": "imports",
+   "closed": false,
    "rows": [
     {
      "id": "import_all",
@@ -1726,7 +2178,8 @@
   {
    "id": "gdp",
    "label": "Broad price indexes (quarterly)",
-   "section": "producer",
+   "section": "gdp",
+   "closed": false,
    "rows": [
     {
      "id": "gdp_price",
@@ -1763,6 +2216,219 @@
       "yy": 3.70838369
      },
      "average": 1.52604698
+    }
+   ]
+  },
+  {
+   "id": "expect_households",
+   "label": "Households (New York Fed)",
+   "section": "expectations",
+   "closed": false,
+   "rows": [
+    {
+     "id": "ny_sce_1y",
+     "name": "Expected inflation one year ahead (New York Fed)",
+     "explain": "Median expected inflation rate over the next 12 months, in percent.",
+     "source": "Federal Reserve Bank of New York, Survey of Consumer Expectations; shown as published",
+     "family": "ny_fed_sce",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Survey of Consumer Expectations, \u00a9 2013-2026 Federal Reserve Bank of New York (FRBNY). The SCE data are available without charge at http://www.newyorkfed.org/microeconomics/sce and may be used subject to license terms posted there. FRBNY disclaims any responsibility or legal liability for this analysis and interpretation of Survey of Consumer Expectations data.",
+     "page": "https://www.newyorkfed.org/microeconomics/sce",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "ny_sce",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 3.48958707
+     },
+     "average": null
+    },
+    {
+     "id": "ny_sce_3y",
+     "name": "Expected inflation three years ahead (New York Fed)",
+     "explain": "Median expected inflation rate over the 12 months starting two years ahead, in percent.",
+     "source": "Federal Reserve Bank of New York, Survey of Consumer Expectations; shown as published",
+     "family": "ny_fed_sce",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Survey of Consumer Expectations, \u00a9 2013-2026 Federal Reserve Bank of New York (FRBNY). The SCE data are available without charge at http://www.newyorkfed.org/microeconomics/sce and may be used subject to license terms posted there. FRBNY disclaims any responsibility or legal liability for this analysis and interpretation of Survey of Consumer Expectations data.",
+     "page": "https://www.newyorkfed.org/microeconomics/sce",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "ny_sce",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 3.18780899
+     },
+     "average": null
+    },
+    {
+     "id": "ny_sce_5y",
+     "name": "Expected inflation five years ahead (New York Fed)",
+     "explain": "Median expected inflation rate over the 12 months starting four years ahead, in percent.",
+     "source": "Federal Reserve Bank of New York, Survey of Consumer Expectations; shown as published",
+     "family": "ny_fed_sce",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Survey of Consumer Expectations, \u00a9 2013-2026 Federal Reserve Bank of New York (FRBNY). The SCE data are available without charge at http://www.newyorkfed.org/microeconomics/sce and may be used subject to license terms posted there. FRBNY disclaims any responsibility or legal liability for this analysis and interpretation of Survey of Consumer Expectations data.",
+     "page": "https://www.newyorkfed.org/microeconomics/sce",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "ny_sce",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 3.0
+     },
+     "average": null
+    }
+   ]
+  },
+  {
+   "id": "expect_firms",
+   "label": "Firms (Atlanta Fed)",
+   "section": "expectations",
+   "closed": false,
+   "rows": [
+    {
+     "id": "atl_bie",
+     "name": "Firms' expected unit cost growth (Atlanta Fed)",
+     "explain": "Firms' mean expected change in their unit costs over the next 12 months, in percent.",
+     "source": "Federal Reserve Bank of Atlanta, Business Inflation Expectations; shown as published",
+     "family": "atlanta_fed",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: Federal Reserve Bank of Atlanta",
+     "page": "https://www.atlantafed.org/research/inflationproject/bie",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 1,
+     "publisher": "atlanta_bie",
+     "through": null,
+     "to_date": false,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 2.51165096
+     },
+     "average": null
+    }
+   ]
+  },
+  {
+   "id": "expect_markets",
+   "label": "Markets (Treasury yields)",
+   "section": "expectations",
+   "closed": false,
+   "rows": [
+    {
+     "id": "be5",
+     "name": "5-year breakeven inflation (Treasury yields)",
+     "explain": "5-year nominal Treasury yield less the 5-year TIPS yield, monthly average, in percent.",
+     "source": "U.S. Department of the Treasury; breakeven is our calculation; shown as published",
+     "family": "treasury",
+     "as_of": "2026-12",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation",
+     "page": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 2,
+     "publisher": "treasury_yields",
+     "through": "2026-12-21",
+     "to_date": true,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 2.12066667
+     },
+     "average": null
+    },
+    {
+     "id": "be10",
+     "name": "10-year breakeven inflation (Treasury yields)",
+     "explain": "10-year nominal Treasury yield less the 10-year TIPS yield, monthly average, in percent.",
+     "source": "U.S. Department of the Treasury; breakeven is our calculation; shown as published",
+     "family": "treasury",
+     "as_of": "2026-12",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation",
+     "page": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 2,
+     "publisher": "treasury_yields",
+     "through": "2026-12-21",
+     "to_date": true,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 2.12133333
+     },
+     "average": null
+    },
+    {
+     "id": "be5y5y",
+     "name": "5-year, 5-year forward breakeven (Treasury yields)",
+     "explain": "Breakeven inflation for the five years that start five years from now, monthly average.",
+     "source": "U.S. Department of the Treasury; forward rate is our calculation; shown as published",
+     "family": "treasury",
+     "as_of": "2026-12",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "level",
+     "credit": "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation",
+     "page": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
+     "retrieved": "2026-12-22",
+     "status": "ok",
+     "unit_label": "%",
+     "digits": 2,
+     "publisher": "treasury_yields",
+     "through": "2026-12-21",
+     "to_date": true,
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 2.12200385
+     },
+     "average": null
     }
    ]
   }

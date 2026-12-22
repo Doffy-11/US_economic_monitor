@@ -9,9 +9,10 @@ from datetime import UTC, datetime
 
 from pipeline import config
 from pipeline.export import processed
-from pipeline.fetch import bea, bls, fed_csv, fred
+from pipeline.fetch import bea, bls, external, fed_csv, fred
 from pipeline.fetch.common import FetchError, RawStore, redact_all
 from pipeline.measures import alternatives as alt_measures, breadth, contributions, pce_breakdown, rates, splits, trimmed
+from pipeline.measures import external as ext_measures
 from pipeline.measures import path as scenarios
 from pipeline.validate import published_changes, raw, structure
 
@@ -28,6 +29,13 @@ def fetch_all(sources: dict, refresh: bool) -> None:
     paths += bea.fetch(api["bea"], stores["bea"], env("BEA_API_KEY"), refresh)
     paths += fred.fetch(api["fred"], ids("fred"), stores["fred"], env("FRED_API_KEY"), refresh)
     print(f"fetch: {len(paths)} raw files in use")
+    # Bank and Treasury files: a failure is reported and never stops the BLS and BEA update
+    for spec in sources.get("external", []):
+        try:
+            got = external.fetch(spec, config.RAW_DIR, refresh)
+            print(f"fetch: {spec['id']}: {len(got)} file{'s' if len(got) > 1 else ''}")
+        except FetchError as exc:
+            print(f"fetch: {spec['id']}: not updated, the last good data stay ({exc})", file=sys.stderr)
 
 
 def compare(sources: dict, result: dict, refresh: bool, offline: bool) -> dict:
@@ -86,8 +94,14 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
         checks.append(pce_breakdown.check(data, categories))
         if checks[-1]["status"] == "pass":
             breakdown = pce_breakdown.compute(data, categories)
-            alt = alt_measures.compute(data, categories, {**result["pce"]["series"], **result["cpi"]["series"]}, gauges, spread)
-            alternatives = (alt, alt_measures.custom_inputs(data, categories, alt["as_of"]))
+            # Bank and Treasury series: each source on its own, last good data kept on failure
+            outside = ext_measures.collect(sources, config.RAW_DIR, config.PROCESSED_DIR / "external.json")
+            for sid, src in outside["sources"].items():
+                if src["status"] != "ok":
+                    print(f"external: {sid} {src['status']} (data of {src['retrieved']}): {src['problem']}", file=sys.stderr)
+            alt = alt_measures.compute(data, categories, {**result["pce"]["series"], **result["cpi"]["series"]}, gauges, spread,
+                                       outside, sources["licences"])
+            alternatives = (alt, alt_measures.custom_inputs(data, categories, alt["as_of"]), outside)
         checks.append(compare(sources, result, refresh, offline=not update))
     good = all(c["status"] in ("pass", "skipped") for c in checks)
     now = datetime.now(UTC)

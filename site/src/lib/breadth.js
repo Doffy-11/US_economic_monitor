@@ -23,7 +23,7 @@ export function rows(m, thresholds, more = null) {
 /* ---- Count and Show settings ---- */
 
 export const WEIGHTS = { spending: "Weighted by spending", equal: "Counted equally" };
-export const SHOWS = { share: "Share above", contribution: "Contribution" };
+export const SHOWS = { share: "Share at or above", contribution: "Contribution" };
 /** "Counted equally" applies to shares only: a contribution is always weighted by spending. */
 export const settings = (s) => (s.view === "above" && s.show === "contribution" ? { ...s, weight: "spending" } : s);
 export const EQUAL_OFF = "Counted equally applies to shares only.";
@@ -52,7 +52,7 @@ export function facts(file) {
     .map((family) => {
       const m = file.measures[`${family}_core`];
       const row = latest(m, file.thresholds);
-      const shares = file.thresholds.map((t, i) => `above ${t}%, ${percent(row.shares[i])}`).join("; ");
+      const shares = file.thresholds.map((t, i) => `at or above ${t}%, ${percent(row.shares[i])}`).join("; ");
       return `${FAMILY[family]}, ${longMonth(m.as_of)}, share of core spending with ${family === "cpi" ? spelled("yy") : "y/y"} ${shares}.`;
     })
     .join(" ");
@@ -60,7 +60,7 @@ export function facts(file) {
 
 /** Figure titles; a reader's own threshold is named after the fixed ones. */
 export const titles = (thresholds, custom = null) => ({
-  above: `Share of core spending with y/y inflation above ${list([...thresholds, ...(custom === null ? [] : [custom])].map((t) => `${t}%`))}`,
+  above: `Share of core spending with y/y inflation at or above ${list([...thresholds, ...(custom === null ? [] : [custom])].map((t) => `${t}%`))}`,
   faster: "Share of core spending with 3m ann. above y/y",
 });
 
@@ -124,30 +124,30 @@ export function customShares(file, key, threshold, kind = "measures") {
 
 /* ---- How widespread page: one chart, a View setting ---- */
 
-export const VIEWS = { above: "Categories above thresholds", faster: "Share accelerating" };
+export const VIEWS = { above: "Categories at or above thresholds", faster: "Share accelerating" };
 
 export function viewTitle(m, view, thresholds, custom = null, s = { weight: "spending", show: "share" }) {
   const all = list([...thresholds, ...(custom === null ? [] : [custom])].map((t) => `${t}%`));
   const equal = s.weight === "equal";
   if (view === "faster") return `${name(m)}: share of ${equal ? "categories" : "core spending"} with 3m ann. above y/y`;
-  if (s.show === "contribution") return `${name(m)}: contribution to y/y of categories with y/y above ${all}`;
-  return equal ? `${name(m)}: share of categories with y/y inflation above ${all}` : `${name(m)}: ${titles(thresholds, custom).above.replace("Share of core spending", "share of core spending")}`;
+  if (s.show === "contribution") return `${name(m)}: contribution to y/y of categories with y/y at or above ${all}`;
+  return equal ? `${name(m)}: share of categories with y/y inflation at or above ${all}` : `${name(m)}: ${titles(thresholds, custom).above.replace("Share of core spending", "share of core spending")}`;
 }
 
 export function viewHowto(view, s = { show: "share" }) {
-  if (view === "above" && s.show === "contribution") return "Each line is how many percentage points of the y/y came from categories above that threshold. The gap between a line and the y/y is what the other categories contributed.";
+  if (view === "above" && s.show === "contribution") return "Each line is how many percentage points of the y/y came from categories at or above that threshold. The gap between a line and the y/y is what the other categories contributed.";
   return view === "faster"
     ? "Above the gray 50% line, more than half of core spending has a 3m ann. above its y/y, that is, is speeding up."
-    : "A higher line means a larger share of core spending had y/y inflation above that threshold.";
+    : "A higher line means a larger share of core spending had y/y inflation at or above that threshold.";
 }
 
 export function viewNote(view, s = { weight: "spending", show: "share" }) {
   const how = [];
-  if (s.weight === "equal") how.push("Counted equally: each category counts once, whatever its spending, so the share is the number of categories above the threshold out of all categories with a value that month.");
-  if (view === "above" && s.show === "contribution") how.push("Contribution: each category above the threshold adds its share of the spending covered times its y/y; together, all categories give the spending-weighted y/y of the categories covered, close to the published one. Contributions are always weighted by spending.");
+  if (s.weight === "equal") how.push("Counted equally: each category counts once, whatever its spending, so the share is the number of categories at or above the threshold out of all categories with a value that month.");
+  if (view === "above" && s.show === "contribution") how.push("Contribution: each category at or above the threshold adds its share of the spending covered times its y/y; together, all categories give the spending-weighted y/y of the categories covered, close to the published one. Contributions are always weighted by spending.");
   const base = view === "faster"
     ? "Each category’s 3m ann. is compared with its own y/y, and the spending weights of those above are added up, with the same categories, stand-ins and gaps as the threshold view. 3m ann. uses seasonally adjusted indexes where one exists; CPI y/y does not. The share by number of categories is in the table under the chart."
-    : "Each category’s y/y is compared with each threshold, and the spending weights of the categories above it are added up, as a share of the weight of all categories with a y/y that month. Categories are the finest BLS or BEA publish; a published parent class stands in where a category is missing, categories never published are left out, and CPI owners’ equivalent rent is split into its four regional indexes. CPI y/y is not seasonally adjusted, as BLS publishes it.";
+    : "Each category’s y/y is compared with each threshold, and the spending weights of the categories at or above it are added up, as a share of the weight of all categories with a y/y that month. Categories are the finest BLS or BEA publish; a published parent class stands in where a category is missing, categories never published are left out, and CPI owners’ equivalent rent is split into its four regional indexes. CPI y/y is not seasonally adjusted, as BLS publishes it.";
   return [base, ...how].join(" ");
 }
 

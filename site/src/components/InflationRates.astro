@@ -46,10 +46,6 @@ const choices = {
       <p class="subtitle"><span id="rates-subtitle">{view.subtitle(s, shown)}</span><span class="readout" id="rates-readout"></span></p>
       <div class="plot" id="rates-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
       <div class="period"><Ranges id="pulse-ranges" /></div>
-      <div class="reading">
-        <h4>Latest reading</h4>
-        <p id="rates-reading">{view.reading(data, s, shown).join(" ")}</p>
-      </div>
     </figure>
   </div>
 
