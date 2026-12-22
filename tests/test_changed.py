@@ -14,6 +14,26 @@ def test_run_stamps_are_ignored_and_data_is_not():
     assert changed.comparable(f, None) is None
 
 
-def test_the_committed_outputs_are_unchanged():
-    # the working tree holds the committed outputs: nothing to commit
-    assert changed.changed_files() == []
+def test_only_files_with_changed_data_count(tmp_path):
+    import subprocess
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.email", "t@t")
+    git("config", "user.name", "t")
+    (tmp_path / "data" / "processed").mkdir(parents=True)
+    (tmp_path / "data" / "validation").mkdir(parents=True)
+    page = tmp_path / "data" / "processed" / "a.json"
+    page.write_text(json.dumps({"generated": "2026-12-22", "rows": [1]}))
+    (tmp_path / "data" / "validation" / "revisions.csv").write_text("logged\n")
+    git("add", ".")
+    git("commit", "-qm", "x")
+    assert changed.changed_files(tmp_path) == []
+    page.write_text(json.dumps({"generated": "2026-12-23", "rows": [1]}))  # a new run, same data
+    assert changed.changed_files(tmp_path) == []
+    page.write_text(json.dumps({"generated": "2026-12-23", "rows": [2]}))
+    assert changed.changed_files(tmp_path) == ["data/processed/a.json"]
+    (tmp_path / "data" / "processed" / "b.csv").write_text("x\n")  # a new file
+    assert changed.changed_files(tmp_path) == ["data/processed/a.json", "data/processed/b.csv"]

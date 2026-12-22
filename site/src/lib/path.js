@@ -3,7 +3,7 @@ import { list, longMonth, month, rate } from "./format.js";
 import { short, spelled } from "./labels.js";
 
 export const NAMES = { cpi_core: "Core CPI", pce_core: "Core PCE" };
-const two = (v) => (v === null ? "–" : v.toFixed(2).replace("-", "−"));
+const two = (v) => rate(v, 2);
 
 const ahead = (h) => `${h} months`;
 

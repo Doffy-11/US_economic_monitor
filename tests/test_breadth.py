@@ -130,3 +130,10 @@ def test_counted_shares_and_contributions():
     assert breadth.check(result, sources())["status"] == "pass"
     s["contrib"] = [1.0, 2.0, 0.5]
     assert breadth.check(result, sources())["status"] == "fail"
+
+
+def test_next_releases_are_the_first_months_after_the_data_shown():
+    from pipeline.export.processed import next_releases
+    calendar = {"cpi": [{"reference": "2026-12", "date": date(2027, 1, 13)}, {"reference": "2026-11", "date": date(2026, 12, 10)}],
+                "pce": [{"reference": "2026-10", "date": date(2026, 11, 25)}]}
+    assert next_releases({"cpi": "2026-11", "pce": "2026-10"}, calendar) == {"cpi": {"reference": "2026-12", "date": "2027-01-13"}, "pce": None}

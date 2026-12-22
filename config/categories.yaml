@@ -801,7 +801,7 @@ pce_breakdown:
   # not listed use BEA's name without its cross-references.
   plain:
     1: "PCE"
-    73: "Food at home"
+    73: "Food and drink at home"
     74: "Food and nonalcoholic drinks at home"
     75: "Food at home, excluding drinks"
     95: "Other foods"

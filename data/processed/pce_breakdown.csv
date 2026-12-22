@@ -1,6 +1,6 @@
 row,name,parent,depth,"share of PCE, %",m/m,3m ann.,6m ann.,y/y,"contribution m/m, pp","contribution 3m ann., pp","contribution 6m ann., pp","contribution y/y, pp","change in contribution from last month, m/m, pp","change in contribution from last month, 3m ann., pp","change in contribution from last month, 6m ann., pp","change in contribution from last month, y/y, pp"
 1,PCE,,0,100.0,0.3175,4.7095,3.1327,3.8446,0.3175,4.7095,3.1327,3.8446,-0.1824,1.0699,-0.2434,0.1753
-73,Food at home,1,1,6.9947,0.4117,1.7215,1.3213,1.9179,0.0288,0.1214,0.0939,0.1389,0.0299,0.14,-0.0116,0.0311
+73,Food and drink at home,1,1,6.9947,0.4117,1.7215,1.3213,1.9179,0.0288,0.1214,0.0939,0.1389,0.0299,0.14,-0.0116,0.0311
 74,Food and nonalcoholic drinks at home,73,2,5.9104,0.5179,2.1359,1.6451,2.2601,0.0307,0.1273,0.0988,0.1386,0.0317,0.1483,-0.0071,0.0358
 75,"Food at home, excluding drinks",74,3,5.2405,0.5562,1.6994,1.5298,2.086,0.0292,0.0898,0.0815,0.1136,0.0367,0.1633,0.0047,0.036
 76,Cereals and bakery products,75,4,0.9648,-0.2127,-0.0266,1.7893,1.9571,-0.0021,-0.0003,0.0175,0.0195,-0.0047,-0.0169,-0.0063,-0.0029

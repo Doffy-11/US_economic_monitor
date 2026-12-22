@@ -1,6 +1,6 @@
 ---
 // Inflation rates: one chart, a settings toolbar, and the latest rates of all four indexes.
-import { month, rate, shortMonth } from "../lib/format.js";
+import { month, rate, rateOf, shortMonth } from "../lib/format.js";
 import { HORIZON_KEY, LABELS, short } from "../lib/labels.js";
 import * as text from "../lib/pulse.js";
 import * as view from "../lib/rates-view.js";
@@ -19,11 +19,11 @@ const last = ids.map((id) => data[id].asOf).sort().at(-1);
 const s = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v.fallback]));
 const shown = span(DEFAULT_RANGE, first, data[view.seriesId(s)].asOf);
 const payload = {
-  goal: file.goal,
+  goal: file.goal, unpublished: release.unpublished,
   series: Object.fromEntries(ids.map((id) => [id, { name: data[id].name, asOf: data[id].asOf, months: data[id].months, quarters: data[id].quarters }])),
 };
 const choices = {
-  index: [["cpi", "CPI"], ["pce", "PCE"]],
+  index: [["pce", "PCE"], ["cpi", "CPI"]],
   measure: [["core", "Core"], ["headline", "Headline"]],
   freq: [["m", "Monthly"], ["q", "Quarterly"]],
   rate: [["3m", "3m ann."], ["6m", "6m ann."], ["mm", "m/m"]],
@@ -75,7 +75,7 @@ const choices = {
           {ids.map((id) => (
             <tr data-row={id} class:list={{ selected: id === view.seriesId(s) }}>
               <th scope="row">{data[id].name}</th>
-              {[1, 3, 6, 12].map((h) => <td>{rate(data[id].latest[h])}</td>)}
+              {[1, 3, 6, 12].map((h) => <td>{rateOf(h, data[id].latest[h])}</td>)}
               <td><span class="long-month">{month(data[id].asOf)}</span><span class="short-month">{shortMonth(data[id].asOf)}</span></td>
             </tr>
           ))}

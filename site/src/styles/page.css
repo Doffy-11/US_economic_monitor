@@ -412,3 +412,22 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 10px; }
 .own-item input { accent-color: var(--accent); }
 .own-label { color: var(--muted); }
 .tool-note { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); align-self: center; }
+
+/* ---- Overview: chart, what moved, next releases, page links ---- */
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); margin-top: var(--s-5); }
+@media (min-width: 64rem) { .overview-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+.overview-grid .chart-panel { margin-top: 0; }
+.overview-chart h3, .panel-title { margin: 0; font: 600 var(--t-body)/24px var(--sans); }
+.overview-side { display: grid; gap: var(--s-4); align-content: start; }
+.overview-side .table-panel { margin-top: 0; }
+.moved-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.moved-list li { display: flex; justify-content: space-between; gap: var(--s-3); padding: 6px 0; border-bottom: 1px solid var(--grid); }
+.overview-side .more { margin: var(--s-2) 0 0; font-size: var(--t-small); }
+.next-list { display: grid; grid-template-columns: 1fr auto; gap: var(--s-1) var(--s-3); margin: var(--s-3) 0 var(--s-2); font-size: var(--t-small); }
+.next-list dt { color: var(--muted); }
+.next-list dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.page-links { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px var(--s-5); font-size: var(--t-small); }
+@media (min-width: 48rem) { .page-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.page-links li { display: flex; flex-direction: column; padding: var(--s-2) 0; border-bottom: 1px solid var(--grid); }
+.page-links a { font-weight: 600; }
+.page-links span { color: var(--muted); }

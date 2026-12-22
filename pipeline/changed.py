@@ -27,8 +27,8 @@ def comparable(path: str, text: str | None):
     return data
 
 
-def committed(path: str) -> str | None:
-    shown = subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True)
+def committed(path: str, root: Path = config.ROOT) -> str | None:
+    shown = subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True, cwd=root)
     return shown.stdout if shown.returncode == 0 else None
 
 
@@ -45,7 +45,7 @@ def changed_files(root: Path = config.ROOT) -> list[str]:
     out = []
     for path in paths:
         now = (root / path).read_text(encoding="utf-8") if (root / path).exists() else None
-        if comparable(path, now) != comparable(path, committed(path)):
+        if comparable(path, now) != comparable(path, committed(path, root)):
             out.append(path)
     return out
 

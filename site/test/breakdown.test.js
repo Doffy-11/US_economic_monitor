@@ -42,7 +42,7 @@ test("ranked: the lowest-level rows under the start row, sorted, with the pipeli
 
 test("search keeps the matches and the way to them, by plain name, BEA name or line", () => {
   const rows = view.visible(data, idx, base, new Set(), "eggs");
-  assert.deepEqual(rows.map((r) => r.row.name), ["PCE", "Food at home", "Food and nonalcoholic drinks at home", "Food at home, excluding drinks", "Milk, dairy products, and eggs", "Eggs"]);
+  assert.deepEqual(rows.map((r) => r.row.name), ["PCE", "Food and drink at home", "Food and nonalcoholic drinks at home", "Food at home, excluding drinks", "Milk, dairy products, and eggs", "Eggs"]);
   assert.equal(view.visible(data, idx, base, new Set(), "153").at(-1).row.name, "Housing");
   // BEA's official name finds the plain one
   assert.equal(view.visible(data, idx, base, new Set(), "imputed rental of owner").at(-1).row.name, "Owners' housing (imputed rent)");
@@ -51,10 +51,10 @@ test("search keeps the matches and the way to them, by plain name, BEA name or l
 
 test("plain names, with BEA's official name kept", () => {
   const name = (id) => idx.byId.get(id).name;
-  assert.deepEqual(["73", "99", "160", "154"].map(name), ["Food at home", "Alcohol at home", "Owners' housing (imputed rent)", "Tenant rent"]);
+  assert.deepEqual(["73", "99", "160", "154"].map(name), ["Food and drink at home", "Alcohol at home", "Owners' housing (imputed rent)", "Tenant rent"]);
   assert.equal(idx.byId.get("160").bea, "Imputed rental of owner-occupied nonfarm housing");
   for (const r of data.rows) assert.doesNotMatch(r.bea ?? "", /\(\d/, r.id); // no cross-references
-  assert.deepEqual(view.STARTS.map((id) => view.startName(idx, id)), ["All PCE", "Food at home", "Energy", "Core goods", "Housing", "Core services excluding housing"]);
+  assert.deepEqual(view.STARTS.map((id) => view.startName(idx, id)), ["All PCE", "Food and drink at home", "Energy", "Core goods", "Housing", "Core services excluding housing"]);
 });
 
 test("bars: one scale for all visible rows, never clipped, lengths proportional", () => {

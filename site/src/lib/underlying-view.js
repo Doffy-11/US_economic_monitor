@@ -8,7 +8,7 @@ export const SERIES = ["median", "trimmed_mean", "core_goods", "shelter", "servi
 export const SERIES_LABEL = { median: "Median", trimmed_mean: "Trimmed mean", core_goods: "Core goods", shelter: "Shelter", services_ex_shelter: "Services excluding shelter" };
 export const SETTINGS = {
   series: { name: "gauges-series", values: SERIES, fallback: "median" },
-  index: { name: "gauges-index", values: ["cpi", "pce"], fallback: "cpi" },
+  index: { name: "gauges-index", values: ["pce", "cpi"], fallback: "pce" },
   rate: { name: "gauges-rate", values: ["3m", "6m", "mm"], fallback: "3m" },
 };
 const INDEX = { cpi: "CPI", pce: "PCE" };

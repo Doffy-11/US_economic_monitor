@@ -13,10 +13,10 @@ const s = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v
 const item = file.series[view.id(s)];
 const shown = span(DEFAULT_RANGE, item.months[0][0], item.as_of);
 const filled = view.filled(file, s);
-const payload = { goal, trims: file.trims, series: Object.fromEntries(Object.entries(file.series).map(([k, x]) => [k, { name: x.name, as_of: x.as_of, months: x.months, ours: x.ours, averaged: x.averaged, part: x.part, family: x.family }])) };
+const payload = { goal, unpublished: release.unpublished, trims: file.trims, series: Object.fromEntries(Object.entries(file.series).map(([k, x]) => [k, { name: x.name, as_of: x.as_of, months: x.months, ours: x.ours, averaged: x.averaged, part: x.part, family: x.family }])) };
 const choices = {
   series: view.SERIES.map((k) => [k, view.SERIES_LABEL[k]]),
-  index: [["cpi", "CPI"], ["pce", "PCE"]],
+  index: [["pce", "PCE"], ["cpi", "CPI"]],
   rate: [["3m", "3m ann."], ["6m", "6m ann."], ["mm", "m/m"]],
 };
 ---

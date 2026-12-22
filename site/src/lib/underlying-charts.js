@@ -36,6 +36,7 @@ function draw(span) {
   register("gauges-view", () => view.table(file, state, span));
   rateChart(byId("gauges-chart"), byId("gauges-readout"), view.rows(file, state).filter((r) => within(span)(r.month)), span, {
     alone: view.alone(state), mainLabel: view.mainLabel(state), goal: file.goal, label: `${view.title(state)}; the numbers are in the CSV file`,
+    gaps: file.unpublished[state.index] ?? {},
   });
 }
 

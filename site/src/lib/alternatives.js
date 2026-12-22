@@ -2,7 +2,7 @@
 // Every rate shown comes from the pipeline, except "Your measure", which uses the pipeline's
 // own arithmetic on its inputs (lib/alternatives-view.js; tested against the pipeline).
 import { register } from "./csv.js";
-import { rate } from "./format.js";
+import { rateOf } from "./format.js";
 import * as url from "./url.js";
 import * as alt from "./alternatives-view.js";
 import { RANGES, defaultRange, panel } from "./breakdown-view.js";
@@ -21,7 +21,7 @@ const el = (tag, attrs = {}, ...kids) => {
   node.append(...kids);
   return node;
 };
-const fmt = (v) => (v === null || v === undefined ? "–" : rate(v));
+const fmt = (v, k = "yy") => rateOf(k, v);
 const KEYS = Object.keys(alt.RATES);
 
 const cats = new Map(data.categories.map((c) => [c.id, c]));
@@ -63,7 +63,7 @@ function draw() {
     pick.addEventListener("click", () => choose(r.id));
     const name = el("th", { scope: "row", class: "cat" }, el("div", { class: "measure" }, pick, el("span", { class: "explain", text: r.explain })));
     body.push(el("tr", { class: state.row === r.id ? "chosen" : "", "data-id": r.id }, name,
-      ...KEYS.map((k) => el("td", { class: `num${k === "mm" ? " wide" : ""}${k === state.sort ? " sorted" : ""}`, text: fmt(r.rate[k]) }))));
+      ...KEYS.map((k) => el("td", { class: `num${k === "mm" ? " wide" : ""}${k === state.sort ? " sorted" : ""}`, text: fmt(r.rate[k], k) }))));
   }
   byId("alt-table").tBodies[0].replaceChildren(...body);
   for (const th of byId("alt-table").tHead.querySelectorAll("th[aria-sort]")) {
@@ -106,7 +106,7 @@ function toggle(id, on) {
 }
 function resultRows() {
   const core = alt.rows(data).find((r) => r.id === "core");
-  const row = (name, values, cls = "") => el("tr", { class: cls }, el("th", { scope: "row", class: "cat", text: name }), ...KEYS.map((k) => el("td", { class: "num", text: fmt(values[k]) })));
+  const row = (name, values, cls = "") => el("tr", { class: cls }, el("th", { scope: "row", class: "cat", text: name }), ...KEYS.map((k) => el("td", { class: "num", text: fmt(values[k], k) })));
   if (!state.outs.size) return [row("Your measure: nothing left out yet", {}, "yours"), row(core.name, core.rate)];
   if (!customData) {
     load("pce-custom.json").then((d) => { customData = d; drawOwn(); });
@@ -196,7 +196,7 @@ function drawPanel() {
   byId("alt-detail-title").textContent = row.name;
   byId("alt-detail-explain").textContent = row.explain;
   // all four rates here, so phones (which hide m/m in the table) still see it
-  byId("alt-detail-facts").replaceChildren(...KEYS.flatMap((k) => [el("dt", { text: alt.RATES[k] }), el("dd", { text: `${fmt(row.rate[k])}%` })]));
+  byId("alt-detail-facts").replaceChildren(...KEYS.flatMap((k) => [el("dt", { text: alt.RATES[k] }), el("dd", { text: `${fmt(row.rate[k], k)}%` })]));
   for (const b of document.querySelectorAll("#alt-rates button")) b.setAttribute("aria-pressed", String(b.value === state.rate));
   for (const b of document.querySelectorAll("#alt-ranges button")) b.setAttribute("aria-pressed", String(b.value === range));
   byId("alt-detail-compare").value = state.compare;

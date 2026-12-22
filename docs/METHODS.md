@@ -251,6 +251,11 @@ and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's ra
 
 ## Words on the page
 
+Rates show one decimal, except m/m, which shows two (monthly changes are small). A value that
+rounds to zero shows no sign: "0.00", never "−0.00" or "+0.00". Months an agency never
+published (for example the October 2025 CPI) are labeled on the charts, from
+`known_gaps` in `config/sources.yaml`.
+
 Generated text states facts only: names, months and numbers. A test rejects verdict words.
 Interpretation is written by hand in `notes/` and shown as "My read" only when its date is the
 date of the latest release in the data, from `config/release_calendar.yaml`.

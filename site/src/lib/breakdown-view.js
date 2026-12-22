@@ -1,8 +1,10 @@
 // PCE breakdown page: which rows show, in what order, and the text around the table.
 // Pure functions of pce_breakdown.json and the settings. The browser computes no new numbers:
 // every value shown comes from the pipeline (AGENTS.md rule 9).
-import { rate } from "./format.js";
+import { rate, signed } from "./format.js";
 
+/** "By month" shows at most this many months. */
+export const MAX_MONTHS = 12;
 export const RATES = { yy: "y/y", "6m": "6m ann.", "3m": "3m ann.", mm: "m/m" };
 export const BARS = { contribution: "Contribution", change: "Change from last month" };
 // Rows the table can start from; their names come from the data.
@@ -140,7 +142,7 @@ export function allOpen(idx, from) {
 /** Decimals of a rate in "By month": two on m/m, so the 0.17% reference can be told apart. */
 export const monthDigits = (key) => (key === "mm" ? 2 : 1);
 /** A rate as "By month" shows it. */
-export const monthText = (v, key) => (v === null || v === undefined ? "–" : Number(v.toFixed(monthDigits(key))).toFixed(monthDigits(key)).replace("-", "−").replace(/^−(0\.0+)$/, "$1"));
+export const monthText = (v, key) => rate(v, monthDigits(key));
 
 /** "By month" color, decided on the number as displayed: above the 2% reference for the rate
  * (its monthly pace for m/m), falling (below zero), or nothing in between. So 2.0 and 0.0 get
@@ -165,7 +167,7 @@ export function legend(data, key) {
 }
 
 /** Signed points; m/m contributions are small, so `digits` can be 3. */
-const points = (v, digits = 2) => (v === null || v === undefined ? "–" : `${v < 0 ? "−" : v > 0 ? "+" : ""}${Math.abs(v).toFixed(digits)}`);
+const points = (v, digits = 2) => signed(v, digits);
 export const digitsFor = (s) => (s.rate === "mm" ? 3 : 2);
 export { points };
 

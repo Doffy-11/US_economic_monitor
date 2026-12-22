@@ -23,7 +23,7 @@ const inRange = (lo, hi) => (v) => /^-?\d+(\.\d+)?$/.test(v ?? "") && Number(v) 
 const state = {
   pace: (() => { const v = url.get("path-pace", inRange(PACE.min, PACE.max), null); return v === null ? null : Number(v); })(),
   target: Number(url.get("path-target", inRange(TARGET.min, TARGET.max), String(page.goal))),
-  index: url.get("path-index", ["cpi_core", "pce_core"], "cpi_core"),
+  index: url.get("path-index", ["pce_core", "cpi_core"], "pce_core"),
 };
 
 /** Scenario lines and paces for one index, from the browser arithmetic. */
@@ -78,6 +78,7 @@ function scenarios(panel, m) {
       fig.reference([page.goal]),
       Plot.ruleX(hover, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
       ...items.map((s) => fig.line(s.rows, { x: "date", y: (r) => r.value ?? NaN }, s)),
+      ...fig.unpublished(page.unpublished[state.index.split("_")[0]], (k) => new Date(`${k}-15T00:00:00Z`) >= history[0].date, (k) => new Date(`${k}-15T00:00:00Z`), month),
       fig.legend(items, points, items.map((s) => [s.rows.at(-1).date, s.rows.at(-1).value]), 13, 8, true),
       fig.gridLabels((d) => rate(d).replace(/\.0$/, "")),
     ],
@@ -108,7 +109,7 @@ function custom() {
 }
 
 function drawAll() {
-  url.set("path-index", state.index, "cpi_core");
+  url.set("path-index", state.index, "pce_core");
   sync([state.pace === null ? "" : `pace ${two(state.pace)}%`, `target ${state.target}%`].filter(Boolean));
   const required = fillTable();
   const m = page.measures[state.index];

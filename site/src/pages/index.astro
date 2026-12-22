@@ -2,22 +2,22 @@
 import Page from "../layouts/Page.astro";
 import ReleaseNote from "../components/ReleaseNote.astro";
 import { readJson } from "../lib/data.js";
-import { month, rate, shortMonth } from "../lib/format.js";
+import { day, month, points, rate, rateOf, shortMonth } from "../lib/format.js";
 import { LABELS, short } from "../lib/labels.js";
 import * as overview from "../lib/overview.js";
 import { TOPICS } from "../lib/topics.js";
 
-// What each page answers, one line each, in sidebar order.
+// One short line per page, in sidebar order.
 const ANSWERS = {
-  pulse: "How fast are prices rising, over one month, three months, six months and a year?",
-  breakdown: "Which PCE categories, down to the finest item, are rising fastest, and how much each adds to PCE inflation?",
-  alternatives: "How does inflation look when measured other ways, or with categories of your choice left out?",
-  gauges: "What do measures that set aside the largest price swings show?",
-  moved: "Which items added most to this month’s change, compared with their recent average?",
-  breadth: "How much of core spending has inflation above 3%, 5% or 7%, and how much is speeding up?",
-  path: "What monthly pace would bring the 12-month rate to 2%, and when?",
-  notes: "What did the author write about the latest release?",
-  methods: "How is each number built, and what does each rate label mean?",
+  pulse: "CPI and PCE at m/m, 3m ann., 6m ann. and y/y",
+  breakdown: "Every PCE category: rate, share and contribution",
+  alternatives: "Other ways to measure PCE, or make your own",
+  gauges: "Median, trimmed mean and simple splits",
+  moved: "Contributions this month against the prior 12 months",
+  breadth: "Share of spending above 3%, 5% and 7%",
+  path: "The monthly pace that brings y/y to 2%",
+  notes: "The author's note on each release",
+  methods: "How each number is built; rate labels",
 };
 
 const release = readJson("release.json");
@@ -25,6 +25,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const pulse = TOPICS.find((t) => t.id === "pulse");
 const rows = overview.rows(readJson("rates.json"));
 const keys = overview.columns();
+const rates = readJson("rates.json");
+const moved = overview.topMoved(readJson("contributions.json"));
+const series = overview.pceYears(rates);
+const movedPage = TOPICS.find((t) => t.id === "moved");
+const next = release.next;
 ---
 <Page topic="overview" title="Overview">
   <section id="overview" class="topic-page">
@@ -41,7 +46,7 @@ const keys = overview.columns();
             {rows.map((r) => (
               <tr class:list={{ core: r.id.endsWith("core") }}>
                 <th scope="row"><a href={`${base}${pulse.path}?${new URLSearchParams({ ...(r.id.startsWith("pce") ? { "pulse-index": "pce" } : {}), ...(r.id.endsWith("headline") ? { "pulse-measure": "headline" } : {}) })}`.replace(/\?$/, "")}>{r.name}</a></th>
-                {r.values.map((v) => <td>{rate(v)}</td>)}
+                {r.values.map((v, i) => <td>{rateOf(keys[i], v)}</td>)}
                 <td><span class="long-month">{month(r.asOf)}</span><span class="short-month">{shortMonth(r.asOf)}</span></td>
               </tr>
             ))}
@@ -50,14 +55,43 @@ const keys = overview.columns();
       </div>
     </div>
     <p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens Inflation rates.</p>
-    <h3 class="section-title">Pages</h3>
-    <div class="table-panel">
-      <ul class="answers">
-        {TOPICS.filter((t) => ANSWERS[t.id]).map((t) => <li><a href={`${base}${t.path}`}>{t.label}</a>: {ANSWERS[t.id]}</li>)}
-      </ul>
+
+    <div class="overview-grid">
+      <div class="chart-panel overview-chart">
+        <h3>Headline and core PCE, y/y</h3>
+        <p class="subtitle">Percent, monthly, {month(series[0].month)} to {month(series.at(-1).month)}; the gray line is {rates.goal}%.</p>
+        <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
+      </div>
+
+      <div class="overview-side">
+        <div class="table-panel">
+          <h3 class="panel-title">What moved, {month(moved.as_of)}</h3>
+          <p class="subtitle">Largest contributions to headline PCE m/m ({rateOf("mm", moved.total)}%), percentage points.</p>
+          <ol class="moved-list">
+            {moved.items.map((c) => <li><span>{c.name}</span><span class="num">{points(c.now, true)}</span></li>)}
+          </ol>
+          <p class="more"><a href={`${base}${movedPage.path}`}>All contributions</a></p>
+        </div>
+        <div class="table-panel">
+          <h3 class="panel-title">Next releases</h3>
+          <dl class="next-list">
+            {[["cpi", "CPI"], ["pce", "PCE"]].map(([k, l]) => <><dt>{l}{next[k] ? `, ${month(next[k].reference)}` : ""}</dt><dd>{next[k] ? day(next[k].date) : "not yet scheduled"}</dd></>)}
+          </dl>
+          <p class="subtitle">From the BLS and BEA release schedules.</p>
+        </div>
+      </div>
     </div>
+
+    <h3 class="section-title">Pages</h3>
+    <ul class="page-links">
+      {TOPICS.filter((t) => ANSWERS[t.id]).map((t) => <li><a href={`${base}${t.path}`}>{t.label}</a><span>{ANSWERS[t.id]}</span></li>)}
+    </ul>
   </section>
   <ReleaseNote release={release} />
+  <script type="application/json" id="overview-data" set:html={JSON.stringify({ goal: rates.goal, rows: series }).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/overview-chart.js";
+  </script>
   <script>
     import { redirect } from "../lib/topics.js";
     const target = redirect(location.search, location.hash);

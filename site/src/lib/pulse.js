@@ -1,5 +1,5 @@
 // Text of the Pulse section. Facts only: numbers, months and names, never a judgment.
-import { list, longMonth, month, rate } from "./format.js";
+import { list, longMonth, month, rate, rateOf } from "./format.js";
 import { HORIZON_KEY, short, spelled } from "./labels.js";
 
 export const HORIZONS = [1, 3, 6, 12];
@@ -21,12 +21,12 @@ export function readings(file) {
 export const quarterEnd = (q) => `${q.slice(0, 4)}-${String(Number(q[5]) * 3).padStart(2, "0")}`;
 export const quarterName = (q) => `Q${q[5]} ${q.slice(0, 4)}`;
 
-const say = (value) => (value === null ? "not available" : `${rate(value)}%`);
+const say = (value, h) => (value === null ? "not available" : `${rateOf(h, value)}%`);
 
 /** The first line of the page: labels spelled out once, for the first index, then short. */
 export function facts(data) {
   const parts = [data.cpi_core, data.pce_core].map(
-    (x, i) => `${x.name}, ${longMonth(x.asOf)}: ${HORIZONS.map((h) => `${(i ? short : spelled)(HORIZON_KEY[h])} ${say(x.latest[h])}`).join("; ")}`,
+    (x, i) => `${x.name}, ${longMonth(x.asOf)}: ${HORIZONS.map((h) => `${(i ? short : spelled)(HORIZON_KEY[h])} ${say(x.latest[h], h)}`).join("; ")}`,
   );
   return `${parts.join(". ")}.`;
 }

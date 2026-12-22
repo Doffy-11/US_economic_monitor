@@ -312,6 +312,16 @@ def release_dates(as_of: dict, calendar: dict) -> dict:
     return {**dates, "latest": None if None in dates.values() else max(dates.values())}
 
 
+def next_releases(as_of: dict, calendar: dict) -> dict:
+    """The next scheduled release of each index: the first month after the one shown.
+    {family: {reference, date}}, or None when the calendar has no later month."""
+    out = {}
+    for family in ("cpi", "pce"):
+        later = sorted((r for r in calendar[family] if r["reference"] > as_of[family]), key=lambda r: r["reference"])
+        out[family] = {"reference": later[0]["reference"], "date": later[0]["date"].isoformat()} if later else None
+    return out
+
+
 def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict, licences: dict, page: dict) -> None:
     """pce_breakdown.json for the page and pce_breakdown.csv with the latest month of every row."""
     cfg = categories["pce_breakdown"]
@@ -414,7 +424,10 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
     write_rates(pulse, folder, stamp, licences, page)
     as_of = {f: max(m for m, r in pulse[f"{f}_core"]["months"].items() if r[1] is not None) for f in ("cpi", "pce")}
     write(folder / "release.json", json.dumps({
-        **stamp, "as_of": as_of, "released": release_dates(as_of, calendar), "author": page["author"], "repository": page["repository"],
+        **stamp, "as_of": as_of, "released": release_dates(as_of, calendar), "next": next_releases(as_of, calendar),
+        # months an agency never published, with the reason, for labels on the charts
+        "unpublished": {f: {m: why for m, why in (sources["known_gaps"].get(f) or {}).items()} for f in ("cpi", "pce")},
+        "author": page["author"], "repository": page["repository"],
         "disclaimer": page["disclaimer"], "domain": page["domain"],
         "attribution": {k: v["attribution"] for k, v in sources["licences"].items()}}, indent=2) + "\n")
     write_breadth(spread, folder, stamp, licences, page)

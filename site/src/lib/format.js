@@ -1,11 +1,25 @@
 const NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/** One decimal, with a true minus sign. A missing value is an en dash. */
-export function rate(value) {
+/** A rate: one decimal (two with `digits` 2), a true minus sign, and no sign on a value that
+ * rounds to zero, so never "−0.0" or "−0.00". A missing value is an en dash. */
+export function rate(value, digits = 1) {
   if (value === null || value === undefined) return "–";
-  const text = Math.abs(value).toFixed(1);
-  return value < 0 && text !== "0.0" ? `−${text}` : text;
+  const text = Math.abs(value).toFixed(digits);
+  return value < 0 && Number(text) !== 0 ? `−${text}` : text;
+}
+
+/** Decimals for a rate: two for m/m (key "mm", horizon 1 or "m/m"), one for the others. */
+export const digitsOf = (key) => (key === "mm" || key === 1 || key === "1" || key === "m/m" ? 2 : 1);
+/** A rate at its own precision: m/m with two decimals, the others with one. */
+export const rateOf = (key, value) => rate(value, digitsOf(key));
+
+/** A signed value (+ or −) with `digits` decimals; one that rounds to zero has no sign: "0.00". */
+export function signed(value, digits = 2) {
+  if (value === null || value === undefined) return "–";
+  const text = Math.abs(value).toFixed(digits);
+  if (Number(text) === 0) return text;
+  return `${value < 0 ? "−" : "+"}${text}`;
 }
 
 export const rounded = (value) => Number(value.toFixed(1));
@@ -30,7 +44,7 @@ export const shift = (key, by) => {
 /** Percentage points: two decimals, because monthly contributions are small. */
 export function points(value, sign = false) {
   const text = Math.abs(value).toFixed(2);
-  if (text === "0.00") return text;
+  if (Number(text) === 0) return text;
   return (value < 0 ? "−" : sign ? "+" : "") + text;
 }
 
