@@ -32,7 +32,7 @@ Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.brow
 | Settings take at most two rows, plus the dates, at 1440 px | S |
 | Settings behind "More options" show when they are not at their default | S |
 | No table appears on two pages | by hand |
-| No empty panel and no inactive control | S |
+| No empty panel and no inactive control; while data load, the panel says "Loading …" | S |
 | Every dash has a reason, in the cell and in words | P; new tables by hand |
 | A link restores the view; an old address or setting opens the same view | S, B, P |
 

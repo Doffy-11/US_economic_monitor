@@ -167,6 +167,7 @@ function draw() {
   const past = months || state.month !== "latest";
   if (past && needHistory()) {
     showLoading(byId("alt-count"), "the months");
+    if (state.row) drawPanel(); // the panel says it is loading too
     return;
   }
   const grouped = state.sort === "groups";

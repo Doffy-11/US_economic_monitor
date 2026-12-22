@@ -19,6 +19,8 @@ const param = (page, k) => page.evaluate((x) => new URL(location.href).searchPar
 for (const name of wanted) {
   test(name, async (t) => {
     const browser = await ENGINES[name]();
+    // ONLY=words runs the checks whose name has those words
+    const step = (title, run) => (!process.env.ONLY || title.includes(process.env.ONLY) ? t.test(title, run) : null);
     const errors = [];
     const open = async (path, o = {}) => {
       const context = await browser.newContext({ viewport: { width: o.width ?? 1440, height: 900 }, acceptDownloads: true, colorScheme: o.theme ?? "light" });
@@ -30,7 +32,7 @@ for (const name of wanted) {
     };
     const done = (page) => page.context().close();
     try {
-      await t.test("opens on headline PCE alone, y/y, five years, 2% line", async () => {
+      await step("opens on headline PCE alone, y/y, five years, 2% line", async () => {
         const page = await open("chart-builder/");
         await drawn(page);
         assert.deepEqual(await tags(page), [["pce", "yy"]]);
@@ -51,7 +53,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await t.test("keyboard: search, arrows, Enter adds, Escape closes; a tag's rate, hide and remove", async () => {
+      await step("keyboard: search, arrows, Enter adds, Escape closes; a tag's rate, hide and remove", async () => {
         const page = await open("chart-builder/?chart-series=core*yy.pce*yy");
         await drawn(page);
         await page.focus("#builder-search");
@@ -82,7 +84,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await t.test("a link restores everything; Reset goes back", async () => {
+      await step("a link restores everything; Reset goes back", async () => {
         const query = "?chart-series=core*idx.cpi*3m.be5*val.atl_bie*val*h&chart-range=2020-01_2024-06&chart-base=2021-01";
         const page = await open(`chart-builder/${query}`);
         await drawn(page, 2);
@@ -103,7 +105,7 @@ for (const name of wanted) {
         await done(again);
       });
 
-      await t.test("the limit of eight, one rate for all, reasons for rates not offered, quarterly", async () => {
+      await step("the limit of eight, one rate for all, reasons for rates not offered, quarterly", async () => {
         const page = await open("chart-builder/?chart-series=core*yy.pce*yy.cpi*yy.cpi_core*yy.median*yy.trimmed*yy.goods*yy.services*yy");
         await drawn(page);
         await page.click("#builder-search");
@@ -126,7 +128,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await t.test("CSV, image and numbers table", async () => {
+      await step("CSV, image and numbers table", async () => {
         const page = await open("chart-builder/?chart-series=core*yy.ny_mct*val.be5*val");
         await drawn(page);
         const save = async (selector) => {
@@ -145,7 +147,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await t.test("Add to chart: the panel's series joins the reader's chart", async () => {
+      await step("Add to chart: the panel's series joins the reader's chart", async () => {
         const page = await open("chart-builder/?chart-series=cpi_core*yy");
         await drawn(page);
         await page.goto(`${BASE}breakdown/?breakdown-row=371`, { waitUntil: "networkidle" });
@@ -160,7 +162,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await t.test("old addresses: Inflation rates and PCE breakdown", async () => {
+      await step("old addresses: Inflation rates and PCE breakdown", async () => {
         const page = await open("inflation-rates/?pulse-index=cpi&pulse-rate=6m&pulse-range=1y");
         await page.waitForURL(/chart-builder/);
         await drawn(page);
@@ -172,7 +174,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await t.test("names look like links with a chart icon on every row; the panel is open on wide screens only", async () => {
+      await step("names look like links with a chart icon on every row; the panel is open on wide screens only", async () => {
         for (const [path, table, panel] of [["breakdown/", "#breakdown-table", "#breakdown-detail"], ["all-measures/", "#alt-table", "#alt-detail"]]) {
           const wide = await open(path);
           assert.ok(await wide.isVisible(panel), `${path} open`);
@@ -192,7 +194,7 @@ for (const name of wanted) {
         }
       });
 
-      await t.test("phone at 390 px, light and dark: no sideways scroll, letters at the line ends, 44 px targets", async () => {
+      await step("phone at 390 px, light and dark: no sideways scroll, letters at the line ends, 44 px targets", async () => {
         for (const theme of ["light", "dark"]) {
           const page = await open("chart-builder/?chart-series=core*yy.pce*yy.cpi*yy.cpi_core*yy.median*yy.trimmed*yy.goods*yy.services*yy", { width: 390, theme });
           await drawn(page);
@@ -206,7 +208,7 @@ for (const name of wanted) {
           await done(page);
         }
       });
-      await t.test("breakdown: PCE to CPI by keyboard, the link restores it, dashes give their reason, CPI items go to the chart", async () => {
+      await step("breakdown: PCE to CPI by keyboard, the link restores it, dashes give their reason, CPI items go to the chart", async () => {
         const page = await open("breakdown/");
         await page.focus('#breakdown-settings button[value="cpi"]');
         await page.keyboard.press("Enter");
@@ -238,7 +240,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await t.test("new pages: settings by keyboard, links, arrow keys on the chart, CSV, Chart builder link, 390 px in both themes", async () => {
+      await step("new pages: settings by keyboard, links, arrow keys on the chart, CSV, Chart builder link, 390 px in both themes", async () => {
         const page = await open("goods-housing-services/");
         await page.waitForSelector("#parts-chart svg");
         const file = JSON.parse(readFileSync(new URL("../../../data/processed/core_parts.json", import.meta.url)));

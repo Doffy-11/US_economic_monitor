@@ -30,7 +30,6 @@ import { catalogIds } from "../lib/builder-data.js";
     ]}>
       <label class="tool" data-setting="sort"><span class="tool-name">Sort</span><select name="sort">{Object.entries(text.SORTS).map(([v, l]) => <option value={v} selected={v === "gap"}>{l}</option>)}</select></label>
       <label class="tool"><span class="tool-name">Month</span><select id="moved-month"></select></label>
-      <span class="tool-name" id="moved-month-note" aria-live="polite"></span>
       <label class="tool" data-setting="group" slot="more"><span class="tool-name">Group</span><select id="moved-group" name="group"></select></label>
     </Toolbar>
     <figure class="main-figure">

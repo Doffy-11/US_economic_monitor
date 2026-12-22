@@ -20,17 +20,25 @@ const DATED = [["", "#overview-dates"], ["chart-builder/", "#builder-dates"], ["
 for (const name of wanted) {
   test(name, async (t) => {
     const browser = await ENGINES[name]();
+    // ONLY=words runs the checks whose name has those words
+    const step = (title, run) => (!process.env.ONLY || title.includes(process.env.ONLY) ? t.test(title, run) : null);
     const errors = [];
     const open = async (path, width = 1440, height = 900) => {
       const context = await browser.newContext({ viewport: { width, height } });
       const page = await context.newPage();
       page.on("pageerror", (e) => errors.push(`${path}: ${e.message}`));
       await page.goto(BASE + path, { waitUntil: "networkidle" });
+      // on a busy machine the scripts can run after the network goes quiet: wait until the page has
+      // drawn. A page that stays empty is not an error here; the tests below report it
+      await page.waitForFunction(() => {
+        const seen = (e) => e.getClientRects().length > 0;
+        return [...document.querySelectorAll(".plot")].filter(seen).every((p) => p.querySelector("svg")) && [...document.querySelectorAll(".dates select")].filter(seen).every((s) => s.value);
+      }, null, { timeout: 15000 }).catch(() => {});
       return page;
     };
     const done = (page) => page.context().close();
     try {
-      await t.test("dates: one control, above the chart, the same buttons, five years, From and To", async () => {
+      await step("dates: one control, above the chart, the same buttons, five years, From and To", async () => {
         await Promise.all(DATED.map(async ([path, id]) => {
           const page = await open(path);
           await page.waitForFunction((x) => [...document.querySelectorAll(".plot svg")].some((p) => document.querySelector(x).compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING), id);
@@ -63,7 +71,7 @@ for (const name of wanted) {
         }));
       });
 
-      await t.test("the panels' old links open the same months", async () => {
+      await step("the panels' old links open the same months", async () => {
         for (const [path, id] of [["breakdown/?breakdown-row=374&breakdown-range=2016", "#detail-dates"], ["all-measures/?alt-row=core&alt-range=2016", "#alt-dates"]]) {
           const page = await open(path);
           assert.equal(await page.inputValue(`${id} select[data-end="from"]`), "2016-01", path);
@@ -72,7 +80,7 @@ for (const name of wanted) {
         }
       });
 
-      await t.test("settings take two rows at most, plus the dates, at 1440 px", async () => {
+      await step("settings take two rows at most, plus the dates, at 1440 px", async () => {
         await Promise.all(PAGES.map(async (path) => {
           const page = await open(path);
           const rows = await page.$$eval(".toolbar-body", (x) => x.filter((b) => b.getClientRects().length).map((b) => new Set([...b.children].filter((e) => e.getClientRects().length && e.offsetHeight).map((e) => Math.round((e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) / 20))).size));
@@ -81,7 +89,7 @@ for (const name of wanted) {
         }));
       });
 
-      await t.test("every page at seven widths: no sideways scroll, no cut heading, column or control", async () => {
+      await step("every page at seven widths: no sideways scroll, no cut heading, column or control", async () => {
         const found = [];
         // opened as a phone and as a laptop (the panel starts open only there), then resized
         for (const widths of [WIDTHS.filter((w) => w < 1280), WIDTHS.filter((w) => w >= 1280)]) {
@@ -110,7 +118,7 @@ for (const name of wanted) {
         assert.deepEqual(found, []);
       });
 
-      await t.test("phones: every control is at least 44 px tall", async () => {
+      await step("phones: every control is at least 44 px tall", async () => {
         const found = [];
         await Promise.all(PAGES.map(async (path) => {
           const page = await open(path, 390);
@@ -122,7 +130,7 @@ for (const name of wanted) {
         assert.deepEqual([...new Set(found)], []);
       });
 
-      await t.test("no empty panel or inactive control; no signed zero; no file name", async () => {
+      await step("no empty panel or inactive control; no signed zero; no file name", async () => {
         const found = [];
         await Promise.all(PAGES.map(async (path) => {
           const page = await open(path);
@@ -141,8 +149,40 @@ for (const name of wanted) {
         assert.deepEqual(found, []);
       });
 
+      await step("while data load, every panel says so, and none is empty", async () => {
+        const found = [];
+        const month = "2025-06";
+        const paths = ["chart-builder/", "all-measures/?alt-view=months&alt-row=core", `all-measures/?alt-month=${month}&alt-row=core`, "breakdown/?breakdown-row=374", "breakdown/?breakdown-view=months&breakdown-row=374",
+          `breakdown/?breakdown-month=${month}&breakdown-row=374`, "what-moved-this-month/?moved-item=New%20motor%20vehicles", `what-moved-this-month/?moved-month=${month}`,
+          "how-widespread/?breadth-weight=equal", "how-widespread/?breadth-show=contribution", "how-widespread/?breadth-custom=4"];
+        await Promise.all(paths.map(async (path) => {
+          const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+          const page = await context.newPage();
+          // the data files are held back until the page has been looked at
+          let release;
+          const held = new Promise((r) => (release = r));
+          let asked = 0;
+          await page.route(/\/data\/.*\.json/, async (route) => { asked++; await held; await route.continue(); });
+          await page.goto(BASE + path, { waitUntil: "load" });
+          for (let i = 0; !asked && i < 100; i++) await page.waitForTimeout(50);
+          const look = () => page.evaluate(() => {
+            const seen = (e) => e.getClientRects().length > 0;
+            const plots = [...document.querySelectorAll(".plot, .detail")].filter(seen);
+            return { empty: plots.filter((p) => !p.querySelector("svg, .state-loading")).map((p) => p.id), loading: [...document.querySelectorAll(".state-loading")].filter(seen).length };
+          });
+          const before = await look();
+          if (!asked) found.push(`${path}: asked for no file`);
+          if (before.empty.length || !before.loading) found.push(`${path}: ${before.empty.length ? `empty ${before.empty}` : "nothing says it is loading"}`);
+          release();
+          await page.waitForFunction(() => ![...document.querySelectorAll(".state-loading")].some((e) => e.getClientRects().length), null, { timeout: 15000 }).catch(() => found.push(`${path}: still loading`));
+          found.push(...(await look()).empty.map((e) => `${path}: ${e} empty once loaded`));
+          await context.close();
+        }));
+        assert.deepEqual(found, []);
+      });
+
       // Safari's own setting decides whether Tab reaches links, so this runs in the other two
-      if (name !== "webkit") await t.test("keyboard: Tab reaches the page's controls, and focus always shows", async () => {
+      if (name !== "webkit") await step("keyboard: Tab reaches the page's controls, and focus always shows", async () => {
         const found = [];
         await Promise.all(PAGES.map(async (path) => {
           const page = await open(path);
@@ -165,7 +205,7 @@ for (const name of wanted) {
         assert.deepEqual([...new Set(found)], []);
       });
 
-      await t.test("Chart builder: with two series, the chart starts in the first screen at 1280 x 800", async () => {
+      await step("Chart builder: with two series, the chart starts in the first screen at 1280 x 800", async () => {
         const page = await open("chart-builder/?chart-series=core*yy.pce*yy", 1280, 800);
         const top = await page.$eval("#builder-charts .plot svg", (s) => s.getBoundingClientRect().top);
         assert.ok(top < 800 - 100, `the plot starts at ${Math.round(top)} px`);
@@ -180,7 +220,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await t.test("Breakdown: settings set under More options are in view", async () => {
+      await step("Breakdown: settings set under More options are in view", async () => {
         const page = await open("breakdown/?breakdown-bar=change");
         assert.ok(await page.isVisible('#breakdown-settings-more button[value="change"]'));
         assert.match(await page.textContent("#breakdown-settings .more-options"), /1 set/);
@@ -192,7 +232,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await t.test("Page not found: our own page, with the menu and the two links", async () => {
+      await step("Page not found: our own page, with the menu and the two links", async () => {
         const page = await open("no-such-page/");
         assert.match(await page.textContent("main h2"), /Page not found/);
         assert.ok((await page.$$("#site-nav a")).length > 10);

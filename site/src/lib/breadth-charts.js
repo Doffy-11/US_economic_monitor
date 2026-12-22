@@ -2,7 +2,7 @@
 // share with 3m ann. above y/y. The switches are kept in the address.
 import * as Plot from "@observablehq/plot";
 import { EQUAL_OFF, coverageRows, customKind, customShares, moveRows, name, percent, pick, rows, settings, valueText, viewHowto, viewNote, viewTitle, wording } from "./breadth.js";
-import { fillRows } from "./table-ui.js";
+import { fillRows, showFailed, showLoading } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
@@ -37,10 +37,8 @@ const needsMore = () => settings(state).weight === "equal" || (state.view === "a
 function loadMore() {
   moreLoading ??= fetch(`${import.meta.env.BASE_URL}data/breadth-more.json`.replace("//", "/"))
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-    .then((data) => {
-      moreFile = data;
-      redraw();
-    });
+    .then((data) => (moreFile = data))
+    .catch((e) => { moreLoading = null; throw e; }); // a failed load is forgotten, so Retry fetches again
   return moreLoading;
 }
 
@@ -51,7 +49,8 @@ let loading = null;
 function loadCustom() {
   loading ??= fetch(`${import.meta.env.BASE_URL}data/breadth-custom.json`.replace("//", "/"))
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-    .then((data) => (customFile = data));
+    .then((data) => (customFile = data))
+    .catch((e) => { loading = null; throw e; });
   return loading;
 }
 const byId = (id) => document.getElementById(id);
@@ -111,14 +110,12 @@ function draw(span) {
   const key = `${state.family}_${state.scope}`;
   const m = page.measures[key];
   const above = state.view === "above";
-  // until the counted shares or contributions arrive, the spending shares stay on screen
-  const s = needsMore() && !moreFile ? { view: state.view, weight: "spending", show: "share" } : settings({ ...state });
+  const s = settings({ ...state });
   // "Counted equally" applies to shares only: off, with the reason, when Contribution is chosen
   const equalOff = above && state.show === "contribution";
   const equalButton = byId("breadth-settings").querySelector('[data-setting="weight"] button[value="equal"]');
   equalButton.disabled = equalOff;
   byId("breadth-equal-off").hidden = !equalOff;
-  if (needsMore() && !moreFile) loadMore();
   const more = moreFile ? moreFile.measures[key] : null;
   const custom = above && state.custom !== null && customFile ? customShares(customFile, key, state.custom, customKind(s)) : null;
   const extra = custom ? { threshold: state.custom, values: custom } : null;
@@ -138,6 +135,16 @@ function draw(span) {
   byId("breadth-note").textContent = viewNote(state.view, s);
   byId("breadth-settings").querySelector('[data-setting="show"]').hidden = !above;
   byId("breadth-source").textContent = m.family === "cpi" ? "U.S. Bureau of Labor Statistics" : "U.S. Bureau of Economic Analysis";
+  // numbers of another setting never stand under this one's title: "Loading…" until they arrive
+  const waiting = needsMore() && !moreFile ? loadMore : above && state.custom !== null && !customFile ? loadCustom : null;
+  if (waiting) {
+    const plot = byId("breadth-chart").querySelector(".plot");
+    byId("breadth-chart").querySelector(".chart-readout")?.replaceChildren();
+    byId(`${plot.id}-numbers`)?.replaceChildren();
+    showLoading(plot, "the shares");
+    waiting().then(redraw, () => showFailed(plot, redraw, "the shares"));
+    return;
+  }
   if (above) {
     const lines = T.map((t, i) => ({ key: `t${i}`, label: `at or above ${t}%` }));
     if (custom) lines.push({ key: "custom", label: `at or above ${state.custom}%` });
@@ -169,12 +176,8 @@ const shown = byId("breadth-custom-value");
 function setCustom(value) {
   state.custom = value;
   url.set("breadth-custom", value === null ? null : String(value), null);
-  shown.textContent = value === null ? "not set" : customFile ? `${value}%` : `${value}% (loading)`;
-  if (value === null) return redraw();
-  loadCustom().then(() => {
-    shown.textContent = `${state.custom}%`;
-    redraw();
-  }, () => (shown.textContent = "could not load the data"));
+  shown.textContent = value === null ? "not set" : `${value}%`;
+  redraw();
 }
 slider.addEventListener("input", () => setCustom(Number(slider.value)));
 byId("breadth-custom-reset").addEventListener("click", () => {
