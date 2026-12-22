@@ -2,7 +2,6 @@ import pytest
 
 from pipeline import config
 from pipeline.measures import contributions as c
-from pipeline.measures import rates
 from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
 
@@ -86,10 +85,6 @@ def test_every_component_has_a_distinct_label():
         labels = [i.get("short", i["name"]) for g in index["groups"].values() for i in g["components"]]
         assert len(labels) == len(set(labels))
         assert max(map(len, labels)) <= 40
-
-
-def test_reference_average_is_a_compound_rate():
-    assert rates.average({"2014-12": 100.0, "2019-12": 110.0}, [2015, 2019]) == pytest.approx((1.1**0.2 - 1) * 100)
 
 
 def test_marker_needs_both_the_range_and_the_threshold():

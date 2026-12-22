@@ -14,7 +14,7 @@ test("the tree: 334 rows, 222 at the lowest level, PCE at the top", () => {
   assert.equal(data.rows.filter((r) => !idx.kids.has(r.id)).length, 222);
   assert.deepEqual(idx.kids.get("1"), ["73", "371", "374"]);
   assert.deepEqual(idx.kids.get("374"), ["375", "153", "xh"]);
-  assert.deepEqual(view.trail(idx, "116"), ["PCE", "Energy", "Gasoline and other energy goods", "Motor vehicle fuels, lubricants, and fluids", "Lubricants and fluids"]);
+  assert.deepEqual(view.trail(idx, "116"), ["PCE", "Energy", "Gasoline and other fuels", "Motor fuel and fluids", "Lubricants and fluids"]);
 });
 
 test("nested: the start row and the children of open rows, in BEA order", () => {
@@ -40,38 +40,96 @@ test("ranked: the lowest-level rows under the start row, sorted, with the pipeli
   for (const r of csv.rows) assert.deepEqual([r[5], r[6]], [source[r[0]].rate["6m"], source[r[0]].contribution["6m"]]);
 });
 
-test("search keeps the matches and the way to them", () => {
+test("search keeps the matches and the way to them, by plain name, BEA name or line", () => {
   const rows = view.visible(data, idx, base, new Set(), "eggs");
-  assert.deepEqual(rows.map((r) => r.row.name), ["PCE", "Food and drink at home", "Food and nonalcoholic beverages purchased for off-premises consumption", "Food purchased for off-premises consumption", "Milk, dairy products, and eggs", "Eggs"]);
+  assert.deepEqual(rows.map((r) => r.row.name), ["PCE", "Food at home", "Food and nonalcoholic drinks at home", "Food at home, excluding drinks", "Milk, dairy products, and eggs", "Eggs"]);
   assert.equal(view.visible(data, idx, base, new Set(), "153").at(-1).row.name, "Housing");
+  // BEA's official name finds the plain one
+  assert.equal(view.visible(data, idx, base, new Set(), "imputed rental of owner").at(-1).row.name, "Owners' housing (imputed rent)");
+  assert.ok(view.visible(data, idx, base, new Set(), "tenant rent").some((r) => r.row.bea === "Rental of tenant-occupied nonfarm housing"));
 });
 
-test("by month colours: above the 2% reference for the rate, falling, or nothing", () => {
+test("plain names, with BEA's official name kept", () => {
+  const name = (id) => idx.byId.get(id).name;
+  assert.deepEqual(["73", "99", "160", "154"].map(name), ["Food at home", "Alcohol at home", "Owners' housing (imputed rent)", "Tenant rent"]);
+  assert.equal(idx.byId.get("160").bea, "Imputed rental of owner-occupied nonfarm housing");
+  for (const r of data.rows) assert.doesNotMatch(r.bea ?? "", /\(\d/, r.id); // no cross-references
+  assert.deepEqual(view.STARTS.map((id) => view.startName(idx, id)), ["All PCE", "Food at home", "Energy", "Core goods", "Housing", "Core services excluding housing"]);
+});
+
+test("bars: one scale for all visible rows, never clipped, lengths proportional", () => {
+  const rows = view.visible(data, idx, base, view.defaultOpen(idx, "1"));
+  const values = rows.map((r) => view.barValue(r.row, base));
+  const scale = view.barScale(values);
+  const box = (id) => view.barBox(idx.byId.get(id).contribution.yy, scale);
+  // PCE (3.84 pp) is longer than core PCE (2.91 pp), in proportion
+  assert.equal(idx.byId.get("1").contribution.yy.toFixed(2), "3.84");
+  assert.equal(idx.byId.get("374").contribution.yy.toFixed(2), "2.91");
+  assert.ok(Math.abs(box("1").width / box("374").width - idx.byId.get("1").contribution.yy / idx.byId.get("374").contribution.yy) < 1e-9);
+  assert.ok(box("1").width > box("374").width);
+  for (const v of values) {
+    const b = view.barBox(v, scale);
+    assert.ok(b.left >= -1e-9 && b.left + b.width <= 100 + 1e-9, `clipped: ${v}`);
+    assert.ok(Math.abs(b.width - (Math.abs(v) / scale.span) * 100) < 1e-9);
+  }
+  // all positive: bars start at the left edge; with negatives, room is left for them
+  assert.equal(scale.zero, 0);
+  assert.equal(box("1").left, 0);
+  const mixed = view.barScale([3, -1]);
+  assert.equal(mixed.zero, 0.25);
+  assert.deepEqual(view.barBox(-1, mixed), { left: 0, width: 25 });
+  assert.deepEqual(view.barBox(3, mixed), { left: 25, width: 75 });
+});
+
+test("the share column is the share at the start of the window: share x rate = contribution", () => {
+  for (const key of Object.keys(view.RATES)) {
+    for (const r of data.rows) {
+      const share = view.shareValue(r, { rate: key });
+      if (share === null || r.rate[key] === null || r.contribution[key] === null) continue;
+      assert.ok(Math.abs((share * r.rate[key]) / 100 - r.contribution[key]) < 1e-4, `${r.id} ${key}`);
+    }
+  }
+});
+
+test("by month colors follow the number as displayed: above the 2% reference, falling, or nothing", () => {
   // the reference comes from the pipeline: 2% a year, and for m/m its monthly pace
   assert.equal(file.goal, 2);
   for (const key of ["yy", "6m", "3m"]) assert.equal(file.reference[key], 2);
   assert.ok(Math.abs((1 + file.reference.mm / 100) ** 12 - 1.02) < 1e-5);
   assert.equal(file.reference.mm.toFixed(2), "0.17");
-  assert.equal(view.tone(2.1, 2), "above");
-  assert.equal(view.tone(2, 2), "");
-  assert.equal(view.tone(0.5, 2), "");
-  assert.equal(view.tone(0, 2), "");
-  assert.equal(view.tone(-0.1, 2), "falling");
-  assert.equal(view.tone(0.18, file.reference.mm), "above");
-  assert.equal(view.tone(0.16, file.reference.mm), "");
-  assert.equal(view.tone(null, 2), "");
-  assert.deepEqual(view.legend(file, "mm"), { above: "Prices rising above 0.17% m/m, the monthly pace of 2% a year", falling: "Prices falling", between: "No colour: in between" });
+  // the same rule at every rate: shown as 2.0 or 0.0, no color
+  for (const key of ["yy", "6m", "3m"]) {
+    assert.equal(view.tone(2.1, 2, key), "above");
+    assert.equal(view.tone(2.04, 2, key), "");
+    assert.equal(view.monthText(2.04, key), "2.0");
+    assert.equal(view.tone(2.06, 2, key), "above"); // shown as 2.1
+    assert.equal(view.tone(0.5, 2, key), "");
+    assert.equal(view.tone(-0.04, 2, key), "");
+    assert.equal(view.monthText(-0.04, key), "0.0");
+    assert.equal(view.tone(-0.06, 2, key), "falling"); // shown as −0.1
+  }
+  // m/m: two decimals, so 0.17 (the monthly pace of 2%) is told apart from 0.18
+  const ref = file.reference.mm;
+  assert.equal(view.monthText(0.171, "mm"), "0.17");
+  assert.equal(view.tone(0.171, ref, "mm"), "");
+  assert.equal(view.tone(0.176, ref, "mm"), "above");
+  assert.equal(view.tone(-0.004, ref, "mm"), "");
+  assert.equal(view.monthText(-0.004, "mm"), "0.00");
+  assert.equal(view.tone(-0.006, ref, "mm"), "falling");
+  assert.equal(view.tone(null, 2, "yy"), "");
+  // every cell: colored exactly when its displayed number says so
+  for (const key of Object.keys(view.RATES)) {
+    for (const r of file.rows) for (const v of r.recent[key]) {
+      if (v === null) continue;
+      const shown = Number(view.monthText(v, key).replace("−", "-"));
+      const expected = shown > Number(file.reference[key].toFixed(view.monthDigits(key))) ? "above" : shown < 0 ? "falling" : "";
+      assert.equal(view.tone(v, file.reference[key], key), expected);
+    }
+  }
+  assert.deepEqual(view.legend(file, "mm"), { above: "Prices rising above 0.17% m/m, the monthly pace of 2% a year", falling: "Prices falling", between: "No color: in between" });
   assert.equal(view.legend(file, "yy").above, "Prices rising above 2%");
   assert.equal(view.referenceLabel(file, "mm"), "2% a year");
   assert.equal(view.referenceLabel(file, "3m"), "2%");
-});
-
-test("the latest reading follows the settings and states facts", () => {
-  const text = view.reading(data, idx, base).join(" ");
-  assert.match(text, /^In October 2026, PCE prices rose 3\.8% \(y\/y\)\. By part, food and drink at home contributed [+−]\d\.\d\d; energy .*; core PCE .* percentage points of PCE\.$/);
-  assert.match(view.reading(data, idx, { ...base, from: "371", bar: "change" }).join(" "), /^In October 2026, energy prices rose 22\.5% \(y\/y\)\. By part, .* contributed, compared with last month, /);
-  assert.doesNotMatch(text, /normal/i);
-  assert.doesNotMatch(text, /strong|weak|hot|cool|worr|good|bad/i);
 });
 
 const historyFile = readJson("pce_breakdown_history.json");

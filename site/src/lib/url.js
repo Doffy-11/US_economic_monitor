@@ -7,7 +7,7 @@ export const NAMES = [
   "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view", "breadth-weight", "breadth-show",
   "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-range", "breakdown-compare",
-  "alt-rate", "alt-order", "alt-compare", "alt-row", "alt-range", "alt-out",
+  "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out",
   "path-pace", "path-target", "path-index",
   "gauges-range", "gauges-series", "gauges-index", "gauges-rate",
 ];

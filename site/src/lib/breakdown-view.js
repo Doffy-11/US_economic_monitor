@@ -1,11 +1,13 @@
 // PCE breakdown page: which rows show, in what order, and the text around the table.
 // Pure functions of pce_breakdown.json and the settings. The browser computes no new numbers:
 // every value shown comes from the pipeline (AGENTS.md rule 9).
-import { longMonth, rate } from "./format.js";
+import { rate } from "./format.js";
 
 export const RATES = { yy: "y/y", "6m": "6m ann.", "3m": "3m ann.", mm: "m/m" };
 export const BARS = { contribution: "Contribution", change: "Change from last month" };
-export const STARTS = { 1: "All PCE", 73: "Food and drink at home", 371: "Energy", 375: "Core goods", 153: "Housing", xh: "Core services excluding housing" };
+// Rows the table can start from; their names come from the data.
+export const STARTS = ["1", "73", "371", "375", "153", "xh"];
+export const startName = (idx, id) => (id === "1" ? "All PCE" : idx.byId.get(id).name);
 export const ORDERS = { bea: "BEA order", bar: "Largest bar", rate: "Fastest rate", change: "Largest change from last month" };
 // An array, not an object: a numeric key ("2016") would be listed first.
 export const RANGES = [["2y", "2 years"], ["5y", "5 years"], ["2016", "Since 2016"], ["all", "All"]];
@@ -13,7 +15,7 @@ export const COMPARES = { none: "Nothing", core: "Core PCE", parent: "The group 
 export const SETTINGS = {
   rate: { name: "breakdown-rate", values: Object.keys(RATES), fallback: "yy" },
   bar: { name: "breakdown-bar", values: Object.keys(BARS), fallback: "contribution" },
-  from: { name: "breakdown-from", values: Object.keys(STARTS), fallback: "1" },
+  from: { name: "breakdown-from", values: STARTS, fallback: "1" },
   order: { name: "breakdown-order", values: Object.keys(ORDERS), fallback: "bea" },
   layout: { name: "breakdown-layout", values: ["nested", "ranked"], fallback: "nested" },
   view: { name: "breakdown-view", values: ["bars", "months"], fallback: "bars" },
@@ -33,6 +35,26 @@ export function index(rows) {
 
 export const barValue = (row, s) => row[s.bar][s.rate];
 export const rateValue = (row, s) => row.rate[s.rate];
+/** The share a contribution uses: at the start of the window of the chosen rate. */
+export const shareValue = (row, s) => row.share_start[s.rate];
+
+/**
+ * One scale for every visible bar, so no bar is clipped and lengths are proportional to the
+ * values. Bars start at the left edge when every value is positive; room is kept on the left
+ * only for negatives. Returns {zero, span}: the zero point and the scale, as fractions.
+ */
+export function barScale(values) {
+  const vs = values.filter((v) => v !== null && v !== undefined);
+  const pos = Math.max(0, ...vs);
+  const neg = Math.max(0, ...vs.map((v) => -v));
+  const span = pos + neg || 1;
+  return { zero: neg / span, span };
+}
+/** Where one bar sits in its track, in percent: {left, width}. */
+export function barBox(value, scale) {
+  const width = (Math.abs(value) / scale.span) * 100;
+  return { left: (value >= 0 ? scale.zero * 100 : scale.zero * 100 - width), width };
+}
 
 /** "PCE › Core PCE › Core goods": where a row sits. */
 export function trail(idx, id) {
@@ -41,7 +63,8 @@ export function trail(idx, id) {
   return out;
 }
 
-const matches = (row, query) => !query || row.name.toLowerCase().includes(query) || String(row.line ?? "") === query;
+// search finds the plain name, BEA's official name, or the line number
+const matches = (row, query) => !query || row.name.toLowerCase().includes(query) || (row.bea ?? "").toLowerCase().includes(query) || String(row.line ?? "") === query;
 
 function sorter(s) {
   if (s.order === "bar") return (a, b) => Math.abs(barValue(b, s) ?? 0) - Math.abs(barValue(a, s) ?? 0);
@@ -114,12 +137,20 @@ export function allOpen(idx, from) {
   return out;
 }
 
-/** "By month" colour: above the 2% reference for the rate (its monthly pace for m/m), falling
- * (below zero), or nothing in between. `reference` comes from the pipeline. */
-export function tone(value, reference) {
+/** Decimals of a rate in "By month": two on m/m, so the 0.17% reference can be told apart. */
+export const monthDigits = (key) => (key === "mm" ? 2 : 1);
+/** A rate as "By month" shows it. */
+export const monthText = (v, key) => (v === null || v === undefined ? "–" : Number(v.toFixed(monthDigits(key))).toFixed(monthDigits(key)).replace("-", "−").replace(/^−(0\.0+)$/, "$1"));
+
+/** "By month" color, decided on the number as displayed: above the 2% reference for the rate
+ * (its monthly pace for m/m), falling (below zero), or nothing in between. So 2.0 and 0.0 get
+ * no color. `reference` comes from the pipeline. */
+export function tone(value, reference, key) {
   if (value === null || value === undefined) return "";
-  if (value > reference) return "above";
-  if (value < 0) return "falling";
+  const d = monthDigits(key);
+  const shown = Number(value.toFixed(d));
+  if (shown > Number(reference.toFixed(d))) return "above";
+  if (shown < 0) return "falling";
   return "";
 }
 
@@ -130,26 +161,8 @@ export const referenceLabel = (data, key) => `${data.goal}%${key === "mm" ? " a 
 /** The by-month legend for a rate: [above, falling, between]. */
 export function legend(data, key) {
   const pace = key === "mm" ? `above ${data.reference.mm.toFixed(2)}% m/m, the monthly pace of ${data.goal}% a year` : `above ${data.goal}%`;
-  return { above: `Prices rising ${pace}`, falling: "Prices falling", between: "No colour: in between" };
+  return { above: `Prices rising ${pace}`, falling: "Prices falling", between: "No color: in between" };
 }
-
-/** Plain sentences on the start row and its parts, for the settings. Facts only. */
-export function reading(data, idx, s) {
-  const start = idx.byId.get(s.from);
-  const label = RATES[s.rate];
-  const name = start.id === "1" ? "PCE prices" : `${lower(start.name)} prices`;
-  const word = (v) => (v === null || v === undefined ? "had no published change" : Math.abs(v) < 0.05 ? "were unchanged" : `${v > 0 ? "rose" : "fell"} ${rate(Math.abs(v))}%`);
-  const out = [`In ${longMonth(data.as_of)}, ${name} ${word(rateValue(start, s))} (${label}).`];
-  const parts = (idx.kids.get(start.id) ?? []).map((id) => idx.byId.get(id));
-  if (parts.length) {
-    const what = s.bar === "change" ? "contributed, compared with last month," : "contributed";
-    out.push(`By part, ${parts.map((p) => `${lower(p.name)} ${what} ${points(barValue(p, s), digitsFor(s))}`).join("; ")} percentage points of PCE.`);
-  }
-  return out;
-}
-
-/** Lower-case the first letter in running text, unless the word is an acronym ("PCE"). */
-const lower = (name) => (/^[A-Z]{2}/.test(name) ? name : name[0].toLowerCase() + name.slice(1));
 
 /** Signed points; m/m contributions are small, so `digits` can be 3. */
 const points = (v, digits = 2) => (v === null || v === undefined ? "–" : `${v < 0 ? "−" : v > 0 ? "+" : ""}${Math.abs(v).toFixed(digits)}`);
@@ -161,8 +174,8 @@ export function table(data, rows, s, meta = {}) {
   const source = `U.S. Bureau of Economic Analysis, Tables ${data.tables.prices} and ${data.tables.spending}; our calculation`;
   return {
     name: `pce-breakdown-${s.from}-${s.rate}-${s.bar}-${s.layout}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    columns: ["row", "BEA line", "category", "level", "share of PCE, %", `${RATES[s.rate]}`, `${BARS[s.bar]}, pp`, "month", "source", "release"],
-    rows: rows.map(({ row, level }) => [row.id, row.line ?? "", row.name, level, row.share, rateValue(row, s), barValue(row, s),
+    columns: ["row", "BEA line", "category", "level", `share of PCE at start of ${RATES[s.rate]} window, %`, `${RATES[s.rate]}`, `${BARS[s.bar]}, pp`, "month", "source", "release"],
+    rows: rows.map(({ row, level }) => [row.id, row.line ?? "", row.name, level, shareValue(row, s), rateValue(row, s), barValue(row, s),
       data.as_of, source, meta.release ?? ""]),
   };
 }

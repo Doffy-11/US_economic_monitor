@@ -129,17 +129,16 @@ def split(weight, rate, items: list[dict], total: float | None, month: str, thre
     covered = sum(w for _, w, _, _ in rows)
     shares = [100 * sum(w for _, w, year, _ in rows if year > t) / covered for t in thresholds]
     # The same, counting each category once; and the categories' contribution to the covered
-    # spending's y/y, in percentage points, weighted by spending or equally.
+    # spending's y/y, in percentage points (weighted by spending only).
     counts = [100 * sum(year > t for _, _, year, _ in rows) / len(rows) for t in thresholds]
     contrib = [sum(w * year for _, w, year, _ in rows if year > t) / covered for t in thresholds]
-    contrib_count = [sum(year for _, _, year, _ in rows if year > t) / len(rows) for t in thresholds]
     paired = [(w, year, short) for _, w, year, short in rows if short is not None]
     above = count = None
     if paired:
         above = 100 * sum(w for w, year, short in paired if short > year) / sum(w for w, _, _ in paired)
         count = 100 * sum(short > year for _, year, short in paired) / len(paired)
     return {
-        "shares": shares, "counts": counts, "contrib": contrib, "contrib_count": contrib_count, "above": above, "count_above": count, "coverage": 100 * covered / total, "total": total,
+        "shares": shares, "counts": counts, "contrib": contrib, "above": above, "count_above": count, "coverage": 100 * covered / total, "total": total,
         "missing": missing, "parents": used, "listed": listed, "categories": len(items), "paired": len(paired),
         "unpaired": [item for item, _, _, short in rows if short is None],
         "components": [{"item": item, "share": 100 * w / covered, "year": year, "short": short}
@@ -148,7 +147,7 @@ def split(weight, rate, items: list[dict], total: float | None, month: str, thre
 
 
 # Each kind of share and where its values for a reader's own threshold are kept.
-KINDS = {"shares": "custom", "counts": "custom_counts", "contrib": "custom_contrib", "contrib_count": "custom_contrib_count"}
+KINDS = {"shares": "custom", "counts": "custom_counts", "contrib": "custom_contrib"}
 
 
 def compute(data: RawData, categories: dict, page: dict) -> dict:

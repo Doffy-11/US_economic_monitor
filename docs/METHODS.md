@@ -38,8 +38,8 @@ Quarterly rates use the average index of the quarter's three months, and only qu
 all three months published: CPI has no 2025Q4, because October 2025 was never published, so it
 has no q/q ann. for 2025Q4 or 2026Q1.
 
-Each measure is shown beside its own average for 2015 to 2019: the compound yearly rate from
-December 2014 to December 2019.
+The 2015–2019 average once shown beside each measure was removed in December 2026: the page
+compares rates with the 2% reference line only, so that no past period reads as a norm.
 
 ## Contributions and what is unusual
 
@@ -93,9 +93,10 @@ Covers core CPI and core PCE, and both excluding shelter.
   categories above the threshold out of all categories with a y/y that month.
 - **Show (page setting):** the share above each threshold (default), or the contribution of the
   categories above it to the covered spending's y/y, in percentage points: the sum of share of
-  the spending covered times y/y, or, counted equally, the sum of y/y divided by the number of
-  categories. All categories together give the covered spending's weighted (or simple average)
-  y/y, close to but not the published core rate. Added so a reader can see how much of inflation,
+  the spending covered times y/y. "Counted equally" applies to shares only; contributions are
+  always weighted by spending (the equal-count version was removed in December 2026, as it has
+  no clear meaning as a contribution). All categories together give the covered spending's
+  weighted y/y, close to but not the published core rate. Added so a reader can see how much of inflation,
   not only how much of spending, comes from fast-rising categories. The check covers both:
   counted shares stay between 0 and 100%, and both fall as the threshold rises, since every
   threshold is above zero. These columns load only when the setting is first changed.
@@ -204,14 +205,14 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   (each with its own start-of-window share).
 - **2% reference.** A thin line at 2% (`goal_percent` in `config/page.yaml`) on the panel's
   time series and on the Alternative measures strips. On m/m it is drawn at the monthly pace
-  that compounds to 2% a year, (1.02)^(1/12) − 1, about 0.17%, and labelled "2% a year". The
+  that compounds to 2% a year, (1.02)^(1/12) − 1, about 0.17%, and labeled "2% a year". The
   Fed's 2% target is for total PCE over 12 months, not for each category: the page says the
   line is a reference.
-- **By month colours.** Light orange when the rate is above the 2% reference for that rate (the
-  same monthly pace on m/m); light blue when prices fell (rate below zero); no colour in between.
+- **By month colors.** Light orange when the rate is above the 2% reference for that rate (the
+  same monthly pace on m/m); light blue when prices fell (rate below zero); no color in between.
 - **Category panel.** Every month of the row at the table's rate, with the 2% reference.
 - **Removed (December 2026): each row's 2016–2019 average ("normal"),** its column, the
-  "contribution above normal" and "difference from normal" bars, and the colour bands built on
+  "contribution above normal" and "difference from normal" bars, and the color bands built on
   it. Reason: a single 2% reference is simpler to read and does not suggest that each category
   has its own target.
 - **Core services excluding housing.** BEA publishes no index for it. Over each window, its

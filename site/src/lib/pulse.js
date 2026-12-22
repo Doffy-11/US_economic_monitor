@@ -4,7 +4,7 @@ import { HORIZON_KEY, short, spelled } from "./labels.js";
 
 export const HORIZONS = [1, 3, 6, 12];
 
-/** {id: {name, asOf, average, latest: {1, 3, 6, 12}, months: [{month, 1, 3, 6, 12}], quarters}}
+/** {id: {name, asOf, latest: {1, 3, 6, 12}, months: [{month, 1, 3, 6, 12}], quarters}}
  * Horizon 1 is m/m (not annualized), 3 and 6 are annualized, 12 is y/y. */
 export function readings(file) {
   return Object.fromEntries(
@@ -12,7 +12,7 @@ export function readings(file) {
       const months = s.months.map(([key, m1, m3, m6, m12]) => ({ month: key, 1: m1, 3: m3, 6: m6, 12: m12 }));
       const latest = months.find((m) => m.month === s.as_of);
       const quarters = (s.quarters ?? []).map(([quarter, qq, yy]) => ({ quarter, month: quarterEnd(quarter), qq, yy }));
-      return [s.id, { name: s.name, asOf: s.as_of, average: s.average, latest, months, quarters }];
+      return [s.id, { name: s.name, asOf: s.as_of, latest, months, quarters }];
     }),
   );
 }
@@ -52,9 +52,4 @@ export function gapRows(paths, from, to, freq = "m") {
     return p.rows.filter((r) => r.month >= from && r.month <= to && (r.short === null || r.year === null))
       .map((r) => [p.name, month(r.month), [r.short === null && short("ann3"), r.year === null && short("yy")].filter(Boolean).join(", ")]);
   });
-}
-
-export function rowReadout(item, years) {
-  const rates = HORIZONS.map((h) => `${short(HORIZON_KEY[h])} ${rate(item.latest[h])}`).join(", ");
-  return `${item.name}: ${rates}. ${years.join("–")} average ${rate(item.average)}.`;
 }

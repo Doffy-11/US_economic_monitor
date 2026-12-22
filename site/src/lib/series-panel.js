@@ -1,7 +1,8 @@
 // The category panel's chart, shared by the PCE breakdown and Alternative measures pages: one
 // monthly series at the chosen rate (columns for m/m, a line for the others), a thin 2% reference
-// line labelled at its end (on m/m, at the monthly pace of 2% a year), and an optional thinner
-// series to compare with. Hover shows month and value.
+// line labeled at its end (on m/m, at the monthly pace of 2% a year), and an optional thinner
+// series to compare with. Hover shows month and value in a tip; the legend shows only when
+// comparing.
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
@@ -18,7 +19,7 @@ const el = (tag, attrs = {}, ...kids) => {
   return node;
 };
 
-export function drawSeries(holder, readout, keyNode, model) {
+export function drawSeries(holder, keyNode, model) {
   const width = Math.max(240, Math.floor(holder.clientWidth));
   const toDate = (m) => new Date(`${m}-01T00:00:00Z`);
   const pts = model.points.map((p) => ({ ...p, date: toDate(p.month) }));
@@ -32,7 +33,6 @@ export function drawSeries(holder, readout, keyNode, model) {
   const tick = (d) => String(Number(d.toFixed(model.kind === "columns" ? 2 : 1))).replace("-", "−");
   const byMonth = new Map(cmp.map((p) => [p.month, p.value]));
   const say = (p) => `${month(p.month)}: ${model.label} ${fmtRate(p.value)}%${model.compare ? `; ${model.compare.name} ${fmtRate(byMonth.get(p.month))}%` : ""}`;
-  const latest = pts.at(-1);
   // the panel is narrow: tick labels sit left of the plot, and dates are short
   const years = (dates[1] - dates[0]) / 31557600000;
   const xAxis = Plot.axisX({ ticks: years < 3 ? "6 months" : years < 9 ? "1 year" : "5 years", tickSize: 0, fill: "var(--muted)", fontSize: 13,
@@ -48,21 +48,19 @@ export function drawSeries(holder, readout, keyNode, model) {
     model.compare ? Plot.lineY(cmp, { x: "date", y: "value", stroke: "var(--s3)", strokeWidth: 1.25, strokeDasharray: "1.5 3" }) : null,
     ...(model.reference === null || model.reference === undefined ? [] : [
       Plot.ruleY([model.reference], { stroke: "var(--ref)", strokeWidth: 1 }),
-      // labelled in the right margin, clear of the columns and the line's end
+      // labeled in the right margin, clear of the columns and the line's end
       Plot.text([model.reference], { y: (d) => d, frameAnchor: "right", textAnchor: "start", dx: 6, text: () => model.referenceLabel, fill: "var(--muted)", fontSize: 13 }),
     ]),
     Plot.ruleX(pts, Plot.pointerX({ x: "date", stroke: "var(--line)" })),
+    Plot.tip(pts, Plot.pointerX({ x: "date", y: "value", title: say, fontSize: 13, fill: "var(--surface)", stroke: "var(--line)" })),
   ];
   const right = model.referenceLabel ? 12 + 7.5 * model.referenceLabel.length : 8;
   const chart = Plot.plot({ width, height: 220, marginLeft: 36, marginRight: right, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
     ariaLabel: `${model.title}, monthly; the numbers are in the CSV file`, x: { type: "utc", domain: dates, label: null }, y: { domain, label: null }, marks });
-  readout.textContent = latest ? say(latest) : "No published value in this period.";
-  chart.addEventListener("input", () => (readout.textContent = chart.value ? say(chart.value) : latest ? say(latest) : ""));
-  holder.replaceChildren(chart);
-  const key = [
+  holder.replaceChildren(pts.length ? chart : "No published value in this period.");
+  keyNode.replaceChildren(...(model.compare ? [
     el("span", { class: "key-item" }, el("span", { class: `key-line ${model.kind === "columns" ? "key-col" : ""}` }), ` ${model.label}`),
-    model.compare ? el("span", { class: "key-item" }, el("span", { class: "key-line key-compare" }), ` ${model.compare.name}`) : "",
-  ];
-  keyNode.replaceChildren(...key);
+    el("span", { class: "key-item" }, el("span", { class: "key-line key-compare" }), ` ${model.compare.name}`),
+  ] : []));
 }
 

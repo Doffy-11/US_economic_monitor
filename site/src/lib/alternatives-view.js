@@ -1,18 +1,18 @@
-// Alternative measures page: the table, the shared strip scale, and "Make your own".
+// Alternative measures page: the table, its sorting, the CSV, and "Make your own".
 // "Make your own" uses the pipeline's arithmetic (pipeline/measures/alternatives.py): start from
 // published PCE, or PCE excluding food, energy or both when those are left out, then take the
 // other ticked categories out by spending share at the start of each window. Tests check it
 // gives the pipeline's numbers (AGENTS.md rule 9).
-import { longMonth, rate } from "./format.js";
 
-export const RATES = { yy: "y/y", "6m": "6m ann.", "3m": "3m ann.", mm: "m/m" };
-export const ORDERS = { groups: "By group", fastest: "Fastest" };
+// table columns, left to right; the panel chooses its rate among the same four
+export const RATES = { mm: "m/m", "3m": "3m ann.", "6m": "6m ann.", yy: "y/y" };
 export const SETTINGS = {
   rate: { name: "alt-rate", values: Object.keys(RATES), fallback: "yy" },
-  order: { name: "alt-order", values: Object.keys(ORDERS), fallback: "groups" },
+  sort: { name: "alt-sort", values: ["groups", ...Object.keys(RATES)], fallback: "groups" },
   compare: { name: "alt-compare", values: ["none", "core"], fallback: "none" },
 };
 const ANNUALIZED = { 3: true, 6: true };
+const KEY = { 1: "mm", 3: "3m", 6: "6m", 12: "yy" };
 const asRate = (change, h) => (change === null ? null : ANNUALIZED[h] ? ((1 + change) ** (12 / h) - 1) * 100 : change * 100);
 
 /** Change of `base` without the parts: parts are [share of base at the start, change]. */
@@ -42,12 +42,12 @@ function windowChange(custom, base, rest, w) {
   return leaveOut(changeBase, parts);
 }
 
-/** {base, rest, rate: {3m, 6m, yy}} of PCE with the `outs` categories left out. */
+/** {base, rest, rate: {mm, 3m, 6m, yy}} of PCE with the `outs` categories left out. */
 export function custom(customData, outs) {
   const { base, rest } = baseFor(customData, outs);
   const out = { base, rest, rate: {} };
   customData.windows.forEach(([, h], w) => {
-    out.rate[{ 3: "3m", 6: "6m", 12: "yy" }[h]] = asRate(windowChange(customData, base, rest, w), h);
+    out.rate[KEY[h]] = asRate(windowChange(customData, base, rest, w), h);
   });
   return out;
 }
@@ -55,33 +55,18 @@ export function custom(customData, outs) {
 /** Every row, with its group, in page order. */
 export const rows = (data) => data.groups.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.id, groupLabel: g.label })));
 
-/** One scale for every strip: all y/y, 6m ann., 3m ann., and the 2% reference. */
-export function stripDomain(data, extra = []) {
-  const values = [...rows(data).flatMap((r) => [r.rate.yy, r.rate["6m"], r.rate["3m"]]), ...extra, data.goal].filter((v) => v !== null && v !== undefined);
-  return [Math.floor(Math.min(...values)), Math.ceil(Math.max(...values))];
+/** Rows in the chosen order: grouped as published, or fastest first at one rate. */
+export function sorted(data, sort) {
+  const all = rows(data);
+  if (sort === "groups") return all;
+  return [...all].sort((a, b) => (b.rate[sort] ?? -Infinity) - (a.rate[sort] ?? -Infinity));
 }
 
-const signed = (v) => `${v < 0 ? "−" : ""}${Math.abs(v)}`;
-/** The strip column's header: its scale. */
-export const scaleLabel = ([lo, hi]) => `On one scale, ${signed(lo)} to ${signed(hi)}%`;
-
-/** Plain sentences on the spread of the measures at the chosen rate. Facts only. */
-export function reading(data, s) {
-  const key = s.rate;
-  const all = rows(data).filter((r) => r.rate[key] !== null).sort((a, b) => a.rate[key] - b.rate[key]);
-  const core = rows(data).find((r) => r.id === "core");
-  const [low, high] = [all[0], all.at(-1)];
-  return [
-    `In ${longMonth(data.as_of)}, core PCE prices rose ${rate(core.rate[key])}% (${RATES[key]}).`,
-    `Across the ${all.length} measures on this page, the ${RATES[key]} rate ran from ${rate(low.rate[key])}% (${low.name}) to ${rate(high.rate[key])}% (${high.name}).`,
-  ];
-}
-
-/** "Download this view": the rows shown, with the custom measure if any, source and release. */
+/** "Download this view": the rows in the order shown, at all four rates, with source and release. */
 export function table(data, shown, meta = {}) {
   return {
     name: "alternative-measures",
-    columns: ["group", "measure", "explanation", "y/y", "6m ann.", "3m ann.", "month", "source", "release"],
-    rows: shown.map((r) => [r.groupLabel, r.name, r.explain, r.rate.yy, r.rate["6m"], r.rate["3m"], data.as_of, r.source, meta.release ?? ""]),
+    columns: ["group", "measure", "explanation", ...Object.values(RATES), "month", "source", "release"],
+    rows: shown.map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), data.as_of, r.source, meta.release ?? ""]),
   };
 }

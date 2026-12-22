@@ -15,6 +15,7 @@ const payload = { as_of: file.as_of, months: file.months, goal: file.goal, refer
 const s = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v.fallback]));
 const idx = view.index(payload.rows);
 const opts = (o) => Object.entries(o);
+const starts = view.STARTS.map((id) => [id, view.startName(idx, id)]);
 ---
 <section id="breakdown" class="topic-page">
   <h2>PCE breakdown</h2>
@@ -26,7 +27,7 @@ const opts = (o) => Object.entries(o);
       <Toolbar id="breakdown-settings" selected={s} more={true} controls={[
         { key: "rate", label: "Rate", options: opts(view.RATES) },
         { key: "bar", label: "Bar", options: opts(view.BARS) },
-        { key: "from", label: "Start from", options: opts(view.STARTS) },
+        { key: "from", label: "Start from", options: starts },
         { key: "view", label: "Show", options: [["bars", "Bars"], ["months", "By month"]] },
       ]}>
         <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="breakdown-search" placeholder="Category or line" autocomplete="off" /></label>
@@ -45,7 +46,7 @@ const opts = (o) => Object.entries(o);
       </Toolbar>
 
       <figure class="main-figure">
-        <h3 id="breakdown-title">{view.STARTS[s.from]}: {view.RATES[s.rate]}, share of spending and {view.BARS[s.bar].toLowerCase()}</h3>
+        <h3 id="breakdown-title">{view.startName(idx, s.from)}: {view.RATES[s.rate]}, share of spending and {view.BARS[s.bar].toLowerCase()}</h3>
         <p class="subtitle"><span id="breakdown-subtitle">Percent; contributions in percentage points of PCE. {month(file.as_of)}.</span></p>
         <p class="legend" id="breakdown-legend" hidden><span class="swatch tone-above"></span> <span id="legend-above">{view.legend(file, s.rate).above}</span> <span class="swatch tone-falling"></span> <span id="legend-falling">{view.legend(file, s.rate).falling}</span> <span class="swatch tone-none"></span> <span id="legend-between">{view.legend(file, s.rate).between}</span></p>
         <div class="scroll breakdown-scroll">
@@ -55,8 +56,7 @@ const opts = (o) => Object.entries(o);
           </table>
         </div>
         <p class="table-count"><span id="breakdown-count"></span> <span class="actions"><button type="button" class="link" id="breakdown-copy">Copy link</button> · <button type="button" class="link" data-csv-view="breakdown-view">Download CSV</button></span></p>
-        <p class="table-note">The Fed’s {file.goal}% target is for total PCE inflation over 12 months, not for each category. The line is a reference.</p>
-        <div class="reading"><h4>Latest reading</h4><p id="breakdown-reading">{view.reading(payload, idx, s).join(" ")}</p></div>
+        <p class="table-note" id="breakdown-month-note" hidden>Orange marks rates above {file.goal}%. The Fed’s {file.goal}% target is for total PCE inflation, not for each category.</p>
       </figure>
     </div>
 
@@ -66,6 +66,7 @@ const opts = (o) => Object.entries(o);
         <button type="button" class="detail-close" id="detail-close" aria-label="Close the category panel">Close</button>
       </div>
       <p class="detail-trail" id="detail-trail"></p>
+      <p class="detail-trail" id="detail-bea" hidden></p>
       <dl class="detail-facts" id="detail-facts"></dl>
       <div class="detail-controls">
         <div class="toggle" id="detail-ranges" role="group" aria-label="Period">
@@ -73,9 +74,9 @@ const opts = (o) => Object.entries(o);
         </div>
         <label class="tool"><span class="tool-name">Compare with</span><select id="detail-compare">{Object.entries(view.COMPARES).map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
       </div>
-      <p class="readout" id="detail-readout"></p>
       <div class="plot" id="detail-chart"></div>
       <p class="detail-key" id="detail-key"></p>
+      <p class="detail-note">The gray line is {file.goal}% a year. The Fed’s {file.goal}% target is for total PCE inflation over 12 months, not for each category; the line is a reference.</p>
       <div id="detail-parts-block" hidden>
         <h4 class="detail-sub" id="detail-parts-title">Largest parts</h4>
         <ol class="detail-parts" id="detail-parts"></ol>
@@ -85,11 +86,11 @@ const opts = (o) => Object.entries(o);
   </div>
 
   <div class="below">
-    <p class="howto"><b>How to read this:</b> each row is a category of consumer spending; its children add up to it. A bar shows the category’s contribution to PCE inflation at the chosen rate, or how much that contribution changed from last month; a bar to the left is negative. In “By month”, orange marks months above the {file.goal}% reference and blue marks falling prices. Choose a row to see its history, with a {file.goal}% reference line.</p>
+    <p class="howto"><b>How to read this:</b> Each row is a category of consumer spending, and its parts add up to it. A bar shows how much the category adds to PCE inflation. Choose a row to see its history.</p>
     <div class="fine">
-      <p class="note"><b>Note:</b> Rates come from each category’s own BEA price index; m/m and y/y are not annualized. On m/m, the {file.goal}% reference is drawn at the monthly pace that compounds to {file.goal}% a year. A contribution is the category’s share of PCE spending at the start of the window times its rate; lines BEA labels “Less:” enter with a negative share. Core services excluding housing is our own row: core services with housing taken out by spending share. BEA’s totals are chained indexes, so adding the children’s contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p>
+      <p class="note"><b>Note:</b> Rates come from each category’s own BEA price index; m/m and y/y are not annualized. On m/m, the {file.goal}% reference is drawn at the monthly pace that compounds to {file.goal}% a year. A contribution is the category’s share of PCE spending at the start of the window times its rate; the share column shows that share, so share times rate gives the contribution up to rounding; lines BEA labels “Less:” enter with a negative share. Core services excluding housing is our own row: core services with housing taken out by spending share. BEA’s totals are chained indexes, so adding the parts’ contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p>
       <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and {file.tables.spending}; contributions are our calculation.</p>
-      <p class="csv"><button type="button" class="link" data-csv-view="breakdown-view">Download this view (CSV)</button> · <a href={`${base}data/pce-breakdown.csv`} download>All data (CSV)</a></p>
+      <p class="csv"><a href={`${base}data/pce-breakdown.csv`} download>All data (CSV)</a></p>
     </div>
   </div>
 

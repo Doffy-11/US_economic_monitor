@@ -11,7 +11,7 @@ import * as view from "./rates-view.js";
 import { toolbar } from "./toolbar.js";
 
 const page = JSON.parse(document.getElementById("rates-data").textContent);
-const data = readings({ series: Object.entries(page.series).map(([id, s]) => ({ id, name: s.name, as_of: s.asOf, average: s.average,
+const data = readings({ series: Object.entries(page.series).map(([id, s]) => ({ id, name: s.name, as_of: s.asOf,
   months: s.months.map((m) => [m.month, m[1], m[3], m[6], m[12]]), quarters: s.quarters.map((q) => [q.quarter, q.qq, q.yy]) })) });
 const byId = (id) => document.getElementById(id);
 
@@ -52,7 +52,7 @@ function draw(span) {
 }
 
 register("pulse-horizons", () => pulseHorizons(["cpi_headline", "cpi_core", "pce_headline", "pce_core"].map((id) => ({
-  name: data[id].name, asOf: data[id].asOf, rates: data[id].latest, average: data[id].average })), page.years));
+  name: data[id].name, asOf: data[id].asOf, rates: data[id].latest }))));
 const sync = toolbar("rates-settings", state, () => redraw());
 const redraw = rangeButtons("pulse-ranges", "pulse-range", draw, bounds);
 onWidth(byId("rates-chart"), () => redraw());

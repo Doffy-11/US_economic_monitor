@@ -1,11 +1,11 @@
 ---
-// Site footer: disclaimer, sources, licences and links. Every text comes from data/processed.
+// Site footer: disclaimer, sources, licenses and links. Every text comes from data/processed.
 const { release } = Astro.props;
 const methods = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}methods/`;
 ---
 <footer>
   <p class="disclaimer">{release.disclaimer}</p>
   <p>Data: {Object.values(release.attribution).map((a) => a.replace(/^Source: /, "")).join("; ")}, public domain. These agencies do not endorse this page. Median, trimmed-mean and other derived series are our calculation.</p>
-  <p>Code: MIT licence. Text and charts: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p>Code: MIT license. Text and charts: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href={release.repository}>Source code</a> · <a href={methods}>Methods</a> · <a href={`${methods}#glossary`}>Glossary of rate labels</a></p>
 </footer>

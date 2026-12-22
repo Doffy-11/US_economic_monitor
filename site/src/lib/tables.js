@@ -6,11 +6,11 @@ import { within } from "./ranges.js";
 
 const slug = (...parts) => parts.filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export function pulseHorizons(measures, years) {
+export function pulseHorizons(measures) {
   return {
     name: "pulse-horizons",
-    columns: ["measure", "latest month", "m/m", "3m ann.", "6m ann.", "y/y", `average ${years.join("-")}, yearly rate`],
-    rows: measures.map((m) => [m.name, m.asOf, m.rates[1], m.rates[3], m.rates[6], m.rates[12], m.average]),
+    columns: ["measure", "latest month", "m/m", "3m ann.", "6m ann.", "y/y"],
+    rows: measures.map((m) => [m.name, m.asOf, m.rates[1], m.rates[3], m.rates[6], m.rates[12]]),
   };
 }
 
@@ -47,12 +47,13 @@ export function movedComponents(m, all) {
 /** Exactly what the threshold view shows: spending or counted shares, or contributions. */
 export function breadthAbove(m, thresholds, span, extra = null, s = { weight: "spending", show: "share" }, more = null) {
   const rows = breadthRows(m, thresholds, more).filter((r) => within(span)(r.month));
-  const equal = s.weight === "equal";
+  // contributions are weighted by spending only
   const contribution = s.show === "contribution";
-  const head = (t) => (contribution ? `contribution of categories with y/y above ${t}%, pp${equal ? " (counted equally)" : ""}` : `share of ${equal ? "categories" : "spending"} y/y above ${t}%`);
+  const equal = !contribution && s.weight === "equal";
+  const head = (t) => (contribution ? `contribution of categories with y/y above ${t}%, pp` : `share of ${equal ? "categories" : "spending"} y/y above ${t}%`);
   const columns = ["month", ...thresholds.map(head)];
   if (extra) columns.push(head(extra.threshold));
-  const pickRow = (r) => (contribution ? (equal ? r.contribCount : r.contrib) : equal ? r.counts : r.shares) ?? thresholds.map(() => null);
+  const pickRow = (r) => (contribution ? r.contrib : equal ? r.counts : r.shares) ?? thresholds.map(() => null);
   return {
     name: slug(contribution ? "breadth-contribution" : "breadth-above", m.family, m.scope, equal && "counted", span.id, extra && `custom-${extra.threshold}`),
     columns,

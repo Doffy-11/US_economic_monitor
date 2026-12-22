@@ -3,7 +3,7 @@
 import MyRead from "./MyRead.astro";
 import Toolbar from "./Toolbar.astro";
 import Ranges from "./Ranges.astro";
-import { rate } from "../lib/format.js";
+import { list, rate } from "../lib/format.js";
 import * as text from "../lib/breadth.js";
 import { DEFAULT_RANGE, span } from "../lib/ranges.js";
 
@@ -33,7 +33,7 @@ const choices = {
 ---
 <section id="breadth" class="topic-page">
   <h2>How widespread</h2>
-  <p class="intro">This page shows how much of core spending is on goods and services with inflation above 3%, 5% and 7%, and how much is speeding up. Use it to see whether price increases are spread across many items or limited to a few.</p>
+  <p class="intro">This page shows how much of core spending is on goods and services with inflation above {list(file.thresholds.map((t) => `${t}%`))}, how much those categories contribute to inflation, and how much is speeding up. Use it to see whether price increases are spread across many items or limited to a few.</p>
   <MyRead section="breadth" release={release} />
 
   <div class="chart-panel">
@@ -44,6 +44,7 @@ const choices = {
       { key: "weight", label: "Count", options: choices.weight },
       { key: "show", label: "Show", options: choices.show },
     ]}>
+      <p class="tool-note" id="breadth-equal-off" hidden>{text.EQUAL_OFF}</p>
       <div class="tool" id="breadth-custom-setting" slot="more">
         <label class="tool-name" for="breadth-custom">Your threshold</label>
         <input type="range" id="breadth-custom" min={file.custom_range[0]} max={file.custom_range[1]} step={file.custom_range[2]} value={file.custom_range[0]} aria-describedby="breadth-custom-value" />
@@ -53,9 +54,8 @@ const choices = {
     </Toolbar>
     <figure class="main-figure">
       <h3 id="breadth-title">{text.viewTitle(m, "above", file.thresholds)}</h3>
-      <div id="breadth-chart"><p class="subtitle"><span id="breadth-subtitle">Percent of core spending, monthly.</span><span class="readout"></span></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
+      <div id="breadth-chart"><p class="subtitle"><span id="breadth-subtitle">Percent of core spending, monthly.</span></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
       <div class="period"><Ranges id="breadth-ranges" /></div>
-      <div class="reading"><h4>Latest reading</h4><p id="breadth-reading">{text.viewReading(m, file.thresholds, "above", shown.from, shown.to).join(" ")}</p></div>
     </figure>
   </div>
 

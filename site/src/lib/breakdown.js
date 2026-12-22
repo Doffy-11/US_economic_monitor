@@ -42,8 +42,9 @@ const fmtShare = (v) => (v === null || v === undefined ? "–" : v.toFixed(Math.
 const unit = () => "pp";
 
 function head(months) {
-  const cells = [el("th", { scope: "col", text: "Category" }), el("th", { scope: "col", class: "wide", text: "Share, %" }),
-    el("th", { scope: "col", text: view.RATES[state.rate] })];
+  // By month: no separate rate column, the newest month shows it
+  const cells = [el("th", { scope: "col", class: "cat", text: "Category" }), el("th", { scope: "col", class: "wide", text: "Share, %" })];
+  if (!months) cells.push(el("th", { scope: "col", text: view.RATES[state.rate] }));
   // oldest to newest, left to right; phones keep the three newest
   if (months) data.months.forEach((m, i) => cells.push(el("th", { scope: "col", class: `month${i < data.months.length - 3 ? " wide" : ""}`, text: month(m).replace(" 20", " ") })));
   else cells.push(el("th", { scope: "col", class: "barcol", text: view.BARS[state.bar] }));
@@ -58,10 +59,12 @@ function bar(value, scale) {
     cell.append(el("span", { class: "bar-num", text: "–" }));
     return td;
   }
-  const width = Math.min(50, (Math.abs(value) / scale) * 50);
+  const box = view.barBox(value, scale);
   const tone = state.bar === "contribution" ? "plain" : value >= 0 ? "up" : "down";
-  const track = el("span", { class: "bar-track", "aria-hidden": "true" });
-  track.append(el("span", { class: `bar-fill ${tone}`, style: `${value >= 0 ? "left" : "right"}: 50%; width: ${width}%` }));
+  // the zero line shows only when some bars are negative
+  const track = el("span", { class: "bar-track", "aria-hidden": "true", style: scale.zero > 0 ? `--zero: ${scale.zero * 100}%` : "" });
+  if (scale.zero > 0) track.classList.add("has-negative");
+  track.append(el("span", { class: `bar-fill ${tone}`, style: `left: ${box.left}%; width: ${box.width}%` }));
   cell.append(track, el("span", { class: "bar-num", text: view.points(value, view.digitsFor(state)) }));
   return td;
 }
@@ -77,17 +80,19 @@ function draw() {
   saveSettings();
   sync();
   const rows = view.visible(data, idx, state, open, state.query);
-  const values = rows.filter((r) => r.level > 0 || state.layout === "ranked").map((r) => Math.abs(view.barValue(r.row, state) ?? 0));
-  const scale = Math.max(...values, 1e-9);
+  // one scale for every visible row, the start row included
+  const scale = view.barScale(rows.map((r) => view.barValue(r.row, state)));
   const months = state.view === "months";
   const legend = view.legend(data, state.rate);
   byId("breakdown-legend").hidden = !months;
   byId("legend-above").textContent = legend.above;
   byId("legend-falling").textContent = legend.falling;
   byId("legend-between").textContent = legend.between;
-  byId("breakdown-title").textContent = `${view.STARTS[state.from]}: ${view.RATES[state.rate]}, share of spending and ${months ? "recent months" : view.BARS[state.bar].toLowerCase()}`;
+  byId("breakdown-month-note").hidden = !months;
+  byId("breakdown-title").textContent = `${view.startName(idx, state.from)}: ${view.RATES[state.rate]}, share of spending and ${months ? "recent months" : view.BARS[state.bar].toLowerCase()}`;
   byId("breakdown-subtitle").textContent = `Percent${months ? "" : "; contributions in percentage points of PCE"}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${month(data.as_of)}.`;
   head(months);
+  byId("breakdown-table").classList.toggle("months", months);
   if (months && !recent) load("pce-breakdown-recent.json").then((d) => { recent = d; draw(); });
   const body = rows.map(({ row, level, hasKids, open: isOpen }) => {
     const th = el("th", { scope: "row", class: "cat" });
@@ -107,11 +112,11 @@ function draw() {
     pick.addEventListener("click", () => choose(row.id));
     name.append(pick);
     const tr = el("tr", { "data-id": row.id, class: `${state.row === row.id ? "chosen " : ""}level-${state.layout === "ranked" ? "flat" : Math.min(level, 3)}` }, th,
-      el("td", { class: "wide", text: fmtShare(row.share) }), el("td", { text: fmtRate(view.rateValue(row, state)) }));
+      el("td", { class: "wide", text: fmtShare(view.shareValue(row, state)) }));
     if (months) {
       const values_ = recent?.rows[row.id]?.[state.rate] ?? data.months.map(() => null);
-      values_.forEach((v, i) => tr.append(el("td", { class: `month tone-${view.tone(v, data.reference[state.rate]) || "none"}${i < values_.length - 3 ? " wide" : ""}`, text: recent ? fmtRate(v) : "…" })));
-    } else tr.append(bar(view.barValue(row, state), scale));
+      values_.forEach((v, i) => tr.append(el("td", { class: `month tone-${view.tone(v, data.reference[state.rate], state.rate) || "none"}${i < values_.length - 3 ? " wide" : ""}`, text: recent ? view.monthText(v, state.rate) : "…" })));
+    } else tr.append(el("td", { text: fmtRate(view.rateValue(row, state)) }), bar(view.barValue(row, state), scale));
     return tr;
   });
   byId("breakdown-table").tBodies[0].replaceChildren(...body);
@@ -119,7 +124,6 @@ function draw() {
   const scroller = document.querySelector(".breakdown-scroll");
   if (months) scroller.scrollLeft = scroller.scrollWidth;
   byId("breakdown-count").textContent = `${rows.length} ${rows.length === 1 ? "row" : "rows"} shown${state.query ? ` for “${state.query}”` : ""}.`;
-  byId("breakdown-reading").textContent = view.reading(data, idx, state).join(" ");
   register("breakdown-view", () => view.table(data, rows, state, { release: data.release }));
   if (state.row) drawPanel();
 }
@@ -182,10 +186,13 @@ function drawPanel() {
   const range = state.range ?? view.defaultRange(state.rate);
   panelNode.hidden = false;
   byId("detail-title").textContent = `${row.name}`;
+  // BEA's official name, when the page uses a plainer one
+  byId("detail-bea").hidden = !row.bea || row.bea === row.name;
+  byId("detail-bea").textContent = `BEA name: ${row.bea}`;
   byId("detail-trail").textContent = view.trail(idx, row.id).slice(0, -1).join(" › ") || "Total";
   const facts = [
     [view.RATES[state.rate], `${fmtRate(view.rateValue(row, state))}%`],
-    ["Share of PCE spending", `${fmtShare(row.share)}%`],
+    [`Share of PCE spending, start of ${view.RATES[state.rate]} window`, `${fmtShare(view.shareValue(row, state))}%`],
     [view.BARS[state.bar], `${view.points(view.barValue(row, state), view.digitsFor(state))} ${unit()}`],
   ];
   byId("detail-facts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
@@ -201,16 +208,16 @@ function drawPanel() {
     return el("li", {}, button, el("span", { class: "part-num", text: `${view.points(view.barValue(p, state), view.digitsFor(state))} ${unit()}` }));
   }));
   byId("detail-source").textContent = row.line
-    ? `BEA Table ${data.tables.prices}, line ${row.line}${row.bea && row.bea !== row.name ? ` (“${row.bea}”)` : ""}; spending from Table ${data.tables.spending}.`
+    ? `BEA Table ${data.tables.prices}, line ${row.line}; spending from Table ${data.tables.spending}.`
     : "Our calculation: core services (Table 2.4.4U, line 376) without housing (line 153), by spending share.";
   const waiting = [needHistory(row.id), other ? needHistory(other.id) : null].filter(Boolean);
   if (waiting.length) {
-    byId("detail-readout").textContent = "Loading…";
-    Promise.all(waiting).then(drawPanel, () => (byId("detail-readout").textContent = "Could not load the history."));
+    byId("detail-chart").textContent = "Loading…";
+    Promise.all(waiting).then(drawPanel, () => (byId("detail-chart").textContent = "Could not load the history."));
     return;
   }
   const model = view.panel(data, row, history.get(row.id), state, range, other, other ? history.get(other.id) : null);
-  drawSeries(byId("detail-chart"), byId("detail-readout"), byId("detail-key"), model);
+  drawSeries(byId("detail-chart"), byId("detail-key"), model);
 }
 
 for (const b of document.querySelectorAll("#detail-ranges button")) {

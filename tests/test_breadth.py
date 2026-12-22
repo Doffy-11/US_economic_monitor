@@ -125,7 +125,7 @@ def test_counted_shares_and_contributions():
     assert s["counts"] == [75, 50, 25]
     expected = [(w["B"] * 3.5 + w["C"] * 5.5 + w["D"] * 8) / 100, (w["C"] * 5.5 + w["D"] * 8) / 100, w["D"] * 8 / 100]
     assert s["contrib"] == pytest.approx(expected)
-    assert s["contrib_count"] == pytest.approx([(3.5 + 5.5 + 8) / 4, (5.5 + 8) / 4, 8 / 4])
+    assert "contrib_count" not in s
     result = {"cpi_core": {"family": "cpi", "months": {"2026-11": s}}}
     assert breadth.check(result, sources())["status"] == "pass"
     s["contrib"] = [1.0, 2.0, 0.5]

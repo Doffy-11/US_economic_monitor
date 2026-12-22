@@ -79,12 +79,12 @@ def _source(row: dict) -> str:
 def custom_inputs(data: RawData, categories: dict, latest: str) -> dict:
     """What the page needs to leave out any category: for every row of the PCE tree and the four
     published starting points, spending at the start of each window and the change over it, at
-    the latest month (3, 6 and 12 months)."""
+    the latest month (1, 3, 6 and 12 months)."""
     cfg, tree = categories["pce_alternatives"], categories["pce_breakdown"]
     ids = [r["id"] for r in pb.nodes(tree) if r["id"] != "xh"] + [n for n in cfg["custom_bases"].values()]
     prices = {n: _line(data, tree["prices"], n) for n in set(ids)}
     spending = {n: _line(data, tree["spending"], n) for n in set(ids)}
-    windows = [(latest, h) for h in (3, 6, 12)]
+    windows = [(latest, h) for h in (1, 3, 6, 12)]
     sign = {r["id"]: r["sign"] for r in pb.nodes(tree)}
     items = {}
     for n in dict.fromkeys(ids):

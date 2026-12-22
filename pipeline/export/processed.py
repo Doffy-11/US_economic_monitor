@@ -101,7 +101,6 @@ def write_rates(pulse: dict, folder: Path, stamp: dict, licences: dict, page: di
         as_of = max(m for m, *values in months if any(v is not None for v in values))
         rows += [[key, *["" if v is None else v for v in row]] for row in months]
         series.append({"id": key, "name": item["name"], "family": item["family"], "as_of": as_of,
-                       "average": round(item["average"], 4),
                        "attribution": licences["bls" if item["family"] == "cpi" else "bea"], "months": months,
                        "quarters": [[q, *(None if v is None else round(v, 4) for v in r.values())]
                                     for q, r in item["quarters"].items()]})
@@ -111,7 +110,7 @@ def write_rates(pulse: dict, folder: Path, stamp: dict, licences: dict, page: di
     write(folder / "rates.json", json.dumps({
         **stamp, "as_of": {s["id"]: s["as_of"] for s in series},
         "units": "percent; m/m and y/y not annualized, 3m ann. and 6m ann. annualized",
-        "goal": page["goal_percent"], "reference_years": page["reference_years"],
+        "goal": page["goal_percent"],
         "columns": ["month", *horizons], "quarter_columns": ["quarter", "q/q ann.", "y/y"], "series": series}, separators=(",", ":")) + "\n")
 
 
@@ -192,9 +191,9 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
     for key, measure in spread.items():
         def cells(s):
             if s is None:
-                return [None] * (4 * len(thresholds) + 2)
+                return [None] * (3 * len(thresholds) + 2)
             # the first columns keep their place; counted shares and contributions follow
-            return [*s["shares"], s["above"], s["count_above"], *s["counts"], *s["contrib"], *s["contrib_count"]]
+            return [*s["shares"], s["above"], s["count_above"], *s["counts"], *s["contrib"]]
         months = [[m, *(None if v is None else round(v, 3) for v in cells(s))] for m, s in measure["months"].items()]
         as_of = max(m for m, s in measure["months"].items() if s)
         latest = measure["months"][as_of]
@@ -225,12 +224,11 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
         # counted shares and contributions, the same way
         **{kind: {key: {m: None if s is None else [round(s[own][t], 3) for t in custom]
                         for m, s in measure["months"].items()} for key, measure in spread.items()}
-           for kind, own in (("counts", "custom_counts"), ("contrib", "custom_contrib"), ("contrib_count", "custom_contrib_count"))}},
+           for kind, own in (("counts", "custom_counts"), ("contrib", "custom_contrib"))}},
         separators=(",", ":")) + "\n")
     fields = ["series", "month", *(f"share y/y above {t}%" for t in thresholds), "share 3m ann. above y/y",
               "categories 3m ann. above y/y", *(f"categories y/y above {t}%" for t in thresholds),
-              *(f"contribution of categories above {t}%, pp" for t in thresholds),
-              *(f"contribution counting categories equally, above {t}%, pp" for t in thresholds), "coverage"]
+              *(f"contribution of categories above {t}%, pp" for t in thresholds), "coverage"]
     write(folder / "breadth.csv", to_csv(fields, rows))
     write(folder / "breadth.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
@@ -322,11 +320,12 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
     for row in breakdown["rows"]:
         node = row["id"]
         bea = cfg["names"].get(node) if node != "xh" else None
-        name = cfg["labels"].get(node) or (cfg["derived"]["xh"]["name"] if node == "xh" else display_name(bea))
+        name = cfg["plain"].get(node) or (cfg["derived"]["xh"]["name"] if node == "xh" else display_name(bea))
         rows.append({
             "id": str(node), "parent": None if row["parent"] is None else str(row["parent"]), "depth": row["depth"],
-            "name": name, "bea": bea, "line": None if node == "xh" else node, "sign": row["sign"],
+            "name": name, "bea": display_name(bea) if bea else None, "line": None if node == "xh" else node, "sign": row["sign"],
             "share": r4(row["share"]),
+            "share_start": {k: r4(v) for k, v in row["share_start"].items()},
             "rate": {k: r4(v) for k, v in row["latest"].items()},
             "contribution": {k: r4(v) for k, v in row["contribution"].items()},
             "change": {k: r4(v) for k, v in row["change"].items()},

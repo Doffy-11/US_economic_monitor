@@ -1,7 +1,7 @@
 // Draws the breadth charts for the chosen index and scope: shares above each threshold, and the
 // share with 3m ann. above y/y. The switches are kept in the address.
 import * as Plot from "@observablehq/plot";
-import { coverageRows, customKind, customShares, moveRows, name, percent, pick, rows, valueText, viewHowto, viewNote, viewReading, viewTitle, wording } from "./breadth.js";
+import { EQUAL_OFF, coverageRows, customKind, customShares, moveRows, name, percent, pick, rows, settings, valueText, viewHowto, viewNote, viewTitle, wording } from "./breadth.js";
 import { fillRows } from "./rate-chart.js";
 import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
@@ -33,7 +33,7 @@ const state = {
 
 let moreFile = null;
 let moreLoading = null;
-const needsMore = () => state.weight === "equal" || (state.view === "above" && state.show === "contribution");
+const needsMore = () => settings(state).weight === "equal" || (state.view === "above" && state.show === "contribution");
 function loadMore() {
   moreLoading ??= fetch(`${import.meta.env.BASE_URL}data/breadth-more.json`.replace("//", "/"))
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
@@ -59,31 +59,29 @@ const byId = (id) => document.getElementById(id);
 function chart(holder, data, lines, label, refs = [0, 100], domain = [0, 100], fmt = percent) {
   const width = Math.max(260, Math.floor(holder.clientWidth));
   const latest = data.findLast((r) => lines.some((l) => r[l.key] !== null));
-  const items = lines.map((l, i) => ({ ...l, ...fig.SERIES[i] }));
+  // each line is named at its end with its latest value: "above 3%: 51%"
+  const items = lines.map((l, i) => ({ ...l, ...fig.SERIES[i], label: `${l.label}: ${fmt(latest[l.key])}` }));
   const points = items.flatMap((s) => data.filter((r) => r[s.key] !== null).map((r) => [mid(r), r[s.key]]));
   const dates = [data[0].date, next(data.at(-1).date)];
-  // Lines are named at their ends; one line shows its value there instead.
-  const ends = items.length > 1
-    ? fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]), 13, 8, true)
-    : (index, { y }, values, d) => el("text", { x: d.width - d.marginRight + 8, y: y(latest[items[0].key]), dy: "0.35em", fill: "var(--ink)", "text-anchor": "start", "font-size": 13 }, fmt(latest[items[0].key]));
+  const ends = fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]), 13, 8, true);
+  const say = (r) => `${month(r.month)}\n${lines.map((l) => `${l.label}: ${fmt(r[l.key])}`).join("\n")}`;
+  const longest = Math.max(...items.map((s) => s.label.length));
   const figure = Plot.plot({
-    width, height: 380, marginLeft: 0, marginRight: items.length > 1 ? 96 : 48, marginTop: 16, marginBottom: 28, style: fig.chartStyle, ariaLabel: label,
+    // axis numbers sit left of the plot, clear of the lines
+    width, height: 380, marginLeft: 34, marginRight: 14 + longest * 7, marginTop: 16, marginBottom: 28, style: fig.chartStyle, ariaLabel: label,
     x: { type: "utc", domain: dates, label: null },
     y: { domain, label: null },
     marks: [
       fig.timeAxis13(dates, month), fig.grid((d) => d), fig.baseline(),
+      Plot.axisY({ tickSize: 0, tickPadding: 6, fill: "var(--muted)", fontSize: 13, label: null }),
       fig.reference(refs),
       Plot.ruleX(data, Plot.pointerX({ x: mid, stroke: "var(--rule)" })),
       ...items.map((s) => fig.line(data, { x: mid, y: (r) => r[s.key] ?? NaN }, s)),
       ends,
-      fig.gridLabels((d) => d),
+      Plot.tip(data, Plot.pointerX({ x: mid, y: (r) => r[lines[0].key], title: say, fontSize: 13, fill: "var(--surface)", stroke: "var(--line)" })),
     ],
   });
   holder.querySelector(".plot").replaceChildren(figure);
-  const readout = holder.querySelector(".readout");
-  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label} ${fmt(r[l.key])}`).join(", ")}`;
-  readout.textContent = say(latest);
-  figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? latest)));
 }
 
 const bounds = () => {
@@ -95,13 +93,20 @@ function draw(span) {
   url.set("breadth-view", state.view, "above");
   url.set("breadth-index", state.family, "pce");
   url.set("breadth-scope", state.scope === "core" ? "core" : "ex", "core");
+  // "Counted equally" applies to shares only: Contribution turns it off
+  if (state.view === "above" && state.show === "contribution") state.weight = "spending";
   url.set("breadth-weight", state.weight, "spending");
   url.set("breadth-show", state.show, "share");
   const key = `${state.family}_${state.scope}`;
   const m = page.measures[key];
   const above = state.view === "above";
   // until the counted shares or contributions arrive, the spending shares stay on screen
-  const s = needsMore() && !moreFile ? { view: state.view, weight: "spending", show: "share" } : { ...state };
+  const s = needsMore() && !moreFile ? { view: state.view, weight: "spending", show: "share" } : settings({ ...state });
+  // "Counted equally" applies to shares only: off, with the reason, when Contribution is chosen
+  const equalOff = above && state.show === "contribution";
+  const equalButton = byId("breadth-settings").querySelector('[data-setting="weight"] button[value="equal"]');
+  equalButton.disabled = equalOff;
+  byId("breadth-equal-off").hidden = !equalOff;
   if (needsMore() && !moreFile) loadMore();
   const more = moreFile ? moreFile.measures[key] : null;
   const custom = above && state.custom !== null && customFile ? customShares(customFile, key, state.custom, customKind(s)) : null;
@@ -118,7 +123,6 @@ function draw(span) {
   sync([...(custom ? [`threshold ${state.custom}%`] : []), `${month(span.from)} to ${month(span.to)}`]);
   byId("breadth-title").textContent = viewTitle(m, state.view, T, custom ? state.custom : null, s);
   byId("breadth-subtitle").textContent = `${state.view === "faster" && s.weight === "equal" ? `Percent of ${name(m).replace("Core", "core")} categories, monthly` : words.unit}, ${month(span.from)} to ${month(span.to)}.`;
-  byId("breadth-reading").textContent = viewReading(m, T, state.view, span.from, span.to, extra, s, more).join(" ");
   byId("breadth-howto").textContent = viewHowto(state.view, s);
   byId("breadth-note").textContent = viewNote(state.view, s);
   byId("breadth-settings").querySelector('[data-setting="show"]').hidden = !above;

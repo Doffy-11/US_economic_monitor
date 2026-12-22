@@ -1,9 +1,9 @@
-// Shared figure conventions (docs/DESIGN.md): series colours with line styles, reference lines,
+// Shared figure conventions (docs/DESIGN.md): series colors with line styles, reference lines,
 // axes and the in-plot legend.
 import * as Plot from "@observablehq/plot";
 import { el } from "./svg.js";
 
-// Colour and line style together, so each series also reads in grayscale.
+// Color and line style together, so each series also reads in grayscale.
 export const SERIES = [
   { stroke: "var(--s1)", dash: null, width: 2.25 },
   { stroke: "var(--s2)", dash: "7 4", width: 2.25 },
@@ -12,7 +12,7 @@ export const SERIES = [
   { stroke: "var(--s5)", dash: null, width: 1.25 },
 ];
 
-/** The line, plus a dot for any month with no neighbour (a line cannot draw one point). */
+/** The line, plus a dot for any month with no neighbor (a line cannot draw one point). */
 export function line(data, options, series) {
   const y = typeof options.y === "function" ? options.y : (d) => d[options.y];
   const known = (d) => d !== undefined && Number.isFinite(y(d));
@@ -33,7 +33,7 @@ export const chartStyle = { background: "none", color: "var(--muted)", fontSize:
 /** Light horizontal gridlines with their labels sitting on the line at the plot's left edge. */
 export const grid = (tickFormat, ticks = 5) => Plot.gridY({ ticks, stroke: "var(--grid)", strokeOpacity: 1, strokeWidth: 1 });
 
-/** Their labels, drawn after the data with a halo in the surface colour so lines never cover them. */
+/** Their labels, drawn after the data with a halo in the surface color so lines never cover them. */
 export const gridLabels = (tickFormat, ticks = 5) =>
   Plot.axisY({ ticks, tickSize: 0, tickFormat, anchor: "left", textAnchor: "start", dx: 2, dy: -8, label: null, fill: "var(--muted)", fontSize: 13, tickPadding: 0,
     textStroke: "var(--surface)", textStrokeWidth: 4, textStrokeOpacity: 1 });
@@ -87,7 +87,7 @@ export function legend(items, points, ends, fontSize = 12, inset = 8, endsOnly =
     }
     const right = d.width - d.marginRight;
     for (const s of spots) {
-      // A line that stops short of the right edge is labelled where it stops.
+      // A line that stops short of the right edge is labeled where it stops.
       const short = s.px < right - 12;
       g.append(el("text", { x: short ? s.px - 4 : right + 6, y: short ? y(ends[items.indexOf(items.find((i) => i.label === s.label))][1]) - 10 : s.at, dy: "0.35em", "text-anchor": short ? "end" : "start", fill: "var(--ink)" }, s.label));
     }

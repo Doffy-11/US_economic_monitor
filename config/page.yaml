@@ -7,7 +7,6 @@ disclaimer: "Views are my own and do not represent the Bank of Canada."
 # site is then built for https://doffy-11.github.io/US_inflation_monitor/.
 domain:
 goal_percent: 2                 # Federal Reserve goal, defined for headline PCE inflation
-reference_years: [2015, 2019]   # average shown beside each measure
 moved:
   marker_points: 0.02           # solid dot: outside the prior range and further than this from average
   few_months: 11                # a note names items averaged over fewer months than this

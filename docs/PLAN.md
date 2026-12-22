@@ -46,9 +46,9 @@ Personal site · Google Site with a · Tools section
 
 ## Data sources
 
-Only public-domain or freely reusable data appear on the page. Every series gets a licence entry and attribution text in `config/sources.yaml`; a series without a confirmed licence is not displayed.
+Only public-domain or freely reusable data appear on the page. Every series gets a license entry and attribution text in `config/sources.yaml`; a series without a confirmed license is not displayed.
 
-| Source | What we use | Licence status | Access |
+| Source | What we use | License status | Access |
 | --- | --- | --- | --- |
 | BLS | CPI indexes and relative importance weights, PPI by stage, import prices, ECI, average hourly earnings, new tenant rent research index | Public domain (US government) | BLS API v2, free key |
 | BEA | Detailed PCE price indexes and nominal spending by category | Public domain (US government) | BEA API, free key |
@@ -70,7 +70,7 @@ Phase 1 launches with six sections, each answered by one headline sentence and t
 | 2 | What moved this month | Which components drove the change? | Each component’s contribution, and how far its monthly change sits from its own 12-month average pace | Separates ordinary months from real surprises by component; not available publicly in a simple form |
 | 3 | Breadth and acceleration | Is it broad, and is it spreading? | Share of core spending with 12-month inflation above 3%, 5% and 7% (three lines); share of spending where the 3-month pace exceeds the 12-month pace | Breadth appears in sell-side PDFs; the acceleration view is rare |
 | 4 | Path to 2% | What would it take to get back to target? | Base effects in the months ahead, and the monthly pace that brings 12-month core to 2% by chosen dates | Found only in specialist tools; here as one clear chart |
-| 5 | Underlying gauges | What is the signal under the noise? | Our own median and trimmed-mean CPI and PCE, plus simple splits: core goods, shelter, services ex shelter | Both indexes in one view, computed openly from public data; no modelling |
+| 5 | Underlying gauges | What is the signal under the noise? | Our own median and trimmed-mean CPI and PCE, plus simple splits: core goods, shelter, services ex shelter | Both indexes in one view, computed openly from public data; no modeling |
 | 6 | Release note | What does it add up to? | 150 to 300 words after each CPI and PCE release, archived by date | A plain-language read on release day |
 
 **Later, from public data only:** upstream pressures (PPI by stage, import prices, regional Fed prices paid), expectations (NY Fed SCE, SPF, breakevens from Treasury yields), and groupings such as goods vs services and tariff-exposed categories.
@@ -96,7 +96,7 @@ Model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions (st
 
 ## Design standard
 
-The page should read like a central bank note or a Financial Times chart page, not a generated dashboard. Pages look AI-made when they use default chart themes, gradient cards, emoji, rows of identical KPI tiles, rainbow palettes, centred everything and filler text. We avoid all of these.
+The page should read like a central bank note or a Financial Times chart page, not a generated dashboard. Pages look AI-made when they use default chart themes, gradient cards, emoji, rows of identical KPI tiles, rainbow palettes, centered everything and filler text. We avoid all of these.
 
 **Typography and layout**
 
@@ -108,7 +108,7 @@ The page should read like a central bank note or a Financial Times chart page, n
 
 - Chart titles are descriptive (“Core inflation at 1, 3, 6 and 12-month annualized rates”), with a smaller subtitle for units and period. Titles never state a judgment.
 - Direct labels at line ends instead of legends; light grid lines; no chart borders.
-- One restrained palette: dark grey for the main series, one accent colour for the series that matters, muted tones for the rest. The same colour always means the same thing across the page (shelter is always the same hue).
+- One restrained palette: dark gray for the main series, one accent color for the series that matters, muted tones for the rest. The same color always means the same thing across the page (shelter is always the same hue).
 - Source and notes line under every chart, and a CSV download.
 - Recession shading and the 2% line only where they help the reading.
 
@@ -132,7 +132,7 @@ These rules are non-negotiable and are copied into AGENTS.md so Codex follows th
 6. **Tests run on every change:** unit tests for each measure, the checks in the measures table, and a check that every chart renders.
 7. **One source of truth for categories:** a single mapping file defines components, weights and groupings for CPI and PCE.
 8. **Secrets (API keys) live only in GitHub Secrets,** never in the code.
-9. **Licence before display:** a series appears on the page only if `config/sources.yaml` records a confirmed licence and its attribution text.
+9. **License before display:** a series appears on the page only if `config/sources.yaml` records a confirmed license and its attribution text.
 
 ## Risks and safeguards
 
@@ -145,8 +145,8 @@ The main risks are workload, data quirks and data rights; each has a safeguard b
 | BEA annual revisions rewrite history | A “data revised” note on the page and a revision log |
 | Missing months, such as the October 2025 CPI that was never published | One documented gap rule per measure; gaps shown, never filled silently |
 | BLS API daily query limits | Batched requests and cached history |
-| Third-party data rights | Licence field per series; no confirmed licence, no display |
-| Our median and trimmed-mean series mistaken for Fed series | Labelled as our own calculation, with the methods cited |
+| Third-party data rights | License field per series; no confirmed license, no display |
+| Our median and trimmed-mean series mistaken for Fed series | Labeled as our own calculation, with the methods cited |
 | Employer policy | Checked before launch; disclaimer on the tool |
 | Looking generic | The design standard and its review gate |
 
@@ -181,7 +181,7 @@ Phase 0 is where Codex starts: it is mostly plumbing, and the design mock in it 
 - [ ] **Address:** `inflation.zoandriantomanga.com`, `tools.zoandriantomanga.com/inflation`, or a standalone name.
 - [ ] **Name of the tool** (working title: US Inflation Monitor).
 - [ ] **Employer check:** confirm the Bank of Canada policy on outside public work, and the disclaimer wording on the tool itself.
-- [ ] **Licences:** read the reuse terms of each Phase 2 survey source (regional Feds, New York, Philadelphia) before display; licensed third-party data stays out.
+- [ ] **Licenses:** read the reuse terms of each Phase 2 survey source (regional Feds, New York, Philadelphia) before display; licensed third-party data stays out.
 - [ ] **Release note language:** English only, or English and French.
 - [ ] **Main site fix:** redirect `zoandriantomanga.com` to `www.zoandriantomanga.com` at the registrar (the bare domain currently returns an error).
 

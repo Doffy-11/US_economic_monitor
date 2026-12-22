@@ -22,7 +22,7 @@ for (const [name, outs, id] of [
   test(`make your own: ${name}`, () => {
     const mine = alt.custom(customData, new Set(outs));
     const pipe = row(id);
-    for (const key of ["yy", "6m", "3m"]) assert.equal(r4(mine.rate[key]), pipe.rate[key], `${id} ${key}`);
+    for (const key of ["mm", "3m", "6m", "yy"]) assert.equal(r4(mine.rate[key]), pipe.rate[key], `${id} ${key}`);
   });
 }
 
@@ -39,15 +39,24 @@ test("a Less: line enters with a negative share", () => {
   assert.ok(Number.isFinite(out.rate.yy));
 });
 
-test("eighteen measures in four groups, one scale for the strips, a factual reading", () => {
+test("eighteen measures in four groups; a column heading sorts, fastest first", () => {
   assert.equal(alt.rows(data).length, 18);
   assert.deepEqual(data.groups.map((g) => g.label), ["Published by BEA", "Parts", "Leave more out", "The middle"]);
-  const [lo, hi] = alt.stripDomain(data);
-  assert.equal(alt.scaleLabel([-2, 10]), "On one scale, −2 to 10%");
-  for (const r of alt.rows(data)) for (const v of [r.rate.yy, r.rate["6m"], r.rate["3m"]]) if (v !== null) assert.ok(v >= lo && v <= hi);
-  const text = alt.reading(data, { rate: "yy" }).join(" ");
-  assert.match(text, /^In October 2026, core PCE prices rose 3\.3% \(y\/y\)\. Across the 18 measures on this page, the y\/y rate ran from /);
-  assert.doesNotMatch(text, /\b(strong|weak|hot|cool|worr\w*|good|bad|better|worse)\b/i);
+  assert.deepEqual(Object.values(alt.RATES), ["m/m", "3m ann.", "6m ann.", "y/y"]);
+  assert.deepEqual(alt.sorted(data, "groups").map((r) => r.id), alt.rows(data).map((r) => r.id));
+  for (const key of Object.keys(alt.RATES)) {
+    const v = alt.sorted(data, key).map((r) => r.rate[key]);
+    assert.deepEqual(v, [...v].sort((a, b) => b - a), key);
+  }
+});
+
+test("the CSV holds the rows in the order shown, at all four rates, with source and release", () => {
+  const shown = alt.sorted(data, "3m");
+  const t = alt.table(data, shown, { release: "2026-11-25" });
+  assert.deepEqual(t.columns, ["group", "measure", "explanation", "m/m", "3m ann.", "6m ann.", "y/y", "month", "source", "release"]);
+  assert.deepEqual(t.rows.map((r) => r[1]), shown.map((r) => r.name));
+  assert.deepEqual(t.rows[0].slice(3, 7), Object.keys(alt.RATES).map((k) => shown[0].rate[k]));
+  assert.equal(t.rows[0].at(-1), "2026-11-25");
 });
 
 test("the median and trimmed mean say they cover all of PCE, and the trims are the Dallas Fed's", () => {
@@ -65,6 +74,4 @@ test("no 2016–2019 normal is left in the data the pages read", () => {
   }
   assert.ok(!("normal_months" in customData));
   assert.equal(data.goal, 2);
-  const [lo, hi] = alt.stripDomain(data);
-  assert.ok(lo <= data.goal && data.goal <= hi);
 });

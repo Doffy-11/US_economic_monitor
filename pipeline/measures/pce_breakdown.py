@@ -4,7 +4,8 @@ Arithmetic on BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), as in doc
 "PCE breakdown". The tree is in config/categories.yaml (pce_breakdown). For each row:
 
 - rates: m/m, 3m ann., 6m ann. and y/y of its own price index;
-- share: its spending as a share of total PCE, signed ("Less:" lines enter negatively);
+- share: its spending as a share of total PCE, signed ("Less:" lines enter negatively), in the
+  latest month and at the start of each window (the one a contribution uses);
 - contribution: share at the start of the window x rate, in percentage points;
 - change: this month's contribution minus last month's, at the same rate.
 
@@ -112,7 +113,7 @@ def compute(data: RawData, categories: dict) -> dict:
         own = spending[node]
         share = {m: sign * own[m] / total[m] * 100 for m in months if own.get(m) is not None and total.get(m)}
         rates = {h: {m: as_rate(change(prices, spending, cfg, node, m, h), h) for m in months} for h in HORIZONS}
-        entry = {**row, "share": share.get(latest), "latest": {}, "contribution": {}, "change": {}, "recent": {}, "history": {}}
+        entry = {**row, "share": share.get(latest), "share_start": {}, "latest": {}, "contribution": {}, "change": {}, "recent": {}, "history": {}}
 
         def contribution(h, m):
             r, start = rates[h].get(m), share.get(shift(m, -h))
@@ -120,6 +121,8 @@ def compute(data: RawData, categories: dict) -> dict:
 
         for h in HORIZONS:
             entry["latest"][KEYS[h]] = rates[h].get(latest)
+            # the share the contribution uses: at the start of the window
+            entry["share_start"][KEYS[h]] = share.get(shift(latest, -h))
             entry["contribution"][KEYS[h]] = contribution(h, latest)
             # this month's contribution minus last month's, at the same rate
             now, before = contribution(h, latest), contribution(h, shift(latest, -1))
