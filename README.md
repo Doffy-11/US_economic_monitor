@@ -7,7 +7,7 @@ models, no forecasts. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design: 
 
 ## Pages
 
-- **Overview:** the latest reading of each topic, with the latest release note.
+- **Overview:** the latest rates, core and headline PCE, what moved, the next releases and the latest release note.
 - **Chart builder:** up to eight of the site's series in one view, at any rate they have, monthly
   or quarterly, with one chart per unit, and CSV and PNG downloads.
 - **Breakdown:** every category of PCE or CPI that BEA or BLS publishes, nested, with its rate, weight

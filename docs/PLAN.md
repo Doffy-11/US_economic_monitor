@@ -36,7 +36,7 @@ GitHub Pages · Free hosting on your · own subdomain\
 links to each tool\
 Personal site · Google Site with a · Tools section
 
-- **Repository:** one public GitHub repo, `us-inflation-monitor`, with `pipeline/` (Python), `data/processed/` and a manifest of raw files (the raw files are release assets, not in git), `site/` (front end), `tests/`, and `docs/` (PLAN.md, METHODS.md), plus AGENTS.md at the root.
+- **Repository:** one public GitHub repo, `us-inflation-monitor`, with `pipeline/` (Python), `data/processed/` and a manifest of raw files (the raw files are release assets, not in git), `site/` (front end), `tests/`, and `docs/` (plan, methods, design, standards, decisions), plus AGENTS.md at the root.
 - **Pipeline:** Python 3.12 with pandas, numpy and requests; one command (`make update`) runs fetch, transform, compute, validate and export.
 - **Schedule (off until launch; updates are started by hand):** GitHub Actions checks the BLS and BEA release calendars every morning and runs the full pipeline on release days; a manual trigger is kept for revisions.
 - **Front end:** a static site that reads the exported JSON and CSV files and draws the charts in the browser; it rebuilds after each successful pipeline run.
@@ -68,8 +68,8 @@ exists, and every old address redirects, keeping its settings.
 
 | Group | Page | What it shows | State |
 | --- | --- | --- | --- |
-| | Overview | Latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over five years, what moved, next releases, links to the pages, the latest release note | Live |
-| How high is inflation? | Chart builder | Any series of the site, up to eight at once, at any valid rate and dates; ready-made charts | Live |
+| | Overview | Latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved, next releases, links to the pages, the latest release note | Live |
+| How high is inflation? | Chart builder | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
 | | All measures | Every measure in one table, by month or over a run of months; Make your own | Live |
 | What is behind it? | Breakdown | Every category, nested, with rate, share, contribution, history and By month; PCE or CPI | Live |
 | | Goods, housing and services | What core goods, housing and core services excluding housing each add to core inflation, month by month | Live |
@@ -83,7 +83,7 @@ exists, and every old address redirects, keeping its settings.
 
 **Interactivity for analysts:** every setting saved in the link; CSV of exactly what is shown; numbers computed in the browser are tested against the pipeline. Larger data load on first use. The default view tells the whole story without a click.
 
-**Chart builder rules:** each rate is offered only where it is valid for the series; Federal Reserve Bank series are never transformed; series in different units go in separate charts, one above the other with the same dates, never on two vertical axes.
+**Chart builder rules:** each rate is offered only where it is valid for the series; units and Fed series follow [DECISIONS.md](DECISIONS.md).
 
 ## Measures and checks
 
@@ -99,50 +99,20 @@ Every measure of our own is arithmetic on published indexes and weights, with a 
 | Base effects and path to 2% | Monthly changes leaving the 12-month window, and the constant monthly pace that brings 12-month core to 2% by a date | Reproduces the published 12-month rate |
 | Simple splits | Core goods, shelter, services ex shelter, from BLS and BEA aggregates | Match published aggregates where they exist |
 | Median and trimmed means | Our own median and trimmed means from BLS and BEA components, following the published Cleveland Fed and Dallas Fed methods with citation | Compared internally with the Cleveland Fed series (not displayed); gaps reported |
-| CPI breakdown (to build) | BLS's own item structure; contributions use the relative importance that applies to each window | One-month contributions against the effects BLS publishes; the gap between the sum of the main parts and the total is shown |
-| Goods, housing and services (to build) | Contributions of core's three parts to the core rate | The gap between the sum and the published core rate is stated |
+| CPI breakdown | BLS's own item structure; contributions use the relative importance that applies to each window | One-month contributions against the effects BLS publishes; the gap between the sum of the main parts and the total is shown |
+| Goods, housing and services | Contributions of core's three parts to the core rate | The gap between the sum and the published core rate is stated |
 
 Our own model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions are deferred. The Federal Reserve Banks' published ones (sticky and flexible, cyclical and acyclical, supply and demand) are shown as published, with credit.
 
 ## Design standard
 
-The page should read like a central bank note or a Financial Times chart page, not a generated dashboard. Pages look AI-made when they use default chart themes, gradient cards, emoji, rows of identical KPI tiles, rainbow palettes, centered everything and filler text. We avoid all of these.
+The page should read like a central bank note or a Financial Times chart page, not a generated dashboard. What every page must meet is in [STANDARDS.md](STANDARDS.md), the design system in [DESIGN.md](DESIGN.md), and past choices in [DECISIONS.md](DECISIONS.md).
 
-**Typography and layout**
-
-- One serif for headings (for example Source Serif) and one sans for text and numbers (for example Inter or IBM Plex Sans), with tabular figures so numbers line up.
-- A single reading column about 720 px wide, generous white space, left-aligned text. Mobile-first: every chart must read on a phone.
-- No cards with shadows, no gradients, no icons used as decoration.
-
-**Charts**
-
-- Chart titles are descriptive (“Core inflation at 1, 3, 6 and 12-month annualized rates”), with a smaller subtitle for units and period. Titles never state a judgment.
-- Direct labels at line ends instead of legends; light grid lines; no chart borders.
-- One restrained palette: dark gray for the main series, one accent color for the series that matters, muted tones for the rest. The same color always means the same thing across the page (shelter is always the same hue).
-- Source and notes line under every chart, and a CSV download.
-- Recession shading and the 2% line only where they help the reading.
-
-**Numbers and language**
-
-- Consistent formats: one decimal for rates, “annualized” stated once in the subtitle, dates as “Nov 2026”.
-- Every section opens with one automatic line of facts for the latest month: numbers only, no adjectives or verdicts. Interpretation is written by the author: in the release note, and optionally in a dated “My read” line per section that is shown only when written for the latest release.
-- Light and dark themes, both checked.
-
-**Review gate:** no section ships until it has been checked on a phone and a laptop, and compared side by side with the Atlanta Fed dashboard and an FT chart page.
+**Review gate:** no page ships until it meets the standards, on a phone and a laptop, and has been compared side by side with the Atlanta Fed dashboard and an FT chart page.
 
 ## Engineering rules
 
-These rules are non-negotiable and are copied into AGENTS.md so Codex follows them.
-
-1. **Raw data is never edited.** Each download is saved as received, stamped with its retrieval date, and only transformed downstream.
-2. **Every output carries its as-of date** and the vintage of each input it used.
-3. **Published history is never rewritten silently.** When BLS or BEA revise data or seasonal factors, the page shows the revised series and logs the revision.
-4. **No hard-coded numbers in charts or text.** Automatic lines state facts only; any judgment is written by hand.
-5. **A failed check does not publish.** The pipeline stops and the page keeps the last good build.
-6. **Tests run on every change:** unit tests for each measure, the checks in the measures table, and a check that every chart renders.
-7. **One source of truth for categories:** a single mapping file defines components, weights and groupings for CPI and PCE.
-8. **Secrets (API keys) live only in GitHub Secrets,** never in the code.
-9. **License before display:** a series appears on the page only if `config/sources.yaml` records a confirmed license and its attribution text.
+The rules that must never be broken (raw data, as-of dates, licences, revisions, failed checks, no hard-coded numbers, one mapping file) are in [AGENTS.md](../AGENTS.md).
 
 ## Risks and safeguards
 
@@ -165,7 +135,7 @@ The order from December 2026. Each step is finished, checked and live before the
 
 | Step | Content | Gate |
 | --- | --- | --- |
-| Done | Foundation; the first pages; All measures and the PCE breakdown; Federal Reserve Bank and Treasury series; the design and usability pass; the Chart builder and the pages grouped by question; the CPI breakdown and the three new pages | Passed |
+| Done | Foundation; the first pages; All measures and the breakdown; Federal Reserve Bank and Treasury series; the design and usability pass; the Chart builder and the pages grouped by question; the CPI breakdown and the three new pages; one set of standards for every page | Passed |
 | 1 · Launch | Search listing on (`noindex: false`), scheduled updates on, address chosen, first release note | A scheduled run completes in CI; a last review on phone and laptop |
 | 2 · CPI and PCE compared | Weights, scope and the gap between the two, using BEA Tables 9.1U (reconciliation) and 2.4.4U-D | Their terms and timeliness are checked first |
 | 3 · Inflation nowcast | On the same data layer | Its own plan and method note first |
@@ -178,9 +148,9 @@ Every release: update the data, run the checks, write the note by hand, keep the
 - Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI) and October 2026 (PCE).
 - Live, with search listing off: Overview, Chart builder, All measures (with Make your own), Breakdown (PCE and CPI), Goods, housing and services, What moved this month, How widespread, Supply and demand, Expectations, Path to 2%, Release notes, Methods and glossary.
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.
+- Standards for every page (`docs/STANDARDS.md`) with a browser test in Chrome, Firefox and WebKit at seven widths; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Chart builder on headline PCE.
 - Every view stored in the link, CSV of each view, browser numbers tested against the pipeline.
 - Reuse terms read and recorded in `config/sources.yaml` for every Bank and Treasury series shown.
-- Removed on review: the 2016–2019 "normal" and the 2015–2019 average; a thin 2% reference line is the only benchmark.
 
 **Off on purpose until launch:** search listing (`noindex: true` in `config/page.yaml`) and scheduled updates (`update.yml` and `deploy.yml` are started by hand).
 
@@ -205,7 +175,7 @@ The benchmarks for content, method and look, all checked in December 2026.
 | [Atlanta Fed Underlying Inflation Dashboard](https://www.atlantafed.org/research-and-data/data/underlying-inflation-dashboard) | Target-equivalent readings across horizons |
 | [NY Fed Multivariate Core Trend](https://newyorkfed.org/research/policy/mct) | DFM trend split into common and sector-specific parts |
 | [SF Fed supply- and demand-driven PCE inflation](https://www.frbsf.org/research-and-insights/data-and-indicators/supply-and-demand-driven-pce-inflation) | Driver decomposition with CSV downloads |
-| [Cleveland Fed inflation nowcasting](https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting) | Benchmark for the Pulse section and the future nowcast |
+| [Cleveland Fed inflation nowcasting](https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting) | Benchmark for the future nowcast |
 | [EconHeatmap (Adam Shapiro)](https://econheatmap.org/) | One-person tool suite; heatmap and ridge nowcast |
 | [Adam Hale Shapiro personal site](https://adam-hale-shapiro.com/) | Model for linking tools from a personal site |
 | [Inflation Monitor (Ed Al-Hussainy)](https://inflation-monitor-rust.vercel.app) | Depth of analytics: persistence, seasonality, CPI-PCE bridge |

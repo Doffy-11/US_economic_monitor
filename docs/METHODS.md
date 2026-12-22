@@ -51,7 +51,7 @@ compares rates with the 2% reference line only, so that no past period reads as 
 
 `pipeline/measures/chart_series.py` exports, for each series with a published price index, the
 index as published, its quarterly averages, q/q ann. and quarterly y/y (`chart_series.json`).
-Monthly rates are those already exported for All measures and the PCE breakdown. In the browser,
+Monthly rates are those already exported for All measures and the Breakdown. In the browser,
 an index is the published one divided by its value in the chosen month, times 100. Medians,
 trimmed means and measures that leave items out have no published index, so none is offered.
 Federal Reserve Bank series are never averaged, annualized or indexed. Added in December 2026,
@@ -194,7 +194,7 @@ Arithmetic scenarios, not forecasts.
   last 24 months and by 1.5 points in 2022, when energy prices moved most. The check allows 0.75
   points over the last 24 months.
 
-## PCE breakdown
+## Breakdown: PCE
 
 Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), 334 rows,
 222 at the lowest level (`pce_breakdown` in `config/categories.yaml`).
@@ -310,7 +310,7 @@ inflation, every month, at y/y or 3m ann. (`pipeline/measures/core_parts.py`). W
 code, December 2026.
 
 - **PCE.** The part's share of core PCE spending at the start of the window times its rate, the
-  arithmetic of the PCE breakdown with core instead of total PCE as the whole. Core services
+  arithmetic of the PCE table on Breakdown with core instead of total PCE as the whole. Core services
   excluding housing uses our own rate for its contribution and BEA's published rate as its rate.
 - **CPI.** The arithmetic of the CPI breakdown with core CPI as the whole: each month's change at
   that month's weight in core. Core services excluding shelter is core services minus shelter;
@@ -363,10 +363,10 @@ expectations), each from its original source and listed with it in `config/categ
   last month: q/q annualized in the 3m ann. column, two quarters annualized in 6m ann., four
   quarters in y/y; no m/m.
 - Each measure shows its own latest month by default, since the indexes are released on
-  different days. Underlying inflation (our median and trimmed means, and the simple splits) is
+  different days. The former Underlying inflation page (our median and trimmed means, and the simple splits) is
   now part of this page; its addresses redirect here.
 
-How the PCE rows are computed (`pipeline/measures/alternatives.py`, with the PCE breakdown's
+How the PCE rows are computed (`pipeline/measures/alternatives.py`, with the PCE table's
 rates):
 
 - **Published by BEA and parts:** Table 2.4.4U lines, as published.
@@ -382,7 +382,7 @@ rates):
   cuts are the Dallas Fed's published method. Our own calculation, not the Dallas Fed's series,
   which is shown beside it, credited to the Bank. Monthly values, compounded over 3, 6 and 12
   months.
-- **Make your own** (in the page): the same arithmetic on every line of the PCE breakdown. It
+- **Make your own** (in the page): the same arithmetic on every line of the PCE table on Breakdown. It
   starts from published PCE, or from PCE excluding food, excluding energy or core PCE when food,
   energy or both are left out, so that leaving nothing out gives published PCE and leaving out
   food and energy gives published core PCE exactly. "Less:" lines enter with a negative share.
@@ -429,7 +429,7 @@ by `pipeline/fetch/external.py`:
   12-month); Business Inflation Expectations, firms' mean expected unit cost growth over the next
   12 months (converted from a fraction to percent).
 - Treasury: 5- and 10-year breakeven inflation (par nominal yield less par real yield) and the
-  5-year, 5-year forward rate, ((1 + b10)^10 / (1 + b5)^5)^(1/5) − 1, each day, then averaged over
+  5-year forward, starting in 5 years, ((1 + b10)^10 / (1 + b5)^5)^(1/5) − 1, each day, then averaged over
   the month. No 1-year breakeven: the real yield curve starts at 5 years.
 
 Rates sit in the matching columns (3m ann., 6m ann., y/y); levels (expectations, indexes,

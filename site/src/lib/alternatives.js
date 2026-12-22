@@ -218,7 +218,7 @@ function draw() {
     const tr = el("tr", { class: state.row === r.id ? "chosen" : "", "data-id": r.id }, name);
     if (months) {
       const values = alt.monthValues(history, r.id, key, period);
-      // shaded as on the PCE breakdown, inflation rates in percent only
+      // shaded as on Breakdown, inflation rates in percent only
       const shade = (v) => (r.unit === "rate" && v !== null ? ` tone-${tone(v, cutsFor(data, key), key) || "none"}` : "");
       period.forEach((m, i) => tr.append(cell(r, m, key, values[i], `num month${shade(values[i])}`)));
     } else {

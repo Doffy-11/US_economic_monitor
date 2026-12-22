@@ -64,7 +64,7 @@ function chart(holder, data, lines, label, refs = [0, 100], domain = [0, 100], f
   const points = items.flatMap((s) => data.filter((r) => r[s.key] !== null).map((r) => [mid(r), r[s.key]]));
   const dates = [data[0].date, next(data.at(-1).date)];
   const ends = fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]), fig.TEXT, 8, true);
-  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label} ${r[l.key] === null || r[l.key] === undefined ? "no value" : fmt(r[l.key])}`).join(", ")}`;
+  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label}: ${r[l.key] === null || r[l.key] === undefined ? "no value" : fmt(r[l.key])}`).join("; ")}`;
   const longest = Math.max(...items.map((s) => s.label.length));
   const figure = Plot.plot({
     // axis numbers sit left of the plot, clear of the lines

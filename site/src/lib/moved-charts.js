@@ -166,7 +166,7 @@ function draw() {
   url.set("moved-month", state.month ?? base.as_of, base.as_of);
   url.set("moved-group", state.group, "all");
 
-  // core in series 1, headline in series 3 (gray), as on Inflation rates
+  // core in series 1, headline in series 3 (gray)
   const color = state.basis === "core" ? "var(--s1)" : "var(--s3)";
   const groups = m.groups.filter((g) => state.group === "all" || g.tag === state.group).map((g, i, list) => ({ ...g, group: true, lastGroup: i === list.length - 1 }));
   const rows = [text.totalRow(m), ...groups, ...text.chartRows(m, { group: state.group, sort: state.sort, all: state.all })];

@@ -33,6 +33,7 @@ for (const name of wanted) {
       await t.test("dates: one control, above the chart, the same buttons, five years, From and To", async () => {
         await Promise.all(DATED.map(async ([path, id]) => {
           const page = await open(path);
+          await page.waitForFunction((x) => [...document.querySelectorAll(".plot svg")].some((p) => document.querySelector(x).compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING), id);
           const got = await page.$eval(id, (d) => {
             const panel = d.closest(".chart-panel, .detail");
             const plot = [...document.querySelectorAll(".plot")].find((p) => p.querySelector("svg") && (d.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING));

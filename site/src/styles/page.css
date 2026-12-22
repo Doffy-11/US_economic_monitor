@@ -96,7 +96,7 @@ h3, h3.plain, figure > h3 { font: 600 var(--t-section)/28px var(--sans); margin:
 }
 :root[data-theme="dark"] .toggle button[aria-pressed="true"] { background: var(--accent-soft); }
 .tool select {
-  height: var(--control-h); padding: 0 var(--s-6) 0 var(--s-3); max-width: 16rem;
+  height: var(--control-h); padding: 0 var(--s-6) 0 var(--s-3); max-width: 20rem;
   font: 400 var(--t-small)/1 var(--sans); color: var(--ink); background-color: var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius); appearance: none; -webkit-appearance: none;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
@@ -245,7 +245,7 @@ figure { margin: 0; }
 }
 .topic-page + #release-note { margin-top: var(--s-5); }
 
-/* ---- PCE breakdown: the nested table, in-cell bars, the category panel ---- */
+/* ---- Breakdown: the nested table, in-cell bars, the category panel ---- */
 .breakdown-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-items: start; margin-top: var(--s-5); }
 .breakdown-layout .chart-panel { margin-top: 0; }
 @media (min-width: 88rem) { .breakdown-layout:has(.detail:not([hidden])) { grid-template-columns: minmax(0, 1fr) 340px; } }

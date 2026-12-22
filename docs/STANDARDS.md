@@ -1,0 +1,80 @@
+# Standards
+
+What every page must meet before it goes live. Each line can be checked; the last column names
+the check. `make site` runs the page tests; the browser tests need a running preview (`npx astro
+preview` in `site/`). A line marked "by hand" is looked at on every change to the page it concerns.
+
+Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.browser.js`,
+**B** `builder.browser.js`, **H** `headings.browser.js` (same folder), **L** `lighthouse.mjs`
+(same folder), **P** page tests in `site/test/*.test.js`, **T** pipeline tests in `tests/`,
+**V** `make validate`.
+
+## Accessibility
+
+| Standard | Check |
+| --- | --- |
+| WCAG 2.2 AA: no automated violation on any page, light and dark, 1440 and 390 px | A |
+| Lighthouse accessibility score of at least 95 on every page | L |
+| Every control is reached and used with the keyboard; focus always shows | S (Tab), B, H |
+| Escape closes a panel and returns focus to the row that opened it | A |
+| Meaning never by color alone: lines differ by dash, weight or marks; a chosen option is bold and boxed; shaded cells print their number | B for the eight line styles; the rest by hand |
+| Every chart has a text description and a "Numbers in this chart" table (What moved: "All numbers") | by hand |
+| On phones every control is at least 44 px tall | S, B |
+
+## Usability
+
+| Standard | Check |
+| --- | --- |
+| Clickable things look clickable without hovering: names are underlined, with a chart icon that stays beside the name's last word | S, B |
+| A setting whose words are not enough has one line of help under the settings (`SETTING_HELP`) | by hand |
+| The same control looks the same and sits in the same place on every page: what is shown, then rate, then dates | S for the dates; order by hand |
+| Dates: one control (1 year, 5 years, Since 2019, All, From, To) above the first chart, the last line of the settings, five years at first | S |
+| Settings take at most two rows, plus the dates, at 1440 px | S |
+| Settings behind "More options" show when they are not at their default | S |
+| No table appears on two pages | by hand |
+| No empty panel and no inactive control | S |
+| Every dash has a reason, in the cell and in words | P; new tables by hand |
+| A link restores the view; an old address or setting opens the same view | S, B, P |
+
+## Layout
+
+| Standard | Check |
+| --- | --- |
+| At 360, 390, 768, 1024, 1280, 1440 and 1920 px: no sideways page scroll; no cut heading, column or control (a wide table scrolls in its own box) | S |
+| The same in Chrome, Firefox and WebKit, Safari's engine | S, B |
+| Chart labels do not collide | by hand |
+
+## Numbers
+
+| Standard | Check |
+| --- | --- |
+| A number computed in the browser equals the pipeline's | P |
+| Numbers are rounded once, from eight decimals, half up | T (`test_rounding.py`), P |
+| m/m has two decimals and every other rate one. Exceptions: contributions, breakevens and a share of spending below 1% have two; an index has the decimals its publisher prints | P; new series by hand |
+| No signed zero | S, P |
+| Measures compared with each other are for the same month, or each states its own | by hand |
+| Every tolerance in `config/sources.yaml` says how it was chosen, and is never loosened to pass | T (`test_validate.py`) |
+
+## Words
+
+| Standard | Check |
+| --- | --- |
+| Facts only: no adjective, verdict or forecast in generated text | P for the fixed sentences; the rest by hand |
+| Titles describe what is shown; the subtitle gives units and dates | by hand |
+| Notes are short and explain the calculation, not the numbers | by hand |
+| No file name or internal detail on a public page | S for file names; the rest by hand |
+
+## Data
+
+| Standard | Check |
+| --- | --- |
+| A series is shown only with a confirmed license and its credit in `config/sources.yaml` | V |
+| No data from FRED | T |
+| API keys never in code, config, logs or output | by hand, before each commit |
+
+## Release steps
+
+1. `make test`, `make validate`, `make site`, then the browser tests in all three engines, and L.
+2. Pull request with the results; merge once they pass.
+3. Deploy, then run A and B against the live address (`BASE=https://… node --test …`).
+4. Look at the changed pages live, on a laptop and a phone width, light and dark.
