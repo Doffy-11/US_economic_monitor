@@ -8,7 +8,7 @@ import { NAMES } from "../src/lib/url.js";
 
 test("every setting belongs to exactly one topic page", async () => {
   for (const name of NAMES) assert.equal(TOPICS.filter((t) => t.prefix && name.startsWith(t.prefix)).length, 1, name);
-  assert.deepEqual(TOPICS.map((t) => t.label), ["Overview", "Inflation rates", "Underlying inflation", "What moved this month", "How widespread", "Path to 2%", "Release notes", "Methods and glossary"]);
+  assert.deepEqual(TOPICS.map((t) => t.label), ["Overview", "Inflation rates", "PCE breakdown", "Underlying inflation", "What moved this month", "How widespread", "Path to 2%", "Release notes", "Methods and glossary"]);
   const { groups } = await import("../src/lib/topics.js");
   assert.deepEqual(groups().map((g) => g.group), [null, "Where inflation is", "What drives it", "Where it could go", "Reference"]);
 });

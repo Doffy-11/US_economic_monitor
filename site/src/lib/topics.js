@@ -5,6 +5,7 @@ import { normalise } from "./url.js";
 export const TOPICS = [
   { id: "overview", label: "Overview", path: "" },
   { id: "pulse", label: "Inflation rates", path: "inflation-rates/", section: "pulse", prefix: "pulse-", group: "Where inflation is", old: ["pulse/"] },
+  { id: "breakdown", label: "PCE breakdown", path: "pce-breakdown/", prefix: "breakdown-", group: "Where inflation is" },
   { id: "gauges", label: "Underlying inflation", path: "underlying-inflation/", section: "gauges", prefix: "gauges-", group: "Where inflation is", old: ["gauges/"] },
   { id: "moved", label: "What moved this month", path: "what-moved-this-month/", section: "moved", prefix: "moved-", group: "What drives it", old: ["what-moved/"] },
   { id: "breadth", label: "How widespread", path: "how-widespread/", section: "breadth", prefix: "breadth-", group: "What drives it", old: ["breadth/"] },

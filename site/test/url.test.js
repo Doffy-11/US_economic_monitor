@@ -5,7 +5,7 @@ import test from "node:test";
 import { ALIASES, NAMES, normalise, read, write } from "../src/lib/url.js";
 
 test("every name belongs to a section and is unique", () => {
-  const sections = ["pulse", "moved", "breadth", "path", "gauges"];
+  const sections = ["pulse", "moved", "breadth", "path", "gauges", "breakdown"];
   assert.equal(new Set(NAMES).size, NAMES.length);
   for (const name of NAMES) assert.ok(sections.includes(name.split("-")[0]), name);
   for (const target of Object.values(ALIASES)) assert.ok(NAMES.includes(target), target);
