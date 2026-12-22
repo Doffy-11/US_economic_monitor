@@ -75,7 +75,7 @@ export function pathLeaving(measures) {
 export function pathScenarios(measures, extra = {}) {
   const tag = extra.pace !== undefined ? `pace-${extra.pace.toFixed(2)}` : "";
   return {
-    name: slug("path-scenarios", tag, extra.target !== undefined && `target-${extra.target}`),
+    name: slug("path-scenarios", Object.keys(measures).length === 1 && Object.keys(measures)[0], tag, extra.target !== undefined && `target-${extra.target}`),
     columns: ["index", "month", "kind", "y/y"],
     rows: Object.entries(measures).flatMap(([id, m]) => [
       ...m.history.map(([month, v]) => [id, month, "published", v]),
@@ -92,12 +92,3 @@ export function pathNeeded(measures, extra = {}) {
   };
 }
 
-export function gauges(series, ids, span, group) {
-  const months = [...new Set(ids.flatMap((id) => series[id].months.map(([m]) => m)))].filter(within(span)).sort();
-  const index = ids.map((id) => Object.fromEntries(series[id].months.map(([m, short, year]) => [m, [short, year]])));
-  return {
-    name: slug("gauges", group, span.id),
-    columns: ["month", ...ids.flatMap((id) => [`${id} 3m ann.`, `${id} y/y`])],
-    rows: months.map((m) => [m, ...index.flatMap((x) => x[m] ?? [null, null])]),
-  };
-}

@@ -43,3 +43,21 @@ export const historyGaps = (file) =>
     .map(([name, gaps]) => [name, list(gaps)]);
 
 export { two };
+
+/* ---- Path to 2% page: one index at a time ---- */
+
+/**
+ * "Latest reading": plain sentences for one index, the reader's target and pace. `required` is
+ * [[target month, months ahead, m/m pace %, annualized]]; `mine` is {pace, month, value} or null.
+ */
+export function reading(m, id, target, required, mine = null) {
+  const name = NAMES[id].replace("Core", "core");
+  const out = [
+    `In ${longMonth(m.as_of)}, ${name} rose ${rate(m.rate_now)}% over the past year (y/y: the change from the same month a year earlier).`,
+    `Over the past three months, it rose an average of ${two(m.paces.recent.monthly)}% a month (m/m: the change from one month to the next, seasonally adjusted, not annualized).`,
+  ];
+  const paces = required.filter(([, , pace]) => pace !== null).map(([t, h, pace]) => `${two(pace)}% to get there in ${h} months, by ${month(t)}`);
+  if (paces.length) out.push(`For y/y to reach ${target}%, m/m would have to average ${list(paces)}, every month from now.`);
+  if (mine && mine.value !== null) out.push(`If m/m stayed at your pace of ${two(mine.pace)}% every month, y/y would be ${rate(mine.value)}% in ${month(mine.month)}.`);
+  return out;
+}

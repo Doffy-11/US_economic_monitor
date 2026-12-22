@@ -1,0 +1,73 @@
+---
+// Underlying inflation: one series at a time, chosen in the settings toolbar.
+import * as view from "../lib/underlying-view.js";
+import { DEFAULT_RANGE, span } from "../lib/ranges.js";
+import MyRead from "./MyRead.astro";
+import Ranges from "./Ranges.astro";
+import Toolbar from "./Toolbar.astro";
+
+const { file, release, goal } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const s = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v.fallback]));
+const item = file.series[view.id(s)];
+const shown = span(DEFAULT_RANGE, item.months[0][0], item.as_of);
+const filled = view.filled(file, s);
+const payload = { goal, trims: file.trims, series: Object.fromEntries(Object.entries(file.series).map(([k, x]) => [k, { name: x.name, as_of: x.as_of, months: x.months, ours: x.ours, averaged: x.averaged, part: x.part, family: x.family }])) };
+const choices = {
+  series: view.SERIES.map((k) => [k, view.SERIES_LABEL[k]]),
+  index: [["cpi", "CPI"], ["pce", "PCE"]],
+  rate: [["3m", "3m ann."], ["6m", "6m ann."], ["mm", "m/m"]],
+};
+---
+<section id="gauges" class="topic-page">
+  <h2>Underlying inflation</h2>
+  <p class="intro">This page shows measures that look past the month’s largest price swings, the median and the trimmed mean, and the three main parts of core inflation: goods, shelter and other services. Use it to see whether inflation is broad or concentrated, and which part of core is moving.</p>
+  <MyRead section="gauges" release={release} />
+
+  <Toolbar id="gauges-settings" selected={s} controls={[
+    { key: "series", label: "Series", options: choices.series },
+    { key: "index", label: "Index", options: choices.index },
+    { key: "rate", label: "Rate", options: choices.rate },
+  ]} />
+
+  <figure class="main-figure">
+    <h3 id="gauges-title">{view.title(s)}</h3>
+    <p class="subtitle" id="gauges-subtitle">{view.subtitle(s, shown)}</p>
+    <p class="readout" id="gauges-readout"></p>
+    <div class="plot" id="gauges-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
+    <div class="period"><Ranges id="gauges-ranges" /></div>
+    <div class="reading"><h4>Latest reading</h4><p id="gauges-reading">{view.reading(file, s, shown).join(" ")}</p></div>
+    <p class="howto"><b>How to read this:</b> <span id="gauges-howto">{view.howto(s, goal)}</span></p>
+    <p class="note"><b>Note:</b> <span id="gauges-note">{view.note(file, s)}</span> The gray line is {goal}%.</p>
+    <details id="gauges-gaps" hidden><summary></summary><div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Left empty</th></tr></thead><tbody></tbody></table></div></details>
+    <details id="gauges-filled" hidden={!filled.length}>
+      <summary>Months filled by the average-pace rule (<span id="gauges-filled-count">{filled.length}</span>)</summary>
+      <div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Rule</th></tr></thead><tbody>
+        {filled.map((m) => <tr><th scope="row">{m}</th><td>Average m/m of the two months spanning a CPI month that was never published</td></tr>)}
+      </tbody></table></div>
+    </details>
+    <p class="source"><b>Source:</b> <span id="gauges-source">{view.source(s)}</span>; <span id="gauges-ours">{view.ours(file, s) ? "our calculation from published components" : "published index; rates are our calculation"}</span>.</p>
+    <p class="csv"><button type="button" class="link" data-csv-view="gauges-view">Download this view (CSV)</button> · <a href={`${base}data/gauges.csv`} download>All data (CSV)</a></p>
+  </figure>
+
+  <div class="snapshot">
+    <h3 class="plain">Latest readings, all series</h3>
+    <p class="subtitle">Percent. y/y: 12-month change; 3m ann.: 3-month change, annualized.</p>
+    <div class="scroll">
+      <table class="snapshot-table">
+        <thead>
+          <tr><th scope="col" rowspan="2">Series</th><th scope="colgroup" colspan="3">CPI</th><th scope="colgroup" colspan="3">PCE</th></tr>
+          <tr>{["cpi", "pce"].map(() => <><th scope="col">y/y</th><th scope="col">3m ann.</th><th scope="col">Month</th></>)}</tr>
+        </thead>
+        <tbody>
+          {view.snapshot(file).map(([name, ...cells], i) => <tr data-row={view.SERIES[i]} class:list={{ selected: view.SERIES[i] === s.series }}><th scope="row">{name}</th>{cells.map((c) => <td>{c}</td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="application/json" id="gauges-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/underlying-charts.js";
+  </script>
+</section>

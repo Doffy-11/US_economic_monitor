@@ -88,3 +88,45 @@ export function customShares(file, key, threshold) {
   if (i < 0) return null;
   return Object.fromEntries(Object.entries(file.measures[key]).map(([m, v]) => [m, v === null ? null : v[i]]));
 }
+
+/* ---- How widespread page: one chart, a View setting ---- */
+
+export const VIEWS = { above: "Share above thresholds", faster: "Share accelerating" };
+
+export function viewTitle(m, view, thresholds, custom = null) {
+  return view === "faster" ? `${name(m)}: share of core spending with 3m ann. above y/y` : `${name(m)}: ${titles(thresholds, custom).above.replace("Share of core spending", "share of core spending")}`;
+}
+
+export function viewHowto(view) {
+  return view === "faster"
+    ? "Above the gray 50% line, more than half of core spending has a 3m ann. above its y/y, that is, is speeding up."
+    : "A higher line means a larger share of core spending had y/y inflation above that threshold.";
+}
+
+export function viewNote(view) {
+  return view === "faster"
+    ? "Each category’s 3m ann. is compared with its own y/y, and the spending weights of those above are added up, with the same categories, stand-ins and gaps as the threshold view. 3m ann. uses seasonally adjusted indexes where one exists; CPI y/y does not. The share by number of categories is in the table under the chart."
+    : "Each category’s y/y is compared with each threshold, and the spending weights of the categories above it are added up, as a share of the weight of all categories with a y/y that month. Categories are the finest BLS or BEA publish; a published parent class stands in where a category is missing, categories never published are left out, and CPI owners’ equivalent rent is split into its four regional indexes. CPI y/y is not seasonally adjusted, as BLS publishes it.";
+}
+
+/** "Latest reading" for the view and the last month in the span with a share; facts only. */
+export function viewReading(m, thresholds, view, from, to, custom = null) {
+  const lower = name(m).replace("Core", "core");
+  const all = rows(m, thresholds).filter((r) => r.month >= from && r.month <= to);
+  const last = [...all].reverse().find((r) => (view === "faster" ? r.above : r.shares[0]) !== null);
+  if (!last) return [`There is no share for ${lower} in the period shown.`];
+  const when = longMonth(last.month);
+  if (view === "faster") {
+    return [
+      `In ${when}, ${percent(last.above)} of ${lower} spending was on categories whose prices rose faster over the past three months, at an annual pace, than over the past year (3m ann.: the 3-month change, annualized; y/y: the 12-month change).`,
+      `Counting each category once, without spending weights, the share was ${percent(last.count)}.`,
+    ];
+  }
+  const [first, ...rest] = thresholds.map((t, i) => [t, last.shares[i]]);
+  const out = [
+    `In ${when}, ${percent(first[1])} of ${lower} spending was on categories whose prices rose more than ${first[0]}% over the past year (y/y: the change from the same month a year earlier).`,
+    `${list(rest.map(([t, v]) => `${percent(v)} was above ${t}%`))}.`.replace(/^./, (c) => c.toUpperCase()),
+  ];
+  if (custom && custom.values[last.month] !== undefined && custom.values[last.month] !== null) out.push(`At your threshold, ${percent(custom.values[last.month])} was above ${custom.threshold}%.`);
+  return out;
+}

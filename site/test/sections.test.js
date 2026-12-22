@@ -68,3 +68,23 @@ test("custom breadth thresholds: the fixed ones agree with the published lines",
   }
   assert.equal(breadth.customShares(custom, "pce_core", 2.75), null);
 });
+
+test("how widespread: the latest reading follows the view, in plain sentences", () => {
+  const file = readJson("breadth.json");
+  const m = file.measures.pce_core;
+  const [, s3, s5, s7, above, count] = m.months.find(([k]) => k === m.as_of);
+  const p = (v) => `${Math.round(v)}%`;
+  assert.equal(breadth.viewReading(m, file.thresholds, "above", "2021-01", "9999-12").join(" "),
+    `In October 2026, ${p(s3)} of core PCE spending was on categories whose prices rose more than 3% over the past year (y/y: the change from the same month a year earlier). ${p(s5)} was above 5% and ${p(s7)} was above 7%.`);
+  assert.match(breadth.viewReading(m, file.thresholds, "faster", "2021-01", "9999-12").join(" "), new RegExp(`^In October 2026, ${p(above)} of core PCE spending .* the share was ${p(count)}\\.$`));
+  assert.match(breadth.viewReading(m, file.thresholds, "above", "2021-01", "9999-12", { threshold: 4.5, values: { [m.as_of]: 20.9 } }).join(" "), /At your threshold, 21% was above 4\.5%\.$/);
+  assert.match(breadth.viewTitle(m, "above", file.thresholds, 4.5), /^Core PCE: share of core spending with y\/y inflation above 3%, 5%, 7% and 4\.5%$/);
+});
+
+test("path to 2%: the latest reading in plain sentences, for the reader's target and pace", () => {
+  const file = readJson("path.json");
+  const m = file.measures.pce_core;
+  const text = path.reading(m, "pce_core", 2, m.required, { pace: 0.25, month: "2027-10", value: 3.123 }).join(" ");
+  assert.match(text, /^In October 2026, core PCE rose 3\.3% over the past year \(y\/y: .*\)\. Over the past three months, it rose an average of 0\.30% a month \(m\/m: .*\)\. For y\/y to reach 2%, m\/m would have to average −0\.12% to get there in 3 months, by Jan 2027, 0\.08% to get there in 6 months, by Apr 2027 and 0\.12% to get there in 9 months, by Jul 2027, every month from now\. If m\/m stayed at your pace of 0\.25% every month, y\/y would be 3\.1% in Oct 2027\.$/);
+  assert.doesNotMatch(text, /will|expect|likely|forecast(?!s)/i);
+});

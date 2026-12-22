@@ -1,73 +1,63 @@
 ---
+// Path to 2%: one index at a time, the reader's pace and target in the settings toolbar.
 import MyRead from "./MyRead.astro";
+import Toolbar from "./Toolbar.astro";
 import { month, rate } from "../lib/format.js";
 import * as text from "../lib/path.js";
 
 const { file, release } = Astro.props;
 const ids = Object.keys(file.measures);
-const attributions = [...new Set(ids.map((id) => file.measures[id].attribution.replace(/^Source: /, "")))].join("; ");
-const csv = `${import.meta.env.BASE_URL}data/path.csv`.replace("//", "/");
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const horizons = file.measures.cpi_core.required.map(([, h]) => h);
 const two = text.two;
+const m = file.measures.cpi_core;
+const gaps = text.historyGaps(file);
 ---
-<section id="path">
+<section id="path" class="topic-page">
   <h2>Path to 2%</h2>
-  <p class="label">{file.label}.</p>
-  <p class="facts">{text.facts(file)}</p>
+  <p class="intro">This page shows what the 12-month rate of core inflation would be if prices rose at one steady monthly pace from now on, and which monthly pace would bring it to 2%. These are arithmetic scenarios, not forecasts: use them to see how far recent monthly changes are from that pace.</p>
   <MyRead section="path" release={release} />
 
-  <figure class="first">
-    <h3>{text.TITLES.leaving}</h3>
-    <p class="subtitle">m/m, percent, by the month in which it leaves the window.</p>
-    <p class="howto"><b>How to read this:</b> when a bar above the gray line leaves the window, y/y falls if the new month’s m/m is at the {file.goal}% pace; a bar below it works the other way.</p>
-    <div class="panels">
-      {ids.map((id) => <div class="panel" data-leaving={id}><h4>{text.NAMES[id]}, after {month(file.measures[id].as_of)}</h4><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>)}
-    </div>
-    <p class="note"><b>Note:</b> y/y compounds the m/m changes of the latest 12 months, so each new month replaces the m/m from a year earlier. The bars are those seasonally adjusted m/m changes, placed at the month in which they leave; the gray line is the m/m pace equal to {file.goal}% annualized, (1.02)^(1/12) − 1.</p>
-    <p class="source"><b>Source:</b> {attributions}; our calculation.</p>
-    <p class="csv"><button type="button" class="link" data-csv-view="path-leaving">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
-  </figure>
-
-  <fieldset class="controls" id="path-controls">
-    <legend>Your scenario</legend>
-    <p class="controls-note">Optional; applies to Figures 2 and 3, CPI and PCE alike.</p>
-    <label class="control">
-      <span>m/m pace</span>
+  <Toolbar id="path-settings" selected={{ index: "cpi_core" }} controls={[{ key: "index", label: "Index", options: [["cpi_core", "Core CPI"], ["pce_core", "Core PCE"]] }]}>
+    <div class="tool">
+      <label class="tool-name" for="path-pace">Your m/m pace</label>
       <input type="range" id="path-pace" min="-0.2" max="0.6" step="0.01" value="0.17" aria-describedby="path-pace-value" />
       <output id="path-pace-value" for="path-pace">not set</output>
-    </label>
-    <label class="control">
-      <span>Target for y/y</span>
-      <input type="number" id="path-target" min="0" max="6" step="0.1" value={file.goal} inputmode="decimal" />
-      <span>%</span>
-    </label>
-    <button type="button" class="link" id="path-reset">Reset</button>
-  </fieldset>
-
-  <figure>
-    <h3>{text.TITLES.path}</h3>
-    <p class="subtitle">y/y, percent. Published to the latest month; after it, arithmetic scenarios.</p>
-    <p class="howto"><b>How to read this:</b> each scenario line shows where y/y would be if m/m stayed at that one pace every month; where it ends below the published line, y/y would fall.</p>
-    <div class="panels">
-      {ids.map((id) => <div class="panel" data-scenario={id}><h4>{text.NAMES[id]}</h4><p class="keys"></p><p class="readout"></p><div class="plot"></div></div>)}
     </div>
-    <p class="note"><b>Note:</b> After the latest month these are arithmetic scenarios, not forecasts: the seasonally adjusted index grows at one constant m/m, and for CPI it is made unadjusted with last year’s seasonal factors, so the scenarios start from the published y/y. A month with no published y/y is left empty.</p>
-    {text.historyGaps(file).length > 0 && (
-      <details>
-        <summary>Months with no published y/y ({text.historyGaps(file).length})</summary>
+    <div class="tool">
+      <label class="tool-name" for="path-target">Target for y/y</label>
+      <input type="number" id="path-target" min="0" max="6" step="0.1" value={file.goal} inputmode="decimal" />
+      <span class="tool-name">%</span>
+      <button type="button" class="more-options" id="path-reset">Reset</button>
+    </div>
+  </Toolbar>
+
+  <figure class="main-figure">
+    <h3 id="path-title">{text.NAMES.cpi_core}: y/y and constant-pace scenarios</h3>
+    <p class="subtitle">y/y, percent. Published to the latest month; after it, arithmetic scenarios, not forecasts.</p>
+    <div id="path-chart"><p class="keys"></p><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
+    <div class="reading"><h4>Latest reading</h4><p id="path-reading">{text.reading(m, "cpi_core", file.goal, m.required).join(" ")}</p></div>
+    <p class="howto"><b>How to read this:</b> each scenario line shows where y/y would be if m/m stayed at that one pace every month; where it ends below the published line, y/y would fall.</p>
+    <p class="note"><b>Note:</b> After the latest month the seasonally adjusted index grows at one constant m/m, and for CPI it is made unadjusted with last year’s seasonal factors, so the scenarios start from the published y/y. A month with no published y/y is left empty. <span id="path-negative">{text.negativeNote(file)}</span></p>
+    {gaps.length > 0 && (
+      <details id="path-gaps">
+        <summary>Months with no published y/y</summary>
         <div class="scroll"><table><thead><tr><th scope="col">Index</th><th scope="col">Months</th></tr></thead><tbody>
-          {text.historyGaps(file).map(([name, months]) => <tr><th scope="row">{name}</th><td>{months}</td></tr>)}
+          {gaps.map(([name, months]) => <tr><th scope="row">{name}</th><td>{months}</td></tr>)}
         </tbody></table></div>
       </details>
     )}
-    <p class="source"><b>Source:</b> {attributions}; scenarios are our calculation.</p>
-    <p class="csv"><button type="button" class="link" data-csv-view="path-scenarios">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
+    <details>
+      <summary>Monthly changes leaving the y/y window over the next 12 months</summary>
+      <div class="scroll"><table id="path-leaving"><caption class="subtitle">Each month, y/y drops the m/m of a year earlier. Seasonally adjusted m/m, percent.</caption><thead><tr><th scope="col">Month</th><th scope="col">Drops the m/m of</th><th scope="col">m/m</th></tr></thead><tbody></tbody></table></div>
+    </details>
+    <p class="source"><b>Source:</b> <span id="path-source">U.S. Bureau of Labor Statistics</span>; scenarios are our calculation.</p>
+    <p class="csv"><button type="button" class="link" data-csv-view="path-scenarios">Download this view (CSV)</button> · <a href={`${base}data/path.csv`} download>All data (CSV)</a></p>
   </figure>
 
-  <figure>
-    <h3 id="path-needed-title">{text.TITLES.needed(file)}</h3>
-    <p class="subtitle">m/m, percent, and the same pace annualized. Arithmetic, not a forecast.</p>
-    <p class="howto"><b>How to read this:</b> compare each pace with the average m/m of the latest 3 and 12 months in the last two rows; the difference is how much m/m would have to change.</p>
+  <div class="snapshot">
+    <h3 class="plain" id="path-needed-title">{text.TITLES.needed(file)}</h3>
+    <p class="subtitle">m/m, percent, and the same pace annualized. Each pace is the one constant seasonally adjusted m/m that, applied every month from the latest month to the target month, makes y/y equal the target.</p>
     <div class="scroll">
       <table class="paces">
         <thead>
@@ -83,10 +73,8 @@ const two = text.two;
         </tbody>
       </table>
     </div>
-    <p class="note"><b>Note:</b> Each pace is the one constant seasonally adjusted m/m that, applied every month from the latest month to the target month, makes y/y equal the target, with CPI made unadjusted as in Figure 2. Months ahead count from each index’s latest month; target months follow each label, CPI first. <span id="path-negative">{text.negativeNote(file)}</span></p>
-    <p class="source"><b>Source:</b> {attributions}; our calculation, from seasonally adjusted indexes.</p>
-    <p class="csv"><button type="button" class="link" data-csv-view="path-needed">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
-  </figure>
+    <p class="csv"><button type="button" class="link" data-csv-view="path-needed">Download this table (CSV)</button></p>
+  </div>
 
   <script type="application/json" id="path-data" set:html={JSON.stringify({ goal: file.goal, horizons: file.horizons, measures: file.measures }).replaceAll("<", "\\u003c")} />
   <script>

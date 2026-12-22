@@ -7,13 +7,15 @@ import { register } from "./csv.js";
 import { movedComponents, movedGroups } from "./tables.js";
 import * as url from "./url.js";
 import { el, onWidth, reports } from "./svg.js";
+import { fillRows } from "./rate-chart.js";
+import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
 
 const page = JSON.parse(document.getElementById("moved-data").textContent);
 const byId = (id) => document.getElementById(id);
 const COLUMNS = 104;
 
-function rangeChart(holder, readout, rows, width, color) {
+function rangeChart(holder, readout, rows, width, color, onPick = null) {
   const wide = width >= 560;
   const left = wide ? 264 : 4;
   const step = wide ? 27 : 43;
@@ -30,10 +32,10 @@ function rangeChart(holder, readout, rows, width, color) {
     rows.forEach((r, i) => {
       const y = top + i * step + (wide ? step / 2 : step - 13);
       const solid = Boolean(r.marked);
-      const strong = r.total || solid;
+      const strong = r.total || r.group || solid;
       const row = el("g", { class: "row" });
       row.append(el("rect", { x: 0, y: top + i * step, width, height: step, fill: "transparent" }));
-      if (r.total) row.append(el("line", { x1: 0, x2: width, y1: top + step, y2: top + step, stroke: "var(--rule)" }));
+      if (r.total || r.lastGroup) row.append(el("line", { x1: 0, x2: width, y1: top + (i + 1) * step, y2: top + (i + 1) * step, stroke: "var(--rule)" }));
       row.append(el("text", { x: 0, y: wide ? y : y - 17, dy: "0.35em", "text-anchor": "start", "font-size": 13, "font-weight": strong ? 600 : 400, fill: r.rest ? "var(--ink-2)" : "var(--ink)", stroke: "var(--paper)", "stroke-width": 4, "paint-order": "stroke" }, r.name));
       if (r.tag && r.full_name) row.lastChild.append(el("tspan", { dx: 7, fill: "var(--ink-2)", "font-size": 11, "font-weight": 400 }, r.tag));
       if (r.low !== undefined) row.append(el("line", { x1: x(r.low), x2: x(r.high), y1: y, y2: y, stroke: "var(--band)", "stroke-width": 8, "stroke-linecap": "butt" }));
@@ -44,6 +46,10 @@ function rangeChart(holder, readout, rows, width, color) {
       row.append(el("text", { ...number, x: width - 52 }, points(r.now)));
       row.append(el("text", { ...number, x: width, "font-weight": strong ? 600 : 400 }, points(r.gap, true)));
       reports(row, readout, text.readout(r));
+      if (r.full_name && onPick) {
+        row.style.cursor = "pointer";
+        row.addEventListener("click", () => onPick(r.full_name));
+      }
       layer.append(row);
     });
     return layer;
@@ -51,7 +57,7 @@ function rangeChart(holder, readout, rows, width, color) {
   const room = width - left - COLUMNS;
   holder.replaceChildren(Plot.plot({
     width, height: height + 14, marginLeft: left, marginRight: COLUMNS, marginTop: top, marginBottom: 40, style: fig.style,
-    ariaLabel: "Contributions this month against the prior 12 months; every number is in the table below",
+    ariaLabel: "Contributions this month against the prior 12 months; every number is in the table under the chart",
     x: { domain, label: "Contribution to m/m, pp", labelAnchor: "center", labelArrow: "none", ticks: Math.max(3, Math.floor(room / 64)), tickSize: 0, tickFormat: (d) => String(Number(d.toFixed(2))).replace("-", "−") },
     marks: [
       Plot.ruleX([0], { stroke: "var(--ref)" }),
@@ -61,7 +67,7 @@ function rangeChart(holder, readout, rows, width, color) {
   }));
 }
 
-function fillTable(m) {
+function fillTable(m, group) {
   const head = ["Component", "This month", "Average", "Versus average", "Lowest", "Highest"];
   const table = byId("moved-table");
   const line = (cells, tag, strong) => {
@@ -77,69 +83,172 @@ function fillTable(m) {
   };
   const cells = (r) => [r.full_name ?? r.name, points(r.now), points(r.usual), points(r.gap, true), points(r.low), points(r.high)];
   table.tHead.replaceChildren(line(head, "th"));
+  const groups = m.groups.filter((g) => group === "all" || g.tag === group);
   table.tBodies[0].replaceChildren(
     line(cells(text.totalRow(m)), "td", true),
-    ...m.groups.flatMap((g) => [line(cells(g), "td", true), ...m.components.filter((c) => c.tag === g.tag).map((c) => line(cells(c), "td"))]),
-    line(cells({ ...m.other, name: "Not published separately" }), "td"),
+    ...groups.flatMap((g) => [line(cells(g), "td", true), ...m.components.filter((c) => c.tag === g.tag).map((c) => line(cells(c), "td"))]),
+    ...(group === "all" ? [line(cells({ ...m.other, name: "Not published separately" }), "td")] : []),
   );
 }
 
-/* ---- Switches, kept in the address ---- */
+/* ---- Settings, kept in the address ---- */
 
+const KEY = () => `${state.index}_${state.basis}`;
 const state = {
   index: url.get("moved-index", ["cpi", "pce"], "cpi"),
   basis: url.get("moved-basis", ["core", "headline"], "core"),
   all: url.get("moved-components", ["all"], "") === "all",
+  sort: url.get("moved-sort", Object.keys(text.SORTS), "gap"),
+  month: url.get("moved-month", (v) => /^\d{4}-\d{2}$/.test(v ?? ""), null),
+  group: url.get("moved-group", (v) => /^[a-z ]+$/.test(v ?? ""), "all"),
+  item: null,
 };
 
-function draw() {
-  const m = page.measures[`${state.index}_${state.basis}`];
-  // core in series 1, headline in series 3 (gray), as in Pulse
-  const color = state.basis === "core" ? "var(--s1)" : "var(--s3)";
-  for (const b of document.querySelectorAll("#moved-switch button")) b.setAttribute("aria-pressed", String(state[b.name] === b.value));
-  byId("groups-title").textContent = text.groupTitle(m);
-  byId("components-title").textContent = text.componentTitle(m);
-  for (const node of document.querySelectorAll(".moved-subtitle")) node.textContent = text.subtitle(m);
-  for (const node of document.querySelectorAll(".moved-average")) node.textContent = text.averageNote(m);
-  const few = text.fewRows(m, page.few);
-  const box = document.getElementById("moved-few");
-  box.hidden = !few.length;
-  box.querySelector("summary").textContent = `Items averaged over fewer months (${few.length})`;
-  box.querySelector("tbody").replaceChildren(...few.map(([item, n]) => {
-    const tr = document.createElement("tr");
-    const th = document.createElement("th");
-    th.scope = "row";
-    th.textContent = item;
-    const td = document.createElement("td");
-    td.textContent = n;
-    tr.append(th, td);
-    return tr;
-  }));
-  for (const node of document.querySelectorAll(".moved-source")) node.textContent = `${m.attribution.replace(/^Source: /, "")}. `;
-  byId("moved-rest").hidden = m.family !== "cpi";
-  byId("moved-more").textContent = state.all ? "Show only the largest differences" : `Show all ${m.components.length} components`;
-  const width = Math.floor(byId("groups-chart").clientWidth);
-  rangeChart(byId("groups-chart"), byId("groups-readout"), [text.totalRow(m), ...m.groups], width, color);
-  rangeChart(byId("components-chart"), byId("components-readout"), text.componentRows(m, state.all), width, color);
-  fillTable(m);
-  register("moved-groups", () => movedGroups(m));
-  register("moved-components", () => movedComponents(m, state.all));
+// Earlier months and item histories: loaded the first time a reader asks for them.
+let history = null;
+let loading = null;
+function loadHistory() {
+  loading ??= fetch(`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}data/contributions-history.json`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .then((data) => (history = data));
+  return loading;
 }
 
-function save() {
+const monthSelect = byId("moved-month");
+const groupSelect = byId("moved-group");
+const itemSelect = byId("moved-history-item");
+const option = (value, label, selected) => Object.assign(document.createElement("option"), { value, textContent: label, selected });
+
+function measure() {
+  const base = page.measures[KEY()];
+  const latest = base.as_of;
+  if (!state.month || state.month === latest) return base;
+  if (!history) return null;
+  return text.fromHistory(history, KEY(), state.month, base);
+}
+
+function draw() {
+  const base = page.measures[KEY()];
+  const months = page.months[KEY()];
+  if (state.month && !months.includes(state.month)) state.month = null;
+  monthSelect.replaceChildren(...months.map((mk) => option(mk, monthName(mk), mk === (state.month ?? base.as_of))));
+  const m = measure();
+  if (!m) {
+    byId("moved-month-note").textContent = "loading…";
+    loadHistory().then(draw, () => (byId("moved-month-note").textContent = "could not load earlier months"));
+    return;
+  }
+  byId("moved-month-note").textContent = "";
+  const tags = m.groups.map((g) => g.tag);
+  if (state.group !== "all" && !tags.includes(state.group)) state.group = "all";
+  groupSelect.replaceChildren(option("all", "All groups", state.group === "all"), ...tags.map((t) => option(t, t[0].toUpperCase() + t.slice(1), t === state.group)));
+  sync();
   url.set("moved-index", state.index, "cpi");
   url.set("moved-basis", state.basis, "core");
   url.set("moved-components", state.all ? "all" : "", "");
-  draw();
-}
-for (const button of document.querySelectorAll("#moved-switch button")) {
-  button.addEventListener("click", () => {
-    state[button.name] = button.value;
-    save();
+  url.set("moved-sort", state.sort, "gap");
+  url.set("moved-month", state.month ?? base.as_of, base.as_of);
+  url.set("moved-group", state.group, "all");
+
+  // core in series 1, headline in series 3 (gray), as on Inflation rates
+  const color = state.basis === "core" ? "var(--s1)" : "var(--s3)";
+  const groups = m.groups.filter((g) => state.group === "all" || g.tag === state.group).map((g, i, list) => ({ ...g, group: true, lastGroup: i === list.length - 1 }));
+  const rows = [text.totalRow(m), ...groups, ...text.chartRows(m, { group: state.group, sort: state.sort, all: state.all })];
+  byId("moved-title").textContent = state.group === "all" ? text.componentTitle(m) : `${text.componentTitle(m)}: ${state.group}`;
+  byId("moved-subtitle").textContent = `${text.subtitle(m)} Sorted by ${{ now: "contribution", gap: "difference from average", name: "name" }[state.sort]}.`;
+  byId("moved-reading").textContent = text.reading(m, state.group).join(" ");
+  byId("moved-average").textContent = text.averageNote(m);
+  const few = text.fewRows(m, page.few);
+  const box = byId("moved-few");
+  box.hidden = !few.length;
+  box.querySelector("summary").textContent = `Items averaged over fewer months (${few.length})`;
+  fillRows(box.querySelector("tbody"), few);
+  byId("moved-source").textContent = m.attribution.replace(/^Source: /, "");
+  byId("moved-rest").hidden = m.family !== "cpi" || state.group !== "all";
+  const more = byId("moved-more");
+  more.hidden = state.group !== "all";
+  more.textContent = state.all ? "Show only the largest differences" : `Show all ${m.components.length} components`;
+  rangeChart(byId("moved-chart"), byId("moved-readout"), rows, Math.floor(byId("moved-chart").clientWidth), color, pick);
+  fillTable(m, state.group);
+  register("moved-components", () => {
+    const t = movedComponents(m, state.all);
+    return { ...t, name: [t.name, state.group !== "all" && state.group, state.sort !== "gap" && `by-${state.sort}`].filter(Boolean).join("-").replace(/[^a-z0-9-]+/gi, "-"), rows: [text.totalRow(m), ...groups, ...rows.slice(1 + groups.length)].map((r) => [r.full_name ?? r.name, r.tag ?? "", r.now, r.usual, r.gap, r.low ?? null, r.high ?? null, r.months ?? null, r.marked ? 1 : 0]) };
   });
+  const names = m.components.map((c) => c.full_name).sort();
+  if (state.item && !names.includes(state.item)) state.item = null;
+  itemSelect.replaceChildren(option("", "Choose an item", !state.item), ...names.map((n) => option(n, n, n === state.item)));
+  if (state.item) drawHistory();
 }
+
+function monthName(key) {
+  return `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`;
+}
+
+/* ---- Category history panel ---- */
+
+function pick(name) {
+  state.item = name;
+  itemSelect.value = name;
+  drawHistory();
+  byId("moved-history").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function drawHistory() {
+  const holder = byId("moved-history-chart");
+  byId("moved-history-name").textContent = state.item ?? "choose a row in the chart";
+  if (!state.item) return holder.replaceChildren();
+  if (!history) {
+    byId("moved-history-readout").textContent = "Loading…";
+    loadHistory().then(drawHistory, () => (byId("moved-history-readout").textContent = "Could not load the history."));
+    return;
+  }
+  const rows = text.itemHistory(history, KEY(), state.item).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) }));
+  const values = rows.flatMap((r) => [r.now, r.usual]).filter((v) => v !== null);
+  const domain = [Math.min(0, ...values), Math.max(0, ...values)];
+  const say = (r) => `${monthName(r.month)}: ${r.now === null ? "no value" : `${points(r.now)} pp`}${r.usual === null ? "" : `, average of the prior 12 months ${points(r.usual)} pp`}`;
+  const latest = rows.findLast((r) => r.now !== null) ?? rows.at(-1);
+  const width = Math.max(280, Math.floor(holder.clientWidth));
+  const figure = Plot.plot({
+    width, height: 200, marginLeft: 48, marginRight: 12, marginTop: 24, marginBottom: 26, style: fig.style,
+    ariaLabel: `${state.item}: contribution to m/m by month`,
+    x: { type: "band", domain: rows.map((r) => r.month), label: null, padding: 0.25 },
+    y: { domain, label: null },
+    marks: [
+      Plot.axisX({ tickSize: 0, fill: "var(--ink-2)", fontSize: 11, tickFormat: (k) => (k.endsWith("-01") ? k.slice(0, 4) : "") }),
+      fig.yAxis("pp", (d) => String(Number(d.toFixed(2))).replace("-", "−"), 4),
+      Plot.ruleY([0], { stroke: "var(--axis-line)" }),
+      Plot.barY(rows, { x: "month", y: (r) => r.now ?? NaN, fill: (r) => (r.marked ? "var(--s1)" : "var(--band)") }),
+      Plot.tickY(rows, { x: "month", y: (r) => r.usual ?? NaN, stroke: "var(--ink)", strokeWidth: 2 }),
+      Plot.barY(rows, Plot.pointerX({ x: "month", y1: domain[0], y2: domain[1], fill: "var(--ink)", fillOpacity: 0.06 })),
+    ],
+  });
+  const readout = byId("moved-history-readout");
+  readout.textContent = say(latest);
+  figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? latest)));
+  holder.replaceChildren(figure);
+  byId("moved-history-subtitle").textContent = `Contribution to m/m by month, pp; blue bars are months marked solid in the chart above. Tick: average of the prior 12 months. ${rows.filter((r) => r.now === null).length ? "Months with no bar have no published change." : ""}`;
+}
+
+const sync = toolbar("moved-settings", state, () => draw());
+if (state.group !== "all") {
+  byId("moved-settings-more").hidden = false;
+  byId("moved-settings").querySelector(".more-options").setAttribute("aria-expanded", "true");
+}
+monthSelect.addEventListener("change", () => {
+  state.month = monthSelect.value;
+  draw();
+});
+groupSelect.addEventListener("change", () => {
+  state.group = groupSelect.value;
+  draw();
+});
+itemSelect.addEventListener("change", () => {
+  state.item = itemSelect.value || null;
+  drawHistory();
+});
 byId("moved-more").addEventListener("click", () => {
   state.all = !state.all;
-  save();
+  draw();
 });
-onWidth(byId("groups-chart"), draw);
+register("moved-groups", () => movedGroups(page.measures[KEY()]));
+onWidth(byId("moved-chart"), draw);

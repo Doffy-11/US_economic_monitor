@@ -15,7 +15,7 @@ export function facts(file) {
     .map((family, i) => {
       const items = Object.values(file.series).filter((s) => s.family === family);
       const parts = items.map((s) => {
-        const [, short, year] = latest(s);
+        const [, , short, , year] = latest(s);
         return `${s.name.toLowerCase()} ${rate(year)}% (${rate(short)}%)`;
       });
       const head = i ? "y/y (3m ann.)" : `${spelled("yy")}, with the ${spelled("ann3")} in brackets`;

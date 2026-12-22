@@ -4,13 +4,25 @@ import { normalise } from "./url.js";
 
 export const TOPICS = [
   { id: "overview", label: "Overview", path: "" },
-  { id: "pulse", label: "Pulse", path: "pulse/", section: "pulse", prefix: "pulse-" },
-  { id: "moved", label: "What moved", path: "what-moved/", section: "moved", prefix: "moved-" },
-  { id: "breadth", label: "Breadth", path: "breadth/", section: "breadth", prefix: "breadth-" },
-  { id: "path", label: "Path to 2%", path: "path/", section: "path", prefix: "path-" },
-  { id: "gauges", label: "Gauges", path: "gauges/", section: "gauges", prefix: "gauges-" },
-  { id: "notes", label: "Notes", path: "notes/", section: "release-note" },
+  { id: "pulse", label: "Inflation rates", path: "inflation-rates/", section: "pulse", prefix: "pulse-", group: "Where inflation is", old: ["pulse/"] },
+  { id: "gauges", label: "Underlying inflation", path: "underlying-inflation/", section: "gauges", prefix: "gauges-", group: "Where inflation is", old: ["gauges/"] },
+  { id: "moved", label: "What moved this month", path: "what-moved-this-month/", section: "moved", prefix: "moved-", group: "What drives it", old: ["what-moved/"] },
+  { id: "breadth", label: "How widespread", path: "how-widespread/", section: "breadth", prefix: "breadth-", group: "What drives it", old: ["breadth/"] },
+  { id: "path", label: "Path to 2%", path: "path-to-2-percent/", section: "path", prefix: "path-", group: "Where it could go", old: ["path/"] },
+  { id: "notes", label: "Release notes", path: "release-notes/", section: "release-note", group: "Reference", old: ["notes/"] },
+  { id: "methods", label: "Methods and glossary", path: "methods/", group: "Reference" },
 ];
+
+/** The sidebar: [{ group (null for Overview), items }], in order. */
+export function groups() {
+  const out = [];
+  for (const t of TOPICS) {
+    const last = out.at(-1);
+    if (last && last.group === (t.group ?? null)) last.items.push(t);
+    else out.push({ group: t.group ?? null, items: [t] });
+  }
+  return out;
+}
 
 /**
  * Where an address of the old one-page site belongs: the page named by its #section, or else

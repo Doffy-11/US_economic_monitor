@@ -117,7 +117,9 @@ report the gap instead.
 The page must look like a central bank note or a Financial Times chart page, not a generated
 dashboard. Full details are in `docs/DESIGN.md`. In short:
 
-- One reading column, about 720 px wide, left-aligned text, mobile-first.
+- A grouped left sidebar (a menu on phones) and one reading column, about 720 px wide,
+  left-aligned text, mobile-first. One page template: intro, a one-row settings toolbar, one chart,
+  Latest reading in plain sentences, How to read this, Note, Source, Download (docs/DESIGN.md).
 - One serif for headings, one sans for text and numbers, tabular figures.
 - No gradients, shadows, cards, emoji or decorative icons. No rows of KPI tiles.
 - Chart titles are descriptive (what is shown), never a judgment; the subtitle gives units and period.
@@ -138,8 +140,8 @@ dashboard. Full details are in `docs/DESIGN.md`. In short:
   - CSV download of exactly what is shown (current range, switches and settings);
   - hover values, highlight on hover, range buttons (1 year, 5 years, since 2019, all);
   - CPI/PCE and headline/core switches wherever both exist;
-  - a two-handle date slider on the time-series figures only (Pulse 3- and 12-month rates,
-    the two breadth figures, the gauges); no brush;
+  - a two-handle date slider on the time-series pages only (Inflation rates, Underlying
+    inflation, How widespread); no brush;
   - Path to 2%: a monthly pace slider and an editable target level, labelled as scenarios;
   - Breadth: one custom threshold line next to the fixed 3/5/7 lines, a 6 or 12-month horizon
     (no 3-month horizon), weighted or counted shares, and 3 or 6 against 12 months for

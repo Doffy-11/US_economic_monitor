@@ -1,10 +1,4 @@
 ---
-import Page from "../../layouts/Page.astro";
-import ReleaseNote from "../../components/ReleaseNote.astro";
-import { readJson } from "../../lib/data.js";
-
-const release = readJson("release.json");
+import Redirect from "../../components/Redirect.astro";
 ---
-<Page topic="notes" title="Notes">
-  <ReleaseNote release={release} empty="No release note has been published yet." />
-</Page>
+<Redirect to="release-notes/" label="Release notes" />

@@ -18,7 +18,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       <details>
         <summary>Earlier notes</summary>
         <ul class="archive">
-          {notes.slice(1).map((n) => <li><a href={`${base}/notes/${n.date}/`}>{day(n.date)}</a>{n.data.title && <> · {n.data.title}</>}</li>)}
+          {notes.slice(1).map((n) => <li><a href={`${base}/release-notes/${n.date}/`}>{day(n.date)}</a>{n.data.title && <> · {n.data.title}</>}</li>)}
         </ul>
       </details>
     )}

@@ -129,10 +129,12 @@ def marked(stats: dict, points: float) -> bool:
     return outside and abs(stats["gap"]) > points
 
 
-def summary(result: dict, index: dict, points: float) -> dict:
-    """The latest month of one measure, ready for the page. Gaps add up to the total's gap."""
-    month = max(result["total"])
+def summary(result: dict, index: dict, points: float, month: str | None = None) -> dict | None:
+    """One month of one measure (the latest by default), ready for the page. Gaps add up to the total's gap."""
+    month = month or max(result["total"])
     total = describe(result["total"], month)
+    if total is None:
+        return None
     groups = [{"name": index["groups"][k]["name"], "tag": index["groups"][k]["tag"], "marked": marked(stats, points), **stats}
               for k, h in result["groups"].items() if (stats := describe(h, month))]
     components = [
@@ -142,7 +144,7 @@ def summary(result: dict, index: dict, points: float) -> dict:
     ]
     # An item with a gap of its own is averaged over fewer months, so the remainder is taken
     # from the sums rather than from its own history. Only its range comes from history.
-    other = describe(result["other"], month)
+    other = describe(result["other"], month) or {"now": 0.0, "usual": 0.0, "gap": 0.0, "months": 0}
     for field in ("now", "usual", "gap"):
         other[field] = total[field] - sum(c[field] for c in components)
     return {"as_of": month, "total": {**total, "marked": marked(total, points)}, "groups": groups, "components": components, "other": other}

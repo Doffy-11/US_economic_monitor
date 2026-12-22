@@ -1,5 +1,5 @@
 // Text and rows of "What moved this month", from contributions.json. Facts only.
-import { longMonth, month, points } from "./format.js";
+import { longMonth, month, points, shift } from "./format.js";
 import { short, spelled } from "./labels.js";
 
 export const label = (m) => `${m.measure} ${m.family.toUpperCase()}`;
@@ -45,3 +45,68 @@ export const totalRow = (m) => ({ ...m.total, name: capital(label(m)), total: tr
 export const readout = (r) =>
   `${r.full_name ?? r.name}: ${points(r.now)} pp of m/m this month, ${points(r.usual)} on average` +
   (r.low === undefined ? "." : `, between ${points(r.low)} and ${points(r.high)} over the prior 12 months.`);
+
+/* ---- What moved this month page: month, sort, group filter, history ---- */
+
+export const SORTS = { now: "Contribution", gap: "Vs. average", name: "A–Z" };
+
+/** One month of contributions_history.json in the shape of contributions.json's measure. */
+export function fromHistory(history, key, monthKey, base) {
+  const h = history.measures[key];
+  const row = h.months[monthKey];
+  if (!row) return null;
+  const unpack = ([i, now, usual, gap, low, high, months, marked]) => {
+    const item = h.items[i];
+    return { name: item.name, ...(item.kind === "component" ? { full_name: item.full_name } : {}), tag: item.tag, now, usual, gap, low, high, months, marked: Boolean(marked) };
+  };
+  const plain = ([now, usual, gap, low, high, months, marked]) => ({ now, usual, gap, low, high, months, marked: Boolean(marked) });
+  return { ...base, as_of: monthKey, total: plain(row.total), other: plain(row.other), groups: row.groups.map(unpack), components: row.components.map(unpack) };
+}
+
+/** Components for the chart: filtered to a group, sorted; with no filter and no "all", the largest differences. */
+export function chartRows(m, { group = "all", sort = "gap", all = false } = {}) {
+  const order = {
+    gap: (a, b) => b.gap - a.gap,
+    now: (a, b) => b.now - a.now,
+    name: (a, b) => a.name.localeCompare(b.name),
+  }[sort];
+  if (group !== "all") return [...m.components.filter((c) => c.tag === group)].sort(order);
+  const rows = componentRows(m, all);
+  const rest = rows.filter((r) => r.rest);
+  return [...rows.filter((r) => !r.rest).sort(order), ...rest];
+}
+
+/** "Latest reading": plain sentences for the month, index and group shown. */
+export function reading(m, group = "all") {
+  const name = label(m);
+  const prev = (() => { const [y, mo] = [Number(m.as_of.slice(0, 4)), Number(m.as_of.slice(5))]; return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`; })();
+  const verb = m.total.now < 0 ? "fell" : "rose";
+  const out = [
+    `In ${longMonth(m.as_of)}, ${name} ${verb} ${points(Math.abs(m.total.now))}% from ${longMonth(prev, false)}, seasonally adjusted (m/m: the change from one month to the next, not annualized); its average over the prior 12 months was ${points(m.total.usual)}%.`,
+    `By group, ${m.groups.map((g, i) => `${g.tag} contributed ${points(g.now)} ${i ? "pp" : "percentage points (pp)"}`).join(", ")}.`,
+  ];
+  const pool = group === "all" ? m.components : m.components.filter((c) => c.tag === group);
+  if (pool.length) {
+    const sorted = [...pool].sort((a, b) => b.gap - a.gap);
+    const where = group === "all" ? "Of all components" : `Within ${group}`;
+    const [top, bottom] = [sorted[0], sorted.at(-1)];
+    out.push(`${where}, ${top.full_name ?? top.name} was furthest above its own average (${points(top.gap, true)} pp) and ${bottom.full_name ?? bottom.name} furthest below (${points(bottom.gap, true)} pp).`);
+  }
+  return out;
+}
+
+/** Category history panel: [month, contribution, average, marked] for one item, oldest first. */
+export function itemHistory(history, key, fullName) {
+  const h = history.measures[key];
+  const i = h.items.findIndex((it) => (it.full_name ?? it.name) === fullName);
+  if (i < 0) return [];
+  // every month from the first to the last, so a month never published shows as a gap
+  const keys = Object.keys(h.months).sort();
+  const all = [];
+  for (let k = keys[0]; k <= keys.at(-1); k = shift(k, 1)) all.push(k);
+  return all.map((monthKey) => {
+    const row = h.months[monthKey];
+    const cell = row && [...row.components, ...row.groups].find((c) => c[0] === i);
+    return { month: monthKey, now: cell ? cell[1] : null, usual: cell ? cell[2] : null, marked: cell ? Boolean(cell[7]) : false };
+  });
+}

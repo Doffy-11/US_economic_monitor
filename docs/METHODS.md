@@ -4,14 +4,6 @@ Everything here is arithmetic on published indexes and weights. No statistical m
 estimated. Component lists, trims and weight sources are in `config/categories.yaml`;
 tolerances and known gaps are in `config/sources.yaml`.
 
-## Check against published changes
-
-One-month changes use seasonally adjusted indexes. Twelve-month CPI changes use indexes that
-are not seasonally adjusted, as BLS does; PCE is always seasonally adjusted. The unrounded
-change must be within the tolerance of the published one-decimal figure, for each of the last
-24 months. Both sides come from the current vintage. Changes that BLS printed earlier and
-later revised go to the revision log and never fail the check.
-
 ## Glossary
 
 The same short labels are used on every page, in CSV headers and here.
@@ -26,6 +18,14 @@ The same short labels are used on every page, in CSV headers and here.
 - **Quarterly y/y:** percent change of the quarterly average index from the same quarter a year
   earlier.
 - **pp:** percentage points, used for contributions.
+
+## Check against published changes
+
+One-month changes use seasonally adjusted indexes. Twelve-month CPI changes use indexes that
+are not seasonally adjusted, as BLS does; PCE is always seasonally adjusted. The unrounded
+change must be within the tolerance of the published one-decimal figure, for each of the last
+24 months. Both sides come from the current vintage. Changes that BLS printed earlier and
+later revised go to the revision log and never fail the check.
 
 ## Rates
 

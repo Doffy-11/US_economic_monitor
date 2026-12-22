@@ -70,6 +70,16 @@ def test_gaps_add_up_even_when_one_item_has_a_hole():
     assert s["components"][0]["months"] == 11 and s["total"]["months"] == 12
 
 
+def test_summary_of_an_earlier_month_for_the_month_setting():
+    total = {m: 0.3 + i / 100 for i, m in enumerate(MONTHS)}
+    result = {"total": total, "groups": {"g": total}, "components": [({"name": "A"}, "g", total)], "other": {m: 0.0 for m in MONTHS}}
+    index = {"groups": {"g": {"name": "G", "tag": "g"}}}
+    earlier = c.summary(result, index, 0.02, MONTHS[-2])
+    assert earlier["as_of"] == MONTHS[-2] and earlier["total"]["now"] == pytest.approx(total[MONTHS[-2]])
+    assert c.summary(result, index, 0.02)["as_of"] == MONTHS[-1]
+    assert c.summary(result, index, 0.02, "2030-01") is None  # a month with nothing to describe
+
+
 def test_every_component_has_a_distinct_label():
     for index in config.load("categories").values():
         labels = [i.get("short", i["name"]) for g in index["groups"].values() for i in g["components"]]

@@ -3,11 +3,11 @@
 
 /** All settings, by name. A name not listed here is refused, so two sections cannot share one. */
 export const NAMES = [
-  "pulse-range", "pulse-freq",
-  "moved-index", "moved-basis", "moved-components",
-  "breadth-index", "breadth-scope", "breadth-range", "breadth-custom",
-  "path-pace", "path-target",
-  "gauges-range",
+  "pulse-range", "pulse-freq", "pulse-index", "pulse-measure", "pulse-rate",
+  "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group",
+  "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view",
+  "path-pace", "path-target", "path-index",
+  "gauges-range", "gauges-series", "gauges-index", "gauges-rate",
 ];
 
 /** Names used before settings were prefixed, still read so older links keep working.
