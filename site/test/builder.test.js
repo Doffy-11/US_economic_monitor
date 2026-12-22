@@ -143,8 +143,12 @@ test("a link restores the chart: series, rates, line styles and hidden lines", (
   assert.deepEqual(view.decode("nothing*yy.core*wrong", catalog).map((x) => [x.id, x.rate]), [["core", "yy"]]);
 });
 
-test("the default is core and headline PCE at y/y, and old Inflation rates links translate", () => {
-  assert.equal(view.DEFAULT, "core*yy.pce*yy");
+test("the default is headline PCE at y/y; ready-made charts name themselves; old Inflation rates links translate", () => {
+  assert.equal(view.DEFAULT, "pce*yy");
+  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Producer and import prices", "Expectations"]);
+  for (const [id, , series] of view.READY) assert.equal(view.readyFor(series.join(".")), id);
+  assert.equal(view.readyFor(view.DEFAULT), "", "headline PCE alone is no ready-made chart");
+  assert.equal(view.FORMER_DEFAULT, view.READY[0][2].join("."));
   assert.equal(view.fromRates({ index: "cpi", measure: "headline", rate: "6m" }), "cpi*yy.cpi*6m");
   assert.equal(view.fromRates({ rate: "mm" }), "core*mm");
   assert.equal(view.fromRates({ freq: "q" }), "core*yy.core*qq");

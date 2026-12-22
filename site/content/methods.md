@@ -157,7 +157,7 @@ industries and import prices are published unadjusted only.
   start of each window: (change of total − Σ sᵢ × change of line i) / (1 − Σ sᵢ), on cumulative
   changes, then annualized. Taking lines out of the published total keeps the result as close
   as possible to BEA's chained index, but it does not match a chained index exactly.
-- **Make your own:** the same arithmetic on any lines of the PCE breakdown. It starts from
+- **Make your own:** the same arithmetic on any PCE lines on Breakdown. It starts from
   published PCE, or from PCE excluding food, excluding energy, or core PCE when food, energy or
   both are left out, so that leaving nothing out gives published PCE and leaving out food and
   energy gives published core PCE exactly. The page shows the result beside core PCE with the
@@ -174,7 +174,7 @@ industries and import prices are published unadjusted only.
 - **GDP prices (quarterly):** each quarter is labeled by quarter. The 3m ann. column holds
   q/q ann., the 6m ann. column two quarters annualized, and y/y four quarters; there is no m/m.
 - **By month:** up to twelve months at y/y or m/m, ending by default at the latest month with CPI
-  or PCE data, colored as on the PCE breakdown.
+  or PCE data, colored as on Breakdown.
 - **2016–2019 average:** an optional column with each measure's average y/y over those years.
 - A dash means a value cannot be computed; its reason is given: the month was not published,
   the rate needs a month that was not, or the series starts later.
@@ -307,7 +307,7 @@ they were retrieved.
   from the Business Inflation Expectations survey.
 - **U.S. Department of the Treasury, our calculation:** 5- and 10-year breakeven inflation, the
   par nominal yield less the par real (TIPS) yield, each day, averaged over the month; and the
-  5-year, 5-year forward rate, ((1 + b10)^10 / (1 + b5)^5)^(1/5) − 1, where b5 and b10 are the
+  5-year forward, starting in 5 years, ((1 + b10)^10 / (1 + b5)^5)^(1/5) − 1, where b5 and b10 are the
   5- and 10-year breakevens. The current month is labeled "to date". There is no 1-year
   breakeven: Treasury's real yield curve starts at 5 years.
 

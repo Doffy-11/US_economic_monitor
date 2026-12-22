@@ -1,6 +1,5 @@
-// The period shown by the time charts: four preset buttons and a two-handle slider. Either way
-// the choice is one value in the address ("5y", or "2019-03_2024-06" for a custom span), so a
-// link reproduces the view.
+// The period shown by the time charts: four presets, or From and To. Either way the choice is one
+// value in the address ("5y", or "2019-03_2024-06" for a custom span), so a link reproduces the view.
 import { month, shift } from "./format.js";
 import * as url from "./url.js";
 
@@ -11,12 +10,14 @@ export const RANGES = [
   { id: "all", label: "All", from: () => "0000-01" },
 ];
 export const DEFAULT_RANGE = "5y";
-export const MIN_SPAN = 12; // months between the two handles
+export const MIN_SPAN = 1; // months between From and To, at least
 export const start = (id, last) => RANGES.find((r) => r.id === id).from(last);
 
 // A custom span: "2019-03_2024-06", or "2019-03_latest" to move forward with new data.
 const CUSTOM = /^(\d{4}-(0[1-9]|1[0-2]))_(\d{4}-(0[1-9]|1[0-2])|latest)$/;
-export const valid = (v) => RANGES.some((r) => r.id === v) || (CUSTOM.test(v ?? "") && (v.slice(8) === "latest" || v.slice(0, 7) < v.slice(8)));
+/** Periods the side panels once offered; their links still open the same months. */
+const FORMER = { "2y": (last) => `${shift(last, -23)}_latest`, 2016: () => "2016-01_latest" };
+export const valid = (v) => Object.hasOwn(FORMER, v ?? "") || RANGES.some((r) => r.id === v) || (CUSTOM.test(v ?? "") && (v.slice(8) === "latest" || v.slice(0, 7) < v.slice(8)));
 const months = (a, b) => (b.slice(0, 4) - a.slice(0, 4)) * 12 + (b.slice(5, 7) - a.slice(5, 7));
 
 /**
@@ -24,6 +25,7 @@ const months = (a, b) => (b.slice(0, 4) - a.slice(0, 4)) * 12 + (b.slice(5, 7) -
  * { id, from, to, preset }. A custom span is clamped and widened to `least` months if needed.
  */
 export function span(value, first, last, least = MIN_SPAN) {
+  if (Object.hasOwn(FORMER, value ?? "")) return span(FORMER[value](last), first, last, least);
   const preset = RANGES.find((r) => r.id === value);
   if (preset) {
     const from = preset.from(last);
@@ -43,77 +45,69 @@ export function span(value, first, last, least = MIN_SPAN) {
 /** A span is inside it: the month filter every chart and CSV table uses. */
 export const within = (s) => (m) => m >= s.from && m <= s.to;
 
-/**
- * Wire a row of period buttons and the slider under them. `bounds()` gives the data's
- * { first, last } (it may change with other switches); `draw(span)` draws the charts.
- * Returns a function that redraws with the current choice.
- */
-export function rangeButtons(id, name, draw, bounds) {
-  const root = document.getElementById(id);
-  const buttons = [...root.querySelectorAll("button")];
-  const [low, high] = root.parentElement.querySelectorAll(".span input");
-  const shown = root.parentElement.querySelector(".span output");
-  let value = url.get(name, valid, DEFAULT_RANGE);
-  // Phones show the presets only; "Custom" reveals the slider (docs/DESIGN.md).
-  const custom = root.parentElement.querySelector(".custom-period");
-  const holder = root.closest(".period");
-  custom?.addEventListener("click", () => {
-    const open = !holder?.classList.contains("custom-open");
-    holder?.classList.toggle("custom-open", open);
-    custom.setAttribute("aria-expanded", String(open));
-  });
-  let current;
+const option = (m, text) => Object.assign(document.createElement("option"), { value: m, textContent: text });
+function fill(select, months, chosen) {
+  const wanted = `${months[0]} ${months.at(-1)}`;
+  if (select.dataset.filled !== wanted) {
+    select.replaceChildren(...months.toReversed().map((m) => option(m, month(m))));
+    select.dataset.filled = wanted;
+  }
+  select.value = chosen;
+}
 
-  const index = (m) => months(bounds().first, m);
-  const monthAt = (i) => shift(bounds().first, Number(i));
-  const place = () => {
-    const { first, last } = bounds();
-    current = span(value, first, last);
-    for (const input of [low, high]) input.max = months(first, last);
-    low.value = index(current.from);
-    high.value = index(current.to);
-    low.setAttribute("aria-valuetext", month(current.from));
-    high.setAttribute("aria-valuetext", month(current.to));
-    shown.textContent = `${month(current.from)} to ${month(current.to)}`;
-    const track = low.parentElement;
-    track.style.setProperty("--a", low.value / low.max);
-    track.style.setProperty("--b", high.value / high.max);
-    for (const b of buttons) b.setAttribute("aria-pressed", String(current.preset && b.value === current.id));
-    if (!current.preset && holder) {
-      holder.classList.add("custom-open");
-      custom?.setAttribute("aria-expanded", "true");
-    }
+/**
+ * Wire a Dates control (components/Dates.astro). `bounds()` gives the data's { first, last };
+ * `change(value)` gets the reader's choice, a preset or a span. Returns show(span): the page
+ * calls it with the span it draws, and the buttons and menus follow.
+ */
+export function dateControl(id, bounds, change) {
+  const root = document.getElementById(id);
+  const buttons = [...root.querySelectorAll(".toggle button")];
+  const [from, to] = [...root.querySelectorAll("select")];
+  const custom = root.querySelector(".dates-custom");
+  const unfold = (open) => {
+    root.querySelector(".dates-span").hidden = !open;
+    custom.setAttribute("aria-expanded", String(open));
   };
-  const redraw = () => {
-    place();
-    // An older link ending at the latest month is rewritten as "latest", so it moves forward.
-    if (!current.preset && value !== current.id) url.set(name, (value = current.id), DEFAULT_RANGE);
-    draw(current);
-  };
-  for (const button of buttons) {
-    button.addEventListener("click", () => {
-      value = button.value;
-      url.set(name, value, DEFAULT_RANGE);
-      redraw();
+  custom?.addEventListener("click", () => unfold(custom.getAttribute("aria-expanded") !== "true"));
+  for (const b of buttons) b.addEventListener("click", () => change(b.value));
+  for (const select of [from, to]) {
+    select.addEventListener("change", () => {
+      let [a, b] = [from.value, to.value];
+      // the end just chosen stands; the other moves when they cross
+      if (a >= b) [a, b] = select === from ? [a, shift(a, 1)] : [shift(b, -1), b];
+      change(`${a}_${b >= bounds().last ? "latest" : b}`);
     });
   }
-  let frame = null;
-  const slide = (moved) => () => {
-    let [a, b] = [Number(low.value), Number(high.value)];
-    if (b - a < MIN_SPAN) {
-      if (moved === low) a = Math.max(0, b - MIN_SPAN);
-      else b = Math.min(Number(high.max), a + MIN_SPAN);
-      if (b - a < MIN_SPAN) [a, b] = moved === low ? [b - MIN_SPAN, b] : [a, a + MIN_SPAN];
-    }
-    value = span(`${monthAt(a)}_${monthAt(b)}`, bounds().first, bounds().last).id;
-    url.set(name, value, DEFAULT_RANGE);
-    place();
-    frame ??= requestAnimationFrame(() => {
-      frame = null;
-      draw(current);
-    });
+  return (shown) => {
+    const { first, last } = bounds();
+    const all = Array.from({ length: months(first, last) + 1 }, (_, i) => shift(first, i));
+    fill(from, all.slice(0, -1), shown.from);
+    fill(to, all.slice(1), shown.to);
+    for (const b of buttons) b.setAttribute("aria-pressed", String(shown.preset && b.value === shown.id));
+    // a link with its own months shows them
+    if (custom && !shown.preset) unfold(true);
   };
-  low.addEventListener("input", slide(low));
-  high.addEventListener("input", slide(high));
+}
+
+/**
+ * A Dates control kept in the address under `name`. `draw(span)` draws the charts. Returns a
+ * function that redraws with the current choice.
+ */
+export function dates(id, name, draw, bounds) {
+  let value = url.get(name, valid, DEFAULT_RANGE);
+  const redraw = () => {
+    const { first, last } = bounds();
+    const shown = span(value, first, last);
+    // an older link ending at the latest month is rewritten as "latest", so it moves forward
+    if (!shown.preset && value !== shown.id) value = shown.id;
+    url.set(name, value, DEFAULT_RANGE);
+    show(shown);
+    draw(shown);
+  };
+  const show = dateControl(id, bounds, (v) => {
+    value = v;
+    redraw();
+  });
   return redraw;
 }

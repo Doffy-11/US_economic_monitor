@@ -6,7 +6,7 @@ import { fillRows } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
-import { rangeButtons, within } from "./ranges.js";
+import { dates, within } from "./ranges.js";
 import { register } from "./csv.js";
 import { breadthAbove, breadthFaster } from "./tables.js";
 import * as url from "./url.js";
@@ -64,7 +64,7 @@ function chart(holder, data, lines, label, refs = [0, 100], domain = [0, 100], f
   const points = items.flatMap((s) => data.filter((r) => r[s.key] !== null).map((r) => [mid(r), r[s.key]]));
   const dates = [data[0].date, next(data.at(-1).date)];
   const ends = fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]), fig.TEXT, 8, true);
-  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label} ${r[l.key] === null || r[l.key] === undefined ? "no value" : fmt(r[l.key])}`).join(", ")}`;
+  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label}: ${r[l.key] === null || r[l.key] === undefined ? "no value" : fmt(r[l.key])}`).join("; ")}`;
   const longest = Math.max(...items.map((s) => s.label.length));
   const figure = Plot.plot({
     // axis numbers sit left of the plot, clear of the lines
@@ -163,7 +163,7 @@ function draw(span) {
 }
 
 const sync = toolbar("breadth-settings", state, () => redraw());
-const redraw = rangeButtons("breadth-ranges", "breadth-range", draw, bounds);
+const redraw = dates("breadth-dates", "breadth-range", draw, bounds);
 const slider = byId("breadth-custom");
 const shown = byId("breadth-custom-value");
 function setCustom(value) {

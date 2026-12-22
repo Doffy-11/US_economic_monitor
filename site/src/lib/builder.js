@@ -4,7 +4,7 @@ import { register } from "./csv.js";
 import * as fig from "./figure.js";
 import { month, shift } from "./format.js";
 import { quarterName } from "./pulse.js";
-import { DEFAULT_RANGE, span, valid } from "./ranges.js";
+import { DEFAULT_RANGE, dateControl, span, valid } from "./ranges.js";
 import { onWidth } from "./svg.js";
 import { showFailed, showLoading } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
@@ -49,8 +49,11 @@ const old = Object.values(OLD).some(Boolean) ? view.fromRates(OLD) : null;
 const oldRange = url.get("pulse-range", valid, null);
 for (const name of ["pulse-index", "pulse-measure", "pulse-freq", "pulse-rate", "pulse-range"]) url.set(name, "", "");
 
+// links once left the series out when they were core and headline PCE; a new link always names
+// its series unless it is the page's plain address
+const implied = ["chart-freq", "chart-range", "chart-base"].some((name) => url.get(name, (v) => v !== null, null) !== null) ? view.FORMER_DEFAULT : view.DEFAULT;
 const state = {
-  items: view.decode(setting("chart-series", view.readable, old ?? view.DEFAULT), catalog),
+  items: view.decode(setting("chart-series", view.readable, old ?? implied), catalog),
   freq: setting("chart-freq", (v) => v === "m" || v === "q", OLD.freq ?? "m"),
   range: setting("chart-range", valid, oldRange ?? DEFAULT_RANGE),
   base: setting("chart-base", isMonth, ""),
@@ -69,7 +72,7 @@ if (adding) {
 const freshState = () => ({ items: view.decode(view.DEFAULT, catalog), freq: "m", range: DEFAULT_RANGE, base: "", rate: "yy" });
 
 function save() {
-  url.set("chart-series", view.encode(state.items), view.DEFAULT);
+  url.set("chart-series", view.encode(state.items), isFresh() ? view.DEFAULT : "");
   url.set("chart-freq", state.freq, "m");
   url.set("chart-range", state.range, DEFAULT_RANGE);
   url.set("chart-base", usesIndex() ? state.base : "", "");
@@ -77,6 +80,8 @@ function save() {
     sessionStorage.setItem(KEPT, new URLSearchParams({ "chart-series": view.encode(state.items), "chart-freq": state.freq, "chart-range": state.range, "chart-base": state.base }).toString());
   } catch { /* private windows: "Add to chart" then starts from the default chart */ }
 }
+/** Whether everything is as the page first opens: then the address is plain and Reset is hidden. */
+const isFresh = () => view.encode(state.items) === view.DEFAULT && state.freq === "m" && state.range === DEFAULT_RANGE && !(usesIndex() && state.base);
 const usesIndex = () => state.items.some((x) => x.rate === "idx");
 
 /* ---- Data: one file per series, on first use ---- */
@@ -146,7 +151,7 @@ function drawTags(notes) {
 /** The dates of the series on show; the period is within them. */
 function period() {
   const on = state.items.filter((x) => !x.hidden).map((x) => catalog.get(x.id));
-  const list = on.length ? on : state.items.length ? state.items.map((x) => catalog.get(x.id)) : [catalog.get("core")];
+  const list = on.length ? on : state.items.length ? state.items.map((x) => catalog.get(x.id)) : [catalog.get("pce")];
   const first = list.map((e) => e.first).sort()[0];
   const last = list.map((e) => e.last).sort().at(-1);
   return { first, last, shown: span(state.range, first, last, 1) };
@@ -240,11 +245,10 @@ function draw() {
   fillMonths(root.querySelector('select[name="base"]'), months, state.base, [el("option", { value: "", text: "First month shown" })]);
   if (state.base && !months.includes(state.base)) root.querySelector('select[name="base"]').value = "";
   sync([`${month(shown.from)} to ${month(shown.to)}`]);
-  for (const b of byId("builder-presets").children) b.setAttribute("aria-pressed", String(shown.preset && b.value === shown.id));
-  fillMonths(byId("builder-from"), months.slice(0, -1), shown.from);
-  fillMonths(byId("builder-to"), months.slice(1), shown.to);
-  const chosen = view.encode(state.items);
-  for (const b of document.querySelectorAll("[data-ready]")) b.setAttribute("aria-pressed", String(view.READY.find(([id]) => id === b.dataset.ready)[2].join(".") === chosen));
+  showDates(shown);
+  // the menu names the ready-made chart on show, or "Choose a chart" once the series differ
+  byId("builder-ready").value = view.readyFor(view.encode(state.items));
+  reset.hidden = isFresh();
   // charts
   const box = byId("builder-charts");
   if (missing.length) {
@@ -351,35 +355,27 @@ const sync = toolbar("builder-settings", state, () => {
   draw();
 });
 let lastFreq = state.freq;
-byId("builder-settings").querySelector(".reset-settings").remove(); // this page has its own Reset
-for (const b of byId("builder-presets").children) {
-  b.addEventListener("click", () => {
-    state.range = b.value;
-    draw();
-  });
-}
-for (const id of ["builder-from", "builder-to"]) {
-  byId(id).addEventListener("change", (e) => {
-    const { last } = period();
-    let [a, b] = [byId("builder-from").value, byId("builder-to").value];
-    // the end just chosen stands; the other moves when they cross
-    if (a >= b) [a, b] = id === "builder-from" ? [a, shift(a, 1)] : [shift(b, -1), b];
-    state.range = `${a}_${b >= last ? "latest" : b}`;
-    draw();
-    e.target.focus();
-  });
-}
-for (const b of document.querySelectorAll("[data-ready]")) {
-  b.addEventListener("click", () => {
-    state.items = view.toFrequency(view.decode(view.READY.find(([id]) => id === b.dataset.ready)[2].join("."), catalog), state.freq, catalog);
-    message = "";
-    draw();
-  });
-}
-byId("builder-reset").addEventListener("click", () => {
+// the settings bar's own Reset knows only its menus; this page's also returns the series and dates
+const reset = byId("builder-settings").querySelector(".reset-settings").cloneNode(true);
+byId("builder-settings").querySelector(".reset-settings").replaceWith(reset);
+reset.id = "builder-reset";
+reset.classList.remove("reset-settings");
+reset.addEventListener("click", () => {
   Object.assign(state, freshState());
   lastFreq = "m";
-  message = "Back to the default chart.";
+  message = "Back to headline PCE.";
+  draw();
+  input.focus();
+});
+const showDates = dateControl("builder-dates", period, (value) => {
+  state.range = value;
+  draw();
+});
+byId("builder-ready").addEventListener("change", (e) => {
+  const chosen = view.READY.find(([id]) => id === e.target.value);
+  if (!chosen) return draw(); // "Choose a chart" is not a chart: the one on show stays
+  state.items = view.toFrequency(view.decode(chosen[2].join("."), catalog), state.freq, catalog);
+  message = "";
   draw();
 });
 const flash = (button, text) => {

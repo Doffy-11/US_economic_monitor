@@ -3,7 +3,7 @@
 import { normalise } from "./url.js";
 
 export const TOPICS = [
-  { id: "overview", label: "Overview", path: "" },
+  { id: "overview", label: "Overview", path: "", prefix: "overview-" },
   // The Chart builder replaced Inflation rates (once "pulse"), and opens the chart an old link showed
   { id: "builder", label: "Chart builder", path: "chart-builder/", section: "pulse", prefix: "chart-", was: "pulse-", group: "How high is inflation?", old: ["inflation-rates/", "pulse/"] },
   // All measures took in Underlying inflation (once "gauges"): its old addresses come here
@@ -42,7 +42,7 @@ export function redirect(search, hash) {
   const bySection = TOPICS.find((t) => t.section && `#${t.section}` === hash);
   const first = [...params.keys()][0];
   const topic = bySection ?? (first && TOPICS.find((t) => owns(t, first)));
-  if (!topic) return null;
+  if (!topic || topic.id === "overview") return null;
   const kept = new URLSearchParams([...params].filter(([k]) => owns(topic, k)));
   const query = kept.toString();
   return { path: topic.path, search: query ? `?${query}` : "" };

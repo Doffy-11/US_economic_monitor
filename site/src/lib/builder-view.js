@@ -19,7 +19,11 @@ export const READY = [
   ["producer", "Producer and import prices", ["ppi_fd*yy", "ppi_fd_core*yy", "import_all*yy", "import_ex_fuels*yy"]],
   ["expect", "Expectations", ["ny_sce_1y*val", "ny_sce_3y*val", "ny_sce_5y*val", "atl_bie*val", "be5*val", "be10*val", "be5y5y*val"]],
 ];
-export const DEFAULT = READY[0][2].join(".");
+/** The page opens on the measure the Fed's 2% target refers to, alone (docs/DECISIONS.md). */
+export const DEFAULT = "pce*yy";
+/** What an address with other settings but no series meant before December 2026's change. */
+export const FORMER_DEFAULT = "core*yy.pce*yy";
+export const readyFor = (series) => READY.find(([, , list]) => list.join(".") === series)?.[0] ?? "";
 
 /** One chart per unit, in this order. Never two units on one axis. */
 export const UNITS = {

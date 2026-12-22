@@ -51,27 +51,42 @@ export function toolbar(id, state, change, defaults = {}) {
     });
   }
   const more = root.querySelector(".more-options");
-  more?.addEventListener("click", () => {
-    const panel = document.getElementById(more.getAttribute("aria-controls"));
-    panel.hidden = !panel.hidden;
-    more.setAttribute("aria-expanded", String(!panel.hidden));
-  });
+  const panel = more && document.getElementById(more.getAttribute("aria-controls"));
+  const openMore = (open) => {
+    panel.hidden = !open;
+    more.setAttribute("aria-expanded", String(open));
+    helpText();
+  };
+  more?.addEventListener("click", () => openMore(panel.hidden));
+  const changed = (key) => initial[key] !== undefined && String(state[key]) !== String(initial[key]);
+  /** The help of the options in view; those behind a closed "More options" stay with them. */
+  function helpText() {
+    const lines = [...root.querySelectorAll(".tool[data-setting]")].filter((tool) => !tool.hidden && !(panel?.hidden && panel.contains(tool)))
+      .map((tool) => SETTING_HELP[tool.dataset.setting]?.[state[tool.dataset.setting]]).filter(Boolean);
+    help.textContent = lines.join(" ");
+    help.hidden = !lines.length;
+  }
+  let first = true;
   function sync(extra = []) {
     for (const button of root.querySelectorAll(".tool[data-setting] button")) button.setAttribute("aria-pressed", String(state[button.name] === button.value));
     for (const select of root.querySelectorAll(".tool[data-setting] select")) if (state[select.name] !== undefined) select.value = state[select.name];
     // The phone summary: every visible choice, then anything the page adds (the period).
-    const shown = [...root.querySelectorAll(".tool")].filter((tool) => !tool.hidden).map((tool) => {
+    const shown = [...root.querySelectorAll(".tool")].filter((tool) => !tool.hidden && !tool.closest(".dates") && !panel?.contains(tool)).map((tool) => {
       const pressed = tool.querySelector('button[aria-pressed="true"]');
       if (pressed) return pressed.textContent;
       const select = tool.querySelector("select");
       return select?.selectedOptions[0]?.textContent ?? "";
     }).filter(Boolean);
     root.querySelector(".summary-text").textContent = [...shown, ...extra].join(" · ");
-    reset.hidden = keys.every((key) => initial[key] === undefined || String(state[key]) === String(initial[key]));
-    const lines = [...root.querySelectorAll(".tool[data-setting]")].filter((tool) => !tool.hidden)
-      .map((tool) => SETTING_HELP[tool.dataset.setting]?.[state[tool.dataset.setting]]).filter(Boolean);
-    help.textContent = lines.join(" ");
-    help.hidden = !lines.length;
+    reset.hidden = !keys.some(changed);
+    if (panel) {
+      // settings behind "More options" that differ from their defaults: counted, and open at first
+      const set = [...panel.querySelectorAll(".tool[data-setting]")].filter((tool) => !tool.hidden && changed(tool.dataset.setting)).length;
+      more.textContent = set ? `More options (${set} set)` : "More options";
+      if (first && set) openMore(true);
+      first = false;
+    }
+    helpText();
   }
   sync.defaults = initial; // a page whose menus change with a setting updates these
   return sync;

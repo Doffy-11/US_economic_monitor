@@ -3,11 +3,12 @@
 import { register } from "./csv.js";
 import { month, rate, rateOf } from "./format.js";
 import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
-import { chartIcon, chevron } from "./icons.js";
+import { chevron, nameWithIcon } from "./icons.js";
 import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
 import * as url from "./url.js";
 import * as view from "./breakdown-view.js";
+import { DEFAULT_RANGE, dateControl, span, valid } from "./ranges.js";
 import { drawSeries } from "./series-panel.js";
 
 let data = JSON.parse(document.getElementById("breakdown-data").textContent); // the index on show
@@ -59,7 +60,7 @@ const OPENS = window.matchMedia("(min-width: 88rem)").matches;
 const startRow = () => (OPENS ? ix.root : null);
 state.row = url.get("breakdown-row", (v) => v === "none" || idx.byId.has(v), startRow());
 if (state.row === "none") state.row = null;
-state.range = url.get("breakdown-range", view.RANGES.map(([v]) => v), null); // null: the rate's default
+state.range = url.get("breakdown-range", valid, DEFAULT_RANGE);
 // the month of the bars, and the period of "By month" (at most twelve months); latest by default
 const isMonth = (v) => data.all_months.includes(v);
 state.month = url.get("breakdown-month", isMonth, data.as_of);
@@ -169,7 +170,7 @@ function saveSettings() {
   url.set("breakdown-q", state.query, "");
   url.set("breakdown-row", state.row ?? (OPENS ? "none" : ""), startRow() ?? "");
   url.set("breakdown-from", state.from, ix.root);
-  url.set("breakdown-range", state.range ?? "", "");
+  url.set("breakdown-range", state.range, DEFAULT_RANGE);
   url.set("breakdown-month", state.month, data.as_of);
   url.set("breakdown-to", state.pto, data.as_of);
   url.set("breakdown-from-month", state.pfrom, view.monthRange(data.all_months, null, state.pto)[0]);
@@ -231,7 +232,7 @@ function draw() {
       });
       name.append(twisty);
     } else name.append(el("span", { class: "twisty-space" }));
-    const pick = el("button", { type: "button", class: "pick", "aria-pressed": String(state.row === row.id) }, el("span", {}, el("span", { class: "pick-name", text: row.name }), chartIcon()));
+    const pick = el("button", { type: "button", class: "pick", "aria-pressed": String(state.row === row.id) }, nameWithIcon(row.name));
     pick.addEventListener("click", () => choose(row.id));
     name.append(pick);
     const tr = el("tr", { "data-id": row.id, class: `${state.row === row.id ? "chosen " : ""}level-${state.layout === "ranked" ? "flat" : Math.min(level, 3)}` }, th);
@@ -325,7 +326,6 @@ function needHistory(id) {
 function drawPanel() {
   const row = idx.byId.get(state.row);
   const other = view.compareWith(idx, row.id, state.compare);
-  const range = state.range ?? view.defaultRange(state.rate);
   panelNode.hidden = false;
   byId("detail-title").textContent = `${row.name}`;
   // BEA's official name, when the page uses a plainer one
@@ -351,7 +351,6 @@ function drawPanel() {
     [view.BARS[state.bar], ...fact(view.barValue(row, state), (v) => `${view.points(v, view.digitsFor(state))} ${unit()}`, state.bar)],
   ];
   byId("detail-facts").replaceChildren(...facts.flatMap(([k, v, reason]) => [el("dt", { text: k }), el("dd", { text: v }), ...(reason ? [el("dd", { class: "fact-why", text: `${reason[0].toUpperCase()}${reason.slice(1)}.` })] : [])]));
-  for (const b of document.querySelectorAll("#detail-ranges button")) b.setAttribute("aria-pressed", String(b.value === range));
   byId("detail-compare").value = state.compare;
   // parts, by the table's bar setting
   const parts = view.parts(idx, row.id, state);
@@ -375,17 +374,20 @@ function drawPanel() {
     Promise.all(waiting).then(() => (state.row === asked ? drawPanel() : null), () => showFailed(byId("detail-chart"), drawPanel, "the history"));
     return;
   }
-  const model = view.panel(data, row, history.get(row.id), state, range, other, other ? history.get(other.id) : null);
+  const own = history.get(row.id);
+  panelDates = view.panelBounds(own, state.rate);
+  const period = span(state.range, panelDates.first, panelDates.last);
+  showDates(period);
+  const model = view.panel(data, row, own, state, period, other, other ? history.get(other.id) : null);
   drawSeries(byId("detail-chart"), byId("detail-key"), model);
 }
 
-for (const b of document.querySelectorAll("#detail-ranges button")) {
-  b.addEventListener("click", () => {
-    state.range = b.value === view.defaultRange(state.rate) ? null : b.value;
-    saveSettings();
-    drawPanel();
-  });
-}
+let panelDates = null; // the first and last month of the row on show
+const showDates = dateControl("detail-dates", () => panelDates, (value) => {
+  state.range = value;
+  saveSettings();
+  drawPanel();
+});
 byId("detail-compare").addEventListener("change", (e) => {
   state.compare = e.target.value;
   saveSettings();

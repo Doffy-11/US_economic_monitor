@@ -6,8 +6,9 @@ import * as text from "./moved.js";
 import { register } from "./csv.js";
 import { movedComponents, movedGroups } from "./tables.js";
 import * as url from "./url.js";
+import { DEFAULT_RANGE, dateControl, span, valid, within } from "./ranges.js";
 import { el, onWidth, reports } from "./svg.js";
-import { fillRows } from "./table-ui.js";
+import { fillRows, showFailed, showLoading } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
 import { addLink } from "./builder-view.js";
@@ -115,8 +116,9 @@ const state = {
   sort: url.get("moved-sort", Object.keys(text.SORTS), "gap"),
   month: url.get("moved-month", (v) => /^\d{4}-\d{2}$/.test(v ?? ""), null),
   group: url.get("moved-group", (v) => /^[a-z ]+$/.test(v ?? ""), "all"),
-  item: null,
+  item: url.get("moved-item", (v) => Boolean(v) && v.length < 120, null),
 };
+const period = { value: url.get("moved-range", valid, DEFAULT_RANGE), months: null };
 
 // Earlier months and item histories: loaded the first time a reader asks for them.
 let history = null;
@@ -124,13 +126,14 @@ let loading = null;
 function loadHistory() {
   loading ??= fetch(`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}data/contributions-history.json`)
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-    .then((data) => (history = data));
+    .then((data) => (history = data))
+    .catch((e) => { loading = null; throw e; }); // a failed load is forgotten, so Retry fetches again
   return loading;
 }
 
 const monthSelect = byId("moved-month");
 const groupSelect = byId("moved-group");
-const itemSelect = byId("moved-history-item");
+const itemSelect = byId("moved-history-settings").querySelector('select[name="item"]');
 const option = (value, label, selected) => Object.assign(document.createElement("option"), { value, textContent: label, selected });
 
 function measure() {
@@ -164,7 +167,7 @@ function draw() {
   url.set("moved-month", state.month ?? base.as_of, base.as_of);
   url.set("moved-group", state.group, "all");
 
-  // core in series 1, headline in series 3 (gray), as on Inflation rates
+  // core in series 1, headline in series 3 (gray)
   const color = state.basis === "core" ? "var(--s1)" : "var(--s3)";
   const groups = m.groups.filter((g) => state.group === "all" || g.tag === state.group).map((g, i, list) => ({ ...g, group: true, lastGroup: i === list.length - 1 }));
   const rows = [text.totalRow(m), ...groups, ...text.chartRows(m, { group: state.group, sort: state.sort, all: state.all })];
@@ -195,7 +198,7 @@ function draw() {
     o.title = c.full;
     return o;
   }));
-  if (state.item) drawHistory();
+  drawHistory();
 }
 
 function monthName(key) {
@@ -208,24 +211,32 @@ function pick(name) {
   state.item = name;
   itemSelect.value = name;
   drawHistory();
-  byId("moved-history").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  byId("moved-history-block").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function drawHistory() {
   const holder = byId("moved-history-chart");
+  byId("moved-history-block").hidden = !state.item;
+  url.set("moved-item", state.item, null);
+  url.set("moved-range", state.item ? period.value : "", DEFAULT_RANGE);
+  historySync();
   const chosen = page.measures[state.index] && text.itemChoices(page.measures[state.index].components).find((c) => c.full === state.item);
-  byId("moved-history-name").textContent = state.item ? (chosen?.short ?? state.item) : "choose a row in the chart";
+  byId("moved-history-name").textContent = chosen?.short ?? state.item ?? "";
   byId("moved-history-full").textContent = state.item && chosen && chosen.short !== state.item ? `${state.index.startsWith("cpi") ? "BLS" : "BEA"} name: ${state.item}.` : "";
   const id = state.item && page.chart[state.index]?.[state.item];
   byId("moved-add-line").hidden = !id;
   if (id) byId("moved-add").href = addLink(import.meta.env.BASE_URL.replace(/\/?$/, "/"), id, "mm");
   if (!state.item) return holder.replaceChildren();
   if (!history) {
-    byId("moved-history-readout").textContent = "Loading…";
-    loadHistory().then(drawHistory, () => (byId("moved-history-readout").textContent = "Could not load the history."));
+    showLoading(holder, "the history");
+    loadHistory().then(drawHistory, () => showFailed(holder, drawHistory, "the history"));
     return;
   }
-  const rows = text.itemHistory(history, KEY(), state.item).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) }));
+  const all = text.itemHistory(history, KEY(), state.item);
+  period.months = { first: all[0].month, last: all.at(-1).month };
+  const shown = span(period.value, period.months.first, period.months.last);
+  showDates(shown);
+  const rows = all.filter((r) => within(shown)(r.month)).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) }));
   const values = rows.flatMap((r) => [r.now, r.usual]).filter((v) => v !== null);
   const domain = [Math.min(0, ...values), Math.max(0, ...values)];
   const say = (r) => `${monthName(r.month)}: ${r.now === null ? "no value" : `${points(r.now)} pp`}${r.usual === null ? "" : `, average of the prior 12 months ${points(r.usual)} pp`}`;
@@ -237,7 +248,7 @@ function drawHistory() {
     x: { type: "band", domain: rows.map((r) => r.month), label: null, padding: 0.25 },
     y: { domain, label: null },
     marks: [
-      Plot.axisX({ tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT, tickFormat: (k) => (k.endsWith("-01") ? k.slice(0, 4) : "") }),
+      Plot.axisX({ tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT, tickFormat: (k, i) => (rows.length > 24 ? (k.endsWith("-01") ? k.slice(0, 4) : "") : i % Math.ceil(rows.length / 5) ? "" : monthName(k)) }),
       fig.grid((d) => String(Number(d.toFixed(2))).replace("-", "−"), 4),
       Plot.ruleY([0], { stroke: "var(--axis-line)" }),
       Plot.barY(rows, { x: "month", y: (r) => r.now ?? NaN, fill: (r) => (r.marked ? "var(--s1)" : "var(--band)") }),
@@ -252,25 +263,18 @@ function drawHistory() {
   fig.crosshair(figure, rows, say, readout);
   fig.describe(holder, figure, `Column chart: ${state.item}, contribution to m/m by month, in percentage points, with the average of the prior 12 months as a tick. Latest, ${say(latest)}.`,
     ["Month", "Contribution, pp", "Average of the prior 12 months, pp"], rows.map((r) => [monthName(r.month), r.now === null ? "–" : points(r.now), r.usual === null ? "–" : points(r.usual)]));
-  byId("moved-history-subtitle").textContent = `Contribution to m/m by month, pp; blue bars are months marked solid in the chart above. Tick: average of the prior 12 months. ${rows.filter((r) => r.now === null).length ? "Months with no bar have no published change." : ""}`;
+  byId("moved-history-subtitle").textContent = `Contribution to m/m by month, pp; blue bars are months marked solid in the chart above. Tick: average of the prior 12 months. ${monthName(rows[0].month)} to ${monthName(rows.at(-1).month)}; this history starts in ${monthName(period.months.first)}. ${rows.filter((r) => r.now === null).length ? "Months with no bar have no published change." : ""}`;
 }
 
-const sync = toolbar("moved-settings", state, () => draw());
-if (state.group !== "all") {
-  byId("moved-settings-more").hidden = false;
-  byId("moved-settings").querySelector(".more-options").setAttribute("aria-expanded", "true");
-}
+const sync = toolbar("moved-settings", state, () => draw(), { group: "all" });
+const historySync = toolbar("moved-history-settings", state, () => drawHistory());
+const showDates = dateControl("moved-dates", () => period.months, (value) => {
+  period.value = value;
+  drawHistory();
+});
 monthSelect.addEventListener("change", () => {
   state.month = monthSelect.value;
   draw();
-});
-groupSelect.addEventListener("change", () => {
-  state.group = groupSelect.value;
-  draw();
-});
-itemSelect.addEventListener("change", () => {
-  state.item = itemSelect.value || null;
-  drawHistory();
 });
 byId("moved-more").addEventListener("click", () => {
   state.all = !state.all;

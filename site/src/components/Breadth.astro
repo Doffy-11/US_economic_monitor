@@ -2,7 +2,7 @@
 // How widespread: one chart, with a View setting for shares above thresholds or accelerating.
 import MyRead from "./MyRead.astro";
 import Toolbar from "./Toolbar.astro";
-import Ranges from "./Ranges.astro";
+import Dates from "./Dates.astro";
 import { list, rate } from "../lib/format.js";
 import * as text from "../lib/breadth.js";
 import { DEFAULT_RANGE, span } from "../lib/ranges.js";
@@ -52,11 +52,11 @@ import Method from "./Method.astro";
         <output id="breadth-custom-value" for="breadth-custom">not set</output>
         <button type="button" class="link" id="breadth-custom-reset">Remove</button>
       </div>
+      <Dates id="breadth-dates" slot="dates" />
     </Toolbar>
     <figure class="main-figure">
       <h3 id="breadth-title">{text.viewTitle(m, "above", file.thresholds)}</h3>
       <div id="breadth-chart"><p class="subtitle"><span id="breadth-subtitle">Percent of core spending, monthly.</span></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
-      <div class="period"><Ranges id="breadth-ranges" /></div>
     </figure>
   </div>
 

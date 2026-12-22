@@ -23,8 +23,6 @@ export const indexOf = (idx) => (idx.byId.has("SA0") ? INDEXES.cpi : INDEXES.pce
 export const STARTS = INDEXES.pce.starts;
 export const startName = (idx, id) => (id === indexOf(idx).root ? indexOf(idx).all : idx.byId.get(id).name);
 export const ORDERS = { bea: "Published order", bar: "Largest bar", rate: "Fastest rate", change: "Largest change from last month" };
-// An array, not an object: a numeric key ("2016") would be listed first.
-export const RANGES = [["2y", "2 years"], ["5y", "5 years"], ["2016", "Since 2016"], ["all", "All"]];
 export const COMPARES = { none: "Nothing", core: "Core", parent: "The group above" };
 export const SETTINGS = {
   index: { name: "breakdown-index", values: Object.keys(INDEXES), fallback: "pce" },
@@ -37,8 +35,6 @@ export const SETTINGS = {
   compare: { name: "breakdown-compare", values: Object.keys(COMPARES), fallback: "none" },
 };
 
-/** The panel's period: chosen by the reader, or 2 years for m/m and 5 years for the others. */
-export const defaultRange = (rateKey) => (rateKey === "mm" ? "2y" : "5y");
 
 /** {byId, kids}: rows by id, and each row's children in BEA order. */
 export function index(rows) {
@@ -235,26 +231,21 @@ export function compareWith(idx, id, choice) {
   return other && other !== id ? idx.byId.get(other) : null;
 }
 
-/** First month of the panel's period, given the newest month. */
-export function rangeStart(range, months) {
-  const last = months.at(-1);
-  const back = { "2y": 24, "5y": 60 }[range];
-  if (back) {
-    const [y, m] = last.split("-").map(Number);
-    const t = y * 12 + m - 1 - back + 1;
-    return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
-  }
-  return range === "2016" ? "2016-01" : months[0];
+/** The first and last month in which a row has a value at one rate: the ends of its dates. */
+export function panelBounds(history, rateKey) {
+  const has = (v) => v !== null && v !== undefined;
+  const [a, b] = [history[rateKey].findIndex(has), history[rateKey].findLastIndex(has)];
+  return a < 0 ? { first: history.months[0], last: history.months.at(-1) } : { first: history.months[a], last: history.months[b] };
 }
 
 /**
- * What the panel draws for a row at the table's rate: {title, label, kind, reference,
+ * What the panel draws for a row at the table's rate, over the months `shown` ({from, to}): {title, label, kind, reference,
  * referenceLabel, points, compare}. `history` is the row's file ({months, mm, 3m, 6m, yy});
  * `other` the compared row's; `data` gives the 2% reference ({goal, reference}).
  */
-export function panel(data, row, history, s, range, other = null, otherHistory = null) {
-  const from = rangeStart(range, history.months);
-  const pick = (h) => history.months.map((m, i) => ({ month: m, value: h[s.rate][i] })).filter((p) => p.month >= from && p.value !== null);
+export function panel(data, row, history, s, shown, other = null, otherHistory = null) {
+  const { from, to } = shown;
+  const pick = (h) => history.months.map((m, i) => ({ month: m, value: h[s.rate][i] })).filter((p) => p.month >= from && p.month <= to && p.value !== null);
   return {
     title: `${row.name}: ${RATES[s.rate]}`,
     label: RATES[s.rate],

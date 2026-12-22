@@ -1,4 +1,6 @@
+import re
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -124,3 +126,19 @@ def test_command_exits_non_zero_when_a_check_fails(monkeypatch, tmp_path, comman
     monkeypatch.setattr(sys, "argv", ["run", command])
     assert run.main() == 1
     assert len(list((tmp_path / "validation").glob("*.json"))) == 1
+
+
+def test_every_tolerance_says_how_it_was_chosen():
+    """docs/STANDARDS.md: a comment on the line, or directly above it, for each limit in checks."""
+    text = (Path(__file__).parents[1] / "config" / "sources.yaml").read_text(encoding="utf-8")
+    lines = text[text.index("\nchecks:"):text.index("\nseries:")].splitlines()
+    limit = re.compile(r"^\s+(\w*(tolerance|limit|coverage_percent|split_error|main_gap)\w*):")
+    found = 0
+    for i, line in enumerate(lines):
+        if not limit.match(line):
+            continue
+        found += 1
+        # a mapping's own lines and other settings of the same check may stand between
+        above = next((x for x in reversed(lines[max(0, i - 4):i]) if x.strip().startswith("#")), "")
+        assert "#" in line or above, line.strip()
+    assert found >= 12

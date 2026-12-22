@@ -1,7 +1,7 @@
 // Expectations: three separate charts with one period.
 import { CHARTS } from "./expect-view.js";
 import { monthly } from "./bank-series.js";
-import { rangeButtons, within } from "./ranges.js";
+import { dates, within } from "./ranges.js";
 import { onWidth } from "./svg.js";
 import { show } from "./time-figure.js";
 
@@ -20,5 +20,5 @@ function draw(span) {
   }
 }
 
-const redraw = rangeButtons("expect-ranges", "expect-range", draw, bounds);
+const redraw = dates("expect-dates", "expect-range", draw, bounds);
 onWidth(byId("expect-households"), redraw);

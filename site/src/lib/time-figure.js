@@ -27,7 +27,7 @@ export function show(id, spec) {
   const [first, last] = [rows[0].month, rows.at(-1).month];
   const val = (v) => (v === null || v === undefined ? "no value" : `${spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits)}${spec.suffix}`);
   const total = (v) => (v === null || v === undefined ? "no value" : `${rate(v, spec.digits)}%`);
-  const say = (r) => `${month(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i])}`)].join(", ")}${spec.also ? spec.also(r) : ""}`;
+  const say = (r) => `${month(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i])}`)].join("; ")}${spec.also ? spec.also(r) : ""}`;
   root.querySelector(".figure-title").textContent = spec.title;
   root.querySelector(".figure-unit").textContent = `${spec.unit}, monthly, ${month(first)} to ${month(last)}.`;
   const legend = root.querySelector(".figure-legend");

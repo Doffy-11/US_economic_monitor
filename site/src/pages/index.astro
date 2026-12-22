@@ -1,25 +1,29 @@
 ---
 import Page from "../layouts/Page.astro";
+import Dates from "../components/Dates.astro";
+import Toolbar from "../components/Toolbar.astro";
 import ReleaseNote from "../components/ReleaseNote.astro";
 import { readJson } from "../lib/data.js";
 import { day, month, points, rate, rateOf, shortMonth } from "../lib/format.js";
 import { LABELS, short } from "../lib/labels.js";
 import * as overview from "../lib/overview.js";
-import { TOPICS } from "../lib/topics.js";
+import { TOPICS, groups } from "../lib/topics.js";
 
-// One short line per page, in sidebar order.
+const breadthAt = readJson("breadth.json").thresholds.map((v) => `${v}%`).join(", ").replace(/, (?=[^,]*$)/, " or ");
+
+// What a reader can find out on each page, under the questions of the menu.
 const ANSWERS = {
-  builder: "Any series of the site, up to eight in one view",
-  alternatives: "Every measure by month, sortable, or make your own",
-  breakdown: "Every PCE or CPI category: rate, weight and contribution",
-  parts: "What each adds to core inflation, month by month",
-  moved: "Contributions this month against the prior 12 months",
-  breadth: "Share of spending at or above 3%, 5% and 7%",
-  supply: "The San Francisco Fed's supply- and demand-driven inflation",
-  expect: "What households, firms and bond markets expect",
-  path: "The monthly pace that brings y/y to 2%",
-  notes: "The author's note on each release",
-  methods: "How each number is built; rate labels",
+  builder: "How any measures or categories compare, on one chart, over any dates",
+  alternatives: "What every measure of inflation shows, from core and median to the Fed's own, by month",
+  breakdown: "How fast each category's prices rise, its weight, and what it adds to inflation",
+  parts: "How much of core inflation comes from goods, from housing and from other services",
+  moved: "Which items made this month's change larger or smaller than usual",
+  breadth: `How much of spending has prices rising at least ${breadthAt} a year`,
+  supply: "How much of PCE inflation the San Francisco Fed links to supply and to demand",
+  expect: "What households, firms and bond markets expect inflation to be",
+  path: "Which monthly pace would bring core inflation to 2%, and where other paces lead",
+  notes: "The author's note on each CPI and PCE release",
+  methods: "How each number is built, and what m/m, 3m ann., 6m ann. and y/y mean",
 };
 
 const release = readJson("release.json");
@@ -31,7 +35,7 @@ const rows = overview.rows(readJson("rates.json"));
 const keys = overview.columns();
 const rates = readJson("rates.json");
 const moved = overview.topMoved(readJson("contributions.json"));
-const series = overview.pceYears(rates);
+const series = overview.pceYears(rates, 200);
 const movedPage = TOPICS.find((t) => t.id === "moved");
 const next = release.next;
 ---
@@ -62,10 +66,11 @@ const next = release.next;
 
     <div class="overview-grid">
       <div class="chart-panel overview-chart">
+        <Toolbar id="overview-settings"><Dates id="overview-dates" slot="dates" /></Toolbar>
         <h3>Core and headline PCE, y/y</h3>
-        <p class="subtitle">Percent, monthly, {month(series[0].month)} to {month(series.at(-1).month)}; the gray line is {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
+        <p class="subtitle">Percent, monthly, <span id="overview-span"></span>; the gray line is {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
         <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
-        <p class="more"><a href={`${base}${builder.path}`}>Open in the Chart builder</a></p>
+        <p class="more"><a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in the Chart builder</a></p>
       </div>
 
       <div class="overview-side">
@@ -88,9 +93,16 @@ const next = release.next;
     </div>
 
     <h3 class="section-title">Pages</h3>
-    <ul class="page-links">
-      {TOPICS.filter((t) => ANSWERS[t.id]).map((t) => <li><a href={`${base}${t.path}`}>{t.label}</a><span>{ANSWERS[t.id]}</span></li>)}
-    </ul>
+    <div class="page-groups">
+      {groups().filter((g) => g.group).map((g) => (
+        <div>
+          <h4>{g.group}</h4>
+          <ul class="page-links">
+            {g.items.map((t) => <li><a href={`${base}${t.path}`}>{t.label}</a><span>{ANSWERS[t.id]}</span></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
   </section>
   <ReleaseNote release={release} />
   <script type="application/json" id="overview-data" set:html={JSON.stringify({ goal: rates.goal, rows: series }).replaceAll("<", "\\u003c")} />

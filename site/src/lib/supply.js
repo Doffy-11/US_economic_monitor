@@ -2,7 +2,7 @@
 import * as view from "./supply-view.js";
 import { monthly } from "./bank-series.js";
 import { month } from "./format.js";
-import { rangeButtons, within } from "./ranges.js";
+import { dates, within } from "./ranges.js";
 import { onWidth } from "./svg.js";
 import { show } from "./time-figure.js";
 import { toolbar } from "./toolbar.js";
@@ -32,5 +32,5 @@ function draw(span) {
 }
 
 const sync = toolbar("supply-settings", state, () => redraw());
-const redraw = rangeButtons("supply-ranges", "supply-range", draw, bounds);
+const redraw = dates("supply-dates", "supply-range", draw, bounds);
 onWidth(byId("supply-chart"), redraw);

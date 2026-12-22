@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { readJson } from "../src/lib/data.js";
+import { span } from "../src/lib/ranges.js";
 import * as view from "../src/lib/breakdown-view.js";
 
 const file = readJson("pce_breakdown.json");
@@ -138,18 +139,20 @@ test("by month colors follow the number as displayed: above the 2% reference, fa
 });
 
 const historyFile = readJson("pce_breakdown_history.json");
+/** The months a panel shows for one address value. */
+const dates = (h, rate, value) => { const { first, last } = view.panelBounds(h, rate); return span(value, first, last); };
 const historyOf = (id) => ({ months: historyFile.months, ...historyFile.rows[id] });
 
 test("the panel follows the table's rate: title, numbers, chart kind and 2% line, for all four rates", () => {
   const row = idx.byId.get("153");
   for (const key of Object.keys(view.RATES)) {
     const s = { ...base, rate: key };
-    const m = view.panel(data, row, historyOf("153"), s, view.defaultRange(key));
+    const m = view.panel(data, row, historyOf("153"), s, dates(historyOf("153"), key, "5y"));
     assert.equal(m.title, `Housing: ${view.RATES[key]}`);
     assert.equal(m.kind, key === "mm" ? "columns" : "line");
     assert.equal(m.reference, file.reference[key]);
     assert.equal(m.referenceLabel, key === "mm" ? "2% a year" : "2%");
-    assert.equal(m.from, key === "mm" ? "2024-11" : "2021-11");
+    assert.equal(m.from, dates(historyOf("153"), "yy", "5y").from);
     const last = m.points.at(-1);
     assert.equal(last.month, file.as_of);
     assert.ok(Math.abs(last.value - row.rate[key]) <= 5.1e-5);
@@ -159,15 +162,16 @@ test("the panel follows the table's rate: title, numbers, chart kind and 2% line
 
 test("panel periods and the compared row", () => {
   const months = historyFile.months;
-  assert.equal(view.rangeStart("2016", months), "2016-01");
-  assert.deepEqual(view.RANGES.map(([v]) => v), ["2y", "5y", "2016", "all"]);
-  assert.equal(view.rangeStart("all", months), months[0]);
+  assert.equal(dates(historyOf("153"), "yy", "2016").from, "2016-01");
+  const all = dates(historyOf("153"), "yy", "all");
+  assert.equal(all.from, months[historyOf("153").yy.findIndex((v) => v !== null)]);
+  assert.equal(all.to, file.as_of);
   assert.equal(view.compareWith(idx, "153", "core").id, "374");
   assert.equal(view.compareWith(idx, "153", "parent").id, "374");
   assert.equal(view.compareWith(idx, "374", "core"), null);
   assert.equal(view.compareWith(idx, "116", "parent").id, "114");
   assert.equal(view.compareWith(idx, "116", "none"), null);
-  const m = view.panel(data, idx.byId.get("116"), historyOf("116"), base, "all", idx.byId.get("374"), historyOf("374"));
+  const m = view.panel(data, idx.byId.get("116"), historyOf("116"), base, dates(historyOf("116"), base.rate, "all"), idx.byId.get("374"), historyOf("374"));
   assert.equal(m.compare.name, "Core PCE");
   assert.ok(Math.abs(m.compare.points.at(-1).value - idx.byId.get("374").rate.yy) <= 5.1e-5);
 });

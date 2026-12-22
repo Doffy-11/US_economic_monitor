@@ -9,6 +9,7 @@ import * as sc from "./scenarios.js";
 import * as url from "./url.js";
 import { register } from "./csv.js";
 import { pathNeeded, pathScenarios } from "./tables.js";
+import { dates, within } from "./ranges.js";
 import { el, onWidth } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("path-data").textContent);
@@ -40,29 +41,33 @@ function compute(m) {
   return { lines, required };
 }
 
+/** The published months shown, and whether they reach the latest one, where the scenarios start. */
+const inView = (m) => m.history.filter(([k]) => within(shown)(k));
+const reaches = (m) => shown.to === m.as_of;
+
 function scenarios(panel, m) {
-  const history = m.history.map(([key, value]) => ({ key, value, date: toDate(key) }));
+  const history = inView(m).map(([key, value]) => ({ key, value, date: toDate(key) }));
   const start = history.at(-1);
-  const computed = compute(m).lines;
+  const computed = reaches(m) ? compute(m).lines : {};
   const lines = Object.fromEntries(Object.entries(computed).map(([k, rows]) => [k, [start, ...rows.map(([key, value]) => ({ key, value, date: toDate(key) }))]]));
   const all = [...history, ...Object.values(lines).flat()].map((r) => r.value).filter((v) => v !== null);
   const domain = [Math.min(0, Math.floor(Math.min(...all))), Math.ceil(Math.max(...all))];
-  const end = lines.goal.at(-1).date;
+  const end = lines.goal ? lines.goal.at(-1).date : start.date;
   const items = [
     { ...fig.SERIES[0], label: "Published", rows: history },
-    { ...fig.SERIES[1], label: "3-month average m/m", rows: lines.recent },
-    { ...fig.SERIES[2], label: `${state.target}% annualized pace`, rows: lines.goal },
+    ...(lines.goal ? [{ ...fig.SERIES[1], label: "3-month average m/m", rows: lines.recent },
+      { ...fig.SERIES[2], label: `${state.target}% annualized pace`, rows: lines.goal }] : []),
   ];
   // the reader's pace, named beside the chart with its yearly equivalent
   if (lines.mine) items.push({ ...fig.SERIES[3], label: `Your pace: ${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% a year)`, rows: lines.mine });
   const points = items.flatMap((s) => s.rows.filter((r) => r.value !== null).map((r) => [r.date, r.value]));
-  const shade = (index, { x }, values, d) => {
+  const shade = !lines.goal ? null : (index, { x }, values, d) => {
     const g = el("g");
     g.append(el("rect", { x: x(start.date), y: d.marginTop, width: x(end) - x(start.date), height: d.height - d.marginTop - d.marginBottom, fill: "var(--shade)" }));
     g.append(el("text", { x: x(end) - 6, y: d.height - d.marginBottom - 8, fill: "var(--muted)", "text-anchor": "end", "font-size": fig.TEXT }, "Scenarios"));
     return g;
   };
-  const hover = [...history, ...lines.recent.slice(1).map((r, i) => ({ ...r, goal: lines.goal[i + 1].value, mine: lines.mine?.[i + 1].value }))];
+  const hover = [...history, ...(lines.recent ?? []).slice(1).map((r, i) => ({ ...r, goal: lines.goal[i + 1].value, mine: lines.mine?.[i + 1].value }))];
   const readout = panel.querySelector(".readout");
   const say = (r) => (r.goal === undefined
     ? `${month(r.key)}: y/y ${rate(r.value)}% published`
@@ -74,14 +79,14 @@ function scenarios(panel, m) {
     y: { domain, label: null },
     marks: [
       shade,
-      Plot.axisX({ ticks: "1 year", tickFormat: "%Y", tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT }),
+      fig.timeAxis13([history[0].date, end], month, width(panel) - 160),
       fig.grid((d) => rate(d).replace(/\.0$/, "")), fig.baseline(),
       fig.reference([page.goal]),
-      Plot.text([page.goal], { y: (d) => d, frameAnchor: "left", textAnchor: "start", dx: 4, dy: -8, text: () => `${page.goal}%`, fill: "var(--ink-2)", fontSize: fig.TEXT }),
       ...items.map((s) => fig.line(s.rows, { x: "date", y: (r) => r.value ?? NaN }, s)),
       ...fig.unpublished(page.unpublished[state.index.split("_")[0]], (k) => new Date(`${k}-15T00:00:00Z`) >= history[0].date, (k) => new Date(`${k}-15T00:00:00Z`), month),
       fig.legend(items, points, items.map((s) => [s.rows.at(-1).date, s.rows.at(-1).value]), fig.TEXT, 8, true),
-      fig.gridLabels((d) => rate(d).replace(/\.0$/, "")),
+      // the label on the reference line carries the percent sign
+      fig.gridLabels((d) => `${rate(d).replace(/\.0$/, "")}${d === page.goal ? "%" : ""}`),
     ],
   });
   readout.textContent = say(start);
@@ -90,7 +95,7 @@ function scenarios(panel, m) {
   fig.crosshair(figure, hover, say, readout);
   if (!plot.id) plot.id = "path-plot";
   fig.describe(plot, figure,
-    `Line chart: ${NAMES[state.index]}, y/y, published to ${month(start.key)}, then arithmetic scenarios to ${month(lines.goal.at(-1).key)}: the latest 3-month average m/m, the ${state.target}% annualized pace${lines.mine ? `, and your pace of ${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% a year)` : ""}. A gray line at ${page.goal}%.`,
+    `Line chart: ${NAMES[state.index]}, y/y, published, ${month(history[0].key)} to ${month(start.key)}${lines.goal ? `, then arithmetic scenarios to ${month(lines.goal.at(-1).key)}: the latest 3-month average m/m, the ${state.target}% annualized pace` : ""}${lines.mine ? `, and your pace of ${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% a year)` : ""}. A gray line at ${page.goal}%.`,
     ["Month", "y/y, %", "3-month average m/m scenario, %", `${state.target}% pace scenario, %`, ...(lines.mine ? ["Your pace scenario, %"] : [])],
     hover.map((r) => [month(r.key), r.goal === undefined ? rate(r.value) : "–", r.goal === undefined ? "–" : rate(r.value), r.goal === undefined ? "–" : rate(r.goal), ...(lines.mine ? [r.mine === undefined ? "–" : rate(r.mine)] : [])]));
 }
@@ -116,19 +121,20 @@ function custom() {
   return state.pace === null ? extra : { ...extra, pace: state.pace };
 }
 
+let shown = null; // the dates, as { from, to }
 function drawAll() {
   url.set("path-index", state.index, "pce_core");
   sync([state.pace === null ? "" : `pace ${two(state.pace)}%`, `target ${state.target}%`].filter(Boolean));
   const required = fillTable();
   const m = page.measures[state.index];
-  const { lines } = compute(m);
+  const lines = reaches(m) ? compute(m).lines : {};
   const mineEnd = lines.mine?.at(-1);
   document.getElementById("path-title").textContent = `${NAMES[state.index]}: y/y and constant-pace scenarios`;
   // the one number of the old reading shown nowhere else: y/y at the end of the reader's pace
   document.getElementById("path-mine").textContent = mineEnd ? ` ${mineLine(state.pace, mineEnd[0], mineEnd[1])}` : "";
   document.getElementById("path-source").textContent = state.index.startsWith("cpi") ? "U.S. Bureau of Labor Statistics" : "U.S. Bureau of Economic Analysis";
   fillRows(document.querySelector("#path-leaving tbody"), m.leaving.map(([key, source, value]) => [month(key), month(source), two(value)]));
-  const one = { [state.index]: m };
+  const one = { [state.index]: { ...m, history: inView(m) } };
   register("path-scenarios", () => pathScenarios(one, { ...custom(), lines: { [state.index]: lines } }));
   register("path-needed", () => pathNeeded(page.measures, { ...custom(), required }));
   scenarios(document.getElementById("path-chart"), m);
@@ -172,6 +178,10 @@ document.getElementById("path-reset").addEventListener("click", () => {
   drawAll();
 });
 
-const sync = toolbar("path-settings", state, () => drawAll());
+const redraw = dates("path-dates", "path-range", (span) => {
+  shown = span;
+  drawAll();
+}, () => ({ first: page.measures[state.index].history[0][0], last: page.measures[state.index].as_of }));
+const sync = toolbar("path-settings", state, () => redraw());
 showControls();
-onWidth(document.getElementById("path-chart"), drawAll);
+onWidth(document.getElementById("path-chart"), redraw);

@@ -1,7 +1,7 @@
 ---
 // Supply and demand: San Francisco Fed series, exactly as published and credited.
 import Method from "./Method.astro";
-import Ranges from "./Ranges.astro";
+import Dates from "./Dates.astro";
 import TimeFigure from "./TimeFigure.astro";
 import Toolbar from "./Toolbar.astro";
 import * as view from "../lib/supply-view.js";
@@ -19,14 +19,13 @@ const got = (r) => (r.retrieved ? ` Retrieved ${day(r.retrieved)}${r.stale ? "; 
   <p class="intro">This page shows the San Francisco Fed’s split of PCE inflation into supply-driven, demand-driven and ambiguous parts, and its cyclical and acyclical core PCE inflation. The numbers are the Bank’s, as published.</p>
   <ul class="word-list intro">{view.WORDS.map(([w, t]) => <li><b>{w}:</b> {t}</li>)}</ul>
   <div class="chart-panel">
-    <Toolbar id="supply-settings" selected={{ scope: "headline" }} controls={[{ key: "scope", label: "PCE", options: Object.entries(view.SCOPES) }]} />
+    <Toolbar id="supply-settings" selected={{ scope: "headline" }} controls={[{ key: "scope", label: "PCE", options: Object.entries(view.SCOPES) }]}><Dates id="supply-dates" slot="dates" /></Toolbar>
     <TimeFigure id="supply-chart" title={view.title("headline")} />
-    <div class="period"><Ranges id="supply-ranges" /></div>
     <p class="figure-note"><a id="supply-builder" href={`${base}chart-builder/`}>Open in the Chart builder</a> · <button type="button" class="link" data-csv-view="supply-chart">Download this view (CSV)</button></p>
   </div>
   <div class="chart-panel">
     <TimeFigure id="supply-cyclical" title="Cyclical and acyclical core PCE, y/y" />
-    <p class="figure-note">Cyclical: the core PCE categories whose prices have moved with the state of the job market. Acyclical: all the others. The period is the one chosen above.</p>
+    <p class="figure-note">Cyclical: the core PCE categories whose prices have moved with the state of the job market. Acyclical: all the others. The dates are those chosen above.</p>
     <p class="figure-note"><a id="supply-builder-2" href={`${base}chart-builder/`}>Open in the Chart builder</a> · <button type="button" class="link" data-csv-view="supply-cyclical">Download this view (CSV)</button></p>
   </div>
   <div class="below">

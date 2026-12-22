@@ -1,15 +1,18 @@
-// Overview: headline and core PCE y/y over five years, with the 2% line. Labels at line ends,
+// Overview: headline and core PCE y/y over the dates chosen, with the 2% line. Labels at line ends,
 // the latest values in them; hover shows month and values.
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
+import { dates as dateChoice, within } from "./ranges.js";
 import { onWidth } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("overview-data").textContent);
 const holder = document.getElementById("overview-chart");
-const rows = page.rows.map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) }));
+const allRows = page.rows.map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) }));
 
-function draw() {
+function draw(shown) {
+  const rows = allRows.filter((r) => within(shown)(r.month));
+  document.getElementById("overview-span").textContent = `${month(rows[0].month)} to ${month(rows.at(-1).month)}`;
   const width = Math.max(260, Math.floor(holder.clientWidth));
   const latest = rows.at(-1);
   // colors by role: core solid blue, headline dashed orange (docs/DESIGN.md)
@@ -27,7 +30,7 @@ function draw() {
     x: { type: "utc", domain: dates, label: null },
     y: { domain: [Math.min(0, Math.floor(Math.min(...values))), Math.max(page.goal, Math.ceil(Math.max(...values)))], label: null },
     marks: [
-      Plot.axisX({ ticks: "1 year", tickFormat: "%Y", tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT }),
+      fig.timeAxis13(dates, month, width - 170),
       Plot.gridY({ ticks: 5, stroke: "var(--grid)", strokeOpacity: 1 }),
       Plot.axisY({ ticks: 5, tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT, label: null }),
       fig.baseline(),
@@ -43,5 +46,6 @@ function draw() {
     `Line chart of core and headline PCE inflation, y/y, monthly from ${month(rows[0].month)} to ${month(latest.month)}, with a gray line at ${page.goal}%. In ${month(latest.month)}, core PCE ${rate(latest.core)}%, headline PCE ${rate(latest.headline)}%.`,
     ["Month", "Core PCE, y/y %", "Headline PCE, y/y %"], rows.map((r) => [month(r.month), rate(r.core), rate(r.headline)]));
 }
-onWidth(holder, draw);
-draw();
+const redraw = dateChoice("overview-dates", "overview-range", draw, () => ({ first: allRows[0].month, last: allRows.at(-1).month }));
+onWidth(holder, redraw);
+redraw();

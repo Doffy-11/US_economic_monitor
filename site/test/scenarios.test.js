@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { readJson } from "../src/lib/data.js";
+import { withHistory } from "../src/lib/path.js";
 import * as s from "../src/lib/scenarios.js";
 
 const file = readJson("path.json");
@@ -56,5 +57,16 @@ test("the page shows the same two decimals whether it rounds the pipeline's valu
     for (const [target, , monthlyPct] of m.required) {
       assert.equal(two(monthlyPct), two(s.required(m.levels.adjusted, m.levels.plain, m.as_of, target, file.goal) * 100));
     }
+  }
+});
+
+test("Path to 2%: the longer published history carries the same y/y as the scenarios file", () => {
+  const source = readJson("path.json");
+  const long = withHistory(source, readJson("rates.json"));
+  for (const [id, m] of Object.entries(source.measures)) {
+    const got = new Map(long.measures[id].history);
+    assert.ok(long.measures[id].history.length > 60, id);
+    assert.equal(long.measures[id].history.at(-1)[0], m.as_of);
+    for (const [k, v] of m.history) assert.equal(got.get(k), v, `${id} ${k}`);
   }
 });

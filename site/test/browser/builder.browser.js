@@ -30,23 +30,29 @@ for (const name of wanted) {
     };
     const done = (page) => page.context().close();
     try {
-      await t.test("opens on core and headline PCE, y/y, five years, 2% line", async () => {
+      await t.test("opens on headline PCE alone, y/y, five years, 2% line", async () => {
         const page = await open("chart-builder/");
         await drawn(page);
-        assert.deepEqual(await tags(page), [["core", "yy"], ["pce", "yy"]]);
-        assert.equal(await page.$eval('#builder-presets [aria-pressed="true"]', (b) => b.value), "5y");
+        assert.deepEqual(await tags(page), [["pce", "yy"]]);
+        assert.equal(await page.inputValue("#builder-ready"), "");
+        assert.ok(await page.$eval("#builder-reset", (b) => b.hidden), "nothing to reset");
+        assert.equal(await page.$eval('#builder-dates [aria-pressed="true"]', (b) => b.value), "5y");
         assert.match(await page.textContent("#builder-charts svg"), /2%/);
         assert.equal(new URL(page.url()).search, "", "a plain address");
         // the readout is the pipeline's latest value, rounded
         const file = JSON.parse(readFileSync(new URL("../../../data/processed/rates.json", import.meta.url)));
-        const core = file.series.find((s) => s.id === "pce_core");
-        const yy = core.months.find(([m]) => m === core.as_of)[4];
-        assert.match(await page.textContent(".chart-readout"), new RegExp(`Core PCE y/y ${yy.toFixed(1)}%`));
+        const pce = file.series.find((s) => s.id === "pce_headline");
+        const yy = pce.months.find(([m]) => m === pce.as_of)[4];
+        assert.match(await page.textContent(".chart-readout"), new RegExp(`Headline PCE y/y ${yy.toFixed(1)}%`));
+        // an older link that left out its series, core and headline PCE, still opens both
+        await page.goto(`${BASE}chart-builder/?chart-range=1y`, { waitUntil: "networkidle" });
+        await drawn(page);
+        assert.deepEqual(await tags(page), [["core", "yy"], ["pce", "yy"]]);
         await done(page);
       });
 
       await t.test("keyboard: search, arrows, Enter adds, Escape closes; a tag's rate, hide and remove", async () => {
-        const page = await open("chart-builder/");
+        const page = await open("chart-builder/?chart-series=core*yy.pce*yy");
         await drawn(page);
         await page.focus("#builder-search");
         await page.keyboard.type("gasoline");
@@ -82,8 +88,8 @@ for (const name of wanted) {
         await drawn(page, 2);
         assert.deepEqual(await tags(page), [["core", "idx"], ["cpi", "3m"], ["be5", "val"], ["atl_bie", "val"]]);
         assert.equal(await page.$$eval(".builder-chart", (x) => x.length), 2, "index and rates in separate charts");
-        assert.equal(await page.inputValue("#builder-from"), "2020-01");
-        assert.equal(await page.inputValue("#builder-to"), "2024-06");
+        assert.equal(await page.inputValue('#builder-dates [data-end="from"]'), "2020-01");
+        assert.equal(await page.inputValue('#builder-dates [data-end="to"]'), "2024-06");
         assert.match(await page.textContent("#builder-plot-idx >> xpath=.."), /Jan 2021 = 100/);
         for (const [k, v] of new URLSearchParams(query)) assert.equal(await param(page, k), v, k);
         const again = await open(`chart-builder/${new URL(page.url()).search}`);
@@ -210,6 +216,7 @@ for (const name of wanted) {
         const file = JSON.parse(readFileSync(new URL("../../../data/processed/cpi_breakdown.json", import.meta.url)));
         const energy = file.rows.find((r) => r.id === "SA0E");
         assert.match(await page.textContent('#breakdown-table tr[data-id="SA0E"]'), new RegExp(energy.contribution.yy.toFixed(2).replace(".", "\\.")));
+        await page.click("#breakdown-settings .more-options");
         await page.selectOption('#breakdown-settings select[name="from"]', "SASLE");
         await page.selectOption('#breakdown-settings select[name="month"]', "2026-01");
         await page.waitForFunction(() => /Jan 2026/.test(document.querySelector("#breakdown .subtitle").textContent));
@@ -240,7 +247,7 @@ for (const name of wanted) {
           await page.focus(`#parts-settings button[value="${v}"]`);
           await page.keyboard.press("Enter");
         }
-        assert.match(await page.textContent("#parts-chart .chart-readout"), new RegExp(`Core CPI ${last[1].toFixed(2)}%, core goods \\+?−?${Math.abs(last[2]).toFixed(2)} pp`));
+        assert.match(await page.textContent("#parts-chart .chart-readout"), new RegExp(`Core CPI ${last[1].toFixed(2)}%; core goods \\+?−?${Math.abs(last[2]).toFixed(2)} pp`));
         assert.match(await page.textContent("#parts-gap"), /a gap of/);
         const shown = await page.textContent("#parts-chart .chart-readout");
         await page.focus("#parts-chart .plot svg");
