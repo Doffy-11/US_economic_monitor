@@ -1,6 +1,6 @@
 ---
 // Inflation rates: one chart, a settings toolbar, and the latest rates of all four indexes.
-import { month, rate } from "../lib/format.js";
+import { month, rate, shortMonth } from "../lib/format.js";
 import { HORIZON_KEY, LABELS, short } from "../lib/labels.js";
 import * as text from "../lib/pulse.js";
 import * as view from "../lib/rates-view.js";
@@ -35,54 +35,57 @@ const choices = {
   <p class="intro">This page shows how fast consumer prices are rising, for headline and core CPI and PCE, over one month, three months, six months and a year. Use it to compare recent price changes with the past year and with the {file.goal}% goal.</p>
   <MyRead section="pulse" release={release} />
 
-  <Toolbar id="rates-settings" selected={s} controls={[
-    { key: "index", label: "Index", options: choices.index },
-    { key: "measure", label: "Measure", options: choices.measure },
-    { key: "freq", label: "Frequency", options: choices.freq },
-    { key: "rate", label: "Rate", options: choices.rate },
-  ]} />
+  <div class="chart-panel">
+    <Toolbar id="rates-settings" selected={s} controls={[
+      { key: "index", label: "Index", options: choices.index },
+      { key: "measure", label: "Measure", options: choices.measure },
+      { key: "freq", label: "Frequency", options: choices.freq },
+      { key: "rate", label: "Rate", options: choices.rate },
+    ]} />
+    <figure class="main-figure">
+      <h3 id="rates-title">{view.title(s)}</h3>
+      <p class="subtitle"><span id="rates-subtitle">{view.subtitle(s, shown)}</span><span class="readout" id="rates-readout"></span></p>
+      <div class="plot" id="rates-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
+      <div class="period"><Ranges id="pulse-ranges" /></div>
+      <div class="reading">
+        <h4>Latest reading</h4>
+        <p id="rates-reading">{view.reading(data, s, shown).join(" ")}</p>
+      </div>
+    </figure>
+  </div>
 
-  <figure class="main-figure">
-    <h3 id="rates-title">{view.title(s)}</h3>
-    <p class="subtitle" id="rates-subtitle">{view.subtitle(s, shown)}</p>
-    <p class="readout" id="rates-readout"></p>
-    <div class="plot" id="rates-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
-    <div class="period"><Ranges id="pulse-ranges" /></div>
-
-    <div class="reading">
-      <h4>Latest reading</h4>
-      <p id="rates-reading">{view.reading(data, s, shown).join(" ")}</p>
-    </div>
+  <div class="below">
     <p class="howto"><b>How to read this:</b> <span id="rates-howto">{view.howto(s, file.goal)}</span></p>
-    <p class="note"><b>Note:</b> <span id="rates-note">{view.note(s, file.goal)}</span></p>
-    <details id="rates-gaps" hidden>
-      <summary></summary>
-      <div class="scroll"><table><thead><tr><th scope="col">Period</th><th scope="col">Left empty</th></tr></thead><tbody></tbody></table></div>
-    </details>
-    <p class="source"><b>Source:</b> <span id="rates-source">{view.source(s)}</span>; our calculation.</p>
-    <p class="csv"><button type="button" class="link" data-csv-view="rates-view">Download this view (CSV)</button> · <a href={`${base}data/rates.csv`} download>All monthly data (CSV)</a> · <a href={`${base}data/rates-quarterly.csv`} download>All quarterly data (CSV)</a></p>
-  </figure>
+    <div class="fine">
+      <p class="note"><b>Note:</b> <span id="rates-note">{view.note(s, file.goal)}</span></p>
+      <details id="rates-gaps" hidden>
+        <summary></summary>
+        <div class="scroll"><table><thead><tr><th scope="col">Period</th><th scope="col">Left empty</th></tr></thead><tbody></tbody></table></div>
+      </details>
+      <p class="source"><b>Source:</b> <span id="rates-source">{view.source(s)}</span>; our calculation.</p>
+      <p class="csv"><button type="button" class="link" data-csv-view="rates-view">Download this view (CSV)</button> · <a href={`${base}data/rates.csv`} download>All monthly data (CSV)</a> · <a href={`${base}data/rates-quarterly.csv`} download>All quarterly data (CSV)</a></p>
+    </div>
+  </div>
 
-  <div class="snapshot">
-    <h3 class="plain">Latest rates, all four indexes</h3>
-    <p class="subtitle">Percent. {[1, 3, 6, 12].map((h) => `${short(HORIZON_KEY[h])}: ${LABELS[HORIZON_KEY[h]].long}`).join("; ")}. The average is the compound yearly rate from December {file.reference_years[0] - 1} to December {file.reference_years[1]}.</p>
+  <h3 class="section-title">Latest rates, all four indexes</h3>
+  <div class="table-panel">
     <div class="scroll">
       <table class="snapshot-table">
-        <thead><tr><th scope="col">Index</th>{[1, 3, 6, 12].map((h) => <th scope="col">{short(HORIZON_KEY[h])}</th>)}<th scope="col">{years} average</th><th scope="col">Latest month</th></tr></thead>
+        <thead><tr><th scope="col">Index</th>{[1, 3, 6, 12].map((h) => <th scope="col">{short(HORIZON_KEY[h])}</th>)}<th scope="col" class="hide-phone">{years} avg.</th><th scope="col">Latest</th></tr></thead>
         <tbody>
           {ids.map((id) => (
             <tr data-row={id} class:list={{ selected: id === view.seriesId(s) }}>
               <th scope="row">{data[id].name}</th>
               {[1, 3, 6, 12].map((h) => <td>{rate(data[id].latest[h])}</td>)}
-              <td>{rate(data[id].average)}</td>
-              <td>{month(data[id].asOf)}</td>
+              <td class="hide-phone">{rate(data[id].average)}</td>
+              <td><span class="long-month">{month(data[id].asOf)}</span><span class="short-month">{shortMonth(data[id].asOf)}</span></td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p class="csv"><button type="button" class="link" data-csv-view="pulse-horizons">Download this table (CSV)</button></p>
   </div>
+  <p class="table-note">Percent. {[1, 3, 6, 12].map((h) => `${short(HORIZON_KEY[h])}: ${LABELS[HORIZON_KEY[h]].long}`).join("; ")}. The {years} average (not shown on phones) is the compound yearly rate from December {file.reference_years[0] - 1} to December {file.reference_years[1]}. <button type="button" class="link" data-csv-view="pulse-horizons">Download this table (CSV)</button></p>
 
   <script type="application/json" id="rates-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
   <script>

@@ -58,7 +58,7 @@ function scenarios(panel, m) {
   const shade = (index, { x }, values, d) => {
     const g = el("g");
     g.append(el("rect", { x: x(start.date), y: d.marginTop, width: x(end) - x(start.date), height: d.height - d.marginTop - d.marginBottom, fill: "var(--shade)" }));
-    g.append(el("text", { x: x(end) - 6, y: d.height - d.marginBottom - 8, fill: "var(--ink-2)", "text-anchor": "end", "font-size": 11 }, "Scenarios"));
+    g.append(el("text", { x: x(end) - 6, y: d.height - d.marginBottom - 8, fill: "var(--muted)", "text-anchor": "end", "font-size": 13 }, "Scenarios"));
     return g;
   };
   const hover = [...history, ...lines.recent.slice(1).map((r, i) => ({ ...r, goal: lines.goal[i + 1].value, mine: lines.mine?.[i + 1].value }))];
@@ -67,18 +67,19 @@ function scenarios(panel, m) {
     ? `${month(r.key)}: y/y ${rate(r.value)}% published`
     : `${month(r.key)}: y/y ${rate(r.value)}% at the latest 3-month average m/m, ${rate(r.goal)}% at the ${state.target}% pace${r.mine === undefined ? "" : `, ${rate(r.mine)}% at your pace`}`);
   const figure = Plot.plot({
-    width: width(panel), height: 380, marginLeft: 40, marginRight: 150, marginTop: 30, marginBottom: 28, style: fig.style,
+    width: width(panel), height: 380, marginLeft: 0, marginRight: 160, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
     ariaLabel: `${NAMES[state.index]}: y/y and arithmetic scenarios; the numbers are in the CSV file`,
     x: { type: "utc", domain: [history[0].date, end], label: null },
     y: { domain, label: null },
     marks: [
       shade,
-      Plot.axisX({ ticks: "1 year", tickFormat: "%Y", tickSize: 0, fill: "var(--ink-2)", fontSize: 11 }),
-      fig.yAxis("Percent", (d) => rate(d).replace(/\.0$/, "")), fig.axisLines(),
+      Plot.axisX({ ticks: "1 year", tickFormat: "%Y", tickSize: 0, fill: "var(--muted)", fontSize: 13 }),
+      fig.grid((d) => rate(d).replace(/\.0$/, "")), fig.baseline(),
       fig.reference([page.goal]),
       Plot.ruleX(hover, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
       ...items.map((s) => fig.line(s.rows, { x: "date", y: (r) => r.value ?? NaN }, s)),
-      fig.legend(items, points, items.map((s) => [s.rows.at(-1).date, s.rows.at(-1).value])),
+      fig.legend(items, points, items.map((s) => [s.rows.at(-1).date, s.rows.at(-1).value]), 13, 8, true),
+      fig.gridLabels((d) => rate(d).replace(/\.0$/, "")),
     ],
   });
   readout.textContent = say(start);

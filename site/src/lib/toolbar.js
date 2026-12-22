@@ -14,13 +14,17 @@ export function toolbar(id, state, change) {
       change();
     });
   }
-  const opener = root.querySelector(".change");
-  opener.addEventListener("click", () => {
-    const open = !root.classList.contains("open");
-    root.classList.toggle("open", open);
-    opener.setAttribute("aria-expanded", String(open));
-    opener.textContent = open ? "Done" : "Change";
-  });
+  const openers = [...root.querySelectorAll(".change, .change-settings")];
+  for (const opener of openers) {
+    opener.addEventListener("click", () => {
+      const open = !root.classList.contains("open");
+      root.classList.toggle("open", open);
+      for (const o of openers) {
+        o.setAttribute("aria-expanded", String(open));
+        o.textContent = open ? "Done" : o.classList.contains("change") ? "Change" : "Change settings";
+      }
+    });
+  }
   const more = root.querySelector(".more-options");
   more?.addEventListener("click", () => {
     const panel = document.getElementById(more.getAttribute("aria-controls"));

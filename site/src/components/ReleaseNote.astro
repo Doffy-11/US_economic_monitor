@@ -11,9 +11,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 {latest && (
   <section id="release-note">
-    <h2>Release note</h2>
-    <p class="by">{latest.data.author ?? release.author}, {day(latest.date)}</p>
-    <div class="note-body"><Content /></div>
+    <h3 class="section-title">Latest release note{latest.data.title && `: ${latest.data.title}`}</h3>
+    <div class="table-panel note-panel">
+      <p class="by">{latest.data.author ?? release.author}, {day(latest.date)}</p>
+      <div class="note-body"><Content /></div>
+    </div>
     {notes.length > 1 && (
       <details>
         <summary>Earlier notes</summary>
@@ -26,7 +28,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 )}
 {!latest && empty && (
   <section id="release-note">
-    <h2>Release notes</h2>
-    <p>{empty}</p>
+    <div class="table-panel note-panel"><p class="empty">{empty}</p></div>
   </section>
 )}

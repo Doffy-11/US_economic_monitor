@@ -54,6 +54,14 @@ export function rangeButtons(id, name, draw, bounds) {
   const [low, high] = root.parentElement.querySelectorAll(".span input");
   const shown = root.parentElement.querySelector(".span output");
   let value = url.get(name, valid, DEFAULT_RANGE);
+  // Phones show the presets only; "Custom" reveals the slider (docs/DESIGN.md).
+  const custom = root.parentElement.querySelector(".custom-period");
+  const holder = root.closest(".period");
+  custom?.addEventListener("click", () => {
+    const open = !holder?.classList.contains("custom-open");
+    holder?.classList.toggle("custom-open", open);
+    custom.setAttribute("aria-expanded", String(open));
+  });
   let current;
 
   const index = (m) => months(bounds().first, m);
@@ -71,6 +79,10 @@ export function rangeButtons(id, name, draw, bounds) {
     track.style.setProperty("--a", low.value / low.max);
     track.style.setProperty("--b", high.value / high.max);
     for (const b of buttons) b.setAttribute("aria-pressed", String(current.preset && b.value === current.id));
+    if (!current.preset && holder) {
+      holder.classList.add("custom-open");
+      custom?.setAttribute("aria-expanded", "true");
+    }
   };
   const redraw = () => {
     place();

@@ -45,20 +45,21 @@ function chart(holder, data, lines, label, refs = [0, 100]) {
   const items = lines.map((l, i) => ({ ...l, ...fig.SERIES[i] }));
   const points = items.flatMap((s) => data.filter((r) => r[s.key] !== null).map((r) => [mid(r), r[s.key]]));
   const dates = [data[0].date, next(data.at(-1).date)];
-  // One line needs no legend: its value goes at its end.
+  // Lines are named at their ends; one line shows its value there instead.
   const ends = items.length > 1
-    ? fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]))
-    : (index, { y }, values, d) => el("text", { x: d.width - d.marginRight + 8, y: y(latest[items[0].key]), dy: "0.35em", fill: "var(--ink)", "text-anchor": "start", "font-size": 12 }, percent(latest[items[0].key]));
+    ? fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]), 13, 8, true)
+    : (index, { y }, values, d) => el("text", { x: d.width - d.marginRight + 8, y: y(latest[items[0].key]), dy: "0.35em", fill: "var(--ink)", "text-anchor": "start", "font-size": 13 }, percent(latest[items[0].key]));
   const figure = Plot.plot({
-    width, height: 380, marginLeft: 46, marginRight: items.length > 1 ? 90 : 44, marginTop: 30, marginBottom: 28, style: fig.style, ariaLabel: label,
+    width, height: 380, marginLeft: 0, marginRight: items.length > 1 ? 96 : 48, marginTop: 16, marginBottom: 28, style: fig.chartStyle, ariaLabel: label,
     x: { type: "utc", domain: dates, label: null },
     y: { domain: [0, 100], label: null },
     marks: [
-      fig.timeAxis(dates, month), fig.yAxis("Share of core spending (%)", (d) => d), fig.axisLines(),
+      fig.timeAxis13(dates, month), fig.grid((d) => d), fig.baseline(),
       fig.reference(refs),
       Plot.ruleX(data, Plot.pointerX({ x: mid, stroke: "var(--rule)" })),
       ...items.map((s) => fig.line(data, { x: mid, y: (r) => r[s.key] ?? NaN }, s)),
       ends,
+      fig.gridLabels((d) => d),
     ],
   });
   holder.querySelector(".plot").replaceChildren(figure);
