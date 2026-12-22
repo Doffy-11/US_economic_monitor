@@ -189,15 +189,16 @@ button.link:hover { text-decoration-color: currentColor; }
 .topics a:hover { color: var(--ink); }
 .topics a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
 
-/* Overview: the latest numbers of each topic, as short lists of facts under thin rules. */
-.overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0 2rem; margin-top: 0.75rem; }
-.overview .topic { border-top: 1px solid var(--rule); padding: 0.6rem 0 1rem; }
-.overview h3 { font-size: 1rem; }
-.overview h3 a { text-decoration: none; }
-.overview h3 a::after { content: " →"; color: var(--ink-2); }
-.overview ul { margin: 0.35rem 0 0; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
-.overview li + li { margin-top: 0.3rem; }
+/* Overview: one compact table of the latest rates. */
+.scroll .overview-table { margin-top: 0.75rem; min-width: 0; }
+.overview-table th[scope="row"] a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.overview-table tr.core th[scope="row"] { font-weight: 600; }
 
 /* One descriptive line under a figure subtitle. */
 .howto { margin: 0.3rem 0 0; font-size: 0.875rem; color: var(--ink-2); }
 .howto b { font-weight: 600; color: var(--ink); }
+@media (max-width: 34rem) {
+  .overview-table { font-size: 0.8125rem; }
+  .overview-table th, .overview-table td { padding-left: 0.3rem; padding-right: 0.3rem; }
+  .overview-table th[scope="row"], .overview-table thead th:first-child { white-space: normal; padding-left: 0; }
+}

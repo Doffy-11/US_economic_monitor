@@ -1,4 +1,4 @@
-// Small multiples: one panel per gauge and index, 12-month rate and 3-month annualized rate.
+// Small multiples: one panel per gauge and index, y/y and 3m ann.
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
@@ -10,7 +10,7 @@ import { onWidth } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("gauges-data").textContent);
 const toDate = (key) => new Date(`${key}-01T00:00:00Z`);
-const ITEMS = [{ ...fig.SERIES[0], key: "year", label: "12-month" }, { ...fig.SERIES[1], key: "short", label: "3-month" }];
+const ITEMS = [{ ...fig.SERIES[0], key: "year", label: "y/y" }, { ...fig.SERIES[1], key: "short", label: "3m ann." }];
 const last = Object.values(page.series).map((s) => s.as_of).sort().at(-1);
 
 const first = Object.values(page.series).map((s) => s.months[0][0]).sort()[0];
@@ -27,7 +27,7 @@ function key(holder) {
     const line = document.createElementNS(svg, "line");
     for (const [k, v] of Object.entries({ x1: 0, x2: 24, y1: 5, y2: 5, stroke: item.stroke, "stroke-width": item.width, "stroke-dasharray": item.dash ?? "none" })) line.setAttribute(k, v);
     sample.append(line);
-    entry.append(sample, ` ${item.label}${item.key === "short" ? ", annualized" : ""}`);
+    entry.append(sample, ` ${item.label}`);
     return entry;
   }));
 }
@@ -56,10 +56,10 @@ function draw(span) {
       const data = rows[panel.dataset.series];
       const end = data.findLast((r) => r.year !== null && r.short !== null) ?? data.at(-1);
       const readout = panel.querySelector(".readout");
-      const say = (r) => `${month(r.month)}: 12-month ${rate(r.year)}, 3-month ${rate(r.short)}`;
+      const say = (r) => `${month(r.month)}: y/y ${rate(r.year)}, 3m ann. ${rate(r.short)}`;
       const figure = Plot.plot({
         width: Math.max(240, Math.floor(panel.clientWidth)), height: 200, marginLeft: 40, marginRight: 12, marginTop: 30, marginBottom: 24, style: fig.style,
-        ariaLabel: `${panelName(s)}: 12-month and 3-month annualized rates; the numbers are in the CSV file`,
+        ariaLabel: `${panelName(s)}: y/y and 3m ann.; the numbers are in the CSV file`,
         x: { type: "utc", domain: dates, label: null },
         y: { domain: domains[s.part], label: null },
         marks: [

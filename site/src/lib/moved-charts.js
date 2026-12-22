@@ -52,7 +52,7 @@ function rangeChart(holder, readout, rows, width, color) {
   holder.replaceChildren(Plot.plot({
     width, height: height + 14, marginLeft: left, marginRight: COLUMNS, marginTop: top, marginBottom: 40, style: fig.style,
     ariaLabel: "Contributions this month against the prior 12 months; every number is in the table below",
-    x: { domain, label: "Percentage points", labelAnchor: "center", labelArrow: "none", ticks: Math.max(3, Math.floor(room / 64)), tickSize: 0, tickFormat: (d) => String(Number(d.toFixed(2))).replace("-", "−") },
+    x: { domain, label: "Contribution to m/m, pp", labelAnchor: "center", labelArrow: "none", ticks: Math.max(3, Math.floor(room / 64)), tickSize: 0, tickFormat: (d) => String(Number(d.toFixed(2))).replace("-", "−") },
     marks: [
       Plot.ruleX([0], { stroke: "var(--ref)" }),
       (index, scales, values, d) => el("line", { x1: d.marginLeft, x2: d.width - d.marginRight, y1: d.height - d.marginBottom, y2: d.height - d.marginBottom, stroke: "var(--axis-line)" }),
@@ -100,7 +100,21 @@ function draw() {
   byId("groups-title").textContent = text.groupTitle(m);
   byId("components-title").textContent = text.componentTitle(m);
   for (const node of document.querySelectorAll(".moved-subtitle")) node.textContent = text.subtitle(m);
-  for (const node of document.querySelectorAll(".moved-average")) node.textContent = text.averageNote(m, page.few);
+  for (const node of document.querySelectorAll(".moved-average")) node.textContent = text.averageNote(m);
+  const few = text.fewRows(m, page.few);
+  const box = document.getElementById("moved-few");
+  box.hidden = !few.length;
+  box.querySelector("summary").textContent = `Items averaged over fewer months (${few.length})`;
+  box.querySelector("tbody").replaceChildren(...few.map(([item, n]) => {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = item;
+    const td = document.createElement("td");
+    td.textContent = n;
+    tr.append(th, td);
+    return tr;
+  }));
   for (const node of document.querySelectorAll(".moved-source")) node.textContent = `${m.attribution.replace(/^Source: /, "")}. `;
   byId("moved-rest").hidden = m.family !== "cpi";
   byId("moved-more").textContent = state.all ? "Show only the largest differences" : `Show all ${m.components.length} components`;

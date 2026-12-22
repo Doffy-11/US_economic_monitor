@@ -18,7 +18,8 @@ const payload = { goal, series: Object.fromEntries(Object.entries(file.series).m
   {Object.keys(text.GROUPS).map((group, i) => (
     <figure class:list={{ first: i === 0 }}>
       <h3>{text.GROUPS[group].title}</h3>
-      <p class="subtitle">Percent.{group === "splits" && " Each row has its own scale."}</p>
+      <p class="subtitle">Percent, monthly.{group === "splits" && " Each row has its own scale."}</p>
+      <p class="howto"><b>How to read this:</b> {group === "trimmed" ? "each panel is one gauge; where its 3m ann. line is above its y/y line, it rose faster over the latest three months than over the latest twelve." : "each row is one part of core inflation, CPI on the left and PCE on the right, on a scale shared by the row."}</p>
       <p class="figure-key" aria-label="Lines in every panel"></p>
       <div class="grid" data-gauges={group}>
         {panels(group).map((s) => (
@@ -29,7 +30,15 @@ const payload = { goal, series: Object.fromEntries(Object.entries(file.series).m
           </div>
         ))}
       </div>
-          <p class="note"><b>Note:</b> Percent change over 12 months, and over 3 months annualized. Gray line: {goal}%. {text.notes(file, group)}</p>
+          <p class="note"><b>Note:</b> {text.notes(file, group)} Gray line: {goal}%.</p>
+          {group === "trimmed" && text.averaged(file).length > 0 && (
+            <details>
+              <summary>Months filled by the average-pace rule ({text.averaged(file).length})</summary>
+              <div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Rule</th></tr></thead><tbody>
+                {text.averaged(file).map((m) => <tr><th scope="row">{m}</th><td>Average m/m of the two months spanning a CPI month that was never published</td></tr>)}
+              </tbody></table></div>
+            </details>
+          )}
           <p class="source"><b>Source:</b> {attributions}.</p>
           <p class="csv"><button type="button" class="link" data-csv-view={`gauges-${group}`}>Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
     </figure>

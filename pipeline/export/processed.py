@@ -145,8 +145,8 @@ def write_contributions(moved: dict, categories: dict, folder: Path, stamp: dict
                     cells = [round(stats[f], 5) for f in ("now", "usual", "gap", "low", "high")]
                     mark = int(contributions.marked(stats, page["moved"]["marker_points"]))
                     rows.append([family, result["measure"], name, group, month, *cells, stats["months"], mark])
-    fields = ["index", "measure", "component", "group", "month", "contribution to m/m", "average_prior_12",
-              "difference", "lowest_prior_12", "highest_prior_12", "months_averaged", "marked"]
+    fields = ["index", "measure", "component", "group", "month", "contribution to m/m, pp", "average of prior 12 months, pp",
+              "difference, pp", "lowest of prior 12 months, pp", "highest of prior 12 months, pp", "months averaged", "marked"]
     write(folder / "contributions.csv", to_csv(fields, rows))
     write(folder / "contributions.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},

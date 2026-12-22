@@ -27,25 +27,31 @@ const rest = "Point at or tap a row for its numbers.";
 
   <figure class="first">
     <h3 id="groups-title">{text.groupTitle(start)}</h3>
-    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span> Percentage points.</p>
+    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span></p>
+    <p class="howto"><b>How to read this:</b> a dot to the right of its tick means the group added more to this month’s m/m than its average over the prior 12 months; the bar shows how far its contribution ranged over those months.</p>
     <p class="readout" id="groups-readout" data-rest={rest}>{rest}</p>
     <div class="plot" id="groups-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
-    <p class="note"><b>Note:</b> Contribution to the one-month change, not annualized. Dot: this month, solid when outside the prior 12-month range and more than {points(file.marker_points)} points from the average. Bar: that range; tick: its average. <span class="moved-average">{text.averageNote(start, file.few_months)}</span>Core services exclude shelter.</p>
+    <p class="note"><b>Note:</b> A contribution is the item’s weight times its seasonally adjusted m/m, so the groups add up to the index’s m/m. The bar spans the lowest to highest contribution of the prior 12 months and the tick is their average; a dot is solid when it lies outside the bar and more than {points(file.marker_points)} pp from the tick. Core services exclude shelter. <span class="moved-average">{text.averageNote(start)}</span></p>
     <p class="source"><b>Source:</b> <span class="moved-source">{start.attribution.replace(/^Source: /, "")}. </span>Contributions are our calculation.</p>
     <p class="csv"><button type="button" class="link" data-csv-view="moved-groups">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>
 
   <figure>
     <h3 id="components-title">{text.componentTitle(start)}</h3>
-    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span></p>
+    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span> Sorted by difference from the average.</p>
+    <p class="howto"><b>How to read this:</b> items at the top added the most to m/m relative to their own recent average, items at the bottom the least.</p>
     <p class="readout" id="components-readout" data-rest={rest}>{rest}</p>
     <div class="plot" id="components-chart"></div>
     <button type="button" class="more" id="moved-more"></button>
     <details>
       <summary>Show all numbers</summary>
-      <div class="scroll"><table id="moved-table"><caption class="subtitle">Percentage points. Lowest and highest are over the prior 12 months.</caption><thead></thead><tbody></tbody></table></div>
+      <div class="scroll"><table id="moved-table"><caption class="subtitle">Contributions to m/m, pp. Lowest and highest are over the prior 12 months.</caption><thead></thead><tbody></tbody></table></div>
     </details>
-    <p class="note"><b>Note:</b> Contribution to the one-month change, not annualized. Dot: this month, solid when outside the prior 12-month range and more than {points(file.marker_points)} points from the average. Bar: that range; tick: its average. Sorted by difference from average. <span class="moved-average">{text.averageNote(start, file.few_months)}</span><span id="moved-rest">“Not published separately” is mostly household operations, which BLS weights but does not publish as an index. </span></p>
+    <p class="note"><b>Note:</b> Each contribution is the component’s weight times its seasonally adjusted m/m, in pp of the index’s m/m; components are the finest the agency publishes. Bars, ticks and solid dots follow Figure 1. <span class="moved-average">{text.averageNote(start)}</span><span id="moved-rest">“Not published separately” is the weight with no published index of its own (mostly household operations in CPI). </span></p>
+    <details id="moved-few" hidden>
+      <summary></summary>
+      <div class="scroll"><table><caption class="subtitle">Items whose average uses fewer than {file.few_months} of the prior 12 months, because a change was not published.</caption><thead><tr><th scope="col">Item</th><th scope="col">Months in the average</th></tr></thead><tbody></tbody></table></div>
+    </details>
     <p class="source"><b>Source:</b> <span class="moved-source">{start.attribution.replace(/^Source: /, "")}. </span>Contributions are our calculation.</p>
     <p class="csv"><button type="button" class="link" data-csv-view="moved-components">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>

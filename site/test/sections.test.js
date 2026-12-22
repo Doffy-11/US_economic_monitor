@@ -8,8 +8,8 @@ import * as path from "../src/lib/path.js";
 test("breadth facts and counts", () => {
   const file = readJson("breadth.json");
   assert.equal(Object.keys(file.measures).length, 4);
-  assert.match(breadth.facts(file), /^Core CPI, November 2026, share of core spending with 12-month inflation above 3%, \d+%; above 5%, \d+%; above 7%, \d+%\. Core PCE, October 2026/);
-  assert.equal(breadth.titles(file.thresholds).above, "Share of core spending with 12\u2011month inflation above 3%, 5% and 7%");
+  assert.match(breadth.facts(file), /^Core CPI, November 2026, share of core spending with 12-month change \(y\/y\) above 3%, \d+%; above 5%, \d+%; above 7%, \d+%\. Core PCE, October 2026, share of core spending with y\/y above/);
+  assert.equal(breadth.titles(file.thresholds).above, "Share of core spending with y/y inflation above 3%, 5% and 7%");
   for (const m of Object.values(file.measures)) {
     assert.match(breadth.counts(m, "buckets"), new RegExp(`^${breadth.name(m)}: ${m.listed} categories; ${m.with_year} used in`));
     for (const r of breadth.rows(m, file.thresholds)) {
@@ -29,12 +29,17 @@ test("breadth facts and counts", () => {
   ]);
   assert.deepEqual(breadth.moveRows(m, "2021-01", "2025-06").length, 1);
   assert.deepEqual(breadth.moveRows(m, "2026-01"), []);
-  assert.equal(breadth.titles(file.thresholds, 4.5).above, "Share of core spending with 12\u2011month inflation above 3%, 5%, 7% and 4.5%");
+  assert.equal(breadth.titles(file.thresholds, 4.5).above, "Share of core spending with y/y inflation above 3%, 5%, 7% and 4.5%");
+  const cov = breadth.coverageRows({ ...file.measures.cpi_core, top: file.measures.cpi_core.components[0] }, file.thresholds, "2021-01");
+  assert.equal(cov[0][0], "Categories");
+  assert.ok(cov.some(([what, detail]) => what === "Months with no y/y share" && detail.includes("Oct 2025")));
+  assert.ok(cov.some(([what]) => what === "Largest category"));
+  assert.ok(!breadth.coverageRows({ ...file.measures.cpi_core, top: null }, file.thresholds, "2019-01", "2024-12").some(([what]) => what.startsWith("Months")));
 });
 
 test("path facts and the negative-pace note", () => {
   const file = readJson("path.json");
-  assert.match(path.facts(file), /^Core CPI, November 2026: 12-month rate 2\.9%; average monthly change over the latest 3 months 0\.29%; monthly pace for a 12-month rate of 2% 3 months ahead −0\.05%, 6 months ahead 0\.10% and 9 months ahead 0\.12%\./);
+  assert.match(path.facts(file), /^Core CPI, November 2026: 12-month change \(y\/y\) 2\.9%; average change from the previous month, seasonally adjusted, not annualized \(m\/m\) over the latest 3 months 0\.29%; constant m\/m pace for a y\/y of 2% 3 months ahead −0\.05%, 6 months ahead 0\.10% and 9 months ahead 0\.12%\. Core PCE, October 2026: y\/y /);
   assert.equal(path.negativeNote(file), "A negative pace means prices would have to fall every month until the target month.");
   assert.equal(path.negativeNote({ measures: { x: { required: [["2027-02", 3, 0.1, 1.2]] } } }), "");
   assert.equal(file.label, "Arithmetic scenarios, not forecasts");
@@ -44,7 +49,7 @@ test("no verdicts in the new sections", () => {
   const b = readJson("breadth.json");
   const p = readJson("path.json");
   const text = [breadth.facts(b), ...Object.values(breadth.titles(b.thresholds)), ...Object.values(b.measures).map((m) => breadth.counts(m, "faster")), breadth.rentNote(b),
-    path.facts(p), path.TITLES.leaving, path.TITLES.path, path.TITLES.needed(p), path.negativeNote(p), path.historyGaps(p)].join(" ");
+    path.facts(p), path.TITLES.leaving, path.TITLES.path, path.TITLES.needed(p), path.negativeNote(p), ...path.historyGaps(p).flat()].join(" ");
   assert.doesNotMatch(text, /building|fading|mixed|steady|close to|soft|firm|faster|slower|strong|weak|usual|likely|expect|will|forecast(?!s\b)/i);
 });
 

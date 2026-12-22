@@ -21,7 +21,7 @@ function leaving(panel, m) {
   const say = (r) => `${month(r.key)} drops the change of ${month(r.source)}: ${two(r.value)}%`;
   const figure = Plot.plot({
     width: width(panel), height: 220, marginLeft: 40, marginRight: 70, marginTop: 30, marginBottom: 26, style: fig.style,
-    ariaLabel: `${panel.querySelector("h4").textContent}: monthly changes leaving the 12-month window; the numbers are in the CSV file`,
+    ariaLabel: `${panel.querySelector("h4").textContent}: m/m changes leaving the y/y window; the numbers are in the CSV file`,
     x: { type: "band", domain: rows.map((r) => r.key), label: null, padding: 0.3 },
     y: { domain, label: null },
     marks: [
@@ -72,7 +72,7 @@ function scenarios(panel, m) {
   const end = lines.goal.at(-1).date;
   const items = [
     { ...fig.SERIES[0], label: "Published", rows: history },
-    { ...fig.SERIES[1], label: "3-month average pace", rows: lines.recent },
+    { ...fig.SERIES[1], label: "3-month average m/m", rows: lines.recent },
     { ...fig.SERIES[2], label: `${state.target}% annualized pace`, rows: lines.goal },
   ];
   if (lines.mine) items.push({ ...fig.SERIES[3], label: `Your pace, ${two(state.pace)}%`, rows: lines.mine });
@@ -86,11 +86,11 @@ function scenarios(panel, m) {
   const hover = [...history, ...lines.recent.slice(1).map((r, i) => ({ ...r, goal: lines.goal[i + 1].value, mine: lines.mine?.[i + 1].value }))];
   const readout = panel.querySelector(".readout");
   const say = (r) => (r.goal === undefined
-    ? `${month(r.key)}: ${rate(r.value)}% published`
-    : `${month(r.key)}: ${rate(r.value)}% at the 3-month average, ${rate(r.goal)}% at the ${state.target}% pace${r.mine === undefined ? "" : `, ${rate(r.mine)}% at your pace`}`);
+    ? `${month(r.key)}: y/y ${rate(r.value)}% published`
+    : `${month(r.key)}: y/y ${rate(r.value)}% at the latest 3-month average m/m, ${rate(r.goal)}% at the ${state.target}% pace${r.mine === undefined ? "" : `, ${rate(r.mine)}% at your pace`}`);
   const figure = Plot.plot({
     width: width(panel), height: 260, marginLeft: 40, marginRight: 150, marginTop: 30, marginBottom: 28, style: fig.style,
-    ariaLabel: `${panel.querySelector("h4").textContent}: 12-month rate and two arithmetic scenarios; the numbers are in the CSV file`,
+    ariaLabel: `${panel.querySelector("h4").textContent}: y/y and arithmetic scenarios; the numbers are in the CSV file`,
     x: { type: "utc", domain: [history[0].date, end], label: null },
     y: { domain, label: null },
     marks: [
@@ -145,7 +145,7 @@ const targetInput = document.getElementById("path-target");
 
 function showControls() {
   if (state.pace !== null) paceInput.value = state.pace;
-  paceOut.textContent = state.pace === null ? "not set; move the handle to add a line" : `${two(state.pace)}% a month (${rate(sc.yearly(state.pace / 100))}% annualized)`;
+  paceOut.textContent = state.pace === null ? "not set; move the handle to add a line" : `${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% annualized)`;
   targetInput.value = state.target;
 }
 

@@ -129,7 +129,8 @@ dashboard. Full details are in `docs/DESIGN.md`. In short:
 - A restrained palette: dark grey for main series, one accent colour for the series that matters,
   muted tones for the rest. A category keeps the same colour everywhere (shelter is always the same hue).
 - A source and notes line under every chart, and a CSV download link.
-- Numbers: one decimal for rates; dates written as "Nov 2026"; "annualized" stated in the subtitle.
+- Numbers: one decimal for rates; dates written as "Nov 2026". Rate labels m/m (not annualized),
+  3m ann., 6m ann., y/y and q/q ann. everywhere, spelled out on first use on each page.
 - Light and dark themes must both be checked.
 - Interactivity, all optional, for analysts. The default view must tell the whole story without
   a click. No custom chart builders. Allowed controls:

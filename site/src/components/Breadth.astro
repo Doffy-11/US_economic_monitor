@@ -39,7 +39,7 @@ const payload = {
     <legend>Your threshold</legend>
     <p class="controls-note">Optional; adds a line to Figure 1.</p>
     <label class="control">
-      <span>Inflation threshold</span>
+      <span>Inflation threshold, y/y</span>
       <input type="range" id="breadth-custom" min={file.custom_range[0]} max={file.custom_range[1]} step={file.custom_range[2]} value={file.custom_range[0]} aria-describedby="breadth-custom-value" />
       <output id="breadth-custom-value" for="breadth-custom">not set</output>
     </label>
@@ -48,16 +48,21 @@ const payload = {
 
   <figure class="first">
     <h3 id="breadth-above-title">{titles.above}</h3>
-    <p class="subtitle"><span class="breadth-name">Core PCE</span>. Percent of core spending on the finest published categories whose 12-month inflation is above each threshold.</p>
+    <p class="subtitle"><span class="breadth-name">Core PCE</span>. Percent of core spending, monthly.</p>
+    <p class="howto"><b>How to read this:</b> a higher line means a larger share of core spending had y/y inflation above that threshold.</p>
     <Ranges id="breadth-ranges" />
     <div id="breadth-above"><p class="readout"></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
-    <p class="note"><b>Note:</b> Share of core spending on categories whose 12-month inflation is above each threshold. <span id="breadth-above-counts"></span> <span id="breadth-rent" hidden>{text.rentNote(file)} </span><span id="breadth-largest">{text.largest(file.measures.pce_core, file.measures.pce_core.components[0])}</span></p>
+    <p class="note"><b>Note:</b> Each category’s y/y is compared with each threshold, and the spending weights of the categories above it are added up, as a share of the weight of all categories with a y/y that month. Categories are the finest BLS or BEA publish; a published parent class stands in where a category is missing, categories never published are left out, and CPI owners’ equivalent rent is split into its four regional indexes. CPI y/y is not seasonally adjusted, as BLS publishes it.</p>
+    <details id="breadth-coverage">
+      <summary>Categories, stand-ins and gaps</summary>
+      <div class="scroll"><table><caption class="subtitle" id="breadth-coverage-caption"></caption><tbody></tbody></table></div>
+    </details>
     <details id="breadth-moves">
       <summary></summary>
       <div class="scroll">
         <table>
           <caption class="subtitle" id="breadth-moves-caption"></caption>
-          <thead><tr><th scope="col">Month</th><th scope="col">Threshold</th><th scope="col">Category</th><th scope="col">Points</th></tr></thead>
+          <thead><tr><th scope="col">Month</th><th scope="col">Threshold</th><th scope="col">Category</th><th scope="col">Change, points</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -68,7 +73,8 @@ const payload = {
 
   <figure>
     <h3>{titles.faster}</h3>
-    <p class="subtitle"><span class="breadth-name">Core PCE</span>. Percent of core spending. Both rates annualized; the period is set above Figure 1.</p>
+    <p class="subtitle"><span class="breadth-name">Core PCE</span>. Percent of core spending, monthly; the period is set above Figure 1.</p>
+    <p class="howto"><b>How to read this:</b> above 50% means more than half of core spending has a 3m ann. above its y/y, that is, is accelerating.</p>
     <div id="breadth-faster"><p class="readout"></p><div class="plot"></div></div>
 
     <details>
@@ -84,7 +90,7 @@ const payload = {
         <div class="scroll">
           <table>
             <caption class="subtitle">{text.name(file.measures[id])}, latest month. Share of spending covered, and rates, in percent.</caption>
-            <thead><tr><th scope="col">Category</th><th scope="col">Group</th><th scope="col">Share</th><th scope="col">12 months</th><th scope="col">3 months, annualized</th></tr></thead>
+            <thead><tr><th scope="col">Category</th><th scope="col">Group</th><th scope="col">Share</th><th scope="col">y/y</th><th scope="col">3m ann.</th></tr></thead>
             <tbody>
               {file.measures[id].components.map((c) => (
                 <tr><th scope="row">{c.name}</th><td>{c.tag}</td><td>{rate(c.share)}</td><td>{rate(c.year)}</td><td>{rate(c.short)}</td></tr>
@@ -94,7 +100,7 @@ const payload = {
         </div>
       ))}
     </details>
-    <p class="note"><b>Note:</b> Share of core spending on categories whose 3-month annualized rate is above their 12-month rate. Gray line: 50%, half of core spending; the share by category count is under “Show all”. <span id="breadth-faster-counts"></span> 3-month rates are seasonally adjusted where an adjusted index exists; 12-month CPI rates are not.</p>
+    <p class="note"><b>Note:</b> Each category’s 3m ann. is compared with its own y/y, and the spending weights of those above are added up, with the same categories, stand-ins and gaps as Figure 1 (see its table). 3m ann. uses seasonally adjusted indexes where one exists; CPI y/y does not. The gray line is 50%; the share by count of categories is under “Show all”.</p>
     <p class="source"><b>Source:</b> {attributions}; shares are our calculation.</p>
     <p class="csv"><button type="button" class="link" data-csv-view="breadth-faster">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
   </figure>

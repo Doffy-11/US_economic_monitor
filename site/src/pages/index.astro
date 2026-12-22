@@ -2,30 +2,38 @@
 import Page from "../layouts/Page.astro";
 import ReleaseNote from "../components/ReleaseNote.astro";
 import { readJson } from "../lib/data.js";
+import { month, rate } from "../lib/format.js";
+import { LABELS, short } from "../lib/labels.js";
 import * as overview from "../lib/overview.js";
 import { TOPICS } from "../lib/topics.js";
 
 const release = readJson("release.json");
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const cells = [
-  ["pulse", overview.pulse(readJson("rates.json"))],
-  ["moved", overview.moved(readJson("contributions.json"))],
-  ["breadth", overview.breadth(readJson("breadth.json"))],
-  ["path", overview.path(readJson("path.json"))],
-  ["gauges", overview.gauges(readJson("gauges.json"))],
-].map(([id, lines]) => ({ ...TOPICS.find((t) => t.id === id), lines }));
+const pulse = TOPICS.find((t) => t.id === "pulse");
+const rows = overview.rows(readJson("rates.json"));
+const keys = overview.columns();
 ---
 <Page topic="overview">
   <section id="overview">
     <h2>Latest numbers</h2>
-    <div class="overview">
-      {cells.map((c) => (
-        <div class="topic">
-          <h3 id={`overview-${c.id}`}><a href={`${base}${c.path}`}>{c.label}</a></h3>
-          <ul>{c.lines.map((line) => <li>{line}</li>)}</ul>
-        </div>
-      ))}
+    <p class="subtitle">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}.</p>
+    <div class="scroll">
+      <table class="overview-table">
+        <thead>
+          <tr><th scope="col">Index</th>{keys.map((k) => <th scope="col">{short(k)}</th>)}<th scope="col">Latest month</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr class:list={{ core: r.id.endsWith("core") }}>
+              <th scope="row"><a href={`${base}${pulse.path}`}>{r.name}</a></th>
+              {r.values.map((v) => <td>{rate(v)}</td>)}
+              <td>{month(r.asOf)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
+    <p class="subtitle">Each index links to Pulse, which shows these rates over time. Contributions, breadth, scenarios and underlying gauges are on their own pages, in the tabs above.</p>
   </section>
   <ReleaseNote release={release} />
   <script>
