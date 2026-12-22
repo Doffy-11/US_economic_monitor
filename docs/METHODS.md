@@ -288,6 +288,8 @@ Every CPI item BLS publishes for the U.S. city average, nested as in BLS's own d
 - **A month never published** (October 2025, or an item's own gap) is stepped over: the change from
   the last published month to the next counts with the weight of the last published month. No value
   is made up for the missing month, and a rate or contribution that starts or ends there is a dash.
+  BLS did publish a few items for October 2025 (gasoline, for example): their rates are shown, but
+  no contribution, which needs the all-items index.
   A step over a missing December is not made, as the weights change there.
 - **Check against BLS.** BLS publishes each item's effect on all items for one month (adjusted) and
   for 12 months (unadjusted), with three decimals. Our 12-month contributions are compared with
@@ -300,6 +302,25 @@ Every CPI item BLS publishes for the U.S. city average, nested as in BLS's own d
   the CPI rate and the gap between them, for the month and rate shown. At y/y the gap is rounding;
   at m/m it is larger, as BLS adjusts all items from its adjusted parts. The run stops above 0.03
   point at m/m or 0.005 at y/y over the last 24 months.
+
+## Goods, housing and services
+
+What core goods, housing (shelter in the CPI) and core services excluding housing each add to core
+inflation, every month, at y/y or 3m ann. (`pipeline/measures/core_parts.py`). Written before the
+code, December 2026.
+
+- **PCE.** The part's share of core PCE spending at the start of the window times its rate, the
+  arithmetic of the PCE breakdown with core instead of total PCE as the whole. Core services
+  excluding housing uses our own rate for its contribution and BEA's published rate as its rate.
+- **CPI.** The arithmetic of the CPI breakdown with core CPI as the whole: each month's change at
+  that month's weight in core. Core services excluding shelter is core services minus shelter;
+  its own rate is our derived one, as on All measures.
+- **The gap.** The sum of the three contributions minus the published core rate, given on the page
+  for the latest month and as the largest over the months shown. It comes from BEA's chained
+  indexes for PCE, and at 3m ann. from adding up annualized rates; for the CPI, from BLS
+  adjusting core from its adjusted parts. The run stops if it passes the limit in
+  `config/sources.yaml` (`core_parts`).
+- A month whose window starts or ends in a month never published has no bar.
 
 ## All measures
 

@@ -7,7 +7,7 @@ import os
 import re
 from pathlib import Path
 
-from pipeline.measures import contributions, pce_breakdown, trimmed
+from pipeline.measures import contributions, cpi_breakdown, pce_breakdown, trimmed
 from pipeline.measures.path import yearly
 from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
@@ -429,6 +429,73 @@ def write_alternatives(alt: dict, custom: dict, outside: dict, folder: Path, sta
                    for k, v in sorted(outside["series"].items())}}, separators=(",", ":")) + "\n")
 
 
+def write_cpi_breakdown(cpi: dict, names: dict, cfg: dict, folder: Path, stamp: dict, licences: dict, page: dict) -> None:
+    """cpi_breakdown.json, its history and its CSV, in the shape of the PCE breakdown's. The
+    history holds contributions too: the page cannot rebuild them from a rate and a share."""
+    r8 = lambda v: None if v is None else round(v, PRECISION)  # noqa: E731
+    goal, keys = page["goal_percent"], ("mm", "3m", "6m", "yy")
+    head = {**stamp, "as_of": cpi["as_of"]}
+    rows, csv_rows = [], []
+    for row in cpi["rows"]:
+        name = cfg["plain"].get(row["id"]) or names[row["id"]]
+        rows.append({
+            "id": row["id"], "parent": row["parent"], "depth": row["depth"], "name": name, "official": names[row["id"]], "sign": 1,
+            # what a dash needs to be explained: when the item and its weight were published
+            **{k: row[k] for k in ("adjusted", "first", "last", "gaps", "weight_from", "withheld")},
+            "share": r8(row["share"]), "share_start": {k: r8(v) for k, v in row["share_start"].items()},
+            "rate": {k: r8(v) for k, v in row["latest"].items()}, "contribution": {k: r8(v) for k, v in row["contribution"].items()},
+            "change": {k: r8(v) for k, v in row["change"].items()}, "recent": {k: [r8(v) for _, v in pairs] for k, pairs in row["recent"].items()},
+        })
+        csv_rows.append([row["id"], name, row["parent"] or "", row["depth"], r8(row["share"]),
+                         *(r8(row[part][k]) for part in ("latest", "contribution", "change") for k in keys)])
+    months = sorted({m for row in cpi["rows"] for h in row["history"].values() for m in h} | set(cpi["rows"][0]["share_history"]))
+    months = [m for m in _every(months[0], months[-1])]
+    write(folder / "cpi_breakdown_history.json", json.dumps({**head, "months": months, "rows": {
+        row["id"]: {**{k: [r8(h.get(m)) for m in months] for k, h in row["history"].items()},
+                    "share": [r8(row["share_history"].get(m)) for m in months],
+                    "points": {k: [r8(h.get(m)) for m in months] for k, h in row["contribution_history"].items()}}
+        for row in cpi["rows"]}}, separators=(",", ":")) + "\n")
+    write(folder / "cpi_breakdown.json", json.dumps({
+        **head, "months": [m for m, _ in cpi["rows"][0]["recent"]["yy"]], "goal": goal,
+        "reference": {k: r8(v) for k, v in pce_breakdown.reference(goal).items()},
+        "shades": {"percent": page["shade_percent"], **{k: [r8(pce_breakdown.reference(p)[k]) for p in page["shade_percent"]] for k in keys}},
+        "attribution": licences["bls"],
+        "units": "rates in percent (m/m and y/y not annualized); shares are relative importance in percent of all items; contributions in percentage points",
+        "main_gap": {k: r8(v.get(cpi["as_of"])) for k, v in cpi_breakdown.main_gap(cpi, cfg).items()},
+        "rows": rows}, separators=(",", ":")) + "\n")
+    labels = ("m/m", "3m ann.", "6m ann.", "y/y")
+    write(folder / "cpi_breakdown.csv", to_csv(["item", "name", "parent", "depth", "relative importance, %", *labels,
+        *(f"contribution {x}, pp" for x in labels), *(f"change in contribution from last month, {x}, pp" for x in labels)], csv_rows))
+
+
+def _every(first: str, last: str) -> list[str]:
+    out = [first]
+    while out[-1] < last:
+        out.append(shift(out[-1], 1))
+    return out
+
+
+def write_core_parts(parts: dict, folder: Path, stamp: dict, licences: dict) -> None:
+    """core_parts.json and .csv: what goods, housing and services add to core inflation."""
+    r8 = lambda v: None if v is None else round(v, PRECISION)  # noqa: E731
+    order = ("goods", "housing", "services")
+    series, rows = {}, []
+    for family, keys in parts.items():
+        series[family] = {}
+        for key, months in keys.items():
+            # every month, so that one never published is a gap and not a jump
+            cells = [[m, *([None] * 8 if (c := months.get(m)) is None else
+                           [r8(c["core"]), *(r8(c["contribution"][p]) for p in order), *(r8(c["rate"][p]) for p in order), r8(c["gap"])])]
+                     for m in _every(min(months), max(months))]
+            series[family][key] = cells
+            rows += [[family, {"yy": "y/y", "3m": "3m ann."}[key], *("" if v is None else v for v in c)] for c in cells]
+    columns = ["month", "core", *(f"{p} contribution" for p in order), *(f"{p} rate" for p in order), "sum minus core"]
+    write(folder / "core_parts.json", json.dumps({**stamp, "as_of": {f: max(k["yy"]) for f, k in parts.items()}, "columns": columns,
+        "units": "rates in percent; contributions and the gap in percentage points of core inflation", "attribution": {k: licences[k] for k in ("bls", "bea")},
+        "series": series}, separators=(",", ":")) + "\n")
+    write(folder / "core_parts.csv", to_csv(["index", "rate", *columns], rows))
+
+
 def write_chart_series(chart: dict, folder: Path, stamp: dict) -> None:
     """chart_series.json: index levels (as published) and quarterly rates for the Chart builder.
     Each list starts at `from` (a month) or `q_from` (a quarter) and has one value per period."""
@@ -462,7 +529,7 @@ def display_name(name: str) -> str:
     return re.sub(r"\s*\((?:parts? of |[0-9])[^)]*\)", "", name).strip()
 
 
-def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, earlier, sources, categories, folder: Path, log: Path, now, breakdown=None, alternatives=None, chart=None) -> int:
+def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, earlier, sources, categories, folder: Path, log: Path, now, breakdown=None, alternatives=None, chart=None, cpi=None, parts=None) -> int:
     indexes, measures = index_rows(data, sources, categories), underlying_rows(result)
     today = now.date().isoformat()
     changed = revisions(read(folder / "indexes.csv"), indexes, today)
@@ -506,4 +573,8 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
         write_alternatives(*alternatives, folder, stamp, licences, page, categories)
     if chart is not None:
         write_chart_series(chart, folder, stamp)
+    if cpi is not None:
+        write_cpi_breakdown(cpi, cpi_breakdown.names(sources), categories["cpi_breakdown"], folder, stamp, licences, page)
+    if parts is not None:
+        write_core_parts(parts, folder, stamp, licences)
     return count

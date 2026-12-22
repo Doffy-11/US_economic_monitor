@@ -20,8 +20,8 @@ Core excluding more items,core_ex_housing,Core PCE excluding housing,2026-10,0.2
 Core excluding more items,core_ex_health,Core PCE excluding health care,2026-10,0.33966959,4.22554018,3.15742269,3.40873792,1.71325148,"Our calculation: Table 2.4.4U line 374 without line 172, by spending share",
 Core excluding more items,core_ex_both,Core PCE excluding housing and health care,2026-10,0.35427176,4.50927636,3.14359554,3.44009953,1.25477027,"Our calculation: Table 2.4.4U line 374 without lines 153 and 172, by spending share",
 Core excluding more items,core_ex_housing_used,Core PCE excluding housing and used vehicles,2026-10,0.31534506,3.78112687,2.97635567,3.34885961,1.37018017,"Our calculation: Table 2.4.4U line 374 without lines 153 and 12, by spending share",
-Median and trimmed mean,median,"Median PCE, all items",2026-10,0.30126594,2.99461815,2.89236052,2.81443438,2.24085016,Our calculation from BEA PCE components (docs/METHODS.md),
-Median and trimmed mean,trimmed,"Trimmed-mean PCE, all items",2026-10,0.23285618,2.58843974,2.38594228,2.37100799,1.82545891,Our calculation from BEA PCE components (docs/METHODS.md),
+Median and trimmed mean,median,"Median PCE, all items",2026-10,0.30126594,2.99461815,2.89236052,2.81443438,2.24085016,Our calculation from BEA PCE components (see Methods),
+Median and trimmed mean,trimmed,"Trimmed-mean PCE, all items",2026-10,0.23285618,2.58843974,2.38594228,2.37100799,1.82545891,Our calculation from BEA PCE components (see Methods),
 Median and trimmed mean,dallas_trimmed,Trimmed-mean PCE (Dallas Fed),2026-10,,,2.39,2.37,,Federal Reserve Bank of Dallas; shown as published,"Source: Federal Reserve Bank of Dallas, Trimmed Mean PCE Inflation Rate"
 Federal Reserve Banks,sf_cyclical,Cyclical core PCE (San Francisco Fed),2026-10,,,,3.54,,Federal Reserve Bank of San Francisco; shown as published,Source: Federal Reserve Bank of San Francisco
 Federal Reserve Banks,sf_acyclical,Acyclical core PCE (San Francisco Fed),2026-10,,,,3.18,,Federal Reserve Bank of San Francisco; shown as published,Source: Federal Reserve Bank of San Francisco
@@ -56,8 +56,8 @@ Parts,cpi_energy,Energy,2026-11,-4.55824125,4.48519697,-8.06859864,13.92191367,1
 Parts,cpi_shelter,Shelter,2026-11,0.40810297,4.50436501,3.29494305,3.67110773,3.34776066,"U.S. Bureau of Labor Statistics, series CUSR0000SAH1 (m/m, 3m, 6m) and CUUR0000SAH1 (y/y)",
 Parts,cpi_rent,Rent,2026-11,0.21668952,2.69211404,2.5164806,3.03249673,3.72758657,"U.S. Bureau of Labor Statistics, series CUSR0000SEHA (m/m, 3m, 6m) and CUUR0000SEHA (y/y)",
 Parts,cpi_oer,Owners' equivalent rent,2026-11,0.25968967,3.77913955,3.27774436,3.54244276,3.30458486,"U.S. Bureau of Labor Statistics, series CUSR0000SEHC (m/m, 3m, 6m) and CUUR0000SEHC (y/y)",
-Median and trimmed mean,cpi_median,Median CPI,2026-11,0.22077196,3.36401709,2.86618759,2.95010987,2.55938244,Our calculation from BLS CPI components (docs/METHODS.md),
-Median and trimmed mean,cpi_trimmed,16% trimmed-mean CPI,2026-11,0.24566235,3.76964072,2.80135985,3.0054022,2.069103,Our calculation from BLS CPI components (docs/METHODS.md),
+Median and trimmed mean,cpi_median,Median CPI,2026-11,0.22077196,3.36401709,2.86618759,2.95010987,2.55938244,Our calculation from BLS CPI components (see Methods),
+Median and trimmed mean,cpi_trimmed,16% trimmed-mean CPI,2026-11,0.24566235,3.76964072,2.80135985,3.0054022,2.069103,Our calculation from BLS CPI components (see Methods),
 Federal Reserve Bank of Atlanta,atl_sticky,Sticky-price CPI (Atlanta Fed),2026-11,,3.75700602,,3.24039127,,Federal Reserve Bank of Atlanta; shown as published,Source: Federal Reserve Bank of Atlanta
 Federal Reserve Bank of Atlanta,atl_core_sticky,Core sticky-price CPI (Atlanta Fed),2026-11,,3.76094192,,3.21535644,,Federal Reserve Bank of Atlanta; shown as published,Source: Federal Reserve Bank of Atlanta
 Federal Reserve Bank of Atlanta,atl_flexible,Flexible-price CPI (Atlanta Fed),2026-11,,3.65032301,,4.97035485,,Federal Reserve Bank of Atlanta; shown as published,Source: Federal Reserve Bank of Atlanta

@@ -12,6 +12,7 @@ PCE categories that are also a measure (core PCE, housing...) are listed once, u
 `alias` gives the measure of each such row of the PCE breakdown.
 """
 
+from pipeline.measures import cpi_breakdown as cb
 from pipeline.measures import pce_breakdown as pb
 from pipeline.measures.rates import quarterly, quarters
 from pipeline.validate.raw import RawData
@@ -27,7 +28,8 @@ def _bls(data: RawData, series: str) -> dict:
 
 def compute(data: RawData, categories: dict) -> dict:
     """{"alias": {row: measure id}, "rows": {id: {"level", "quarter_level", "qq", "yy"}}}.
-    Months and quarters are keys; a PCE category's id is "pce-" and its row."""
+    Months and quarters are keys; a category's id is "pce-" or "cpi-"
+    and its row."""
     tree, cfg = categories["pce_breakdown"], categories["pce_alternatives"]
     published = tree["derived"]["xh"]["published"]
     alias, rows = {}, {}
@@ -60,6 +62,14 @@ def compute(data: RawData, categories: dict) -> dict:
     for node in pb.nodes(tree):
         if str(node["id"]) not in alias:
             add(f"pce-{node['id']}", *[prices[node["id"]]] * 2)
+    # CPI items: adjusted index where BLS publishes one, unadjusted for y/y, as in the CPI breakdown
+    codes = {r["id"] for r in cb.nodes(categories["cpi_breakdown"])}
+    for row in (r for g in cfg["groups"] for r in g["rows"] if "bls" in r):
+        if (code := row["bls"]["nsa"][8:]) in codes and row["bls"]["nsa"].startswith("CUUR0000"):
+            alias[code] = row["id"]
+    for code in codes - set(alias):
+        year = _bls(data, f"CUUR0000{code}")
+        add(f"cpi-{code}", _bls(data, f"CUSR0000{code}") if f"CUSR0000{code}" in data.bls else year, year)
     # only rows of the breakdown are aliases the page can meet
-    known = {str(n["id"]) for n in pb.nodes(tree)}
+    known = {str(n["id"]) for n in pb.nodes(tree)} | codes
     return {"alias": {k: v for k, v in alias.items() if k in known}, "rows": rows}

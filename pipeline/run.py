@@ -11,7 +11,7 @@ from pipeline import config
 from pipeline.export import processed
 from pipeline.fetch import bea, bls, external, fed_csv, fred
 from pipeline.fetch.common import FetchError, RawStore, redact_all
-from pipeline.measures import alternatives as alt_measures, breadth, chart_series, contributions, pce_breakdown, rates, splits, trimmed
+from pipeline.measures import alternatives as alt_measures, breadth, chart_series, contributions, core_parts, cpi_breakdown, pce_breakdown, rates, splits, trimmed
 from pipeline.measures import external as ext_measures
 from pipeline.measures import path as scenarios
 from pipeline.validate import published_changes, raw, structure
@@ -76,7 +76,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
         structure.sums(data, sources, categories),
         published_changes.run(data, sources),
     ]
-    result = pulse = moved = spread = paths = gauges = breakdown = alternatives = chart = None
+    result = pulse = moved = spread = paths = gauges = breakdown = alternatives = chart = cpi = parts = None
     page = config.load("page")
     if checks[1]["status"] == "pass":  # every series is present
         result = trimmed.compute(data, sources, categories)
@@ -91,9 +91,13 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
         gauges = splits.compute(data, categories, sources)
         checks.append(splits.check(data, categories, sources, gauges))
         checks.append(trimmed.check(result, sources))
+        cpi = cpi_breakdown.compute(data, sources, categories)
+        checks.append(cpi_breakdown.check(data, sources, categories, cpi))
         checks.append(pce_breakdown.check(data, categories))
         if checks[-1]["status"] == "pass":
             breakdown = pce_breakdown.compute(data, categories)
+            parts = core_parts.compute(data, breakdown, cpi, gauges)
+            checks.append(core_parts.check(parts, sources))
             # Bank and Treasury series: each source on its own, last good data kept on failure
             outside = ext_measures.collect(sources, config.RAW_DIR, config.PROCESSED_DIR / "external.json")
             for sid, src in outside["sources"].items():
@@ -132,7 +136,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
     if update and good:
         logged = processed.export(
             data, result, pulse, moved, spread, paths, gauges, config.load("release_calendar"), page, published_changes.earlier_prints(data, sources), sources, categories,
-            config.PROCESSED_DIR, config.VALIDATION_DIR / "revisions.csv", now, breakdown, alternatives, chart,
+            config.PROCESSED_DIR, config.VALIDATION_DIR / "revisions.csv", now, breakdown, alternatives, chart, cpi, parts,
         )
         print(f"export: data/processed/ written, {logged} rows added to the revision log")
     print(f"report: {path.relative_to(config.ROOT)}")
