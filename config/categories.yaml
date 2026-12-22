@@ -780,3 +780,469 @@ pce:
         - {name: "U.S. travel outside the United States", price: DUSTRG, spending: DUSTRC}
         - {name: "U.S. student expenditures", price: DUSSRG, spending: DUSSRC}
         - {name: "Final consumption expenditures of nonprofit institutions serving households (NPISHs)", price: DNPIRG, spending: DNPIRC}
+
+# PCE breakdown page: every PCE subcomponent from BEA Tables 2.4.4U (prices) and 2.4.5U
+# (spending), nested as BEA prints them. The top levels are our grouping (food, energy, core goods,
+# housing, core services excluding housing); below them the nesting is BEA's own, found by checking
+# that each line's children add up to it in spending. The run checks it again every month.
+pce_breakdown:
+  prices: U20404
+  spending: U20405
+  # No published price: 145 is replaced by 146 and 149, 333 by 334 and 338. 157 to 159 repeat 156.
+  # Lines 343 to 368 (nonprofit gross output detail) are left out; 342 stays as one row.
+  replaced: {145: [146, 149], 333: [334, 338]}
+  dropped: [157, 158, 159]
+  normal_years: [2016, 2019]
+  # Our own aggregate: core services (line 376) without housing (153), by spending share.
+  derived:
+    xh: {name: Core services excluding housing, from: 376, remove: [153]}
+  # Group labels shown instead of BEA's longer names.
+  labels: {1: PCE, 73: Food and drink at home, 371: Energy, 374: Core PCE, 375: Core goods, 153: Housing}
+  children:
+    1: [73, 371, 374]
+    371: [113, 169]
+    374: [375, 153, xh]
+    375: [4, 23, 38, 62, 104, 120]
+    xh: [172, 190, 209, 234, 252, 280, 166, 342]
+    4: [5, 12, 20]
+    5: [6, 9]
+    6: [7, 8]
+    9: [10, 11]
+    12: [13, 17]
+    13: [14, 15, 16]
+    17: [18, 19]
+    20: [21, 22]
+    23: [24, 29, 32, 35]
+    24: [25, 26, 27, 28]
+    29: [30, 31]
+    32: [33, 34]
+    35: [36, 37]
+    38: [39, 52, 53, 60, 61]
+    39: [40, 47, 48]
+    40: [41, 42, 43, 44]
+    44: [45, 46]
+    48: [49, 50, 51]
+    53: [54, 55, 56]
+    56: [57, 58, 59]
+    62: [63, 66, 69, 70, 71]
+    63: [64, 65]
+    66: [67, 68]
+    73: [74, 99, 103]
+    74: [75, 96]
+    75: [76, 79, 84, 85, 89, 90, 93, 94, 95]
+    76: [77, 78]
+    79: [80, 81, 82, 83]
+    85: [86, 87, 88]
+    90: [91, 92]
+    96: [97, 98]
+    99: [100, 101, 102]
+    104: [105, 109]
+    105: [106, 107, 108]
+    109: [110, 111, 112]
+    113: [114, 117]
+    114: [115, 116]
+    117: [118, 119]
+    120: [121, 126, 131, 137, 141, 142, 146, 149]
+    121: [122, 125]
+    122: [123, 124]
+    126: [127, 128, 129, 130]
+    131: [132, 133, 134, 135, 136]
+    137: [138, 139, 140]
+    142: [143, 144]
+    146: [147, 148]
+    153: [154, 160, 163, 164]
+    154: [155, 156]
+    160: [161, 162]
+    166: [167, 168]
+    169: [170, 171]
+    172: [173, 182]
+    173: [174, 175, 176]
+    176: [177, 178, 179]
+    179: [180, 181]
+    182: [183, 187]
+    183: [184, 185, 186]
+    187: [188, 189]
+    190: [191, 199]
+    191: [192, 193]
+    193: [194, 197, 198]
+    194: [195, 196]
+    199: [200, 207, 208]
+    200: [201, 202]
+    202: [203, 204, 205, 206]
+    209: [210, 218, 226, 230]
+    210: [211, 212, 213, 217]
+    213: [214, 215, 216]
+    218: [219, 220, 221, 222, 223]
+    223: [224, 225]
+    226: [227, 228, 229]
+    230: [231, 232, 233]
+    234: [235, 249]
+    235: [236, 246]
+    236: [237, 245]
+    237: [238, 241]
+    238: [239, 240]
+    241: [242, 243, 244]
+    246: [247, 248]
+    249: [250, 251]
+    252: [253, 270]
+    253: [254, 258]
+    254: [255, 256, 257]
+    258: [259, 260, 268, 269]
+    260: [261, 264, 267]
+    261: [262, 263]
+    264: [265, 266]
+    270: [271, 272, 275, 279]
+    272: [273, 274]
+    275: [276, 277, 278]
+    280: [281, 290, 298, 307, 315, 327, 334, 338]
+    281: [282, 286, 289]
+    282: [283, 284, 285]
+    286: [287, 288]
+    290: [291, 294, 297]
+    291: [292, 293]
+    294: [295, 296]
+    298: [299, 300, 304, 305, 306]
+    300: [301, 302, 303]
+    307: [308, 311]
+    308: [309, 310]
+    311: [312, 313, 314]
+    315: [316, 317, 324, 325, 326]
+    317: [318, 319, 320, 321, 322, 323]
+    327: [328, 329, 330, 331, 332]
+    334: [335, 336, 337]
+    338: [339, 340, 341]
+  # BEA's descriptions, checked against the API on every run.
+  names:
+    1: "Personal consumption expenditures"
+    4: "Motor vehicles and parts"
+    5: "New motor vehicles (55)"
+    6: "New autos"
+    7: "New domestic autos"
+    8: "New foreign autos"
+    9: "New light trucks"
+    10: "New domestic light trucks"
+    11: "New foreign light trucks"
+    12: "Net purchases of used motor vehicles (56)"
+    13: "Used autos"
+    14: "Net transactions in used autos"
+    15: "Used auto margin"
+    16: "Employee reimbursement"
+    17: "Used light trucks"
+    18: "Net transactions in used trucks"
+    19: "Used truck margin"
+    20: "Motor vehicle parts and accessories (58)"
+    21: "Tires"
+    22: "Accessories and parts"
+    23: "Furnishings and durable household equipment"
+    24: "Furniture and furnishings (parts of 31 and 32)"
+    25: "Furniture"
+    26: "Clocks, lamps, lighting fixtures, and other household decorative items"
+    27: "Carpets and other floor coverings"
+    28: "Window coverings"
+    29: "Household appliances (part of 33)"
+    30: "Major household appliances"
+    31: "Small electric household appliances"
+    32: "Glassware, tableware, and household utensils (34)"
+    33: "Dishes and flatware"
+    34: "Nonelectric cookware and tableware"
+    35: "Tools and equipment for house and garden (35)"
+    36: "Tools, hardware, and supplies"
+    37: "Outdoor equipment and supplies"
+    38: "Recreational goods and vehicles"
+    39: "Video, audio, photographic, and information processing equipment and media (75, 76, and part of 93)"
+    40: "Video and audio equipment"
+    41: "Televisions"
+    42: "Other video equipment"
+    43: "Audio equipment"
+    44: "Recording media"
+    45: "Audio discs, tapes, vinyl, and permanent digital downloads"
+    46: "Video discs, tapes, and permanent digital downloads"
+    47: "Photographic equipment"
+    48: "Information processing equipment"
+    49: "Personal computers/tablets and peripheral equipment"
+    50: "Computer software and accessories"
+    51: "Calculators, typewriters, and other information processing equipment"
+    52: "Sporting equipment, supplies, guns, and ammunition (part of 80)"
+    53: "Sports and recreational vehicles (79)"
+    54: "Motorcycles"
+    55: "Bicycles and accessories"
+    56: "Pleasure boats, aircraft, and other recreational vehicles"
+    57: "Pleasure boats"
+    58: "Pleasure aircraft"
+    59: "Other recreational vehicles"
+    60: "Recreational books (part of 90)"
+    61: "Musical instruments (part of 80)"
+    62: "Other durable goods"
+    63: "Jewelry and watches (part of 119)"
+    64: "Jewelry"
+    65: "Watches"
+    66: "Therapeutic appliances and equipment (42)"
+    67: "Therapeutic medical equipment"
+    68: "Corrective eyeglasses and contact lenses"
+    69: "Educational books (96)"
+    70: "Luggage and similar personal items (part of 119)"
+    71: "Telephone and related communication equipment"
+    73: "Food and beverages purchased for off-premises consumption"
+    74: "Food and nonalcoholic beverages purchased for off-premises consumption (4)"
+    75: "Food purchased for off-premises consumption"
+    76: "Cereals and bakery products"
+    77: "Cereals"
+    78: "Bakery products"
+    79: "Meats and poultry"
+    80: "Beef and veal"
+    81: "Pork"
+    82: "Other meats"
+    83: "Poultry"
+    84: "Fish and seafood"
+    85: "Milk, dairy products, and eggs"
+    86: "Fresh milk"
+    87: "Processed dairy products"
+    88: "Eggs"
+    89: "Fats and oils"
+    90: "Fresh fruits and vegetables"
+    91: "Fruit (fresh)"
+    92: "Vegetables (fresh)"
+    93: "Processed fruits and vegetables"
+    94: "Sugar and sweets"
+    95: "Food products, not elsewhere classified"
+    96: "Nonalcoholic beverages purchased for off-premises consumption"
+    97: "Coffee, tea, and other beverage materials"
+    98: "Mineral waters, soft drinks, and vegetable juices"
+    99: "Alcoholic beverages purchased for off-premises consumption (5)"
+    100: "Spirits"
+    101: "Wine"
+    102: "Beer"
+    103: "Food produced and consumed on farms (6)"
+    104: "Clothing and footwear"
+    105: "Garments"
+    106: "Women's and girls' clothing (10)"
+    107: "Men's and boys' clothing (11)"
+    108: "Children's and infants' clothing (12)"
+    109: "Other clothing materials and footwear (13 and 17)"
+    110: "Clothing materials"
+    111: "Standard clothing issued to military personnel"
+    112: "Shoes and other footwear"
+    113: "Gasoline and other energy goods"
+    114: "Motor vehicle fuels, lubricants, and fluids (59)"
+    115: "Gasoline and other motor fuel"
+    116: "Lubricants and fluids"
+    117: "Fuel oil and other fuels (29)"
+    118: "Fuel oil"
+    119: "Other fuels"
+    120: "Other nondurable goods"
+    121: "Pharmaceutical and other medical products (40 and 41)"
+    122: "Pharmaceutical products"
+    123: "Prescription drugs"
+    124: "Nonprescription drugs"
+    125: "Other medical products"
+    126: "Recreational items (parts of 80, 92, and 93)"
+    127: "Games, toys, and hobbies"
+    128: "Pets and related products"
+    129: "Flowers, seeds, and potted plants"
+    130: "Film and photographic supplies"
+    131: "Household supplies (parts of 32 and 36)"
+    132: "Household cleaning products"
+    133: "Household paper products"
+    134: "Household linens"
+    135: "Sewing items"
+    136: "Miscellaneous household products"
+    137: "Personal care products (part of 118)"
+    138: "Hair, dental, shaving, and miscellaneous personal care products except electrical products"
+    139: "Cosmetic / perfumes / bath / nail preparations and implements"
+    140: "Electric appliances for personal care"
+    141: "Tobacco (127)"
+    142: "Magazines, newspapers, and stationery (part of 90)"
+    143: "Newspapers and periodicals"
+    144: "Stationery and miscellaneous printed materials"
+    146: "Expenditures abroad by U.S. residents"
+    147: "Government employees' expenditures abroad"
+    148: "Private employees' expenditures abroad"
+    149: "Less: Personal remittances in kind to nonresidents"
+    153: "Housing"
+    154: "Rental of tenant-occupied nonfarm housing (20)"
+    155: "Tenant-occupied mobile homes"
+    156: "Tenant-occupied stationary homes and landlord durables"
+    160: "Imputed rental of owner-occupied nonfarm housing (21)"
+    161: "Owner-occupied mobile homes"
+    162: "Owner-occupied stationary homes"
+    163: "Rental value of farm dwellings (22)"
+    164: "Group housing (23)"
+    166: "Water supply and sanitation (25)"
+    167: "Water supply and sewage maintenance"
+    168: "Garbage and trash collection"
+    169: "Electricity and gas"
+    170: "Electricity (27)"
+    171: "Natural gas (28)"
+    172: "Health care"
+    173: "Outpatient services"
+    174: "Physician services (44)"
+    175: "Dental services (45)"
+    176: "Paramedical services (46)"
+    177: "Home health care"
+    178: "Medical laboratories"
+    179: "Other professional medical services"
+    180: "Specialty outpatient care facilities and health and allied services"
+    181: "All other professional medical services"
+    182: "Hospital and nursing home services"
+    183: "Hospitals (51)"
+    184: "Nonprofit hospitals' services to households"
+    185: "Proprietary hospitals"
+    186: "Government hospitals"
+    187: "Nursing homes (52)"
+    188: "Nonprofit nursing homes' services to households"
+    189: "Proprietary and government nursing homes"
+    190: "Transportation services"
+    191: "Motor vehicle services"
+    192: "Motor vehicle maintenance and repair (60)"
+    193: "Other motor vehicle services (61)"
+    194: "Motor vehicle leasing"
+    195: "Auto leasing"
+    196: "Truck leasing"
+    197: "Motor vehicle rental"
+    198: "Parking fees and tolls"
+    199: "Public transportation"
+    200: "Ground transportation (63)"
+    201: "Railway transportation"
+    202: "Road transportation"
+    203: "Intercity buses"
+    204: "Taxicabs and ride sharing services"
+    205: "Intracity mass transit"
+    206: "Other road transportation service"
+    207: "Air transportation (64)"
+    208: "Water transportation (65)"
+    209: "Recreation services"
+    210: "Membership clubs, sports centers, parks, theaters, and museums (82)"
+    211: "Membership clubs and participant sports centers"
+    212: "Amusement parks, campgrounds, and related recreational services"
+    213: "Admissions to specified spectator amusements"
+    214: "Motion picture theaters"
+    215: "Live entertainment, excluding sports"
+    216: "Spectator sports"
+    217: "Museums and libraries"
+    218: "Audio-video, photographic, and information processing equipment services (parts of 77 and 93)"
+    219: "Cable, satellite, and other live television services"
+    220: "Photo processing"
+    221: "Photo studios"
+    222: "Repair and rental of audio-visual, photographic, and information processing equipment"
+    223: "Video and audio streaming and rental"
+    224: "Video streaming and rental"
+    225: "Audio streaming and radio services (including satellite radio)"
+    226: "Gambling (91)"
+    227: "Casino gambling"
+    228: "Lotteries"
+    229: "Pari-mutuel net receipts"
+    230: "Other recreational services (81, 94, and part of 92)"
+    231: "Veterinary and other services for pets"
+    232: "Package tours"
+    233: "Maintenance and repair of recreational vehicles and sports equipment"
+    234: "Food services and accommodations"
+    235: "Food services"
+    236: "Purchased meals and beverages (102)"
+    237: "Meals and nonalcoholic beverages"
+    238: "Meals at schools"
+    239: "Elementary and secondary school lunches"
+    240: "Higher education school lunches"
+    241: "Other purchased meals"
+    242: "Meals at limited service eating places"
+    243: "Meals at other eating places"
+    244: "Meals at drinking places"
+    245: "Alcohol in purchased meals"
+    246: "Food furnished to employees (including military) (103)"
+    247: "Food supplied to civilians"
+    248: "Food supplied to military"
+    249: "Accommodations (104)"
+    250: "Hotels and motels"
+    251: "Housing at schools"
+    252: "Financial services and insurance"
+    253: "Financial services"
+    254: "Financial services furnished without payment (107)"
+    255: "Commercial banks"
+    256: "Other depository institutions and regulated investment companies"
+    257: "Pension funds"
+    258: "Financial service charges, fees, and commissions (108)"
+    259: "Financial service charges and fees"
+    260: "Securities commissions"
+    261: "Direct commissions"
+    262: "Exchange-listed equities"
+    263: "Other direct commissions"
+    264: "Indirect commissions"
+    265: "Over-the-counter equity securities"
+    266: "Other imputed commissions"
+    267: "Mutual fund sales charges"
+    268: "Portfolio management and investment advice services"
+    269: "Trust, fiduciary, and custody activities"
+    270: "Insurance"
+    271: "Life insurance (110)"
+    272: "Net household insurance (111)"
+    273: "Household insurance premiums and premium supplements"
+    274: "Less: Household insurance normal losses"
+    275: "Net health insurance (112)"
+    276: "Medical care and hospitalization"
+    277: "Income loss"
+    278: "Workers' compensation"
+    279: "Net motor vehicle and other transportation insurance (116)"
+    280: "Other services"
+    281: "Communication"
+    282: "Telecommunication services (71)"
+    283: "Land-line telephone services, local charges"
+    284: "Land-line telephone services, long-distance charges"
+    285: "Cellular telephone services"
+    286: "Postal and delivery services (68)"
+    287: "First-class postal service (by U.S. Postal Service)"
+    288: "Other delivery services (by non-U.S. postal facilities)"
+    289: "Internet access (72)"
+    290: "Education services"
+    291: "Higher education (97)"
+    292: "Proprietary and public higher education"
+    293: "Nonprofit private higher education services to households"
+    294: "Nursery, elementary, and secondary schools (98)"
+    295: "Elementary and secondary schools"
+    296: "Day care and nursery schools"
+    297: "Commercial and vocational schools (99)"
+    298: "Professional and other services (121)"
+    299: "Legal services"
+    300: "Accounting and other business services"
+    301: "Tax preparation and other related services"
+    302: "Employment agency services"
+    303: "Other personal business services"
+    304: "Labor organization dues"
+    305: "Professional association dues"
+    306: "Funeral and burial services"
+    307: "Personal care and clothing services (14 and parts of 17 and 118)"
+    308: "Personal care services"
+    309: "Hairdressing salons and personal grooming establishments"
+    310: "Miscellaneous personal care services"
+    311: "Clothing and footwear services"
+    312: "Laundry and drycleaning services"
+    313: "Clothing repair, rental, and alterations"
+    314: "Repair and hire of footwear"
+    315: "Social services and religious activities (120)"
+    316: "Child care"
+    317: "Social assistance"
+    318: "Homes for the elderly"
+    319: "Residential mental health and substance abuse"
+    320: "Individual and family services"
+    321: "Vocational rehabilitation services"
+    322: "Community food and housing / emergency / other relief services"
+    323: "Other social assistance, not elsewere classified"
+    324: "Social advocacy and civic and social organizations"
+    325: "Religious organizations' services to households"
+    326: "Foundations and grantmaking and giving services to households"
+    327: "Household maintenance (parts of 31, 33, and 36)"
+    328: "Domestic services"
+    329: "Moving, storage, and freight services"
+    330: "Repair of furniture, furnishings, and floor coverings"
+    331: "Repair of household appliances"
+    332: "Other household services"
+    334: "Foreign travel by U.S. residents (129)"
+    335: "Passenger fares for foreign travel"
+    336: "U.S. travel outside the United States"
+    337: "U.S. student expenditures"
+    338: "Less: Expenditures in the United States by nonresidents (130)"
+    339: "Foreign travel in the United States"
+    340: "Medical expenditures of foreigners"
+    341: "Expenditures of foreign students in the United States"
+    342: "Final consumption expenditures of nonprofit institutions serving households (NPISHs) (132)"
+    371: "PCE energy goods and services"
+    374: "PCE excluding food and energy"
+    375: "PCE goods excluding food and energy"

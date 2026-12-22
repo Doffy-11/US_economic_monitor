@@ -3,10 +3,15 @@
 from pipeline.validate.raw import RawData
 
 
+def indexes(categories: dict) -> dict:
+    """Sections of categories.yaml that describe a price index (they have aggregates)."""
+    return {k: v for k, v in categories.items() if isinstance(v, dict) and "aggregates" in v}
+
+
 def category_series(categories: dict, include_underlying: bool = False) -> set[str]:
     """Series IDs in the display groups of categories.yaml, plus the underlying lists if asked."""
     ids = set()
-    for index in categories.values():
+    for index in indexes(categories).values():
         aggregates = list(index["aggregates"].values())
         components = [c for group in index["groups"].values() for c in group["components"]]
         if include_underlying:
@@ -30,6 +35,17 @@ def licences(sources: dict, categories: dict) -> dict:
             problems.append(f"{series['id']}: licence not confirmed or no attribution text")
     unknown = category_series(categories, include_underlying=True) - {s["id"] for s in sources["series"]}
     problems += [f"{s}: in categories.yaml but not in sources.yaml" for s in sorted(unknown)]
+    # The PCE breakdown shows every line of two BEA tables: each table must be a listed BEA
+    # download, under a confirmed licence.
+    breakdown = categories.get("pce_breakdown")
+    if breakdown:
+        listed = {t["table"] for t in sources["sources"]["bea"]["tables"]}
+        bea = sources["licences"].get("bea") or {}
+        for table in (breakdown["prices"], breakdown["spending"]):
+            if table not in listed:
+                problems.append(f"pce_breakdown: table {table} is not a listed BEA download")
+        if bea.get("status") != "confirmed" or not bea.get("attribution"):
+            problems.append("pce_breakdown: BEA licence not confirmed")
     return {"check": "licences", "status": "fail" if problems else "pass", "problems": problems}
 
 
@@ -74,7 +90,7 @@ def weights(data: RawData, index: dict) -> tuple[str, dict[str, float]]:
 
 def sums(data: RawData, sources: dict, categories: dict) -> dict:
     results = []
-    for name, index in categories.items():
+    for name, index in indexes(categories).items():
         tolerance = sources["checks"]["group_sums"]["tolerance"][name]
         month, weight = weights(data, index)
         field = index["weights"]["id_field"]

@@ -12,6 +12,7 @@ from pipeline.fetch.common import RawStore
 class RawData:
     bls: dict = field(default_factory=dict)  # {series: {month: {value, pct_changes, ...}}}
     bea: dict = field(default_factory=dict)  # {table: {series: {month: value}}}
+    bea_lines: dict = field(default_factory=dict)  # {table: {line: (series, description)}}
     inputs: list = field(default_factory=list)
 
 
@@ -25,6 +26,7 @@ def load(raw_dir: Path) -> RawData:
                     data.bls.setdefault(series, {}).update(months)
             else:
                 data.bea[path.name.split("_")[0]] = bea.parse(payload)
+                data.bea_lines[path.name.split("_")[0]] = bea.lines(payload)
             data.inputs.append(
                 {"file": str(path.relative_to(raw_dir)), "retrieved": path.parent.name}
             )

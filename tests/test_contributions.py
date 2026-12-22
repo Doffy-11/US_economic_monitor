@@ -81,7 +81,8 @@ def test_summary_of_an_earlier_month_for_the_month_setting():
 
 
 def test_every_component_has_a_distinct_label():
-    for index in config.load("categories").values():
+    categories = config.load("categories")
+    for index in (categories["cpi"], categories["pce"]):
         labels = [i.get("short", i["name"]) for g in index["groups"].values() for i in g["components"]]
         assert len(labels) == len(set(labels))
         assert max(map(len, labels)) <= 40

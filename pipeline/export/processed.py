@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import os
+import re
 from pathlib import Path
 
 from pipeline.measures import contributions, trimmed
@@ -306,7 +307,50 @@ def release_dates(as_of: dict, calendar: dict) -> dict:
     return {**dates, "latest": None if None in dates.values() else max(dates.values())}
 
 
-def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, earlier, sources, categories, folder: Path, log: Path, now) -> int:
+def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict, licences: dict) -> None:
+    """pce_breakdown.json for the page and pce_breakdown.csv with the latest month of every row."""
+    cfg = categories["pce_breakdown"]
+    r4 = lambda v: None if v is None else round(v, 4)  # noqa: E731
+    rows, csv_rows = [], []
+    for row in breakdown["rows"]:
+        node = row["id"]
+        bea = cfg["names"].get(node) if node != "xh" else None
+        name = cfg["labels"].get(node) or (cfg["derived"]["xh"]["name"] if node == "xh" else display_name(bea))
+        rows.append({
+            "id": str(node), "parent": None if row["parent"] is None else str(row["parent"]), "depth": row["depth"],
+            "name": name, "bea": bea, "line": None if node == "xh" else node, "sign": row["sign"],
+            "share": r4(row["share"]), "normal": r4(row["normal"]),
+            "normals": {k: r4(v) for k, v in row["normals"].items()},
+            "rate": {k: r4(v) for k, v in row["latest"].items()},
+            "contribution": {k: r4(v) for k, v in row["contribution"].items()},
+            "above": {k: r4(v) for k, v in row["above"].items()},
+            "difference": {k: r4(v) for k, v in row["difference"].items()},
+            "recent": {k: [r4(v) for _, v in pairs] for k, pairs in row["recent"].items()},
+            "yearly": [[m, r4(v)] for m, v in row["yearly"]],
+        })
+        csv_rows.append([row["id"], name, row["parent"] or "", row["depth"], r4(row["share"]), r4(row["normal"]),
+                         *(r4(row["latest"][k]) for k in ("mm", "3m", "6m", "yy")),
+                         *(r4(row["contribution"][k]) for k in ("mm", "3m", "6m", "yy")),
+                         *(r4(row["above"][k]) for k in ("mm", "3m", "6m", "yy"))])
+    months = [m for m, _ in breakdown["rows"][0]["recent"]["yy"]]
+    write(folder / "pce_breakdown.json", json.dumps({
+        **stamp, "as_of": breakdown["as_of"], "months": months, "normal_years": cfg["normal_years"],
+        "tables": {"prices": "2.4.4U", "spending": "2.4.5U"}, "attribution": licences["bea"],
+        "units": "rates in percent (m/m and y/y not annualized); shares in percent of PCE spending; contributions in percentage points",
+        "rows": rows}, separators=(",", ":")) + "\n")
+    fields = ["row", "name", "parent", "depth", "share of PCE, %", "normal y/y 2016-2019",
+              "m/m", "3m ann.", "6m ann.", "y/y",
+              "contribution m/m, pp", "contribution 3m ann., pp", "contribution 6m ann., pp", "contribution y/y, pp",
+              "above normal m/m, pp", "above normal 3m ann., pp", "above normal 6m ann., pp", "above normal y/y, pp"]
+    write(folder / "pce_breakdown.csv", to_csv(fields, csv_rows))
+
+
+def display_name(name: str) -> str:
+    """BEA's description without its cross-reference numbers: "Tires (58)" -> "Tires"."""
+    return re.sub(r"\s*\((?:parts? of |[0-9])[^)]*\)", "", name).strip()
+
+
+def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, earlier, sources, categories, folder: Path, log: Path, now, breakdown=None) -> int:
     indexes, measures = index_rows(data, sources, categories), underlying_rows(result)
     today = now.date().isoformat()
     changed = revisions(read(folder / "indexes.csv"), indexes, today)
@@ -341,4 +385,6 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
     write_path(paths, folder, stamp, licences, page)
     write_gauges(result, gauges, folder, stamp, licences, categories)
     write_contributions(moved, categories, folder, stamp, licences, page)
+    if breakdown is not None:
+        write_breakdown(breakdown, categories, folder, stamp, licences)
     return count

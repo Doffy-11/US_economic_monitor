@@ -167,6 +167,40 @@ Arithmetic scenarios, not forecasts.
   last 24 months and by 1.5 points in 2022, when energy prices moved most. The check allows 0.75
   points over the last 24 months.
 
+## PCE breakdown
+
+Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), 334 rows,
+222 at the lowest level (`pce_breakdown` in `config/categories.yaml`).
+
+- **Tree.** Our top levels: PCE (line 1) = food and drink at home (73) + energy (371: lines
+  113 and 169) + core PCE (374). Core = core goods (375: lines 4, 23, 38, 62, 104, 120) +
+  housing (153) + core services excluding housing (our own row: 172, 190, 209, 234, 252, 280,
+  166, 342). Below these the nesting is BEA's own. The API does not give BEA's indentation, so
+  the nesting was found once from the data: a line's children are the lines that follow it and
+  add up to it in spending in every month of 2024 and 2025. It is stored in the configuration
+  and checked again on every run.
+- **Lines left out or replaced.** 145 (net expenditures abroad) and 333 (net foreign travel)
+  have no published price: each is replaced by its two parts, 146 and 149, 334 and 338. 157
+  to 159 repeat 156. Nonprofit gross output detail (343 to 368) is left out; 342 stays one row.
+  Lines named "Less:" (149, 274, 338) enter with a negative weight.
+- **Check.** Every row's children must add up to it in spending in every month since 2007,
+  within rounding (the larger of 2 million dollars and 0.6 million per child). BEA's names must
+  match the configuration. Either failure stops the run.
+- **Rates.** m/m, 3m ann., 6m ann. and y/y of each row's own price index.
+- **Normal.** The row's own average y/y over every month of 2016 to 2019. For m/m the normal is
+  the monthly pace that compounds to it.
+- **Share.** The row's spending as a share of total PCE spending, signed.
+- **Contribution.** Share at the start of the window times the rate, in percentage points of
+  PCE. **Contribution above normal**: the same share times (rate minus normal).
+- **Core services excluding housing.** BEA publishes no index for it. Over each window, its
+  change is core services' change (line 376) with housing (153) taken out by spending share at
+  the start of the window: (change of 376 − s × change of 153) / (1 − s). The change is taken
+  over the window, then annualized.
+- **Sums are approximate.** BEA's aggregates are chained (Fisher) indexes; adding children with
+  fixed start-of-window shares does not reproduce them exactly. On the 25 Nov 2026 data, adding
+  the three parts of PCE gives a y/y within 0.01 point of the published one; gaps of about 0.1
+  point are normal elsewhere, and larger for energy, whose prices swing most.
+
 ## Words on the page
 
 Generated text states facts only: names, months and numbers. A test rejects verdict words.

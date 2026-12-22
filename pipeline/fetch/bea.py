@@ -50,6 +50,11 @@ def fetch(config: dict, store: RawStore, key: str | None, refresh: bool = False)
     return paths
 
 
+def lines(payload: dict) -> dict[int, tuple[str, str]]:
+    """{line number: (series code, description)}, as the table prints them."""
+    return {int(row["LineNumber"]): (row["SeriesCode"], row["LineDescription"]) for row in rows(payload)}
+
+
 def parse(payload: dict) -> dict[str, dict[str, float | None]]:
     """{series code: {"YYYY-MM": value}}. A code on several lines holds the same values."""
     out: dict[str, dict[str, float | None]] = {}
