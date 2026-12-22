@@ -59,10 +59,8 @@ by side from 640 px and stack below that. No cards, shadows, gradients or icons.
 
 General publication conventions; no institution's logos, colour bars, fonts or house style.
 
-- **Title:** plain bold text above the chart, "Figure N. <descriptive title>". Numbering
-  restarts at 1 on each topic page (CSS counter on `main`); a reference from another page names
-  the page too ("Breadth, Figure 1"). Chosen over letter prefixes (Figure B1) because each page
-  has its own address and two topics start with P. It says what is shown, never what it means. The subtitle gives units and period.
+- **Title:** plain bold text above the chart, a descriptive title, without a figure number:
+  each page has one chart, and a reference names the page ("How widespread"). It says what is shown, never what it means. The subtitle gives units and period.
 - **How to read this:** one line under the subtitle saying how to read the chart ("Above 50%
   means more than half of core spending is accelerating"). Descriptive only, never a verdict.
 - **Under the chart:** a "Note:" of about two or three sentences on how the numbers are built
@@ -107,27 +105,35 @@ dated. It is absent, not empty, when there is no note for the latest release.
 
 ### Period slider
 
-Pulse Figure 2, Breadth Figures 1 and 2 (one slider for both) and Gauges Figures 1 and 2 have a two-handle month slider under the
+Inflation rates, Underlying inflation and How widespread have a two-handle month slider under the
 period buttons. It shares the figure's address setting: a preset (`5y`) or a span
 (`2019-03_2024-06`). The handles stay at least 12 months apart and are clamped to the data.
 Pressing a period button returns to a preset. The CSV of the view holds exactly the months shown.
 A span that ends at the latest month is stored as `2019-03_latest` and moves forward with new
 data; a span that ends earlier stays fixed. Older links ending at the latest month are rewritten.
 
-Figures of small multiples (Gauges Figures 1 and 2) carry one key above the panels, not a legend per panel.
-Large moves in breadth are a collapsible table under Breadth Figure 1, for the selected index only.
+Large moves in breadth are a collapsible table under the How widespread chart, for the selected index only.
 
 ## Pages
 
-One page per topic, each with its own address: Overview (`/`), Pulse (`/pulse/`), What moved
-(`/what-moved/`), Breadth (`/breadth/`), Path to 2% (`/path/`), Gauges (`/gauges/`), Notes
-(`/notes/`). Tabs under the masthead name them; the current one is marked with a rule, and on a
-phone the row scrolls sideways with the current tab brought into view. Each page embeds only its
-own data. Controls stay next to their charts; there is no sidebar.
+A left sidebar names every page, in groups: Overview; Where inflation is (Inflation rates
+`/inflation-rates/`, Underlying inflation `/underlying-inflation/`); What drives it (What moved
+this month `/what-moved-this-month/`, How widespread `/how-widespread/`); Where it could go (Path
+to 2% `/path-to-2-percent/`); Reference (Release notes `/release-notes/`, Methods and glossary
+`/methods/`). It is fixed on wide screens and folds into a Menu button on phones. Every old address
+has a redirect page that keeps the settings and anchor. Each page embeds only its own data.
 
-The Overview lists a few of the latest numbers of each topic as short lines of facts under thin
-rules, each block linking to its page, then the latest release note if one is published. It is
-not a row of KPI tiles: no large numbers, no boxes.
+Every topic page follows one template:
+1. Title and a two-sentence intro: what the page shows and what a reader learns from it.
+   Guidance, never a verdict.
+2. One "Chart settings" box holding every control for the page. No tabs inside pages. Every
+   setting is in the address.
+3. One large chart with a descriptive title (no figure numbers) and a subtitle with units and
+   period. What used to be a second chart is a setting or a small table under the chart.
+4. "Latest reading": plain sentences that follow the settings ("In November 2026, core CPI rose
+   0.2% from October…"), each rate label defined in words on first use. Facts only.
+5. How to read this, Note, collapsible tables, Source, Download.
 
-Links to the old one-page site still work: the Overview sends `#section` and any setting to the
-right page, keeping only that page's settings (`site/src/lib/topics.js`).
+The Overview has two sentences on what the site does, the table of latest rates, and one line per
+page saying what question it answers. Methods and glossary is `docs/METHODS.md` rendered at build
+time, glossary first, with a list of contents.

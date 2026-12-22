@@ -8,6 +8,10 @@ export const collections = {
     loader: glob({ base: "../notes", pattern: ["pulse.md", "moved.md", "breadth.md", "path.md", "gauges.md"] }),
     schema: z.object({ date: z.coerce.date() }),
   }),
+  // docs/METHODS.md, shown as the Methods and glossary page.
+  docs: defineCollection({
+    loader: glob({ base: "../docs", pattern: "METHODS.md" }),
+  }),
   releases: defineCollection({
     loader: glob({ base: "../notes", pattern: "release-*.md" }),
     schema: z.object({ title: z.string().optional(), date: z.coerce.date().optional(), author: z.string().optional() }),

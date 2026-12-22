@@ -1,7 +1,7 @@
 ---
 // Site footer: disclaimer, sources, licences and links. Every text comes from data/processed.
 const { release } = Astro.props;
-const methods = `${release.repository}/blob/main/docs/METHODS.md`;
+const methods = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}methods/`;
 ---
 <footer>
   <p class="disclaimer">{release.disclaimer}</p>
