@@ -127,7 +127,7 @@ const SVGNS = "http://www.w3.org/2000/svg";
  * the readout text ("Oct 2026: core PCE 3.3%, headline PCE 3.8%"). `readout`: the element that
  * shows it; when the pointer leaves, it shows the latest row again.
  */
-export function crosshair(chart, rows, say, readout) {
+export function crosshair(chart, rows, say, readout, key = (r) => r.month) {
   const svg = chart.tagName.toLowerCase() === "svg" ? chart : chart.querySelector("svg");
   if (!svg || !rows.length) return;
   const x = chart.scale("x");
@@ -136,19 +136,21 @@ export function crosshair(chart, rows, say, readout) {
   const line = document.createElementNS(SVGNS, "line");
   for (const [k, v] of Object.entries({ y1: top, y2: bottom, stroke: "var(--ink)", "stroke-width": 1, "stroke-opacity": 0.5, "pointer-events": "none", visibility: "hidden" })) line.setAttribute(k, v);
   svg.append(line);
+  // each row's position: a time scale by date, a band scale (one band per month) at its middle
+  const band = x.type === "band";
+  const pos = rows.map((r) => (band ? x.apply(key(r)) + x.bandwidth / 2 : x.apply(r.date)));
   let at = rows.length - 1;
   const show = (i, visible = true) => {
     at = Math.max(0, Math.min(rows.length - 1, i));
-    const px = x.apply(rows[at].date);
+    const px = pos[at];
     line.setAttribute("x1", px);
     line.setAttribute("x2", px);
     line.setAttribute("visibility", visible ? "visible" : "hidden");
     if (readout) readout.textContent = say(rows[at]);
   };
   const nearest = (px) => {
-    const t = x.invert(px).getTime();
     let best = 0;
-    for (let i = 1; i < rows.length; i++) if (Math.abs(rows[i].date - t) < Math.abs(rows[best].date - t)) best = i;
+    for (let i = 1; i < pos.length; i++) if (Math.abs(pos[i] - px) < Math.abs(pos[best] - px)) best = i;
     return best;
   };
   svg.addEventListener("pointermove", (e) => {
@@ -172,6 +174,19 @@ export function crosshair(chart, rows, say, readout) {
   show(rows.length - 1, false);
 }
 
+/** A chart is one labeled image: Plot's labels on its inner groups are not allowed on elements
+ * without a role, and the chart's own label, description and table carry the content. */
+export function oneImage(chart, role = "img") {
+  const svg = chart?.tagName?.toLowerCase() === "svg" ? chart : chart?.querySelector?.("svg");
+  if (!svg) return;
+  // "group" for a chart whose rows are controls (What moved): an image would hide them
+  svg.setAttribute("role", role);
+  for (const node of svg.querySelectorAll("[aria-label]:not([role]), [aria-description]:not([role])")) {
+    node.removeAttribute("aria-label");
+    node.removeAttribute("aria-description");
+  }
+}
+
 /**
  * A chart's text description and its numbers: a description read by screen readers (linked to
  * the chart), and a closed "Numbers in this chart" table under it. `columns`: headings;
@@ -187,6 +202,7 @@ export function describe(holder, chart, text, columns, rows) {
   desc.textContent = text;
   const svg = chart?.tagName?.toLowerCase() === "svg" ? chart : chart?.querySelector?.("svg");
   svg?.setAttribute("aria-describedby", id);
+  oneImage(svg);
   const tid = `${holder.id || "chart"}-numbers`;
   let box = document.getElementById(tid);
   if (!box) {

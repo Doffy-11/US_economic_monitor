@@ -2,7 +2,8 @@
 // Every rate shown comes from the pipeline, except "Your measure", which uses the pipeline's
 // own arithmetic on its inputs (lib/alternatives-view.js; tested against the pipeline).
 import { register } from "./csv.js";
-import { month, rate, rateOf, shortMonth } from "./format.js";
+import { month, rate, rateOf, shortMonth, signed } from "./format.js";
+import { chevron } from "./icons.js";
 import { toolbar } from "./toolbar.js";
 import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
 import * as url from "./url.js";
@@ -87,16 +88,6 @@ const needHistory = () => {
   load("pce-alternatives-history.json").then((h) => { history = h; draw(); }, () => showFailed(byId("alt-count"), draw, "the months"));
   return true;
 };
-// a chevron drawn at a set size (text arrows render small); it points down when open (CSS)
-const SVG = "http://www.w3.org/2000/svg";
-function chevron() {
-  const svg = document.createElementNS(SVG, "svg");
-  for (const [k, v] of Object.entries({ class: "arrow", viewBox: "0 0 14 14", width: "14", height: "14", "aria-hidden": "true", focusable: "false" })) svg.setAttribute(k, v);
-  const path = document.createElementNS(SVG, "path");
-  for (const [k, v] of Object.entries({ d: "M5 3l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round" })) path.setAttribute(k, v);
-  svg.append(path);
-  return svg;
-}
 const QUARTER_TAGS = {
   "3m": { text: "q/q ann.", title: "Quarter on quarter, annualized: not a 3-month rate" },
   "6m": { text: "2q ann.", title: "Two quarters, annualized: not a 6-month rate" },
@@ -129,7 +120,8 @@ function head(months, period) {
 /** By month: the box shows whole columns only. Month columns have a fixed whole-pixel width; the
  * name column takes what is left once as many months as fit are counted, so the box always ends
  * on a column edge, scrolls a column at a time, and opens at the newest month. */
-const NAME_MIN = 150;
+// the measure column narrows (names wrap) before months are dropped: 12 months fit at 1280 px
+const NAME_MIN = 110;
 function fitMonths(months) {
   const table = byId("alt-table");
   const scroller = table.closest(".breakdown-scroll");
@@ -306,17 +298,22 @@ function resultRows() {
   const row = (name, values, cls = "") => el("tr", { class: cls }, el("th", { scope: "row", class: "cat", text: name }), ...KEYS.map((k) => el("td", { class: "num", text: fmt(values[k], k) })));
   if (!state.outs.size) return [row("Your measure: nothing left out yet", {}, "yours"), row(core.name, core.rate)];
   if (!customData) {
-    load("pce-custom.json").then((d) => { customData = d; drawOwn(); });
+    load("pce-custom.json").then((d) => { customData = d; drawOwn(); }, () => showFailed(byId("alt-tags"), drawOwn, "your measure's data"));
     return [row("Your measure (loading)", {}, "yours"), row(core.name, core.rate)];
   }
-  return [row("Your measure", alt.custom(customData, state.outs).rate, "yours"), row(core.name, core.rate)];
+  const mine = alt.custom(customData, state.outs).rate;
+  // the difference from core PCE, in percentage points, from full precision and rounded once
+  const diff = alt.difference(mine, core.rate);
+  const diffRow = el("tr", { class: "diff" }, el("th", { scope: "row", class: "cat", text: "Difference from core PCE, pp" }),
+    ...KEYS.map((k) => el("td", { class: "num", text: diff[k] === null ? "–" : signed(diff[k], k === "mm" ? 2 : 1) })));
+  return [row("Your measure", mine, "yours"), row(core.name, core.rate), diffRow];
 }
 function item(c, level, searching) {
   const hasKids = kids.has(c.id);
   const parts = [];
   if (hasKids && !searching) {
     const isOpen = ownOpen.has(c.id);
-    const twisty = el("button", { type: "button", class: "twisty", "aria-expanded": String(isOpen), "aria-label": `${isOpen ? "Close" : "Open"} ${c.name}`, text: isOpen ? "▾" : "▸" });
+    const twisty = el("button", { type: "button", class: "twisty", "aria-expanded": String(isOpen), "aria-label": `${isOpen ? "Close" : "Open"} ${c.name}` }, chevron());
     twisty.addEventListener("click", () => {
       if (ownOpen.has(c.id)) ownOpen.delete(c.id);
       else ownOpen.add(c.id);
@@ -337,6 +334,27 @@ function item(c, level, searching) {
 }
 function drawOwn() {
   byId("alt-result-rows").replaceChildren(...resultRows());
+  // what is left out, as tags that put a category back, with their count and a reset
+  const outs = [...state.outs].map((id) => cats.get(id)).filter(Boolean);
+  const tags = byId("alt-tags");
+  if (!outs.length) tags.replaceChildren(el("p", { class: "own-count", text: "Nothing left out." }));
+  else {
+    const reset = el("button", { type: "button", class: "link", text: "Reset" });
+    reset.addEventListener("click", () => {
+      state.outs.clear();
+      draw();
+      byId("alt-search").focus();
+    });
+    tags.replaceChildren(el("p", { class: "own-count", text: `Left out: ${outs.length} ${outs.length === 1 ? "category" : "categories"}. ` }, reset),
+      el("ul", { class: "tag-list" }, ...outs.map((c) => {
+        const b = el("button", { type: "button", class: "tag", "aria-label": `Put back ${c.name}` }, el("span", { text: c.name }), el("span", { class: "tag-x", "aria-hidden": "true", text: "×" }));
+        b.addEventListener("click", () => {
+          toggle(c.id, false);
+          (byId("alt-tags").querySelector(".tag") ?? byId("alt-search")).focus();
+        });
+        return el("li", {}, b);
+      })));
+  }
   byId("alt-shortcuts").replaceChildren(...SHORTCUTS.map((id) => {
     const b = el("button", { type: "button", class: "secondary", "aria-pressed": String(ticked(id)), text: cats.get(id).name });
     b.addEventListener("click", () => toggle(id, !ticked(id)));
@@ -356,10 +374,6 @@ function drawOwn() {
   byId("alt-list").replaceChildren(...list.slice(0, 200));
 }
 byId("alt-search").addEventListener("input", drawOwn);
-byId("alt-clear").addEventListener("click", () => {
-  state.outs.clear();
-  draw();
-});
 if (state.outs.size) byId("alt-own").open = true;
 
 /* ---- The measure panel: the rate is chosen here ---- */
@@ -384,7 +398,8 @@ byId("alt-detail-close").addEventListener("click", () => {
   document.querySelector(`#alt-table tr[data-id="${last}"] .pick`)?.focus();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !panelNode.hidden && panelNode.classList.contains("overlay")) byId("alt-detail-close").click();
+  // Escape closes the panel at every width; focus returns to the row that opened it
+  if (e.key === "Escape" && !panelNode.hidden) byId("alt-detail-close").click();
 });
 function drawPanel() {
   const row = alt.rows(data).find((r) => r.id === state.row);

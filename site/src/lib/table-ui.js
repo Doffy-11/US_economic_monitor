@@ -3,12 +3,39 @@
 // window. A table wider than its box (narrow screens, By month) scrolls inside a box of limited
 // height, both ways, and its headings stick to the top of that box.
 
-/** Mark a table's scroll box "flat" (fits: the page scrolls) or "boxed" (scrolls inside). */
+/** Mark a table's scroll box "flat" (fits: the page scrolls) or "boxed" (scrolls inside). A boxed
+ * table is a labeled region in the tab order, so keyboard users can enter it, scroll it with the
+ * arrow keys and leave it with Tab; at its top or bottom the page goes on scrolling. A thin line
+ * on a side shows that more columns are hidden there. */
 export function fitBox(scroller) {
   if (!scroller) return;
   scroller.classList.remove("flat", "boxed");
   const wide = scroller.scrollWidth > scroller.clientWidth + 1;
   scroller.classList.add(wide ? "boxed" : "flat");
+  if (wide) {
+    scroller.tabIndex = 0;
+    scroller.setAttribute("role", "region");
+    const caption = scroller.querySelector("caption")?.textContent || scroller.closest("figure, section")?.querySelector("h3")?.textContent || "Table";
+    scroller.setAttribute("aria-label", `${caption.trim()}: scrolls sideways`);
+  } else {
+    scroller.removeAttribute("tabindex");
+    scroller.removeAttribute("role");
+    scroller.removeAttribute("aria-label");
+  }
+  edges(scroller);
+  if (!scroller.dataset.edges) {
+    scroller.dataset.edges = "1";
+    scroller.addEventListener("scroll", () => edges(scroller), { passive: true });
+  }
+}
+
+/** The cue: "more-left" and "more-right" while columns are hidden on that side. */
+function edges(scroller) {
+  const wide = scroller.classList.contains("boxed");
+  const cat = scroller.querySelector("thead th.cat");
+  scroller.classList.toggle("sticky-col", Boolean(cat) && getComputedStyle(cat).position === "sticky" && getComputedStyle(cat).left !== "auto");
+  scroller.classList.toggle("more-left", wide && scroller.scrollLeft > 1);
+  scroller.classList.toggle("more-right", wide && scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
 }
 
 /** Keep a box's state right as the window changes size. */

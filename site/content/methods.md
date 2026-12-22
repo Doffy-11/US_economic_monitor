@@ -113,7 +113,8 @@ industries and import prices are published unadjusted only.
 - **Make your own:** the same arithmetic on any lines of the PCE breakdown. It starts from
   published PCE, or from PCE excluding food, excluding energy, or core PCE when food, energy or
   both are left out, so that leaving nothing out gives published PCE and leaving out food and
-  energy gives published core PCE exactly.
+  energy gives published core PCE exactly. The page shows the result beside core PCE with the
+  difference, your measure minus core PCE in percentage points, from unrounded values.
 - **CPI services excluding shelter:** BLS publishes no such index, so it is chained from core
   services and shelter: between two published months, (w × change of core services − s × change
   of shelter) / (w − s), with their weights w and s for the first month. Known limitation: BLS's

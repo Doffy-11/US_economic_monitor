@@ -224,3 +224,7 @@ export function origin(row, publishers = {}) {
   if (/Bureau of Labor Statistics/.test(src)) return { text: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources" };
   return { text: "Our calculation", anchor: "our-calculations-page-by-page" };
 }
+
+/** Make your own: your measure minus core PCE at each rate, in percentage points, from full
+ * precision (rounded once, on the page). Null where either is missing. */
+export const difference = (mine, core) => Object.fromEntries(Object.keys(RATES).map((k) => [k, mine[k] === null || mine[k] === undefined || core[k] === null || core[k] === undefined ? null : mine[k] - core[k]]));

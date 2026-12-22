@@ -283,5 +283,19 @@ Each is built once and used on every page that needs it.
   to the matching section of Methods (`alternatives-view.js`, `origin`).
 - **Notes:** "How to read this" and the Source line stay visible; the longer note is in a closed
   "Method" section (`Method.astro`).
+- **Wide tables** scroll inside their box; at the box's top or bottom the page goes on scrolling
+  (mouse, trackpad, touch). The box is a labeled region in the tab order: Tab enters it, the
+  arrow keys scroll it, Tab leaves it. A thin accent line marks the side where columns are hidden.
+  Every page's tables get this from `lib/page-ui.js`.
+- **By month (All measures):** month columns are the widest heading plus 12 px; the measure
+  column narrows to 110 px (names wrap) before months are dropped, so 12 months fit at 1280 px.
+- **Phones:** every control is at least 44 px tall: toggles, selects, inputs, summaries, links in
+  tables and lists, row names, tags and chart rows.
+- **Charts are one image** to assistive technology (`figure.js`, `oneImage`), with their own
+  label, description and numbers table; Plot's inner labels are removed. A chart whose rows are
+  controls (What moved) is a group of buttons instead, each named by what it shows.
+- **Panels:** Escape closes the panel at every width and returns focus to the row that opened it.
+  The PCE breakdown's breadcrumb is a row of buttons; the arrow (a 14 px chevron, `lib/icons.js`)
+  opens a row and the underlined name selects it.
 - **States** (`lib/table-ui.js`): "Loading …", "No published value in this period", and "Could not
   load …" with a Retry button, which fetches again.

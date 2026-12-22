@@ -58,6 +58,13 @@ export function barBox(value, scale) {
   return { left: (value >= 0 ? scale.zero * 100 : scale.zero * 100 - width), width };
 }
 
+/** Where a row sits, as [{id, name}] from the top, for the panel's breadcrumb. */
+export function trailIds(idx, id) {
+  const out = [];
+  for (let r = idx.byId.get(id); r; r = r.parent === null ? null : idx.byId.get(r.parent)) out.unshift({ id: r.id, name: r.name });
+  return out;
+}
+
 /** "PCE › Core PCE › Core goods": where a row sits. */
 export function trail(idx, id) {
   const out = [];

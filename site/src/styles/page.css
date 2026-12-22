@@ -291,7 +291,10 @@ figure { margin: 0; }
 .breakdown-table tr.level-1 th.cat .pick { font-weight: 600; }
 .breakdown-table td.muted { color: var(--muted); }
 .twisty, .pick { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
-.twisty { width: 28px; min-height: 28px; margin-left: 2px; font-size: var(--t-body); line-height: 1; color: var(--muted); }
+.twisty { display: inline-flex; align-items: center; justify-content: center; width: 28px; min-height: 28px; margin-left: 2px; border-radius: var(--radius); color: var(--ink); }
+.twisty:hover { background: var(--shade); }
+.twisty .arrow { width: 14px; height: 14px; transition: transform 0.12s; }
+.twisty[aria-expanded="true"] .arrow { transform: rotate(90deg); }
 .twisty-space { display: inline-block; width: 30px; }
 .pick:hover { color: var(--accent); text-decoration: underline; }
 .breakdown-table tr.chosen th, .breakdown-table tr.chosen td { background: var(--accent-soft); }
@@ -416,9 +419,10 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 /* All measures: groups open and close; By month fits whole columns, names and headings fixed */
 .table-tools { margin: var(--s-2) 0 0; font-size: var(--t-small); }
 .alt-table.months .explain, .alt-table.months .credit { display: none; }
-.alt-table.months th.cat { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--grid); width: var(--name, 14rem); min-width: var(--name, 14rem); max-width: var(--name, 14rem); box-sizing: border-box; padding-right: var(--s-2); overflow-wrap: anywhere; }
+.alt-table.months th.cat { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--grid); width: var(--name, 14rem); min-width: var(--name, 14rem); max-width: var(--name, 14rem); box-sizing: border-box; padding-right: var(--s-2); overflow-wrap: break-word; hyphens: auto; }
 .alt-table.months tr.chosen th.cat { background: var(--accent-soft); }
-.alt-table.months th.month, .alt-table.months td.month { width: 64px; min-width: 64px; max-width: 64px; padding: 6px var(--s-3) 6px 0; box-sizing: border-box; }
+/* month columns: the widest heading ("Sep 26", about 51 px) plus 12 px of clear space */
+.alt-table.months th.month, .alt-table.months td.month { width: 63px; min-width: 63px; max-width: 63px; padding: 6px var(--s-3) 6px 0; box-sizing: border-box; }
 .alt-table.months td.month.tone-above { background: var(--warm-soft); }
 .alt-table.months td.month.tone-falling { background: var(--cool-soft); }
 .alt-table.months td.month.tone-above2 { background: var(--warm-mid); }
@@ -480,10 +484,10 @@ td.month[class*="tone-above"], td.month.tone-falling { color: var(--ink); }
 .toolbar .setting-help { margin: var(--s-2) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 
 /* Tables (shared): headings stay in view, digits line up, clear hover and selected rows */
-.breakdown-scroll.flat { overflow: visible; }
-.breakdown-scroll.boxed { overflow: auto; max-height: 80vh; overscroll-behavior-x: contain; }
-.breakdown-scroll thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line); }
-.breakdown-scroll thead th.cat { z-index: 3; }
+.scroll.flat { overflow: visible; }
+.scroll.boxed { overflow: auto; max-height: 80vh; overscroll-behavior-x: contain; }
+.scroll.flat thead th, .scroll.boxed thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line); }
+.scroll thead th.cat { z-index: 3; }
 .breakdown-table td, .alt-table td { font-variant-numeric: tabular-nums; }
 .breakdown-table tbody tr[data-id]:hover th, .breakdown-table tbody tr[data-id]:hover td,
 .alt-table tbody tr[data-id]:hover th, .alt-table tbody tr[data-id]:hover td { background: var(--shade); }
@@ -512,3 +516,57 @@ td.month[class*="tone-above"], td.month.tone-falling { color: var(--ink); }
 .below .method-body p { margin: var(--s-2) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 .subtitle .readout:not(:empty)::before { content: " · "; color: var(--muted); }
 .subtitle .readout { color: var(--ink); }
+
+/* Scroll box cue: a thin accent line on the side where columns are hidden (left of a fixed name
+   column, the line sits at that column's edge) */
+.scroll.boxed, .breakdown-scroll { border-left: 2px solid transparent; border-right: 2px solid transparent; }
+.scroll.boxed.more-right { border-right-color: var(--accent); }
+.scroll.boxed.more-left:not(.sticky-col) { border-left-color: var(--accent); }
+.scroll.boxed.more-left.sticky-col th.cat { box-shadow: inset -2px 0 0 var(--accent); }
+.scroll.boxed:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Names that select a row look clickable: a quiet underline that turns accent on hover */
+.pick { text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pick:hover { text-decoration-color: currentColor; }
+/* The panel's breadcrumb: each level is a button */
+.detail-trail .crumb { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+.detail-trail .crumb:hover { text-decoration-color: currentColor; }
+@media (max-width: 40rem) { .twisty { width: 44px; min-height: 44px; } }
+
+/* Make your own: what is left out, as removable tags */
+.own-tags { margin: var(--s-3) 0; }
+.own-count { margin: 0 0 var(--s-2); font-size: var(--t-small); color: var(--ink); }
+.tag-list { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.tag { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 32px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: 400 var(--t-small)/1 var(--sans); cursor: pointer; }
+.tag:hover { background: var(--shade); }
+.tag-x { color: var(--muted); font-size: var(--t-body); }
+.own-result tr.diff th, .own-result tr.diff td { color: var(--muted); border-top: 1px solid var(--line); }
+@media (max-width: 40rem) { .tag { min-height: 44px; } }
+
+/* Phones: every control is at least 44 px tall (a comfortable touch target) */
+@media (max-width: 40rem) {
+  .menu, .change-settings, .toolbar .change, .theme, .detail-close { min-height: 44px; }
+  .toggle, .ranges .choices { height: auto; }
+  .toggle button, .ranges .choices button { height: auto; min-height: 40px; line-height: 20px; padding-top: 10px; padding-bottom: 10px; }
+  .toggle, .ranges .choices { padding: 2px; }
+  .tool select, .tool input[type="number"], .tool input[type="search"], .tool input[type="text"] { height: 44px; }
+  .tool input[type="range"], input[type="range"].pace { height: 44px; }
+  summary { display: flex; align-items: center; min-height: 44px; }
+  button.link, .more-options, .reset-settings, .actions .link { display: inline-flex; align-items: center; min-height: 44px; }
+  .pick, .crumb { display: inline-flex; align-items: center; min-height: 44px; }
+  table a, .more a, .back-link a, .site-nav li a { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-nav li a { display: flex; }
+  .detail-controls select { height: 44px; }
+}
+@media (max-width: 40rem) {
+  .toggle button, .ranges .choices button { min-height: 44px; box-sizing: border-box; }
+  .site-nav .nav-group li a { min-height: 44px; display: flex; align-items: center; }
+  th .sort, .own-shortcuts .secondary, button.secondary { min-height: 44px; }
+  .own-item { min-height: 44px; }
+  .own-item input { width: 20px; height: 20px; }
+}
+@media (max-width: 40rem) {
+  .own-item label { display: flex; align-items: center; min-height: 44px; }
+  .page-links li a { display: inline-flex; align-items: center; min-height: 44px; }
+  button.more { min-height: 44px; }
+}

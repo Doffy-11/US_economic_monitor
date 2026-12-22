@@ -28,6 +28,7 @@ const choices = {
   freq: [["m", "Monthly"], ["q", "Quarterly"]],
   rate: [["3m", "3m ann."], ["6m", "6m ann."], ["mm", "m/m"]],
 };
+import Method from "./Method.astro";
 ---
 <section id="pulse" class="topic-page">
   <h2>Inflation rates</h2>
@@ -52,13 +53,13 @@ const choices = {
   <div class="below">
     <p class="howto"><b>How to read this:</b> <span id="rates-howto">{view.howto(s, file.goal)}</span></p>
     <div class="fine">
-      <p class="note"><b>Note:</b> <span id="rates-note">{view.note(s, file.goal)}</span></p>
       <details id="rates-gaps" hidden>
         <summary></summary>
         <div class="scroll"><table><thead><tr><th scope="col">Period</th><th scope="col">Left empty</th></tr></thead><tbody></tbody></table></div>
       </details>
       <p class="source"><b>Source:</b> <span id="rates-source">{view.source(s)}</span>; our calculation.</p>
       <p class="csv"><button type="button" class="link" data-csv-view="rates-view">Download this view (CSV)</button> · <a href={`${base}data/rates.csv`} download>All monthly data (CSV)</a> · <a href={`${base}data/rates-quarterly.csv`} download>All quarterly data (CSV)</a></p>
+      <Method><p><span id="rates-note">{view.note(s, file.goal)}</span></p></Method>
     </div>
   </div>
 

@@ -1,0 +1,57 @@
+// Every page, light and dark, laptop and phone: no WCAG 2.2 AA violations found by axe; the
+// panels close with Escape and give focus back to the row that opened them; phones have no
+// sideways scroll. Needs a running preview (npx astro preview) and Chrome: `npm run test:browser`.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import puppeteer from "puppeteer-core";
+
+const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
+const PAGES = ["", "inflation-rates/", "pce-breakdown/", "all-measures/", "all-measures/?alt-view=months", "what-moved-this-month/", "how-widespread/",
+  "path-to-2-percent/", "release-notes/", "methods/", "pce-breakdown/?breakdown-row=374", "all-measures/?alt-row=core"];
+let browser;
+before(async () => { browser = await puppeteer.launch({ executablePath: CHROME, headless: true }); });
+after(async () => { await browser?.close(); });
+
+async function open(path, width, theme = "light") {
+  const page = await browser.newPage();
+  await page.evaluateOnNewDocument((t) => localStorage.setItem("theme", t), theme);
+  await page.setViewport({ width, height: 900 });
+  await page.goto(BASE + path, { waitUntil: "networkidle0" });
+  return page;
+}
+
+for (const theme of ["light", "dark"]) {
+  for (const width of [1440, 390]) {
+    test(`WCAG 2.2 AA, ${theme}, ${width} px: no violations on any page`, async () => {
+      const found = [];
+      for (const path of PAGES) {
+        const page = await open(path, width, theme);
+        await page.evaluate(AXE);
+        const res = await page.evaluate(() => axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } }));
+        for (const v of res.violations) found.push(`${path || "/"} ${v.id} (${v.nodes.length})`);
+        if (width < 600) assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${path}: sideways scroll`);
+        await page.close();
+      }
+      assert.deepEqual(found, []);
+    });
+  }
+}
+
+for (const [path, row, panel] of [["pce-breakdown/", 'tr[data-id="374"] .pick', "#breakdown-detail"], ["all-measures/", 'tr[data-id="core"] .pick', "#alt-detail"]]) {
+  test(`${path}: Escape closes the panel and returns to the row that opened it`, async () => {
+    for (const width of [1440, 390]) {
+      const page = await open(path, width);
+      await page.focus(row);
+      await page.keyboard.press("Enter");
+      await page.waitForFunction((p) => !document.querySelector(p).hidden, {}, panel);
+      await page.keyboard.press("Escape");
+      assert.ok(await page.$eval(panel, (e) => e.hidden), `${width}: closed`);
+      assert.ok(await page.evaluate((r) => document.activeElement === document.querySelector(r), row), `${width}: focus back on the row`);
+      await page.close();
+    }
+  });
+}

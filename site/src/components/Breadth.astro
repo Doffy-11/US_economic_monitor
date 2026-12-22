@@ -30,6 +30,7 @@ const choices = {
   weight: Object.entries(text.WEIGHTS),
   show: Object.entries(text.SHOWS),
 };
+import Method from "./Method.astro";
 ---
 <section id="breadth" class="topic-page">
   <h2>How widespread</h2>
@@ -62,7 +63,6 @@ const choices = {
   <div class="below">
     <p class="howto"><b>How to read this:</b> <span id="breadth-howto">{text.viewHowto("above")}</span></p>
     <div class="fine">
-      <p class="note"><b>Note:</b> <span id="breadth-note">{text.viewNote("above")}</span></p>
       <details id="breadth-coverage">
         <summary>Categories, stand-ins and gaps</summary>
         <div class="scroll"><table><caption class="subtitle" id="breadth-coverage-caption"></caption><tbody></tbody></table></div>
@@ -99,6 +99,7 @@ const choices = {
       </details>
       <p class="source"><b>Source:</b> <span id="breadth-source">U.S. Bureau of Economic Analysis</span>; shares are our calculation.</p>
       <p class="csv"><button type="button" class="link" data-csv-view="breadth-view">Download this view (CSV)</button> · <a href={`${base}data/breadth.csv`} download>All data (CSV)</a></p>
+      <Method><p><span id="breadth-note">{text.viewNote("above")}</span></p></Method>
     </div>
   </div>
 

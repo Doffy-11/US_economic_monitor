@@ -64,7 +64,7 @@ function chart(holder, data, lines, label, refs = [0, 100], domain = [0, 100], f
   const points = items.flatMap((s) => data.filter((r) => r[s.key] !== null).map((r) => [mid(r), r[s.key]]));
   const dates = [data[0].date, next(data.at(-1).date)];
   const ends = fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]), fig.TEXT, 8, true);
-  const say = (r) => `${month(r.month)}\n${lines.map((l) => `${l.label}: ${fmt(r[l.key])}`).join("\n")}`;
+  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label} ${r[l.key] === null || r[l.key] === undefined ? "no value" : fmt(r[l.key])}`).join(", ")}`;
   const longest = Math.max(...items.map((s) => s.label.length));
   const figure = Plot.plot({
     // axis numbers sit left of the plot, clear of the lines
@@ -75,13 +75,24 @@ function chart(holder, data, lines, label, refs = [0, 100], domain = [0, 100], f
       fig.timeAxis13(dates, month), fig.grid((d) => d), fig.baseline(),
       Plot.axisY({ tickSize: 0, tickPadding: 6, fill: "var(--muted)", fontSize: fig.TEXT, label: null }),
       fig.reference(refs),
-      Plot.ruleX(data, Plot.pointerX({ x: mid, stroke: "var(--rule)" })),
       ...items.map((s) => fig.line(data, { x: mid, y: (r) => r[s.key] ?? NaN }, s)),
       ends,
-      Plot.tip(data, Plot.pointerX({ x: mid, y: (r) => r[lines[0].key], title: say, fontSize: fig.TEXT, fill: "var(--surface)", stroke: "var(--line)" })),
     ],
   });
-  holder.querySelector(".plot").replaceChildren(figure);
+  const plot = holder.querySelector(".plot");
+  plot.replaceChildren(figure);
+  // the shared crosshair: pointer or arrow keys, with month, values and unit in the readout
+  let readout = holder.querySelector(".chart-readout");
+  if (!readout) {
+    readout = Object.assign(document.createElement("p"), { className: "chart-readout" });
+    readout.setAttribute("aria-live", "polite");
+    plot.before(readout);
+  }
+  readout.textContent = say(latest);
+  fig.crosshair(figure, data.map((r) => ({ ...r, date: mid(r) })), say, readout);
+  if (!plot.id) plot.id = "breadth-plot";
+  fig.describe(plot, figure, `Line chart: ${label}, monthly from ${month(data[0].month)} to ${month(data.at(-1).month)}. Latest, ${say(latest)}.`,
+    ["Month", ...lines.map((l) => l.label)], data.map((r) => [month(r.month), ...lines.map((l) => (r[l.key] === null || r[l.key] === undefined ? "–" : fmt(r[l.key])))]));
 }
 
 const bounds = () => {

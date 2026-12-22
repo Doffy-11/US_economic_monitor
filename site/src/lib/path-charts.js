@@ -53,12 +53,13 @@ function scenarios(panel, m) {
     { ...fig.SERIES[1], label: "3-month average m/m", rows: lines.recent },
     { ...fig.SERIES[2], label: `${state.target}% annualized pace`, rows: lines.goal },
   ];
-  if (lines.mine) items.push({ ...fig.SERIES[3], label: `Your pace, ${two(state.pace)}%`, rows: lines.mine });
+  // the reader's pace, named beside the chart with its yearly equivalent
+  if (lines.mine) items.push({ ...fig.SERIES[3], label: `Your pace: ${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% a year)`, rows: lines.mine });
   const points = items.flatMap((s) => s.rows.filter((r) => r.value !== null).map((r) => [r.date, r.value]));
   const shade = (index, { x }, values, d) => {
     const g = el("g");
     g.append(el("rect", { x: x(start.date), y: d.marginTop, width: x(end) - x(start.date), height: d.height - d.marginTop - d.marginBottom, fill: "var(--shade)" }));
-    g.append(el("text", { x: x(end) - 6, y: d.height - d.marginBottom - 8, fill: "var(--muted)", "text-anchor": "end", "font-size": 13 }, "Scenarios"));
+    g.append(el("text", { x: x(end) - 6, y: d.height - d.marginBottom - 8, fill: "var(--muted)", "text-anchor": "end", "font-size": fig.TEXT }, "Scenarios"));
     return g;
   };
   const hover = [...history, ...lines.recent.slice(1).map((r, i) => ({ ...r, goal: lines.goal[i + 1].value, mine: lines.mine?.[i + 1].value }))];
@@ -67,7 +68,7 @@ function scenarios(panel, m) {
     ? `${month(r.key)}: y/y ${rate(r.value)}% published`
     : `${month(r.key)}: y/y ${rate(r.value)}% at the latest 3-month average m/m, ${rate(r.goal)}% at the ${state.target}% pace${r.mine === undefined ? "" : `, ${rate(r.mine)}% at your pace`}`);
   const figure = Plot.plot({
-    width: width(panel), height: 380, marginLeft: 0, marginRight: 160, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
+    width: width(panel), height: 380, marginLeft: 0, marginRight: lines.mine ? 250 : 160, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
     ariaLabel: `${NAMES[state.index]}: y/y and arithmetic scenarios; the numbers are in the CSV file`,
     x: { type: "utc", domain: [history[0].date, end], label: null },
     y: { domain, label: null },
@@ -76,7 +77,7 @@ function scenarios(panel, m) {
       Plot.axisX({ ticks: "1 year", tickFormat: "%Y", tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT }),
       fig.grid((d) => rate(d).replace(/\.0$/, "")), fig.baseline(),
       fig.reference([page.goal]),
-      Plot.ruleX(hover, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
+      Plot.text([page.goal], { y: (d) => d, frameAnchor: "left", textAnchor: "start", dx: 4, dy: -8, text: () => `${page.goal}%`, fill: "var(--ink-2)", fontSize: fig.TEXT }),
       ...items.map((s) => fig.line(s.rows, { x: "date", y: (r) => r.value ?? NaN }, s)),
       ...fig.unpublished(page.unpublished[state.index.split("_")[0]], (k) => new Date(`${k}-15T00:00:00Z`) >= history[0].date, (k) => new Date(`${k}-15T00:00:00Z`), month),
       fig.legend(items, points, items.map((s) => [s.rows.at(-1).date, s.rows.at(-1).value]), fig.TEXT, 8, true),
@@ -84,8 +85,14 @@ function scenarios(panel, m) {
     ],
   });
   readout.textContent = say(start);
-  figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? start)));
-  panel.querySelector(".plot").replaceChildren(figure);
+  const plot = panel.querySelector(".plot");
+  plot.replaceChildren(figure);
+  fig.crosshair(figure, hover, say, readout);
+  if (!plot.id) plot.id = "path-plot";
+  fig.describe(plot, figure,
+    `Line chart: ${NAMES[state.index]}, y/y, published to ${month(start.key)}, then arithmetic scenarios to ${month(lines.goal.at(-1).key)}: the latest 3-month average m/m, the ${state.target}% annualized pace${lines.mine ? `, and your pace of ${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% a year)` : ""}. A gray line at ${page.goal}%.`,
+    ["Month", "y/y, %", "3-month average m/m scenario, %", `${state.target}% pace scenario, %`, ...(lines.mine ? ["Your pace scenario, %"] : [])],
+    hover.map((r) => [month(r.key), r.goal === undefined ? rate(r.value) : "–", r.goal === undefined ? "–" : rate(r.value), r.goal === undefined ? "–" : rate(r.goal), ...(lines.mine ? [r.mine === undefined ? "–" : rate(r.mine)] : [])]));
 }
 
 /** The table of paces needed, for the reader's target. */

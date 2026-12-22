@@ -12,6 +12,7 @@ const horizons = file.measures.cpi_core.required.map(([, h]) => h);
 const two = text.two;
 const m = file.measures.pce_core;
 const gaps = text.historyGaps(file);
+import Method from "./Method.astro";
 ---
 <section id="path" class="topic-page">
   <h2>Path to 2%</h2>
@@ -41,7 +42,6 @@ const gaps = text.historyGaps(file);
   <div class="below">
     <p class="howto"><b>How to read this:</b> each scenario line shows where y/y would be if m/m stayed at that one pace every month; where it ends below the published line, y/y would fall.</p>
     <div class="fine">
-      <p class="note"><b>Note:</b> After the latest month the seasonally adjusted index grows at one constant m/m, and for CPI it is made unadjusted with last year’s seasonal factors, so the scenarios start from the published y/y. A month with no published y/y is left empty. <span id="path-negative">{text.negativeNote(file)}</span></p>
       {gaps.length > 0 && (
         <details id="path-gaps">
           <summary>Months with no published y/y</summary>
@@ -56,6 +56,7 @@ const gaps = text.historyGaps(file);
       </details>
       <p class="source"><b>Source:</b> <span id="path-source">U.S. Bureau of Economic Analysis</span>; scenarios are our calculation.</p>
       <p class="csv"><button type="button" class="link" data-csv-view="path-scenarios">Download this view (CSV)</button> · <a href={`${base}data/path.csv`} download>All data (CSV)</a></p>
+      <Method><p>After the latest month the seasonally adjusted index grows at one constant m/m, and for CPI it is made unadjusted with last year’s seasonal factors, so the scenarios start from the published y/y. A month with no published y/y is left empty. <span id="path-negative">{text.negativeNote(file)}</span></p></Method>
     </div>
   </div>
 

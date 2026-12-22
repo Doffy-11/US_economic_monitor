@@ -249,3 +249,12 @@ test("breakevens: two decimals, the running month labeled to date", () => {
   assert.match(b.through, /^2026-12-\d\d$/);
   assert.equal(row("be5").as_of, "2026-12");
 });
+
+test("make your own: the difference from core PCE is zero with food and energy left out, and PCE minus core with nothing out", () => {
+  const core = row("core").rate;
+  const both = alt.difference(alt.custom(customData, new Set(["73", "371"])).rate, core);
+  for (const k of ["mm", "3m", "6m", "yy"]) assert.ok(Math.abs(both[k]) < 1e-6, k);
+  const none = alt.difference(alt.custom(customData, new Set()).rate, core);
+  for (const k of ["mm", "3m", "6m", "yy"]) assert.ok(Math.abs(none[k] - (row("pce").rate[k] - core[k])) < 1e-6, k);
+  assert.equal(alt.difference({ mm: null, "3m": 1, "6m": 1, yy: 1 }, core).mm, null);
+});

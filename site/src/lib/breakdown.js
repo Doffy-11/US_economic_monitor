@@ -3,6 +3,7 @@
 import { register } from "./csv.js";
 import { month, rate, rateOf } from "./format.js";
 import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
+import { chevron } from "./icons.js";
 import { toolbar } from "./toolbar.js";
 import * as url from "./url.js";
 import * as view from "./breakdown-view.js";
@@ -158,7 +159,7 @@ function draw() {
     th.append(name);
     if (hasKids) {
       const twisty = el("button", { type: "button", class: "twisty", "aria-expanded": String(isOpen), "aria-label": `${isOpen ? "Close" : "Open"} ${row.name}` });
-      twisty.textContent = isOpen ? "▾" : "▸";
+      twisty.append(chevron());
       twisty.addEventListener("click", () => {
         if (open.has(row.id)) open.delete(row.id);
         else open.add(row.id);
@@ -236,7 +237,8 @@ byId("detail-close").addEventListener("click", () => {
   document.querySelector(`tr[data-id="${last}"] .pick`)?.focus();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !panelNode.hidden && panelNode.classList.contains("overlay")) byId("detail-close").click();
+  // Escape closes the panel at every width; focus returns to the row that opened it
+  if (e.key === "Escape" && !panelNode.hidden) byId("detail-close").click();
 });
 
 function needHistory(id) {
@@ -253,7 +255,13 @@ function drawPanel() {
   // BEA's official name, when the page uses a plainer one
   byId("detail-bea").hidden = !row.bea || row.bea === row.name;
   byId("detail-bea").textContent = `BEA name: ${row.bea}`;
-  byId("detail-trail").textContent = view.trail(idx, row.id).slice(0, -1).join(" › ") || "Total";
+  // the breadcrumb: each level above the row is a button that opens that level's panel
+  const above = view.trailIds(idx, row.id).slice(0, -1);
+  byId("detail-trail").replaceChildren(...(above.length ? above.flatMap((t, i) => {
+    const b = el("button", { type: "button", class: "crumb", text: t.name });
+    b.addEventListener("click", () => choose(t.id, true));
+    return i ? [" › ", b] : [b];
+  }) : ["Total"]));
   const facts = [
     [view.RATES[state.rate], `${fmtRate(view.rateValue(row, state))}%`],
     [`Share of PCE spending, start of ${view.RATES[state.rate]} window`, `${fmtShare(view.shareValue(row, state))}%`],

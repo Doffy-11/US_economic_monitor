@@ -307,6 +307,8 @@ rates):
   starts from published PCE, or from PCE excluding food, excluding energy or core PCE when food,
   energy or both are left out, so that leaving nothing out gives published PCE and leaving out
   food and energy gives published core PCE exactly. "Less:" lines enter with a negative share.
+  The page shows the result beside core PCE with the difference (yours minus core, pp, from
+  unrounded values; `alternatives-view.js`, `difference`), and what is left out as removable tags.
   The page's tests compare it with the pipeline for core excluding housing, health care and
   both, and for the published starting points.
 
