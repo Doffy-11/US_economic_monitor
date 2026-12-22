@@ -10,6 +10,9 @@ domain:
 # quiet launch, while the site is reviewed online; set to false to let it be indexed.
 noindex: true
 goal_percent: 2                 # Federal Reserve goal, defined for headline PCE inflation
+# By month colors (PCE breakdown, All measures): three shades of orange for rates above each of
+# these yearly rates; for m/m, above the monthly pace that compounds to each
+shade_percent: [2, 3, 5]
 moved:
   marker_points: 0.02           # solid dot: outside the prior range and further than this from average
   few_months: 11                # a note names items averaged over fewer months than this

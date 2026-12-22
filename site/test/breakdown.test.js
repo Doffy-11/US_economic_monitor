@@ -127,7 +127,11 @@ test("by month colors follow the number as displayed: above the 2% reference, fa
       assert.equal(view.tone(v, file.reference[key], key), expected);
     }
   }
-  assert.deepEqual(view.legend(file, "mm"), { above: "Prices rising above 0.17% m/m, the monthly pace of 2% a year", falling: "Prices falling", between: "No color: in between" });
+  const lg = view.legend(file, "mm");
+  assert.equal(lg.falling, "Prices falling");
+  assert.equal(lg.between, "No color: 0 to 2%");
+  assert.deepEqual(lg.shades.map((x) => x.text), ["Above 0.17% (2% a year)", "Above 0.25% (3% a year)", "Above 0.41% (5% a year)"]);
+  assert.deepEqual(view.legend(file, "yy").shades.map((x) => [x.tone, x.text]), [["above", "Above 2%"], ["above2", "Above 3%"], ["above3", "Above 5%"]]);
   assert.equal(view.legend(file, "yy").above, "Prices rising above 2%");
   assert.equal(view.referenceLabel(file, "mm"), "2% a year");
   assert.equal(view.referenceLabel(file, "3m"), "2%");
@@ -237,4 +241,28 @@ test("core services excluding housing: BEA's published rate, our own contributio
   const i = fullHistory.months.indexOf(file.as_of);
   const own = fullHistory.rows.xh.contribution_yy[i];
   assert.ok(Math.abs((xh.share_start.yy * own) / 100 - xh.contribution.yy) < 1e-6);
+});
+
+test("by month: three shades of orange above 2%, 3% and 5%, compared as displayed", () => {
+  const cuts = view.cutsFor(file, "yy");
+  assert.deepEqual(cuts, [2, 3, 5]);
+  assert.equal(view.tone(2.04, cuts, "yy"), "");
+  assert.equal(view.tone(2.06, cuts, "yy"), "above");
+  assert.equal(view.tone(3.0, cuts, "yy"), "above");
+  assert.equal(view.tone(3.06, cuts, "yy"), "above2");
+  assert.equal(view.tone(5.04, cuts, "yy"), "above2");
+  assert.equal(view.tone(5.05, cuts, "yy"), "above3"); // shown as 5.1
+  assert.equal(view.tone(-0.06, cuts, "yy"), "falling");
+  const mm = view.cutsFor(file, "mm");
+  for (const [p, c] of [[2, mm[0]], [3, mm[1]], [5, mm[2]]]) assert.ok(Math.abs(c - ((1 + p / 100) ** (1 / 12) - 1) * 100) < 1e-8, String(p));
+  assert.equal(view.tone(0.25, mm, "mm"), "above"); // 0.25 is not above 0.25 as displayed
+  assert.equal(view.tone(0.26, mm, "mm"), "above2");
+  assert.equal(view.tone(0.42, mm, "mm"), "above3");
+  // every cell of every row and rate gets exactly one tone, its level set by the cut points
+  for (const r of data.rows) for (const k of ["mm", "3m", "6m", "yy"]) {
+    const v = r.rate[k];
+    if (v === null) continue;
+    const t = view.tone(v, view.cutsFor(file, k), k);
+    assert.ok(["", "above", "above2", "above3", "falling"].includes(t));
+  }
 });

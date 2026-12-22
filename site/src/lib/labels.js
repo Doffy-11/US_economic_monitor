@@ -14,3 +14,11 @@ export const HORIZON_KEY = { 1: "mm", 3: "ann3", 6: "ann6", 12: "yy" };
 export const short = (key) => LABELS[key].short;
 /** First use on a page: "3-month change, annualized (3m ann.)". */
 export const spelled = (key) => `${LABELS[key].long} (${LABELS[key].short})`;
+
+/** One short line of help for a setting's chosen option, shown under the settings bar. The same
+ * words everywhere; keyed by setting name, then option value. */
+export const SETTING_HELP = {
+  weight: { spending: "Larger spending categories count more.", equal: "Every category counts the same." },
+  show: { share: "How much is rising at least this fast.", contribution: "How much of inflation comes from those categories." },
+  bar: { contribution: "Share of spending times inflation rate.", change: "This month's contribution minus last month's." },
+};

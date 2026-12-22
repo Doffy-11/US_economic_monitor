@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
-import { day } from "../lib/format.js";
+import { day, month } from "../lib/format.js";
 import { published, sorted } from "../lib/releases.js";
 
 const { release, empty = null } = Astro.props;
@@ -28,6 +28,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 )}
 {!latest && empty && (
   <section id="release-note">
-    <div class="table-panel note-panel"><p class="empty">{empty}</p></div>
+    <div class="table-panel note-panel">
+      <p class="empty">{empty}</p>
+      {/* the next releases, from the release calendar, and where to look meanwhile */}
+      <dl class="next-list">
+        {[["cpi", "CPI"], ["pce", "PCE"]].map(([k, l]) => <><dt>Next {l} release{release.next?.[k] ? `, ${month(release.next[k].reference)} data` : ""}</dt><dd>{release.next?.[k] ? day(release.next[k].date) : "not yet scheduled"}</dd></>)}
+      </dl>
+      <p>Meanwhile, the latest numbers are on the <a href={`${base}/`}>Overview</a> and the month's largest contributions on <a href={`${base}/what-moved-this-month/`}>What moved this month</a>.</p>
+    </div>
   </section>
 )}

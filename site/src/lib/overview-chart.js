@@ -12,33 +12,36 @@ const rows = page.rows.map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:0
 function draw() {
   const width = Math.max(260, Math.floor(holder.clientWidth));
   const latest = rows.at(-1);
+  // colors by role: core solid blue, headline dashed orange (docs/DESIGN.md)
   const items = [
-    { ...fig.SERIES[0], key: "headline", label: `Headline PCE: ${rate(latest.headline)}%` },
-    { ...fig.SERIES[1], key: "core", label: `Core PCE: ${rate(latest.core)}%` },
+    { ...fig.SERIES[0], key: "core", label: `Core PCE: ${rate(latest.core)}%` },
+    { ...fig.SERIES[1], key: "headline", label: `Headline PCE: ${rate(latest.headline)}%` },
   ];
   const points = items.flatMap((s) => rows.filter((r) => r[s.key] !== null).map((r) => [r.date, r[s.key]]));
   const values = points.map(([, v]) => v);
   const dates = [rows[0].date, rows.at(-1).date];
-  const say = (r) => `${month(r.month)}\nHeadline PCE: ${rate(r.headline)}%\nCore PCE: ${rate(r.core)}%`;
+  const say = (r) => `${month(r.month)}: core PCE ${rate(r.core)}%, headline PCE ${rate(r.headline)}% (y/y)`;
   const chart = Plot.plot({
     width, height: 360, marginLeft: 30, marginRight: 140, marginTop: 12, marginBottom: 28, style: fig.chartStyle,
-    ariaLabel: "Headline and core PCE, y/y, last five years; the numbers are in the table above and the CSV files",
+    ariaLabel: "Line chart: core and headline PCE, y/y, monthly",
     x: { type: "utc", domain: dates, label: null },
     y: { domain: [Math.min(0, Math.floor(Math.min(...values))), Math.max(page.goal, Math.ceil(Math.max(...values)))], label: null },
     marks: [
-      Plot.axisX({ ticks: "1 year", tickFormat: "%Y", tickSize: 0, fill: "var(--muted)", fontSize: 13 }),
+      Plot.axisX({ ticks: "1 year", tickFormat: "%Y", tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT }),
       Plot.gridY({ ticks: 5, stroke: "var(--grid)", strokeOpacity: 1 }),
-      Plot.axisY({ ticks: 5, tickSize: 0, fill: "var(--muted)", fontSize: 13, label: null }),
+      Plot.axisY({ ticks: 5, tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT, label: null }),
       fig.baseline(),
       fig.reference([page.goal]),
-      Plot.text([page.goal], { y: (d) => d, frameAnchor: "right", textAnchor: "start", dx: 6, text: () => `${page.goal}%`, fill: "var(--muted)", fontSize: 13 }),
+      Plot.text([page.goal], { y: (d) => d, frameAnchor: "right", textAnchor: "start", dx: 6, text: () => `${page.goal}%`, fill: "var(--muted)", fontSize: fig.TEXT }),
       ...items.map((s) => fig.line(rows, { x: "date", y: (r) => r[s.key] ?? NaN }, s)),
-      fig.legend(items, points, items.map((s) => [latest.date, latest[s.key]]), 13, 8, true),
-      Plot.ruleX(rows, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
-      Plot.tip(rows, Plot.pointerX({ x: "date", y: "headline", title: say, fontSize: 13, fill: "var(--surface)", stroke: "var(--line)" })),
+      fig.legend(items, points, items.map((s) => [latest.date, latest[s.key]]), fig.TEXT, 8, true),
     ],
   });
   holder.replaceChildren(chart);
+  fig.crosshair(chart, rows, say, document.getElementById("overview-readout"));
+  fig.describe(holder, chart,
+    `Line chart of core and headline PCE inflation, y/y, monthly from ${month(rows[0].month)} to ${month(latest.month)}, with a gray line at ${page.goal}%. In ${month(latest.month)}, core PCE ${rate(latest.core)}%, headline PCE ${rate(latest.headline)}%.`,
+    ["Month", "Core PCE, y/y %", "Headline PCE, y/y %"], rows.map((r) => [month(r.month), rate(r.core), rate(r.headline)]));
 }
 onWidth(holder, draw);
 draw();

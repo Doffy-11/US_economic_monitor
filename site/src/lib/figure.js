@@ -28,14 +28,20 @@ export const reference = (values) => Plot.ruleY(values, { stroke: "var(--ref)", 
 
 /* ---- Chart style (docs/DESIGN.md): gridlines, tick labels inside the plot, 13 px chart text ---- */
 
-export const chartStyle = { background: "none", color: "var(--muted)", fontSize: "13px", fontFamily: "var(--sans)" };
+/** A size token from tokens.css, in pixels (charts need numbers; CSS variables do not work in SVG
+ * attributes). */
+export const tokenPx = (name) => (typeof document === "undefined" ? NaN : parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)));
+/** Chart text: ticks, line labels, readouts (--t-chart, 13 px). */
+export const TEXT = tokenPx("--t-chart") || 13;
+
+export const chartStyle = { background: "none", color: "var(--muted)", fontSize: `${TEXT}px`, fontFamily: "var(--sans)" };
 
 /** Light horizontal gridlines with their labels sitting on the line at the plot's left edge. */
 export const grid = (tickFormat, ticks = 5) => Plot.gridY({ ticks, stroke: "var(--grid)", strokeOpacity: 1, strokeWidth: 1 });
 
 /** Their labels, drawn after the data with a halo in the surface color so lines never cover them. */
 export const gridLabels = (tickFormat, ticks = 5) =>
-  Plot.axisY({ ticks, tickSize: 0, tickFormat, anchor: "left", textAnchor: "start", dx: 2, dy: -8, label: null, fill: "var(--muted)", fontSize: 13, tickPadding: 0,
+  Plot.axisY({ ticks, tickSize: 0, tickFormat, anchor: "left", textAnchor: "start", dx: 2, dy: -8, label: null, fill: "var(--muted)", fontSize: TEXT, tickPadding: 0,
     textStroke: "var(--surface)", textStrokeWidth: 4, textStrokeOpacity: 1 });
 
 /**
@@ -48,7 +54,7 @@ export function unpublished(months, inside, x, name) {
   if (!keys.length) return [];
   return [
     Plot.ruleX(keys, { x, stroke: "var(--axis-line)", strokeDasharray: "2 3" }),
-    Plot.text(keys, { x, text: (k) => `${name(k)} not published`, frameAnchor: "top", dy: 2, fontSize: 12, fill: "var(--muted)",
+    Plot.text(keys, { x, text: (k) => `${name(k)} not published`, frameAnchor: "top", dy: 2, fontSize: TEXT, fill: "var(--muted)",
       textAnchor: "middle", stroke: "var(--surface)", strokeWidth: 4, paintOrder: "stroke" }),
   ];
 }
@@ -58,7 +64,7 @@ export const baseline = () => (index, scales, values, d) =>
   el("line", { x1: d.marginLeft, x2: d.width - d.marginRight, y1: d.height - d.marginBottom, y2: d.height - d.marginBottom, stroke: "var(--line)", "stroke-width": 1 });
 
 /** x axis for months: years on long spans, months on short ones. */
-export function timeAxis(dates, month, fontSize = 11) {
+export function timeAxis(dates, month, fontSize = TEXT) {
   const years = (dates[1] - dates[0]) / 31557600000;
   return Plot.axisX({
     ticks: years < 2 ? "4 months" : years < 9 ? "1 year" : "5 years",
@@ -66,14 +72,14 @@ export function timeAxis(dates, month, fontSize = 11) {
     tickSize: 0, fill: "var(--ink-2)", fontSize,
   });
 }
-export const timeAxis13 = (dates, month) => timeAxis(dates, month, 13);
+export const timeAxis13 = (dates, month) => timeAxis(dates, month, TEXT);
 
 /**
  * Legend inside the plot, top-left, no box. If it would cover a data point, draw labels at
  * the line ends instead (`ends` gives each series' last point).
  */
 /** `endsOnly`: always label the lines at their ends (the design system's direct labels). */
-export function legend(items, points, ends, fontSize = 12, inset = 8, endsOnly = false) {
+export function legend(items, points, ends, fontSize = TEXT, inset = 8, endsOnly = false) {
   return (index, { x, y }, values, d) => {
     const g = el("g", { "font-size": fontSize, "text-anchor": "start" });
     const left = d.marginLeft + inset;
@@ -108,4 +114,114 @@ export function legend(items, points, ends, fontSize = 12, inset = 8, endsOnly =
     }
     return g;
   };
+}
+
+/* ---- Shared chart reading (docs/DESIGN.md, "Shared components"): a vertical line follows the
+   pointer, or the arrow keys once the chart has focus, and a readout line gives the month, each
+   value and its unit. Every chart also has a text description and its numbers as a table. ---- */
+
+const SVGNS = "http://www.w3.org/2000/svg";
+
+/**
+ * `chart`: a Plot figure with a "utc" x scale. `rows`: [{date, ...}] in date order. `say(row)`:
+ * the readout text ("Oct 2026: core PCE 3.3%, headline PCE 3.8%"). `readout`: the element that
+ * shows it; when the pointer leaves, it shows the latest row again.
+ */
+export function crosshair(chart, rows, say, readout, key = (r) => r.month) {
+  const svg = chart.tagName.toLowerCase() === "svg" ? chart : chart.querySelector("svg");
+  if (!svg || !rows.length) return;
+  const x = chart.scale("x");
+  const y = chart.scale("y");
+  const [top, bottom] = y.range[0] > y.range[1] ? [y.range[1], y.range[0]] : y.range;
+  const line = document.createElementNS(SVGNS, "line");
+  for (const [k, v] of Object.entries({ y1: top, y2: bottom, stroke: "var(--ink)", "stroke-width": 1, "stroke-opacity": 0.5, "pointer-events": "none", visibility: "hidden" })) line.setAttribute(k, v);
+  svg.append(line);
+  // each row's position: a time scale by date, a band scale (one band per month) at its middle
+  const band = x.type === "band";
+  const pos = rows.map((r) => (band ? x.apply(key(r)) + x.bandwidth / 2 : x.apply(r.date)));
+  let at = rows.length - 1;
+  const show = (i, visible = true) => {
+    at = Math.max(0, Math.min(rows.length - 1, i));
+    const px = pos[at];
+    line.setAttribute("x1", px);
+    line.setAttribute("x2", px);
+    line.setAttribute("visibility", visible ? "visible" : "hidden");
+    if (readout) readout.textContent = say(rows[at]);
+  };
+  const nearest = (px) => {
+    let best = 0;
+    for (let i = 1; i < pos.length; i++) if (Math.abs(pos[i] - px) < Math.abs(pos[best] - px)) best = i;
+    return best;
+  };
+  svg.addEventListener("pointermove", (e) => {
+    const box = svg.getBoundingClientRect();
+    const scale = (svg.viewBox?.baseVal?.width || box.width) / box.width;
+    show(nearest((e.clientX - box.left) * scale));
+  });
+  svg.addEventListener("pointerleave", () => show(rows.length - 1, false));
+  svg.setAttribute("tabindex", "0");
+  svg.setAttribute("role", "img");
+  svg.addEventListener("focus", () => show(at));
+  svg.addEventListener("blur", () => show(rows.length - 1, false));
+  svg.addEventListener("keydown", (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[e.key];
+    if (step) show(at + step);
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(rows.length - 1);
+    else return;
+    e.preventDefault();
+  });
+  show(rows.length - 1, false);
+}
+
+/** A chart is one labeled image: Plot's labels on its inner groups are not allowed on elements
+ * without a role, and the chart's own label, description and table carry the content. */
+export function oneImage(chart, role = "img") {
+  const svg = chart?.tagName?.toLowerCase() === "svg" ? chart : chart?.querySelector?.("svg");
+  if (!svg) return;
+  // "group" for a chart whose rows are controls (What moved): an image would hide them
+  svg.setAttribute("role", role);
+  for (const node of svg.querySelectorAll("[aria-label]:not([role]), [aria-description]:not([role])")) {
+    node.removeAttribute("aria-label");
+    node.removeAttribute("aria-description");
+  }
+}
+
+/**
+ * A chart's text description and its numbers: a description read by screen readers (linked to
+ * the chart), and a closed "Numbers in this chart" table under it. `columns`: headings;
+ * `rows`: arrays of cell text, oldest first.
+ */
+export function describe(holder, chart, text, columns, rows) {
+  const id = `${holder.id || "chart"}-desc`;
+  let desc = document.getElementById(id);
+  if (!desc) {
+    desc = Object.assign(document.createElement("p"), { id, className: "visually-hidden" });
+    holder.after(desc);
+  }
+  desc.textContent = text;
+  const svg = chart?.tagName?.toLowerCase() === "svg" ? chart : chart?.querySelector?.("svg");
+  svg?.setAttribute("aria-describedby", id);
+  oneImage(svg);
+  const tid = `${holder.id || "chart"}-numbers`;
+  let box = document.getElementById(tid);
+  if (!box) {
+    box = Object.assign(document.createElement("details"), { id: tid, className: "chart-numbers" });
+    desc.after(box);
+  }
+  const head = document.createElement("tr");
+  for (const c of columns) head.append(Object.assign(document.createElement("th"), { scope: "col", textContent: c }));
+  const body = document.createElement("tbody");
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    r.forEach((v, i) => tr.append(Object.assign(document.createElement(i ? "td" : "th"), { textContent: v, ...(i ? {} : { scope: "row" }) })));
+    body.append(tr);
+  }
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  thead.append(head);
+  table.append(thead, body);
+  const scroll = Object.assign(document.createElement("div"), { className: "scroll" });
+  scroll.append(table);
+  box.replaceChildren(Object.assign(document.createElement("summary"), { textContent: "Numbers in this chart" }), scroll);
 }

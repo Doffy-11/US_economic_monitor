@@ -58,6 +58,13 @@ export function barBox(value, scale) {
   return { left: (value >= 0 ? scale.zero * 100 : scale.zero * 100 - width), width };
 }
 
+/** Where a row sits, as [{id, name}] from the top, for the panel's breadcrumb. */
+export function trailIds(idx, id) {
+  const out = [];
+  for (let r = idx.byId.get(id); r; r = r.parent === null ? null : idx.byId.get(r.parent)) out.unshift({ id: r.id, name: r.name });
+  return out;
+}
+
 /** "PCE › Core PCE › Core goods": where a row sits. */
 export function trail(idx, id) {
   const out = [];
@@ -151,10 +158,17 @@ export function tone(value, reference, key) {
   if (value === null || value === undefined) return "";
   const d = monthDigits(key);
   const shown = Number(rate(value, d).replace("−", "-"));
-  if (shown > Number(rate(reference, d))) return "above";
+  // `reference`: one cut point, or the three (2%, 3% and 5% a year, or their monthly paces);
+  // the number as displayed is compared with each cut point as displayed
+  const cuts = Array.isArray(reference) ? reference : [reference];
+  const level = cuts.filter((c) => shown > Number(rate(c, d))).length;
+  if (level) return level === 1 ? "above" : `above${level}`;
   if (shown < 0) return "falling";
   return "";
 }
+
+/** The cut points for one rate from a data file: its three shades, or the 2% reference alone. */
+export const cutsFor = (data, key) => data.shades?.[key] ?? data.reference[key];
 
 /** The 2% reference line's label: "2%", or "2% a year" on m/m, where it is drawn at the monthly
  * pace that compounds to 2% a year. */
@@ -163,7 +177,15 @@ export const referenceLabel = (data, key) => `${data.goal}%${key === "mm" ? " a 
 /** The by-month legend for a rate: [above, falling, between]. */
 export function legend(data, key) {
   const pace = key === "mm" ? `above ${rate(data.reference.mm, 2)}% m/m, the monthly pace of ${data.goal}% a year` : `above ${data.goal}%`;
-  return { above: `Prices rising ${pace}`, falling: "Prices falling", between: "No color: in between" };
+  return { above: `Prices rising ${pace}`, falling: "Prices falling", between: `No color: 0 to ${data.goal}%`, shades: shades(data, key) };
+}
+
+/** The legend's three orange shades: "Above 2%", "Above 3%", "Above 5%"; on m/m, the monthly
+ * pace with its yearly rate ("Above 0.17% (2% a year)"). [{tone, text}] */
+export function shades(data, key) {
+  const pcts = data.shades?.percent ?? [data.goal];
+  const cuts = data.shades?.[key] ?? [data.reference[key]];
+  return pcts.map((p, i) => ({ tone: i ? `above${i + 1}` : "above", text: key === "mm" ? `Above ${rate(cuts[i], 2)}% (${p}% a year)` : `Above ${p}%` }));
 }
 
 /** Signed points; m/m contributions are small, so `digits` can be 3. */
@@ -282,4 +304,17 @@ export function monthsTable(data, rows, s, shown, values, meta = {}) {
     columns: ["row", "BEA line", "category", "level", ...shown.map((m) => `${RATES[s.rate]} ${m}`), "source", "release"],
     rows: rows.map(({ row, level }) => [row.id, row.line ?? "", row.name, level, ...values(row.id), source, meta.release ?? ""]),
   };
+}
+
+/** Fill a legend's shade swatches: one swatch and label per shade. */
+export function drawShades(holder, list) {
+  if (!holder) return;
+  holder.replaceChildren(...list.flatMap(({ tone: t, text }) => {
+    const sw = document.createElement("span");
+    sw.className = `swatch tone-${t}`;
+    const label = document.createElement("span");
+    label.className = "legend-item";
+    label.append(sw, ` ${text}`);
+    return [label, " "];
+  }));
 }

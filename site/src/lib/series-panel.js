@@ -1,8 +1,8 @@
 // The category panel's chart, shared by the PCE breakdown and Alternative measures pages: one
 // monthly series at the chosen rate (columns for m/m, a line for the others), a thin 2% reference
 // line labeled at its end (on m/m, at the monthly pace of 2% a year), and an optional thinner
-// series to compare with. Hover shows month and value in a tip; the legend shows only when
-// comparing.
+// series to compare with (dotted gray). A vertical line follows the pointer or the arrow keys and
+// the readout gives month, value and unit; the legend shows only when comparing.
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
@@ -34,14 +34,14 @@ export function drawSeries(holder, keyNode, model) {
   const dates = [toDate(model.from), toDate(pts.at(-1)?.month ?? model.from)];
   const tick = (d) => String(Number(d.toFixed(model.kind === "columns" ? 2 : 1))).replace("-", "−");
   const byMonth = new Map(cmp.map((p) => [p.month, p.value]));
-  const say = (p) => `${month(p.month)}: ${model.label} ${fmtRate(p.value)}%${model.compare ? `; ${model.compare.name} ${fmtRate(byMonth.get(p.month))}%` : ""}`;
+  const say = (p) => `${month(p.month)}: ${model.label} ${p.value === null ? "no value" : `${fmtRate(p.value)}%`}${model.compare ? `; ${model.compare.name} ${byMonth.get(p.month) == null ? "no value" : `${fmtRate(byMonth.get(p.month))}%`}` : ""}`;
   // the panel is narrow: tick labels sit left of the plot, and dates are short
   const years = (dates[1] - dates[0]) / 31557600000;
-  const xAxis = Plot.axisX({ ticks: years < 3 ? "6 months" : years < 9 ? "1 year" : "5 years", tickSize: 0, fill: "var(--muted)", fontSize: 13,
+  const xAxis = Plot.axisX({ ticks: years < 3 ? "6 months" : years < 9 ? "1 year" : "5 years", tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT,
     tickFormat: years < 3 ? (d) => `${month(d.toISOString().slice(0, 7)).slice(0, 3)} ${String(d.getUTCFullYear()).slice(2)}` : "%Y" });
   const marks = [
     Plot.gridY({ ticks: 4, stroke: "var(--grid)", strokeOpacity: 1 }), fig.baseline(),
-    Plot.axisY({ ticks: 4, tickSize: 0, tickFormat: tick, fill: "var(--muted)", fontSize: 13, label: null }),
+    Plot.axisY({ ticks: 4, tickSize: 0, tickFormat: tick, fill: "var(--muted)", fontSize: fig.TEXT, label: null }),
     xAxis,
     Plot.ruleY([0], { stroke: "var(--line)" }),
     model.kind === "columns"
@@ -51,15 +51,28 @@ export function drawSeries(holder, keyNode, model) {
     ...(model.reference === null || model.reference === undefined ? [] : [
       Plot.ruleY([model.reference], { stroke: "var(--ref)", strokeWidth: 1 }),
       // labeled in the right margin, clear of the columns and the line's end
-      Plot.text([model.reference], { y: (d) => d, frameAnchor: "right", textAnchor: "start", dx: 6, text: () => model.referenceLabel, fill: "var(--muted)", fontSize: 13 }),
+      Plot.text([model.reference], { y: (d) => d, frameAnchor: "right", textAnchor: "start", dx: 6, text: () => model.referenceLabel, fill: "var(--muted)", fontSize: fig.TEXT }),
     ]),
-    Plot.ruleX(pts, Plot.pointerX({ x: "date", stroke: "var(--line)" })),
-    Plot.tip(pts, Plot.pointerX({ x: "date", y: "value", title: say, fontSize: 13, fill: "var(--surface)", stroke: "var(--line)" })),
   ];
   const right = model.referenceLabel ? 12 + 7.5 * model.referenceLabel.length : 8;
   const chart = Plot.plot({ width, height: 220, marginLeft: 36, marginRight: right, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
-    ariaLabel: `${model.title}, monthly; the numbers are in the CSV file`, x: { type: "utc", domain: dates, label: null }, y: { domain, label: null }, marks });
-  holder.replaceChildren(pts.length ? chart : "No published value in this period.");
+    ariaLabel: `${model.kind === "columns" ? "Column" : "Line"} chart: ${model.title}, monthly`, x: { type: "utc", domain: dates, label: null }, y: { domain, label: null }, marks });
+  holder.replaceChildren(pts.length ? chart : el("p", { class: "state-empty", text: "No published value in this period." }));
+  // the readout line above the chart: month, value and unit under the pointer or the arrow keys
+  let readout = holder.parentElement.querySelector(".chart-readout");
+  if (!readout) {
+    readout = el("p", { class: "chart-readout", "aria-live": "polite" });
+    holder.before(readout);
+  }
+  readout.textContent = pts.length ? say(pts.at(-1)) : "";
+  if (pts.length) {
+    fig.crosshair(chart, pts, say, readout);
+    const unit = model.kind === "columns" ? "m/m" : model.label;
+    fig.describe(holder, chart,
+      `${model.kind === "columns" ? "Column" : "Line"} chart of ${model.title}, ${unit}, monthly from ${month(pts[0].month)} to ${month(pts.at(-1).month)}${model.reference === null || model.reference === undefined ? "" : `, with a gray line at ${model.referenceLabel}`}${model.compare ? `, compared with ${model.compare.name}` : ""}. In ${month(pts.at(-1).month)}, ${fmtRate(pts.at(-1).value)}%.`,
+      ["Month", `${model.label}, %`, ...(model.compare ? [`${model.compare.name}, %`] : [])],
+      pts.map((p) => [month(p.month), p.value === null ? "–" : fmtRate(p.value), ...(model.compare ? [byMonth.get(p.month) == null ? "–" : fmtRate(byMonth.get(p.month))] : [])]));
+  }
   keyNode.replaceChildren(...(model.compare ? [
     el("span", { class: "key-item" }, el("span", { class: `key-line ${model.kind === "columns" ? "key-col" : ""}` }), ` ${model.label}`),
     el("span", { class: "key-item" }, el("span", { class: "key-line key-compare" }), ` ${model.compare.name}`),

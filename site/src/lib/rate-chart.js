@@ -37,8 +37,7 @@ export function rateChart(holder, readout, rows, span, { alone, mainLabel, label
         Plot.rectY(data, { x1: (r) => r.date, x2: (r) => toDate(`${r.month}-28`), y: (r) => r.main ?? NaN, fill: "var(--s1)", inset: 0.5 }),
         Plot.ruleY([0], { stroke: "var(--axis-line)" }),
         Plot.ruleY([pace], { stroke: "var(--ref)" }),
-        Plot.text([pace], { y: (d) => d, x: dates[1], text: () => `${goal}% pace`, textAnchor: "start", dx: 6, fill: "var(--ink-2)", fontSize: 12 }),
-        Plot.ruleX(data, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
+        Plot.text([pace], { y: (d) => d, x: dates[1], text: () => `${goal}% pace`, textAnchor: "start", dx: 6, fill: "var(--ink-2)", fontSize: fig.TEXT }),
         ...gapMarks(),
         look.labels((d) => String(Number(d.toFixed(2))).replace("-", "−")),
       ],
@@ -56,18 +55,25 @@ export function rateChart(holder, readout, rows, span, { alone, mainLabel, label
       marks: [
         fig.timeAxis13(dates, month), look.axis(tick), look.lines(),
         fig.reference([goal]),
+        // the 2% line is always labeled, in the right margin
+        Plot.text([goal], { y: (d) => d, x: dates[1], text: () => `${goal}%`, textAnchor: "start", dx: 6, dy: 8, fill: "var(--ink-2)", fontSize: fig.TEXT }),
         domain[0] < 0 ? fig.reference([0]) : null,
-        Plot.ruleX(data, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
         ...items.map((s) => fig.line(data, { x: "date", y: (r) => r[s.key] ?? NaN }, s)),
-        fig.legend(items, points, items.map((s) => [latest.date, latest[s.key] ?? NaN]), 13, 8, true),
+        fig.legend(items, points, items.map((s) => [latest.date, latest[s.key] ?? NaN]), fig.TEXT, 8, true),
         ...gapMarks(),
         look.labels(tick),
       ],
     });
   }
-  readout.textContent = latest ? say(latest) : "";
-  figure.addEventListener("input", () => (readout.textContent = figure.value ? say(figure.value) : latest ? say(latest) : ""));
   holder.replaceChildren(figure);
+  // a vertical line follows the pointer or the arrow keys; the readout gives month, values, unit
+  readout.textContent = latest ? say(latest) : "";
+  const shown = data.filter((r) => (alone ? r.main !== null : r.main !== null || r.year !== null));
+  fig.crosshair(figure, shown, say, readout);
+  const cols = alone ? [["main", "m/m"]] : [["year", "y/y"], ["main", mainLabel]];
+  fig.describe(holder, figure,
+    `${alone ? "Column" : "Line"} chart: ${label}, from ${when(data[0])} to ${when(data.at(-1))}, with a gray line at ${alone ? `the monthly pace of ${goal}% a year` : `${goal}%`}.${latest ? ` Latest, ${say(latest)}.` : ""}`,
+    ["Period", ...cols.map(([, l]) => `${l}, %`)], data.map((r) => [when(r), ...cols.map(([k]) => (r[k] === null ? "–" : rate(r[k], alone ? 2 : 1)))]));
 }
 
 /** Fill a table body with rows of cells; the first cell is a row header. */

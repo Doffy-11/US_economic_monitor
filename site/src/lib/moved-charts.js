@@ -18,7 +18,7 @@ const COLUMNS = 104;
 function rangeChart(holder, readout, rows, width, color, onPick = null) {
   const wide = width >= 560;
   const left = wide ? 264 : 4;
-  const step = wide ? 27 : 43;
+  const step = wide ? 27 : 44; // phones: each row is a 44 px touch target
   const top = 34;
   const height = top + rows.length * step + 26;
   const spans = rows.filter((r) => !r.sum).flatMap((r) => [r.low, r.high, r.now, r.usual, 0]).filter((v) => v !== undefined);
@@ -26,7 +26,7 @@ function rangeChart(holder, readout, rows, width, color, onPick = null) {
   const domain = [Math.min(...spans) - pad, Math.max(...spans) + pad];
   const body = (index, { x }) => {
     const layer = el("g");
-    const head = { y: 12, "text-anchor": "end", fill: "var(--muted)", "font-size": 13 };
+    const head = { y: 12, "text-anchor": "end", fill: "var(--muted)", "font-size": fig.TEXT };
     layer.append(el("text", { ...head, x: width - 52 }, "This"), el("text", { ...head, x: width - 52, y: 25 }, "month"));
     layer.append(el("text", { ...head, x: width }, "Versus"), el("text", { ...head, x: width, y: 25 }, "average"));
     rows.forEach((r, i) => {
@@ -36,26 +36,36 @@ function rangeChart(holder, readout, rows, width, color, onPick = null) {
       const row = el("g", { class: "row" });
       row.append(el("rect", { x: 0, y: top + i * step, width, height: step, fill: "transparent" }));
       if (r.total || r.lastGroup) row.append(el("line", { x1: 0, x2: width, y1: top + (i + 1) * step, y2: top + (i + 1) * step, stroke: "var(--rule)" }));
-      row.append(el("text", { x: 0, y: wide ? y : y - 17, dy: "0.35em", "text-anchor": "start", "font-size": 13, "font-weight": strong ? 600 : 400, fill: r.rest ? "var(--ink-2)" : "var(--ink)", stroke: "var(--paper)", "stroke-width": 4, "paint-order": "stroke" }, r.name));
-      if (r.tag && r.full_name) row.lastChild.append(el("tspan", { dx: 8, fill: "var(--muted)", "font-size": 13, "font-weight": 400 }, r.tag));
+      row.append(el("text", { x: 0, y: wide ? y : y - 17, dy: "0.35em", "text-anchor": "start", "font-size": fig.TEXT, "font-weight": strong ? 600 : 400, fill: r.rest ? "var(--ink-2)" : "var(--ink)", stroke: "var(--paper)", "stroke-width": 4, "paint-order": "stroke" }, r.name));
+      if (r.tag && r.full_name) row.lastChild.append(el("tspan", { dx: 4, fill: "var(--muted)", "font-size": fig.TEXT, "font-weight": 400 }, ` ${r.tag}`));
       if (r.low !== undefined) row.append(el("line", { x1: x(r.low), x2: x(r.high), y1: y, y2: y, stroke: "var(--band)", "stroke-width": 8, "stroke-linecap": "butt" }));
       // A sum of many components has no comparable range: numbers only.
       if (!r.sum) row.append(el("line", { x1: x(r.usual), x2: x(r.usual), y1: y - 7, y2: y + 7, stroke: "var(--ink)", "stroke-width": 2 }));
       if (!r.sum) row.append(el("circle", { cx: x(r.now), cy: y, r: 5, fill: solid ? color : "var(--paper)", stroke: solid ? "var(--paper)" : color, "stroke-width": solid ? 1.5 : 2 }));
-      const number = { y, dy: "0.35em", "text-anchor": "end", "font-size": 13, fill: "var(--ink)" };
+      const number = { y, dy: "0.35em", "text-anchor": "end", "font-size": fig.TEXT, fill: "var(--ink)" };
       row.append(el("text", { ...number, x: width - 52 }, points(r.now)));
       row.append(el("text", { ...number, x: width, "font-weight": strong ? 600 : 400 }, points(r.gap, true)));
       reports(row, readout, text.readout(r));
       if (r.full_name && onPick) {
+        // a component's row opens its history: a button, by pointer or by Enter and Space
         row.style.cursor = "pointer";
+        row.setAttribute("role", "button");
+        // its name is what the row shows; the readout's sentence is its description
+        row.removeAttribute("aria-label");
+        row.prepend(el("desc", {}, text.readout(r)));
         row.addEventListener("click", () => onPick(r.full_name));
+        row.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          onPick(r.full_name);
+        });
       }
       layer.append(row);
     });
     return layer;
   };
   const room = width - left - COLUMNS;
-  holder.replaceChildren(Plot.plot({
+  const chart = Plot.plot({
     width, height: height + 14, marginLeft: left, marginRight: COLUMNS, marginTop: top, marginBottom: 28, style: fig.chartStyle,
     ariaLabel: "Contributions this month against the prior 12 months; every number is in the table under the chart",
     x: { domain, label: null, ticks: Math.max(3, Math.floor(room / 64)), tickSize: 0, tickFormat: (d) => String(Number(d.toFixed(2))).replace("-", "−") },
@@ -65,7 +75,9 @@ function rangeChart(holder, readout, rows, width, color, onPick = null) {
       (index, scales, values, d) => el("line", { x1: d.marginLeft, x2: d.width - d.marginRight, y1: d.height - d.marginBottom, y2: d.height - d.marginBottom, stroke: "var(--line)" }),
       body,
     ],
-  }));
+  });
+  holder.replaceChildren(chart);
+  fig.oneImage(chart, "group");
 }
 
 function fillTable(m, group) {
@@ -221,20 +233,21 @@ function drawHistory() {
     x: { type: "band", domain: rows.map((r) => r.month), label: null, padding: 0.25 },
     y: { domain, label: null },
     marks: [
-      Plot.axisX({ tickSize: 0, fill: "var(--muted)", fontSize: 13, tickFormat: (k) => (k.endsWith("-01") ? k.slice(0, 4) : "") }),
+      Plot.axisX({ tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT, tickFormat: (k) => (k.endsWith("-01") ? k.slice(0, 4) : "") }),
       fig.grid((d) => String(Number(d.toFixed(2))).replace("-", "−"), 4),
       Plot.ruleY([0], { stroke: "var(--axis-line)" }),
       Plot.barY(rows, { x: "month", y: (r) => r.now ?? NaN, fill: (r) => (r.marked ? "var(--s1)" : "var(--band)") }),
       Plot.tickY(rows, { x: "month", y: (r) => r.usual ?? NaN, stroke: "var(--ink)", strokeWidth: 2 }),
       ...fig.unpublished(page.unpublished[state.index], (k) => rows.some((r) => r.month === k), (k) => k, monthName),
-      Plot.barY(rows, Plot.pointerX({ x: "month", y1: domain[0], y2: domain[1], fill: "var(--ink)", fillOpacity: 0.06 })),
       fig.gridLabels((d) => String(Number(d.toFixed(2))).replace("-", "−"), 4),
     ],
   });
   const readout = byId("moved-history-readout");
   readout.textContent = say(latest);
-  figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? latest)));
   holder.replaceChildren(figure);
+  fig.crosshair(figure, rows, say, readout);
+  fig.describe(holder, figure, `Column chart: ${state.item}, contribution to m/m by month, in percentage points, with the average of the prior 12 months as a tick. Latest, ${say(latest)}.`,
+    ["Month", "Contribution, pp", "Average of the prior 12 months, pp"], rows.map((r) => [monthName(r.month), r.now === null ? "–" : points(r.now), r.usual === null ? "–" : points(r.usual)]));
   byId("moved-history-subtitle").textContent = `Contribution to m/m by month, pp; blue bars are months marked solid in the chart above. Tick: average of the prior 12 months. ${rows.filter((r) => r.now === null).length ? "Months with no bar have no published change." : ""}`;
 }
 

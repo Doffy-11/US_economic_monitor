@@ -57,8 +57,8 @@ const next = release.next;
 
     <div class="overview-grid">
       <div class="chart-panel overview-chart">
-        <h3>Headline and core PCE, y/y</h3>
-        <p class="subtitle">Percent, monthly, {month(series[0].month)} to {month(series.at(-1).month)}; the gray line is {rates.goal}%.</p>
+        <h3>Core and headline PCE, y/y</h3>
+        <p class="subtitle">Percent, monthly, {month(series[0].month)} to {month(series.at(-1).month)}; the gray line is {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
         <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
       </div>
 

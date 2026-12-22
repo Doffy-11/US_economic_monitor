@@ -2,11 +2,13 @@
 // Every rate shown comes from the pipeline, except "Your measure", which uses the pipeline's
 // own arithmetic on its inputs (lib/alternatives-view.js; tested against the pipeline).
 import { register } from "./csv.js";
-import { month, rate, rateOf, shortMonth } from "./format.js";
+import { month, rate, rateOf, shortMonth, signed } from "./format.js";
+import { chevron } from "./icons.js";
 import { toolbar } from "./toolbar.js";
+import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
 import * as url from "./url.js";
 import * as alt from "./alternatives-view.js";
-import { RANGES, defaultRange, legend as toneLegend, monthRange, panel, tone } from "./breakdown-view.js";
+import { RANGES, cutsFor, defaultRange, drawShades, legend as toneLegend, monthRange, panel, tone } from "./breakdown-view.js";
 import { drawSeries } from "./series-panel.js";
 
 const data = JSON.parse(document.getElementById("alt-data").textContent);
@@ -35,7 +37,9 @@ state.outs = new Set((url.get("alt-out", (v) => /^[0-9.]+$/.test(v ?? ""), "") |
 
 const cache = new Map();
 const load = (path) => {
-  if (!cache.has(path)) cache.set(path, fetch(`${base}data/${path}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))));
+  // a failed load is forgotten, so Retry fetches again
+  if (!cache.has(path)) cache.set(path, fetch(`${base}data/${path}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .catch((e) => { cache.delete(path); throw e; }));
   return cache.get(path);
 };
 let customData = null;
@@ -61,13 +65,16 @@ const DEFAULT_SHUT = alt.encodeSet(OPENNESS.shut);
 const DEFAULT_CLOSED = alt.encodeSet(OPENNESS.closed);
 state.shut = alt.decodeSet(url.get("alt-shut", (v) => /^[a-z0-9_.]+$/.test(v ?? ""), DEFAULT_SHUT), OPENNESS.shut);
 state.closed = alt.decodeSet(url.get("alt-closed", (v) => /^[a-z0-9_.]+$/.test(v ?? ""), DEFAULT_CLOSED), OPENNESS.closed);
-state.pto = url.get("alt-to", isMonth, data.all_months.at(-1));
+// By month ends by default at the latest month with CPI or PCE data (a market series can run a
+// month ahead); later months stay selectable
+const LAST_CORE = alt.lastCoreMonth(data);
+state.pto = url.get("alt-to", isMonth, LAST_CORE);
 state.pfrom = url.get("alt-from", isMonth, monthRange(data.all_months, null, state.pto)[0]);
 const saveMonths = () => {
   url.set("alt-month", state.month, "latest");
   url.set("alt-shut", alt.encodeSet(state.shut), DEFAULT_SHUT);
   url.set("alt-closed", alt.encodeSet(state.closed), DEFAULT_CLOSED);
-  url.set("alt-to", state.pto, data.all_months.at(-1));
+  url.set("alt-to", state.pto, LAST_CORE);
   url.set("alt-from", state.pfrom, monthRange(data.all_months, null, state.pto)[0]);
 };
 const firstMonth = (id) => {
@@ -78,19 +85,9 @@ const firstMonth = (id) => {
 };
 const needHistory = () => {
   if (history) return false;
-  load("pce-alternatives-history.json").then((h) => { history = h; draw(); });
+  load("pce-alternatives-history.json").then((h) => { history = h; draw(); }, () => showFailed(byId("alt-count"), draw, "the months"));
   return true;
 };
-// a chevron drawn at a set size (text arrows render small); it points down when open (CSS)
-const SVG = "http://www.w3.org/2000/svg";
-function chevron() {
-  const svg = document.createElementNS(SVG, "svg");
-  for (const [k, v] of Object.entries({ class: "arrow", viewBox: "0 0 14 14", width: "14", height: "14", "aria-hidden": "true", focusable: "false" })) svg.setAttribute(k, v);
-  const path = document.createElementNS(SVG, "path");
-  for (const [k, v] of Object.entries({ d: "M5 3l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round" })) path.setAttribute(k, v);
-  svg.append(path);
-  return svg;
-}
 const QUARTER_TAGS = {
   "3m": { text: "q/q ann.", title: "Quarter on quarter, annualized: not a 3-month rate" },
   "6m": { text: "2q ann.", title: "Two quarters, annualized: not a 6-month rate" },
@@ -123,7 +120,8 @@ function head(months, period) {
 /** By month: the box shows whole columns only. Month columns have a fixed whole-pixel width; the
  * name column takes what is left once as many months as fit are counted, so the box always ends
  * on a column edge, scrolls a column at a time, and opens at the newest month. */
-const NAME_MIN = 150;
+// the measure column narrows (names wrap) before months are dropped: 12 months fit at 1280 px
+const NAME_MIN = 110;
 function fitMonths(months) {
   const table = byId("alt-table");
   const scroller = table.closest(".breakdown-scroll");
@@ -162,7 +160,7 @@ function draw() {
   // the latest month comes with the page; other months and By month need the history
   const past = months || state.month !== "latest";
   if (past && needHistory()) {
-    byId("alt-count").textContent = "Loading the months…";
+    showLoading(byId("alt-count"), "the months");
     return;
   }
   const grouped = state.sort === "groups";
@@ -214,7 +212,7 @@ function draw() {
     if (months) {
       const values = alt.monthValues(history, r.id, key, period);
       // shaded as on the PCE breakdown, inflation rates in percent only
-      const shade = (v) => (r.unit === "rate" && v !== null ? ` tone-${tone(v, data.reference[key], key) || "none"}` : "");
+      const shade = (v) => (r.unit === "rate" && v !== null ? ` tone-${tone(v, cutsFor(data, key), key) || "none"}` : "");
       period.forEach((m, i) => tr.append(cell(r, m, key, values[i], `num month${shade(values[i])}`)));
     } else {
       const at = state.month === "latest" ? r.as_of : state.month;
@@ -234,8 +232,12 @@ function draw() {
   byId("alt-table").classList.toggle("months", months);
   byId("alt-legend").hidden = !months;
   const legend = toneLegend(data, key ?? "yy");
-  byId("alt-legend-above").textContent = legend.above;
+  drawShades(byId("alt-shades"), legend.shades);
   fitMonths(months);
+  // the box's scroll mode first, then open on the newest month (a mode change resets the scroll)
+  const tableBox = byId("alt-table").closest(".breakdown-scroll");
+  fitBox(tableBox);
+  tableBox.scrollLeft = months ? tableBox.scrollWidth : 0;
   // every dash says why, under the table
   const box = byId("alt-missing");
   box.hidden = !missing.size;
@@ -266,10 +268,11 @@ byId("alt-close-all").addEventListener("click", () => {
   state.shut = new Set(Object.keys(data.sections));
   draw();
 });
-let resizeTimer = null;
-window.addEventListener("resize", () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => fitMonths(state.view === "months"), 150);
+watchBox(byId("alt-table").closest(".breakdown-scroll"), () => {
+  const box = byId("alt-table").closest(".breakdown-scroll");
+  fitMonths(state.view === "months");
+  fitBox(box);
+  box.scrollLeft = state.view === "months" ? box.scrollWidth : 0;
 });
 
 /* ---- Make your own: the result at four rates above a checklist of the PCE tree ---- */
@@ -295,17 +298,22 @@ function resultRows() {
   const row = (name, values, cls = "") => el("tr", { class: cls }, el("th", { scope: "row", class: "cat", text: name }), ...KEYS.map((k) => el("td", { class: "num", text: fmt(values[k], k) })));
   if (!state.outs.size) return [row("Your measure: nothing left out yet", {}, "yours"), row(core.name, core.rate)];
   if (!customData) {
-    load("pce-custom.json").then((d) => { customData = d; drawOwn(); });
+    load("pce-custom.json").then((d) => { customData = d; drawOwn(); }, () => showFailed(byId("alt-tags"), drawOwn, "your measure's data"));
     return [row("Your measure (loading)", {}, "yours"), row(core.name, core.rate)];
   }
-  return [row("Your measure", alt.custom(customData, state.outs).rate, "yours"), row(core.name, core.rate)];
+  const mine = alt.custom(customData, state.outs).rate;
+  // the difference from core PCE, in percentage points, from full precision and rounded once
+  const diff = alt.difference(mine, core.rate);
+  const diffRow = el("tr", { class: "diff" }, el("th", { scope: "row", class: "cat", text: "Difference from core PCE, pp" }),
+    ...KEYS.map((k) => el("td", { class: "num", text: diff[k] === null ? "–" : signed(diff[k], k === "mm" ? 2 : 1) })));
+  return [row("Your measure", mine, "yours"), row(core.name, core.rate), diffRow];
 }
 function item(c, level, searching) {
   const hasKids = kids.has(c.id);
   const parts = [];
   if (hasKids && !searching) {
     const isOpen = ownOpen.has(c.id);
-    const twisty = el("button", { type: "button", class: "twisty", "aria-expanded": String(isOpen), "aria-label": `${isOpen ? "Close" : "Open"} ${c.name}`, text: isOpen ? "▾" : "▸" });
+    const twisty = el("button", { type: "button", class: "twisty", "aria-expanded": String(isOpen), "aria-label": `${isOpen ? "Close" : "Open"} ${c.name}` }, chevron());
     twisty.addEventListener("click", () => {
       if (ownOpen.has(c.id)) ownOpen.delete(c.id);
       else ownOpen.add(c.id);
@@ -326,6 +334,27 @@ function item(c, level, searching) {
 }
 function drawOwn() {
   byId("alt-result-rows").replaceChildren(...resultRows());
+  // what is left out, as tags that put a category back, with their count and a reset
+  const outs = [...state.outs].map((id) => cats.get(id)).filter(Boolean);
+  const tags = byId("alt-tags");
+  if (!outs.length) tags.replaceChildren(el("p", { class: "own-count", text: "Nothing left out." }));
+  else {
+    const reset = el("button", { type: "button", class: "link", text: "Reset" });
+    reset.addEventListener("click", () => {
+      state.outs.clear();
+      draw();
+      byId("alt-search").focus();
+    });
+    tags.replaceChildren(el("p", { class: "own-count", text: `Left out: ${outs.length} ${outs.length === 1 ? "category" : "categories"}. ` }, reset),
+      el("ul", { class: "tag-list" }, ...outs.map((c) => {
+        const b = el("button", { type: "button", class: "tag", "aria-label": `Put back ${c.name}` }, el("span", { text: c.name }), el("span", { class: "tag-x", "aria-hidden": "true", text: "×" }));
+        b.addEventListener("click", () => {
+          toggle(c.id, false);
+          (byId("alt-tags").querySelector(".tag") ?? byId("alt-search")).focus();
+        });
+        return el("li", {}, b);
+      })));
+  }
   byId("alt-shortcuts").replaceChildren(...SHORTCUTS.map((id) => {
     const b = el("button", { type: "button", class: "secondary", "aria-pressed": String(ticked(id)), text: cats.get(id).name });
     b.addEventListener("click", () => toggle(id, !ticked(id)));
@@ -345,10 +374,6 @@ function drawOwn() {
   byId("alt-list").replaceChildren(...list.slice(0, 200));
 }
 byId("alt-search").addEventListener("input", drawOwn);
-byId("alt-clear").addEventListener("click", () => {
-  state.outs.clear();
-  draw();
-});
 if (state.outs.size) byId("alt-own").open = true;
 
 /* ---- The measure panel: the rate is chosen here ---- */
@@ -373,7 +398,8 @@ byId("alt-detail-close").addEventListener("click", () => {
   document.querySelector(`#alt-table tr[data-id="${last}"] .pick`)?.focus();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !panelNode.hidden && panelNode.classList.contains("overlay")) byId("alt-detail-close").click();
+  // Escape closes the panel at every width; focus returns to the row that opened it
+  if (e.key === "Escape" && !panelNode.hidden) byId("alt-detail-close").click();
 });
 function drawPanel() {
   const row = alt.rows(data).find((r) => r.id === state.row);
@@ -396,13 +422,17 @@ function drawPanel() {
   }
   for (const b of document.querySelectorAll("#alt-ranges button")) b.setAttribute("aria-pressed", String(b.value === range));
   byId("alt-detail-compare").value = state.compare;
+  // where the numbers come from, linked to the Methods section that explains them
+  const from = alt.origin(row, data.publishers);
+  byId("alt-detail-origin").textContent = from.text;
+  byId("alt-detail-origin").href = `${base}methods/#${from.anchor}`;
   // a Bank's or Treasury's series: its credit, as its terms ask, and the date it was read
   byId("alt-detail-source").textContent = row.credit
     ? `${row.credit}. Retrieved ${row.retrieved}${row.status === "stale" ? "; the source could not be read on the last update, so these are the last good data" : ""}. Not under this site's CC BY license.`
     : `${row.source}.`;
   if (!history) {
-    byId("alt-detail-chart").textContent = "Loading…";
-    load("pce-alternatives-history.json").then((h) => { history = h; drawPanel(); });
+    showLoading(byId("alt-detail-chart"), "the history");
+    load("pce-alternatives-history.json").then((h) => { history = h; drawPanel(); }, () => showFailed(byId("alt-detail-chart"), drawPanel, "the history"));
     return;
   }
   const h = (id) => ({ months: history.months, ...history.rows[id] });
@@ -446,7 +476,7 @@ byId("alt-copy").addEventListener("click", async (e) => {
   }
   setTimeout(() => (e.target.textContent = "Copy link"), 2000);
 });
-const sync = toolbar("alt-settings", state, () => draw());
+const sync = toolbar("alt-settings", state, () => draw(), { pto: LAST_CORE, pfrom: monthRange(data.all_months, null, LAST_CORE)[0] });
 if (state.row) {
   panelNode.hidden = false;
   if (narrow()) panelNode.classList.add("overlay");

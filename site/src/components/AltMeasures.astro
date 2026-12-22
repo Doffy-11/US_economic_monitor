@@ -21,6 +21,7 @@ const monthOptions = [...allMonths].reverse().map((m) => [m, month(m)]);
 payload.all_months = allMonths;
 const s = Object.fromEntries(Object.entries(alt.SETTINGS).map(([k, v]) => [k, v.fallback]));
 Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math.max(0, allMonths.length - 12)] });
+import Method from "./Method.astro";
 ---
 <section id="alternatives" class="topic-page">
   <h2>All measures</h2>
@@ -45,7 +46,7 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
       <figure class="main-figure">
         <h3 id="alt-title">All measures: m/m, 3m ann., 6m ann. and y/y</h3>
         <p class="subtitle" id="alt-subtitle">Percent, {month(file.as_of)}. Choose a column heading to sort by it.</p>
-        <p class="legend" id="alt-legend" hidden><span class="swatch tone-above"></span> <span id="alt-legend-above"></span> <span class="swatch tone-falling"></span> Prices falling <span class="swatch tone-none"></span> No color: in between, or not a rate in percent</p>
+        <p class="legend" id="alt-legend" hidden><span id="alt-shades"></span><span class="legend-item"><span class="swatch tone-falling"></span> Prices falling</span> <span class="legend-item"><span class="swatch tone-none"></span> No color: 0 to 2%, or not a rate in percent</span></p>
         <p class="table-tools"><button type="button" class="link" id="alt-open-all">Open all</button> · <button type="button" class="link" id="alt-close-all">Close all</button></p>
         <div class="scroll breakdown-scroll">
           <table class="breakdown-table alt-table" id="alt-table">
@@ -65,10 +66,10 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
               <tbody id="alt-result-rows"></tbody>
             </table>
           </div>
+          <div class="own-tags" id="alt-tags" aria-live="polite"></div>
           <div class="own-shortcuts" id="alt-shortcuts"></div>
           <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="alt-search" placeholder="Category" autocomplete="off" /></label>
           <div class="own-list" id="alt-list"></div>
-          <button type="button" class="secondary" id="alt-clear">Leave nothing out</button>
         </details>
       </figure>
     </div>
@@ -76,6 +77,7 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
     <aside class="detail" id="alt-detail" aria-labelledby="alt-detail-title" hidden>
       <div class="detail-head">
         <h3 id="alt-detail-title"></h3>
+        <p class="origin"><a id="alt-detail-origin" href={`${base}methods/`}></a></p>
         <button type="button" class="detail-close" id="alt-detail-close" aria-label="Close the measure panel">Close</button>
       </div>
       <p class="detail-trail" id="alt-detail-explain"></p>
@@ -99,9 +101,9 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
   <div class="below">
     <p class="howto"><b>How to read this:</b> Each row is one way to measure inflation. Choose a month or a run of months, a column heading to sort, or a measure to see its history.</p>
     <div class="fine">
-      <p class="note"><b>Note:</b> Rates come from published BEA and BLS indexes; m/m and y/y are not annualized, and quarterly GDP price rows show q/q ann. and two quarters annualized in the 3m ann. and 6m ann. columns. Measures that leave lines out, the medians, trimmed means and "how widespread" shares are our calculation; Federal Reserve Bank and Treasury series are shown as their publishers release them, credited in each panel and in the CSV, and are not under this site's CC BY license. How each measure is built, including the breakeven formula and why there is no 1-year breakeven, is in <a href={`${base}methods/#all-measures-how-the-table-is-built`}>Methods</a>.</p>
       <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis (PCE Tables 2.4.4U, 2.4.5U and 2.8.4; GDP Tables 1.1.4 and 1.6.4) and U.S. Bureau of Labor Statistics (CPI, PPI, import prices); measures that leave lines out, the medians, trimmed means and shares are our calculation. Each measure's series is in its panel.</p>
       <p class="csv"><a href={`${base}data/pce-alternatives.csv`} download>All data (CSV)</a></p>
+      <Method><p>Rates come from published BEA and BLS indexes; m/m and y/y are not annualized, and quarterly GDP price rows show q/q ann. and two quarters annualized in the 3m ann. and 6m ann. columns. Measures that leave lines out, the medians, trimmed means and "how widespread" shares are our calculation; Federal Reserve Bank and Treasury series are shown as their publishers release them, credited in each panel and in the CSV, and are not under this site's CC BY license. How each measure is built, including the breakeven formula and why there is no 1-year breakeven, is in <a href={`${base}methods/#all-measures`}>Methods</a>.</p></Method>
     </div>
   </div>
 

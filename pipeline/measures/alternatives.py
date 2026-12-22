@@ -1,4 +1,4 @@
-"""Alternative measures of PCE inflation (docs/METHODS.md, "Alternative measures").
+"""All measures of inflation (docs/METHODS.md, "All measures").
 
 Each measure is a BEA line, a line with others taken out by spending share, or our median and
 trimmed mean. For each: m/m, 3m ann., 6m ann. and y/y every month.
@@ -156,7 +156,7 @@ def _source(row: dict) -> str:
     if "breadth" in row:
         return f"Our calculation from {'BLS' if row['breadth']['family'] == 'cpi' else 'BEA'} components (How widespread page)"
     agency = "BLS CPI" if row.get("trimmed", "").startswith("cpi") else "BEA PCE"
-    return f"Our calculation from {agency} components (docs/METHODS.md)"
+    return f"Our calculation from {agency} components (see Methods)"
 
 
 def custom_inputs(data: RawData, categories: dict, latest: str) -> dict:

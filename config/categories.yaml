@@ -1625,7 +1625,6 @@ pce_alternatives:
         - {id: trimmed, trimmed: pce_trimmed_mean, name: "Trimmed-mean PCE, all items", explain: "Each month, the average change of all PCE, food and energy included, without the extremes."}
         - {id: dallas_trimmed, external: dallas_trimmed, family: dallas_fed, publisher_name: "Federal Reserve Bank of Dallas", name: "Trimmed-mean PCE (Dallas Fed)", explain: "The Dallas Fed's own trimmed mean, as it publishes it: 6-month annualized and 12-month rates."}
     - id: pce_banks
-      closed: true
       section: pce
       family: pce
       label: Federal Reserve Banks
@@ -1693,7 +1692,6 @@ pce_alternatives:
         - {id: cpi_median, trimmed: cpi_median, name: "Median CPI", explain: "Each month, the middle price change of CPI spending (Cleveland Fed method, our calculation)."}
         - {id: cpi_trimmed, trimmed: cpi_trimmed_mean, name: "16% trimmed-mean CPI", explain: "Each month, the average change without the 8% of spending at each end (our calculation)."}
     - id: cpi_banks
-      closed: true
       section: cpi
       family: atlanta_fed
       label: Federal Reserve Bank of Atlanta
