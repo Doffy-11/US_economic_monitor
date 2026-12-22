@@ -1,7 +1,7 @@
 // Draws the breadth charts for the chosen index and scope: shares above each threshold, and the
-// share with a 3-month rate above the 12-month rate. The switches are kept in the address.
+// share with 3m ann. above y/y. The switches are kept in the address.
 import * as Plot from "@observablehq/plot";
-import { counts, customShares, gaps, largest, moveRows, name, percent, rows, titles } from "./breadth.js";
+import { coverageRows, customShares, moveRows, name, percent, rows, titles } from "./breadth.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
 import { rangeButtons, within } from "./ranges.js";
@@ -84,14 +84,13 @@ function draw(span) {
   register("breadth-faster", () => breadthFaster(m, T, span));
   const aboveLines = T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%` }));
   if (custom) aboveLines.push({ key: "custom", label: `above ${state.custom}%` });
-  chart(byId("breadth-above"), data, aboveLines, `${name(m)}: share of core spending with 12-month inflation above each threshold; the numbers are in the CSV file`);
-  chart(byId("breadth-faster"), data, [{ key: "above", label: "3-month above 12-month" }], `${name(m)}: share of core spending with a 3-month rate above its 12-month rate; the numbers are in the CSV file`, [0, 50, 100]);
+  chart(byId("breadth-above"), data, aboveLines, `${name(m)}: share of core spending with y/y inflation above each threshold; the numbers are in the CSV file`);
+  chart(byId("breadth-faster"), data, [{ key: "above", label: "3m ann. above y/y" }], `${name(m)}: share of core spending with 3m ann. above y/y; the numbers are in the CSV file`, [0, 50, 100]);
   byId("breadth-above-title").textContent = titles(T, custom ? state.custom : null).above;
-  byId("breadth-largest").textContent = largest(m, m.top);
   const moves = moveRows(m, span.from, span.to);
   const box = byId("breadth-moves");
   box.hidden = !moves.length;
-  box.querySelector("summary").textContent = `Moves over ${page.move_points} points in the period shown (${moves.length})`;
+  box.querySelector("summary").textContent = `Months when a share moved more than ${page.move_points} points (${moves.length})`;
   byId("breadth-moves-caption").textContent = `${name(m)}: months in which the share above a threshold moved more than ${page.move_points} points from the previous month with a value. Category: the one that explains more than half of the move.`;
   box.querySelector("tbody").replaceChildren(...moves.map((cells) => {
     const tr = document.createElement("tr");
@@ -103,9 +102,17 @@ function draw(span) {
     });
     return tr;
   }));
-  byId("breadth-above-counts").textContent = [counts(m, "above"), gaps(m, T, span.from, "above", span.to)].filter(Boolean).join(" ");
-  byId("breadth-faster-counts").textContent = [counts(m, "faster"), gaps(m, T, span.from, "faster", span.to)].filter(Boolean).join(" ");
-  byId("breadth-rent").hidden = m.family !== "cpi" || !m.rent_share;
+  byId("breadth-coverage-caption").textContent = `${name(m)}, period shown.`;
+  byId("breadth-coverage").querySelector("tbody").replaceChildren(...coverageRows(m, T, span.from, span.to).map(([what, detail]) => {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = what;
+    const td = document.createElement("td");
+    td.textContent = detail;
+    tr.append(th, td);
+    return tr;
+  }));
   // the unweighted share, in the detail table
   const body = byId("breadth-count-table").tBodies[0];
   body.replaceChildren(...rows(m, T).slice(-13).reverse().map((r) => {
@@ -118,7 +125,7 @@ function draw(span) {
     }
     return tr;
   }));
-  byId("breadth-count-caption").textContent = `${name(m)}: share with a 3-month rate above the 12-month rate, latest 13 months, weighted by spending and counting each category once.`;
+  byId("breadth-count-caption").textContent = `${name(m)}: share with 3m ann. above y/y, latest 13 months, weighted by spending and counting each category once.`;
 }
 
 const redraw = rangeButtons("breadth-ranges", "breadth-range", draw, bounds);

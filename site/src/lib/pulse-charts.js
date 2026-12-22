@@ -2,7 +2,8 @@
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
-import { rowReadout, gapNote } from "./pulse.js";
+import { TITLES, gapRows, quarterName, rowReadout } from "./pulse.js";
+import * as url from "./url.js";
 import { rangeButtons, within } from "./ranges.js";
 import { register } from "./csv.js";
 import { pulseHorizons, pulseRates } from "./tables.js";
@@ -19,7 +20,7 @@ const ROW = 72;
 /** Offsets that keep dots from overlapping; 12 and 3 months get the centre line first. */
 function place(dots) {
   const done = [];
-  for (const dot of [...dots].sort((a, b) => [12, 3, 6, 1].indexOf(a.horizon) - [12, 3, 6, 1].indexOf(b.horizon))) {
+  for (const dot of [...dots].sort((a, b) => [12, 3, 6].indexOf(a.horizon) - [12, 3, 6].indexOf(b.horizon))) {
     const free = (dy) => done.every((o) => Math.hypot(o.x - dot.x, o.dy - dy) >= 2 * R + 1);
     done.push({ ...dot, dy: [0, -2 * R - 1, 2 * R + 1].find(free) ?? 0 });
   }
@@ -32,7 +33,9 @@ function drawDots(width) {
   const wide = width >= 560;
   const left = wide ? 124 : 12;
   const head = wide ? 0 : 18;
-  const values = page.measures.flatMap((m) => [m.average, ...Object.values(m.rates)]).filter((v) => v !== null);
+  // m/m is not annualized, so it is left off this annualized scale (it is in the table)
+  const annual = (m) => Object.entries(m.rates).filter(([h]) => h !== "1");
+  const values = page.measures.flatMap((m) => [m.average, ...annual(m).map(([, v]) => v)]).filter((v) => v !== null);
   const domain = [Math.min(0, Math.floor(Math.min(...values))), Math.ceil(Math.max(...values))];
   const height = 30 + page.measures.length * (ROW + head) + 44;
   const rows = (index, { x }) => {
@@ -50,7 +53,7 @@ function drawDots(width) {
       else name.append(when);
       row.append(el("line", { x1: x(m.average), x2: x(m.average), y1: y - 22, y2: y + 22, stroke: "var(--ink)", "stroke-width": 2 }));
       row.append(el("text", { x: x(m.average), y: y + 31, "text-anchor": "middle", fill: "var(--ink-2)", stroke: "var(--paper)", "stroke-width": 4, "paint-order": "stroke", "font-size": 11 }, `avg ${rate(m.average)}`));
-      const dots = Object.entries(m.rates).filter(([, v]) => v !== null).map(([h, v]) => ({ horizon: Number(h), x: x(v) }));
+      const dots = annual(m).filter(([, v]) => v !== null).map(([h, v]) => ({ horizon: Number(h), x: x(v) }));
       for (const dot of place(dots)) {
         const main = dot.horizon === 3 || dot.horizon === 12;
         row.append(el("circle", { cx: dot.x, cy: y + dot.dy, r: R, fill: main ? color : "var(--paper)", stroke: main ? "var(--paper)" : color, "stroke-width": 1.5 }));
@@ -69,8 +72,8 @@ function drawDots(width) {
   };
   holder.replaceChildren(Plot.plot({
     width, height, marginLeft: left, marginRight: 14, marginTop: 24, marginBottom: 44, style: fig.style,
-    ariaLabel: "Annualized inflation over 1, 3, 6 and 12 months for four measures",
-    x: { domain, label: "Percent, annualized", labelAnchor: "center", labelArrow: "none", ticks: domain[1] - domain[0], tickSize: 0, tickFormat: tick },
+    ariaLabel: "3m ann., 6m ann. and y/y inflation for four measures",
+    x: { domain, label: "Percent", labelAnchor: "center", labelArrow: "none", ticks: domain[1] - domain[0], tickSize: 0, tickFormat: tick },
     marks: [
       (index, scales, values_, d) => el("line", { x1: d.marginLeft, x2: d.width - d.marginRight, y1: d.height - d.marginBottom, y2: d.height - d.marginBottom, stroke: "var(--axis-line)" }),
       goal, rows,
@@ -78,17 +81,44 @@ function drawDots(width) {
   }));
 }
 
-/* ---- Figure: core over 3 and 12 months ---- */
+/* ---- Figure: core over time, monthly (3m ann., y/y) or quarterly (q/q ann., y/y) ---- */
 
-const say = (row) => `${month(row.month)}: 12-month ${rate(row.year)}, 3-month ${rate(row.short)}`;
+let freq = url.get("pulse-freq", ["m", "q"], "m");
+const LINES = {
+  m: [{ key: "year", label: "y/y" }, { key: "short", label: "3m ann." }],
+  q: [{ key: "year", label: "y/y" }, { key: "short", label: "q/q ann." }],
+};
+const when = (row) => (freq === "q" ? quarterName(row.quarter) : month(row.month));
+const say = (row) => `${when(row)}: ${LINES[freq].map((l) => `${l.label} ${rate(row[l.key])}`).join(", ")}`;
+const series = (p) => (freq === "q" ? p.quarters.map((r) => ({ month: r.month, quarter: r.quarter, short: r.qq, year: r.yy })) : p.rows);
 
 const bounds = () => ({ first: page.paths.map((p) => p.rows[0].month).sort()[0], last: page.paths.map((p) => p.asOf).sort().at(-1) });
 
+function gapTable(span) {
+  const rows = gapRows(page.paths, span.from, span.to, freq);
+  const box = document.getElementById("pulse-gaps");
+  box.hidden = !rows.length;
+  box.querySelector("summary").textContent = `${freq === "q" ? "Quarters" : "Months"} in the period shown with a rate left empty (${rows.length})`;
+  box.querySelector("tbody").replaceChildren(...rows.map((cells) => {
+    const tr = document.createElement("tr");
+    cells.forEach((cell, i) => {
+      const node = document.createElement(i ? "td" : "th");
+      if (!i) node.scope = "row";
+      node.textContent = cell;
+      tr.append(node);
+    });
+    return tr;
+  }));
+}
+
 function drawPath(span) {
-  register("pulse-rates", () => pulseRates(page.paths, span));
-  const cpi = page.paths.find((p) => p.id === "cpi_core");
-  document.getElementById("pulse-gaps").textContent = gapNote({ months: cpi.rows.map((r) => ({ month: r.month, 3: r.short, 12: r.year })) }, span.from, span.to);
-  const paths = page.paths.map((p) => ({ ...p, rows: p.rows.filter((r) => within(span)(r.month)).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) })) }));
+  register("pulse-rates", () => pulseRates(page.paths, span, freq));
+  for (const b of document.querySelectorAll("#pulse-freq button")) b.setAttribute("aria-pressed", String(b.value === freq));
+  document.querySelector("#pulse figure:nth-of-type(2) > h3").textContent = freq === "q" ? TITLES.quarterly : TITLES.path;
+  document.getElementById("pulse-path-subtitle").textContent = freq === "q" ? "Percent, quarterly; each quarter is plotted at its last month." : "Percent, monthly.";
+  document.getElementById("pulse-path-howto").lastChild.textContent = ` where the ${LINES[freq][1].label} line is above the y/y line, prices rose faster over the latest ${freq === "q" ? "quarter" : "three months"} than over the latest twelve months.`;
+  gapTable(span);
+  const paths = page.paths.map((p) => ({ ...p, rows: series(p).filter((r) => within(span)(r.month)).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) })) }));
   const all = paths.flatMap((p) => p.rows.flatMap((r) => [r.short, r.year])).filter((v) => v !== null);
   const domain = [Math.min(0, Math.floor(Math.min(...all))), Math.ceil(Math.max(...all))];
   const dates = [new Date(`${span.from}-01T00:00:00Z`), new Date(`${span.to}-01T00:00:00Z`)];
@@ -96,11 +126,11 @@ function drawPath(span) {
     const path = paths.find((p) => p.id === panel.dataset.path);
     const readout = panel.querySelector(".readout");
     const latest = path.rows.at(-1);
-    const items = [{ ...fig.SERIES[0], key: "year", label: "12-month" }, { ...fig.SERIES[1], key: "short", label: "3-month" }];
+    const items = LINES[freq].map((l, i) => ({ ...fig.SERIES[i], ...l }));
     const points = items.flatMap((s) => path.rows.filter((r) => r[s.key] !== null).map((r) => [r.date, r[s.key]]));
     const figure = Plot.plot({
       width: Math.max(260, Math.floor(panel.clientWidth)), height: 250, marginLeft: 40, marginRight: 76, marginTop: 30, marginBottom: 28, style: fig.style,
-      ariaLabel: `${path.name}, annualized change over 3 and 12 months; the numbers are in the CSV file`,
+      ariaLabel: `${path.name}, ${LINES[freq].map((l) => l.label).join(" and ")}; the numbers are in the CSV file`,
       x: { type: "utc", domain: dates, label: null },
       y: { domain, label: null },
       marks: [
@@ -119,6 +149,13 @@ function drawPath(span) {
 
 register("pulse-horizons", () => pulseHorizons(page.measures, page.years));
 const draw = rangeButtons("pulse-ranges", "pulse-range", drawPath, bounds);
+for (const button of document.querySelectorAll("#pulse-freq button")) {
+  button.addEventListener("click", () => {
+    freq = button.value;
+    url.set("pulse-freq", freq, "m");
+    draw();
+  });
+}
 onWidth(document.getElementById("pulse-dots"), (width) => {
   drawDots(width);
   draw();

@@ -49,7 +49,8 @@ def underlying_rows(result: dict) -> list[list]:
     for family in result.values():
         for name, monthly in family["series"].items():
             for month, rates in trimmed.horizons(monthly).items():
-                cells = ["" if v is None else round(v, 4) for v in rates.values()]
+                # m/m is the monthly change itself; 3 and 6 months annualized; 12 months is y/y
+                cells = ["" if rates[h] is None else round(rates[h], 4) for h in (3, 6, 12)]
                 rows.append([name, month, round(monthly[month], 4), *cells, family["notes"].get(month, "")])
     return rows
 
@@ -91,8 +92,8 @@ def append_log(path: Path, rows: list[list]) -> int:
 
 def write_rates(pulse: dict, folder: Path, stamp: dict, licences: dict, page: dict) -> None:
     """rates.csv for download and rates.json for the page, holding the same numbers."""
-    horizons = ["1m", "3m", "6m", "12m"]
-    rows, series = [], []
+    horizons = ["m/m", "3m ann.", "6m ann.", "y/y"]
+    rows, series, quarter_rows = [], [], []
     for key, item in pulse.items():
         months = [[m, *(None if v is None else round(v, 4) for v in r.values())]
                   for m, r in item["months"].items()]
@@ -100,12 +101,17 @@ def write_rates(pulse: dict, folder: Path, stamp: dict, licences: dict, page: di
         rows += [[key, *["" if v is None else v for v in row]] for row in months]
         series.append({"id": key, "name": item["name"], "family": item["family"], "as_of": as_of,
                        "average": round(item["average"], 4),
-                       "attribution": licences["bls" if item["family"] == "cpi" else "bea"], "months": months})
-    write(folder / "rates.csv", to_csv(["series", "month", *(f"annualized_{h}" for h in horizons)], rows))
+                       "attribution": licences["bls" if item["family"] == "cpi" else "bea"], "months": months,
+                       "quarters": [[q, *(None if v is None else round(v, 4) for v in r.values())]
+                                    for q, r in item["quarters"].items()]})
+        quarter_rows += [[key, q, *["" if v is None else round(v, 4) for v in r.values()]] for q, r in item["quarters"].items()]
+    write(folder / "rates.csv", to_csv(["series", "month", *horizons], rows))
+    write(folder / "rates_quarterly.csv", to_csv(["series", "quarter", "q/q ann.", "y/y"], quarter_rows))
     write(folder / "rates.json", json.dumps({
-        **stamp, "as_of": {s["id"]: s["as_of"] for s in series}, "units": "percent, annualized",
+        **stamp, "as_of": {s["id"]: s["as_of"] for s in series},
+        "units": "percent; m/m and y/y not annualized, 3m ann. and 6m ann. annualized",
         "goal": page["goal_percent"], "reference_years": page["reference_years"],
-        "columns": ["month", *horizons], "series": series}, separators=(",", ":")) + "\n")
+        "columns": ["month", *horizons], "quarter_columns": ["quarter", "q/q ann.", "y/y"], "series": series}, separators=(",", ":")) + "\n")
 
 
 HISTORY_MONTHS = 25
@@ -139,8 +145,8 @@ def write_contributions(moved: dict, categories: dict, folder: Path, stamp: dict
                     cells = [round(stats[f], 5) for f in ("now", "usual", "gap", "low", "high")]
                     mark = int(contributions.marked(stats, page["moved"]["marker_points"]))
                     rows.append([family, result["measure"], name, group, month, *cells, stats["months"], mark])
-    fields = ["index", "measure", "component", "group", "month", "contribution", "average_prior_12",
-              "difference", "lowest_prior_12", "highest_prior_12", "months_averaged", "marked"]
+    fields = ["index", "measure", "component", "group", "month", "contribution to m/m, pp", "average of prior 12 months, pp",
+              "difference, pp", "lowest of prior 12 months, pp", "highest of prior 12 months, pp", "months averaged", "marked"]
     write(folder / "contributions.csv", to_csv(fields, rows))
     write(folder / "contributions.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
@@ -185,8 +191,8 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
         "measures": {key: {m: None if s is None else [round(s["custom"][t], 3) for t in custom]
                            for m, s in measure["months"].items()} for key, measure in spread.items()}},
         separators=(",", ":")) + "\n")
-    fields = ["series", "month", *(f"share_above_{t}" for t in thresholds), "share_3m_above_12m",
-              "categories_3m_above_12m", "coverage"]
+    fields = ["series", "month", *(f"share y/y above {t}%" for t in thresholds), "share 3m ann. above y/y",
+              "categories 3m ann. above y/y", "coverage"]
     write(folder / "breadth.csv", to_csv(fields, rows))
     write(folder / "breadth.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
@@ -222,7 +228,7 @@ def write_path(paths: dict, folder: Path, stamp: dict, licences: dict, page: dic
         rows += [[key, "history", m, "", r4(v)] for m, v in p["history"]]
         rows += [[key, f"scenario_{k}", m, pct(p["paces"][k]), r4(v)] for k, s in p["scenarios"].items() for m, v in s]
         rows += [[key, "leaving_window", m, "", r4(v)] for m, _, v in p["leaving"]]
-    write(folder / "path.csv", to_csv(["series", "line", "month", "monthly_pace_percent", "value_percent"], rows))
+    write(folder / "path.csv", to_csv(["series", "line", "month", "m/m pace", "y/y"], rows))
     write(folder / "path.json", json.dumps({
         **stamp, "as_of": {k: v["as_of"] for k, v in out.items()}, "goal": page["goal_percent"],
         "label": "Arithmetic scenarios, not forecasts", "horizons": page["path"]["horizons_months"], "measures": out}, indent=1) + "\n")
@@ -253,9 +259,9 @@ def write_gauges(result: dict, gauges: dict, folder: Path, stamp: dict, licences
                     "averaged": sorted(m for m, n in notes.items() if "average" in n),
                     "attribution": licences["bls" if family == "cpi" else "bea"]}
         rows += [[key, *("" if v is None else v for v in c)] for c in cells]
-    write(folder / "gauges.csv", to_csv(["series", "month", "annualized_3m", "change_12m"], rows))
+    write(folder / "gauges.csv", to_csv(["series", "month", "3m ann.", "y/y"], rows))
     trims = {f: categories[f]["underlying"]["trims"]["trimmed_mean"] for f in ("cpi", "pce")}
-    write(folder / "gauges.json", json.dumps({**stamp, "units": "percent, annualized", "trims": trims, "series": out},
+    write(folder / "gauges.json", json.dumps({**stamp, "units": "percent; 3m ann. annualized, y/y not", "trims": trims, "series": out},
                                              separators=(",", ":")) + "\n")
 
 
@@ -287,8 +293,7 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
         **stamp, "as_of": {"cpi": last[categories["cpi"]["aggregates"]["all_items"]["nsa"]],
                            "pce": last[categories["pce"]["aggregates"]["all_items"]["price"]]},
         "attribution": licences}, indent=2) + "\n")
-    fields = ["series", "month", "change_1m", "annualized_1m", "annualized_3m", "annualized_6m",
-              "change_12m", "note"]
+    fields = ["series", "month", "m/m", "3m ann.", "6m ann.", "y/y", "note"]
     write(folder / "underlying.csv", to_csv(fields, measures))
     write(folder / "underlying.json", json.dumps({
         **stamp, "as_of": {f: max(r["coverage"]) for f, r in result.items()},

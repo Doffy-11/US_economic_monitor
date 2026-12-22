@@ -9,8 +9,8 @@ import { published, sorted } from "../src/lib/releases.js";
 test("gauges facts line", () => {
   const file = readJson("gauges.json");
   const text = gauges.facts(file);
-  assert.match(text, /^CPI, November 2026, 12-month rate \(3-month annualized\): median \d\.\d% \(\d\.\d%\), trimmed mean/);
-  assert.match(text, /PCE, October 2026, 12-month rate/);
+  assert.match(text, /^CPI, November 2026, 12-month change \(y\/y\), with the 3-month change, annualized \(3m ann\.\) in brackets: median \d\.\d% \(\d\.\d%\), trimmed mean/);
+  assert.match(text, /PCE, October 2026, y\/y \(3m ann\.\): median/);
   assert.doesNotMatch(text, /null|NaN|undefined|–|building|fading|close to|usual/);
   assert.equal(Object.keys(file.series).length, 10);
 });

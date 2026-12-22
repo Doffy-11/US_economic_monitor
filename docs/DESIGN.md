@@ -63,7 +63,12 @@ General publication conventions; no institution's logos, colour bars, fonts or h
   restarts at 1 on each topic page (CSS counter on `main`); a reference from another page names
   the page too ("Breadth, Figure 1"). Chosen over letter prefixes (Figure B1) because each page
   has its own address and two topics start with P. It says what is shown, never what it means. The subtitle gives units and period.
-- **Under the chart:** a "Note:" line (definitions, units, sample, gaps), a "Source:" line,
+- **How to read this:** one line under the subtitle saying how to read the chart ("Above 50%
+  means more than half of core spending is accelerating"). Descriptive only, never a verdict.
+- **Under the chart:** a "Note:" of about two or three sentences on how the numbers are built
+  (measure, formula, data, adjustments, missing data), never the numbers themselves. Lists of
+  values or events (gap months, stand-in categories, large moves) go in a collapsible table
+  under the note, filtered to the selection and period shown. Then a "Source:" line,
   then "Download this view (CSV)", built in the browser from exactly what the figure shows
   (range, switches and settings), and "All data (CSV)", the pipeline's full file.
 - **Axes:** bold axis label above the y axis (or under the x axis), small gray tick labels, thin
@@ -89,7 +94,13 @@ General publication conventions; no institution's logos, colour bars, fonts or h
 
 ## Numbers and words
 
-Rates have one decimal; contributions have two, because they are small. True minus
+Rates have one decimal; contributions have two, because they are small. Rates carry the same
+short labels everywhere, in titles, axes, tables, CSV headers and controls (glossary in
+`docs/METHODS.md`, labels in `site/src/lib/labels.js`): **m/m** (change from the previous month,
+seasonally adjusted, not annualized), **3m ann.**, **6m ann.**, **y/y** and **q/q ann.** Each
+page spells a label out the first time it uses it, in its facts line: "3-month change,
+annualized (3m ann.)". A single month is always m/m, never annualized, as BLS and BEA print it.
+m/m is never drawn on an annualized scale. True minus
 sign (−1.0), months as "Nov 2026". Each section opens with one generated line of facts: numbers, months and names, no adjectives or verdicts. Judgment
 appears only in the "My read" box, written by hand, set in the serif beside a rule, signed and
 dated. It is absent, not empty, when there is no note for the latest release.

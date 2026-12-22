@@ -3,7 +3,7 @@
 
 /** All settings, by name. A name not listed here is refused, so two sections cannot share one. */
 export const NAMES = [
-  "pulse-range",
+  "pulse-range", "pulse-freq",
   "moved-index", "moved-basis", "moved-components",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom",
   "path-pace", "path-target",

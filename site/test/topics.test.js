@@ -24,25 +24,15 @@ test("old one-page links go to the right page with that page's settings only", (
   assert.deepEqual(redirect("?breadth=all&scope=ex", "#breadth"), { path: "breadth/", search: "?breadth-range=all&breadth-scope=ex" });
 });
 
-test("overview lines carry the pipeline's numbers", () => {
+test("the overview table carries the pipeline's latest rates", () => {
   const rates = readJson("rates.json");
-  const cpi = rates.series.find((s) => s.id === "cpi_core");
-  const row = cpi.months.find(([m]) => m === cpi.as_of);
-  assert.ok(overview.pulse(rates)[1].includes(`12-month ${row[4].toFixed(1)}%; 3-month annualized ${row[2].toFixed(1)}%`), overview.pulse(rates)[1]);
-  const b = readJson("breadth.json");
-  const m = b.measures.pce_core;
-  assert.ok(overview.breadth(b)[1].startsWith(`Core PCE, ${"Oct 2026"}: ${Math.round(m.months.find(([k]) => k === m.as_of)[1])}% of spending`));
-  const p = readJson("path.json");
-  assert.ok(overview.path(p)[0].includes(`${p.measures.cpi_core.required[1][2].toFixed(2)}%`));
-  const g = readJson("gauges.json");
-  assert.ok(overview.gauges(g)[0].includes(`median ${g.series.cpi_median.months.at(-1)[2].toFixed(1)}%`));
-});
-
-test("overview text states facts only", () => {
-  const text = [
-    ...overview.pulse(readJson("rates.json")), ...overview.moved(readJson("contributions.json")), ...overview.breadth(readJson("breadth.json")),
-    ...overview.path(readJson("path.json")), ...overview.gauges(readJson("gauges.json")),
-  ].join(" ");
-  assert.doesNotMatch(text, /not available|undefined|NaN/);
-  assert.doesNotMatch(text, /building|fading|mixed|steady|close to|soft|firm|faster|slower|strong|weak|usual|likely|expect|will|high|low|elevated|cool|hot/i);
+  const rows = overview.rows(rates);
+  assert.deepEqual(rows.map((r) => r.name), ["Headline CPI", "Core CPI", "Headline PCE", "Core PCE"]);
+  for (const r of rows) {
+    const s = rates.series.find((x) => x.id === r.id);
+    const [, ...latest] = s.months.find(([m]) => m === s.as_of);
+    assert.deepEqual(r.values, latest);
+    assert.equal(r.asOf, s.as_of);
+  }
+  assert.deepEqual(overview.columns(), ["mm", "ann3", "ann6", "yy"]);
 });

@@ -1,4 +1,4 @@
-series,line,month,monthly_pace_percent,value_percent
+series,line,month,m/m pace,y/y
 cpi_core,history,2024-12,,3.2381
 cpi_core,history,2025-01,,3.2584
 cpi_core,history,2025-02,,3.1174
