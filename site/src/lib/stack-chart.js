@@ -23,7 +23,7 @@ export function drawStack(rows, o) {
   const [low, high] = [Math.min(0, ...ends), Math.max(0, ...ends)];
   const pad = (high - low || 1) * 0.05;
   const dates = [data[0].start, data.at(-1).end];
-  const gap = (o.width / data.length) > 6 ? 0.75 : 0; // bars touch when there are many
+  const gap = (o.width / data.length) > 6 ? 0.75 : (o.width / data.length) < 3 ? -0.5 : 0; // many bars touch; very thin ones overlap a little, or they would look faded
   const boxes = o.parts.flatMap((_, i) => data.filter((r) => r.seg).map((r) => ({ x1: r.start, x2: r.end, y1: r.seg[i][0], y2: r.seg[i][1], i })));
   const right = o.line ? 14 + o.line.length * 7.2 : 8;
   const figure = Plot.plot({

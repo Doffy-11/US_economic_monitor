@@ -256,9 +256,16 @@ code differed, the code's value was kept and is noted.
 | Series 4, dash-dot | `--s4` | #548235 light, #9BCB7A dark |
 | Series 5, thin solid | see `figure.js` | |
 | Series 6 to 8: long dash, dash-dot-dot, thin with round marks | `--s6`, `--s7`, `--s8` | #A02FC0, #8C2F3E, #0A8FBA light; #C07BE8, #EA6078, #35A7BD dark. Chart builder only: hue alone does not separate all eight, so dash, weight and marks always differ too |
+| Parts of a stacked bar | `--part1` to `--part3` | #1F4E79, #C55A11, #0A8FBA light; #3F78C0, #E08A50, #7FD0D8 dark. Checked for color blindness, every pair; a thin gap separates the parts, and a legend above the chart names them. On Goods, housing and services each part keeps its color as a line |
 | By month: above 2%, 3%, 5%; falling | `--warm-soft`, `--warm-mid`, `--warm-strong`, `--cool-soft` | light #FBE2CF, #F5C29C, #ECA06A, #D9E7F4; dark #3F2A1C, #6E4220, #9A5420, #1F3550. Text on them is `--ink`: at least 7.6:1 light and 4.7:1 dark |
 
 ## Shared components
+
+- **Monthly chart (`TimeFigure.astro`, `lib/time-figure.js`):** title, unit, legend, readout, crosshair,
+  numbers table and CSV for Goods, housing and services, Supply and demand, and Expectations.
+  Stacked bars (`lib/stack-chart.js`) start at zero, with pieces below zero under the line. The
+  last two pages hold more than one chart, under one period setting.
+- **A dash has a reason:** in the CPI breakdown, on the cell, in the panel and in a list under the table.
 
 Each is built once and used on every page that needs it.
 

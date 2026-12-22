@@ -5,7 +5,7 @@ on the site is written for readers (`site/content/methods.md`); keep the two in 
 formula and known limitation in both.
 
 Every number the site calculates is arithmetic on published indexes and weights. No statistical
-model is estimated. Some Federal Reserve Bank series shown on All measures come from the Banks'
+model is estimated. Some Federal Reserve Bank series shown on this site come from the Banks'
 own models; they are shown as published and never enter our calculations. Component lists, trims
 and weight sources are in `config/categories.yaml`; tolerances and known gaps are in
 `config/sources.yaml`.
@@ -414,7 +414,7 @@ rates):
 
 ## Federal Reserve Bank and Treasury series
 
-Shown on All measures under each publisher's terms (`config/sources.yaml`, `licences`), with the
+Shown on All measures, Supply and demand, Expectations and in the Chart builder under each publisher's terms (`config/sources.yaml`, `licences`), with the
 credit those terms ask for, and outside this site's CC BY license. Each file is fetched from the
 publisher's own site, never from FRED, kept as received in `data/raw/<source>/<date>/`, and read
 by `pipeline/fetch/external.py`:
