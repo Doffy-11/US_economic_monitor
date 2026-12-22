@@ -8,7 +8,7 @@ import { movedComponents, movedGroups } from "./tables.js";
 import * as url from "./url.js";
 import { DEFAULT_RANGE, dateControl, span, valid, within } from "./ranges.js";
 import { el, onWidth, reports } from "./svg.js";
-import { fillRows } from "./table-ui.js";
+import { fillRows, showFailed, showLoading } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
 import { addLink } from "./builder-view.js";
@@ -126,7 +126,8 @@ let loading = null;
 function loadHistory() {
   loading ??= fetch(`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}data/contributions-history.json`)
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-    .then((data) => (history = data));
+    .then((data) => (history = data))
+    .catch((e) => { loading = null; throw e; }); // a failed load is forgotten, so Retry fetches again
   return loading;
 }
 
@@ -227,8 +228,8 @@ function drawHistory() {
   if (id) byId("moved-add").href = addLink(import.meta.env.BASE_URL.replace(/\/?$/, "/"), id, "mm");
   if (!state.item) return holder.replaceChildren();
   if (!history) {
-    byId("moved-history-readout").textContent = "Loading…";
-    loadHistory().then(drawHistory, () => (byId("moved-history-readout").textContent = "Could not load the history."));
+    showLoading(holder, "the history");
+    loadHistory().then(drawHistory, () => showFailed(holder, drawHistory, "the history"));
     return;
   }
   const all = text.itemHistory(history, KEY(), state.item);
