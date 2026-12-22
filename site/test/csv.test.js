@@ -68,7 +68,7 @@ test("Breadth: shares by month equal the pipeline's, for the range shown", () =>
     const f = tables.breadthFaster(m, file.thresholds, s);
     const narrow = tables.breadthAbove(m, file.thresholds, span("2021-01_2022-12", m.months[0][0], m.as_of));
     assert.deepEqual([narrow.rows[0][0], narrow.rows.at(-1)[0], narrow.rows.length], ["2021-01", "2022-12", 24]);
-    for (const r of f.rows) assert.deepEqual(r.slice(1), source[r[0]].slice(file.thresholds.length));
+    for (const r of f.rows) assert.deepEqual(r.slice(1), source[r[0]].slice(file.thresholds.length, file.thresholds.length + 2));
   }
 });
 

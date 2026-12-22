@@ -11,7 +11,7 @@ from pipeline import config
 from pipeline.export import processed
 from pipeline.fetch import bea, bls, fed_csv, fred
 from pipeline.fetch.common import FetchError, RawStore, redact_all
-from pipeline.measures import breadth, contributions, pce_breakdown, rates, splits, trimmed
+from pipeline.measures import alternatives as alt_measures, breadth, contributions, pce_breakdown, rates, splits, trimmed
 from pipeline.measures import path as scenarios
 from pipeline.validate import published_changes, raw, structure
 
@@ -68,7 +68,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
         structure.sums(data, sources, categories),
         published_changes.run(data, sources),
     ]
-    result = pulse = moved = spread = paths = gauges = breakdown = None
+    result = pulse = moved = spread = paths = gauges = breakdown = alternatives = None
     page = config.load("page")
     if checks[1]["status"] == "pass":  # every series is present
         result = trimmed.compute(data, sources, categories)
@@ -86,6 +86,8 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
         checks.append(pce_breakdown.check(data, categories))
         if checks[-1]["status"] == "pass":
             breakdown = pce_breakdown.compute(data, categories)
+            alt = alt_measures.compute(data, categories, result["pce"]["series"])
+            alternatives = (alt, alt_measures.custom_inputs(data, categories, alt["as_of"]))
         checks.append(compare(sources, result, refresh, offline=not update))
     good = all(c["status"] in ("pass", "skipped") for c in checks)
     now = datetime.now(UTC)
@@ -115,7 +117,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
     if update and good:
         logged = processed.export(
             data, result, pulse, moved, spread, paths, gauges, config.load("release_calendar"), page, published_changes.earlier_prints(data, sources), sources, categories,
-            config.PROCESSED_DIR, config.VALIDATION_DIR / "revisions.csv", now, breakdown,
+            config.PROCESSED_DIR, config.VALIDATION_DIR / "revisions.csv", now, breakdown, alternatives,
         )
         print(f"export: data/processed/ written, {logged} rows added to the revision log")
     print(f"report: {path.relative_to(config.ROOT)}")

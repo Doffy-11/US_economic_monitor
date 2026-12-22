@@ -44,14 +44,19 @@ export function movedComponents(m, all) {
   return { name: slug("moved-components", label(m), m.as_of, all && "all"), columns: movedColumns, rows: componentRows(m, all).map(movedRow) };
 }
 
-export function breadthAbove(m, thresholds, span, extra = null) {
-  const rows = breadthRows(m, thresholds).filter((r) => within(span)(r.month));
-  const columns = ["month", ...thresholds.map((t) => `share y/y above ${t}%`)];
-  if (extra) columns.push(`share y/y above ${extra.threshold}%`);
+/** Exactly what the threshold view shows: spending or counted shares, or contributions. */
+export function breadthAbove(m, thresholds, span, extra = null, s = { weight: "spending", show: "share" }, more = null) {
+  const rows = breadthRows(m, thresholds, more).filter((r) => within(span)(r.month));
+  const equal = s.weight === "equal";
+  const contribution = s.show === "contribution";
+  const head = (t) => (contribution ? `contribution of categories with y/y above ${t}%, pp${equal ? " (counted equally)" : ""}` : `share of ${equal ? "categories" : "spending"} y/y above ${t}%`);
+  const columns = ["month", ...thresholds.map(head)];
+  if (extra) columns.push(head(extra.threshold));
+  const pickRow = (r) => (contribution ? (equal ? r.contribCount : r.contrib) : equal ? r.counts : r.shares) ?? thresholds.map(() => null);
   return {
-    name: slug("breadth-above", m.family, m.scope, span.id, extra && `custom-${extra.threshold}`),
+    name: slug(contribution ? "breadth-contribution" : "breadth-above", m.family, m.scope, equal && "counted", span.id, extra && `custom-${extra.threshold}`),
     columns,
-    rows: rows.map((r) => [r.month, ...r.shares, ...(extra ? [extra.values[r.month] ?? null] : [])]),
+    rows: rows.map((r) => [r.month, ...pickRow(r), ...(extra ? [extra.values[r.month] ?? null] : [])]),
   };
 }
 

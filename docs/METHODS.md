@@ -89,6 +89,16 @@ Covers core CPI and core PCE, and both excluding shelter.
   under the chart.
   CPI 3-month rates are seasonally adjusted where BLS publishes an adjusted index; 12-month CPI
   rates are not adjusted.
+- **Count (page setting):** weighted by spending (default), or counted equally: the number of
+  categories above the threshold out of all categories with a y/y that month.
+- **Show (page setting):** the share above each threshold (default), or the contribution of the
+  categories above it to the covered spending's y/y, in percentage points: the sum of share of
+  the spending covered times y/y, or, counted equally, the sum of y/y divided by the number of
+  categories. All categories together give the covered spending's weighted (or simple average)
+  y/y, close to but not the published core rate. Added so a reader can see how much of inflation,
+  not only how much of spending, comes from fast-rising categories. The check covers both:
+  counted shares stay between 0 and 100%, and both fall as the threshold rises, since every
+  threshold is above zero. These columns load only when the setting is first changed.
 - **Owners' equivalent rent (CPI):** split into its four published regions, as for our median
   CPI, so that no single item is a third of core. Each region's weight is the national weight
   times its share, solved from the published indexes. Regional indexes are not seasonally
@@ -212,6 +222,27 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   parts give it exactly; energy is within 0.05. A few small rows with very large price swings
   (fuel oil; spending in the United States by nonresidents, a "Less:" line) do not add up
   closely to their parts: 16 of 111 parents are more than 0.1 point off.
+
+## Alternative measures
+
+Eighteen ways to measure PCE inflation, defined in `config/categories.yaml` (`pce_alternatives`)
+and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's rates and normal.
+
+- **Published by BEA and parts:** Table 2.4.4U lines, as published.
+- **Leave more out** (core excluding housing, health care, or both) and core services
+  excluding housing: a published total with lines taken out by spending share at the start of
+  each window, `(change of total − Σ sᵢ·change of line i) / (1 − Σ sᵢ)`, on cumulative changes,
+  then annualized. We take the lines out of the published total rather than re-adding all the
+  remaining parts, so that the result stays as close as possible to BEA's chained index.
+- **Median and trimmed mean:** the existing calculation (see "Median and trimmed mean", PCE):
+  monthly values, compounded over 3, 6 and 12 months.
+- **Make your own** (in the page): the same arithmetic on every line of the PCE breakdown. It
+  starts from published PCE, or from PCE excluding food, excluding energy or core PCE when food,
+  energy or both are left out, so that leaving nothing out gives published PCE and leaving out
+  food and energy gives published core PCE exactly. "Less:" lines enter with a negative share.
+  The page's tests compare it with the pipeline for core excluding housing, health care and
+  both, and for the published starting points. Its normal is the mean of its y/y over 2016–2019.
+- **Normal:** each measure's mean y/y over 2016–2019; on m/m, its monthly equivalent.
 
 ## Words on the page
 

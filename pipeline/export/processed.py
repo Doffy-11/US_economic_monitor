@@ -192,8 +192,9 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
     for key, measure in spread.items():
         def cells(s):
             if s is None:
-                return [None] * (len(thresholds) + 2)
-            return [*s["shares"], s["above"], s["count_above"]]
+                return [None] * (4 * len(thresholds) + 2)
+            # the first columns keep their place; counted shares and contributions follow
+            return [*s["shares"], s["above"], s["count_above"], *s["counts"], *s["contrib"], *s["contrib_count"]]
         months = [[m, *(None if v is None else round(v, 3) for v in cells(s))] for m, s in measure["months"].items()]
         as_of = max(m for m, s in measure["months"].items() if s)
         latest = measure["months"][as_of]
@@ -220,10 +221,16 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
     write(folder / "breadth_custom.json", json.dumps({
         **stamp, "units": "percent of spending covered", "thresholds": custom,
         "measures": {key: {m: None if s is None else [round(s["custom"][t], 3) for t in custom]
-                           for m, s in measure["months"].items()} for key, measure in spread.items()}},
+                           for m, s in measure["months"].items()} for key, measure in spread.items()},
+        # counted shares and contributions, the same way
+        **{kind: {key: {m: None if s is None else [round(s[own][t], 3) for t in custom]
+                        for m, s in measure["months"].items()} for key, measure in spread.items()}
+           for kind, own in (("counts", "custom_counts"), ("contrib", "custom_contrib"), ("contrib_count", "custom_contrib_count"))}},
         separators=(",", ":")) + "\n")
     fields = ["series", "month", *(f"share y/y above {t}%" for t in thresholds), "share 3m ann. above y/y",
-              "categories 3m ann. above y/y", "coverage"]
+              "categories 3m ann. above y/y", *(f"categories y/y above {t}%" for t in thresholds),
+              *(f"contribution of categories above {t}%, pp" for t in thresholds),
+              *(f"contribution counting categories equally, above {t}%, pp" for t in thresholds), "coverage"]
     write(folder / "breadth.csv", to_csv(fields, rows))
     write(folder / "breadth.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
@@ -353,12 +360,33 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
     write(folder / "pce_breakdown.csv", to_csv(fields, csv_rows))
 
 
+def write_alternatives(alt: dict, custom: dict, folder: Path, stamp: dict, licences: dict) -> None:
+    """pce_alternatives.json (latest values), its monthly history for the panel, the inputs of
+    "Make your own", and pce_alternatives.csv."""
+    r4 = lambda v: None if v is None else round(v, 4)  # noqa: E731
+    every = sorted({m for g in alt["groups"] for r in g["rows"] for h in r["history"].values() for m in h})
+    groups, history, csv_rows = [], {}, []
+    for g in alt["groups"]:
+        rows = []
+        for r in g["rows"]:
+            rows.append({k: r[k] for k in ("id", "name", "explain", "source")} | {
+                "normal": r4(r["normal"]), "normals": {k: r4(v) for k, v in r["normals"].items()}, "rate": {k: r4(v) for k, v in r["latest"].items()}})
+            history[r["id"]] = {k: [None if h.get(m) is None else round(h[m], 3) for m in every] for k, h in r["history"].items()}
+            csv_rows.append([g["label"], r["id"], r["name"], *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r4(r["normal"]), r["source"]])
+        groups.append({"id": g["id"], "label": g["label"], "rows": rows})
+    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "groups": groups}, indent=1) + "\n")
+    write(folder / "pce_alternatives_history.json", json.dumps({"as_of": alt["as_of"], "months": every, "rows": history}, separators=(",", ":")) + "\n")
+    items = {k: [[s, None if c is None else round(c, 9)] for s, c in v] for k, v in custom["items"].items()}
+    write(folder / "pce_custom.json", json.dumps({**custom, "items": items}, separators=(",", ":")) + "\n")
+    write(folder / "pce_alternatives.csv", to_csv(["group", "id", "measure", "m/m", "3m ann.", "6m ann.", "y/y", "normal y/y 2016-2019", "source"], csv_rows))
+
+
 def display_name(name: str) -> str:
     """BEA's description without its cross-reference numbers: "Tires (58)" -> "Tires"."""
     return re.sub(r"\s*\((?:parts? of |[0-9])[^)]*\)", "", name).strip()
 
 
-def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, earlier, sources, categories, folder: Path, log: Path, now, breakdown=None) -> int:
+def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, earlier, sources, categories, folder: Path, log: Path, now, breakdown=None, alternatives=None) -> int:
     indexes, measures = index_rows(data, sources, categories), underlying_rows(result)
     today = now.date().isoformat()
     changed = revisions(read(folder / "indexes.csv"), indexes, today)
@@ -395,4 +423,6 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
     write_contributions(moved, categories, folder, stamp, licences, page)
     if breakdown is not None:
         write_breakdown(breakdown, categories, folder, stamp, licences, page)
+    if alternatives is not None:
+        write_alternatives(*alternatives, folder, stamp, licences)
     return count

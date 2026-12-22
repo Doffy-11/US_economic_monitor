@@ -1246,3 +1246,42 @@ pce_breakdown:
     371: "PCE energy goods and services"
     374: "PCE excluding food and energy"
     375: "PCE goods excluding food and energy"
+
+# Alternative measures page: other ways to measure PCE inflation, in five groups. Lines are
+# BEA Table 2.4.4U (prices) and 2.4.5U (spending). "out" rows take lines out of `base` by
+# spending share at the start of each window; "trimmed" rows use our median and trimmed mean.
+pce_alternatives:
+  groups:
+    - id: published
+      label: Published by BEA
+      rows:
+        - {id: pce, line: 1, name: PCE, explain: "All consumer spending."}
+        - {id: core, line: 374, name: Core PCE, explain: "Without food and energy, whose prices swing most."}
+        - {id: ex_food, line: 372, name: PCE excluding food, explain: "Without food and drink bought for home."}
+        - {id: ex_energy, line: 373, name: PCE excluding energy, explain: "Without gasoline, fuel oil, electricity and gas."}
+        - {id: market, line: 377, name: Market-based PCE, explain: "Only prices paid in markets: leaves out prices BEA imputes, such as for free bank services."}
+        - {id: market_core, line: 402, name: Market-based core PCE, explain: "Market-based PCE without food and energy."}
+    - id: parts
+      label: Parts
+      rows:
+        - {id: goods, line: 2, name: Goods, explain: "Things people buy, from cars to food."}
+        - {id: durables, line: 3, name: Durable goods, explain: "Goods that last three years or more, such as cars and furniture."}
+        - {id: nondurables, line: 72, name: Nondurable goods, explain: "Goods used up quickly, such as food, gasoline and medicine."}
+        - {id: services, line: 150, name: Services, explain: "Everything that is not a good: rent, health care, travel, finance."}
+        - {id: core_goods, line: 375, name: Core goods, explain: "Goods without food and energy."}
+        - {id: housing, line: 153, name: Housing, explain: "Rents, and the rent owners would pay themselves."}
+        - {id: services_ex_housing, base: 376, out: [153], name: Core services excluding housing, explain: "Services without energy and housing."}
+    - id: less
+      label: Leave more out
+      rows:
+        - {id: core_ex_housing, base: 374, out: [153], name: Core PCE excluding housing, explain: "Core without rents, which move slowly."}
+        - {id: core_ex_health, base: 374, out: [172], name: Core PCE excluding health care, explain: "Core without health care, whose prices are partly set by government programmes."}
+        - {id: core_ex_both, base: 374, out: [153, 172], name: Core PCE excluding housing and health care, explain: "Core without both."}
+    - id: middle
+      label: The middle
+      rows:
+        - {id: median, trimmed: pce_median, name: Median PCE, explain: "Each month, the price change in the middle of spending, when all components are ranked by their change."}
+        - {id: trimmed, trimmed: pce_trimmed_mean, name: Trimmed-mean PCE, explain: "Each month, the average change after leaving out the components with the largest and smallest changes."}
+  # Make your own: published aggregates used as the starting point when food, energy or both
+  # are left out, so that leaving nothing out gives published PCE exactly.
+  custom_bases: {"": 1, "73": 372, "371": 373, "73,371": 374}

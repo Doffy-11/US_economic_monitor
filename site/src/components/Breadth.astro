@@ -15,8 +15,10 @@ const payload = {
   custom_range: file.custom_range,
   move_points: file.move_points,
   measures: Object.fromEntries(ids.map((id) => {
-    const { components, attribution, ...rest } = file.measures[id];
-    return [id, { ...rest, top: { name: components[0].name, share: components[0].share } }];
+    const { components, attribution, months, ...rest } = file.measures[id];
+    // only the default view's columns; counted shares and contributions load when asked for
+    const cut = file.thresholds.length + 3;
+    return [id, { ...rest, months: months.map((r) => r.slice(0, cut)), top: { name: components[0].name, share: components[0].share } }];
   })),
 };
 const m = file.measures.pce_core;
@@ -25,6 +27,8 @@ const choices = {
   view: Object.entries(text.VIEWS),
   family: [["pce", "PCE"], ["cpi", "CPI"]],
   scope: [["core", "Core"], ["core_ex_shelter", "Core excluding shelter"]],
+  weight: Object.entries(text.WEIGHTS),
+  show: Object.entries(text.SHOWS),
 };
 ---
 <section id="breadth" class="topic-page">
@@ -33,10 +37,12 @@ const choices = {
   <MyRead section="breadth" release={release} />
 
   <div class="chart-panel">
-    <Toolbar id="breadth-settings" selected={{ view: "above", family: "pce", scope: "core" }} more={true} controls={[
+    <Toolbar id="breadth-settings" selected={{ view: "above", family: "pce", scope: "core", weight: "spending", show: "share" }} more={true} controls={[
       { key: "view", label: "View", options: choices.view, kind: "select" },
       { key: "family", label: "Index", options: choices.family },
       { key: "scope", label: "Spending", options: choices.scope },
+      { key: "weight", label: "Count", options: choices.weight },
+      { key: "show", label: "Show", options: choices.show },
     ]}>
       <div class="tool" id="breadth-custom-setting" slot="more">
         <label class="tool-name" for="breadth-custom">Your threshold</label>

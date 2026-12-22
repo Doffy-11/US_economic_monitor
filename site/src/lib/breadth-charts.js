@@ -1,7 +1,7 @@
 // Draws the breadth charts for the chosen index and scope: shares above each threshold, and the
 // share with 3m ann. above y/y. The switches are kept in the address.
 import * as Plot from "@observablehq/plot";
-import { coverageRows, customShares, moveRows, name, percent, rows, viewHowto, viewNote, viewReading, viewTitle } from "./breadth.js";
+import { coverageRows, customKind, customShares, moveRows, name, percent, pick, rows, valueText, viewHowto, viewNote, viewReading, viewTitle, wording } from "./breadth.js";
 import { fillRows } from "./rate-chart.js";
 import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
@@ -25,7 +25,24 @@ const state = {
   family: url.get("breadth-index", ["cpi", "pce"], "pce"),
   scope: url.get("breadth-scope", ["core", "ex"], "core") === "ex" ? "core_ex_shelter" : "core",
   custom: (() => { const v = url.get("breadth-custom", allowed, null); return v === null ? null : Number(v); })(),
+  weight: url.get("breadth-weight", ["spending", "equal"], "spending"),
+  show: url.get("breadth-show", ["share", "contribution"], "share"),
 };
+
+/* ---- Counted shares and contributions: loaded the first time Count or Show is changed ---- */
+
+let moreFile = null;
+let moreLoading = null;
+const needsMore = () => state.weight === "equal" || (state.view === "above" && state.show === "contribution");
+function loadMore() {
+  moreLoading ??= fetch(`${import.meta.env.BASE_URL}data/breadth-more.json`.replace("//", "/"))
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .then((data) => {
+      moreFile = data;
+      redraw();
+    });
+  return moreLoading;
+}
 
 /* ---- The reader's threshold: its shares are loaded the first time it is used ---- */
 
@@ -39,7 +56,7 @@ function loadCustom() {
 }
 const byId = (id) => document.getElementById(id);
 
-function chart(holder, data, lines, label, refs = [0, 100]) {
+function chart(holder, data, lines, label, refs = [0, 100], domain = [0, 100], fmt = percent) {
   const width = Math.max(260, Math.floor(holder.clientWidth));
   const latest = data.findLast((r) => lines.some((l) => r[l.key] !== null));
   const items = lines.map((l, i) => ({ ...l, ...fig.SERIES[i] }));
@@ -48,11 +65,11 @@ function chart(holder, data, lines, label, refs = [0, 100]) {
   // Lines are named at their ends; one line shows its value there instead.
   const ends = items.length > 1
     ? fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]), 13, 8, true)
-    : (index, { y }, values, d) => el("text", { x: d.width - d.marginRight + 8, y: y(latest[items[0].key]), dy: "0.35em", fill: "var(--ink)", "text-anchor": "start", "font-size": 13 }, percent(latest[items[0].key]));
+    : (index, { y }, values, d) => el("text", { x: d.width - d.marginRight + 8, y: y(latest[items[0].key]), dy: "0.35em", fill: "var(--ink)", "text-anchor": "start", "font-size": 13 }, fmt(latest[items[0].key]));
   const figure = Plot.plot({
     width, height: 380, marginLeft: 0, marginRight: items.length > 1 ? 96 : 48, marginTop: 16, marginBottom: 28, style: fig.chartStyle, ariaLabel: label,
     x: { type: "utc", domain: dates, label: null },
-    y: { domain: [0, 100], label: null },
+    y: { domain, label: null },
     marks: [
       fig.timeAxis13(dates, month), fig.grid((d) => d), fig.baseline(),
       fig.reference(refs),
@@ -64,7 +81,7 @@ function chart(holder, data, lines, label, refs = [0, 100]) {
   });
   holder.querySelector(".plot").replaceChildren(figure);
   const readout = holder.querySelector(".readout");
-  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label} ${percent(r[l.key])}`).join(", ")}`;
+  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label} ${fmt(r[l.key])}`).join(", ")}`;
   readout.textContent = say(latest);
   figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? latest)));
 }
@@ -78,31 +95,43 @@ function draw(span) {
   url.set("breadth-view", state.view, "above");
   url.set("breadth-index", state.family, "pce");
   url.set("breadth-scope", state.scope === "core" ? "core" : "ex", "core");
+  url.set("breadth-weight", state.weight, "spending");
+  url.set("breadth-show", state.show, "share");
   const key = `${state.family}_${state.scope}`;
   const m = page.measures[key];
   const above = state.view === "above";
-  const custom = above && state.custom !== null && customFile ? customShares(customFile, key, state.custom) : null;
+  // until the counted shares or contributions arrive, the spending shares stay on screen
+  const s = needsMore() && !moreFile ? { view: state.view, weight: "spending", show: "share" } : { ...state };
+  if (needsMore() && !moreFile) loadMore();
+  const more = moreFile ? moreFile.measures[key] : null;
+  const custom = above && state.custom !== null && customFile ? customShares(customFile, key, state.custom, customKind(s)) : null;
   const extra = custom ? { threshold: state.custom, values: custom } : null;
-  const data = rows(m, T).filter((r) => within(span)(r.month)).map((r) => ({
-    ...r, date: toDate(r.month), ...Object.fromEntries(T.map((t, i) => [`t${i}`, r.shares[i]])),
-    ...(custom ? { custom: custom[r.month] ?? null } : {}),
-  }));
+  const data = rows(m, T, more).filter((r) => within(span)(r.month)).map((r) => {
+    const v = pick(r, s);
+    return { ...r, date: toDate(r.month), ...Object.fromEntries(T.map((t, i) => [`t${i}`, v?.[i] ?? null])), faster: v?.[0] ?? null, ...(custom ? { custom: custom[r.month] ?? null } : {}) };
+  });
+  const words = wording(m, s);
+  const contribution = above && s.show === "contribution";
+  const fmt = (v) => valueText(v, s);
   byId("breadth-custom-setting").hidden = !above;
   byId("breadth-settings").querySelector(".more-options").hidden = !above;
   sync([...(custom ? [`threshold ${state.custom}%`] : []), `${month(span.from)} to ${month(span.to)}`]);
-  byId("breadth-title").textContent = viewTitle(m, state.view, T, custom ? state.custom : null);
-  byId("breadth-subtitle").textContent = `Percent of core spending, monthly, ${month(span.from)} to ${month(span.to)}.`;
-  byId("breadth-reading").textContent = viewReading(m, T, state.view, span.from, span.to, extra).join(" ");
-  byId("breadth-howto").textContent = viewHowto(state.view);
-  byId("breadth-note").textContent = viewNote(state.view);
+  byId("breadth-title").textContent = viewTitle(m, state.view, T, custom ? state.custom : null, s);
+  byId("breadth-subtitle").textContent = `${state.view === "faster" && s.weight === "equal" ? `Percent of ${name(m).replace("Core", "core")} categories, monthly` : words.unit}, ${month(span.from)} to ${month(span.to)}.`;
+  byId("breadth-reading").textContent = viewReading(m, T, state.view, span.from, span.to, extra, s, more).join(" ");
+  byId("breadth-howto").textContent = viewHowto(state.view, s);
+  byId("breadth-note").textContent = viewNote(state.view, s);
+  byId("breadth-settings").querySelector('[data-setting="show"]').hidden = !above;
   byId("breadth-source").textContent = m.family === "cpi" ? "U.S. Bureau of Labor Statistics" : "U.S. Bureau of Economic Analysis";
   if (above) {
     const lines = T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%` }));
     if (custom) lines.push({ key: "custom", label: `above ${state.custom}%` });
-    chart(byId("breadth-chart"), data, lines, `${viewTitle(m, "above", T, custom ? state.custom : null)}; the numbers are in the CSV file`);
-    register("breadth-view", () => breadthAbove(m, T, span, extra));
+    // contributions: from zero to the largest value shown, in whole points
+    const top = contribution ? Math.max(1, Math.ceil(Math.max(...data.flatMap((r) => [...T.map((t, i) => r[`t${i}`]), r.custom ?? null]).filter((v) => v !== null)))) : 100;
+    chart(byId("breadth-chart"), data, lines, `${viewTitle(m, "above", T, custom ? state.custom : null, s)}; the numbers are in the CSV file`, contribution ? [0] : [0, 100], [0, top], fmt);
+    register("breadth-view", () => breadthAbove(m, T, span, extra, s, more));
   } else {
-    chart(byId("breadth-chart"), data, [{ key: "above", label: "3m ann. above y/y" }], `${viewTitle(m, "faster", T)}; the numbers are in the CSV file`, [0, 50, 100]);
+    chart(byId("breadth-chart"), data, [{ key: "faster", label: "3m ann. above y/y" }], `${viewTitle(m, "faster", T, null, s)}; the numbers are in the CSV file`, [0, 50, 100]);
     register("breadth-view", () => breadthFaster(m, T, span));
   }
   const moves = moveRows(m, span.from, span.to);
