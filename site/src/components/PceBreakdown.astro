@@ -21,6 +21,7 @@ Object.assign(s, { month: file.as_of, pto: file.as_of, pfrom: view.monthRange(al
 const idx = view.index(payload.rows);
 const opts = (o) => Object.entries(o);
 const starts = view.STARTS.map((id) => [id, view.startName(idx, id)]);
+import Method from "./Method.astro";
 ---
 <section id="breakdown" class="topic-page">
   <h2>PCE breakdown</h2>
@@ -56,7 +57,7 @@ const starts = view.STARTS.map((id) => [id, view.startName(idx, id)]);
       <figure class="main-figure">
         <h3 id="breakdown-title">{view.startName(idx, s.from)}: {view.RATES[s.rate]}, share of spending and {view.BARS[s.bar].toLowerCase()}</h3>
         <p class="subtitle"><span id="breakdown-subtitle">Percent; contributions in percentage points of PCE. {month(file.as_of)}.</span></p>
-        <p class="legend" id="breakdown-legend" hidden><span class="swatch tone-above"></span> <span id="legend-above">{view.legend(file, s.rate).above}</span> <span class="swatch tone-falling"></span> <span id="legend-falling">{view.legend(file, s.rate).falling}</span> <span class="swatch tone-none"></span> <span id="legend-between">{view.legend(file, s.rate).between}</span></p>
+        <p class="legend" id="breakdown-legend" hidden><span id="breakdown-shades">{view.shades(file, s.rate).map((x) => <><span class="legend-item"><span class={`swatch tone-${x.tone}`}></span> {x.text}</span> </>)}</span><span class="legend-item"><span class="swatch tone-falling"></span> <span id="legend-falling">{view.legend(file, s.rate).falling}</span></span> <span class="legend-item"><span class="swatch tone-none"></span> <span id="legend-between">{view.legend(file, s.rate).between}</span></span><span id="legend-above" hidden></span></p>
         <div class="scroll breakdown-scroll">
           <table class="breakdown-table" id="breakdown-table">
             <thead></thead>
@@ -71,6 +72,7 @@ const starts = view.STARTS.map((id) => [id, view.startName(idx, id)]);
     <aside class="detail" id="breakdown-detail" aria-labelledby="detail-title" hidden>
       <div class="detail-head">
         <h3 id="detail-title"></h3>
+        <p class="origin"><a id="detail-origin" href={`${base}methods/#data-sources`}>Published by the U.S. Bureau of Economic Analysis</a></p>
         <button type="button" class="detail-close" id="detail-close" aria-label="Close the category panel">Close</button>
       </div>
       <p class="detail-trail" id="detail-trail"></p>
@@ -96,9 +98,9 @@ const starts = view.STARTS.map((id) => [id, view.startName(idx, id)]);
   <div class="below">
     <p class="howto"><b>How to read this:</b> Each row is a category of consumer spending, and its parts add up to it. A bar shows how much the category adds to PCE inflation. Choose a row to see its history.</p>
     <div class="fine">
-      <p class="note"><b>Note:</b> Rates come from each category’s own BEA price index; m/m and y/y are not annualized. On m/m, the {file.goal}% reference is drawn at the monthly pace that compounds to {file.goal}% a year. A contribution is the category’s share of PCE spending at the start of the window times its rate; the share column shows that share, so share times rate gives the contribution up to rounding; lines BEA labels “Less:” enter with a negative share. Core services excluding housing shows BEA's published rate (Table 2.8.4, PCE services excluding energy and housing); its contribution is our calculation, from core services with housing taken out by spending share, so for that row share times rate differs slightly from the contribution. BEA’s totals are chained indexes, so adding the parts’ contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p>
       <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and {file.tables.spending}; contributions are our calculation.</p>
       <p class="csv"><a href={`${base}data/pce-breakdown.csv`} download>All data (CSV)</a></p>
+      <Method><p>Rates come from each category’s own BEA price index; m/m and y/y are not annualized. On m/m, the {file.goal}% reference is drawn at the monthly pace that compounds to {file.goal}% a year. A contribution is the category’s share of PCE spending at the start of the window times its rate; the share column shows that share, so share times rate gives the contribution up to rounding; lines BEA labels “Less:” enter with a negative share. Core services excluding housing shows BEA's published rate (Table 2.8.4, PCE services excluding energy and housing); its contribution is our calculation, from core services with housing taken out by spending share, so for that row share times rate differs slightly from the contribution. BEA’s totals are chained indexes, so adding the parts’ contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p></Method>
     </div>
   </div>
 

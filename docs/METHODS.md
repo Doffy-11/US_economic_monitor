@@ -1,8 +1,14 @@
 # Methods
 
-Everything here is arithmetic on published indexes and weights. No statistical model is
-estimated. Component lists, trims and weight sources are in `config/categories.yaml`;
-tolerances and known gaps are in `config/sources.yaml`.
+The developer reference: files, settings, checks and the history of changes. The Methods page
+on the site is written for readers (`site/content/methods.md`); keep the two in step, with every
+formula and known limitation in both.
+
+Every number the site calculates is arithmetic on published indexes and weights. No statistical
+model is estimated. Some Federal Reserve Bank series shown on All measures come from the Banks'
+own models; they are shown as published and never enter our calculations. Component lists, trims
+and weight sources are in `config/categories.yaml`; tolerances and known gaps are in
+`config/sources.yaml`.
 
 ## Glossary
 
@@ -204,12 +210,15 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
 - **Change from last month.** This month's contribution minus last month's, at the same rate
   (each with its own start-of-window share).
 - **2% reference.** A thin line at 2% (`goal_percent` in `config/page.yaml`) on the panel's
-  time series and on the Alternative measures strips. On m/m it is drawn at the monthly pace
+  time series and on All measures. On m/m it is drawn at the monthly pace
   that compounds to 2% a year, (1.02)^(1/12) − 1, about 0.17%, and labeled "2% a year". The
   Fed's 2% target is for total PCE over 12 months, not for each category: the page says the
   line is a reference.
-- **By month colors.** Light orange when the rate is above the 2% reference for that rate (the
-  same monthly pace on m/m); light blue when prices fell (rate below zero); no color in between.
+- **By month colors.** Three shades of orange for rates above 2%, 3% and 5% a year
+  (`shade_percent` in `config/page.yaml`; on m/m, the monthly paces that compound to each,
+  exported as `shades`); light blue when prices fell (rate below zero); no color from 0 to 2%.
+  Each cell is compared as displayed. Changed in December 2026 from one shade (above 2%), so
+  that faster rates stand out; the same on All measures.
 - **Category panel.** Every month of the row at the table's rate, with the 2% reference.
 - **Any month.** The table can show any past month. The page rebuilds it from the history file
   (each row's rates and share of PCE spending by month, six decimals): rate, share at the start
@@ -234,10 +243,11 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   (fuel oil; spending in the United States by nonresidents, a "Less:" line) do not add up
   closely to their parts: 16 of 111 parents are more than 0.1 point off.
 
-## All measures (formerly Alternative measures)
+## All measures
 
 The table shows any month (from the measures' monthly history) or a run of up to twelve months
-at y/y or m/m. Rows sort by group, by latest release (the index released most recently first) or
+at y/y or m/m. By month ends by default at the latest month with CPI or PCE data; a market series
+can run a month ahead, and that month stays selectable. Rows sort by group, by latest release (the index released most recently first) or
 by any rate. An optional column gives each measure's mean y/y over 2016–2019 (`average_years`
 in `config/categories.yaml`), off by default. A value that cannot be computed shows a dash and
 the reason: the month was not published, the rate needs a month that was not, or the series
@@ -245,8 +255,9 @@ starts later.
 
 ### Measures
 
-Sixty-seven measures in three sections (PCE; CPI; producer and import prices), each from its
-original source and listed with it in `config/categories.yaml`:
+Measures in six main groups (PCE; CPI; producer prices; import prices; GDP prices;
+expectations), each from its original source and listed with it in `config/categories.yaml`
+(`pce_alternatives`; the page counts them from the data):
 
 - **PCE:** BEA Table 2.4.4U lines (PCE, core, excluding food or energy, market-based, goods,
   services, core services, housing, health care, food and drink at home, energy); core services
@@ -276,11 +287,12 @@ original source and listed with it in `config/categories.yaml`:
   different days. Underlying inflation (our median and trimmed means, and the simple splits) is
   now part of this page; its addresses redirect here.
 
-Eighteen ways to measure PCE inflation, defined in `config/categories.yaml` (`pce_alternatives`)
-and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's rates.
+How the PCE rows are computed (`pipeline/measures/alternatives.py`, with the PCE breakdown's
+rates):
 
 - **Published by BEA and parts:** Table 2.4.4U lines, as published.
-- **Leave more out** (core excluding housing, health care, or both) and core services
+- **Core excluding more items** (core excluding housing, health care, both, or housing and
+  used vehicles) and core services
   excluding housing: a published total with lines taken out by spending share at the start of
   each window, `(change of total − Σ sᵢ·change of line i) / (1 − Σ sᵢ)`, on cumulative changes,
   then annualized. We take the lines out of the published total rather than re-adding all the
@@ -315,8 +327,8 @@ and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's ra
   PCE and follow the Dallas Fed's method (above). All four are our calculation.
 - Federal Reserve Bank and Treasury series are described in the next section.
 - Main groups (PCE, CPI, producer prices, import prices, GDP prices, expectations) and their
-  subheadings open and close; PCE and CPI open with their headline measures, parts and underlying
-  measures, and the rest start closed (`config/categories.yaml`, `closed_sections` and `closed`).
+  subheadings open and close; PCE and CPI open with their headline measures, parts, underlying
+  measures and Federal Reserve Bank measures, and the rest start closed (`config/categories.yaml`, `closed_sections` and `closed`).
   Sorting lists only the measures under open headings.
 
 ## Federal Reserve Bank and Treasury series

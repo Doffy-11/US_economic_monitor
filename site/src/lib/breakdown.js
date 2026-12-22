@@ -2,6 +2,7 @@
 // Every number comes from the pipeline's files; the browser only chooses, sorts and formats.
 import { register } from "./csv.js";
 import { month, rate, rateOf } from "./format.js";
+import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
 import * as url from "./url.js";
 import * as view from "./breakdown-view.js";
@@ -37,7 +38,9 @@ let open = view.defaultOpen(idx, state.from);
 // Larger data load on first use: recent months for "By month", one file per row for the panel.
 const cache = new Map();
 const load = (path) => {
-  if (!cache.has(path)) cache.set(path, fetch(`${base}data/${path}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))));
+  // a failed load is forgotten, so Retry fetches again
+  if (!cache.has(path)) cache.set(path, fetch(`${base}data/${path}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .catch((e) => { cache.delete(path); throw e; }));
   return cache.get(path);
 };
 let recent = null;
@@ -48,7 +51,7 @@ let shownMonth = data.as_of;
 function rowsForMonth() {
   if (state.month === data.as_of) return data.rows;
   if (!full) {
-    load("pce-breakdown-history.json").then((h) => { full = h; draw(); });
+    load("pce-breakdown-history.json").then((h) => { full = h; draw(); }, () => showFailed(byId("breakdown-count"), draw, "the month"));
     return false;
   }
   return view.atMonth(data.rows, full, state.month);
@@ -114,7 +117,7 @@ function draw() {
   [state.pfrom, state.pto] = [clamped[0], clamped.at(-1)];
   const monthRows = rowsForMonth();
   if (monthRows === false) {
-    byId("breakdown-count").textContent = "Loading the month…";
+    showLoading(byId("breakdown-count"), "the month");
     return;
   }
   if (shownMonth !== state.month || monthRows !== idx.rows) {
@@ -131,6 +134,7 @@ function draw() {
   const legend = view.legend(data, state.rate);
   byId("breakdown-legend").hidden = !months;
   byId("legend-above").textContent = legend.above;
+  view.drawShades(byId("breakdown-shades"), legend.shades);
   byId("legend-falling").textContent = legend.falling;
   byId("legend-between").textContent = legend.between;
   byId("breakdown-month-note").hidden = !months;
@@ -145,8 +149,9 @@ function draw() {
   byId("breakdown-subtitle").textContent = `Percent${months ? "" : "; contributions in percentage points of PCE"}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${months ? `${month(period[0])} to ${month(period.at(-1))}` : month(state.month)}.`;
   head(months);
   byId("breakdown-table").classList.toggle("months", months);
-  if (months && !recent) load("pce-breakdown-recent.json").then((d) => { recent = d; draw(); });
-  if (months && recent && !full && !period.every((m) => recent.months.includes(m))) load("pce-breakdown-history.json").then((h) => { full = h; draw(); });
+  const failed = () => showFailed(byId("breakdown-count"), draw, "the months");
+  if (months && !recent) load("pce-breakdown-recent.json").then((d) => { recent = d; draw(); }, failed);
+  if (months && recent && !full && !period.every((m) => recent.months.includes(m))) load("pce-breakdown-history.json").then((h) => { full = h; draw(); }, failed);
   const body = rows.map(({ row, level, hasKids, open: isOpen }) => {
     const th = el("th", { scope: "row", class: "cat" });
     const name = el("div", { class: "cat-inner", style: `--level: ${level}` });
@@ -170,7 +175,7 @@ function draw() {
       const values_ = monthValues(row.id);
       period.forEach((m, i) => {
         const v = values_ ? values_[i] : null;
-        tr.append(el("td", { class: `month tone-${view.tone(v, data.reference[state.rate], state.rate) || "none"}${i < period.length - 3 ? " wide" : ""}`, text: values_ ? view.monthText(v, state.rate) : "…" }));
+        tr.append(el("td", { class: `month tone-${view.tone(v, view.cutsFor(data, state.rate), state.rate) || "none"}${i < period.length - 3 ? " wide" : ""}`, text: values_ ? view.monthText(v, state.rate) : "…" }));
       });
     } else tr.append(el("td", { text: fmtRate(view.rateValue(row, state)) }), bar(view.barValue(row, state), scale));
     return tr;
@@ -178,6 +183,7 @@ function draw() {
   byId("breakdown-table").tBodies[0].replaceChildren(...body);
   // by month opens at the newest month, on the right
   const scroller = document.querySelector(".breakdown-scroll");
+  fitBox(scroller);
   if (months) scroller.scrollLeft = scroller.scrollWidth;
   byId("breakdown-count").textContent = `${rows.length} ${rows.length === 1 ? "row" : "rows"} shown${state.query ? ` for “${state.query}”` : ""}.`;
   register("breakdown-view", () => (months
@@ -270,8 +276,8 @@ function drawPanel() {
     : "Our calculation: core services (Table 2.4.4U, line 376) without housing (line 153), by spending share.";
   const waiting = [needHistory(row.id), other ? needHistory(other.id) : null].filter(Boolean);
   if (waiting.length) {
-    byId("detail-chart").textContent = "Loading…";
-    Promise.all(waiting).then(drawPanel, () => (byId("detail-chart").textContent = "Could not load the history."));
+    showLoading(byId("detail-chart"), "the history");
+    Promise.all(waiting).then(drawPanel, () => showFailed(byId("detail-chart"), drawPanel, "the history"));
     return;
   }
   const model = view.panel(data, row, history.get(row.id), state, range, other, other ? history.get(other.id) : null);
@@ -297,7 +303,7 @@ let shownFrom = state.from;
 const sync = toolbar("breakdown-settings", state, () => {
   if (state.from !== shownFrom) open = view.defaultOpen(idx, (shownFrom = state.from));
   draw();
-});
+}, { pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0] });
 const search = byId("breakdown-search");
 search.value = state.query;
 search.addEventListener("input", () => {
@@ -323,3 +329,5 @@ byId("breakdown-copy").addEventListener("click", async (e) => {
 });
 if (state.row && narrow()) panelNode.classList.add("overlay");
 draw();
+
+watchBox(document.querySelector(".breakdown-scroll"));

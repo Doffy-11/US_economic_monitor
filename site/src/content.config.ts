@@ -8,9 +8,10 @@ export const collections = {
     loader: glob({ base: "../notes", pattern: ["pulse.md", "moved.md", "breadth.md", "path.md", "gauges.md"] }),
     schema: z.object({ date: z.coerce.date() }),
   }),
-  // docs/METHODS.md, shown as the Methods and glossary page.
+  // The Methods and glossary page, written for readers (site/content/methods.md). The full
+  // developer reference, with files, settings, checks and history, is docs/METHODS.md.
   docs: defineCollection({
-    loader: glob({ base: "../docs", pattern: "METHODS.md" }),
+    loader: glob({ base: "./content", pattern: "methods.md" }),
   }),
   releases: defineCollection({
     loader: glob({ base: "../notes", pattern: "release-*.md" }),

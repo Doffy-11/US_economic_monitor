@@ -379,6 +379,7 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
     write(folder / "pce_breakdown.json", json.dumps({
         **stamp, "as_of": breakdown["as_of"], "months": months, "goal": page["goal_percent"],
         "reference": {k: r4(v) for k, v in pce_breakdown.reference(page["goal_percent"]).items()},
+        "shades": {"percent": page["shade_percent"], **{k: [r4(pce_breakdown.reference(p)[k]) for p in page["shade_percent"]] for k in pce_breakdown.reference(page["goal_percent"])}},
         "tables": {"prices": "2.4.4U", "spending": "2.4.5U"}, "attribution": licences["bea"],
         "units": "rates in percent (m/m and y/y not annualized); shares in percent of PCE spending; contributions in percentage points",
         "rows": rows}, separators=(",", ":")) + "\n")
@@ -412,6 +413,7 @@ def write_alternatives(alt: dict, custom: dict, outside: dict, folder: Path, sta
     write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"], "average_years": cfg_years, "sections": alt["sections"], "closed_sections": alt["closed_sections"],
         "publishers": {k: v["publisher"] for k, v in outside["sources"].items()},
         "reference": {k: r4(v) for k, v in pce_breakdown.reference(page["goal_percent"]).items()},
+        "shades": {"percent": page["shade_percent"], **{k: [r4(pce_breakdown.reference(p)[k]) for p in page["shade_percent"]] for k in pce_breakdown.reference(page["goal_percent"])}},
         # what our median and trimmed mean are built from: all of PCE, food and energy included
         "middle": {"components": len(categories["pce"]["underlying"]["components"]), "trims": categories["pce"]["underlying"]["trims"]["trimmed_mean"]},
         "groups": groups}, indent=1) + "\n")

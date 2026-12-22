@@ -4,9 +4,10 @@
 import { register } from "./csv.js";
 import { month, rate, rateOf, shortMonth } from "./format.js";
 import { toolbar } from "./toolbar.js";
+import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
 import * as url from "./url.js";
 import * as alt from "./alternatives-view.js";
-import { RANGES, defaultRange, legend as toneLegend, monthRange, panel, tone } from "./breakdown-view.js";
+import { RANGES, cutsFor, defaultRange, drawShades, legend as toneLegend, monthRange, panel, tone } from "./breakdown-view.js";
 import { drawSeries } from "./series-panel.js";
 
 const data = JSON.parse(document.getElementById("alt-data").textContent);
@@ -35,7 +36,9 @@ state.outs = new Set((url.get("alt-out", (v) => /^[0-9.]+$/.test(v ?? ""), "") |
 
 const cache = new Map();
 const load = (path) => {
-  if (!cache.has(path)) cache.set(path, fetch(`${base}data/${path}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))));
+  // a failed load is forgotten, so Retry fetches again
+  if (!cache.has(path)) cache.set(path, fetch(`${base}data/${path}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .catch((e) => { cache.delete(path); throw e; }));
   return cache.get(path);
 };
 let customData = null;
@@ -61,13 +64,16 @@ const DEFAULT_SHUT = alt.encodeSet(OPENNESS.shut);
 const DEFAULT_CLOSED = alt.encodeSet(OPENNESS.closed);
 state.shut = alt.decodeSet(url.get("alt-shut", (v) => /^[a-z0-9_.]+$/.test(v ?? ""), DEFAULT_SHUT), OPENNESS.shut);
 state.closed = alt.decodeSet(url.get("alt-closed", (v) => /^[a-z0-9_.]+$/.test(v ?? ""), DEFAULT_CLOSED), OPENNESS.closed);
-state.pto = url.get("alt-to", isMonth, data.all_months.at(-1));
+// By month ends by default at the latest month with CPI or PCE data (a market series can run a
+// month ahead); later months stay selectable
+const LAST_CORE = alt.lastCoreMonth(data);
+state.pto = url.get("alt-to", isMonth, LAST_CORE);
 state.pfrom = url.get("alt-from", isMonth, monthRange(data.all_months, null, state.pto)[0]);
 const saveMonths = () => {
   url.set("alt-month", state.month, "latest");
   url.set("alt-shut", alt.encodeSet(state.shut), DEFAULT_SHUT);
   url.set("alt-closed", alt.encodeSet(state.closed), DEFAULT_CLOSED);
-  url.set("alt-to", state.pto, data.all_months.at(-1));
+  url.set("alt-to", state.pto, LAST_CORE);
   url.set("alt-from", state.pfrom, monthRange(data.all_months, null, state.pto)[0]);
 };
 const firstMonth = (id) => {
@@ -78,7 +84,7 @@ const firstMonth = (id) => {
 };
 const needHistory = () => {
   if (history) return false;
-  load("pce-alternatives-history.json").then((h) => { history = h; draw(); });
+  load("pce-alternatives-history.json").then((h) => { history = h; draw(); }, () => showFailed(byId("alt-count"), draw, "the months"));
   return true;
 };
 // a chevron drawn at a set size (text arrows render small); it points down when open (CSS)
@@ -162,7 +168,7 @@ function draw() {
   // the latest month comes with the page; other months and By month need the history
   const past = months || state.month !== "latest";
   if (past && needHistory()) {
-    byId("alt-count").textContent = "Loading the months…";
+    showLoading(byId("alt-count"), "the months");
     return;
   }
   const grouped = state.sort === "groups";
@@ -214,7 +220,7 @@ function draw() {
     if (months) {
       const values = alt.monthValues(history, r.id, key, period);
       // shaded as on the PCE breakdown, inflation rates in percent only
-      const shade = (v) => (r.unit === "rate" && v !== null ? ` tone-${tone(v, data.reference[key], key) || "none"}` : "");
+      const shade = (v) => (r.unit === "rate" && v !== null ? ` tone-${tone(v, cutsFor(data, key), key) || "none"}` : "");
       period.forEach((m, i) => tr.append(cell(r, m, key, values[i], `num month${shade(values[i])}`)));
     } else {
       const at = state.month === "latest" ? r.as_of : state.month;
@@ -234,8 +240,12 @@ function draw() {
   byId("alt-table").classList.toggle("months", months);
   byId("alt-legend").hidden = !months;
   const legend = toneLegend(data, key ?? "yy");
-  byId("alt-legend-above").textContent = legend.above;
+  drawShades(byId("alt-shades"), legend.shades);
   fitMonths(months);
+  // the box's scroll mode first, then open on the newest month (a mode change resets the scroll)
+  const tableBox = byId("alt-table").closest(".breakdown-scroll");
+  fitBox(tableBox);
+  tableBox.scrollLeft = months ? tableBox.scrollWidth : 0;
   // every dash says why, under the table
   const box = byId("alt-missing");
   box.hidden = !missing.size;
@@ -266,10 +276,11 @@ byId("alt-close-all").addEventListener("click", () => {
   state.shut = new Set(Object.keys(data.sections));
   draw();
 });
-let resizeTimer = null;
-window.addEventListener("resize", () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => fitMonths(state.view === "months"), 150);
+watchBox(byId("alt-table").closest(".breakdown-scroll"), () => {
+  const box = byId("alt-table").closest(".breakdown-scroll");
+  fitMonths(state.view === "months");
+  fitBox(box);
+  box.scrollLeft = state.view === "months" ? box.scrollWidth : 0;
 });
 
 /* ---- Make your own: the result at four rates above a checklist of the PCE tree ---- */
@@ -396,13 +407,17 @@ function drawPanel() {
   }
   for (const b of document.querySelectorAll("#alt-ranges button")) b.setAttribute("aria-pressed", String(b.value === range));
   byId("alt-detail-compare").value = state.compare;
+  // where the numbers come from, linked to the Methods section that explains them
+  const from = alt.origin(row, data.publishers);
+  byId("alt-detail-origin").textContent = from.text;
+  byId("alt-detail-origin").href = `${base}methods/#${from.anchor}`;
   // a Bank's or Treasury's series: its credit, as its terms ask, and the date it was read
   byId("alt-detail-source").textContent = row.credit
     ? `${row.credit}. Retrieved ${row.retrieved}${row.status === "stale" ? "; the source could not be read on the last update, so these are the last good data" : ""}. Not under this site's CC BY license.`
     : `${row.source}.`;
   if (!history) {
-    byId("alt-detail-chart").textContent = "Loading…";
-    load("pce-alternatives-history.json").then((h) => { history = h; drawPanel(); });
+    showLoading(byId("alt-detail-chart"), "the history");
+    load("pce-alternatives-history.json").then((h) => { history = h; drawPanel(); }, () => showFailed(byId("alt-detail-chart"), drawPanel, "the history"));
     return;
   }
   const h = (id) => ({ months: history.months, ...history.rows[id] });
@@ -446,7 +461,7 @@ byId("alt-copy").addEventListener("click", async (e) => {
   }
   setTimeout(() => (e.target.textContent = "Copy link"), 2000);
 });
-const sync = toolbar("alt-settings", state, () => draw());
+const sync = toolbar("alt-settings", state, () => draw(), { pto: LAST_CORE, pfrom: monthRange(data.all_months, null, LAST_CORE)[0] });
 if (state.row) {
   panelNode.hidden = false;
   if (narrow()) panelNode.classList.add("overlay");

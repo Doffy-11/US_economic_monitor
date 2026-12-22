@@ -73,13 +73,13 @@ function scenarios(panel, m) {
     y: { domain, label: null },
     marks: [
       shade,
-      Plot.axisX({ ticks: "1 year", tickFormat: "%Y", tickSize: 0, fill: "var(--muted)", fontSize: 13 }),
+      Plot.axisX({ ticks: "1 year", tickFormat: "%Y", tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT }),
       fig.grid((d) => rate(d).replace(/\.0$/, "")), fig.baseline(),
       fig.reference([page.goal]),
       Plot.ruleX(hover, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
       ...items.map((s) => fig.line(s.rows, { x: "date", y: (r) => r.value ?? NaN }, s)),
       ...fig.unpublished(page.unpublished[state.index.split("_")[0]], (k) => new Date(`${k}-15T00:00:00Z`) >= history[0].date, (k) => new Date(`${k}-15T00:00:00Z`), month),
-      fig.legend(items, points, items.map((s) => [s.rows.at(-1).date, s.rows.at(-1).value]), 13, 8, true),
+      fig.legend(items, points, items.map((s) => [s.rows.at(-1).date, s.rows.at(-1).value]), fig.TEXT, 8, true),
       fig.gridLabels((d) => rate(d).replace(/\.0$/, "")),
     ],
   });

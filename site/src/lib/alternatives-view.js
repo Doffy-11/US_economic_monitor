@@ -207,3 +207,20 @@ export function openRows(data, list, shut, closed) {
 
 /** Quarterly rows: their month is the quarter's last month, written "Q3 2026". */
 export const quarterLabel = (key) => `Q${Math.ceil(Number(key.slice(5, 7)) / 3)} ${key.slice(0, 4)}`;
+
+/** The latest month with CPI or PCE data: the newest month of our own PCE and CPI rows. */
+export const lastCoreMonth = (data) => rows(data).filter((r) => ["pce", "cpi"].includes(r.section) && !r.publisher && r.as_of).map((r) => r.as_of).sort().at(-1) ?? data.all_months.at(-1);
+
+/** Where a measure's numbers come from, for its panel: published by an agency or a Bank, or our
+ * calculation; with the Methods section that explains it. {text, anchor} */
+export function origin(row, publishers = {}) {
+  const src = row.source ?? "";
+  if (row.publisher) {
+    if (/breakeven is our calculation/i.test(src)) return { text: "Our calculation, from U.S. Department of the Treasury yields", anchor: "federal-reserve-bank-and-treasury-series" };
+    return { text: `Published by the ${publishers[row.publisher] ?? src.split(";")[0]}`.replace("the the ", "the "), anchor: "federal-reserve-bank-and-treasury-series" };
+  }
+  if (/^Our calculation/i.test(src)) return { text: "Our calculation", anchor: "our-calculations-page-by-page" };
+  if (/^BEA|Bureau of Economic Analysis/.test(src)) return { text: "Published by the U.S. Bureau of Economic Analysis", anchor: "data-sources" };
+  if (/Bureau of Labor Statistics/.test(src)) return { text: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources" };
+  return { text: "Our calculation", anchor: "our-calculations-page-by-page" };
+}

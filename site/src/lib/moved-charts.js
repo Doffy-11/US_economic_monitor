@@ -221,7 +221,7 @@ function drawHistory() {
     x: { type: "band", domain: rows.map((r) => r.month), label: null, padding: 0.25 },
     y: { domain, label: null },
     marks: [
-      Plot.axisX({ tickSize: 0, fill: "var(--muted)", fontSize: 13, tickFormat: (k) => (k.endsWith("-01") ? k.slice(0, 4) : "") }),
+      Plot.axisX({ tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT, tickFormat: (k) => (k.endsWith("-01") ? k.slice(0, 4) : "") }),
       fig.grid((d) => String(Number(d.toFixed(2))).replace("-", "−"), 4),
       Plot.ruleY([0], { stroke: "var(--axis-line)" }),
       Plot.barY(rows, { x: "month", y: (r) => r.now ?? NaN, fill: (r) => (r.marked ? "var(--s1)" : "var(--band)") }),

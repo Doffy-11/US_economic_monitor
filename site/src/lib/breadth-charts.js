@@ -63,7 +63,7 @@ function chart(holder, data, lines, label, refs = [0, 100], domain = [0, 100], f
   const items = lines.map((l, i) => ({ ...l, ...fig.SERIES[i], label: `${l.label}: ${fmt(latest[l.key])}` }));
   const points = items.flatMap((s) => data.filter((r) => r[s.key] !== null).map((r) => [mid(r), r[s.key]]));
   const dates = [data[0].date, next(data.at(-1).date)];
-  const ends = fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]), 13, 8, true);
+  const ends = fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]), fig.TEXT, 8, true);
   const say = (r) => `${month(r.month)}\n${lines.map((l) => `${l.label}: ${fmt(r[l.key])}`).join("\n")}`;
   const longest = Math.max(...items.map((s) => s.label.length));
   const figure = Plot.plot({
@@ -73,12 +73,12 @@ function chart(holder, data, lines, label, refs = [0, 100], domain = [0, 100], f
     y: { domain, label: null },
     marks: [
       fig.timeAxis13(dates, month), fig.grid((d) => d), fig.baseline(),
-      Plot.axisY({ tickSize: 0, tickPadding: 6, fill: "var(--muted)", fontSize: 13, label: null }),
+      Plot.axisY({ tickSize: 0, tickPadding: 6, fill: "var(--muted)", fontSize: fig.TEXT, label: null }),
       fig.reference(refs),
       Plot.ruleX(data, Plot.pointerX({ x: mid, stroke: "var(--rule)" })),
       ...items.map((s) => fig.line(data, { x: mid, y: (r) => r[s.key] ?? NaN }, s)),
       ends,
-      Plot.tip(data, Plot.pointerX({ x: mid, y: (r) => r[lines[0].key], title: say, fontSize: 13, fill: "var(--surface)", stroke: "var(--line)" })),
+      Plot.tip(data, Plot.pointerX({ x: mid, y: (r) => r[lines[0].key], title: say, fontSize: fig.TEXT, fill: "var(--surface)", stroke: "var(--line)" })),
     ],
   });
   holder.querySelector(".plot").replaceChildren(figure);

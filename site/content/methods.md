@@ -1,0 +1,305 @@
+## Glossary
+
+The same short labels are used on every page, in every CSV file and here.
+
+- **m/m:** percent change from the previous month, seasonally adjusted, not annualized. This is
+  the monthly change BLS and BEA print in their releases.
+- **3m ann.:** percent change over 3 months, annualized: (index now / index 3 months ago)^4 − 1.
+- **6m ann.:** percent change over 6 months, annualized: (index now / index 6 months ago)^2 − 1.
+- **y/y:** percent change over 12 months. For CPI it uses the index that is not seasonally
+  adjusted, as BLS publishes it; PCE is always seasonally adjusted.
+- **q/q ann.:** percent change of a quarter's average index from the previous quarter,
+  annualized: (average this quarter / average last quarter)^4 − 1. Seasonally adjusted.
+- **2q ann. and 4q:** for quarterly series, the change over two quarters, annualized, and over
+  four quarters.
+- **pp:** percentage points, used for contributions.
+- **Headline and core:** headline covers all items; core leaves out food and energy, whose prices
+  swing most.
+- **Contribution:** an item's weight times its price change, in percentage points of the total's
+  change. Contributions of all items add up to the total.
+- **Median and trimmed mean:** each month, items are ranked by their price change. The median is
+  the change at which half of spending is below and half above; a trimmed mean cuts a share of
+  spending from each end and averages the rest.
+- **Breakeven inflation:** the difference between the yield of an ordinary Treasury note and the
+  yield of an inflation-protected one (TIPS) of the same maturity.
+- **2% reference:** the Federal Reserve's goal is 2% a year for headline PCE over 12 months. The
+  site draws it as a reference line on other measures too; it is not a target for each category.
+  On m/m it is the monthly pace that adds up to 2% a year, (1.02)^(1/12) − 1, about 0.17%.
+
+## Data sources
+
+- **U.S. Bureau of Labor Statistics (BLS):** the consumer price index (CPI) and its components,
+  their spending weights (relative importance), producer price indexes (PPI) and import prices.
+- **U.S. Bureau of Economic Analysis (BEA):** the price index for personal consumption
+  expenditures (PCE) and its components, PCE spending, and the GDP price indexes.
+- **Federal Reserve Banks of Dallas, San Francisco, New York and Atlanta, and the U.S. Department
+  of the Treasury:** the series on All measures credited to them (see "Federal Reserve Bank and
+  Treasury series" below).
+
+BLS and BEA data are public domain. The Bank and Treasury series are shown under each publisher's
+terms, with the credit those terms ask for, and are not covered by this site's license. Every
+series is downloaded from its publisher's own site and kept as received; nothing is copied from
+data aggregators.
+
+Every number the site calculates is arithmetic on these published indexes and weights: percent
+changes, weighted sums and sorting. The site estimates no statistical model and makes no
+forecasts. Some of the Federal Reserve series it shows come from the Banks' own statistical
+models; those are the Banks' numbers, shown as published.
+
+### Rounding and revisions
+
+Rates show one decimal, except m/m, which shows two, as monthly changes are small. Each number is
+rounded once, from full precision, half up: 4.4453 shows as 4.4 and 4.45 as 4.5. A value that
+rounds to zero shows no sign. CSV files carry eight decimals.
+
+When BLS or BEA revise their data or seasonal factors, the site replaces its numbers with the
+revised ones and logs each change; a past number on the site can therefore differ from an earlier
+visit.
+
+## Our calculations, page by page
+
+### Inflation rates
+
+The four rates above for headline and core CPI and PCE, from the published indexes. The 1-month
+and 12-month changes are checked against those BLS and BEA publish, to their one decimal, for
+each of the last 24 months.
+
+Quarterly rates use the average index of the quarter's three months, and only quarters with all
+three months published. CPI has no average for the fourth quarter of 2025, because October 2025
+was never published, so it has no q/q ann. for 2025Q4 or 2026Q1.
+
+### PCE breakdown
+
+Every PCE category from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), nested as BEA
+nests them.
+
+- **Top levels:** PCE = food and drink at home + energy + core PCE. Core = core goods + housing +
+  core services excluding housing.
+- **Lines left out or replaced:** net spending abroad and net foreign travel have no price index,
+  so each is replaced by its two parts. Lines that repeat another are left out, as is the detail
+  of nonprofit institutions' gross output (nonprofits stay as one row). Lines BEA subtracts
+  ("Less:") enter with a negative weight.
+- **Share:** the row's spending as a share of total PCE spending.
+- **Contribution:** share at the start of the window times the rate, in percentage points of PCE.
+- **Change from last month:** this month's contribution minus last month's, at the same rate.
+- **Core services excluding housing:** the rate shown is BEA's published index for PCE services
+  excluding energy and housing (Table 2.8.4). Its contribution is our calculation: core services'
+  change with housing taken out by its spending share s at the start of the window,
+  (change of core services − s × change of housing) / (1 − s), times its share, so that the
+  parts of core add up. For this row only, share times rate differs slightly from the
+  contribution.
+- **By month colors:** three shades of orange for rates above 2%, 3% and 5% (on m/m, above the
+  monthly paces that add up to 2%, 3% and 5% a year), blue when prices fell, no color from 0 to
+  2%. Each cell is compared as displayed.
+- **Known limitation, sums are approximate:** BEA's totals are chained (Fisher) indexes, and
+  adding their parts with fixed shares does not reproduce them exactly. The three parts of PCE
+  give a y/y within about 0.01 point of the published one; core's parts give it exactly; energy
+  within 0.05. A few small rows with very large price swings (fuel oil; spending in the United
+  States by nonresidents) do not add up closely to their parts: about one parent row in seven is
+  more than 0.1 point off.
+
+### All measures
+
+Each measure is shown at its own latest month by default, as the indexes are released on
+different days. Rates come from each index's seasonally adjusted series for m/m, 3m ann. and
+6m ann. where one exists, and from the unadjusted series for y/y. Producer price indexes for
+industries and import prices are published unadjusted only.
+
+- **Core excluding more items** (core PCE excluding housing, health care, both, or housing and
+  used vehicles): the published total with lines taken out by their share of its spending at the
+  start of each window: (change of total − Σ sᵢ × change of line i) / (1 − Σ sᵢ), on cumulative
+  changes, then annualized. Taking lines out of the published total keeps the result as close
+  as possible to BEA's chained index, but it does not match a chained index exactly.
+- **Make your own:** the same arithmetic on any lines of the PCE breakdown. It starts from
+  published PCE, or from PCE excluding food, excluding energy, or core PCE when food, energy or
+  both are left out, so that leaving nothing out gives published PCE and leaving out food and
+  energy gives published core PCE exactly.
+- **CPI services excluding shelter:** BLS publishes no such index, so it is chained from core
+  services and shelter: between two published months, (w × change of core services − s × change
+  of shelter) / (w − s), with their weights w and s for the first month. Known limitation: BLS's
+  closest published index, services less rent of shelter, keeps energy services and tenants'
+  insurance; its 12-month rate differed from ours by up to 0.6 point over the last two years and
+  by 1.5 points in 2022, when energy prices moved most.
+- **Median and trimmed means:** described below.
+- **How widespread rows:** the share of spending, or of categories counted once, with y/y at or
+  above a threshold, or below zero (see How widespread).
+- **GDP prices (quarterly):** each quarter is labeled by quarter. The 3m ann. column holds
+  q/q ann., the 6m ann. column two quarters annualized, and y/y four quarters; there is no m/m.
+- **By month:** up to twelve months at y/y or m/m, ending by default at the latest month with CPI
+  or PCE data, colored as on the PCE breakdown.
+- **2016–2019 average:** an optional column with each measure's average y/y over those years.
+- A dash means a value cannot be computed; its reason is given: the month was not published,
+  the rate needs a month that was not, or the series starts later.
+
+### Median and trimmed-mean inflation
+
+Each month, components are sorted by their one-month price change. The median is the change of
+the component at which cumulative weight reaches 50%. A trimmed mean cuts a fixed share of weight
+from each tail and averages the rest; a component on a cut point keeps the part of its weight
+inside. Rates over 3, 6 and 12 months compound the monthly changes. These are our calculations,
+not the Federal Reserve Banks' series.
+
+**CPI** follows the Federal Reserve Bank of Cleveland's method: 45 components and 8% of weight cut
+from each tail (the 16% trimmed mean), using seasonally adjusted indexes where BLS publishes them,
+from 2012, when BLS weights begin. Owners' equivalent rent is split into its four regions, as in
+the Cleveland Fed's method. BLS publishes the regional indexes but not their weights, so the
+weights are solved from the published indexes: within a calendar year the national index is a
+fixed-weight average of the regional ones, measured from the previous December,
+
+    national(t) / national(Dec) = Σ over regions of share(r) × index(r, t) / index(r, Dec),
+
+with shares that add up to one. Least squares is used only because the indexes are rounded to
+three decimals; the result reproduces the national index to about 0.0003%. A year needs four
+published months to be solved, so from January to March the previous year's shares are carried
+forward, and the first months of a year can be revised slightly in April. Known limitation: the
+Cleveland Fed seasonally adjusts the regional rent indexes with a statistical model; we use them
+unadjusted.
+
+**PCE** follows the Federal Reserve Bank of Dallas's trimmed mean: 24% of weight cut from the lower
+tail and 31% from the upper, over its published list of 178 components, less one because BEA has
+since merged two tenant-occupied housing lines. These cover all of PCE, food and energy included.
+A component's weight is the average of two spending shares, both at last month's prices, one with
+last month's quantities and one with this month's (quantity is spending divided by price). The
+median uses the same components and weights; the Cleveland Fed's median PCE uses a longer list.
+
+**How close they are:** our median and trimmed-mean CPI and median PCE are compared each run with
+the Cleveland Fed's published series, which are not shown on the site. Average absolute gaps over
+every common month, in percentage points, on 20 December 2026:
+
+| Series | Change | Average gap | Largest gap |
+| --- | --- | --- | --- |
+| Median CPI | 1-month | 0.018 | 0.104 |
+| Median CPI | 12-month | 0.062 | 0.322 |
+| Trimmed-mean CPI | 1-month | 0.011 | 0.036 |
+| Trimmed-mean CPI | 12-month | 0.022 | 0.103 |
+| Median PCE | 1-month | 0.007 | 0.119 |
+| Median PCE | 12-month | 0.037 | 0.310 |
+
+### What moved this month
+
+- **Contribution:** a component's weight times its one-month price change, in percentage points
+  of the index's monthly change; for core, weights are shares of core. For CPI, last month's
+  relative importance times the seasonally adjusted change, with each weight adjusted by the
+  item's ratio of adjusted to unadjusted index relative to the same ratio for the total; this
+  reproduces the effects BLS publishes. For PCE, the weight is the average of two spending shares
+  at last month's prices, as for the trimmed mean.
+- **Average and range:** this month's contribution is compared with the average, lowest and
+  highest of the prior 12 months. Months with no published change are left out, not filled; the
+  page names any item averaged over fewer than 11 months.
+- **Solid dot:** a component is marked when this month is outside that range and more than 0.02
+  point from its average. It is a visual marker, not a statistical test.
+- **Not published separately:** what the listed components leave over (for CPI, mostly household
+  operations, which has a weight but no published index). Because it is the remainder,
+  contributions always add up to the total.
+- **Check:** CPI contributions match the effects BLS publishes for every item and month of the
+  current year, to rounding (earlier years are not compared, as BLS does not restate them after
+  revising seasonal factors); PCE contributions match BEA Table 2.8.8 over 24 months.
+
+### How widespread
+
+The finest published categories of core that do not overlap: BLS item strata for CPI (or the
+expenditure class where no stratum is published), and the lowest lines of BEA Table 2.4.4U for PCE.
+
+- **At or above a threshold:** the share of core spending on categories whose 12-month inflation
+  is at or above 3%, 5% and 7%, or a threshold the reader chooses from 1% to 10%.
+- **3m ann. above y/y:** the share of core spending on categories whose 3-month annualized rate is
+  above their 12-month rate.
+- **Weighted by spending or counted equally:** shares of spending (default), or the number of
+  categories at or above the threshold out of all categories with a y/y that month.
+- **Contribution:** the sum, over the categories at or above the threshold, of their share of the
+  spending covered times their y/y, in percentage points. All categories together give the covered
+  spending's weighted y/y, close to but not the published core rate. Always weighted by spending.
+- **Owners' equivalent rent (CPI)** is split into its four regions, as for the median CPI, so that
+  no single item is a third of core. Regional indexes are not seasonally adjusted, so their
+  3-month rates are unadjusted.
+- **Weights:** CPI relative importance of the previous month; PCE that month's spending. Shares
+  are percent of the spending covered; lines BEA subtracts are left out, so PCE coverage is
+  slightly above 100%.
+- **Missing categories:** BLS does not publish every stratum every month. When one is missing and
+  its parent is published, the parent replaces all its children that month at the parent's weight;
+  otherwise the category is left out and named on the page.
+- **Large moves:** when a share moves by more than 10 points in a month, the page names the
+  category whose crossing of the threshold accounts for more than half of the move.
+
+### Path to 2%
+
+Arithmetic scenarios, not forecasts.
+
+- **Changes leaving the window:** over the next 12 months, each month's y/y drops the seasonally
+  adjusted monthly change of a year earlier.
+- **Scenarios:** every month after the latest grows at one constant pace in the seasonally
+  adjusted index: the average monthly change of the latest 3 months (geometric), the pace equal
+  to 2% a year, (1.02)^(1/12) − 1, or a pace the reader chooses.
+- **From adjusted to published y/y:** each projected adjusted level is turned into an unadjusted
+  one with the seasonal factor (unadjusted ÷ adjusted) of the same calendar month a year earlier,
+  or two years earlier if that month was not published, so a CPI scenario continues exactly from
+  the published y/y. PCE is published adjusted only, so its factors are 1.
+- **Pace needed:** the constant monthly pace g that puts y/y at the target h months after the
+  latest month T, for h = 3, 6 and 9: (1 + g)^h = (1 + target) × NSA(T + h − 12) ÷ (SA(T) ×
+  factor(T + h)). A negative pace means prices would have to fall every month until then.
+
+## Federal Reserve Bank and Treasury series
+
+Shown on All measures as each publisher releases them, credited as its terms ask (the full credit
+is in each measure's panel and in the CSV), and not covered by this site's license. They are never
+mixed into our calculations. If a source cannot be read, its last good data stay, with the date
+they were retrieved.
+
+- **Federal Reserve Bank of Dallas:** trimmed mean PCE inflation (6-month annualized and 12-month),
+  beside our own.
+- **Federal Reserve Bank of San Francisco:** cyclical and acyclical core PCE inflation (y/y);
+  supply-driven, demand-driven and ambiguous contributions to headline and core PCE y/y, in
+  percentage points; the Inflation Shock Momentum Index. Some of these rest on the Bank's
+  statistical models.
+- **Federal Reserve Bank of New York:** Multivariate Core Trend inflation (the estimate of a
+  statistical model, without its band); the Survey of Consumer Expectations' median expected
+  inflation 1, 3 and 5 years ahead.
+- **Federal Reserve Bank of Atlanta:** sticky-price, core sticky, flexible and core flexible CPI
+  (3-month annualized and 12-month); firms' mean expected unit cost growth over the next 12 months,
+  from the Business Inflation Expectations survey.
+- **U.S. Department of the Treasury, our calculation:** 5- and 10-year breakeven inflation, the
+  par nominal yield less the par real (TIPS) yield, each day, averaged over the month; and the
+  5-year, 5-year forward rate, ((1 + b10)^10 / (1 + b5)^5)^(1/5) − 1, where b5 and b10 are the
+  5- and 10-year breakevens. The current month is labeled "to date". There is no 1-year
+  breakeven: Treasury's real yield curve starts at 5 years.
+
+Rates sit in the matching columns; expectations, indexes and contributions are levels in their own
+units, in the last column.
+
+## Missing months
+
+A change needs both of its months. If one was never published, the change is left empty and
+labeled, never filled. October 2025 CPI was never published, so no CPI rate can start or end
+there: for example the one-month changes for October and November 2025, the three-month rate for
+January 2026, and the twelve-month changes for October 2025 and October 2026.
+
+Our median and trimmed-mean CPI follow the Cleveland Fed's published rule for that gap:
+
+| Month | Change used for each component | Motor vehicle insurance |
+| --- | --- | --- |
+| October 2025 | Average monthly pace from September to November | Left out |
+| November 2025 | The same average pace | Left out |
+| December 2025 | November to December, as usual | Left out: no November index |
+
+When motor vehicle insurance is left out, the other components keep their relative weights.
+
+CPI weights: BLS prints on each month's row the weight for the previous month, which applies to
+the change into this month. September 2025's weight, whose row would be October 2025, is August's
+weight updated by the item's price change relative to all items.
+
+## References
+
+- Bryan, M. F. and S. G. Cecchetti (1994), "Measuring Core Inflation", in N. G. Mankiw (ed.),
+  *Monetary Policy*, University of Chicago Press.
+- Federal Reserve Bank of Cleveland (2007), "Methodological Adjustments to the Median and 16
+  Percent Trimmed-Mean CPI Estimators".
+- Federal Reserve Bank of Cleveland, "Median Consumer Price Index",
+  https://doi.org/10.26509/frbc-mediancpi; "16 Percent Trimmed-Mean Consumer Price Index",
+  https://doi.org/10.26509/frbc-trimmedmeancpi; "Median PCE Inflation",
+  https://doi.org/10.26509/frbc-mpce
+- Federal Reserve Bank of Cleveland (2025), "Methodological Approach to Interpolating Missing
+  October 2025 CPI Data".
+- Dolmas, J. (2005), "Trimmed Mean PCE Inflation", Federal Reserve Bank of Dallas Working
+  Paper 0506.
+- Dolmas, J. (2009), "The 2009 revision to the trimmed mean PCE inflation series", Federal
+  Reserve Bank of Dallas.

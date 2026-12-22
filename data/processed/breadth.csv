@@ -1,4 +1,4 @@
-series,month,share y/y above 3%,share y/y above 5%,share y/y above 7%,share 3m ann. above y/y,categories 3m ann. above y/y,categories y/y above 3%,categories y/y above 5%,categories y/y above 7%,"contribution of categories above 3%, pp","contribution of categories above 5%, pp","contribution of categories above 7%, pp",coverage
+series,month,share y/y at or above 3%,share y/y at or above 5%,share y/y at or above 7%,share 3m ann. above y/y,categories 3m ann. above y/y,categories y/y at or above 3%,categories y/y at or above 5%,categories y/y at or above 7%,"contribution of categories at or above 3%, pp","contribution of categories at or above 5%, pp","contribution of categories at or above 7%, pp",coverage
 cpi_core,2012-02,18.93778981,10.2280951,1.89364497,58.15277325,52.5,33.05785124,16.52892562,4.95867769,0.98516708,0.62977219,0.1651826,98.54203534
 cpi_core,2012-03,23.48629017,10.45994264,2.11209092,46.2618674,47.10743802,37.19008264,17.3553719,4.95867769,1.16748673,0.68176627,0.22239226,98.54203534
 cpi_core,2012-04,24.19326658,10.33667092,2.33183254,45.07582615,41.52542373,37.28813559,16.94915254,6.77966102,1.18996748,0.67962169,0.2318884,98.63066359

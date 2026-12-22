@@ -235,3 +235,53 @@ not wrap.
 The sidebar becomes a header bar with the wordmark, the data date and a Menu button. The toolbar
 shows a one-line summary and a full-width "Change settings" button. Period shows presets only;
 "Custom" reveals the slider. Panel padding 16.
+
+## Shared design values (December 2026)
+
+All values live in one file, `site/src/styles/tokens.css`; stylesheet rules and chart code read
+the token names (charts read `--t-chart` through `figure.js`, `TEXT`). Where the brief and the
+code differed, the code's value was kept and is noted.
+
+| Role | Token | Value |
+| --- | --- | --- |
+| Page title | `--t-title` | 32 px (28 on phones, `--t-title-phone`) |
+| Section and chart title | `--t-section` | 18 px |
+| Body and navigation | `--t-body` | 16 px |
+| Controls, table headings, subtitles, notes under charts | `--t-small` = `--t-control` | 14 px. Kept from the code: the brief asked for 14 for controls and tables and 13 for notes; table bodies stay at 16 and notes at 14 |
+| Smallest text: chart text, row descriptions, credits, tags | `--t-chart`, `--t-note` | 13 px; nothing smaller |
+| Wordmark | `--t-brand` | 20 px |
+| Spacing | `--s-1` to `--s-7` | 4, 8, 12, 16, 24, 32, 48 px. A few fine offsets stay off the scale (2 and 6 px inside toggles and rows) |
+| Text width | `--measure` | 70 characters |
+| Accent | `--accent` | #1F4E79 light, #8DB8E8 dark |
+| Page | `--bg` | #F4F5F7 light, #101317 dark |
+| Series 1, solid | `--s1` | #1F4E79 light, #8DB8E8 dark |
+| Series 2, dashed | `--s2` | #C55A11 light, #F0A36B dark |
+| Series 3, dotted | `--s3` | #7F7F7F light, #A6A6A6 dark |
+| Series 4, dash-dot | `--s4` | #548235 light, #9BCB7A dark |
+| By month: above 2%, 3%, 5%; falling | `--warm-soft`, `--warm-mid`, `--warm-strong`, `--cool-soft` | light #FBE2CF, #F5C29C, #ECA06A, #D9E7F4; dark #3F2A1C, #6E4220, #9A5420, #1F3550. Text on them is `--ink`: at least 7.6:1 light and 4.7:1 dark |
+
+## Shared components
+
+Each is built once and used on every page that needs it.
+
+- **Settings bar** (`Toolbar.astro`, `lib/toolbar.js`): controls 32 px tall, one border, 14 px.
+  The selected option is semibold in a bordered box, not only colored. "Reset" appears only once a
+  setting differs from its default. A one-line help under the bar explains the chosen option where
+  it needs it, in fixed words (`lib/labels.js`, `SETTING_HELP`).
+- **Tables** (`lib/table-ui.js`): a table that fits scrolls with the page and its headings stick
+  to the top of the window; a wider one scrolls inside a box (at most 80% of the window high) and
+  its headings stick to the top of the box. Tabular figures; hover tints the row; the chosen row
+  has a 3 px accent bar and a tint.
+- **Charts** (`lib/figure.js`, `crosshair`, `describe`): same axes and 13 px text. A vertical line
+  follows the pointer, or the arrow keys once the chart has focus (Home and End go to the ends);
+  the readout line above the chart gives the month, each value and its unit. Each chart has a text
+  description for screen readers and a closed "Numbers in this chart" table.
+- **Colors by role:** one measure at two rates, y/y solid blue and the shorter rate dashed orange;
+  headline and core together, core solid blue and headline dashed orange; a chosen series and a
+  comparison, solid blue and dotted gray. The 2% line is thin, gray and labeled.
+- **Source label:** each panel says "Published by [agency or Bank]" or "Our calculation", linked
+  to the matching section of Methods (`alternatives-view.js`, `origin`).
+- **Notes:** "How to read this" and the Source line stay visible; the longer note is in a closed
+  "Method" section (`Method.astro`).
+- **States** (`lib/table-ui.js`): "Loading …", "No published value in this period", and "Could not
+  load …" with a Retry button, which fetches again.
