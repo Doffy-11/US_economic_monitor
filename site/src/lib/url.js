@@ -6,17 +6,16 @@ export const NAMES = [
   "pulse-range", "pulse-freq", "pulse-index", "pulse-measure", "pulse-rate",
   "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view", "breadth-weight", "breadth-show",
-  "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-range", "breakdown-compare",
-  "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out",
+  "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month",
+  "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-closed",
   "path-pace", "path-target", "path-index",
-  "gauges-range", "gauges-series", "gauges-index", "gauges-rate",
 ];
 
 /** Names used before settings were prefixed, still read so older links keep working.
  * `index` was first What moved's switch, so it goes there. */
 export const ALIASES = {
   range: "pulse-range", index: "moved-index", basis: "moved-basis", components: "moved-components",
-  scope: "breadth-scope", breadth: "breadth-range", gauges: "gauges-range",
+  scope: "breadth-scope", breadth: "breadth-range",
 };
 
 const known = (name) => {

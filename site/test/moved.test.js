@@ -84,7 +84,22 @@ test("what moved: sort, group filter, reading and item history", () => {
   const text = moved.reading(m, "shelter").join(" ");
   assert.match(text, /^In November 2026, core CPI rose 0\.2\d% from October, seasonally adjusted \(m\/m: .*\); its average over the prior 12 months was 0\.\d\d%\. By group, core goods contributed .* percentage points \(pp\), shelter contributed .* pp, core services contributed .* pp\. Within shelter, .* was furthest above its own average \(\+\d\.\d\d pp\) and .* furthest below/);
   const h = moved.itemHistory(history, "cpi_core", m.components[0].full_name);
-  assert.equal(h.at(-1).now, Number(m.components[0].now.toFixed(5)));
+  assert.equal(h.at(-1).now, m.components[0].now);
   assert.ok(h.every((r, i) => i === 0 || h[i - 1].month < r.month));
   assert.equal(h.find((r) => r.month === "2025-10").now, null); // never published: a gap, not a missing bar
+});
+
+test("overview: the five largest contributions to headline PCE, and five years of PCE y/y", async () => {
+  const overview = await import("../src/lib/overview.js");
+  const m = overview.topMoved(readJson("contributions.json"));
+  const all = readJson("contributions.json").measures.pce_headline.components;
+  const sizes = m.items.map((c) => Math.abs(c.now));
+  assert.equal(m.items.length, 5);
+  assert.deepEqual(sizes, [...sizes].sort((a, b) => b - a));
+  assert.equal(sizes[4], [...all.map((c) => Math.abs(c.now))].sort((a, b) => b - a)[4]);
+  const rows = overview.pceYears(readJson("rates.json"));
+  assert.equal(rows.length, 60);
+  const pce = readJson("rates.json").series.find((s) => s.id === "pce_headline");
+  assert.equal(rows.at(-1).month, pce.as_of);
+  assert.equal(rows.at(-1).headline, pce.months.find(([k]) => k === pce.as_of)[4]);
 });

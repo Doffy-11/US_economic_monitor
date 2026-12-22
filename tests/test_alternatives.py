@@ -7,15 +7,40 @@ from pipeline.measures import pce_breakdown as pb
 CATS = config.load("categories")
 
 
-def test_every_measure_is_defined_once_with_an_explanation():
-    groups = CATS["pce_alternatives"]["groups"]
-    assert [g["id"] for g in groups] == ["published", "parts", "less", "middle"]
+def test_every_measure_is_defined_once_with_an_explanation_and_one_source():
+    cfg = CATS["pce_alternatives"]
+    groups = cfg["groups"]
+    assert set(g["section"] for g in groups) <= set(cfg["sections"])
     ids = [r["id"] for g in groups for r in g["rows"]]
-    assert len(ids) == len(set(ids)) == 18
+    assert len(ids) == len(set(ids)) == 79
+    kinds = ("line", "base", "trimmed", "split", "bls", "bea_q", "breadth")
     for g in groups:
         for r in g["rows"]:
-            assert r["explain"].endswith(".") and len(r["explain"]) < 120
-            assert sum(k in r for k in ("line", "base", "trimmed")) == 1
+            assert r["explain"].endswith(".") and len(r["explain"]) < 120, r["id"]
+            assert sum(k in r for k in kinds) == 1, r["id"]
+
+
+def test_every_series_shown_is_configured_with_a_confirmed_license():
+    sources = config.load("sources")
+    listed = {s["id"]: s for s in sources["series"]}
+    tables = {t["table"] for t in sources["sources"]["bea"]["tables"]}
+    for g in CATS["pce_alternatives"]["groups"]:
+        for r in g["rows"]:
+            for sid in (r.get("bls") or {}).values():
+                assert sid in listed, sid
+                assert sources["licences"][listed[sid]["licence"]]["status"] == "confirmed", sid
+            if "bea_q" in r:
+                assert r["bea_q"]["table"] in tables
+
+
+def test_quarterly_rates_sit_on_quarter_ends():
+    levels = {"2025Q1": 100.0, "2025Q2": 101.0, "2025Q3": 102.0, "2025Q4": 103.0, "2026Q1": 104.0}
+    r = al.quarterly_rates(levels)
+    assert r[3]["2025-06"] == pytest.approx((1.01 ** 4 - 1) * 100)
+    assert r[6]["2025-09"] == pytest.approx(((102 / 100) ** 2 - 1) * 100)
+    assert r[12]["2026-03"] == pytest.approx(4.0)
+    assert r[1] == {}
+    assert al.average({"2016-03": 1.0, "2016-06": 2.0, "2016-09": 3.0, "2016-12": 4.0}, [2016, 2016], quarterly=True) == 2.5
 
 
 def test_leave_out_takes_lines_out_by_spending_share():

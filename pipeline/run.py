@@ -86,7 +86,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
         checks.append(pce_breakdown.check(data, categories))
         if checks[-1]["status"] == "pass":
             breakdown = pce_breakdown.compute(data, categories)
-            alt = alt_measures.compute(data, categories, result["pce"]["series"])
+            alt = alt_measures.compute(data, categories, {**result["pce"]["series"], **result["cpi"]["series"]}, gauges, spread)
             alternatives = (alt, alt_measures.custom_inputs(data, categories, alt["as_of"]))
         checks.append(compare(sources, result, refresh, offline=not update))
     good = all(c["status"] in ("pass", "skipped") for c in checks)

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T15:13:21+00:00",
+ "generated": "2026-12-22T17:16:01+00:00",
  "inputs": [
   {
    "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
@@ -142,6 +142,42 @@
    "retrieved": "2026-12-22"
   },
   {
+   "file": "bls/2026-12-22/timeseries_822f9f0d1d.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_651e0d82bd.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_65084c8907.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_e9c907dc91.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_b160b0039a.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_82f21b8523.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_0444f22326.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_4341a64b00.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bls/2026-12-22/timeseries_c5810ffdc5.json",
+   "retrieved": "2026-12-22"
+  },
+  {
    "file": "bea/2026-12-20/U20404_bd55279e43.json",
    "retrieved": "2026-12-20"
   },
@@ -172,13 +208,32 @@
   {
    "file": "bea/2026-12-22/U20405_62080b32eb.json",
    "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bea/2026-12-22/T10104_9bb84bb8e7.json",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "file": "bea/2026-12-22/T10604_0ad37a6ae3.json",
+   "retrieved": "2026-12-22"
   }
  ],
  "as_of": "2026-10",
  "attribution": "Source: U.S. Bureau of Economic Analysis",
  "goal": 2,
+ "average_years": [
+  2016,
+  2019
+ ],
+ "sections": {
+  "pce": "PCE",
+  "cpi": "CPI",
+  "producer": "Producer and import prices",
+  "expectations": "Expectations",
+  "fed": "Fed measures"
+ },
  "reference": {
-  "mm": 0.1652,
+  "mm": 0.16515813,
   "3m": 2,
   "6m": 2,
   "yy": 2
@@ -194,240 +249,1520 @@
   {
    "id": "published",
    "label": "Published by BEA",
+   "section": "pce",
    "rows": [
     {
      "id": "pce",
      "name": "PCE",
      "explain": "All consumer spending.",
      "source": "BEA Table 2.4.4U, line 1",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.3175,
-      "3m": 4.7095,
-      "6m": 3.1327,
-      "yy": 3.8446
-     }
+      "mm": 0.31750112,
+      "3m": 4.70953852,
+      "6m": 3.13270424,
+      "yy": 3.84458878
+     },
+     "average": 1.55951038
     },
     {
      "id": "core",
      "name": "Core PCE",
      "explain": "Without food and energy, whose prices swing most.",
      "source": "BEA Table 2.4.4U, line 374",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.2925,
-      "3m": 3.6257,
-      "6m": 2.985,
-      "yy": 3.2611
-     }
+      "mm": 0.29252496,
+      "3m": 3.62574593,
+      "6m": 2.98496893,
+      "yy": 3.26111745
+     },
+     "average": 1.68576192
     },
     {
      "id": "ex_food",
      "name": "PCE excluding food",
      "explain": "Without food and drink bought for home.",
      "source": "BEA Table 2.4.4U, line 372",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.3108,
-      "3m": 4.9382,
-      "6m": 3.2713,
-      "yy": 3.9941
-     }
+      "mm": 0.31077975,
+      "3m": 4.93821658,
+      "6m": 3.2712819,
+      "yy": 3.99407356
+     },
+     "average": 1.68077231
     },
     {
      "id": "ex_energy",
      "name": "PCE excluding energy",
      "explain": "Without gasoline, fuel oil, electricity and gas.",
      "source": "BEA Table 2.4.4U, line 373",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.3014,
-      "3m": 3.4847,
-      "6m": 2.8622,
-      "yy": 3.1607
-     }
+      "mm": 0.30135878,
+      "3m": 3.48468072,
+      "6m": 2.86221516,
+      "yy": 3.16070308
+     },
+     "average": 1.55868409
     },
     {
      "id": "market",
      "name": "Market-based PCE",
      "explain": "Only prices paid in markets: leaves out prices BEA imputes, such as for free bank services.",
      "source": "BEA Table 2.4.4U, line 377",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.2998,
-      "3m": 4.6558,
-      "6m": 3.0109,
-      "yy": 3.868
-     }
+      "mm": 0.29979706,
+      "3m": 4.65582135,
+      "6m": 3.0108863,
+      "yy": 3.86804544
+     },
+     "average": 1.30841695
     },
     {
      "id": "market_core",
      "name": "Market-based core PCE",
      "explain": "Market-based PCE without food and energy.",
      "source": "BEA Table 2.4.4U, line 402",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.2676,
-      "3m": 3.368,
-      "6m": 2.8187,
-      "yy": 3.1814
-     }
+      "mm": 0.26757784,
+      "3m": 3.36799368,
+      "6m": 2.81866565,
+      "yy": 3.18142044
+     },
+     "average": 1.41596739
     }
    ]
   },
   {
    "id": "parts",
    "label": "Parts",
+   "section": "pce",
    "rows": [
     {
      "id": "goods",
      "name": "Goods",
      "explain": "Things people buy, from cars to food.",
      "source": "BEA Table 2.4.4U, line 2",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.3984,
-      "3m": 6.4022,
-      "6m": 2.556,
-      "yy": 4.4453
-     }
-    },
-    {
-     "id": "durables",
-     "name": "Durable goods",
-     "explain": "Goods that last three years or more, such as cars and furniture.",
-     "source": "BEA Table 2.4.4U, line 3",
-     "rate": {
-      "mm": 0.0607,
-      "3m": 1.7016,
-      "6m": 1.6421,
-      "yy": 2.894
-     }
-    },
-    {
-     "id": "nondurables",
-     "name": "Nondurable goods",
-     "explain": "Goods used up quickly, such as food, gasoline and medicine.",
-     "source": "BEA Table 2.4.4U, line 72",
-     "rate": {
-      "mm": 0.579,
-      "3m": 9.0102,
-      "6m": 3.0474,
-      "yy": 5.2859
-     }
-    },
-    {
-     "id": "services",
-     "name": "Services",
-     "explain": "Everything that is not a good: rent, health care, travel, finance.",
-     "source": "BEA Table 2.4.4U, line 150",
-     "rate": {
-      "mm": 0.2812,
-      "3m": 3.9514,
-      "6m": 3.3958,
-      "yy": 3.5753
-     }
+      "mm": 0.39840307,
+      "3m": 6.40224062,
+      "6m": 2.55595792,
+      "yy": 4.44534441
+     },
+     "average": -0.2227709
     },
     {
      "id": "core_goods",
      "name": "Core goods",
      "explain": "Goods without food and energy.",
      "source": "BEA Table 2.4.4U, line 375",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.3481,
-      "3m": 2.4028,
-      "6m": 1.4966,
-      "yy": 2.3466
-     }
+      "mm": 0.34814973,
+      "3m": 2.40281459,
+      "6m": 1.49664132,
+      "yy": 2.34663761
+     },
+     "average": -0.62333105
+    },
+    {
+     "id": "durables",
+     "name": "Durable goods",
+     "explain": "Goods that last three years or more, such as cars and furniture.",
+     "source": "BEA Table 2.4.4U, line 3",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.06068786,
+      "3m": 1.70161454,
+      "6m": 1.64214109,
+      "yy": 2.89397453
+     },
+     "average": -1.69692562
+    },
+    {
+     "id": "nondurables",
+     "name": "Nondurable goods",
+     "explain": "Goods used up quickly, such as food, gasoline and medicine.",
+     "source": "BEA Table 2.4.4U, line 72",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.57896608,
+      "3m": 9.01020852,
+      "6m": 3.04739891,
+      "yy": 5.28587374
+     },
+     "average": 0.53768034
+    },
+    {
+     "id": "services",
+     "name": "Services",
+     "explain": "Everything that is not a good: rent, health care, travel, finance.",
+     "source": "BEA Table 2.4.4U, line 150",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.28121852,
+      "3m": 3.95141727,
+      "6m": 3.39578296,
+      "yy": 3.57530524
+     },
+     "average": 2.40093503
+    },
+    {
+     "id": "core_services",
+     "name": "Core services",
+     "explain": "Services without energy.",
+     "source": "BEA Table 2.4.4U, line 376",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.27441016,
+      "3m": 4.02204864,
+      "6m": 3.47014971,
+      "yy": 3.55820126
+     },
+     "average": 2.44986076
+    },
+    {
+     "id": "services_ex_housing",
+     "name": "Core services excluding housing",
+     "explain": "Services without energy and housing, as BEA publishes it.",
+     "source": "BEA Table 2.8.4 (PCE services excluding energy and housing)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.26972304,
+      "3m": 4.26683096,
+      "6m": 3.54969881,
+      "yy": 3.63793288
+     },
+     "average": 2.16949997
     },
     {
      "id": "housing",
      "name": "Housing",
      "explain": "Rents, and the rent owners would pay themselves.",
      "source": "BEA Table 2.4.4U, line 153",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.2869,
-      "3m": 3.2178,
-      "6m": 3.2065,
-      "yy": 3.2982
-     }
+      "mm": 0.28692341,
+      "3m": 3.21783194,
+      "6m": 3.20653229,
+      "yy": 3.29818374
+     },
+     "average": 3.39882174
     },
     {
-     "id": "services_ex_housing",
-     "name": "Core services excluding housing",
-     "explain": "Services without energy and housing.",
-     "source": "Our calculation: Table 2.4.4U line 376 without line 153, by spending share",
+     "id": "health",
+     "name": "Health care",
+     "explain": "Doctors, hospitals, nursing homes and other health services.",
+     "source": "BEA Table 2.4.4U, line 172",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.2706,
-      "3m": 4.2674,
-      "6m": 3.5511,
-      "yy": 3.6384
-     }
+      "mm": 0.09350276,
+      "3m": 1.16127764,
+      "6m": 2.26537521,
+      "yy": 2.64548964
+     },
+     "average": 1.56926081
+    },
+    {
+     "id": "food",
+     "name": "Food and drink at home",
+     "explain": "Food and drink bought to eat and drink at home.",
+     "source": "BEA Table 2.4.4U, line 73",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.41166277,
+      "3m": 1.72149143,
+      "6m": 1.32125306,
+      "yy": 1.91790712
+     },
+     "average": 0.09980133
+    },
+    {
+     "id": "energy",
+     "name": "Energy",
+     "explain": "Gasoline, fuel oil, electricity and gas.",
+     "source": "BEA Table 2.4.4U, line 371",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.71713678,
+      "3m": 38.97017637,
+      "6m": 9.77628056,
+      "yy": 22.45476571
+     },
+     "average": 1.94578902
     }
    ]
   },
   {
    "id": "less",
    "label": "Leave more out",
+   "section": "pce",
    "rows": [
     {
      "id": "core_ex_housing",
      "name": "Core PCE excluding housing",
      "explain": "Core without rents, which move slowly.",
      "source": "Our calculation: Table 2.4.4U line 374 without line 153, by spending share",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.2937,
-      "3m": 3.7133,
-      "6m": 2.9372,
-      "yy": 3.2531
-     }
+      "mm": 0.29371557,
+      "3m": 3.71329583,
+      "6m": 2.93724399,
+      "yy": 3.25307742
+     },
+     "average": 1.3275624
     },
     {
      "id": "core_ex_health",
      "name": "Core PCE excluding health care",
      "explain": "Core without health care, whose prices are partly set by government programs.",
      "source": "Our calculation: Table 2.4.4U line 374 without line 172, by spending share",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.3397,
-      "3m": 4.2255,
-      "6m": 3.1574,
-      "yy": 3.4087
-     }
+      "mm": 0.33966959,
+      "3m": 4.22554018,
+      "6m": 3.15742269,
+      "yy": 3.40873792
+     },
+     "average": 1.71325148
     },
     {
      "id": "core_ex_both",
      "name": "Core PCE excluding housing and health care",
      "explain": "Core without both.",
      "source": "Our calculation: Table 2.4.4U line 374 without lines 153 and 172, by spending share",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.3543,
-      "3m": 4.5093,
-      "6m": 3.1436,
-      "yy": 3.4401
-     }
+      "mm": 0.35427176,
+      "3m": 4.50927636,
+      "6m": 3.14359554,
+      "yy": 3.44009953
+     },
+     "average": 1.25477027
+    },
+    {
+     "id": "core_ex_housing_used",
+     "name": "Core PCE excluding housing and used vehicles",
+     "explain": "Core without rents and used cars and trucks.",
+     "source": "Our calculation: Table 2.4.4U line 374 without lines 153 and 12, by spending share",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.31534506,
+      "3m": 3.78112687,
+      "6m": 2.97635567,
+      "yy": 3.34885961
+     },
+     "average": 1.37018017
     }
    ]
   },
   {
    "id": "middle",
    "label": "The middle",
+   "section": "pce",
    "rows": [
     {
      "id": "median",
      "name": "Median PCE, all items",
      "explain": "Each month, the middle price change of all PCE spending, food and energy included.",
-     "source": "Our calculation from BEA's PCE components (docs/METHODS.md)",
+     "source": "Our calculation from BEA PCE components (docs/METHODS.md)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.3013,
-      "3m": 2.9946,
-      "6m": 2.8924,
-      "yy": 2.8144
-     }
+      "mm": 0.30126594,
+      "3m": 2.99461815,
+      "6m": 2.89236052,
+      "yy": 2.81443438
+     },
+     "average": 2.24085016
     },
     {
      "id": "trimmed",
      "name": "Trimmed-mean PCE, all items",
      "explain": "Each month, the average change of all PCE, food and energy included, without the extremes.",
-     "source": "Our calculation from BEA's PCE components (docs/METHODS.md)",
+     "source": "Our calculation from BEA PCE components (docs/METHODS.md)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
      "rate": {
-      "mm": 0.2329,
-      "3m": 2.5884,
-      "6m": 2.3859,
-      "yy": 2.371
-     }
+      "mm": 0.23285618,
+      "3m": 2.58843974,
+      "6m": 2.38594228,
+      "yy": 2.37100799
+     },
+     "average": 1.82545891
+    }
+   ]
+  },
+  {
+   "id": "pce_breadth",
+   "label": "How widespread: core PCE, y/y",
+   "section": "pce",
+   "rows": [
+    {
+     "id": "pce_ge3",
+     "name": "Core PCE spending at or above 3%",
+     "explain": "Share of core spending on categories whose y/y is 3% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 55.05724967
+     },
+     "average": 34.29198212
+    },
+    {
+     "id": "pce_ge3_count",
+     "name": "Core PCE categories at or above 3%",
+     "explain": "Share of core categories, each counted once, whose y/y is 3% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 51.07526882
+     },
+     "average": 24.97759857
+    },
+    {
+     "id": "pce_ge4",
+     "name": "Core PCE spending at or above 4%",
+     "explain": "Share of core spending on categories whose y/y is 4% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 25.83201266
+     },
+     "average": 9.02316995
+    },
+    {
+     "id": "pce_ge4_count",
+     "name": "Core PCE categories at or above 4%",
+     "explain": "Share of core categories, each counted once, whose y/y is 4% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 31.72043011
+     },
+     "average": 12.86962366
+    },
+    {
+     "id": "pce_lt0",
+     "name": "Core PCE spending below 0%",
+     "explain": "Share of core spending on categories whose prices fell over the year.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 10.16681979
+     },
+     "average": 17.25534744
+    },
+    {
+     "id": "pce_lt0_count",
+     "name": "Core PCE categories below 0%",
+     "explain": "Share of core categories, each counted once, whose prices fell over the year.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 16.12903226
+     },
+     "average": 28.51702509
+    }
+   ]
+  },
+  {
+   "id": "pce_all_breadth",
+   "label": "How widespread: all-items PCE, y/y",
+   "section": "pce",
+   "rows": [
+    {
+     "id": "pce_all_ge3",
+     "name": "All-items PCE spending at or above 3%",
+     "explain": "Share of all PCE spending, food and energy included, on categories whose y/y is 3% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 55.1837163
+     },
+     "average": 32.05985457
+    },
+    {
+     "id": "pce_all_ge3_count",
+     "name": "All-items PCE categories at or above 3%",
+     "explain": "Share of all PCE categories, food and energy included, each counted once, whose y/y is 3% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 50.46728972
+     },
+     "average": 23.4326324
+    },
+    {
+     "id": "pce_all_ge4",
+     "name": "All-items PCE spending at or above 4%",
+     "explain": "Share of all PCE spending, food and energy included, on categories whose y/y is 4% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 28.65155736
+     },
+     "average": 9.42141813
+    },
+    {
+     "id": "pce_all_ge4_count",
+     "name": "All-items PCE categories at or above 4%",
+     "explain": "Share of all PCE categories, food and energy included, each counted once, whose y/y is 4% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 32.71028037
+     },
+     "average": 12.46105919
+    },
+    {
+     "id": "pce_all_lt0",
+     "name": "All-items PCE spending below 0%",
+     "explain": "Share of all PCE spending, food and energy included, on categories whose prices fell over the year.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 10.30731751
+     },
+     "average": 19.72502848
+    },
+    {
+     "id": "pce_all_lt0_count",
+     "name": "All-items PCE categories below 0%",
+     "explain": "Share of all PCE categories, food and energy included, each counted once, whose prices fell over the year.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 17.28971963
+     },
+     "average": 30.63668224
+    }
+   ]
+  },
+  {
+   "id": "cpi_published",
+   "label": "Published by BLS",
+   "section": "cpi",
+   "rows": [
+    {
+     "id": "cpi",
+     "name": "CPI",
+     "explain": "All items bought by urban consumers.",
+     "source": "U.S. Bureau of Labor Statistics, series CUSR0000SA0 (m/m, 3m, 6m) and CUUR0000SA0 (y/y)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": -0.08296886,
+      "3m": 3.72001591,
+      "6m": 1.93574663,
+      "yy": 3.67701051
+     },
+     "average": 1.91199513
+    },
+    {
+     "id": "cpi_core",
+     "name": "Core CPI",
+     "explain": "All items without food and energy.",
+     "source": "U.S. Bureau of Labor Statistics, series CUSR0000SA0L1E (m/m, 3m, 6m) and CUUR0000SA0L1E (y/y)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.24477788,
+      "3m": 3.56025472,
+      "6m": 2.76247392,
+      "yy": 2.88809866
+     },
+     "average": 2.09688
+    },
+    {
+     "id": "cpi_ex_shelter",
+     "name": "CPI excluding shelter",
+     "explain": "All items without rents and owners' equivalent rent.",
+     "source": "U.S. Bureau of Labor Statistics, series CUSR0000SA0L2 (m/m, 3m, 6m) and CUUR0000SA0L2 (y/y)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": -0.35067732,
+      "3m": 3.29247292,
+      "6m": 1.20025732,
+      "yy": 3.68084865
+     },
+     "average": 1.20187124
+    }
+   ]
+  },
+  {
+   "id": "cpi_parts",
+   "label": "Parts",
+   "section": "cpi",
+   "rows": [
+    {
+     "id": "cpi_core_goods",
+     "name": "Core goods",
+     "explain": "Goods without food and energy.",
+     "source": "U.S. Bureau of Labor Statistics, series CUSR0000SACL1E (m/m, 3m, 6m) and CUUR0000SACL1E (y/y)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": -0.11385807,
+      "3m": 1.19623766,
+      "6m": 1.0338384,
+      "yy": 0.69469024
+     },
+     "average": -0.29432185
+    },
+    {
+     "id": "cpi_services_ex_energy",
+     "name": "Services excluding energy",
+     "explain": "All services without energy services.",
+     "source": "U.S. Bureau of Labor Statistics, series CUSR0000SASLE (m/m, 3m, 6m) and CUUR0000SASLE (y/y)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.33581567,
+      "3m": 4.25711733,
+      "6m": 3.31140383,
+      "yy": 3.58360285
+     },
+     "average": 2.88057583
+    },
+    {
+     "id": "cpi_services_ex_shelter",
+     "name": "Core services excluding shelter",
+     "explain": "Services without energy and shelter: derived, as BLS publishes no such index.",
+     "source": "Our calculation from BLS core services and shelter, with their relative importance",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.23363894,
+      "3m": 3.90827456,
+      "6m": 3.33472167,
+      "yy": 3.46163086
+     },
+     "average": 2.29282314
+    },
+    {
+     "id": "cpi_food",
+     "name": "Food",
+     "explain": "Food at home and away from home.",
+     "source": "U.S. Bureau of Labor Statistics, series CUSR0000SAF1 (m/m, 3m, 6m) and CUUR0000SAF1 (y/y)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.52196039,
+      "3m": 4.24865441,
+      "6m": 2.93327641,
+      "yy": 3.38053558
+     },
+     "average": 1.10465306
+    },
+    {
+     "id": "cpi_energy",
+     "name": "Energy",
+     "explain": "Gasoline, fuel oil, electricity and gas.",
+     "source": "U.S. Bureau of Labor Statistics, series CUSR0000SA0E (m/m, 3m, 6m) and CUUR0000SA0E (y/y)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": -4.55824125,
+      "3m": 4.48519697,
+      "6m": -8.06859864,
+      "yy": 13.92191367
+     },
+     "average": 1.79337087
+    },
+    {
+     "id": "cpi_shelter",
+     "name": "Shelter",
+     "explain": "Rent, owners' equivalent rent and lodging away from home.",
+     "source": "U.S. Bureau of Labor Statistics, series CUSR0000SAH1 (m/m, 3m, 6m) and CUUR0000SAH1 (y/y)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.40810297,
+      "3m": 4.50436501,
+      "6m": 3.29494305,
+      "yy": 3.67110773
+     },
+     "average": 3.34776066
+    },
+    {
+     "id": "cpi_rent",
+     "name": "Rent",
+     "explain": "Rent of primary residence.",
+     "source": "U.S. Bureau of Labor Statistics, series CUSR0000SEHA (m/m, 3m, 6m) and CUUR0000SEHA (y/y)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.21668952,
+      "3m": 2.69211404,
+      "6m": 2.5164806,
+      "yy": 3.03249673
+     },
+     "average": 3.72758657
+    },
+    {
+     "id": "cpi_oer",
+     "name": "Owners' equivalent rent",
+     "explain": "The rent owners would pay for their own homes.",
+     "source": "U.S. Bureau of Labor Statistics, series CUSR0000SEHC (m/m, 3m, 6m) and CUUR0000SEHC (y/y)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.25968967,
+      "3m": 3.77913955,
+      "6m": 3.27774436,
+      "yy": 3.54244276
+     },
+     "average": 3.30458486
+    }
+   ]
+  },
+  {
+   "id": "cpi_middle",
+   "label": "The middle",
+   "section": "cpi",
+   "rows": [
+    {
+     "id": "cpi_median",
+     "name": "Median CPI",
+     "explain": "Each month, the middle price change of CPI spending (Cleveland Fed method, our calculation).",
+     "source": "Our calculation from BLS CPI components (docs/METHODS.md)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.22077196,
+      "3m": 3.36401709,
+      "6m": 2.86618759,
+      "yy": 2.95010987
+     },
+     "average": 2.55938244
+    },
+    {
+     "id": "cpi_trimmed",
+     "name": "16% trimmed-mean CPI",
+     "explain": "Each month, the average change without the 8% of spending at each end (our calculation).",
+     "source": "Our calculation from BLS CPI components (docs/METHODS.md)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.24566235,
+      "3m": 3.76964072,
+      "6m": 2.80135985,
+      "yy": 3.0054022
+     },
+     "average": 2.069103
+    }
+   ]
+  },
+  {
+   "id": "cpi_breadth",
+   "label": "How widespread: core CPI, y/y",
+   "section": "cpi",
+   "rows": [
+    {
+     "id": "cpi_ge3",
+     "name": "Core CPI spending at or above 3%",
+     "explain": "Share of core spending on categories whose y/y is 3% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 64.03101909
+     },
+     "average": 41.4756433
+    },
+    {
+     "id": "cpi_ge3_count",
+     "name": "Core CPI categories at or above 3%",
+     "explain": "Share of core categories, each counted once, whose y/y is 3% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 52.38095238
+     },
+     "average": 22.88325279
+    },
+    {
+     "id": "cpi_ge4",
+     "name": "Core CPI spending at or above 4%",
+     "explain": "Share of core spending on categories whose y/y is 4% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 32.39469338
+     },
+     "average": 17.60781075
+    },
+    {
+     "id": "cpi_ge4_count",
+     "name": "Core CPI categories at or above 4%",
+     "explain": "Share of core categories, each counted once, whose y/y is 4% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 36.19047619
+     },
+     "average": 11.50166923
+    },
+    {
+     "id": "cpi_lt0",
+     "name": "Core CPI spending below 0%",
+     "explain": "Share of core spending on categories whose prices fell over the year.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 10.3832632
+     },
+     "average": 16.32940221
+    },
+    {
+     "id": "cpi_lt0_count",
+     "name": "Core CPI categories below 0%",
+     "explain": "Share of core categories, each counted once, whose prices fell over the year.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 19.04761905
+     },
+     "average": 35.68747957
+    }
+   ]
+  },
+  {
+   "id": "cpi_all_breadth",
+   "label": "How widespread: all-items CPI, y/y",
+   "section": "cpi",
+   "rows": [
+    {
+     "id": "cpi_all_ge3",
+     "name": "All-items CPI spending at or above 3%",
+     "explain": "Share of all CPI spending, food and energy included, on categories whose y/y is 3% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 68.07816257
+     },
+     "average": 36.55827651
+    },
+    {
+     "id": "cpi_all_ge3_count",
+     "name": "All-items CPI categories at or above 3%",
+     "explain": "Share of all CPI categories, food and energy included, each counted once, whose y/y is 3% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 54.31034483
+     },
+     "average": 22.08971987
+    },
+    {
+     "id": "cpi_all_ge4",
+     "name": "All-items CPI spending at or above 4%",
+     "explain": "Share of all CPI spending, food and energy included, on categories whose y/y is 4% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 31.18255591
+     },
+     "average": 16.14938271
+    },
+    {
+     "id": "cpi_all_ge4_count",
+     "name": "All-items CPI categories at or above 4%",
+     "explain": "Share of all CPI categories, food and energy included, each counted once, whose y/y is 4% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 36.20689655
+     },
+     "average": 11.37905215
+    },
+    {
+     "id": "cpi_all_lt0",
+     "name": "All-items CPI spending below 0%",
+     "explain": "Share of all CPI spending, food and energy included, on categories whose prices fell over the year.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 8.10709644
+     },
+     "average": 19.29611444
+    },
+    {
+     "id": "cpi_all_lt0_count",
+     "name": "All-items CPI categories below 0%",
+     "explain": "Share of all CPI categories, food and energy included, each counted once, whose prices fell over the year.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 17.24137931
+     },
+     "average": 36.1092759
+    }
+   ]
+  },
+  {
+   "id": "ppi",
+   "label": "Producer prices (PPI)",
+   "section": "producer",
+   "rows": [
+    {
+     "id": "ppi_fd",
+     "name": "PPI final demand",
+     "explain": "Prices received by US producers for goods, services and construction sold for final use.",
+     "source": "U.S. Bureau of Labor Statistics, series WPSFD4 (m/m, 3m, 6m) and WPUFD4 (y/y)",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": -0.12505393,
+      "3m": 5.65333548,
+      "6m": 3.6755816,
+      "yy": 5.71390623
+     },
+     "average": 1.83595288
+    },
+    {
+     "id": "ppi_fd_core",
+     "name": "PPI final demand excluding food, energy and trade",
+     "explain": "Final demand without food, energy and trade margins.",
+     "source": "U.S. Bureau of Labor Statistics, series WPSFD49116 (m/m, 3m, 6m) and WPUFD49116 (y/y)",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.35625764,
+      "3m": 4.88832865,
+      "6m": 4.42494393,
+      "yy": 4.89732466
+     },
+     "average": 2.0131944
+    },
+    {
+     "id": "ppi_health",
+     "name": "Selected health care industries",
+     "explain": "Prices received by hospitals, doctors, nursing homes and other health care providers.",
+     "source": "U.S. Bureau of Labor Statistics, series PCUASHC--ASHC--",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": -0.03380509,
+      "3m": 1.60263746,
+      "6m": 2.05358536,
+      "yy": 2.09405313
+     },
+     "average": 1.57530002
+    },
+    {
+     "id": "ppi_hospitals",
+     "name": "Hospitals",
+     "explain": "Prices received by hospitals.",
+     "source": "U.S. Bureau of Labor Statistics, series PCU622---622---",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": -0.05546464,
+      "3m": 2.42435036,
+      "6m": 3.12480592,
+      "yy": 2.2302963
+     },
+     "average": 1.83036435
+    },
+    {
+     "id": "ppi_general_hospitals",
+     "name": "General medical and surgical hospitals",
+     "explain": "Prices received by general hospitals.",
+     "source": "U.S. Bureau of Labor Statistics, series PCU622110622110",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": -0.07671323,
+      "3m": 2.15306424,
+      "6m": 3.04468582,
+      "yy": 2.25169117
+     },
+     "average": 1.87845356
+    },
+    {
+     "id": "ppi_physicians",
+     "name": "Physicians' offices",
+     "explain": "Prices received by doctors' offices, except mental health.",
+     "source": "U.S. Bureau of Labor Statistics, series PCU621111621111",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.01105312,
+      "3m": 0.22626929,
+      "6m": 0.24728333,
+      "yy": 1.31064126
+     },
+     "average": 0.58848522
+    },
+    {
+     "id": "ppi_nursing",
+     "name": "Nursing care facilities",
+     "explain": "Prices received by nursing homes.",
+     "source": "U.S. Bureau of Labor Statistics, series PCU623110623110",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.01937512,
+      "3m": 2.69365327,
+      "6m": 2.15711744,
+      "yy": 2.89886451
+     },
+     "average": 3.06669353
+    },
+    {
+     "id": "ppi_labs",
+     "name": "Medical and diagnostic laboratories",
+     "explain": "Prices received by medical and diagnostic laboratories.",
+     "source": "U.S. Bureau of Labor Statistics, series PCU6215--6215--",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.03536562,
+      "3m": 0.16390844,
+      "6m": 0.81434032,
+      "yy": 0.9258129
+     },
+     "average": -0.60404595
+    },
+    {
+     "id": "ppi_home_health",
+     "name": "Home health care",
+     "explain": "Prices received for home health care services.",
+     "source": "U.S. Bureau of Labor Statistics, series PCU621610621610",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.00057438,
+      "3m": 1.15704719,
+      "6m": 0.80667669,
+      "yy": 1.22738981
+     },
+     "average": 1.93938351
+    },
+    {
+     "id": "ppi_air",
+     "name": "Scheduled air passenger transportation",
+     "explain": "Prices received by airlines for scheduled passenger flights.",
+     "source": "U.S. Bureau of Labor Statistics, series PCU481111481111",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": -0.86025621,
+      "3m": 22.94233198,
+      "6m": 6.3010949,
+      "yy": 18.69096861
+     },
+     "average": 1.41914328
+    },
+    {
+     "id": "ppi_air_domestic",
+     "name": "Scheduled air passenger transportation, domestic",
+     "explain": "The same, for flights within the United States.",
+     "source": "U.S. Bureau of Labor Statistics, series PCU4811114811111",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.01465706,
+      "3m": 34.52741964,
+      "6m": 12.09690226,
+      "yy": 19.28362282
+     },
+     "average": 0.97170338
+    },
+    {
+     "id": "ppi_manufacturing",
+     "name": "Manufacturing",
+     "explain": "Prices received by all manufacturing industries.",
+     "source": "U.S. Bureau of Labor Statistics, series PCUOMFG--OMFG--",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": -1.69535778,
+      "3m": 4.65220747,
+      "6m": 0.63047777,
+      "yy": 10.94413603
+     },
+     "average": 1.52596633
+    },
+    {
+     "id": "ppi_trade",
+     "name": "Trade",
+     "explain": "Margins received by wholesalers and retailers.",
+     "source": "U.S. Bureau of Labor Statistics, series PCUATRADEATRADE",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.4335804,
+      "3m": 8.01795295,
+      "6m": 9.99796548,
+      "yy": 8.00185638
+     },
+     "average": 1.84406758
+    },
+    {
+     "id": "ppi_transport",
+     "name": "Transportation and warehousing",
+     "explain": "Prices received by transportation and warehousing industries.",
+     "source": "U.S. Bureau of Labor Statistics, series PCUATRNWRATRNWR",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.28701983,
+      "3m": 17.06875858,
+      "6m": 9.28799289,
+      "yy": 13.26474908
+     },
+     "average": 2.09077426
+    },
+    {
+     "id": "ppi_other_services",
+     "name": "Other selected services",
+     "explain": "Services other than trade, transportation and warehousing.",
+     "source": "U.S. Bureau of Labor Statistics, series PCUASTDSVASTDSV",
+     "family": "ppi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.27570265,
+      "3m": 2.15857863,
+      "6m": 3.07680991,
+      "yy": 4.60876664
+     },
+     "average": 2.83170649
+    }
+   ]
+  },
+  {
+   "id": "imports",
+   "label": "Import prices",
+   "section": "producer",
+   "rows": [
+    {
+     "id": "import_all",
+     "name": "Import prices",
+     "explain": "Prices of all goods imported into the United States.",
+     "source": "U.S. Bureau of Labor Statistics, series EIUIR",
+     "family": "import",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.7807417,
+      "3m": 11.91950575,
+      "6m": 5.65166141,
+      "yy": 9.70254958
+     },
+     "average": 0.37724052
+    },
+    {
+     "id": "import_ex_fuels",
+     "name": "Import prices excluding fuels",
+     "explain": "Import prices without oil and other fuels.",
+     "source": "U.S. Bureau of Labor Statistics, series EIUIREXFUELS",
+     "family": "import",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": 0.8683068,
+      "3m": 8.13767722,
+      "6m": 6.30952173,
+      "yy": 6.81992337
+     },
+     "average": -0.0526908
+    }
+   ]
+  },
+  {
+   "id": "gdp",
+   "label": "Broad price indexes (quarterly)",
+   "section": "producer",
+   "rows": [
+    {
+     "id": "gdp_price",
+     "name": "GDP price index",
+     "explain": "Prices of everything produced in the United States.",
+     "source": "U.S. Bureau of Economic Analysis, Table 1.1.4, line 1",
+     "family": "gdp",
+     "as_of": "2026-09",
+     "frequency": "quarterly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": null,
+      "3m": 1.93570295,
+      "6m": 3.99636655,
+      "yy": 3.64777832
+     },
+     "average": 1.68148819
+    },
+    {
+     "id": "domestic_purchases",
+     "name": "Gross domestic purchases price index",
+     "explain": "Prices of everything bought by US residents, imports included.",
+     "source": "U.S. Bureau of Economic Analysis, Table 1.6.4, line 1",
+     "family": "gdp",
+     "as_of": "2026-09",
+     "frequency": "quarterly",
+     "only": null,
+     "unit": "rate",
+     "rate": {
+      "mm": null,
+      "3m": 2.68377436,
+      "6m": 4.11398761,
+      "yy": 3.70838369
+     },
+     "average": 1.52604698
     }
    ]
   }

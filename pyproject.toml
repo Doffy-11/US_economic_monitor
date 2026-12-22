@@ -24,3 +24,5 @@ include = ["pipeline*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# iCloud leaves copies such as "test_x 2.py" (git ignores them, see .gitignore): skip them too
+addopts = "--ignore-glob=*\\ 2.py"

@@ -7,6 +7,7 @@ same arithmetic, which the page's tests compare with the rows computed here.
 """
 
 from pipeline.measures import pce_breakdown as pb
+from pipeline.measures.rates import change as rates_change
 from pipeline.measures import trimmed as tm
 from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
@@ -35,36 +36,90 @@ def leave_out_change(prices: dict, spending: dict, base: int, out: list, month: 
     return pb.leave_out(whole, parts)
 
 
-def _summary(rates: dict, latest: str) -> dict:
-    return {"latest": {KEYS[h]: rates[h].get(latest) for h in HORIZONS},
+def average(yearly: dict, years: list[int], quarterly: bool = False) -> float | None:
+    """Mean y/y over every month (or quarter end) of `years`, inclusive; None if one is missing."""
+    first, last = years
+    months = (3, 6, 9, 12) if quarterly else range(1, 13)
+    values = [yearly.get(f"{y}-{m:02d}") for y in range(first, last + 1) for m in months]
+    return None if None in values else sum(values) / len(values)
+
+
+def quarterly_rates(levels: dict) -> dict:
+    """A quarterly index on the month that ends each quarter: q/q annualized in the 3m column,
+    two quarters annualized in the 6m column, four quarters in y/y; no m/m."""
+    quarters = sorted(q for q, v in levels.items() if v is not None)
+    end = lambda q: f"{q[:4]}-{int(q[5]) * 3:02d}"  # noqa: E731
+    rates = {h: {} for h in HORIZONS}
+    for i, q in enumerate(quarters):
+        for h, back, power in ((3, 1, 4), (6, 2, 2), (12, 4, 1)):
+            if i >= back:
+                rates[h][end(q)] = ((levels[q] / levels[quarters[i - back]]) ** power - 1) * 100
+    return rates
+
+
+def _summary(rates: dict, years: list[int], quarterly: bool = False) -> dict:
+    """The row's own latest month (its index's last release), its rates then, and its history."""
+    filled = [m for m in rates[12] if rates[12][m] is not None] or [m for h in HORIZONS for m in rates[h] if rates[h][m] is not None]
+    latest = max(filled) if filled else None
+    return {"as_of": latest, "latest": {KEYS[h]: rates[h].get(latest) for h in HORIZONS}, "average": average(rates[12], years, quarterly),
             "history": {KEYS[h]: {m: v for m, v in rates[h].items() if v is not None} for h in HORIZONS}}
 
 
-def compute(data: RawData, categories: dict, middle: dict) -> dict:
-    """{as_of, groups: [{id, label, rows: [{id, name, explain, source, latest, history}]}]}"""
+def _bls(data: RawData, ids: dict) -> dict:
+    """Rates of a BLS series: m/m, 3m and 6m from the adjusted index when there is one, y/y from
+    the unadjusted index, as BLS reports them."""
+    level = lambda i: {m: r["value"] for m, r in data.bls[i].items()}  # noqa: E731
+    year = level(ids["nsa"])
+    short = level(ids["sa"]) if ids.get("sa") else year
+    months = sorted(set(short) | set(year))
+    return {h: {m: rates_change(year if h == 12 else short, m, h) for m in months} for h in HORIZONS}
+
+
+def compute(data: RawData, categories: dict, middle: dict, gauges: dict | None = None, spread: dict | None = None) -> dict:
+    """{as_of, sections, groups: [{id, label, section, rows: [{id, name, explain, source, family,
+    as_of, latest, average, history}]}]}. `middle`: our median and trimmed-mean series by name;
+    `gauges`: the Underlying-gauge splits; `spread`: the breadth results."""
     cfg, tree = categories["pce_alternatives"], categories["pce_breakdown"]
-    lines = {r.get("line") for g in cfg["groups"] for r in g["rows"]} | {r.get("base") for g in cfg["groups"] for r in g["rows"]}
-    lines |= {n for g in cfg["groups"] for r in g["rows"] for n in r.get("out", [])}
+    rows_cfg = [r for g in cfg["groups"] for r in g["rows"]]
+    lines = {r.get("line") for r in rows_cfg} | {r.get("base") for r in rows_cfg} | {n for r in rows_cfg for n in r.get("out", [])} | {1}
     lines.discard(None)
     prices = {n: _line(data, tree["prices"], n) for n in lines}
     spending = {n: _line(data, tree["spending"], n) for n in lines}
     months = sorted(m for m, v in prices[1].items() if v is not None)
-    latest = months[-1]
-    out = {"as_of": latest, "groups": []}
+    out = {"as_of": months[-1], "average_years": cfg["average_years"], "sections": cfg["sections"], "groups": []}
     for group in cfg["groups"]:
         rows = []
         for row in group["rows"]:
+            quarterly, only = False, None
             if "line" in row:
                 rates = {h: {m: pb.as_rate(pb.cumulative(prices[row["line"]], m, h), h) for m in months} for h in HORIZONS}
             elif "base" in row:
                 rates = {h: {m: pb.as_rate(leave_out_change(prices, spending, row["base"], row["out"], m, h), h) for m in months} for h in HORIZONS}
-            else:
+            elif "trimmed" in row:
                 monthly = middle[row["trimmed"]]
                 every = tm.horizons(monthly)
                 # m/m is the monthly value itself; 3 and 6 months annualized; 12 is y/y
-                rates = {1: {m: v for m, v in monthly.items()}, **{h: {m: r[h] for m, r in every.items()} for h in (3, 6, 12)}}
-            rows.append({k: row[k] for k in ("id", "name", "explain")} | {"source": _source(row)} | _summary(rates, latest))
-        out["groups"].append({"id": group["id"], "label": group["label"], "rows": rows})
+                rates = {1: dict(monthly), **{h: {m: r[h] for m, r in every.items()} for h in (3, 6, 12)}}
+            elif "split" in row:
+                series = gauges[row["split"]]
+                rates = {h: {m: r[h] for m, r in series.items()} for h in HORIZONS}
+            elif "bls" in row:
+                rates = _bls(data, row["bls"])
+            elif "bea_q" in row:
+                code, _ = data.bea_lines[row["bea_q"]["table"]][row["bea_q"]["line"]]
+                rates, quarterly = quarterly_rates(data.bea[row["bea_q"]["table"]][code]), True
+            else:  # a breadth share: percent of core spending or categories, on y/y
+                b = row["breadth"]
+                found = spread[f"{b['family']}_{b.get('scope', 'core')}"]["months"]
+                rates = {h: {} for h in HORIZONS}
+                rates[12] = {m: s["bands"][b["band"]][b["weight"]] for m, s in found.items() if s}
+                only = "yy"
+            rows.append({k: row[k] for k in ("id", "name", "explain")}
+                        | {"source": _source(row), "family": row.get("family", group.get("family", "pce")),
+                           "frequency": "quarterly" if quarterly else "monthly", "only": only,
+                           "unit": "share" if only else "rate"}
+                        | _summary(rates, cfg["average_years"], quarterly))
+        out["groups"].append({"id": group["id"], "label": group["label"], "section": group.get("section", "pce"), "rows": rows})
     return out
 
 
@@ -73,7 +128,18 @@ def _source(row: dict) -> str:
         return f"BEA Table 2.4.4U, line {row['line']}"
     if "base" in row:
         return f"Our calculation: Table 2.4.4U line {row['base']} without line{'s' if len(row['out']) > 1 else ''} {' and '.join(map(str, row['out']))}, by spending share"
-    return "Our calculation from BEA's PCE components (docs/METHODS.md)"
+    if "split" in row:
+        return ("BEA Table 2.8.4 (PCE services excluding energy and housing)" if row["split"].startswith("pce")
+                else "Our calculation from BLS core services and shelter, with their relative importance")
+    if "bls" in row:
+        ids = row["bls"]
+        return f"U.S. Bureau of Labor Statistics, series {ids['sa'] + ' (m/m, 3m, 6m) and ' if ids.get('sa') else ''}{ids['nsa']}{' (y/y)' if ids.get('sa') else ''}"
+    if "bea_q" in row:
+        return f"U.S. Bureau of Economic Analysis, Table {row['bea_q']['table'][1]}.{int(row['bea_q']['table'][2:4])}.{int(row['bea_q']['table'][4:])}, line {row['bea_q']['line']}"
+    if "breadth" in row:
+        return f"Our calculation from {'BLS' if row['breadth']['family'] == 'cpi' else 'BEA'} components (How widespread page)"
+    agency = "BLS CPI" if row.get("trimmed", "").startswith("cpi") else "BEA PCE"
+    return f"Our calculation from {agency} components (docs/METHODS.md)"
 
 
 def custom_inputs(data: RawData, categories: dict, latest: str) -> dict:

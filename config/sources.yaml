@@ -15,10 +15,72 @@ licences:
     checked: 2026-12-20
     attribution: "Source: U.S. Bureau of Economic Analysis"
 
+# Federal Reserve Bank data may be shown when the Bank's own terms allow non-commercial reuse
+# with credit (AGENTS.md rule 3). Each Bank gets an entry under `licences` with status, terms,
+# url, checked (the date) and attribution, and a series uses it only once status is
+# "confirmed". Such data stay under the Bank's terms, outside our CC BY license.
+
+# Stage 3 (not fetched yet): the terms of each source, read on 2026-12-22. "terms checked" means
+# the terms allow non-commercial reuse with credit (AGENTS.md rule 3); a series is shown only
+# after its entry moves to `licences` with status "confirmed".
+terms_checked:
+  dallas_fed:
+    series: ["Trimmed mean PCE (shown by name beside ours)"]
+    url: https://www.dallasfed.org/fed/disclaimer
+    checked: 2026-12-22
+    terms: "Reproduction ... may be made without limitation as to quantity, provided it is not distributed for the purpose of private gain and is appropriately credited to the Bank. Not third-party materials; no use of its name as an endorsement."
+    status: terms checked
+  sf_fed:
+    series: ["Cyclical and acyclical core PCE", "Supply- and demand-driven PCE (headline and core, with ambiguous)", "Inflation Shock Momentum Index"]
+    url: https://www.frbsf.org/site-policies/
+    checked: 2026-12-22
+    terms: "Reproduction ... may be made without limitation as to number, provided it is not distributed for the purpose of private gain and is appropriately credited to the Federal Reserve Bank of San Francisco."
+    status: terms checked
+  ny_fed:
+    series: ["Multivariate Core Trend inflation", "Survey of Consumer Expectations: inflation 1, 3 and 5 years ahead"]
+    url: https://www.newyorkfed.org/privacy/termsofuse
+    checked: 2026-12-22
+    terms: "Non-exclusive license to use, copy and distribute Content for personal or business purposes (last updated 2023-06-09); attribution \"Content from the New York Fed subject to the Terms of Use at newyorkfed.org\"; SCE data under its own license with the credit \"Source: Survey of Consumer Expectations, New York Fed\"; no endorsement."
+    status: terms checked
+  atlanta_fed:
+    series: ["Sticky-price and flexible-price CPI, all items and core", "Business Inflation Expectations"]
+    url: https://www.atlantafed.org/en/terms-of-use
+    checked: 2026-12-22
+    terms: "Permission to reproduce Bank-owned content without limitation as to number, provided reproductions are not for commercial gain or monetary profit and appropriate attribution to the Federal Reserve Bank of Atlanta is made."
+    status: terms checked
+  philadelphia_fed:
+    series: ["Survey of Professional Forecasters: CPI 1 and 10 years, PCE next quarter and 10 years, core PCE next quarter"]
+    url: https://www.philadelphiafed.org/about-us/privacy-notice
+    checked: 2026-12-22
+    terms: "Site content may be used for informational, educational, and research purposes only (notice updated 2026-04-01); no explicit reproduction grant or credit condition: ask before showing."
+    status: needs permission
+  st_louis_fed:
+    series: ["Price Pressures Measure"]
+    url: https://www.stlouisfed.org/about-us/legal-information
+    checked: 2026-12-22
+    terms: "Information may be used for research and informational purposes only; the series is distributed through FRED, which this project does not use as a source: ask the Bank for the series and its terms."
+    status: needs permission
+  treasury:
+    series: ["Breakeven inflation 1, 5 and 10 years, and 5-year, 5-year forward (from Treasury par yield curves)"]
+    url: https://home.treasury.gov/subfooter/site-policies-and-notices
+    checked: 2026-12-22
+    terms: "The policy page states no data terms; Treasury yield curve data are works of the US government, in the public domain (17 U.S.C. 105). Credit: U.S. Department of the Treasury."
+    status: terms checked
+  eia:
+    series: ["WTI and Brent spot prices"]
+    url: https://www.eia.gov/about/copyrights_reuse.php
+    checked: 2026-12-22
+    terms: "U.S. government publications are in the public domain; acknowledgment requested (Source: U.S. Energy Information Administration). EIA credits its spot prices to Thomson Reuters: confirm that series may be redistributed before showing."
+    status: check source of the series
+
+# Need written permission before any use: draft requests in docs/permission-requests.md (not sent).
+permission_requests:
+  - {name: "Cleveland Fed inflation expectations (1, 5 and 10 years)", publisher: Federal Reserve Bank of Cleveland}
+  - {name: "University of Michigan Surveys of Consumers: expected inflation, 1 year and 5 to 10 years", publisher: University of Michigan}
+  - {name: "Zillow Observed Rent Index", publisher: Zillow}
+
 # Never fetched or displayed.
 excluded:
-  - {name: "Dallas Fed trimmed mean PCE", reason: "Replaced by our own trimmed-mean PCE; the bank allows reuse only when not for private gain"}
-  - {name: "Atlanta Fed sticky-price CPI", reason: "Terms of use not confirmed"}
   - {name: "FRED", reason: "Terms forbid storing, caching or archiving content: https://fred.stlouisfed.org/legal/"}
 
 # Later phases. Not fetched yet.
@@ -54,6 +116,8 @@ sources:
       - {table: T20808, dataset: NIPA, history_start: 2007, title: "Contributions to percent change in PCE prices"}
       - {table: U20404, dataset: NIUnderlyingDetail, history_start: 2007, title: "Price indexes for PCE by type of product"}
       - {table: U20405, dataset: NIUnderlyingDetail, history_start: 2007, title: "PCE by type of product, current dollars"}
+      - {table: T10104, dataset: NIPA, history_start: 2007, frequency: Q, title: "Price indexes for gross domestic product"}
+      - {table: T10604, dataset: NIPA, history_start: 2007, frequency: Q, title: "Price indexes for gross domestic purchases"}
   fred:
     url: https://api.stlouisfed.org/fred
     # https://fred.stlouisfed.org/legal/ forbids storing, caching or archiving FRED content,
@@ -1069,3 +1133,25 @@ series:
   - {id: IA001260, source: bea, table: T20804, name: "PCE price index: PCE services excluding energy and housing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
   - {id: CUUR0000SASL2RS, source: bls, name: "CPI-U: Services less rent of shelter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
   - {id: CUSR0000SASL2RS, source: bls, name: "CPI-U: Services less rent of shelter", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  # All measures: CPI less shelter, producer prices and import prices (series IDs checked against the BLS catalog, 2026-12-22)
+  - {id: "CUUR0000SA0L2", source: bls, name: "CPI-U: All items less shelter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "CUSR0000SA0L2", source: bls, name: "CPI-U: All items less shelter", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: "WPUFD4", source: bls, name: "PPI: Final demand", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "WPSFD4", source: bls, name: "PPI: Final demand", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: "WPUFD49116", source: bls, name: "PPI: Final demand less foods, energy, and trade services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "WPSFD49116", source: bls, name: "PPI: Final demand less foods, energy, and trade services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: "PCUASHC--ASHC--", source: bls, name: "PPI: Selected health care industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU622---622---", source: bls, name: "PPI: Hospitals", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU622110622110", source: bls, name: "PPI: General medical and surgical hospitals", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU621111621111", source: bls, name: "PPI: Offices of physicians, except mental health", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU623110623110", source: bls, name: "PPI: Nursing care facilities", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU6215--6215--", source: bls, name: "PPI: Medical and diagnostic laboratories", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU621610621610", source: bls, name: "PPI: Home health care services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU481111481111", source: bls, name: "PPI: Scheduled passenger air transportation", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU4811114811111", source: bls, name: "PPI: Scheduled passenger air transportation, domestic", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCUOMFG--OMFG--", source: bls, name: "PPI: Total manufacturing industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCUATRADEATRADE", source: bls, name: "PPI: Total trade industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCUATRNWRATRNWR", source: bls, name: "PPI: Transportation and warehousing industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCUASTDSVASTDSV", source: bls, name: "PPI: Other selected services less trade, transportation, and warehousing industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "EIUIR", source: bls, name: "Import price index: All imports", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "EIUIREXFUELS", source: bls, name: "Import price index: All imports excluding fuels", units: "Index, base varies, NSA", frequency: monthly, licence: bls}

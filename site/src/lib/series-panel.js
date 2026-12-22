@@ -7,7 +7,8 @@ import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
 
-const fmtRate = (v) => (v === null || v === undefined ? "–" : rate(v));
+// m/m (drawn as columns) with two decimals, the other rates with one
+let fmtRate = (v) => rate(v);
 const el = (tag, attrs = {}, ...kids) => {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -20,6 +21,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 export function drawSeries(holder, keyNode, model) {
+  fmtRate = (v) => rate(v, model.kind === "columns" ? 2 : 1);
   const width = Math.max(240, Math.floor(holder.clientWidth));
   const toDate = (m) => new Date(`${m}-01T00:00:00Z`);
   const pts = model.points.map((p) => ({ ...p, date: toDate(p.month) }));

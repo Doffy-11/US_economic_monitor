@@ -1,4 +1,4 @@
-"""BEA Data API (NIPA and NIUnderlyingDetail monthly tables).
+"""BEA Data API (NIPA and NIUnderlyingDetail tables, monthly or quarterly).
 
 Each table is downloaded whole in one request, so a series never mixes two vintages.
 BEA echoes the API key in every response; RawStore removes it before writing.
@@ -14,7 +14,7 @@ def build_request(table: dict, year: int) -> dict:
         "method": "GetData",
         "datasetname": table["dataset"],
         "TableName": table["table"],
-        "Frequency": "M",
+        "Frequency": table.get("frequency", "M"),
         "Year": ",".join(str(y) for y in range(table["history_start"], year + 1)),
         "ResultFormat": "JSON",
     }
@@ -56,10 +56,19 @@ def lines(payload: dict) -> dict[int, tuple[str, str]]:
 
 
 def parse(payload: dict) -> dict[str, dict[str, float | None]]:
-    """{series code: {"YYYY-MM": value}}. A code on several lines holds the same values."""
+    """{series code: {"YYYY-MM" or "YYYYQn": value}}. A code on several lines holds the same values."""
     out: dict[str, dict[str, float | None]] = {}
     for row in rows(payload):
-        year, month = row["TimePeriod"].split("M")
+        period = row["TimePeriod"]
+        if "Q" in period:  # a quarterly table: "2026Q3"
+            year, quarter = period.split("Q")
+            text = row["DataValue"].replace(",", "").strip()
+            try:
+                out.setdefault(row["SeriesCode"], {})[f"{year}Q{quarter}"] = float(text)
+            except ValueError:
+                out.setdefault(row["SeriesCode"], {})[f"{year}Q{quarter}"] = None
+            continue
+        year, month = period.split("M")
         text = row["DataValue"].replace(",", "").strip()
         try:
             value = float(text)

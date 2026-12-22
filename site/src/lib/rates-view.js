@@ -5,7 +5,7 @@ import { quarterName } from "./pulse.js";
 import { within } from "./ranges.js";
 
 export const SETTINGS = {
-  index: { name: "pulse-index", values: ["cpi", "pce"], fallback: "cpi" },
+  index: { name: "pulse-index", values: ["pce", "cpi"], fallback: "pce" },
   measure: { name: "pulse-measure", values: ["core", "headline"], fallback: "core" },
   freq: { name: "pulse-freq", values: ["m", "q"], fallback: "m" },
   rate: { name: "pulse-rate", values: ["3m", "6m", "mm"], fallback: "3m" },
@@ -40,11 +40,11 @@ export function subtitle(s, span) {
 }
 
 /** "rose 2.9%", "fell at a 0.4% annual pace", "was unchanged". */
-const moved = (v, annual = false) => {
+const moved = (v, annual = false, digits = 1) => {
   if (v === null) return null;
-  if (Math.abs(v) < 0.05) return annual ? "was unchanged at an annual pace" : "was unchanged";
+  if (Number(rate(v, digits).replace("−", "")) === 0) return annual ? "was unchanged at an annual pace" : "was unchanged";
   const verb = v > 0 ? "rose" : "fell";
-  return annual ? `${verb} at a ${rate(Math.abs(v))}% annual pace` : `${verb} ${rate(Math.abs(v))}%`;
+  return annual ? `${verb} at a ${rate(Math.abs(v), digits)}% annual pace` : `${verb} ${rate(Math.abs(v), digits)}%`;
 };
 const QUARTER = ["first", "second", "third", "fourth"];
 const quarterWords = (q) => `the ${QUARTER[Number(q[5]) - 1]} quarter of ${q.slice(0, 4)}`;
@@ -80,7 +80,7 @@ export function monthlyReading(item, lower, span) {
   const LABEL = { 1: "m/m", 3: "3m ann.", 6: "6m ann.", 12: "y/y" };
   const say = (h, text) => (m[h] === null || m[h] === undefined ? `There is no ${LABEL[h]} for ${month(m.month)}, because a month it needs was never published.` : text);
   return [
-    say(1, `In ${longMonth(m.month)}, ${lower} ${moved(m[1])} from ${longMonth(previousMonth(m.month), false)}, seasonally adjusted (m/m: the change from one month to the next, not annualized).`),
+    say(1, `In ${longMonth(m.month)}, ${lower} ${moved(m[1], false, 2)} from ${longMonth(previousMonth(m.month), false)}, seasonally adjusted (m/m: the change from one month to the next, not annualized).`),
     say(3, `Over the past three months, it ${moved(m[3], true)} (3m ann.).`),
     say(6, `Over the past six months, it ${moved(m[6], true)} (6m ann.).`),
     say(12, `Over the past year, it ${moved(m[12])} (y/y: the change from the same month a year earlier).`),

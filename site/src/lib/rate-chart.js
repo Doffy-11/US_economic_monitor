@@ -11,12 +11,14 @@ const tick = (d) => rate(d).replace(/\.0$/, "");
  * rows: [{month, main, year}] inside the period; span: {from, to}; options:
  * {alone, mainLabel, label (for screen readers), goal, when(row) -> "Nov 2026"}
  */
-export function rateChart(holder, readout, rows, span, { alone, mainLabel, label, goal, when = (r) => month(r.month) }) {
+export function rateChart(holder, readout, rows, span, { alone, mainLabel, label, goal, when = (r) => month(r.month), gaps = {} }) {
   // Gridlines with labels inside the plot, so the plot starts at the text's left edge; the axis
   // unit is in the subtitle (docs/DESIGN.md).
   const look = { style: fig.chartStyle, left: 0, axis: (format) => fig.grid(format), lines: () => fig.baseline(), labels: (format) => fig.gridLabels(format) };
   const width = Math.max(280, Math.floor(holder.clientWidth));
   const data = rows.map((r) => ({ ...r, date: toDate(r.month) }));
+  // months never published, labeled where they fall in the period shown
+  const gapMarks = () => fig.unpublished(gaps, (k) => k >= span.from && k <= span.to, (k) => new Date(`${k}-15T00:00:00Z`), month);
   const dates = [toDate(span.from), toDate(span.to)];
   let figure;
   let say;
@@ -25,7 +27,7 @@ export function rateChart(holder, readout, rows, span, { alone, mainLabel, label
     const pace = ((1 + goal / 100) ** (1 / 12) - 1) * 100;
     const values = data.map((r) => r.main).filter((v) => v !== null);
     const domain = [Math.min(0, Math.floor(Math.min(...values) * 10) / 10), Math.max(pace, Math.ceil(Math.max(...values) * 10) / 10)];
-    say = (r) => `${when(r)}: m/m ${rate(r.main)}%`;
+    say = (r) => `${when(r)}: m/m ${rate(r.main, 2)}%`;
     latest = data.findLast((r) => r.main !== null) ?? data.at(-1);
     figure = Plot.plot({
       width, height: 380, marginLeft: look.left, marginRight: 60, marginTop: 16, marginBottom: 28, style: look.style, ariaLabel: label,
@@ -37,6 +39,7 @@ export function rateChart(holder, readout, rows, span, { alone, mainLabel, label
         Plot.ruleY([pace], { stroke: "var(--ref)" }),
         Plot.text([pace], { y: (d) => d, x: dates[1], text: () => `${goal}% pace`, textAnchor: "start", dx: 6, fill: "var(--ink-2)", fontSize: 12 }),
         Plot.ruleX(data, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
+        ...gapMarks(),
         look.labels((d) => String(Number(d.toFixed(2))).replace("-", "−")),
       ],
     });
@@ -57,6 +60,7 @@ export function rateChart(holder, readout, rows, span, { alone, mainLabel, label
         Plot.ruleX(data, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
         ...items.map((s) => fig.line(data, { x: "date", y: (r) => r[s.key] ?? NaN }, s)),
         fig.legend(items, points, items.map((s) => [latest.date, latest[s.key] ?? NaN]), 13, 8, true),
+        ...gapMarks(),
         look.labels(tick),
       ],
     });

@@ -7,7 +7,9 @@ import * as path from "../src/lib/path.js";
 
 test("breadth facts and counts", () => {
   const file = readJson("breadth.json");
-  assert.equal(Object.keys(file.measures).length, 4);
+  // core and core excluding shelter for the How widespread page, all items for All measures
+  assert.equal(Object.keys(file.measures).length, 6);
+  assert.equal(breadth.name(file.measures.pce_all), "All-items PCE");
   assert.match(breadth.facts(file), /^Core CPI, November 2026, share of core spending with 12-month change \(y\/y\) above 3%, \d+%; above 5%, \d+%; above 7%, \d+%\. Core PCE, October 2026, share of core spending with y\/y above/);
   assert.equal(breadth.titles(file.thresholds).above, "Share of core spending with y/y inflation above 3%, 5% and 7%");
   for (const m of Object.values(file.measures)) {

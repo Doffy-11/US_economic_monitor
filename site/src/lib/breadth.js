@@ -1,11 +1,11 @@
 // Text of "Breadth and acceleration", from breadth.json. Facts only.
-import { inline, list, longMonth, month, shift } from "./format.js";
+import { fixed, inline, list, longMonth, month, rate, shift } from "./format.js";
 import { spelled } from "./labels.js";
 
 export const FAMILY = { cpi: "Core CPI", pce: "Core PCE" };
 export const SCOPE = { core: "", core_ex_shelter: " excluding shelter" };
-export const name = (m) => `${FAMILY[m.family]}${SCOPE[m.scope]}`;
-export const percent = (value) => (value === null || value === undefined ? "–" : `${Math.round(value)}%`);
+export const name = (m) => (m.scope === "all" ? `All-items ${m.family.toUpperCase()}` : `${FAMILY[m.family]}${SCOPE[m.scope]}`);
+export const percent = (value) => (value === null || value === undefined ? "–" : `${fixed(value, 0)}%`);
 
 /** {month, shares: [one per threshold], above, count} for every month, nulls where no rate exists.
  * With `more` ({month: [counts, contributions]}, from breadth-more.json; or the full months of
@@ -36,7 +36,7 @@ export function pick(row, s) {
 }
 /** Key of breadth_custom.json for the settings. */
 export const customKind = (s) => (s.show === "contribution" ? "contrib" : s.weight === "equal" ? "counts" : "measures");
-const points = (v) => (v === null || v === undefined ? "–" : `${v.toFixed(1)} pp`);
+const points = (v) => (v === null || v === undefined ? "–" : `${rate(v, 1)} pp`);
 /** Formats a value for the settings: a share in percent, a contribution in points. */
 export const valueText = (v, s) => (s.view === "above" && s.show === "contribution" ? points(v) : percent(v));
 export function wording(m, s) {
@@ -99,7 +99,7 @@ export function moveRows(m, from, to = "9999-12") {
     before === shift(month_, -1) ? month(month_) : `${month(month_)} (from ${month(before)})`,
     `${t}%`,
     who ?? "Several categories",
-    `${move > 0 ? "+" : "−"}${Math.round(Math.abs(move))}`,
+    `${move > 0 ? "+" : "−"}${fixed(move, 0)}`,
   ]);
 }
 

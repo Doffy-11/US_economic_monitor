@@ -16,6 +16,8 @@ moved:
 breadth:
   above_percent: [3, 5, 7]      # share of core spending with 12-month inflation above each of these
   custom_percent: [1, 10, 0.5]   # a reader's own threshold: from, to and step, precomputed
+  # Shown on All measures: share of core categories with y/y at or above these, or below zero
+  measures: {at_or_above: [3, 4], below: [0]}
   move_note_points: 10          # a move larger than this, month to month, gets a note naming its cause
 path:
   horizons_months: [3, 6, 9]   # months after the latest data month in which the 12-month core rate reaches the goal

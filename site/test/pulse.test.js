@@ -27,8 +27,8 @@ test("formats", () => {
 test("the facts line holds numbers only", () => {
   assert.equal(
     facts(data([0.2, 3.4, 3, 3.1], [0.3, 3.6, 3, 3.3])),
-    "Core CPI, November 2026: change from the previous month, seasonally adjusted, not annualized (m/m) 0.2%; 3-month change, annualized (3m ann.) 3.4%; " +
-      "6-month change, annualized (6m ann.) 3.0%; 12-month change (y/y) 3.1%. Core PCE, October 2026: m/m 0.3%; 3m ann. 3.6%; 6m ann. 3.0%; y/y 3.3%.",
+    "Core CPI, November 2026: change from the previous month, seasonally adjusted, not annualized (m/m) 0.20%; 3-month change, annualized (3m ann.) 3.4%; " +
+      "6-month change, annualized (6m ann.) 3.0%; 12-month change (y/y) 3.1%. Core PCE, October 2026: m/m 0.30%; 3m ann. 3.6%; 6m ann. 3.0%; y/y 3.3%.",
   );
   assert.match(facts(data([1, 1, 1, null], [1, 1, 1, 1])), /\(y\/y\) not available\. Core PCE/);
   assert.equal(missing(data([1, 1, 1, 1], [1, 1, 1, 1]).cpi_core, 12), "Oct 2026");
@@ -66,7 +66,7 @@ test("inflation rates: the latest reading follows the settings, in plain sentenc
   const cpi = file.series.find((x) => x.id === "cpi_core");
   const [, mm, r3, r6, r12] = cpi.months.find(([m]) => m === cpi.as_of);
   const text = view.reading(all, s, span("5y", "2008-01", cpi.as_of)).join(" ");
-  assert.equal(text, `In November 2026, core CPI rose ${rate(mm)}% from October, seasonally adjusted (m/m: the change from one month to the next, not annualized). ` +
+  assert.equal(text, `In November 2026, core CPI rose ${rate(mm, 2)}% from October, seasonally adjusted (m/m: the change from one month to the next, not annualized). ` +
     `Over the past three months, it rose at a ${rate(r3)}% annual pace (3m ann.). Over the past six months, it rose at a ${rate(r6)}% annual pace (6m ann.). ` +
     `Over the past year, it rose ${rate(r12)}% (y/y: the change from the same month a year earlier).`);
   // a period ending earlier reads its own last month; a month with a gap says so

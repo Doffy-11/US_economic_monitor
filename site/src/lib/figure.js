@@ -38,6 +38,21 @@ export const gridLabels = (tickFormat, ticks = 5) =>
   Plot.axisY({ ticks, tickSize: 0, tickFormat, anchor: "left", textAnchor: "start", dx: 2, dy: -8, label: null, fill: "var(--muted)", fontSize: 13, tickPadding: 0,
     textStroke: "var(--surface)", textStrokeWidth: 4, textStrokeOpacity: 1 });
 
+/**
+ * Months an agency never published, inside the chart: a dotted line at the month and a short
+ * label at the top, "Oct 2025 not published". `months` is {"2025-10": reason} (release.json);
+ * `inside(key)` says whether a month is in the chart; `x(key)` gives its position.
+ */
+export function unpublished(months, inside, x, name) {
+  const keys = Object.keys(months ?? {}).filter(inside);
+  if (!keys.length) return [];
+  return [
+    Plot.ruleX(keys, { x, stroke: "var(--axis-line)", strokeDasharray: "2 3" }),
+    Plot.text(keys, { x, text: (k) => `${name(k)} not published`, frameAnchor: "top", dy: 2, fontSize: 12, fill: "var(--muted)",
+      textAnchor: "middle", stroke: "var(--surface)", strokeWidth: 4, paintOrder: "stroke" }),
+  ];
+}
+
 /** A thin baseline under the plot. */
 export const baseline = () => (index, scales, values, d) =>
   el("line", { x1: d.marginLeft, x2: d.width - d.marginRight, y1: d.height - d.marginBottom, y2: d.height - d.marginBottom, stroke: "var(--line)", "stroke-width": 1 });

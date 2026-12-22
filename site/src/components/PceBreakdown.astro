@@ -10,9 +10,14 @@ const { file } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 // The default view carries no monthly history; it loads on first use.
 const release = readJson("release.json");
-const payload = { as_of: file.as_of, months: file.months, goal: file.goal, reference: file.reference, tables: file.tables,
+// every month with an m/m, for the month picker and the By month period (newest first in menus)
+const history = readJson("pce_breakdown_history.json");
+const allMonths = history.months.filter((m, i) => history.rows["1"].mm[i] !== null);
+const monthOptions = [...allMonths].reverse().map((m) => [m, month(m)]);
+const payload = { as_of: file.as_of, months: file.months, all_months: allMonths, goal: file.goal, reference: file.reference, tables: file.tables,
   release: release.released.pce, rows: file.rows.map(({ recent, ...row }) => row) };
 const s = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v.fallback]));
+Object.assign(s, { month: file.as_of, pto: file.as_of, pfrom: view.monthRange(allMonths, null, file.as_of)[0] });
 const idx = view.index(payload.rows);
 const opts = (o) => Object.entries(o);
 const starts = view.STARTS.map((id) => [id, view.startName(idx, id)]);
@@ -28,6 +33,9 @@ const starts = view.STARTS.map((id) => [id, view.startName(idx, id)]);
         { key: "rate", label: "Rate", options: opts(view.RATES) },
         { key: "bar", label: "Bar", options: opts(view.BARS) },
         { key: "from", label: "Start from", options: starts },
+        { key: "month", label: "Month", options: monthOptions, kind: "select" },
+        { key: "pfrom", label: "From", options: monthOptions, kind: "select" },
+        { key: "pto", label: "To", options: monthOptions, kind: "select" },
         { key: "view", label: "Show", options: [["bars", "Bars"], ["months", "By month"]] },
       ]}>
         <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="breakdown-search" placeholder="Category or line" autocomplete="off" /></label>

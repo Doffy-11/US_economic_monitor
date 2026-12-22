@@ -211,6 +211,12 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
 - **By month colors.** Light orange when the rate is above the 2% reference for that rate (the
   same monthly pace on m/m); light blue when prices fell (rate below zero); no color in between.
 - **Category panel.** Every month of the row at the table's rate, with the 2% reference.
+- **Any month.** The table can show any past month. The page rebuilds it from the history file
+  (each row's rates and share of PCE spending by month, six decimals): rate, share at the start
+  of the window, contribution (share × rate) and change from the month before, the pipeline's
+  arithmetic. Tests check the result equals the pipeline's at the latest month for every row and
+  rate, as displayed. Contributions and shares are exported with six decimals so that the page
+  rounds them only once. "By month" shows any period of up to twelve months.
 - **Removed (December 2026): each row's 2016–2019 average ("normal"),** its column, the
   "contribution above normal" and "difference from normal" bars, and the color bands built on
   it. Reason: a single 2% reference is simpler to read and does not suggest that each category
@@ -226,7 +232,47 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   (fuel oil; spending in the United States by nonresidents, a "Less:" line) do not add up
   closely to their parts: 16 of 111 parents are more than 0.1 point off.
 
-## Alternative measures
+## All measures (formerly Alternative measures)
+
+The table shows any month (from the measures' monthly history) or a run of up to twelve months
+at y/y or m/m. Rows sort by group, by latest release (the index released most recently first) or
+by any rate. An optional column gives each measure's mean y/y over 2016–2019 (`average_years`
+in `config/categories.yaml`), off by default. A value that cannot be computed shows a dash and
+the reason: the month was not published, the rate needs a month that was not, or the series
+starts later.
+
+### Measures
+
+Sixty-seven measures in three sections (PCE; CPI; producer and import prices), each from its
+original source and listed with it in `config/categories.yaml`:
+
+- **PCE:** BEA Table 2.4.4U lines (PCE, core, excluding food or energy, market-based, goods,
+  services, core services, housing, health care, food and drink at home, energy); core services
+  excluding housing as BEA publishes it (Table 2.8.4); core with housing, health care or used
+  vehicles left out (our calculation, below); our median and trimmed mean.
+- **CPI:** BLS series: all items, core, all items less shelter, core goods, services less energy,
+  food, energy, shelter, rent, owners' equivalent rent; core services excluding shelter
+  (derived, see Underlying gauges); our median and 16% trimmed mean (Cleveland Fed method).
+  m/m, 3m ann. and 6m ann. use the seasonally adjusted index, y/y the unadjusted one.
+- **How widespread:** for core and for all items, PCE and CPI, the share of spending (or of
+  categories, each counted once) with y/y at or above 3% and 4%, and below 0%. All items adds food
+  and energy to the core categories: for PCE the lowest lines of Table 2.4.4U for food and drink
+  at home and energy; for CPI the food and energy expenditure classes of our median CPI (`breadth.measures` in
+  `config/page.yaml`; "at or above" includes the threshold, unlike the How widespread page's
+  "above"). Shares have no m/m, 3m or 6m.
+- **Producer and import prices:** BLS PPI final demand and final demand less foods, energy and
+  trade services (seasonally adjusted for the short rates); the PPI industry indexes for selected
+  health care industries, hospitals, general hospitals, physicians' offices, nursing care,
+  medical and diagnostic laboratories, home health care, scheduled passenger air (all and
+  domestic), manufacturing, trade, transportation and warehousing, and other selected services
+  (not seasonally adjusted: BLS publishes no adjusted index); BLS import prices, all and excluding
+  fuels.
+- **GDP price indexes (quarterly):** BEA Tables 1.1.4 and 1.6.4, line 1. Each quarter sits on its
+  last month: q/q annualized in the 3m ann. column, two quarters annualized in 6m ann., four
+  quarters in y/y; no m/m.
+- Each measure shows its own latest month by default, since the indexes are released on
+  different days. Underlying inflation (our median and trimmed means, and the simple splits) is
+  now part of this page; its addresses redirect here.
 
 Eighteen ways to measure PCE inflation, defined in `config/categories.yaml` (`pce_alternatives`)
 and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's rates.
@@ -250,6 +296,16 @@ and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's ra
   both, and for the published starting points.
 
 ## Words on the page
+
+Rates show one decimal, except m/m, which shows two (monthly changes are small). Every number is
+rounded once: the pipeline exports eight decimals (effectively full precision; CSV files too),
+and the page takes each value to eight decimals, which removes floating-point noise, then rounds
+half up to the decimals it shows (`site/src/lib/format.js`), so 4.4453 shows as 4.4 and an exact
+4.45 as 4.5. `tests/test_rounding.py` checks every exported number against the full-precision
+calculation. The revision log compares values at the precision they were first stored with. A value that
+rounds to zero shows no sign: "0.00", never "−0.00" or "+0.00". Months an agency never
+published (for example the October 2025 CPI) are labeled on the charts, from
+`known_gaps` in `config/sources.yaml`.
 
 Generated text states facts only: names, months and numbers. A test rejects verdict words.
 Interpretation is written by hand in `notes/` and shown as "My read" only when its date is the

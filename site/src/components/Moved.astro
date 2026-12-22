@@ -8,11 +8,11 @@ import Toolbar from "./Toolbar.astro";
 
 const { file, release } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const start = file.measures.cpi_core;
+const start = file.measures.pce_core;
 const history = readJson("contributions_history.json");
 // Only the list of months goes in the page; their numbers load when a reader picks one.
 const months = Object.fromEntries(Object.entries(history.measures).map(([k, h]) => [k, Object.keys(h.months).sort().reverse()]));
-const payload = { few: file.few_months, measures: file.measures, months };
+const payload = { few: file.few_months, measures: file.measures, months, unpublished: release.unpublished };
 const rest = "Point at or tap a row for its numbers; choose a row to see its history below.";
 ---
 <section id="moved" class="topic-page">
@@ -21,8 +21,8 @@ const rest = "Point at or tap a row for its numbers; choose a row to see its his
   <MyRead section="moved" release={release} />
 
   <div class="chart-panel">
-    <Toolbar id="moved-settings" selected={{ index: "cpi", basis: "core", sort: "gap" }} more={true} controls={[
-      { key: "index", label: "Index", options: [["cpi", "CPI"], ["pce", "PCE"]] },
+    <Toolbar id="moved-settings" selected={{ index: "pce", basis: "core", sort: "gap" }} more={true} controls={[
+      { key: "index", label: "Index", options: [["pce", "PCE"], ["cpi", "CPI"]] },
       { key: "basis", label: "Measure", options: [["core", "Core"], ["headline", "Headline"]] },
     ]}>
       <label class="tool"><span class="tool-name">Month</span><select id="moved-month"></select></label>

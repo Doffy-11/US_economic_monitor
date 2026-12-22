@@ -16,6 +16,12 @@ from pipeline.validate.structure import category_series
 LOG_FIELDS = ["logged", "kind", "series", "month", "old", "new"]
 
 
+
+# Every number is exported with this many decimals: effectively full precision, so the page (and
+# anyone reading a CSV) rounds once, to the decimals it shows. Rounding here to the shown precision
+# or one digit more would round twice (4.4499 -> 4.45 -> 4.5).
+PRECISION = 8
+
 def write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -51,8 +57,8 @@ def underlying_rows(result: dict) -> list[list]:
         for name, monthly in family["series"].items():
             for month, rates in trimmed.horizons(monthly).items():
                 # m/m is the monthly change itself; 3 and 6 months annualized; 12 months is y/y
-                cells = ["" if rates[h] is None else round(rates[h], 4) for h in (3, 6, 12)]
-                rows.append([name, month, round(monthly[month], 4), *cells, family["notes"].get(month, "")])
+                cells = ["" if rates[h] is None else round(rates[h], PRECISION) for h in (3, 6, 12)]
+                rows.append([name, month, round(monthly[month], PRECISION), *cells, family["notes"].get(month, "")])
     return rows
 
 
@@ -69,10 +75,19 @@ def revisions(old: dict, rows: list[list], today: str) -> list[list]:
     and neither is a series we stopped exporting."""
     new = {(r[0], r[1]): str(r[2]) for r in rows}
     exported = {series for series, _ in new}
+
+    def changed(before: str, after: str) -> bool:
+        # compared at the precision the old value was stored with, so exporting more decimals
+        # is not a revision
+        if after == "" or before == "":
+            return after != before
+        digits = len(before.split(".")[1]) if "." in before else 0
+        return round(float(after), digits) != float(before)
+
     return [
         [today, "revision", *key, before, new.get(key, "")]
         for key, before in sorted(old.items())
-        if key[0] in exported and new.get(key, "") != before
+        if key[0] in exported and changed(before, new.get(key, ""))
     ]
 
 
@@ -96,15 +111,15 @@ def write_rates(pulse: dict, folder: Path, stamp: dict, licences: dict, page: di
     horizons = ["m/m", "3m ann.", "6m ann.", "y/y"]
     rows, series, quarter_rows = [], [], []
     for key, item in pulse.items():
-        months = [[m, *(None if v is None else round(v, 4) for v in r.values())]
+        months = [[m, *(None if v is None else round(v, PRECISION) for v in r.values())]
                   for m, r in item["months"].items()]
         as_of = max(m for m, *values in months if any(v is not None for v in values))
         rows += [[key, *["" if v is None else v for v in row]] for row in months]
         series.append({"id": key, "name": item["name"], "family": item["family"], "as_of": as_of,
                        "attribution": licences["bls" if item["family"] == "cpi" else "bea"], "months": months,
-                       "quarters": [[q, *(None if v is None else round(v, 4) for v in r.values())]
+                       "quarters": [[q, *(None if v is None else round(v, PRECISION) for v in r.values())]
                                     for q, r in item["quarters"].items()]})
-        quarter_rows += [[key, q, *["" if v is None else round(v, 4) for v in r.values()]] for q, r in item["quarters"].items()]
+        quarter_rows += [[key, q, *["" if v is None else round(v, PRECISION) for v in r.values()]] for q, r in item["quarters"].items()]
     write(folder / "rates.csv", to_csv(["series", "month", *horizons], rows))
     write(folder / "rates_quarterly.csv", to_csv(["series", "quarter", "q/q ann.", "y/y"], quarter_rows))
     write(folder / "rates.json", json.dumps({
@@ -124,7 +139,7 @@ def write_contributions(moved: dict, categories: dict, folder: Path, stamp: dict
             return {k: tidy(v) for k, v in value.items()}
         if isinstance(value, list):
             return [tidy(v) for v in value]
-        return round(value, 5) if isinstance(value, float) else value
+        return round(value, PRECISION) if isinstance(value, float) else value
 
     rows, measures = [], {}
     for key, result in moved.items():
@@ -142,7 +157,7 @@ def write_contributions(moved: dict, categories: dict, folder: Path, stamp: dict
                 month = shift(latest, -back)
                 stats = contributions.describe(history, month)
                 if stats:
-                    cells = [round(stats[f], 5) for f in ("now", "usual", "gap", "low", "high")]
+                    cells = [round(stats[f], PRECISION) for f in ("now", "usual", "gap", "low", "high")]
                     mark = int(contributions.marked(stats, page["moved"]["marker_points"]))
                     rows.append([family, result["measure"], name, group, month, *cells, stats["months"], mark])
     fields = ["index", "measure", "component", "group", "month", "contribution to m/m, pp", "average of prior 12 months, pp",
@@ -158,7 +173,7 @@ def write_contributions(moved: dict, categories: dict, folder: Path, stamp: dict
 
         def cell(entry, name=None):
             vals = [entry.get(f) for f in ("now", "usual", "gap", "low", "high")]
-            row = [None if v is None else round(v, 5) for v in vals] + [entry.get("months"), int(bool(entry.get("marked")))]
+            row = [None if v is None else round(v, PRECISION) for v in vals] + [entry.get("months"), int(bool(entry.get("marked")))]
             if name is None:
                 return row
             if name not in where:
@@ -194,35 +209,35 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
                 return [None] * (3 * len(thresholds) + 2)
             # the first columns keep their place; counted shares and contributions follow
             return [*s["shares"], s["above"], s["count_above"], *s["counts"], *s["contrib"]]
-        months = [[m, *(None if v is None else round(v, 3) for v in cells(s))] for m, s in measure["months"].items()]
+        months = [[m, *(None if v is None else round(v, PRECISION) for v in cells(s))] for m, s in measure["months"].items()]
         as_of = max(m for m, s in measure["months"].items() if s)
         latest = measure["months"][as_of]
         rows += [[key, m, *("" if v is None else v for v in values),
-                  "" if (s := measure["months"][m]) is None else round(s["coverage"], 2)] for m, *values in months]
+                  "" if (s := measure["months"][m]) is None else round(s["coverage"], PRECISION)] for m, *values in months]
         measures[key] = {
             "family": measure["family"], "scope": measure["scope"], "as_of": as_of,
             "attribution": licences["bls" if measure["family"] == "cpi" else "bea"],
-            "months": months, "coverage": round(latest["coverage"], 2),
+            "months": months, "coverage": round(latest["coverage"], PRECISION),
             "listed": latest["listed"], "categories": latest["categories"], "with_year": len(latest["components"]), "paired": latest["paired"],
             "without_year": [i["name"] for i in latest["missing"]],
             "without_short": [i["name"] for i in latest["unpaired"]],
             "parents": [i["name"] for i in latest["parents"]],
             "moves": measure["moves"],
             # owners' equivalent rent, all regions together, as a share of the spending covered
-            "rent_share": round(sum(c["share"] for c in latest["components"] if c["item"].get("region")), 2) or None,
+            "rent_share": round(sum(c["share"] for c in latest["components"] if c["item"].get("region")), PRECISION) or None,
             "components": [
-                {"name": c["item"]["name"], "tag": c["item"]["tag"], "share": round(c["share"], 3),
-                 "year": round(c["year"], 3), "short": None if c["short"] is None else round(c["short"], 3)}
+                {"name": c["item"]["name"], "tag": c["item"]["tag"], "share": round(c["share"], PRECISION),
+                 "year": round(c["year"], PRECISION), "short": None if c["short"] is None else round(c["short"], PRECISION)}
                 for c in sorted(latest["components"], key=lambda c: -c["share"])],
         }
     # Shares for a reader's own threshold, loaded by the page only when the control is used.
     custom = next(iter(spread.values()))["custom"]
     write(folder / "breadth_custom.json", json.dumps({
         **stamp, "units": "percent of spending covered", "thresholds": custom,
-        "measures": {key: {m: None if s is None else [round(s["custom"][t], 3) for t in custom]
+        "measures": {key: {m: None if s is None else [round(s["custom"][t], PRECISION) for t in custom]
                            for m, s in measure["months"].items()} for key, measure in spread.items()},
         # counted shares and contributions, the same way
-        **{kind: {key: {m: None if s is None else [round(s[own][t], 3) for t in custom]
+        **{kind: {key: {m: None if s is None else [round(s[own][t], PRECISION) for t in custom]
                         for m, s in measure["months"].items()} for key, measure in spread.items()}
            for kind, own in (("counts", "custom_counts"), ("contrib", "custom_contrib"))}},
         separators=(",", ":")) + "\n")
@@ -243,11 +258,11 @@ LEVEL_MONTHS = 40  # covers 24 months of history plus seasonal factors two years
 
 def write_path(paths: dict, folder: Path, stamp: dict, licences: dict, page: dict) -> None:
     """path.json and path.csv: arithmetic scenarios, not forecasts."""
-    r4 = lambda v: None if v is None else round(v, 4)  # noqa: E731
+    r4 = lambda v: None if v is None else round(v, PRECISION)  # noqa: E731
     # Paces carry 6 decimals: the page rounds them to 2, and rounding a 4-decimal value again
     # can go the wrong way (0.084950 is 0.08, but its 4-decimal 0.0850 would show as 0.09).
-    pct = lambda v: None if v is None else round(v * 100, 6)  # noqa: E731
-    r6 = lambda v: None if v is None else round(v, 6)  # noqa: E731
+    pct = lambda v: None if v is None else round(v * 100, PRECISION)  # noqa: E731
+    r6 = lambda v: None if v is None else round(v, PRECISION)  # noqa: E731
     out, rows = {}, []
     for key, p in paths.items():
         out[key] = {
@@ -287,7 +302,7 @@ def write_gauges(result: dict, gauges: dict, folder: Path, stamp: dict, licences
     rows, out = [], {}
     for key, months in series.items():
         family, part = key.split("_", 1)
-        cells = [[m, *(None if r.get(h) is None else round(r[h], 4) for h in (1, 3, 6, 12))] for m, r in sorted(months.items())]
+        cells = [[m, *(None if r.get(h) is None else round(r[h], PRECISION) for h in (1, 3, 6, 12))] for m, r in sorted(months.items())]
         cells = [c for c in cells if any(v is not None for v in c[1:])]
         as_of = max(c[0] for c in cells if c[4] is not None)
         notes = result[family]["notes"] if part in ("median", "trimmed_mean") else {}
@@ -312,10 +327,21 @@ def release_dates(as_of: dict, calendar: dict) -> dict:
     return {**dates, "latest": None if None in dates.values() else max(dates.values())}
 
 
+def next_releases(as_of: dict, calendar: dict) -> dict:
+    """The next scheduled release of each index: the first month after the one shown.
+    {family: {reference, date}}, or None when the calendar has no later month."""
+    out = {}
+    for family in ("cpi", "pce"):
+        later = sorted((r for r in calendar[family] if r["reference"] > as_of[family]), key=lambda r: r["reference"])
+        out[family] = {"reference": later[0]["reference"], "date": later[0]["date"].isoformat()} if later else None
+    return out
+
+
 def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict, licences: dict, page: dict) -> None:
     """pce_breakdown.json for the page and pce_breakdown.csv with the latest month of every row."""
     cfg = categories["pce_breakdown"]
-    r4 = lambda v: None if v is None else round(v, 4)  # noqa: E731
+    r4 = lambda v: None if v is None else round(v, PRECISION)  # noqa: E731
+    r6 = lambda v: None if v is None else round(v, PRECISION)  # noqa: E731
     rows, csv_rows = [], []
     for row in breakdown["rows"]:
         node = row["id"]
@@ -325,10 +351,11 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
             "id": str(node), "parent": None if row["parent"] is None else str(row["parent"]), "depth": row["depth"],
             "name": name, "bea": display_name(bea) if bea else None, "line": None if node == "xh" else node, "sign": row["sign"],
             "share": r4(row["share"]),
-            "share_start": {k: r4(v) for k, v in row["share_start"].items()},
+            # six decimals: the page rounds these once, to three for m/m and two otherwise
+            "share_start": {k: r6(v) for k, v in row["share_start"].items()},
             "rate": {k: r4(v) for k, v in row["latest"].items()},
-            "contribution": {k: r4(v) for k, v in row["contribution"].items()},
-            "change": {k: r4(v) for k, v in row["change"].items()},
+            "contribution": {k: r6(v) for k, v in row["contribution"].items()},
+            "change": {k: r6(v) for k, v in row["change"].items()},
             "recent": {k: [r4(v) for _, v in pairs] for k, pairs in row["recent"].items()},
         })
         csv_rows.append([row["id"], name, row["parent"] or "", row["depth"], r4(row["share"]),
@@ -336,12 +363,15 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
                          *(r4(row["contribution"][k]) for k in ("mm", "3m", "6m", "yy")),
                          *(r4(row["change"][k]) for k in ("mm", "3m", "6m", "yy"))])
     months = [m for m, _ in breakdown["rows"][0]["recent"]["yy"]]
-    # Every month of every row, for the category panel: one array per rate, aligned on `months`.
-    every = sorted({m for row in breakdown["rows"] for h in row["history"].values() for m in h})
-    r3 = lambda v: None if v is None else round(v, 3)  # noqa: E731
+    # Every month of every row, for the panel and for any past month in the table: one array per
+    # rate and the share of PCE spending, aligned on `months` (which start a year before the first
+    # y/y, so a window's starting share is there). The page rebuilds contributions from these
+    # (share at the start of the window times the rate), tested against the pipeline.
+    every = sorted({m for row in breakdown["rows"] for h in row["history"].values() for m in h} | set(breakdown["rows"][0]["share_history"]))
     write(folder / "pce_breakdown_history.json", json.dumps({
         **stamp, "as_of": breakdown["as_of"], "months": every,
-        "rows": {str(row["id"]): {k: [r3(h.get(m)) for m in every] for k, h in row["history"].items()} for row in breakdown["rows"]}},
+        "rows": {str(row["id"]): {**{k: [r6(h.get(m)) for m in every] for k, h in row["history"].items()},
+                                  "share": [r6(row["share_history"].get(m)) for m in every]} for row in breakdown["rows"]}},
         separators=(",", ":")) + "\n")
     write(folder / "pce_breakdown.json", json.dumps({
         **stamp, "as_of": breakdown["as_of"], "months": months, "goal": page["goal_percent"],
@@ -360,17 +390,18 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
 def write_alternatives(alt: dict, custom: dict, folder: Path, stamp: dict, licences: dict, page: dict, categories: dict) -> None:
     """pce_alternatives.json (latest values), its monthly history for the panel, the inputs of
     "Make your own", and pce_alternatives.csv."""
-    r4 = lambda v: None if v is None else round(v, 4)  # noqa: E731
+    r4 = lambda v: None if v is None else round(v, PRECISION)  # noqa: E731
     every = sorted({m for g in alt["groups"] for r in g["rows"] for h in r["history"].values() for m in h})
+    cfg_years = alt["average_years"]
     groups, history, csv_rows = [], {}, []
     for g in alt["groups"]:
         rows = []
         for r in g["rows"]:
-            rows.append({k: r[k] for k in ("id", "name", "explain", "source")} | {"rate": {k: r4(v) for k, v in r["latest"].items()}})
-            history[r["id"]] = {k: [None if h.get(m) is None else round(h[m], 3) for m in every] for k, h in r["history"].items()}
-            csv_rows.append([g["label"], r["id"], r["name"], *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r["source"]])
-        groups.append({"id": g["id"], "label": g["label"], "rows": rows})
-    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"],
+            rows.append({k: r[k] for k in ("id", "name", "explain", "source", "family", "as_of", "frequency", "only", "unit")} | {"rate": {k: r4(v) for k, v in r["latest"].items()}, "average": r4(r["average"])})
+            history[r["id"]] = {k: [None if h.get(m) is None else round(h[m], PRECISION) for m in every] for k, h in r["history"].items()}
+            csv_rows.append([g["label"], r["id"], r["name"], r["as_of"], *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r4(r["average"]), r["source"]])
+        groups.append({"id": g["id"], "label": g["label"], "section": g["section"], "rows": rows})
+    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"], "average_years": cfg_years, "sections": alt["sections"],
         "reference": {k: r4(v) for k, v in pce_breakdown.reference(page["goal_percent"]).items()},
         # what our median and trimmed mean are built from: all of PCE, food and energy included
         "middle": {"components": len(categories["pce"]["underlying"]["components"]), "trims": categories["pce"]["underlying"]["trims"]["trimmed_mean"]},
@@ -378,7 +409,7 @@ def write_alternatives(alt: dict, custom: dict, folder: Path, stamp: dict, licen
     write(folder / "pce_alternatives_history.json", json.dumps({"as_of": alt["as_of"], "months": every, "rows": history}, separators=(",", ":")) + "\n")
     items = {k: [[s, None if c is None else round(c, 9)] for s, c in v] for k, v in custom["items"].items()}
     write(folder / "pce_custom.json", json.dumps({**custom, "items": items}, separators=(",", ":")) + "\n")
-    write(folder / "pce_alternatives.csv", to_csv(["group", "id", "measure", "m/m", "3m ann.", "6m ann.", "y/y", "source"], csv_rows))
+    write(folder / "pce_alternatives.csv", to_csv(["group", "id", "measure", "month", "m/m", "3m ann.", "6m ann.", "y/y", f"average y/y {cfg_years[0]}-{cfg_years[1]}", "source"], csv_rows))
 
 
 def display_name(name: str) -> str:
@@ -414,7 +445,10 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
     write_rates(pulse, folder, stamp, licences, page)
     as_of = {f: max(m for m, r in pulse[f"{f}_core"]["months"].items() if r[1] is not None) for f in ("cpi", "pce")}
     write(folder / "release.json", json.dumps({
-        **stamp, "as_of": as_of, "released": release_dates(as_of, calendar), "author": page["author"], "repository": page["repository"],
+        **stamp, "as_of": as_of, "released": release_dates(as_of, calendar), "next": next_releases(as_of, calendar),
+        # months an agency never published, with the reason, for labels on the charts
+        "unpublished": {f: {m: why for m, why in (sources["known_gaps"].get(f) or {}).items()} for f in ("cpi", "pce")},
+        "author": page["author"], "repository": page["repository"],
         "disclaimer": page["disclaimer"], "domain": page["domain"],
         "attribution": {k: v["attribution"] for k, v in sources["licences"].items()}}, indent=2) + "\n")
     write_breadth(spread, folder, stamp, licences, page)

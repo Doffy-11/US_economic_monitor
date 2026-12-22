@@ -96,7 +96,7 @@ function fillTable(m, group) {
 
 const KEY = () => `${state.index}_${state.basis}`;
 const state = {
-  index: url.get("moved-index", ["cpi", "pce"], "cpi"),
+  index: url.get("moved-index", ["pce", "cpi"], "pce"),
   basis: url.get("moved-basis", ["core", "headline"], "core"),
   all: url.get("moved-components", ["all"], "") === "all",
   sort: url.get("moved-sort", Object.keys(text.SORTS), "gap"),
@@ -144,7 +144,7 @@ function draw() {
   if (state.group !== "all" && !tags.includes(state.group)) state.group = "all";
   groupSelect.replaceChildren(option("all", "All groups", state.group === "all"), ...tags.map((t) => option(t, t[0].toUpperCase() + t.slice(1), t === state.group)));
   sync();
-  url.set("moved-index", state.index, "cpi");
+  url.set("moved-index", state.index, "pce");
   url.set("moved-basis", state.basis, "core");
   url.set("moved-components", state.all ? "all" : "", "");
   url.set("moved-sort", state.sort, "gap");
@@ -220,6 +220,7 @@ function drawHistory() {
       Plot.ruleY([0], { stroke: "var(--axis-line)" }),
       Plot.barY(rows, { x: "month", y: (r) => r.now ?? NaN, fill: (r) => (r.marked ? "var(--s1)" : "var(--band)") }),
       Plot.tickY(rows, { x: "month", y: (r) => r.usual ?? NaN, stroke: "var(--ink)", strokeWidth: 2 }),
+      ...fig.unpublished(page.unpublished[state.index], (k) => rows.some((r) => r.month === k), (k) => k, monthName),
       Plot.barY(rows, Plot.pointerX({ x: "month", y1: domain[0], y2: domain[1], fill: "var(--ink)", fillOpacity: 0.06 })),
       fig.gridLabels((d) => String(Number(d.toFixed(2))).replace("-", "−"), 4),
     ],

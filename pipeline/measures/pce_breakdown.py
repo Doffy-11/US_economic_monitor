@@ -113,7 +113,7 @@ def compute(data: RawData, categories: dict) -> dict:
         own = spending[node]
         share = {m: sign * own[m] / total[m] * 100 for m in months if own.get(m) is not None and total.get(m)}
         rates = {h: {m: as_rate(change(prices, spending, cfg, node, m, h), h) for m in months} for h in HORIZONS}
-        entry = {**row, "share": share.get(latest), "share_start": {}, "latest": {}, "contribution": {}, "change": {}, "recent": {}, "history": {}}
+        entry = {**row, "share": share.get(latest), "share_history": share, "share_start": {}, "latest": {}, "contribution": {}, "change": {}, "recent": {}, "history": {}}
 
         def contribution(h, m):
             r, start = rates[h].get(m), share.get(shift(m, -h))

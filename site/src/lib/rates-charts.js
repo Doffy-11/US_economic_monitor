@@ -27,6 +27,7 @@ function chart(span) {
     alone: view.alone(state), mainLabel: view.mainLabel(state), goal: page.goal, 
     label: `${view.title(state)}; the numbers are in the CSV file`,
     when: (r) => (state.freq === "q" ? quarterName(r.quarter) : month(r.month)),
+    gaps: page.unpublished[state.index] ?? {},
   });
 }
 

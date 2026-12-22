@@ -10,7 +10,7 @@ const ids = Object.keys(file.measures);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const horizons = file.measures.cpi_core.required.map(([, h]) => h);
 const two = text.two;
-const m = file.measures.cpi_core;
+const m = file.measures.pce_core;
 const gaps = text.historyGaps(file);
 ---
 <section id="path" class="topic-page">
@@ -19,7 +19,7 @@ const gaps = text.historyGaps(file);
   <MyRead section="path" release={release} />
 
   <div class="chart-panel">
-    <Toolbar id="path-settings" selected={{ index: "cpi_core" }} controls={[{ key: "index", label: "Index", options: [["cpi_core", "Core CPI"], ["pce_core", "Core PCE"]] }]}>
+    <Toolbar id="path-settings" selected={{ index: "pce_core" }} controls={[{ key: "index", label: "Index", options: [["pce_core", "Core PCE"], ["cpi_core", "Core CPI"]] }]}>
       <div class="tool">
         <label class="tool-name" for="path-pace">Your m/m pace</label>
         <input type="range" id="path-pace" min="-0.2" max="0.6" step="0.01" value="0.17" aria-describedby="path-pace-value" />
@@ -33,9 +33,9 @@ const gaps = text.historyGaps(file);
       </div>
     </Toolbar>
     <figure class="main-figure">
-      <h3 id="path-title">{text.NAMES.cpi_core}: y/y and constant-pace scenarios</h3>
+      <h3 id="path-title">{text.NAMES.pce_core}: y/y and constant-pace scenarios</h3>
       <div id="path-chart"><p class="subtitle"><span>y/y, percent. Published to the latest month; after it, arithmetic scenarios, not forecasts.</span><span class="readout"></span></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
-      <div class="reading"><h4>Latest reading</h4><p id="path-reading">{text.reading(m, "cpi_core", file.goal, m.required).join(" ")}</p></div>
+      <div class="reading"><h4>Latest reading</h4><p id="path-reading">{text.reading(m, "pce_core", file.goal, m.required).join(" ")}</p></div>
     </figure>
   </div>
 
@@ -55,7 +55,7 @@ const gaps = text.historyGaps(file);
         <summary>Monthly changes leaving the y/y window over the next 12 months</summary>
         <div class="scroll"><table id="path-leaving"><caption class="subtitle">Each month, y/y drops the m/m of a year earlier. Seasonally adjusted m/m, percent.</caption><thead><tr><th scope="col">Month</th><th scope="col">Drops the m/m of</th><th scope="col">m/m</th></tr></thead><tbody></tbody></table></div>
       </details>
-      <p class="source"><b>Source:</b> <span id="path-source">U.S. Bureau of Labor Statistics</span>; scenarios are our calculation.</p>
+      <p class="source"><b>Source:</b> <span id="path-source">U.S. Bureau of Economic Analysis</span>; scenarios are our calculation.</p>
       <p class="csv"><button type="button" class="link" data-csv-view="path-scenarios">Download this view (CSV)</button> · <a href={`${base}data/path.csv`} download>All data (CSV)</a></p>
     </div>
   </div>
@@ -80,7 +80,7 @@ const gaps = text.historyGaps(file);
   </div>
   <p class="table-note">m/m, percent, and the same pace annualized. Each pace is the one constant seasonally adjusted m/m that, applied every month from the latest month to the target month, makes y/y equal the target. Target months follow each row, CPI first. <button type="button" class="link" data-csv-view="path-needed">Download this table (CSV)</button></p>
 
-  <script type="application/json" id="path-data" set:html={JSON.stringify({ goal: file.goal, horizons: file.horizons, measures: file.measures }).replaceAll("<", "\\u003c")} />
+  <script type="application/json" id="path-data" set:html={JSON.stringify({ goal: file.goal, horizons: file.horizons, measures: file.measures, unpublished: release.unpublished }).replaceAll("<", "\\u003c")} />
   <script>
     import "../lib/path-charts.js";
   </script>

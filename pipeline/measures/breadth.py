@@ -13,7 +13,9 @@ from pipeline.measures.trimmed import region_shares
 from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
 
-SCOPES = {"core": ("core_goods", "shelter", "services_ex_shelter"), "core_ex_shelter": ("core_goods", "services_ex_shelter")}
+SCOPES = {"core": ("core_goods", "shelter", "services_ex_shelter"), "core_ex_shelter": ("core_goods", "services_ex_shelter"),
+          # all items, for All measures: core plus food and energy
+          "all": ("core_goods", "shelter", "services_ex_shelter", "food", "energy")}
 
 
 def cpi_source(data: RawData, index: dict):
@@ -88,7 +90,7 @@ def moves(months: dict, thresholds: list[float], limit: float) -> list[list]:
                            and (c["year"] > t) != (last[c["item"]["name"]]["year"] > t)]
                 top = max(crossed, key=lambda c: c["share"], default=None)
                 name = top["item"]["name"] if top and top["share"] > abs(move) / 2 else None
-                out.append([month, before[0], t, round(move, 1), name])
+                out.append([month, before[0], t, move, name])  # rounded once, on the page
         before = (month, now)
     return out
 
@@ -110,8 +112,18 @@ def stand_ins(weight, rate, items: list[dict], parents: dict, month: str) -> tup
     return out + used, used
 
 
+def bands(rows: list, covered: float, cuts: dict) -> dict:
+    """Shares for All measures: y/y at or above each `at_or_above` value, and below each `below`
+    value, by spending (percent of the spending covered) and counting categories equally.
+    {"ge3": {"spending": s, "count": c}, "lt0": {...}}"""
+    tests = {**{f"ge{t:g}": (lambda y, t=t: y >= t) for t in cuts.get("at_or_above", [])},
+             **{f"lt{t:g}": (lambda y, t=t: y < t) for t in cuts.get("below", [])}}
+    return {k: {"spending": 100 * sum(w for _, w, year, _ in rows if test(year)) / covered,
+                "count": 100 * sum(test(year) for _, _, year, _ in rows) / len(rows)} for k, test in tests.items()}
+
+
 def split(weight, rate, items: list[dict], total: float | None, month: str, thresholds: list[float],
-          parents: dict | None = None) -> dict | None:
+          parents: dict | None = None, cuts: dict | None = None) -> dict | None:
     """Shares in percent of the spending covered; None without a total."""
     if total is None:
         return None
@@ -138,7 +150,7 @@ def split(weight, rate, items: list[dict], total: float | None, month: str, thre
         above = 100 * sum(w for w, year, short in paired if short > year) / sum(w for w, _, _ in paired)
         count = 100 * sum(short > year for _, year, short in paired) / len(paired)
     return {
-        "shares": shares, "counts": counts, "contrib": contrib, "above": above, "count_above": count, "coverage": 100 * covered / total, "total": total,
+        "shares": shares, "counts": counts, "contrib": contrib, "bands": bands(rows, covered, cuts or {}), "above": above, "count_above": count, "coverage": 100 * covered / total, "total": total,
         "missing": missing, "parents": used, "listed": listed, "categories": len(items), "paired": len(paired),
         "unpaired": [item for item, _, _, short in rows if short is None],
         "components": [{"item": item, "share": 100 * w / covered, "year": year, "short": short}
@@ -174,12 +186,14 @@ def compute(data: RawData, categories: dict, page: dict) -> dict:
                 # Months with no core rate have no split: the gap is the index's own.
                 if rate(core, month, 12) is None:
                     return None
+                if scope == "all":
+                    return base_weight(index["aggregates"]["all_items"], month)
                 whole, roof = base_weight(core, month), base_weight(shelter, month)
                 if whole is None or roof is None:
                     return None
                 return whole - (roof if scope == "core_ex_shelter" else 0)
 
-            months = {m: split(weight, rate, items, total(m), m, thresholds, parents) for m in sorted(levels)}
+            months = {m: split(weight, rate, items, total(m), m, thresholds, parents, page["breadth"].get("measures")) for m in sorted(levels)}
             first = min(m for m, s in months.items() if s)
             kept = {m: s for m, s in months.items() if m >= first}
             for s in kept.values():
