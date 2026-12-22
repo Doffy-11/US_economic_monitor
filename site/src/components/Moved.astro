@@ -1,60 +1,62 @@
 ---
+// What moved this month: one chart of contributions; month, sort and group in the settings box.
 import { points } from "../lib/format.js";
 import * as text from "../lib/moved.js";
+import { readJson } from "../lib/data.js";
 import MyRead from "./MyRead.astro";
+import Settings from "./Settings.astro";
 
 const { file, release } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const start = file.measures.cpi_core;
-const csv = `${import.meta.env.BASE_URL}data/contributions.csv`.replace("//", "/");
-const payload = { few: file.few_months, measures: file.measures };
-const rest = "Point at or tap a row for its numbers.";
+const history = readJson("contributions_history.json");
+// Only the list of months goes in the page; their numbers load when a reader picks one.
+const months = Object.fromEntries(Object.entries(history.measures).map(([k, h]) => [k, Object.keys(h.months).sort().reverse()]));
+const payload = { few: file.few_months, measures: file.measures, months };
+const rest = "Point at or tap a row for its numbers; choose a row to see its history below.";
 ---
-<section id="moved">
+<section id="moved" class="topic-page">
   <h2>What moved this month</h2>
-  <p class="facts">{text.facts(file.measures)}</p>
+  <p class="intro">This page splits the monthly change in prices into the contributions of each group and component, and sets each one against its own range over the prior 12 months. Use it to see which items drove the month’s change and which were out of line with their recent past.</p>
   <MyRead section="moved" release={release} />
 
-  <div class="switches" id="moved-switch">
-    <div class="choices" role="group" aria-label="Price index">
-      <button type="button" name="index" value="cpi" aria-pressed="true">CPI</button>
-      <button type="button" name="index" value="pce" aria-pressed="false">PCE</button>
+  <Settings id="moved-settings" choices={{ index: [["cpi", "CPI"], ["pce", "PCE"]], basis: [["core", "Core"], ["headline", "Headline"]], sort: Object.entries(text.SORTS) }}
+    names={{ index: "Index", basis: "Measure", sort: "Sort" }} selected={{ index: "cpi", basis: "core", sort: "gap" }}>
+    <div class="setting">
+      <span class="setting-name"><label for="moved-month">Month</label></span>
+      <div class="control"><select id="moved-month"></select> <span class="setting-note-inline" id="moved-month-note"></span></div>
     </div>
-    <div class="choices" role="group" aria-label="Measure">
-      <button type="button" name="basis" value="core" aria-pressed="true">Core</button>
-      <button type="button" name="basis" value="headline" aria-pressed="false">Headline</button>
+    <div class="setting">
+      <span class="setting-name"><label for="moved-group">Group</label></span>
+      <div class="control"><select id="moved-group"></select></div>
     </div>
-  </div>
+  </Settings>
 
-  <figure class="first">
-    <h3 id="groups-title">{text.groupTitle(start)}</h3>
-    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span></p>
-    <p class="howto"><b>How to read this:</b> a dot to the right of its tick means the group added more to this month’s m/m than its average over the prior 12 months; the bar shows how far its contribution ranged over those months.</p>
-    <p class="readout" id="groups-readout" data-rest={rest}>{rest}</p>
-    <div class="plot" id="groups-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
-    <p class="note"><b>Note:</b> A contribution is the item’s weight times its seasonally adjusted m/m, so the groups add up to the index’s m/m. The bar spans the lowest to highest contribution of the prior 12 months and the tick is their average; a dot is solid when it lies outside the bar and more than {points(file.marker_points)} pp from the tick. Core services exclude shelter. <span class="moved-average">{text.averageNote(start)}</span></p>
-    <p class="source"><b>Source:</b> <span class="moved-source">{start.attribution.replace(/^Source: /, "")}. </span>Contributions are our calculation.</p>
-    <p class="csv"><button type="button" class="link" data-csv-view="moved-groups">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
-  </figure>
-
-  <figure>
-    <h3 id="components-title">{text.componentTitle(start)}</h3>
-    <p class="subtitle"><span class="moved-subtitle">{text.subtitle(start)}</span> Sorted by difference from the average.</p>
-    <p class="howto"><b>How to read this:</b> items at the top added the most to m/m relative to their own recent average, items at the bottom the least.</p>
-    <p class="readout" id="components-readout" data-rest={rest}>{rest}</p>
-    <div class="plot" id="components-chart"></div>
+  <figure class="main-figure">
+    <h3 id="moved-title">{text.componentTitle(start)}</h3>
+    <p class="subtitle"><span id="moved-subtitle">{text.subtitle(start)}</span></p>
+    <p class="readout" id="moved-readout" data-rest={rest}>{rest}</p>
+    <div class="plot" id="moved-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
     <button type="button" class="more" id="moved-more"></button>
+    <div class="reading"><h4>Latest reading</h4><p id="moved-reading">{text.reading(start).join(" ")}</p></div>
+    <p class="howto"><b>How to read this:</b> each row is one item; a dot to the right of its tick means it added more to this month’s m/m than its average over the prior 12 months, and the bar shows how far its contribution ranged over those months.</p>
+    <p class="note"><b>Note:</b> A contribution is the item’s weight times its seasonally adjusted m/m, in percentage points of the index’s m/m; the components and “Not published separately” add up to the total, and each group is computed from its own published index. The bar spans the lowest to highest contribution of the prior 12 months and the tick is their average; a dot is solid when it lies outside the bar and more than {points(file.marker_points)} pp from the tick. <span id="moved-average">{text.averageNote(start)}</span><span id="moved-rest">“Not published separately” is the weight with no published index of its own. </span></p>
+    <details id="moved-few" hidden><summary></summary><div class="scroll"><table><caption class="subtitle">Items whose average uses fewer than {file.few_months} of the prior 12 months, because a change was not published.</caption><thead><tr><th scope="col">Item</th><th scope="col">Months in the average</th></tr></thead><tbody></tbody></table></div></details>
     <details>
-      <summary>Show all numbers</summary>
+      <summary>All numbers</summary>
       <div class="scroll"><table id="moved-table"><caption class="subtitle">Contributions to m/m, pp. Lowest and highest are over the prior 12 months.</caption><thead></thead><tbody></tbody></table></div>
     </details>
-    <p class="note"><b>Note:</b> Each contribution is the component’s weight times its seasonally adjusted m/m, in pp of the index’s m/m; components are the finest the agency publishes. Bars, ticks and solid dots follow Figure 1. <span class="moved-average">{text.averageNote(start)}</span><span id="moved-rest">“Not published separately” is the weight with no published index of its own (mostly household operations in CPI). </span></p>
-    <details id="moved-few" hidden>
-      <summary></summary>
-      <div class="scroll"><table><caption class="subtitle">Items whose average uses fewer than {file.few_months} of the prior 12 months, because a change was not published.</caption><thead><tr><th scope="col">Item</th><th scope="col">Months in the average</th></tr></thead><tbody></tbody></table></div>
-    </details>
-    <p class="source"><b>Source:</b> <span class="moved-source">{start.attribution.replace(/^Source: /, "")}. </span>Contributions are our calculation.</p>
-    <p class="csv"><button type="button" class="link" data-csv-view="moved-components">Download this view (CSV)</button> · <a href={csv} download>All data (CSV)</a></p>
+    <p class="source"><b>Source:</b> <span id="moved-source">{start.attribution.replace(/^Source: /, "")}</span>. Contributions are our calculation.</p>
+    <p class="csv"><button type="button" class="link" data-csv-view="moved-components">Download this view (CSV)</button> · <a href={`${base}data/contributions.csv`} download>All data (CSV)</a></p>
   </figure>
+
+  <div class="snapshot" id="moved-history">
+    <h3 class="plain">Category history: <span id="moved-history-name">choose a row in the chart</span></h3>
+    <p class="subtitle" id="moved-history-subtitle">Contribution to m/m by month, pp, with the item’s average of the prior 12 months. Loaded when you choose a row.</p>
+    <div class="control"><label for="moved-history-item" class="setting-name">Item</label> <select id="moved-history-item"><option value="">Choose an item</option></select></div>
+    <p class="readout" id="moved-history-readout"></p>
+    <div class="plot" id="moved-history-chart"></div>
+  </div>
 
   <script type="application/json" id="moved-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
   <script>

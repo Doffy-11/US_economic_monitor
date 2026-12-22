@@ -54,3 +54,37 @@ test("generated text holds no verdicts", () => {
   ].join(" ");
   assert.doesNotMatch(text, /building|fading|mixed|steady|close to|soft|firm|faster|slower|strong|weak|usual|stood out|excess|shortfall|momentum|pickup|only/i);
 });
+
+test("what moved: an earlier month from the history file has the pipeline's numbers", () => {
+  const file = readJson("contributions.json");
+  const history = readJson("contributions_history.json");
+  for (const [key, m] of Object.entries(file.measures)) {
+    const same = moved.fromHistory(history, key, m.as_of, m);
+    const r5 = (v) => (v === null || v === undefined ? null : Number(v.toFixed(5)));
+    for (const f of ["now", "usual", "gap", "low", "high"]) assert.equal(r5(same.total[f]), r5(m.total[f]), `${key} total ${f}`);
+    assert.deepEqual(same.components.map((c) => [c.full_name, r5(c.now), c.marked]), m.components.map((c) => [c.full_name, r5(c.now), c.marked]));
+    const months = Object.keys(history.measures[key].months);
+    assert.ok(months.length >= 20, key);
+    const earlier = moved.fromHistory(history, key, months.sort()[0], m);
+    const sum = earlier.components.reduce((s, c) => s + c.now, earlier.other.now);
+    assert.ok(Math.abs(sum - earlier.total.now) < 0.001, `${key} components and the remainder add up`);
+  }
+  assert.equal(moved.fromHistory(history, "cpi_core", "2025-10", file.measures.cpi_core), null); // never published
+});
+
+test("what moved: sort, group filter, reading and item history", () => {
+  const file = readJson("contributions.json");
+  const history = readJson("contributions_history.json");
+  const m = file.measures.cpi_core;
+  const shelter = moved.chartRows(m, { group: "shelter", sort: "now" });
+  assert.ok(shelter.length > 0 && shelter.every((r) => r.tag === "shelter"));
+  assert.ok(shelter.every((r, i) => i === 0 || shelter[i - 1].now >= r.now));
+  const byName = moved.chartRows(m, { sort: "name", all: true }).filter((r) => !r.rest);
+  assert.deepEqual(byName.map((r) => r.name), [...byName.map((r) => r.name)].sort((a, b) => a.localeCompare(b)));
+  const text = moved.reading(m, "shelter").join(" ");
+  assert.match(text, /^In November 2026, core CPI rose 0\.2\d% from October, seasonally adjusted \(m\/m: .*\); its average over the prior 12 months was 0\.\d\d%\. By group, core goods contributed .* percentage points \(pp\), shelter contributed .* pp, core services contributed .* pp\. Within shelter, .* was furthest above its own average \(\+\d\.\d\d pp\) and .* furthest below/);
+  const h = moved.itemHistory(history, "cpi_core", m.components[0].full_name);
+  assert.equal(h.at(-1).now, Number(m.components[0].now.toFixed(5)));
+  assert.ok(h.every((r, i) => i === 0 || h[i - 1].month < r.month));
+  assert.equal(h.find((r) => r.month === "2025-10").now, null); // never published: a gap, not a missing bar
+});

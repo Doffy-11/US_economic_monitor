@@ -148,6 +148,36 @@ def write_contributions(moved: dict, categories: dict, folder: Path, stamp: dict
     fields = ["index", "measure", "component", "group", "month", "contribution to m/m, pp", "average of prior 12 months, pp",
               "difference, pp", "lowest of prior 12 months, pp", "highest of prior 12 months, pp", "months averaged", "marked"]
     write(folder / "contributions.csv", to_csv(fields, rows))
+    # Earlier months for the page's Month setting, loaded only when a reader picks one. Items are
+    # listed once; each month holds [item, now, usual, gap, low, high, months averaged, marked].
+    history = {}
+    for key, result in moved.items():
+        index = categories[result["family"]]
+        latest = max(result["total"])
+        items, where, months = [], {}, {}
+
+        def cell(entry, name=None):
+            vals = [entry.get(f) for f in ("now", "usual", "gap", "low", "high")]
+            row = [None if v is None else round(v, 5) for v in vals] + [entry.get("months"), int(bool(entry.get("marked")))]
+            if name is None:
+                return row
+            if name not in where:
+                where[name] = len(items)
+                items.append({"name": entry["name"], "full_name": entry.get("full_name", entry["name"]), "tag": entry["tag"],
+                              "kind": "component" if "full_name" in entry else "group"})
+            return [where[name], *row]
+
+        for back in range(HISTORY_MONTHS - 1):
+            month = shift(latest, -back)
+            s = contributions.summary(result, index, page["moved"]["marker_points"], month)
+            if s is None:
+                continue
+            months[month] = {"total": cell(s["total"]), "other": cell(s["other"]),
+                             "groups": [cell(g, ("group", g["name"])) for g in s["groups"]],
+                             "components": [cell(c, ("component", c["full_name"])) for c in s["components"]]}
+        history[key] = {"items": items, "months": months}
+    write(folder / "contributions_history.json", json.dumps({**stamp, "fields": ["item", "now", "usual", "gap", "low", "high", "months", "marked"],
+                                                             "measures": history}, separators=(",", ":")) + "\n")
     write(folder / "contributions.json", json.dumps({
         **stamp, "as_of": {k: m["as_of"] for k, m in measures.items()},
         "units": "percentage points of the monthly change, not annualized",
