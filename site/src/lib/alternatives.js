@@ -2,7 +2,7 @@
 // Every rate shown comes from the pipeline, except "Your measure", which uses the pipeline's
 // own arithmetic on its inputs (lib/alternatives-view.js; tested against the pipeline).
 import { register } from "./csv.js";
-import { month, rateOf, shortMonth } from "./format.js";
+import { month, rate, rateOf, shortMonth } from "./format.js";
 import { toolbar } from "./toolbar.js";
 import * as url from "./url.js";
 import * as alt from "./alternatives-view.js";
@@ -236,7 +236,7 @@ function item(c, level, searching) {
     box.checked = ticked(c.id) || covered(c.id);
     box.disabled = covered(c.id);
     box.addEventListener("change", () => toggle(c.id, box.checked));
-    parts.push(box, el("label", { for: `out-${c.id}`, text: `${c.name} (${c.share === null ? "–" : c.share.toFixed(1)}%)` }));
+    parts.push(box, el("label", { for: `out-${c.id}`, text: `${c.name} (${c.share === null ? "–" : rate(c.share, 1)}%)` }));
   }
   return el("div", { class: "own-item", style: `--level: ${level}` }, ...parts);
 }

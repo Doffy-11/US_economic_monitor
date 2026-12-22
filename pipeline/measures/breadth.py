@@ -13,7 +13,9 @@ from pipeline.measures.trimmed import region_shares
 from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
 
-SCOPES = {"core": ("core_goods", "shelter", "services_ex_shelter"), "core_ex_shelter": ("core_goods", "services_ex_shelter")}
+SCOPES = {"core": ("core_goods", "shelter", "services_ex_shelter"), "core_ex_shelter": ("core_goods", "services_ex_shelter"),
+          # all items, for All measures: core plus food and energy
+          "all": ("core_goods", "shelter", "services_ex_shelter", "food", "energy")}
 
 
 def cpi_source(data: RawData, index: dict):
@@ -88,7 +90,7 @@ def moves(months: dict, thresholds: list[float], limit: float) -> list[list]:
                            and (c["year"] > t) != (last[c["item"]["name"]]["year"] > t)]
                 top = max(crossed, key=lambda c: c["share"], default=None)
                 name = top["item"]["name"] if top and top["share"] > abs(move) / 2 else None
-                out.append([month, before[0], t, round(move, 1), name])
+                out.append([month, before[0], t, move, name])  # rounded once, on the page
         before = (month, now)
     return out
 
@@ -184,6 +186,8 @@ def compute(data: RawData, categories: dict, page: dict) -> dict:
                 # Months with no core rate have no split: the gap is the index's own.
                 if rate(core, month, 12) is None:
                     return None
+                if scope == "all":
+                    return base_weight(index["aggregates"]["all_items"], month)
                 whole, roof = base_weight(core, month), base_weight(shelter, month)
                 if whole is None or roof is None:
                     return None

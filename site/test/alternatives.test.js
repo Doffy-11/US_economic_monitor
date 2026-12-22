@@ -3,11 +3,13 @@ import test from "node:test";
 
 import { readJson } from "../src/lib/data.js";
 import * as alt from "../src/lib/alternatives-view.js";
+import { rateOf } from "../src/lib/format.js";
 
 const data = readJson("pce_alternatives.json");
 const customData = readJson("pce_custom.json");
 const row = (id) => alt.rows(data).find((r) => r.id === id);
-const r4 = (v) => Number(v.toFixed(4));
+// equal as shown on the page, and within the export's eight decimals
+const same = (a, b, k) => rateOf(k, a) === rateOf(k, b) && Math.abs(a - b) < 1e-6;
 
 // Make your own must give the pipeline's numbers (AGENTS.md rule 9).
 for (const [name, outs, id] of [
@@ -22,7 +24,7 @@ for (const [name, outs, id] of [
   test(`make your own: ${name}`, () => {
     const mine = alt.custom(customData, new Set(outs));
     const pipe = row(id);
-    for (const key of ["mm", "3m", "6m", "yy"]) assert.equal(r4(mine.rate[key]), pipe.rate[key], `${id} ${key}`);
+    for (const key of ["mm", "3m", "6m", "yy"]) assert.ok(same(mine.rate[key], pipe.rate[key], key), `${id} ${key}: ${mine.rate[key]} vs ${pipe.rate[key]}`);
   });
 }
 
@@ -40,7 +42,7 @@ test("a Less: line enters with a negative share", () => {
 });
 
 test("every measure in its section and group; empty sections hidden; a column heading sorts, fastest first", () => {
-  assert.equal(alt.rows(data).length, 67);
+  assert.equal(alt.rows(data).length, 79);
   assert.deepEqual(alt.sections(data).map((x) => x.label), ["PCE", "CPI", "Producer and import prices"]);
   assert.ok(!alt.sections(data).some((x) => x.id === "expectations" || x.id === "fed"));
   assert.deepEqual(Object.values(alt.RATES), ["m/m", "3m ann.", "6m ann.", "y/y"]);
@@ -118,7 +120,7 @@ test("the CSV holds the month chosen, the average when shown, and By month's mon
   assert.equal(t.rows[0][8], "2024-06");
   const m = alt.monthsTable(shown.slice(0, 1), "mm", ["2024-05", "2024-06"], (id) => alt.monthValues(altHistory, id, "mm", ["2024-05", "2024-06"]));
   assert.deepEqual(m.columns.slice(2, 4), ["m/m 2024-05", "m/m 2024-06"]);
-  assert.equal(row("pce").average, 1.5595);
+  assert.equal(rateOf("yy", row("pce").average), "1.6");
 });
 
 test("shares, quarterly series and unreleased months say why a value is missing", () => {

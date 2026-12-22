@@ -1,11 +1,27 @@
 const NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+/**
+ * |value| with `digits` decimals, rounded once and half up on its decimal digits: the value is
+ * first taken to eight decimals (the data's precision, which removes floating-point noise such
+ * as 0.15000000000000568 or 32.24999999999998), then rounded half up, so 0.15 shows as 0.2 and
+ * 32.25 as 32.3. (toFixed alone would round the binary value: 0.15 would show as 0.1.)
+ */
+export function fixed(value, digits) {
+  const text = Math.abs(value).toFixed(8);
+  const [whole, frac] = text.split(".");
+  const kept = whole + frac.slice(0, digits);
+  const up = Number(frac[digits] ?? 0) >= 5;
+  const n = BigInt(kept) + (up ? 1n : 0n);
+  const s = n.toString().padStart(digits + 1, "0");
+  return digits ? `${s.slice(0, -digits)}.${s.slice(-digits)}` : s;
+}
+
 /** A rate: one decimal (two with `digits` 2), a true minus sign, and no sign on a value that
  * rounds to zero, so never "−0.0" or "−0.00". A missing value is an en dash. */
 export function rate(value, digits = 1) {
   if (value === null || value === undefined) return "–";
-  const text = Math.abs(value).toFixed(digits);
+  const text = fixed(value, digits);
   return value < 0 && Number(text) !== 0 ? `−${text}` : text;
 }
 
@@ -17,7 +33,7 @@ export const rateOf = (key, value) => rate(value, digitsOf(key));
 /** A signed value (+ or −) with `digits` decimals; one that rounds to zero has no sign: "0.00". */
 export function signed(value, digits = 2) {
   if (value === null || value === undefined) return "–";
-  const text = Math.abs(value).toFixed(digits);
+  const text = fixed(value, digits);
   if (Number(text) === 0) return text;
   return `${value < 0 ? "−" : "+"}${text}`;
 }
@@ -43,7 +59,7 @@ export const shift = (key, by) => {
 
 /** Percentage points: two decimals, because monthly contributions are small. */
 export function points(value, sign = false) {
-  const text = Math.abs(value).toFixed(2);
+  const text = fixed(value, 2);
   if (Number(text) === 0) return text;
   return (value < 0 ? "−" : sign ? "+" : "") + text;
 }

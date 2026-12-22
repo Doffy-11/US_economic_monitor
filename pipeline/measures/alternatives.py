@@ -110,7 +110,7 @@ def compute(data: RawData, categories: dict, middle: dict, gauges: dict | None =
                 rates, quarterly = quarterly_rates(data.bea[row["bea_q"]["table"]][code]), True
             else:  # a breadth share: percent of core spending or categories, on y/y
                 b = row["breadth"]
-                found = spread[f"{b['family']}_core"]["months"]
+                found = spread[f"{b['family']}_{b.get('scope', 'core')}"]["months"]
                 rates = {h: {} for h in HORIZONS}
                 rates[12] = {m: s["bands"][b["band"]][b["weight"]] for m, s in found.items() if s}
                 only = "yy"

@@ -1,7 +1,7 @@
 // PCE breakdown: draws the nested table and the category panel from the settings.
 // Every number comes from the pipeline's files; the browser only chooses, sorts and formats.
 import { register } from "./csv.js";
-import { month, rateOf } from "./format.js";
+import { month, rate, rateOf } from "./format.js";
 import { toolbar } from "./toolbar.js";
 import * as url from "./url.js";
 import * as view from "./breakdown-view.js";
@@ -55,7 +55,7 @@ function rowsForMonth() {
 }
 
 const fmtRate = (v) => rateOf(state.rate, v);
-const fmtShare = (v) => (v === null || v === undefined ? "–" : v.toFixed(Math.abs(v) < 1 ? 2 : 1).replace("-", "−"));
+const fmtShare = (v) => (v === null || v === undefined ? "–" : rate(v, Math.abs(v) < 1 ? 2 : 1));
 const unit = () => "pp";
 
 /** The months "By month" shows: the chosen period, at most twelve months. */

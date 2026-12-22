@@ -308,6 +308,25 @@ cpi:
       SETF: {name: "Motor vehicle fees", nsa: CUUR0000SETF, sa: null}
       SETG: {name: "Public transportation", nsa: CUUR0000SETG, sa: CUSR0000SETG}
 
+    # All items, for All measures: core plus food and energy (the expenditure classes of our
+    # median CPI; core uses finer strata, and none of these overlap them).
+    food:
+      tag: food
+      components:
+        - {name: "Cereals and bakery products", nsa: CUUR0000SAF111, sa: CUSR0000SAF111}
+        - {name: "Meats, poultry, fish, and eggs", nsa: CUUR0000SAF112, sa: CUSR0000SAF112}
+        - {name: "Dairy and related products", nsa: CUUR0000SEFJ, sa: CUSR0000SEFJ}
+        - {name: "Fresh fruits and vegetables", nsa: CUUR0000SAF1131, sa: CUSR0000SAF1131}
+        - {name: "Processed fruits and vegetables", nsa: CUUR0000SEFM, sa: CUSR0000SEFM}
+        - {name: "Nonalcoholic beverages and beverage materials", nsa: CUUR0000SAF114, sa: CUSR0000SAF114}
+        - {name: "Other food at home", nsa: CUUR0000SAF115, sa: CUSR0000SAF115}
+        - {name: "Food away from home", nsa: CUUR0000SEFV, sa: CUSR0000SEFV}
+    energy:
+      tag: energy
+      components:
+        - {name: "Fuel oil and other fuels", nsa: CUUR0000SEHE, sa: CUSR0000SEHE}
+        - {name: "Energy services", nsa: CUUR0000SEHF, sa: CUSR0000SEHF}
+        - {name: "Motor fuel", nsa: CUUR0000SETB, sa: CUSR0000SETB}
 pce:
   weights:
     # Nominal spending (Table 2.4.5U), same line structure as the price indexes (Table 2.4.4U).
@@ -782,6 +801,42 @@ pce:
         - {name: "U.S. student expenditures", price: DUSSRG, spending: DUSSRC}
         - {name: "Final consumption expenditures of nonprofit institutions serving households (NPISHs)", price: DNPIRG, spending: DNPIRC}
 
+    # All items, for All measures: core plus food and drink at home and energy (the lowest lines
+    # of Table 2.4.4U, as for core).
+    food:
+      tag: food
+      components:
+        - {name: "Cereals", price: DGRARG, spending: DGRARC}
+        - {name: "Bakery products", price: DBAKRG, spending: DBAKRC}
+        - {name: "Beef and veal", price: DBEERG, spending: DBEERC}
+        - {name: "Pork", price: DPORRG, spending: DPORRC}
+        - {name: "Other meats", price: DMEARG, spending: DMEARC}
+        - {name: "Poultry", price: DPOURG, spending: DPOURC}
+        - {name: "Fish and seafood", price: DFISRG, spending: DFISRC}
+        - {name: "Fresh milk", price: DMILRG, spending: DMILRC}
+        - {name: "Processed dairy products", price: DDAIRG, spending: DDAIRC}
+        - {name: "Eggs", price: DGGSRG, spending: DGGSRC}
+        - {name: "Fats and oils", price: DFATRG, spending: DFATRC}
+        - {name: "Fruit (fresh)", price: DFRURG, spending: DFRURC}
+        - {name: "Vegetables (fresh)", price: DVEGRG, spending: DVEGRC}
+        - {name: "Processed fruits and vegetables", price: DPFVRG, spending: DPFVRC}
+        - {name: "Sugar and sweets", price: DSWERG, spending: DSWERC}
+        - {name: "Food products, not elsewhere classified", price: DOFDRG, spending: DOFDRC}
+        - {name: "Coffee, tea, and other beverage materials", price: DCTMRG, spending: DCTMRC}
+        - {name: "Mineral waters, soft drinks, and vegetable juices", price: DJNBRG, spending: DJNBRC}
+        - {name: "Spirits", price: DLIQRG, spending: DLIQRC}
+        - {name: "Wine", price: DWINRG, spending: DWINRC}
+        - {name: "Beer", price: DMLTRG, spending: DMLTRC}
+        - {name: "Food produced and consumed on farms", price: DFFDRG, spending: DFFDRC}
+    energy:
+      tag: energy
+      components:
+        - {name: "Gasoline and other motor fuel", price: DGASRG, spending: DGASRC}
+        - {name: "Lubricants and fluids", price: DLUBRG, spending: DLUBRC}
+        - {name: "Fuel oil", price: DOILRG, spending: DOILRC}
+        - {name: "Other fuels", price: DLPFRG, spending: DLPFRC}
+        - {name: "Electricity", price: DELCRG, spending: DELCRC}
+        - {name: "Natural gas", price: DGHERG, spending: DGHERC}
 # PCE breakdown page: every PCE subcomponent from BEA Tables 2.4.4U (prices) and 2.4.5U
 # (spending), nested as BEA prints them. The top levels are our grouping (food, energy, core goods,
 # housing, core services excluding housing); below them the nesting is BEA's own, found by checking
@@ -1567,7 +1622,7 @@ pce_alternatives:
     - id: pce_breadth
       section: pce
       family: pce
-      label: How widespread (share of core, y/y)
+      label: "How widespread: core PCE, y/y"
       rows:
         - {id: pce_ge3, breadth: {family: pce, band: ge3, weight: spending}, name: "Core PCE spending at or above 3%", explain: "Share of core spending on categories whose y/y is 3% or more."}
         - {id: pce_ge3_count, breadth: {family: pce, band: ge3, weight: count}, name: "Core PCE categories at or above 3%", explain: "Share of core categories, each counted once, whose y/y is 3% or more."}
@@ -1575,6 +1630,17 @@ pce_alternatives:
         - {id: pce_ge4_count, breadth: {family: pce, band: ge4, weight: count}, name: "Core PCE categories at or above 4%", explain: "Share of core categories, each counted once, whose y/y is 4% or more."}
         - {id: pce_lt0, breadth: {family: pce, band: lt0, weight: spending}, name: "Core PCE spending below 0%", explain: "Share of core spending on categories whose prices fell over the year."}
         - {id: pce_lt0_count, breadth: {family: pce, band: lt0, weight: count}, name: "Core PCE categories below 0%", explain: "Share of core categories, each counted once, whose prices fell over the year."}
+    - id: pce_all_breadth
+      section: pce
+      family: pce
+      label: "How widespread: all-items PCE, y/y"
+      rows:
+        - {id: pce_all_ge3, breadth: {family: pce, scope: all, band: ge3, weight: spending}, name: "All-items PCE spending at or above 3%", explain: "Share of all PCE spending, food and energy included, on categories whose y/y is 3% or more."}
+        - {id: pce_all_ge3_count, breadth: {family: pce, scope: all, band: ge3, weight: count}, name: "All-items PCE categories at or above 3%", explain: "Share of all PCE categories, food and energy included, each counted once, whose y/y is 3% or more."}
+        - {id: pce_all_ge4, breadth: {family: pce, scope: all, band: ge4, weight: spending}, name: "All-items PCE spending at or above 4%", explain: "Share of all PCE spending, food and energy included, on categories whose y/y is 4% or more."}
+        - {id: pce_all_ge4_count, breadth: {family: pce, scope: all, band: ge4, weight: count}, name: "All-items PCE categories at or above 4%", explain: "Share of all PCE categories, food and energy included, each counted once, whose y/y is 4% or more."}
+        - {id: pce_all_lt0, breadth: {family: pce, scope: all, band: lt0, weight: spending}, name: "All-items PCE spending below 0%", explain: "Share of all PCE spending, food and energy included, on categories whose prices fell over the year."}
+        - {id: pce_all_lt0_count, breadth: {family: pce, scope: all, band: lt0, weight: count}, name: "All-items PCE categories below 0%", explain: "Share of all PCE categories, food and energy included, each counted once, whose prices fell over the year."}
     - id: cpi_published
       section: cpi
       family: cpi
@@ -1606,7 +1672,7 @@ pce_alternatives:
     - id: cpi_breadth
       section: cpi
       family: cpi
-      label: How widespread (share of core, y/y)
+      label: "How widespread: core CPI, y/y"
       rows:
         - {id: cpi_ge3, breadth: {family: cpi, band: ge3, weight: spending}, name: "Core CPI spending at or above 3%", explain: "Share of core spending on categories whose y/y is 3% or more."}
         - {id: cpi_ge3_count, breadth: {family: cpi, band: ge3, weight: count}, name: "Core CPI categories at or above 3%", explain: "Share of core categories, each counted once, whose y/y is 3% or more."}
@@ -1614,6 +1680,17 @@ pce_alternatives:
         - {id: cpi_ge4_count, breadth: {family: cpi, band: ge4, weight: count}, name: "Core CPI categories at or above 4%", explain: "Share of core categories, each counted once, whose y/y is 4% or more."}
         - {id: cpi_lt0, breadth: {family: cpi, band: lt0, weight: spending}, name: "Core CPI spending below 0%", explain: "Share of core spending on categories whose prices fell over the year."}
         - {id: cpi_lt0_count, breadth: {family: cpi, band: lt0, weight: count}, name: "Core CPI categories below 0%", explain: "Share of core categories, each counted once, whose prices fell over the year."}
+    - id: cpi_all_breadth
+      section: cpi
+      family: cpi
+      label: "How widespread: all-items CPI, y/y"
+      rows:
+        - {id: cpi_all_ge3, breadth: {family: cpi, scope: all, band: ge3, weight: spending}, name: "All-items CPI spending at or above 3%", explain: "Share of all CPI spending, food and energy included, on categories whose y/y is 3% or more."}
+        - {id: cpi_all_ge3_count, breadth: {family: cpi, scope: all, band: ge3, weight: count}, name: "All-items CPI categories at or above 3%", explain: "Share of all CPI categories, food and energy included, each counted once, whose y/y is 3% or more."}
+        - {id: cpi_all_ge4, breadth: {family: cpi, scope: all, band: ge4, weight: spending}, name: "All-items CPI spending at or above 4%", explain: "Share of all CPI spending, food and energy included, on categories whose y/y is 4% or more."}
+        - {id: cpi_all_ge4_count, breadth: {family: cpi, scope: all, band: ge4, weight: count}, name: "All-items CPI categories at or above 4%", explain: "Share of all CPI categories, food and energy included, each counted once, whose y/y is 4% or more."}
+        - {id: cpi_all_lt0, breadth: {family: cpi, scope: all, band: lt0, weight: spending}, name: "All-items CPI spending below 0%", explain: "Share of all CPI spending, food and energy included, on categories whose prices fell over the year."}
+        - {id: cpi_all_lt0_count, breadth: {family: cpi, scope: all, band: lt0, weight: count}, name: "All-items CPI categories below 0%", explain: "Share of all CPI categories, food and energy included, each counted once, whose prices fell over the year."}
     - id: ppi
       section: producer
       family: ppi
@@ -1626,13 +1703,13 @@ pce_alternatives:
         - {id: ppi_general_hospitals, bls: {nsa: PCU622110622110}, name: General medical and surgical hospitals, explain: "Prices received by general hospitals."}
         - {id: ppi_physicians, bls: {nsa: PCU621111621111}, name: Physicians' offices, explain: "Prices received by doctors' offices, except mental health."}
         - {id: ppi_nursing, bls: {nsa: PCU623110623110}, name: Nursing care facilities, explain: "Prices received by nursing homes."}
-        - {id: ppi_labs, bls: {nsa: PCU621511621511}, name: Medical laboratories, explain: "Prices received by medical laboratories."}
+        - {id: ppi_labs, bls: {nsa: "PCU6215--6215--"}, name: Medical and diagnostic laboratories, explain: "Prices received by medical and diagnostic laboratories."}
         - {id: ppi_home_health, bls: {nsa: PCU621610621610}, name: Home health care, explain: "Prices received for home health care services."}
         - {id: ppi_air, bls: {nsa: PCU481111481111}, name: Scheduled air passenger transportation, explain: "Prices received by airlines for scheduled passenger flights."}
         - {id: ppi_air_domestic, bls: {nsa: PCU4811114811111}, name: "Scheduled air passenger transportation, domestic", explain: "The same, for flights within the United States."}
         - {id: ppi_manufacturing, bls: {nsa: "PCUOMFG--OMFG--"}, name: Manufacturing, explain: "Prices received by all manufacturing industries."}
         - {id: ppi_trade, bls: {nsa: PCUATRADEATRADE}, name: Trade, explain: "Margins received by wholesalers and retailers."}
-        - {id: ppi_transport, bls: {nsa: PCUATRANSATRANS}, name: Transportation industries, explain: "Prices received by transportation industries (BLS publishes no aggregate with warehousing)."}
+        - {id: ppi_transport, bls: {nsa: PCUATRNWRATRNWR}, name: Transportation and warehousing, explain: "Prices received by transportation and warehousing industries."}
         - {id: ppi_other_services, bls: {nsa: PCUASTDSVASTDSV}, name: Other selected services, explain: "Services other than trade, transportation and warehousing."}
     - id: imports
       section: producer

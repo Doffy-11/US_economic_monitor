@@ -150,8 +150,8 @@ export const monthText = (v, key) => rate(v, monthDigits(key));
 export function tone(value, reference, key) {
   if (value === null || value === undefined) return "";
   const d = monthDigits(key);
-  const shown = Number(value.toFixed(d));
-  if (shown > Number(reference.toFixed(d))) return "above";
+  const shown = Number(rate(value, d).replace("−", "-"));
+  if (shown > Number(rate(reference, d))) return "above";
   if (shown < 0) return "falling";
   return "";
 }
@@ -162,7 +162,7 @@ export const referenceLabel = (data, key) => `${data.goal}%${key === "mm" ? " a 
 
 /** The by-month legend for a rate: [above, falling, between]. */
 export function legend(data, key) {
-  const pace = key === "mm" ? `above ${data.reference.mm.toFixed(2)}% m/m, the monthly pace of ${data.goal}% a year` : `above ${data.goal}%`;
+  const pace = key === "mm" ? `above ${rate(data.reference.mm, 2)}% m/m, the monthly pace of ${data.goal}% a year` : `above ${data.goal}%`;
   return { above: `Prices rising ${pace}`, falling: "Prices falling", between: "No color: in between" };
 }
 

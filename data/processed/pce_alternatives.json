@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T17:03:25+00:00",
+ "generated": "2026-12-22T17:16:01+00:00",
  "inputs": [
   {
    "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
@@ -174,6 +174,10 @@
    "retrieved": "2026-12-22"
   },
   {
+   "file": "bls/2026-12-22/timeseries_c5810ffdc5.json",
+   "retrieved": "2026-12-22"
+  },
+  {
    "file": "bea/2026-12-20/U20404_bd55279e43.json",
    "retrieved": "2026-12-20"
   },
@@ -229,7 +233,7 @@
   "fed": "Fed measures"
  },
  "reference": {
-  "mm": 0.1652,
+  "mm": 0.16515813,
   "3m": 2,
   "6m": 2,
   "yy": 2
@@ -258,12 +262,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3175,
-      "3m": 4.7095,
-      "6m": 3.1327,
-      "yy": 3.8446
+      "mm": 0.31750112,
+      "3m": 4.70953852,
+      "6m": 3.13270424,
+      "yy": 3.84458878
      },
-     "average": 1.5595
+     "average": 1.55951038
     },
     {
      "id": "core",
@@ -276,12 +280,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2925,
-      "3m": 3.6257,
-      "6m": 2.985,
-      "yy": 3.2611
+      "mm": 0.29252496,
+      "3m": 3.62574593,
+      "6m": 2.98496893,
+      "yy": 3.26111745
      },
-     "average": 1.6858
+     "average": 1.68576192
     },
     {
      "id": "ex_food",
@@ -294,12 +298,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3108,
-      "3m": 4.9382,
-      "6m": 3.2713,
-      "yy": 3.9941
+      "mm": 0.31077975,
+      "3m": 4.93821658,
+      "6m": 3.2712819,
+      "yy": 3.99407356
      },
-     "average": 1.6808
+     "average": 1.68077231
     },
     {
      "id": "ex_energy",
@@ -312,12 +316,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3014,
-      "3m": 3.4847,
-      "6m": 2.8622,
-      "yy": 3.1607
+      "mm": 0.30135878,
+      "3m": 3.48468072,
+      "6m": 2.86221516,
+      "yy": 3.16070308
      },
-     "average": 1.5587
+     "average": 1.55868409
     },
     {
      "id": "market",
@@ -330,12 +334,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2998,
-      "3m": 4.6558,
-      "6m": 3.0109,
-      "yy": 3.868
+      "mm": 0.29979706,
+      "3m": 4.65582135,
+      "6m": 3.0108863,
+      "yy": 3.86804544
      },
-     "average": 1.3084
+     "average": 1.30841695
     },
     {
      "id": "market_core",
@@ -348,12 +352,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2676,
-      "3m": 3.368,
-      "6m": 2.8187,
-      "yy": 3.1814
+      "mm": 0.26757784,
+      "3m": 3.36799368,
+      "6m": 2.81866565,
+      "yy": 3.18142044
      },
-     "average": 1.416
+     "average": 1.41596739
     }
    ]
   },
@@ -373,12 +377,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3984,
-      "3m": 6.4022,
-      "6m": 2.556,
-      "yy": 4.4453
+      "mm": 0.39840307,
+      "3m": 6.40224062,
+      "6m": 2.55595792,
+      "yy": 4.44534441
      },
-     "average": -0.2228
+     "average": -0.2227709
     },
     {
      "id": "core_goods",
@@ -391,12 +395,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3481,
-      "3m": 2.4028,
-      "6m": 1.4966,
-      "yy": 2.3466
+      "mm": 0.34814973,
+      "3m": 2.40281459,
+      "6m": 1.49664132,
+      "yy": 2.34663761
      },
-     "average": -0.6233
+     "average": -0.62333105
     },
     {
      "id": "durables",
@@ -409,12 +413,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.0607,
-      "3m": 1.7016,
-      "6m": 1.6421,
-      "yy": 2.894
+      "mm": 0.06068786,
+      "3m": 1.70161454,
+      "6m": 1.64214109,
+      "yy": 2.89397453
      },
-     "average": -1.6969
+     "average": -1.69692562
     },
     {
      "id": "nondurables",
@@ -427,12 +431,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.579,
-      "3m": 9.0102,
-      "6m": 3.0474,
-      "yy": 5.2859
+      "mm": 0.57896608,
+      "3m": 9.01020852,
+      "6m": 3.04739891,
+      "yy": 5.28587374
      },
-     "average": 0.5377
+     "average": 0.53768034
     },
     {
      "id": "services",
@@ -445,12 +449,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2812,
-      "3m": 3.9514,
-      "6m": 3.3958,
-      "yy": 3.5753
+      "mm": 0.28121852,
+      "3m": 3.95141727,
+      "6m": 3.39578296,
+      "yy": 3.57530524
      },
-     "average": 2.4009
+     "average": 2.40093503
     },
     {
      "id": "core_services",
@@ -463,12 +467,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2744,
-      "3m": 4.022,
-      "6m": 3.4701,
-      "yy": 3.5582
+      "mm": 0.27441016,
+      "3m": 4.02204864,
+      "6m": 3.47014971,
+      "yy": 3.55820126
      },
-     "average": 2.4499
+     "average": 2.44986076
     },
     {
      "id": "services_ex_housing",
@@ -481,12 +485,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2697,
-      "3m": 4.2668,
-      "6m": 3.5497,
-      "yy": 3.6379
+      "mm": 0.26972304,
+      "3m": 4.26683096,
+      "6m": 3.54969881,
+      "yy": 3.63793288
      },
-     "average": 2.1695
+     "average": 2.16949997
     },
     {
      "id": "housing",
@@ -499,12 +503,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2869,
-      "3m": 3.2178,
-      "6m": 3.2065,
-      "yy": 3.2982
+      "mm": 0.28692341,
+      "3m": 3.21783194,
+      "6m": 3.20653229,
+      "yy": 3.29818374
      },
-     "average": 3.3988
+     "average": 3.39882174
     },
     {
      "id": "health",
@@ -517,12 +521,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.0935,
-      "3m": 1.1613,
-      "6m": 2.2654,
-      "yy": 2.6455
+      "mm": 0.09350276,
+      "3m": 1.16127764,
+      "6m": 2.26537521,
+      "yy": 2.64548964
      },
-     "average": 1.5693
+     "average": 1.56926081
     },
     {
      "id": "food",
@@ -535,12 +539,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.4117,
-      "3m": 1.7215,
-      "6m": 1.3213,
-      "yy": 1.9179
+      "mm": 0.41166277,
+      "3m": 1.72149143,
+      "6m": 1.32125306,
+      "yy": 1.91790712
      },
-     "average": 0.0998
+     "average": 0.09980133
     },
     {
      "id": "energy",
@@ -553,12 +557,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.7171,
-      "3m": 38.9702,
-      "6m": 9.7763,
-      "yy": 22.4548
+      "mm": 0.71713678,
+      "3m": 38.97017637,
+      "6m": 9.77628056,
+      "yy": 22.45476571
      },
-     "average": 1.9458
+     "average": 1.94578902
     }
    ]
   },
@@ -578,12 +582,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2937,
-      "3m": 3.7133,
-      "6m": 2.9372,
-      "yy": 3.2531
+      "mm": 0.29371557,
+      "3m": 3.71329583,
+      "6m": 2.93724399,
+      "yy": 3.25307742
      },
-     "average": 1.3276
+     "average": 1.3275624
     },
     {
      "id": "core_ex_health",
@@ -596,12 +600,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3397,
-      "3m": 4.2255,
-      "6m": 3.1574,
-      "yy": 3.4087
+      "mm": 0.33966959,
+      "3m": 4.22554018,
+      "6m": 3.15742269,
+      "yy": 3.40873792
      },
-     "average": 1.7133
+     "average": 1.71325148
     },
     {
      "id": "core_ex_both",
@@ -614,12 +618,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3543,
-      "3m": 4.5093,
-      "6m": 3.1436,
-      "yy": 3.4401
+      "mm": 0.35427176,
+      "3m": 4.50927636,
+      "6m": 3.14359554,
+      "yy": 3.44009953
      },
-     "average": 1.2548
+     "average": 1.25477027
     },
     {
      "id": "core_ex_housing_used",
@@ -632,12 +636,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3153,
-      "3m": 3.7811,
-      "6m": 2.9764,
-      "yy": 3.3489
+      "mm": 0.31534506,
+      "3m": 3.78112687,
+      "6m": 2.97635567,
+      "yy": 3.34885961
      },
-     "average": 1.3702
+     "average": 1.37018017
     }
    ]
   },
@@ -657,12 +661,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3013,
-      "3m": 2.9946,
-      "6m": 2.8924,
-      "yy": 2.8144
+      "mm": 0.30126594,
+      "3m": 2.99461815,
+      "6m": 2.89236052,
+      "yy": 2.81443438
      },
-     "average": 2.2409
+     "average": 2.24085016
     },
     {
      "id": "trimmed",
@@ -675,18 +679,18 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2329,
-      "3m": 2.5884,
-      "6m": 2.3859,
-      "yy": 2.371
+      "mm": 0.23285618,
+      "3m": 2.58843974,
+      "6m": 2.38594228,
+      "yy": 2.37100799
      },
-     "average": 1.8255
+     "average": 1.82545891
     }
    ]
   },
   {
    "id": "pce_breadth",
-   "label": "How widespread (share of core, y/y)",
+   "label": "How widespread: core PCE, y/y",
    "section": "pce",
    "rows": [
     {
@@ -703,9 +707,9 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 55.0572
+      "yy": 55.05724967
      },
-     "average": 34.292
+     "average": 34.29198212
     },
     {
      "id": "pce_ge3_count",
@@ -721,9 +725,9 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 51.0753
+      "yy": 51.07526882
      },
-     "average": 24.9776
+     "average": 24.97759857
     },
     {
      "id": "pce_ge4",
@@ -739,9 +743,9 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 25.832
+      "yy": 25.83201266
      },
-     "average": 9.0232
+     "average": 9.02316995
     },
     {
      "id": "pce_ge4_count",
@@ -757,9 +761,9 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 31.7204
+      "yy": 31.72043011
      },
-     "average": 12.8696
+     "average": 12.86962366
     },
     {
      "id": "pce_lt0",
@@ -775,9 +779,9 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 10.1668
+      "yy": 10.16681979
      },
-     "average": 17.2553
+     "average": 17.25534744
     },
     {
      "id": "pce_lt0_count",
@@ -793,9 +797,124 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 16.129
+      "yy": 16.12903226
      },
-     "average": 28.517
+     "average": 28.51702509
+    }
+   ]
+  },
+  {
+   "id": "pce_all_breadth",
+   "label": "How widespread: all-items PCE, y/y",
+   "section": "pce",
+   "rows": [
+    {
+     "id": "pce_all_ge3",
+     "name": "All-items PCE spending at or above 3%",
+     "explain": "Share of all PCE spending, food and energy included, on categories whose y/y is 3% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 55.1837163
+     },
+     "average": 32.05985457
+    },
+    {
+     "id": "pce_all_ge3_count",
+     "name": "All-items PCE categories at or above 3%",
+     "explain": "Share of all PCE categories, food and energy included, each counted once, whose y/y is 3% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 50.46728972
+     },
+     "average": 23.4326324
+    },
+    {
+     "id": "pce_all_ge4",
+     "name": "All-items PCE spending at or above 4%",
+     "explain": "Share of all PCE spending, food and energy included, on categories whose y/y is 4% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 28.65155736
+     },
+     "average": 9.42141813
+    },
+    {
+     "id": "pce_all_ge4_count",
+     "name": "All-items PCE categories at or above 4%",
+     "explain": "Share of all PCE categories, food and energy included, each counted once, whose y/y is 4% or more.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 32.71028037
+     },
+     "average": 12.46105919
+    },
+    {
+     "id": "pce_all_lt0",
+     "name": "All-items PCE spending below 0%",
+     "explain": "Share of all PCE spending, food and energy included, on categories whose prices fell over the year.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 10.30731751
+     },
+     "average": 19.72502848
+    },
+    {
+     "id": "pce_all_lt0_count",
+     "name": "All-items PCE categories below 0%",
+     "explain": "Share of all PCE categories, food and energy included, each counted once, whose prices fell over the year.",
+     "source": "Our calculation from BEA components (How widespread page)",
+     "family": "pce",
+     "as_of": "2026-10",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 17.28971963
+     },
+     "average": 30.63668224
     }
    ]
   },
@@ -815,12 +934,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": -0.083,
-      "3m": 3.72,
-      "6m": 1.9357,
-      "yy": 3.677
+      "mm": -0.08296886,
+      "3m": 3.72001591,
+      "6m": 1.93574663,
+      "yy": 3.67701051
      },
-     "average": 1.912
+     "average": 1.91199513
     },
     {
      "id": "cpi_core",
@@ -833,12 +952,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2448,
-      "3m": 3.5603,
-      "6m": 2.7625,
-      "yy": 2.8881
+      "mm": 0.24477788,
+      "3m": 3.56025472,
+      "6m": 2.76247392,
+      "yy": 2.88809866
      },
-     "average": 2.0969
+     "average": 2.09688
     },
     {
      "id": "cpi_ex_shelter",
@@ -851,12 +970,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": -0.3507,
-      "3m": 3.2925,
-      "6m": 1.2003,
-      "yy": 3.6808
+      "mm": -0.35067732,
+      "3m": 3.29247292,
+      "6m": 1.20025732,
+      "yy": 3.68084865
      },
-     "average": 1.2019
+     "average": 1.20187124
     }
    ]
   },
@@ -876,12 +995,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": -0.1139,
-      "3m": 1.1962,
-      "6m": 1.0338,
-      "yy": 0.6947
+      "mm": -0.11385807,
+      "3m": 1.19623766,
+      "6m": 1.0338384,
+      "yy": 0.69469024
      },
-     "average": -0.2943
+     "average": -0.29432185
     },
     {
      "id": "cpi_services_ex_energy",
@@ -894,12 +1013,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3358,
-      "3m": 4.2571,
-      "6m": 3.3114,
-      "yy": 3.5836
+      "mm": 0.33581567,
+      "3m": 4.25711733,
+      "6m": 3.31140383,
+      "yy": 3.58360285
      },
-     "average": 2.8806
+     "average": 2.88057583
     },
     {
      "id": "cpi_services_ex_shelter",
@@ -912,12 +1031,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2336,
-      "3m": 3.9083,
-      "6m": 3.3347,
-      "yy": 3.4616
+      "mm": 0.23363894,
+      "3m": 3.90827456,
+      "6m": 3.33472167,
+      "yy": 3.46163086
      },
-     "average": 2.2928
+     "average": 2.29282314
     },
     {
      "id": "cpi_food",
@@ -930,12 +1049,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.522,
-      "3m": 4.2487,
-      "6m": 2.9333,
-      "yy": 3.3805
+      "mm": 0.52196039,
+      "3m": 4.24865441,
+      "6m": 2.93327641,
+      "yy": 3.38053558
      },
-     "average": 1.1047
+     "average": 1.10465306
     },
     {
      "id": "cpi_energy",
@@ -948,12 +1067,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": -4.5582,
-      "3m": 4.4852,
-      "6m": -8.0686,
-      "yy": 13.9219
+      "mm": -4.55824125,
+      "3m": 4.48519697,
+      "6m": -8.06859864,
+      "yy": 13.92191367
      },
-     "average": 1.7934
+     "average": 1.79337087
     },
     {
      "id": "cpi_shelter",
@@ -966,12 +1085,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.4081,
-      "3m": 4.5044,
-      "6m": 3.2949,
-      "yy": 3.6711
+      "mm": 0.40810297,
+      "3m": 4.50436501,
+      "6m": 3.29494305,
+      "yy": 3.67110773
      },
-     "average": 3.3478
+     "average": 3.34776066
     },
     {
      "id": "cpi_rent",
@@ -984,12 +1103,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2167,
-      "3m": 2.6921,
-      "6m": 2.5165,
-      "yy": 3.0325
+      "mm": 0.21668952,
+      "3m": 2.69211404,
+      "6m": 2.5164806,
+      "yy": 3.03249673
      },
-     "average": 3.7276
+     "average": 3.72758657
     },
     {
      "id": "cpi_oer",
@@ -1002,12 +1121,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2597,
-      "3m": 3.7791,
-      "6m": 3.2777,
-      "yy": 3.5424
+      "mm": 0.25968967,
+      "3m": 3.77913955,
+      "6m": 3.27774436,
+      "yy": 3.54244276
      },
-     "average": 3.3046
+     "average": 3.30458486
     }
    ]
   },
@@ -1027,12 +1146,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2208,
-      "3m": 3.364,
-      "6m": 2.8662,
-      "yy": 2.9501
+      "mm": 0.22077196,
+      "3m": 3.36401709,
+      "6m": 2.86618759,
+      "yy": 2.95010987
      },
-     "average": 2.5594
+     "average": 2.55938244
     },
     {
      "id": "cpi_trimmed",
@@ -1045,18 +1164,18 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2457,
-      "3m": 3.7696,
-      "6m": 2.8014,
-      "yy": 3.0054
+      "mm": 0.24566235,
+      "3m": 3.76964072,
+      "6m": 2.80135985,
+      "yy": 3.0054022
      },
-     "average": 2.0691
+     "average": 2.069103
     }
    ]
   },
   {
    "id": "cpi_breadth",
-   "label": "How widespread (share of core, y/y)",
+   "label": "How widespread: core CPI, y/y",
    "section": "cpi",
    "rows": [
     {
@@ -1073,9 +1192,9 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 64.031
+      "yy": 64.03101909
      },
-     "average": 41.4756
+     "average": 41.4756433
     },
     {
      "id": "cpi_ge3_count",
@@ -1091,9 +1210,9 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 52.381
+      "yy": 52.38095238
      },
-     "average": 22.8833
+     "average": 22.88325279
     },
     {
      "id": "cpi_ge4",
@@ -1109,9 +1228,9 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 32.3947
+      "yy": 32.39469338
      },
-     "average": 17.6078
+     "average": 17.60781075
     },
     {
      "id": "cpi_ge4_count",
@@ -1127,9 +1246,9 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 36.1905
+      "yy": 36.19047619
      },
-     "average": 11.5017
+     "average": 11.50166923
     },
     {
      "id": "cpi_lt0",
@@ -1145,9 +1264,9 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 10.3833
+      "yy": 10.3832632
      },
-     "average": 16.3294
+     "average": 16.32940221
     },
     {
      "id": "cpi_lt0_count",
@@ -1163,9 +1282,124 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 19.0476
+      "yy": 19.04761905
      },
-     "average": 35.6875
+     "average": 35.68747957
+    }
+   ]
+  },
+  {
+   "id": "cpi_all_breadth",
+   "label": "How widespread: all-items CPI, y/y",
+   "section": "cpi",
+   "rows": [
+    {
+     "id": "cpi_all_ge3",
+     "name": "All-items CPI spending at or above 3%",
+     "explain": "Share of all CPI spending, food and energy included, on categories whose y/y is 3% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 68.07816257
+     },
+     "average": 36.55827651
+    },
+    {
+     "id": "cpi_all_ge3_count",
+     "name": "All-items CPI categories at or above 3%",
+     "explain": "Share of all CPI categories, food and energy included, each counted once, whose y/y is 3% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 54.31034483
+     },
+     "average": 22.08971987
+    },
+    {
+     "id": "cpi_all_ge4",
+     "name": "All-items CPI spending at or above 4%",
+     "explain": "Share of all CPI spending, food and energy included, on categories whose y/y is 4% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 31.18255591
+     },
+     "average": 16.14938271
+    },
+    {
+     "id": "cpi_all_ge4_count",
+     "name": "All-items CPI categories at or above 4%",
+     "explain": "Share of all CPI categories, food and energy included, each counted once, whose y/y is 4% or more.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 36.20689655
+     },
+     "average": 11.37905215
+    },
+    {
+     "id": "cpi_all_lt0",
+     "name": "All-items CPI spending below 0%",
+     "explain": "Share of all CPI spending, food and energy included, on categories whose prices fell over the year.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 8.10709644
+     },
+     "average": 19.29611444
+    },
+    {
+     "id": "cpi_all_lt0_count",
+     "name": "All-items CPI categories below 0%",
+     "explain": "Share of all CPI categories, food and energy included, each counted once, whose prices fell over the year.",
+     "source": "Our calculation from BLS components (How widespread page)",
+     "family": "cpi",
+     "as_of": "2026-11",
+     "frequency": "monthly",
+     "only": "yy",
+     "unit": "share",
+     "rate": {
+      "mm": null,
+      "3m": null,
+      "6m": null,
+      "yy": 17.24137931
+     },
+     "average": 36.1092759
     }
    ]
   },
@@ -1185,12 +1419,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": -0.1251,
-      "3m": 5.6533,
-      "6m": 3.6756,
-      "yy": 5.7139
+      "mm": -0.12505393,
+      "3m": 5.65333548,
+      "6m": 3.6755816,
+      "yy": 5.71390623
      },
-     "average": 1.836
+     "average": 1.83595288
     },
     {
      "id": "ppi_fd_core",
@@ -1203,12 +1437,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.3563,
-      "3m": 4.8883,
-      "6m": 4.4249,
-      "yy": 4.8973
+      "mm": 0.35625764,
+      "3m": 4.88832865,
+      "6m": 4.42494393,
+      "yy": 4.89732466
      },
-     "average": 2.0132
+     "average": 2.0131944
     },
     {
      "id": "ppi_health",
@@ -1221,12 +1455,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": -0.0338,
-      "3m": 1.6026,
-      "6m": 2.0536,
-      "yy": 2.0941
+      "mm": -0.03380509,
+      "3m": 1.60263746,
+      "6m": 2.05358536,
+      "yy": 2.09405313
      },
-     "average": 1.5753
+     "average": 1.57530002
     },
     {
      "id": "ppi_hospitals",
@@ -1239,12 +1473,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": -0.0555,
-      "3m": 2.4244,
-      "6m": 3.1248,
-      "yy": 2.2303
+      "mm": -0.05546464,
+      "3m": 2.42435036,
+      "6m": 3.12480592,
+      "yy": 2.2302963
      },
-     "average": 1.8304
+     "average": 1.83036435
     },
     {
      "id": "ppi_general_hospitals",
@@ -1257,12 +1491,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": -0.0767,
-      "3m": 2.1531,
-      "6m": 3.0447,
-      "yy": 2.2517
+      "mm": -0.07671323,
+      "3m": 2.15306424,
+      "6m": 3.04468582,
+      "yy": 2.25169117
      },
-     "average": 1.8785
+     "average": 1.87845356
     },
     {
      "id": "ppi_physicians",
@@ -1275,12 +1509,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.0111,
-      "3m": 0.2263,
-      "6m": 0.2473,
-      "yy": 1.3106
+      "mm": 0.01105312,
+      "3m": 0.22626929,
+      "6m": 0.24728333,
+      "yy": 1.31064126
      },
-     "average": 0.5885
+     "average": 0.58848522
     },
     {
      "id": "ppi_nursing",
@@ -1293,30 +1527,30 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.0194,
-      "3m": 2.6937,
-      "6m": 2.1571,
-      "yy": 2.8989
+      "mm": 0.01937512,
+      "3m": 2.69365327,
+      "6m": 2.15711744,
+      "yy": 2.89886451
      },
-     "average": 3.0667
+     "average": 3.06669353
     },
     {
      "id": "ppi_labs",
-     "name": "Medical laboratories",
-     "explain": "Prices received by medical laboratories.",
-     "source": "U.S. Bureau of Labor Statistics, series PCU621511621511",
+     "name": "Medical and diagnostic laboratories",
+     "explain": "Prices received by medical and diagnostic laboratories.",
+     "source": "U.S. Bureau of Labor Statistics, series PCU6215--6215--",
      "family": "ppi",
      "as_of": "2026-11",
      "frequency": "monthly",
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.0542,
-      "3m": 0.2565,
-      "6m": -0.0709,
-      "yy": 0.236
+      "mm": 0.03536562,
+      "3m": 0.16390844,
+      "6m": 0.81434032,
+      "yy": 0.9258129
      },
-     "average": -0.8895
+     "average": -0.60404595
     },
     {
      "id": "ppi_home_health",
@@ -1329,12 +1563,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.0006,
-      "3m": 1.157,
-      "6m": 0.8067,
-      "yy": 1.2274
+      "mm": 0.00057438,
+      "3m": 1.15704719,
+      "6m": 0.80667669,
+      "yy": 1.22738981
      },
-     "average": 1.9394
+     "average": 1.93938351
     },
     {
      "id": "ppi_air",
@@ -1347,12 +1581,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": -0.8603,
-      "3m": 22.9423,
-      "6m": 6.3011,
-      "yy": 18.691
+      "mm": -0.86025621,
+      "3m": 22.94233198,
+      "6m": 6.3010949,
+      "yy": 18.69096861
      },
-     "average": 1.4191
+     "average": 1.41914328
     },
     {
      "id": "ppi_air_domestic",
@@ -1365,12 +1599,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.0147,
-      "3m": 34.5274,
-      "6m": 12.0969,
-      "yy": 19.2836
+      "mm": 0.01465706,
+      "3m": 34.52741964,
+      "6m": 12.09690226,
+      "yy": 19.28362282
      },
-     "average": 0.9717
+     "average": 0.97170338
     },
     {
      "id": "ppi_manufacturing",
@@ -1383,12 +1617,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": -1.6954,
-      "3m": 4.6522,
-      "6m": 0.6305,
-      "yy": 10.9441
+      "mm": -1.69535778,
+      "3m": 4.65220747,
+      "6m": 0.63047777,
+      "yy": 10.94413603
      },
-     "average": 1.526
+     "average": 1.52596633
     },
     {
      "id": "ppi_trade",
@@ -1401,30 +1635,30 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.4336,
-      "3m": 8.018,
-      "6m": 9.998,
-      "yy": 8.0019
+      "mm": 0.4335804,
+      "3m": 8.01795295,
+      "6m": 9.99796548,
+      "yy": 8.00185638
      },
-     "average": 1.8441
+     "average": 1.84406758
     },
     {
      "id": "ppi_transport",
-     "name": "Transportation industries",
-     "explain": "Prices received by transportation industries (BLS publishes no aggregate with warehousing).",
-     "source": "U.S. Bureau of Labor Statistics, series PCUATRANSATRANS",
+     "name": "Transportation and warehousing",
+     "explain": "Prices received by transportation and warehousing industries.",
+     "source": "U.S. Bureau of Labor Statistics, series PCUATRNWRATRNWR",
      "family": "ppi",
      "as_of": "2026-11",
      "frequency": "monthly",
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.0434,
-      "3m": 17.9239,
-      "6m": 9.7283,
-      "yy": 14.0599
+      "mm": 0.28701983,
+      "3m": 17.06875858,
+      "6m": 9.28799289,
+      "yy": 13.26474908
      },
-     "average": 2.0314
+     "average": 2.09077426
     },
     {
      "id": "ppi_other_services",
@@ -1437,12 +1671,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.2757,
-      "3m": 2.1586,
-      "6m": 3.0768,
-      "yy": 4.6088
+      "mm": 0.27570265,
+      "3m": 2.15857863,
+      "6m": 3.07680991,
+      "yy": 4.60876664
      },
-     "average": 2.8317
+     "average": 2.83170649
     }
    ]
   },
@@ -1462,12 +1696,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.7807,
-      "3m": 11.9195,
-      "6m": 5.6517,
-      "yy": 9.7025
+      "mm": 0.7807417,
+      "3m": 11.91950575,
+      "6m": 5.65166141,
+      "yy": 9.70254958
      },
-     "average": 0.3772
+     "average": 0.37724052
     },
     {
      "id": "import_ex_fuels",
@@ -1480,12 +1714,12 @@
      "only": null,
      "unit": "rate",
      "rate": {
-      "mm": 0.8683,
-      "3m": 8.1377,
-      "6m": 6.3095,
-      "yy": 6.8199
+      "mm": 0.8683068,
+      "3m": 8.13767722,
+      "6m": 6.30952173,
+      "yy": 6.81992337
      },
-     "average": -0.0527
+     "average": -0.0526908
     }
    ]
   },
@@ -1506,11 +1740,11 @@
      "unit": "rate",
      "rate": {
       "mm": null,
-      "3m": 1.9357,
-      "6m": 3.9964,
-      "yy": 3.6478
+      "3m": 1.93570295,
+      "6m": 3.99636655,
+      "yy": 3.64777832
      },
-     "average": 1.6815
+     "average": 1.68148819
     },
     {
      "id": "domestic_purchases",
@@ -1524,11 +1758,11 @@
      "unit": "rate",
      "rate": {
       "mm": null,
-      "3m": 2.6838,
-      "6m": 4.114,
-      "yy": 3.7084
+      "3m": 2.68377436,
+      "6m": 4.11398761,
+      "yy": 3.70838369
      },
-     "average": 1.526
+     "average": 1.52604698
     }
    ]
   }

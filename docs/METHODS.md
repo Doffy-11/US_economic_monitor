@@ -254,17 +254,19 @@ original source and listed with it in `config/categories.yaml`:
   food, energy, shelter, rent, owners' equivalent rent; core services excluding shelter
   (derived, see Underlying gauges); our median and 16% trimmed mean (Cleveland Fed method).
   m/m, 3m ann. and 6m ann. use the seasonally adjusted index, y/y the unadjusted one.
-- **How widespread:** for core PCE and core CPI, the share of spending (or of categories,
-  each counted once) with y/y at or above 3% and 4%, and below 0% (`breadth.measures` in
+- **How widespread:** for core and for all items, PCE and CPI, the share of spending (or of
+  categories, each counted once) with y/y at or above 3% and 4%, and below 0%. All items adds food
+  and energy to the core categories: for PCE the lowest lines of Table 2.4.4U for food and drink
+  at home and energy; for CPI the food and energy expenditure classes of our median CPI (`breadth.measures` in
   `config/page.yaml`; "at or above" includes the threshold, unlike the How widespread page's
   "above"). Shares have no m/m, 3m or 6m.
 - **Producer and import prices:** BLS PPI final demand and final demand less foods, energy and
   trade services (seasonally adjusted for the short rates); the PPI industry indexes for selected
   health care industries, hospitals, general hospitals, physicians' offices, nursing care,
-  medical laboratories, home health care, scheduled passenger air (all and domestic),
-  manufacturing, trade, transportation industries and other selected services (not seasonally
-  adjusted: BLS publishes no adjusted index; BLS publishes no aggregate for transportation with
-  warehousing); BLS import prices, all and excluding fuels.
+  medical and diagnostic laboratories, home health care, scheduled passenger air (all and
+  domestic), manufacturing, trade, transportation and warehousing, and other selected services
+  (not seasonally adjusted: BLS publishes no adjusted index); BLS import prices, all and excluding
+  fuels.
 - **GDP price indexes (quarterly):** BEA Tables 1.1.4 and 1.6.4, line 1. Each quarter sits on its
   last month: q/q annualized in the 3m ann. column, two quarters annualized in 6m ann., four
   quarters in y/y; no m/m.
@@ -295,7 +297,12 @@ and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's ra
 
 ## Words on the page
 
-Rates show one decimal, except m/m, which shows two (monthly changes are small). A value that
+Rates show one decimal, except m/m, which shows two (monthly changes are small). Every number is
+rounded once: the pipeline exports eight decimals (effectively full precision; CSV files too),
+and the page takes each value to eight decimals, which removes floating-point noise, then rounds
+half up to the decimals it shows (`site/src/lib/format.js`), so 4.4453 shows as 4.4 and an exact
+4.45 as 4.5. `tests/test_rounding.py` checks every exported number against the full-precision
+calculation. The revision log compares values at the precision they were first stored with. A value that
 rounds to zero shows no sign: "0.00", never "−0.00" or "+0.00". Months an agency never
 published (for example the October 2025 CPI) are labeled on the charts, from
 `known_gaps` in `config/sources.yaml`.

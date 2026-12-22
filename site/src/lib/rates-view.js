@@ -42,7 +42,7 @@ export function subtitle(s, span) {
 /** "rose 2.9%", "fell at a 0.4% annual pace", "was unchanged". */
 const moved = (v, annual = false, digits = 1) => {
   if (v === null) return null;
-  if (Number(Math.abs(v).toFixed(digits)) === 0) return annual ? "was unchanged at an annual pace" : "was unchanged";
+  if (Number(rate(v, digits).replace("−", "")) === 0) return annual ? "was unchanged at an annual pace" : "was unchanged";
   const verb = v > 0 ? "rose" : "fell";
   return annual ? `${verb} at a ${rate(Math.abs(v), digits)}% annual pace` : `${verb} ${rate(Math.abs(v), digits)}%`;
 };
