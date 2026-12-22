@@ -200,11 +200,10 @@ footer p { font-size: var(--t-small); line-height: 20px; color: var(--muted); ma
   .long-month { display: none; }
   .short-month { display: inline; }
 }
-@media (min-width: 40.01rem) { .change-settings { display: none; } }
+@media (min-width: 40.01rem) { .change-settings, .toolbar-summary { display: none; } }
 
 /* ---- Components ---- */
 .theme, .menu, .change-settings { appearance: none; font-family: inherit; }
-.toolbar-summary { display: none; margin: 0; color: var(--ink); }
 .toolbar-body { display: flex; flex-wrap: wrap; align-items: center; }
 .toolbar-body > :empty { display: none; }
 .tool { display: inline-flex; align-items: center; }
@@ -214,7 +213,6 @@ footer p { font-size: var(--t-small); line-height: 20px; color: var(--muted); ma
 .tool output { color: var(--muted); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 .toolbar-more { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: center; margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .toolbar-more[hidden] { display: none; }
-.change-settings { display: none; }
 .subtitle { margin: var(--s-1) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 .readout { margin: 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); min-height: 20px; }
 .readout b { color: var(--ink); font-weight: 600; }
@@ -296,3 +294,4 @@ figure { margin: 0; }
   .methods-body { padding: var(--s-4); }
 }
 .topic-page + #release-note { margin-top: var(--s-5); }
+.toolbar-summary { margin: 0; color: var(--ink); }
