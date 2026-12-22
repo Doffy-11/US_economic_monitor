@@ -291,3 +291,5 @@ details summary { overflow-wrap: anywhere; }
   .intro { font-size: 0.9375rem; line-height: 1.5; }
   .toolbar { margin-top: 1rem; }
 }
+
+.custom-period, .change-settings { display: none; }

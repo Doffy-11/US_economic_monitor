@@ -2,7 +2,7 @@
 import Page from "../layouts/Page.astro";
 import ReleaseNote from "../components/ReleaseNote.astro";
 import { readJson } from "../lib/data.js";
-import { month, rate } from "../lib/format.js";
+import { month, rate, shortMonth } from "../lib/format.js";
 import { LABELS, short } from "../lib/labels.js";
 import * as overview from "../lib/overview.js";
 import { TOPICS } from "../lib/topics.js";
@@ -24,32 +24,36 @@ const pulse = TOPICS.find((t) => t.id === "pulse");
 const rows = overview.rows(readJson("rates.json"));
 const keys = overview.columns();
 ---
-<Page topic="overview">
+<Page topic="overview" title="Overview" polished>
   <section id="overview" class="topic-page">
-    <h2>US Inflation Monitor</h2>
-    <p class="intro">This site follows US consumer price inflation after every CPI and PCE release, using only published BLS and BEA data and simple arithmetic. Start with the table of the latest rates, then open a page for the question you have.</p>
-    <h3 class="plain table-title">Latest rates</h3>
-    <p class="subtitle">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}.</p>
-    <div class="scroll">
-      <table class="overview-table">
-        <thead>
-          <tr><th scope="col">Index</th>{keys.map((k) => <th scope="col">{short(k)}</th>)}<th scope="col">Latest month</th></tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr class:list={{ core: r.id.endsWith("core") }}>
-              <th scope="row"><a href={`${base}${pulse.path}?${new URLSearchParams({ ...(r.id.startsWith("pce") ? { "pulse-index": "pce" } : {}), ...(r.id.endsWith("headline") ? { "pulse-measure": "headline" } : {}) })}`.replace(/\?$/, "")}>{r.name}</a></th>
-              {r.values.map((v) => <td>{rate(v)}</td>)}
-              <td>{month(r.asOf)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <h2>Overview</h2>
+    <p class="tagline">US consumer price inflation after every CPI and PCE release, from published BLS and BEA data and simple arithmetic.</p>
+    <h3 class="section-title">Latest rates</h3>
+    <div class="table-panel">
+      <div class="scroll">
+        <table class="overview-table">
+          <thead>
+            <tr><th scope="col">Index</th>{keys.map((k) => <th scope="col">{short(k)}</th>)}<th scope="col">Latest</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr class:list={{ core: r.id.endsWith("core") }}>
+                <th scope="row"><a href={`${base}${pulse.path}?${new URLSearchParams({ ...(r.id.startsWith("pce") ? { "pulse-index": "pce" } : {}), ...(r.id.endsWith("headline") ? { "pulse-measure": "headline" } : {}) })}`.replace(/\?$/, "")}>{r.name}</a></th>
+                {r.values.map((v) => <td>{rate(v)}</td>)}
+                <td><span class="long-month">{month(r.asOf)}</span><span class="short-month">{shortMonth(r.asOf)}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
-    <h3 class="plain table-title">Pages</h3>
-    <ul class="answers">
-      {TOPICS.filter((t) => ANSWERS[t.id]).map((t) => <li><a href={`${base}${t.path}`}>{t.label}</a>: {ANSWERS[t.id]}</li>)}
-    </ul>
+    <p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens Inflation rates.</p>
+    <h3 class="section-title">Pages</h3>
+    <div class="table-panel">
+      <ul class="answers">
+        {TOPICS.filter((t) => ANSWERS[t.id]).map((t) => <li><a href={`${base}${t.path}`}>{t.label}</a>: {ANSWERS[t.id]}</li>)}
+      </ul>
+    </div>
   </section>
   <ReleaseNote release={release} />
   <script>

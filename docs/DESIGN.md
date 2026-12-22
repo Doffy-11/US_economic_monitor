@@ -141,3 +141,90 @@ Every topic page follows one template:
 The Overview has two sentences on what the site does, the table of latest rates, and one line per
 page saying what question it answers. Methods and glossary is `docs/METHODS.md` rendered at build
 time, glossary first, with a list of contents.
+
+## Design system (2026-12-22)
+
+Applied first to Inflation rates and the Overview (pages that pass `polished` to the layout,
+styles in `site/src/styles/polished.css`); the other pages follow after review. Restraint stays:
+no gradients, heavy shadows, emoji, decorative icons or KPI tiles. General chart-page
+conventions only; no other site's branding, colours, fonts or layout.
+
+### Colour
+
+One accent, used only for the active sidebar item, selected toggles, links and focus rings.
+Everything else is neutral. Series colours in charts are unchanged (series 1 shares the accent).
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--bg` | #F4F5F7 | #101317 | page background, sidebar |
+| `--surface` | #FFFFFF | #191D22 | chart panel, tables |
+| `--ink` | #1D2126 | #E8EAED | text |
+| `--muted` | #545B63 | #A9AFB7 | small text, labels (≥ 4.5:1 on both surfaces) |
+| `--line` | #DDE1E5 | #333941 | borders, dividers, row rules |
+| `--grid` | #ECEEF1 | #262B31 | chart gridlines |
+| `--accent` | #1F4E79 | #8DB8E8 | active item, selected toggle text, links, focus |
+| `--accent-soft` | #E9F0F7 | #1C2836 | Latest reading callout, selected toggle |
+| `--control` | #EEF0F3 | #232830 | toggle track |
+
+### Type: five sizes
+
+| Role | Size / line height | Weight | Font | Colour |
+| --- | --- | --- | --- | --- |
+| Page title | 32 / 40 px | 600 | serif (page titles only) | ink |
+| Section title, chart title, Latest reading text | 18 / 28 px | 600 (reading 400) | sans | ink |
+| Body, intro, How to read this, tables | 16 / 24 px | 400; table headers 600 | sans | ink |
+| Small: subtitle, labels, Note, Source, Download, sidebar group labels | 14 / 20 px | 400 | sans | muted |
+| Chart text: ticks, line labels, legend | 13 px | 400 | sans | muted (labels ink) |
+
+Tabular figures everywhere. Text blocks (intro, reading, How to read this, Note) are at most
+70 characters wide.
+
+### Spacing
+
+Only 4, 8, 12, 16, 24, 32 and 48 px (`--s-1` to `--s-7`). Within a group 8 or 12; between
+groups 24; between sections 32 or 48. Panel padding 24 (16 on phones).
+
+### Layout
+
+- Sidebar, 240 px, on `--bg` with a 1 px line on its right. At the top a text wordmark
+  ("US Inflation Monitor", serif) and, under it, the data dates in small text. Group labels in
+  small muted text, 24 px above each group. Items 16 px, 8 px vertical padding; hover tints the
+  row with `--control`; the active item is bold, accent-coloured, with a 3 px accent bar.
+- Content column up to 1100 px beside the sidebar, 48 px from it.
+- Page head: serif title, then a 16 px intro (or, on the Overview, a one-line tagline).
+
+### Chart panel
+
+One framed unit on `--surface`: 1 px `--line` border, radius 6 px, padding 24 px. In order:
+1. Toolbar: one row of controls, 32 px tall, separated from the chart by a divider.
+   Two-option choices are segmented controls: a light gray track, the selected option white
+   (dark: `--accent-soft`) with accent text and a thin border. Dropdowns are 32 px, same border
+   and radius. Labels sit to the left of their control in small muted text.
+2. Chart title (18 px) and one small line under it: units and period, then the hover readout.
+   The axis unit is in this line, not floating over the axis.
+3. The chart: light horizontal gridlines, tick labels inside the plot at its left edge, so the
+   plot lines up with the text above. No vertical axis line; a thin baseline.
+4. Period presets styled as a segmented control, the two-handle slider beside them.
+5. Latest reading: a tinted callout (`--accent-soft`, radius 6, padding 16/24) with a small
+   label and the sentences at 18 px.
+
+Below the panel: How to read this in body text, a divider, then Note, collapsibles, Source and
+Download in small muted text, 12 px apart.
+
+### Controls and links
+
+Text links are accent-coloured and underlined on hover. Secondary buttons (theme, Menu, Change
+settings) are outlined: 1 px `--line`, radius 6, 32 px tall. Every interactive element has the
+same focus ring: 2 px accent outline, 2 px offset.
+
+### Tables
+
+On `--surface`, body size, numbers right-aligned with tabular figures, bold header row, 1 px
+`--line` row dividers, 12 px row padding. Phone month labels are short ("Nov 26") so rows do
+not wrap.
+
+### Phone (under 640 px)
+
+The sidebar becomes a header bar with the wordmark, the data date and a Menu button. The toolbar
+shows a one-line summary and a full-width "Change settings" button. Period shows presets only;
+"Custom" reveals the slider. Panel padding 16.

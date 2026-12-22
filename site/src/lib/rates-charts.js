@@ -24,7 +24,7 @@ const bounds = () => {
 function chart(span) {
   const rows = view.rows(data, state).filter((r) => within(span)(r.month));
   rateChart(byId("rates-chart"), byId("rates-readout"), rows, span, {
-    alone: view.alone(state), mainLabel: view.mainLabel(state), goal: page.goal,
+    alone: view.alone(state), mainLabel: view.mainLabel(state), goal: page.goal, polished: true,
     label: `${view.title(state)}; the numbers are in the CSV file`,
     when: (r) => (state.freq === "q" ? quarterName(r.quarter) : month(r.month)),
   });

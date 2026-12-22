@@ -40,24 +40,42 @@ export const axisLines = () => (index, scales, values, d) => {
 export const yAxis = (label, tickFormat, ticks = 5) =>
   Plot.axisY({ label, labelAnchor: "top", labelArrow: "none", labelOffset: 0, ticks, tickSize: 0, tickFormat, fill: "var(--ink-2)", fontSize: 11 });
 
+/* ---- Design system (docs/DESIGN.md, 2026-12-22): gridlines, tick labels inside the plot ---- */
+
+export const polishedStyle = { background: "none", color: "var(--muted)", fontSize: "13px", fontFamily: "var(--sans)" };
+
+/** Light horizontal gridlines with their labels sitting on the line at the plot's left edge. */
+export const grid = (tickFormat, ticks = 5) => Plot.gridY({ ticks, stroke: "var(--grid)", strokeOpacity: 1, strokeWidth: 1 });
+
+/** Their labels, drawn after the data with a halo in the surface colour so lines never cover them. */
+export const gridLabels = (tickFormat, ticks = 5) =>
+  Plot.axisY({ ticks, tickSize: 0, tickFormat, anchor: "left", textAnchor: "start", dx: 2, dy: -8, label: null, fill: "var(--muted)", fontSize: 13, tickPadding: 0,
+    textStroke: "var(--surface)", textStrokeWidth: 4, textStrokeOpacity: 1 });
+
+/** A thin baseline under the plot. */
+export const baseline = () => (index, scales, values, d) =>
+  el("line", { x1: d.marginLeft, x2: d.width - d.marginRight, y1: d.height - d.marginBottom, y2: d.height - d.marginBottom, stroke: "var(--line)", "stroke-width": 1 });
+
 /** x axis for months: years on long spans, months on short ones. */
-export function timeAxis(dates, month) {
+export function timeAxis(dates, month, fontSize = 11) {
   const years = (dates[1] - dates[0]) / 31557600000;
   return Plot.axisX({
     ticks: years < 2 ? "4 months" : years < 9 ? "1 year" : "5 years",
     tickFormat: years < 2 ? (d) => month(d.toISOString().slice(0, 7)) : "%Y",
-    tickSize: 0, fill: "var(--ink-2)", fontSize: 11,
+    tickSize: 0, fill: "var(--ink-2)", fontSize,
   });
 }
+export const timeAxis13 = (dates, month) => timeAxis(dates, month, 13);
 
 /**
  * Legend inside the plot, top-left, no box. If it would cover a data point, draw labels at
  * the line ends instead (`ends` gives each series' last point).
  */
-export function legend(items, points, ends) {
+/** `endsOnly`: always label the lines at their ends (the design system's direct labels). */
+export function legend(items, points, ends, fontSize = 12, inset = 8, endsOnly = false) {
   return (index, { x, y }, values, d) => {
-    const g = el("g", { "font-size": 12, "text-anchor": "start" });
-    const left = d.marginLeft + 8;
+    const g = el("g", { "font-size": fontSize, "text-anchor": "start" });
+    const left = d.marginLeft + inset;
     const top = d.marginTop + 4;
     const height = items.length * 17;
     const width = 30 + Math.max(...items.map((i) => i.label.length)) * 6.6;
@@ -65,7 +83,7 @@ export function legend(items, points, ends) {
       const [cx, cy] = [x(px), y(py)];
       return cx >= left - 4 && cx <= left + width + 4 && cy >= top - 4 && cy <= top + height + 4;
     });
-    if (!covers) {
+    if (!covers && !endsOnly) {
       items.forEach((item, i) => {
         const cy = top + i * 17 + 7;
         g.append(el("line", { x1: left, x2: left + 22, y1: cy, y2: cy, stroke: item.stroke, "stroke-width": item.width, "stroke-dasharray": item.dash ?? "none" }));

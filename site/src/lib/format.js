@@ -12,6 +12,8 @@ export const rounded = (value) => Number(value.toFixed(1));
 
 /** "2026-11" -> "Nov 2026" */
 export const month = (key) => `${NAMES[key.slice(5, 7) - 1]} ${key.slice(0, 4)}`;
+/** "Nov 26", for narrow table columns on phones. */
+export const shortMonth = (key) => `${NAMES[key.slice(5, 7) - 1]} ${key.slice(2, 4)}`;
 
 /** "2026-11" -> "November" or "November 2026" */
 export const longMonth = (key, year = true) =>

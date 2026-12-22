@@ -4,11 +4,12 @@ import ThemeScript from "../components/ThemeScript.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/page.css";
+import "../styles/polished.css";
 import { readJson } from "../lib/data.js";
 import { day, month } from "../lib/format.js";
 import { groups } from "../lib/topics.js";
 
-const { topic, title, description = "US CPI and PCE inflation, from BLS and BEA data." } = Astro.props;
+const { topic, title, description = "US CPI and PCE inflation, from BLS and BEA data.", polished = false } = Astro.props;
 const rates = readJson("rates.json");
 const release = readJson("release.json");
 const retrieved = rates.inputs.map((i) => i.retrieved).sort().at(-1);
@@ -26,11 +27,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     <title>{title ? `${title} · US Inflation Monitor` : "US Inflation Monitor"}</title>
     <slot name="head" />
   </head>
-  <body>
+  <body class:list={{ polished }}>
     <div class="shell">
       <aside class="sidebar" aria-label="Site">
         <div class="brand">
-          <p class="site"><a href={base}>US Inflation Monitor</a></p>
+          <div>
+            <p class="site"><a href={base}>US Inflation Monitor</a></p>
+            {polished && <p class="site-date">Data to {month(rates.as_of.cpi_core)} (CPI), {month(rates.as_of.pce_core)} (PCE)</p>}
+          </div>
           <button type="button" class="menu" id="menu-button" aria-expanded="false" aria-controls="site-nav">Menu</button>
         </div>
         <nav id="site-nav" class="site-nav" aria-label="Pages">

@@ -7,6 +7,7 @@ const { id, controls, selected, more = false } = Astro.props;
 ---
 <div class="toolbar" id={id} role="group" aria-label="Chart settings">
   <p class="toolbar-summary"><span class="summary-text"></span> <button type="button" class="change" aria-expanded="false" aria-controls={`${id}-body`}>Change</button></p>
+  <button type="button" class="change-settings" aria-expanded="false" aria-controls={`${id}-body`}>Change settings</button>
   <div class="toolbar-body" id={`${id}-body`}>
     {controls.map(({ key, label, options, kind }) =>
       (kind ?? (options.length > 2 ? "select" : "toggle")) === "select"
