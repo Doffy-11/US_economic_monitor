@@ -68,3 +68,15 @@ test("custom breadth thresholds: the fixed ones agree with the published lines",
   }
   assert.equal(breadth.customShares(custom, "pce_core", 2.75), null);
 });
+
+test("how widespread: the latest reading follows the view, in plain sentences", () => {
+  const file = readJson("breadth.json");
+  const m = file.measures.pce_core;
+  const [, s3, s5, s7, above, count] = m.months.find(([k]) => k === m.as_of);
+  const p = (v) => `${Math.round(v)}%`;
+  assert.equal(breadth.viewReading(m, file.thresholds, "above", "2021-01", "9999-12").join(" "),
+    `In October 2026, ${p(s3)} of core PCE spending was on categories whose prices rose more than 3% over the past year (y/y: the change from the same month a year earlier). ${p(s5)} was above 5% and ${p(s7)} was above 7%.`);
+  assert.match(breadth.viewReading(m, file.thresholds, "faster", "2021-01", "9999-12").join(" "), new RegExp(`^In October 2026, ${p(above)} of core PCE spending .* the share was ${p(count)}\\.$`));
+  assert.match(breadth.viewReading(m, file.thresholds, "above", "2021-01", "9999-12", { threshold: 4.5, values: { [m.as_of]: 20.9 } }).join(" "), /At your threshold, 21% was above 4\.5%\.$/);
+  assert.match(breadth.viewTitle(m, "above", file.thresholds, 4.5), /^Core PCE: share of core spending with y\/y inflation above 3%, 5%, 7% and 4\.5%$/);
+});

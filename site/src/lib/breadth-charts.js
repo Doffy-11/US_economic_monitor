@@ -1,7 +1,8 @@
 // Draws the breadth charts for the chosen index and scope: shares above each threshold, and the
 // share with 3m ann. above y/y. The switches are kept in the address.
 import * as Plot from "@observablehq/plot";
-import { coverageRows, customShares, moveRows, name, percent, rows, titles } from "./breadth.js";
+import { coverageRows, customShares, moveRows, name, percent, rows, viewHowto, viewNote, viewReading, viewTitle } from "./breadth.js";
+import { fillRows } from "./rate-chart.js";
 import * as fig from "./figure.js";
 import { month } from "./format.js";
 import { rangeButtons, within } from "./ranges.js";
@@ -19,6 +20,7 @@ const [LOW, HIGH, STEP] = page.custom_range;
 const allowed = (v) => /^\d+(\.\d+)?$/.test(v ?? "") && Number(v) >= LOW && Number(v) <= HIGH && Math.abs((Number(v) - LOW) / STEP - Math.round((Number(v) - LOW) / STEP)) < 1e-9;
 // PCE first: finer categories and a denominator that does not change (docs/METHODS.md).
 const state = {
+  view: url.get("breadth-view", ["above", "faster"], "above"),
   family: url.get("breadth-index", ["cpi", "pce"], "pce"),
   scope: url.get("breadth-scope", ["core", "ex"], "core") === "ex" ? "core_ex_shelter" : "core",
   custom: (() => { const v = url.get("breadth-custom", allowed, null); return v === null ? null : Number(v); })(),
@@ -47,7 +49,7 @@ function chart(holder, data, lines, label, refs = [0, 100]) {
     ? fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]))
     : (index, { y }, values, d) => el("text", { x: d.width - d.marginRight + 8, y: y(latest[items[0].key]), dy: "0.35em", fill: "var(--ink)", "text-anchor": "start", "font-size": 12 }, percent(latest[items[0].key]));
   const figure = Plot.plot({
-    width, height: 280, marginLeft: 46, marginRight: items.length > 1 ? 90 : 44, marginTop: 30, marginBottom: 28, style: fig.style, ariaLabel: label,
+    width, height: 380, marginLeft: 46, marginRight: items.length > 1 ? 90 : 44, marginTop: 30, marginBottom: 28, style: fig.style, ariaLabel: label,
     x: { type: "utc", domain: dates, label: null },
     y: { domain: [0, 100], label: null },
     marks: [
@@ -71,69 +73,52 @@ const bounds = () => {
 };
 
 function draw(span) {
-  for (const b of document.querySelectorAll("#breadth-switch button")) b.setAttribute("aria-pressed", String(state[b.name] === b.value));
+  for (const b of document.querySelectorAll("#breadth-settings [data-setting] button")) b.setAttribute("aria-pressed", String(state[b.name] === b.value));
+  url.set("breadth-view", state.view, "above");
+  url.set("breadth-index", state.family, "pce");
+  url.set("breadth-scope", state.scope === "core" ? "core" : "ex", "core");
   const key = `${state.family}_${state.scope}`;
   const m = page.measures[key];
-  const custom = state.custom !== null && customFile ? customShares(customFile, key, state.custom) : null;
+  const above = state.view === "above";
+  const custom = above && state.custom !== null && customFile ? customShares(customFile, key, state.custom) : null;
+  const extra = custom ? { threshold: state.custom, values: custom } : null;
   const data = rows(m, T).filter((r) => within(span)(r.month)).map((r) => ({
     ...r, date: toDate(r.month), ...Object.fromEntries(T.map((t, i) => [`t${i}`, r.shares[i]])),
     ...(custom ? { custom: custom[r.month] ?? null } : {}),
   }));
-  for (const node of document.querySelectorAll(".breadth-name")) node.textContent = name(m);
-  register("breadth-above", () => breadthAbove(m, T, span, custom ? { threshold: state.custom, values: custom } : null));
-  register("breadth-faster", () => breadthFaster(m, T, span));
-  const aboveLines = T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%` }));
-  if (custom) aboveLines.push({ key: "custom", label: `above ${state.custom}%` });
-  chart(byId("breadth-above"), data, aboveLines, `${name(m)}: share of core spending with y/y inflation above each threshold; the numbers are in the CSV file`);
-  chart(byId("breadth-faster"), data, [{ key: "above", label: "3m ann. above y/y" }], `${name(m)}: share of core spending with 3m ann. above y/y; the numbers are in the CSV file`, [0, 50, 100]);
-  byId("breadth-above-title").textContent = titles(T, custom ? state.custom : null).above;
+  byId("breadth-custom-setting").hidden = !above;
+  byId("breadth-title").textContent = viewTitle(m, state.view, T, custom ? state.custom : null);
+  byId("breadth-subtitle").textContent = `Percent of core spending, monthly, ${month(span.from)} to ${month(span.to)}.`;
+  byId("breadth-reading").textContent = viewReading(m, T, state.view, span.from, span.to, extra).join(" ");
+  byId("breadth-howto").textContent = viewHowto(state.view);
+  byId("breadth-note").textContent = viewNote(state.view);
+  byId("breadth-source").textContent = m.family === "cpi" ? "U.S. Bureau of Labor Statistics" : "U.S. Bureau of Economic Analysis";
+  if (above) {
+    const lines = T.map((t, i) => ({ key: `t${i}`, label: `above ${t}%` }));
+    if (custom) lines.push({ key: "custom", label: `above ${state.custom}%` });
+    chart(byId("breadth-chart"), data, lines, `${viewTitle(m, "above", T, custom ? state.custom : null)}; the numbers are in the CSV file`);
+    register("breadth-view", () => breadthAbove(m, T, span, extra));
+  } else {
+    chart(byId("breadth-chart"), data, [{ key: "above", label: "3m ann. above y/y" }], `${viewTitle(m, "faster", T)}; the numbers are in the CSV file`, [0, 50, 100]);
+    register("breadth-view", () => breadthFaster(m, T, span));
+  }
   const moves = moveRows(m, span.from, span.to);
   const box = byId("breadth-moves");
-  box.hidden = !moves.length;
+  box.hidden = !above || !moves.length;
   box.querySelector("summary").textContent = `Months when a share moved more than ${page.move_points} points (${moves.length})`;
   byId("breadth-moves-caption").textContent = `${name(m)}: months in which the share above a threshold moved more than ${page.move_points} points from the previous month with a value. Category: the one that explains more than half of the move.`;
-  box.querySelector("tbody").replaceChildren(...moves.map((cells) => {
-    const tr = document.createElement("tr");
-    cells.forEach((cell, i) => {
-      const node = document.createElement(i ? "td" : "th");
-      if (!i) node.scope = "row";
-      node.textContent = cell;
-      tr.append(node);
-    });
-    return tr;
-  }));
+  fillRows(box.querySelector("tbody"), moves);
   byId("breadth-coverage-caption").textContent = `${name(m)}, period shown.`;
-  byId("breadth-coverage").querySelector("tbody").replaceChildren(...coverageRows(m, T, span.from, span.to).map(([what, detail]) => {
-    const tr = document.createElement("tr");
-    const th = document.createElement("th");
-    th.scope = "row";
-    th.textContent = what;
-    const td = document.createElement("td");
-    td.textContent = detail;
-    tr.append(th, td);
-    return tr;
-  }));
-  // the unweighted share, in the detail table
-  const body = byId("breadth-count-table").tBodies[0];
-  body.replaceChildren(...rows(m, T).slice(-13).reverse().map((r) => {
-    const tr = document.createElement("tr");
-    for (const [i, cell] of [month(r.month), percent(r.above), percent(r.count)].entries()) {
-      const node = document.createElement(i ? "td" : "th");
-      if (!i) node.scope = "row";
-      node.textContent = cell;
-      tr.append(node);
-    }
-    return tr;
-  }));
-  byId("breadth-count-caption").textContent = `${name(m)}: share with 3m ann. above y/y, latest 13 months, weighted by spending and counting each category once.`;
+  fillRows(byId("breadth-coverage").querySelector("tbody"), coverageRows(m, T, span.from, span.to));
+  byId("breadth-count").hidden = above;
+  fillRows(byId("breadth-count-table").tBodies[0], rows(m, T).slice(-13).reverse().map((r) => [month(r.month), percent(r.above), percent(r.count)]));
+  byId("breadth-count-caption").textContent = `${name(m)}: share with 3m ann. above y/y, weighted by spending and counting each category once.`;
 }
 
 const redraw = rangeButtons("breadth-ranges", "breadth-range", draw, bounds);
-for (const button of document.querySelectorAll("#breadth-switch button")) {
+for (const button of document.querySelectorAll("#breadth-settings [data-setting] button")) {
   button.addEventListener("click", () => {
     state[button.name] = button.value;
-    url.set("breadth-index", state.family, "pce");
-    url.set("breadth-scope", state.scope === "core" ? "core" : "ex", "core");
     redraw();
   });
 }
@@ -142,7 +127,7 @@ const shown = byId("breadth-custom-value");
 function setCustom(value) {
   state.custom = value;
   url.set("breadth-custom", value === null ? null : String(value), null);
-  shown.textContent = value === null ? "not set; move the handle to add a line" : customFile ? `${value}%` : `${value}% (loading)`;
+  shown.textContent = value === null ? "not set" : customFile ? `${value}%` : `${value}% (loading)`;
   if (value === null) return redraw();
   loadCustom().then(() => {
     shown.textContent = `${state.custom}%`;
@@ -159,4 +144,4 @@ if (state.custom !== null) {
   setCustom(state.custom);
 }
 
-onWidth(byId("breadth-above"), redraw);
+onWidth(byId("breadth-chart"), redraw);

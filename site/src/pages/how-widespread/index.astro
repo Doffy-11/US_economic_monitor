@@ -2,10 +2,7 @@
 import Page from "../../layouts/Page.astro";
 import Breadth from "../../components/Breadth.astro";
 import { readJson } from "../../lib/data.js";
-
-const release = readJson("release.json");
-
 ---
-<Page topic="breadth" title="Breadth">
-  <Breadth file={readJson("breadth.json")} release={release} />
+<Page topic="breadth" title="How widespread">
+  <Breadth file={readJson("breadth.json")} release={readJson("release.json")} />
 </Page>
