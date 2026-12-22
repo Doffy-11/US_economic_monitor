@@ -3,42 +3,12 @@ import test from "node:test";
 
 import { toCsv } from "../src/lib/csv.js";
 import { readJson } from "../src/lib/data.js";
-import { readings } from "../src/lib/pulse.js";
 import { span } from "../src/lib/ranges.js";
 import * as tables from "../src/lib/tables.js";
 
 test("CSV cells: quoting, missing values and true numbers", () => {
   const text = toCsv({ columns: ["a", "b"], rows: [["x, y", 1.25], ['say "hi"', null], ["n", NaN]] });
   assert.equal(text, 'a,b\n"x, y",1.25\n"say ""hi""",\nn,\n');
-});
-
-test("Pulse rates: exactly the months in the range, values as published by the pipeline", () => {
-  const file = readJson("rates.json");
-  const data = readings(file);
-  const paths = ["cpi_core", "pce_core"].map((id) => ({ id, rows: data[id].months.map((m) => ({ month: m.month, short: m[3], year: m[12] })) }));
-  const last = "2026-11";
-  for (const range of ["1y", "5y", "all", "2019-03_2024-06"]) {
-    const s = span(range, "1958-01", last);
-    const t = tables.pulseRates(paths, s);
-    assert.ok(t.rows.every((r) => r[0] >= s.from && r[0] <= s.to));
-    assert.equal(t.rows.at(-1)[0], s.to);
-    assert.equal(t.columns.length, t.rows[0].length);
-    const source = Object.fromEntries(file.series.find((s) => s.id === "cpi_core").months.map(([m, , r3, , r12]) => [m, [r3, r12]]));
-    assert.deepEqual(t.columns, ["month", "cpi_core 3m ann.", "cpi_core y/y", "pce_core 3m ann.", "pce_core y/y"]);
-    for (const r of t.rows) if (source[r[0]]) assert.deepEqual([r[1], r[2]], source[r[0]]);
-  }
-  assert.equal(tables.pulseRates(paths, span("1y", "1958-01", last)).name, "pulse-core-rates-1y");
-  const custom = tables.pulseRates(paths, span("2019-03_2024-06", "1958-01", last));
-  assert.equal(custom.name, "pulse-core-rates-2019-03-2024-06");
-  // quarterly: complete quarters inside the span, with the pipeline's q/q ann. and y/y
-  const qpaths = ["cpi_core", "pce_core"].map((id) => ({ id, rows: [], quarters: data[id].quarters }));
-  const q = tables.pulseRates(qpaths, span("2024-01_latest", "1958-01", last), "q");
-  assert.deepEqual(q.columns, ["quarter", "cpi_core q/q ann.", "cpi_core y/y", "pce_core q/q ann.", "pce_core y/y"]);
-  const qsource = Object.fromEntries(file.series.find((s) => s.id === "pce_core").quarters.map(([k, qq, yy]) => [k, [qq, yy]]));
-  assert.equal(q.rows[0][0], "2024Q1");
-  for (const r of q.rows) if (qsource[r[0]]) assert.deepEqual([r[3], r[4]], qsource[r[0]]);
-  assert.ok(!q.rows.some((r) => r[0] === "2025Q4" && r[1] !== null));
-  assert.deepEqual([custom.rows[0][0], custom.rows.length], ["2019-03", 64]);
 });
 
 test("What moved: the rows shown, with the pipeline's numbers", () => {

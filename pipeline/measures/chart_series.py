@@ -1,0 +1,65 @@
+"""Chart builder: the price index behind each series, and its quarterly rates.
+
+The monthly rates of every series are already exported (All measures and the PCE breakdown).
+This adds what only the Chart builder needs (docs/METHODS.md, "Chart builder"):
+
+- level: the published price index, as published, for "index = 100 at a chosen month". Only series
+  with a published index have one; medians, trimmed means, measures that leave lines out and
+  Bank series do not.
+- quarterly average of that index, q/q ann. and y/y of the quarterly averages (measures/rates.py).
+
+PCE categories that are also a measure (core PCE, housing...) are listed once, under the measure;
+`alias` gives the measure of each such row of the PCE breakdown.
+"""
+
+from pipeline.measures import pce_breakdown as pb
+from pipeline.measures.rates import quarterly, quarters
+from pipeline.validate.raw import RawData
+
+
+def _bea(data: RawData, table: str, line: int) -> dict:
+    return data.bea[table][data.bea_lines[table][line][0]]
+
+
+def _bls(data: RawData, series: str) -> dict:
+    return {m: r["value"] for m, r in data.bls[series].items()}
+
+
+def compute(data: RawData, categories: dict) -> dict:
+    """{"alias": {row: measure id}, "rows": {id: {"level", "quarter_level", "qq", "yy"}}}.
+    Months and quarters are keys; a PCE category's id is "pce-" and its row."""
+    tree, cfg = categories["pce_breakdown"], categories["pce_alternatives"]
+    published = tree["derived"]["xh"]["published"]
+    alias, rows = {}, {}
+
+    def add(key, short, year):
+        q = quarters(short, year)
+        rows[key] = {"level": {m: v for m, v in short.items() if v is not None},
+                     "quarter_level": quarterly(short),
+                     "qq": {k: r["qq"] for k, r in q.items()}, "yy": {k: r["yy"] for k, r in q.items()}}
+
+    for row in (r for g in cfg["groups"] for r in g["rows"]):
+        if "line" in row:
+            alias[str(row["line"])] = row["id"]
+            add(row["id"], *[_bea(data, tree["prices"], row["line"])] * 2)
+        elif row.get("split") == "pce_services_ex_shelter":
+            alias["xh"] = row["id"]
+            add(row["id"], *[data.bea[published["table"]][published["series"]]] * 2)
+        elif "bls" in row:
+            ids = row["bls"]
+            year = _bls(data, ids["nsa"])
+            add(row["id"], _bls(data, ids["sa"]) if ids.get("sa") else year, year)
+        elif "bea_q" in row:
+            # already quarterly: the index sits on the last month of its quarter
+            levels = {q: v for q, v in _bea(data, row["bea_q"]["table"], row["bea_q"]["line"]).items() if v is not None}
+            order = sorted(levels)
+            back = lambda i, n, power: ((levels[order[i]] / levels[order[i - n]]) ** power - 1) * 100 if i >= n else None  # noqa: E731
+            rows[row["id"]] = {"level": {f"{q[:4]}-{int(q[5]) * 3:02d}": levels[q] for q in order}, "quarter_level": levels,
+                               "qq": {q: back(i, 1, 4) for i, q in enumerate(order)}, "yy": {q: back(i, 4, 1) for i, q in enumerate(order)}}
+    prices, _ = pb.levels(data, tree)
+    for node in pb.nodes(tree):
+        if str(node["id"]) not in alias:
+            add(f"pce-{node['id']}", *[prices[node["id"]]] * 2)
+    # only rows of the breakdown are aliases the page can meet
+    known = {str(n["id"]) for n in pb.nodes(tree)}
+    return {"alias": {k: v for k, v in alias.items() if k in known}, "rows": rows}

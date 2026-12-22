@@ -3,14 +3,14 @@ import test from "node:test";
 
 import { readJson } from "../src/lib/data.js";
 import * as overview from "../src/lib/overview.js";
-import { TOPICS, redirect } from "../src/lib/topics.js";
+import { TOPICS, owns, redirect } from "../src/lib/topics.js";
 import { NAMES } from "../src/lib/url.js";
 
 test("every setting belongs to exactly one topic page", async () => {
-  for (const name of NAMES) assert.equal(TOPICS.filter((t) => t.prefix && name.startsWith(t.prefix)).length, 1, name);
-  assert.deepEqual(TOPICS.map((t) => t.label), ["Overview", "Inflation rates", "PCE breakdown", "All measures", "What moved this month", "How widespread", "Path to 2%", "Release notes", "Methods and glossary"]);
+  for (const name of NAMES) assert.equal(TOPICS.filter((t) => owns(t, name)).length, 1, name);
+  assert.deepEqual(TOPICS.map((t) => t.label), ["Overview", "Chart builder", "All measures", "Breakdown", "What moved this month", "How widespread", "Path to 2%", "Release notes", "Methods and glossary"]);
   const { groups } = await import("../src/lib/topics.js");
-  assert.deepEqual(groups().map((g) => g.group), [null, "Where inflation is", "What drives it", "Where it could go", "Reference"]);
+  assert.deepEqual(groups().map((g) => g.group), [null, "How high is inflation?", "What is behind it?", "What could come next?", "Reference"]);
 });
 
 test("old one-page links go to the right page with that page's settings only", () => {
@@ -21,7 +21,7 @@ test("old one-page links go to the right page with that page's settings only", (
   assert.deepEqual(redirect("?breadth-index=cpi&path-pace=0.25", "#path"), { path: "path-to-2-percent/", search: "?path-pace=0.25" });
   assert.deepEqual(redirect("?breadth-index=cpi&breadth-range=1y", ""), { path: "how-widespread/", search: "?breadth-index=cpi&breadth-range=1y" });
   // names from before the prefixes: range was Pulse's, index What moved's, breadth the breadth range
-  assert.deepEqual(redirect("?range=1y", ""), { path: "inflation-rates/", search: "?pulse-range=1y" });
+  assert.deepEqual(redirect("?range=1y", ""), { path: "chart-builder/", search: "?pulse-range=1y" });
   assert.deepEqual(redirect("?index=pce&basis=yoy", "#moved"), { path: "what-moved-this-month/", search: "?moved-index=pce&moved-basis=yoy" });
   assert.deepEqual(redirect("?breadth=all&scope=ex", "#breadth"), { path: "how-widespread/", search: "?breadth-range=all&breadth-scope=ex" });
 });

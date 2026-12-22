@@ -7,12 +7,13 @@ method details and references are in `docs/METHODS.md`.
 ## What this project is
 
 A public, static website that monitors US inflation. It is refreshed after every CPI
-and PCE release. It distills BLS and BEA component data into a few clear measures,
-using arithmetic on published indexes and weights only, and shows them on a few carefully
-designed topic pages (Overview, Pulse, What moved, Breadth, Path to 2%, Gauges, Notes). There is no server: a scheduled Python pipeline writes data files, and a
+and PCE release. It distills BLS and BEA component data into clear measures,
+using arithmetic on published indexes and weights only, beside Federal Reserve Bank and Treasury
+series shown as published. Its pages are grouped by question; `docs/PLAN.md` lists them, their
+state and the order of work (`site/src/lib/topics.js` is the list the site uses). There is no server: a scheduled Python pipeline writes data files, and a
 static front end draws the charts from those files.
 
-Phase 1 has no statistical models. Do not add model-based trends (DFM-SV, UCSV),
+Our own measures have no statistical models. Do not add model-based trends (DFM-SV, UCSV),
 driver decompositions, forecasting or nowcasting code unless a task explicitly asks for it.
 
 ## Repository layout
@@ -27,7 +28,7 @@ config/
   page.yaml              # reference values, breadth thresholds and marker rules used on the page
   release_calendar.yaml  # BLS and BEA release dates for the current year
 pipeline/
-  fetch/                 # one module per source: bls.py, bea.py; fed_csv.py is for internal checks only
+  fetch/                 # one module per source: bls.py, bea.py, external.py (Fed Banks, Treasury); fed_csv.py is for internal checks only
   transform/             # cleaning, seasonal adjustment checks, rebasing, annualizing
   measures/              # one module per measure: rates.py, contributions.py, deviation.py, breadth.py ...
   validate/              # checks: sums, published aggregates, tolerances
@@ -43,11 +44,11 @@ site/                    # static front end (Astro + Observable Plot)
 tests/
 docs/
   PLAN.md
-  METHODS.md
+  METHODS.md              # developer reference; site/content/methods.md is the readers' version: keep both in step
   DESIGN.md              # design system: type, colours, chart rules
 .github/workflows/
-  update.yml             # daily calendar check, full run on release days, manual trigger
-  deploy.yml             # build site and deploy to GitHub Pages after a successful update
+  update.yml             # started by hand until launch; then a daily calendar check
+  deploy.yml             # builds the site and deploys to GitHub Pages; started by hand until launch
 ```
 
 ## Commands
@@ -98,9 +99,9 @@ Run `make site` and check the affected page before you finish any task that touc
 9. **Browser numbers match the pipeline.** Every number computed in the browser must equal the
    pipeline's to the published precision, with a test for each control that compares them.
 
-## Phase 1 measures and their checks
+## Measures and their checks
 
-All Phase 1 measures are arithmetic on published indexes and weights. No models are estimated.
+All our own measures are arithmetic on published indexes and weights. No models are estimated.
 
 | Measure | Module | Check |
 | --- | --- | --- |
@@ -121,8 +122,8 @@ report the gap instead.
 The page must look like a central bank note or a Financial Times chart page, not a generated
 dashboard. Full details are in `docs/DESIGN.md`. In short:
 
-- A grouped left sidebar (a menu on phones) and one reading column, about 720 px wide,
-  left-aligned text, mobile-first. One page template: intro, a one-row settings toolbar, one chart,
+- A left sidebar grouped by question (a menu on phones; a page is listed only once it exists)
+  and one content column up to 1100 px, text at most 70 characters wide, left-aligned, mobile-first. One page template: intro, a one-row settings toolbar, one chart,
   Latest reading in plain sentences, How to read this, Note, Source, Download (docs/DESIGN.md).
 - One serif for headings, one sans for text and numbers, tabular figures.
 - No gradients, shadows, cards, emoji or decorative icons. No rows of KPI tiles.
@@ -139,13 +140,13 @@ dashboard. Full details are in `docs/DESIGN.md`. In short:
   3m ann., 6m ann., y/y and q/q ann. everywhere, spelled out on first use on each page.
 - Light and dark themes must both be checked.
 - Interactivity, all optional, for analysts. The default view must tell the whole story without
-  a click. No custom chart builders. Allowed controls:
+  a click. The Chart builder page is the only place where readers choose their own series; its
+  rules are in `docs/PLAN.md`. Allowed controls:
   - every setting stored in the URL, so a view can be shared;
   - CSV download of exactly what is shown (current range, switches and settings);
   - hover values, highlight on hover, range buttons (1 year, 5 years, since 2019, all);
   - CPI/PCE and headline/core switches wherever both exist;
-  - a two-handle date slider on the time-series pages only (Inflation rates, Underlying
-    inflation, How widespread); no brush;
+  - a two-handle date slider or From and To on the time-series pages only; no brush;
   - Path to 2%: a monthly pace slider and an editable target level, labelled as scenarios;
   - Breadth: one custom threshold line next to the fixed 3/5/7 lines, a 6 or 12-month horizon
     (no 3-month horizon), weighted or counted shares, and 3 or 6 against 12 months for
@@ -176,10 +177,10 @@ dashboard. Full details are in `docs/DESIGN.md`. In short:
 
 ## Out of scope unless a task says otherwise
 
-- Model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions.
-- Nowcasting or forecasting models.
+- Our own model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions. Those the
+  Federal Reserve Banks publish may be shown as published, under rule 3, and never transformed.
+- Nowcasting or forecasting models (last step of the plan).
 - Countries other than the United States.
 - Paid, copyrighted or licence-restricted data of any kind, unless written permission is
   recorded in `config/sources.yaml`.
-- Custom chart builders.
 - Any backend server, database or user accounts.

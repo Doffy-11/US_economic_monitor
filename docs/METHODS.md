@@ -47,6 +47,16 @@ has no q/q ann. for 2025Q4 or 2026Q1.
 The 2015–2019 average once shown beside each measure was removed in December 2026: the page
 compares rates with the 2% reference line only, so that no past period reads as a norm.
 
+## Chart builder
+
+`pipeline/measures/chart_series.py` exports, for each series with a published price index, the
+index as published, its quarterly averages, q/q ann. and quarterly y/y (`chart_series.json`).
+Monthly rates are those already exported for All measures and the PCE breakdown. In the browser,
+an index is the published one divided by its value in the chosen month, times 100. Medians,
+trimmed means and measures that leave items out have no published index, so none is offered.
+Federal Reserve Bank series are never averaged, annualized or indexed. Added in December 2026,
+when the Chart builder replaced Inflation rates; no existing rate changed.
+
 ## Contributions and what is unusual
 
 **Contribution.** A component's weight times its one-month price change, in percentage points of

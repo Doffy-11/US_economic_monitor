@@ -6,33 +6,6 @@ import { within } from "./ranges.js";
 
 const slug = (...parts) => parts.filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export function pulseHorizons(measures) {
-  return {
-    name: "pulse-horizons",
-    columns: ["measure", "latest month", "m/m", "3m ann.", "6m ann.", "y/y"],
-    rows: measures.map((m) => [m.name, m.asOf, m.rates[1], m.rates[3], m.rates[6], m.rates[12]]),
-  };
-}
-
-export function pulseRates(paths, span, freq = "m") {
-  if (freq === "q") {
-    const quarters = [...new Set(paths.flatMap((p) => p.quarters.filter((r) => within(span)(r.month)).map((r) => r.quarter)))].sort();
-    const index = paths.map((p) => Object.fromEntries(p.quarters.map((r) => [r.quarter, r])));
-    return {
-      name: slug("pulse-core-rates-quarterly", span.id),
-      columns: ["quarter", ...paths.flatMap((p) => [`${p.id} q/q ann.`, `${p.id} y/y`])],
-      rows: quarters.map((q) => [q, ...index.flatMap((x) => [x[q]?.qq ?? null, x[q]?.yy ?? null])]),
-    };
-  }
-  const months = [...new Set(paths.flatMap((p) => p.rows.map((r) => r.month)))].filter(within(span)).sort();
-  const index = paths.map((p) => Object.fromEntries(p.rows.map((r) => [r.month, r])));
-  return {
-    name: slug("pulse-core-rates", span.id),
-    columns: ["month", ...paths.flatMap((p) => [`${p.id} 3m ann.`, `${p.id} y/y`])],
-    rows: months.map((m) => [m, ...index.flatMap((x) => [x[m]?.short ?? null, x[m]?.year ?? null])]),
-  };
-}
-
 const movedColumns = ["item", "group", "contribution to m/m, pp", "average of prior 12 months, pp", "difference, pp", "lowest of prior 12 months, pp", "highest of prior 12 months, pp", "months averaged", "marked"];
 const movedRow = (r) => [r.full_name ?? r.name, r.tag ?? "", r.now, r.usual, r.gap, r.low ?? null, r.high ?? null, r.months ?? null, r.marked ? 1 : 0];
 

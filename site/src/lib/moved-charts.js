@@ -7,9 +7,10 @@ import { register } from "./csv.js";
 import { movedComponents, movedGroups } from "./tables.js";
 import * as url from "./url.js";
 import { el, onWidth, reports } from "./svg.js";
-import { fillRows } from "./rate-chart.js";
+import { fillRows } from "./table-ui.js";
 import { toolbar } from "./toolbar.js";
 import * as fig from "./figure.js";
+import { addLink } from "./builder-view.js";
 
 const page = JSON.parse(document.getElementById("moved-data").textContent);
 const byId = (id) => document.getElementById(id);
@@ -215,6 +216,9 @@ function drawHistory() {
   const chosen = page.measures[state.index] && text.itemChoices(page.measures[state.index].components).find((c) => c.full === state.item);
   byId("moved-history-name").textContent = state.item ? (chosen?.short ?? state.item) : "choose a row in the chart";
   byId("moved-history-full").textContent = state.item && chosen && chosen.short !== state.item ? `${state.index.startsWith("cpi") ? "BLS" : "BEA"} name: ${state.item}.` : "";
+  const id = state.item && page.chart[state.index]?.[state.item];
+  byId("moved-add-line").hidden = !id;
+  if (id) byId("moved-add").href = addLink(import.meta.env.BASE_URL.replace(/\/?$/, "/"), id, "mm");
   if (!state.item) return holder.replaceChildren();
   if (!history) {
     byId("moved-history-readout").textContent = "Loading…";

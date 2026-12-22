@@ -21,21 +21,21 @@ const months = (a, b) => (b.slice(0, 4) - a.slice(0, 4)) * 12 + (b.slice(5, 7) -
 
 /**
  * The months shown for a setting, within the data's first and last month:
- * { id, from, to, preset }. A custom span is clamped and widened to MIN_SPAN if needed.
+ * { id, from, to, preset }. A custom span is clamped and widened to `least` months if needed.
  */
-export function span(value, first, last) {
+export function span(value, first, last, least = MIN_SPAN) {
   const preset = RANGES.find((r) => r.id === value);
   if (preset) {
     const from = preset.from(last);
     return { id: preset.id, preset: true, from: from < first ? first : from, to: last };
   }
-  if (!valid(value)) return span(DEFAULT_RANGE, first, last);
+  if (!valid(value)) return span(DEFAULT_RANGE, first, last, least);
   let [from, to] = [value.slice(0, 7), value.slice(8)];
   if (to === "latest" || to > last) to = last;
   if (from < first) from = first;
-  if (months(from, to) < MIN_SPAN) {
-    to = shift(from, MIN_SPAN) > last ? last : shift(from, MIN_SPAN);
-    from = months(from, to) < MIN_SPAN ? (shift(to, -MIN_SPAN) < first ? first : shift(to, -MIN_SPAN)) : from;
+  if (months(from, to) < least) {
+    to = shift(from, least) > last ? last : shift(from, least);
+    from = months(from, to) < least ? (shift(to, -least) < first ? first : shift(to, -least)) : from;
   }
   return { id: `${from}_${to === last ? "latest" : to}`, preset: false, from, to };
 }

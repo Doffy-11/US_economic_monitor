@@ -10,8 +10,8 @@ import puppeteer from "puppeteer-core";
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
-const PAGES = ["", "inflation-rates/", "pce-breakdown/", "all-measures/", "all-measures/?alt-view=months", "what-moved-this-month/", "how-widespread/",
-  "path-to-2-percent/", "release-notes/", "methods/", "pce-breakdown/?breakdown-row=374", "all-measures/?alt-row=core"];
+const PAGES = ["", "chart-builder/", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.cpi_median*mm.pce*idx.atl_bie*val.pce_ge3*val*h", "breakdown/", "all-measures/", "all-measures/?alt-view=months", "what-moved-this-month/", "how-widespread/",
+  "path-to-2-percent/", "release-notes/", "methods/", "breakdown/?breakdown-row=374", "all-measures/?alt-row=core"];
 let browser;
 before(async () => { browser = await puppeteer.launch({ executablePath: CHROME, headless: true }); });
 after(async () => { await browser?.close(); });
@@ -41,7 +41,7 @@ for (const theme of ["light", "dark"]) {
   }
 }
 
-for (const [path, row, panel] of [["pce-breakdown/", 'tr[data-id="374"] .pick', "#breakdown-detail"], ["all-measures/", 'tr[data-id="core"] .pick', "#alt-detail"]]) {
+for (const [path, row, panel] of [["breakdown/", 'tr[data-id="374"] .pick', "#breakdown-detail"], ["all-measures/", 'tr[data-id="core"] .pick', "#alt-detail"]]) {
   test(`${path}: Escape closes the panel and returns to the row that opened it`, async () => {
     for (const width of [1440, 390]) {
       const page = await open(path, width);

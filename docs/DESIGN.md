@@ -105,7 +105,7 @@ dated. It is absent, not empty, when there is no note for the latest release.
 
 ### Period slider
 
-Inflation rates, Underlying inflation and How widespread have a two-handle month slider under the
+How widespread has a two-handle month slider under the
 period buttons. It shares the figure's address setting: a preset (`5y`) or a span
 (`2019-03_2024-06`). The handles stay at least 12 months apart and are clamped to the data.
 Pressing a period button returns to a preset. The CSV of the view holds exactly the months shown.
@@ -116,11 +116,7 @@ Large moves in breadth are a collapsible table under the How widespread chart, f
 
 ## Pages
 
-A left sidebar names every page, in groups: Overview; Where inflation is (Inflation rates
-`/inflation-rates/`, Underlying inflation `/underlying-inflation/`); What drives it (What moved
-this month `/what-moved-this-month/`, How widespread `/how-widespread/`); Where it could go (Path
-to 2% `/path-to-2-percent/`); Reference (Release notes `/release-notes/`, Methods and glossary
-`/methods/`). It is fixed on wide screens and folds into a Menu button on phones. Every old address
+A left sidebar names every page, grouped by question (`site/src/lib/topics.js`). It is fixed on wide screens and folds into a Menu button on phones. Every old address
 has a redirect page that keeps the settings and anchor. Each page embeds only its own data.
 
 Every topic page follows one template:
@@ -258,6 +254,8 @@ code differed, the code's value was kept and is noted.
 | Series 2, dashed | `--s2` | #C55A11 light, #F0A36B dark |
 | Series 3, dotted | `--s3` | #7F7F7F light, #A6A6A6 dark |
 | Series 4, dash-dot | `--s4` | #548235 light, #9BCB7A dark |
+| Series 5, thin solid | see `figure.js` | |
+| Series 6 to 8: long dash, dash-dot-dot, thin with round marks | `--s6`, `--s7`, `--s8` | #A02FC0, #8C2F3E, #0A8FBA light; #C07BE8, #EA6078, #35A7BD dark. Chart builder only: hue alone does not separate all eight, so dash, weight and marks always differ too |
 | By month: above 2%, 3%, 5%; falling | `--warm-soft`, `--warm-mid`, `--warm-strong`, `--cool-soft` | light #FBE2CF, #F5C29C, #ECA06A, #D9E7F4; dark #3F2A1C, #6E4220, #9A5420, #1F3550. Text on them is `--ink`: at least 7.6:1 light and 4.7:1 dark |
 
 ## Shared components
@@ -299,3 +297,7 @@ Each is built once and used on every page that needs it.
   opens a row and the underlined name selects it.
 - **States** (`lib/table-ui.js`): "Loading …", "No published value in this period", and "Could not
   load …" with a Retry button, which fetches again.
+- **Chart builder:** each line is named at its end, by letter on phones; one chart per unit, never
+  two vertical axes; a rate a series does not have is grayed out with its reason.
+- **Names that open a chart** are underlined links with a small chart icon on every row. From 88rem
+  wide the panel is open at first with PCE; elsewhere it opens on a tap.

@@ -429,12 +429,40 @@ def write_alternatives(alt: dict, custom: dict, outside: dict, folder: Path, sta
                    for k, v in sorted(outside["series"].items())}}, separators=(",", ":")) + "\n")
 
 
+def write_chart_series(chart: dict, folder: Path, stamp: dict) -> None:
+    """chart_series.json: index levels (as published) and quarterly rates for the Chart builder.
+    Each list starts at `from` (a month) or `q_from` (a quarter) and has one value per period."""
+    def dense(values: dict, step) -> tuple[str, list]:
+        keys, out = sorted(values), []
+        key = keys[0]
+        while key <= keys[-1]:
+            v = values.get(key)
+            out.append(None if v is None else round(v, PRECISION))
+            key = step(key)
+        return keys[0], out
+
+    def next_quarter(q: str) -> str:
+        return f"{q[:4]}Q{int(q[5]) + 1}" if q[5] != "4" else f"{int(q[:4]) + 1}Q1"
+
+    rows = {}
+    for key, r in chart["rows"].items():
+        start, level = dense(r["level"], lambda m: shift(m, 1))
+        q_start, q_level = dense(r["quarter_level"], next_quarter)
+        span, q = [], q_start
+        for _ in q_level:
+            span.append(q)
+            q = next_quarter(q)
+        rows[key] = {"from": start, "level": level, "q_from": q_start, "q_level": q_level,
+                     **{k: [None if r[k].get(q) is None else round(r[k][q], PRECISION) for q in span] for k in ("qq", "yy")}}
+    write(folder / "chart_series.json", json.dumps({**stamp, "alias": chart["alias"], "rows": rows}, separators=(",", ":")) + "\n")
+
+
 def display_name(name: str) -> str:
     """BEA's description without its cross-reference numbers: "Tires (58)" -> "Tires"."""
     return re.sub(r"\s*\((?:parts? of |[0-9])[^)]*\)", "", name).strip()
 
 
-def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, earlier, sources, categories, folder: Path, log: Path, now, breakdown=None, alternatives=None) -> int:
+def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, earlier, sources, categories, folder: Path, log: Path, now, breakdown=None, alternatives=None, chart=None) -> int:
     indexes, measures = index_rows(data, sources, categories), underlying_rows(result)
     today = now.date().isoformat()
     changed = revisions(read(folder / "indexes.csv"), indexes, today)
@@ -476,4 +504,6 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
         write_breakdown(breakdown, categories, folder, stamp, licences, page)
     if alternatives is not None:
         write_alternatives(*alternatives, folder, stamp, licences, page, categories)
+    if chart is not None:
+        write_chart_series(chart, folder, stamp)
     return count

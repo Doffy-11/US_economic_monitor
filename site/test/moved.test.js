@@ -49,7 +49,7 @@ test("generated text holds no verdicts", () => {
   const rates = pulse.readings(readJson("rates.json"));
   const data = readJson("breadth.json");
   const text = [
-    pulse.facts(rates), ...Object.values(pulse.TITLES), moved.facts(file.measures),
+    pulse.facts(rates), moved.facts(file.measures),
     ...Object.values(file.measures).flatMap((m) => [moved.groupTitle(m), moved.componentTitle(m), moved.subtitle(m), moved.averageNote(m)]),
     breadth.facts(data), ...Object.values(breadth.titles(data.thresholds)), breadth.largest(data.measures.pce_core, data.measures.pce_core.components[0]), ...Object.values(data.measures).map((m) => breadth.counts(m, "above") + breadth.gaps(m, data.thresholds, "2021-01", "faster")),
   ].join(" ");

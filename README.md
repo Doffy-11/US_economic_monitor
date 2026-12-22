@@ -8,9 +8,9 @@ models, no forecasts. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design: 
 ## Pages
 
 - **Overview:** the latest reading of each topic, with the latest release note.
-- **Inflation rates:** headline and core CPI and PCE at m/m, 3m ann., 6m ann. and y/y, monthly
-  or quarterly, against a 2% reference line.
-- **PCE breakdown:** every PCE category BEA publishes, nested, with its rate, share of spending
+- **Chart builder:** up to eight of the site's series in one view, at any rate they have, monthly
+  or quarterly, with one chart per unit, and CSV and PNG downloads.
+- **Breakdown:** every PCE category BEA publishes, nested, with its rate, share of spending
   and contribution, by month or as bars, and a history panel for each category.
 - **All measures:** every measure in one table, for any month or a run of months: PCE and CPI,
   their parts, core with more left out, our median and trimmed means, how widespread inflation

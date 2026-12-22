@@ -1,8 +1,4 @@
 ---
-import Page from "../../layouts/Page.astro";
-import PceBreakdown from "../../components/PceBreakdown.astro";
-import { readJson } from "../../lib/data.js";
+import Redirect from "../../components/Redirect.astro";
 ---
-<Page topic="breakdown" title="PCE breakdown">
-  <PceBreakdown file={readJson("pce_breakdown.json")} release={readJson("release.json")} />
-</Page>
+<Redirect to="breakdown/" label="Breakdown" />
