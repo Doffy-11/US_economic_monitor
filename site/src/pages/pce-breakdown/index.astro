@@ -1,0 +1,8 @@
+---
+import Page from "../../layouts/Page.astro";
+import PceBreakdown from "../../components/PceBreakdown.astro";
+import { readJson } from "../../lib/data.js";
+---
+<Page topic="breakdown" title="PCE breakdown">
+  <PceBreakdown file={readJson("pce_breakdown.json")} release={readJson("release.json")} />
+</Page>

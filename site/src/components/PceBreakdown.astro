@@ -1,0 +1,101 @@
+---
+// PCE breakdown: every PCE subcomponent in one nested table, with a panel for the chosen row.
+import MyRead from "./MyRead.astro";
+import Toolbar from "./Toolbar.astro";
+import * as view from "../lib/breakdown-view.js";
+import { month } from "../lib/format.js";
+import { readJson } from "../lib/data.js";
+
+const { file } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+// The default view carries no monthly history; it loads on first use.
+const release = readJson("release.json");
+const payload = { as_of: file.as_of, months: file.months, goal: file.goal, reference: file.reference, tables: file.tables,
+  release: release.released.pce, rows: file.rows.map(({ recent, ...row }) => row) };
+const s = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v.fallback]));
+const idx = view.index(payload.rows);
+const opts = (o) => Object.entries(o);
+const starts = view.STARTS.map((id) => [id, view.startName(idx, id)]);
+---
+<section id="breakdown" class="topic-page">
+  <h2>PCE breakdown</h2>
+  <p class="intro">This page shows every PCE category BEA publishes, from total PCE down to the finest items, with each one’s inflation, its share of spending and its contribution. Open a row to see what it is made of, or choose one to see its history and where it sits.</p>
+  <MyRead section="breakdown" release={release} />
+
+  <div class="breakdown-layout">
+    <div class="chart-panel breakdown-panel">
+      <Toolbar id="breakdown-settings" selected={s} more={true} controls={[
+        { key: "rate", label: "Rate", options: opts(view.RATES) },
+        { key: "bar", label: "Bar", options: opts(view.BARS) },
+        { key: "from", label: "Start from", options: starts },
+        { key: "view", label: "Show", options: [["bars", "Bars"], ["months", "By month"]] },
+      ]}>
+        <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="breakdown-search" placeholder="Category or line" autocomplete="off" /></label>
+        <label class="tool" data-setting="order" slot="more">
+          <span class="tool-name">Order</span>
+          <select name="order">{opts(view.ORDERS).map(([v, l]) => <option value={v}>{l}</option>)}</select>
+        </label>
+        <div class="tool toggle" data-setting="layout" role="group" aria-label="List" slot="more">
+          <button type="button" name="layout" value="nested" aria-pressed="true">Nested</button>
+          <button type="button" name="layout" value="ranked" aria-pressed="false">Ranked</button>
+        </div>
+        <div class="tool" slot="more">
+          <button type="button" class="secondary" id="breakdown-open-all">Open all</button>
+          <button type="button" class="secondary" id="breakdown-close-all">Close all</button>
+        </div>
+      </Toolbar>
+
+      <figure class="main-figure">
+        <h3 id="breakdown-title">{view.startName(idx, s.from)}: {view.RATES[s.rate]}, share of spending and {view.BARS[s.bar].toLowerCase()}</h3>
+        <p class="subtitle"><span id="breakdown-subtitle">Percent; contributions in percentage points of PCE. {month(file.as_of)}.</span></p>
+        <p class="legend" id="breakdown-legend" hidden><span class="swatch tone-above"></span> <span id="legend-above">{view.legend(file, s.rate).above}</span> <span class="swatch tone-falling"></span> <span id="legend-falling">{view.legend(file, s.rate).falling}</span> <span class="swatch tone-none"></span> <span id="legend-between">{view.legend(file, s.rate).between}</span></p>
+        <div class="scroll breakdown-scroll">
+          <table class="breakdown-table" id="breakdown-table">
+            <thead></thead>
+            <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
+          </table>
+        </div>
+        <p class="table-count"><span id="breakdown-count"></span> <span class="actions"><button type="button" class="link" id="breakdown-copy">Copy link</button> · <button type="button" class="link" data-csv-view="breakdown-view">Download CSV</button></span></p>
+        <p class="table-note" id="breakdown-month-note" hidden>Orange marks rates above {file.goal}%. The Fed’s {file.goal}% target is for total PCE inflation, not for each category.</p>
+      </figure>
+    </div>
+
+    <aside class="detail" id="breakdown-detail" aria-labelledby="detail-title" hidden>
+      <div class="detail-head">
+        <h3 id="detail-title"></h3>
+        <button type="button" class="detail-close" id="detail-close" aria-label="Close the category panel">Close</button>
+      </div>
+      <p class="detail-trail" id="detail-trail"></p>
+      <p class="detail-trail" id="detail-bea" hidden></p>
+      <dl class="detail-facts" id="detail-facts"></dl>
+      <div class="detail-controls">
+        <div class="toggle" id="detail-ranges" role="group" aria-label="Period">
+          {view.RANGES.map(([v, l]) => <button type="button" value={v} aria-pressed="false">{l}</button>)}
+        </div>
+        <label class="tool"><span class="tool-name">Compare with</span><select id="detail-compare">{Object.entries(view.COMPARES).map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
+      </div>
+      <div class="plot" id="detail-chart"></div>
+      <p class="detail-key" id="detail-key"></p>
+      <p class="detail-note">The gray line is {file.goal}% a year. The Fed’s {file.goal}% target is for total PCE inflation over 12 months, not for each category; the line is a reference.</p>
+      <div id="detail-parts-block" hidden>
+        <h4 class="detail-sub" id="detail-parts-title">Largest parts</h4>
+        <ol class="detail-parts" id="detail-parts"></ol>
+      </div>
+      <p class="detail-source" id="detail-source"></p>
+    </aside>
+  </div>
+
+  <div class="below">
+    <p class="howto"><b>How to read this:</b> Each row is a category of consumer spending, and its parts add up to it. A bar shows how much the category adds to PCE inflation. Choose a row to see its history.</p>
+    <div class="fine">
+      <p class="note"><b>Note:</b> Rates come from each category’s own BEA price index; m/m and y/y are not annualized. On m/m, the {file.goal}% reference is drawn at the monthly pace that compounds to {file.goal}% a year. A contribution is the category’s share of PCE spending at the start of the window times its rate; the share column shows that share, so share times rate gives the contribution up to rounding; lines BEA labels “Less:” enter with a negative share. Core services excluding housing is our own row: core services with housing taken out by spending share. BEA’s totals are chained indexes, so adding the parts’ contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p>
+      <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and {file.tables.spending}; contributions are our calculation.</p>
+      <p class="csv"><a href={`${base}data/pce-breakdown.csv`} download>All data (CSV)</a></p>
+    </div>
+  </div>
+
+  <script type="application/json" id="breakdown-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/breakdown.js";
+  </script>
+</section>

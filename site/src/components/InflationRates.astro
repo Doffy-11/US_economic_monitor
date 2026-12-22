@@ -12,7 +12,6 @@ import Toolbar from "./Toolbar.astro";
 const { file, release } = Astro.props;
 const data = text.readings(file);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const years = file.reference_years.join("–");
 const ids = ["cpi_headline", "cpi_core", "pce_headline", "pce_core"];
 const first = ids.map((id) => data[id].months[0].month).sort()[0];
 const last = ids.map((id) => data[id].asOf).sort().at(-1);
@@ -20,8 +19,8 @@ const last = ids.map((id) => data[id].asOf).sort().at(-1);
 const s = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v.fallback]));
 const shown = span(DEFAULT_RANGE, first, data[view.seriesId(s)].asOf);
 const payload = {
-  goal: file.goal, years: file.reference_years,
-  series: Object.fromEntries(ids.map((id) => [id, { name: data[id].name, asOf: data[id].asOf, average: data[id].average, months: data[id].months, quarters: data[id].quarters }])),
+  goal: file.goal,
+  series: Object.fromEntries(ids.map((id) => [id, { name: data[id].name, asOf: data[id].asOf, months: data[id].months, quarters: data[id].quarters }])),
 };
 const choices = {
   index: [["cpi", "CPI"], ["pce", "PCE"]],
@@ -71,13 +70,12 @@ const choices = {
   <div class="table-panel">
     <div class="scroll">
       <table class="snapshot-table">
-        <thead><tr><th scope="col">Index</th>{[1, 3, 6, 12].map((h) => <th scope="col">{short(HORIZON_KEY[h])}</th>)}<th scope="col" class="hide-phone">{years} avg.</th><th scope="col">Latest</th></tr></thead>
+        <thead><tr><th scope="col">Index</th>{[1, 3, 6, 12].map((h) => <th scope="col">{short(HORIZON_KEY[h])}</th>)}<th scope="col">Latest</th></tr></thead>
         <tbody>
           {ids.map((id) => (
             <tr data-row={id} class:list={{ selected: id === view.seriesId(s) }}>
               <th scope="row">{data[id].name}</th>
               {[1, 3, 6, 12].map((h) => <td>{rate(data[id].latest[h])}</td>)}
-              <td class="hide-phone">{rate(data[id].average)}</td>
               <td><span class="long-month">{month(data[id].asOf)}</span><span class="short-month">{shortMonth(data[id].asOf)}</span></td>
             </tr>
           ))}
@@ -85,7 +83,7 @@ const choices = {
       </table>
     </div>
   </div>
-  <p class="table-note">Percent. {[1, 3, 6, 12].map((h) => `${short(HORIZON_KEY[h])}: ${LABELS[HORIZON_KEY[h]].long}`).join("; ")}. The {years} average (not shown on phones) is the compound yearly rate from December {file.reference_years[0] - 1} to December {file.reference_years[1]}. <button type="button" class="link" data-csv-view="pulse-horizons">Download this table (CSV)</button></p>
+  <p class="table-note">Percent. {[1, 3, 6, 12].map((h) => `${short(HORIZON_KEY[h])}: ${LABELS[HORIZON_KEY[h]].long}`).join("; ")}. <button type="button" class="link" data-csv-view="pulse-horizons">Download this table (CSV)</button></p>
 
   <script type="application/json" id="rates-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
   <script>

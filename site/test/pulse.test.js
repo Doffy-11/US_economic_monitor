@@ -8,8 +8,8 @@ import { current } from "../src/lib/reads.js";
 const data = (cpi, pce) =>
   readings({
     series: [
-      { id: "cpi_core", name: "Core CPI", as_of: "2026-11", average: 2, months: [["2026-10", 1, 1, 1, null], ["2026-11", ...cpi]] },
-      { id: "pce_core", name: "Core PCE", as_of: "2026-10", average: 2, months: [["2026-10", ...pce]] },
+      { id: "cpi_core", name: "Core CPI", as_of: "2026-11", months: [["2026-10", 1, 1, 1, null], ["2026-11", ...cpi]] },
+      { id: "pce_core", name: "Core PCE", as_of: "2026-10", months: [["2026-10", ...pce]] },
     ],
   });
 

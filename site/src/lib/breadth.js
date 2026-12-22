@@ -7,10 +7,42 @@ export const SCOPE = { core: "", core_ex_shelter: " excluding shelter" };
 export const name = (m) => `${FAMILY[m.family]}${SCOPE[m.scope]}`;
 export const percent = (value) => (value === null || value === undefined ? "–" : `${Math.round(value)}%`);
 
-/** {month, shares: [one per threshold], above, count} for every month, nulls where no rate exists. */
-export function rows(m, thresholds) {
+/** {month, shares: [one per threshold], above, count} for every month, nulls where no rate exists.
+ * With `more` ({month: [counts, contributions]}, from breadth-more.json; or the full months of
+ * breadth.json), each row also has counts and contrib, one per threshold. */
+export function rows(m, thresholds, more = null) {
   const n = thresholds.length;
-  return m.months.map(([key, ...v]) => ({ month: key, shares: v.slice(0, n), above: v[n], count: v[n + 1] }));
+  return m.months.map(([key, ...v]) => {
+    const row = { month: key, shares: v.slice(0, n), above: v[n], count: v[n + 1] };
+    const extra = more ? more[key] : v.length > n + 2 ? v.slice(n + 2) : null;
+    if (extra) Object.assign(row, { counts: extra.slice(0, n), contrib: extra.slice(n, 2 * n) });
+    return row;
+  });
+}
+
+/* ---- Count and Show settings ---- */
+
+export const WEIGHTS = { spending: "Weighted by spending", equal: "Counted equally" };
+export const SHOWS = { share: "Share above", contribution: "Contribution" };
+/** "Counted equally" applies to shares only: a contribution is always weighted by spending. */
+export const settings = (s) => (s.view === "above" && s.show === "contribution" ? { ...s, weight: "spending" } : s);
+export const EQUAL_OFF = "Counted equally applies to shares only.";
+/** Which values the settings pick for each threshold of a row. */
+export function pick(row, s) {
+  const equal = s.weight === "equal";
+  if (s.view === "faster") return [equal ? row.count : row.above];
+  if (s.show === "contribution") return row.contrib;
+  return equal ? row.counts : row.shares;
+}
+/** Key of breadth_custom.json for the settings. */
+export const customKind = (s) => (s.show === "contribution" ? "contrib" : s.weight === "equal" ? "counts" : "measures");
+const points = (v) => (v === null || v === undefined ? "–" : `${v.toFixed(1)} pp`);
+/** Formats a value for the settings: a share in percent, a contribution in points. */
+export const valueText = (v, s) => (s.view === "above" && s.show === "contribution" ? points(v) : percent(v));
+export function wording(m, s) {
+  const lower = name(m).replace("Core", "core");
+  if (s.view === "above" && s.show === "contribution") return { unit: `Percentage points of ${lower} y/y, monthly` };
+  return { unit: s.weight === "equal" ? `Percent of ${lower} categories, monthly` : "Percent of core spending, monthly" };
 }
 
 const latest = (m, t) => rows(m, t).find((r) => r.month === m.as_of);
@@ -82,51 +114,40 @@ export function largest(m, top) {
   return `Largest category: ${inline(top.name)}, ${percent(top.share)} of ${name(m).replace("Core", "core")} spending covered.`;
 }
 
-/** {month: share} for one custom threshold, from breadth_custom.json; null where no rate exists. */
-export function customShares(file, key, threshold) {
+/** {month: value} for one custom threshold, from breadth_custom.json; null where no rate exists.
+ * `kind`: measures (spending shares), counts, contrib or contrib_count. */
+export function customShares(file, key, threshold, kind = "measures") {
   const i = file.thresholds.indexOf(threshold);
   if (i < 0) return null;
-  return Object.fromEntries(Object.entries(file.measures[key]).map(([m, v]) => [m, v === null ? null : v[i]]));
+  return Object.fromEntries(Object.entries(file[kind][key]).map(([m, v]) => [m, v === null ? null : v[i]]));
 }
 
 /* ---- How widespread page: one chart, a View setting ---- */
 
-export const VIEWS = { above: "Share above thresholds", faster: "Share accelerating" };
+export const VIEWS = { above: "Categories above thresholds", faster: "Share accelerating" };
 
-export function viewTitle(m, view, thresholds, custom = null) {
-  return view === "faster" ? `${name(m)}: share of core spending with 3m ann. above y/y` : `${name(m)}: ${titles(thresholds, custom).above.replace("Share of core spending", "share of core spending")}`;
+export function viewTitle(m, view, thresholds, custom = null, s = { weight: "spending", show: "share" }) {
+  const all = list([...thresholds, ...(custom === null ? [] : [custom])].map((t) => `${t}%`));
+  const equal = s.weight === "equal";
+  if (view === "faster") return `${name(m)}: share of ${equal ? "categories" : "core spending"} with 3m ann. above y/y`;
+  if (s.show === "contribution") return `${name(m)}: contribution to y/y of categories with y/y above ${all}`;
+  return equal ? `${name(m)}: share of categories with y/y inflation above ${all}` : `${name(m)}: ${titles(thresholds, custom).above.replace("Share of core spending", "share of core spending")}`;
 }
 
-export function viewHowto(view) {
+export function viewHowto(view, s = { show: "share" }) {
+  if (view === "above" && s.show === "contribution") return "Each line is how many percentage points of the y/y came from categories above that threshold. The gap between a line and the y/y is what the other categories contributed.";
   return view === "faster"
     ? "Above the gray 50% line, more than half of core spending has a 3m ann. above its y/y, that is, is speeding up."
     : "A higher line means a larger share of core spending had y/y inflation above that threshold.";
 }
 
-export function viewNote(view) {
-  return view === "faster"
+export function viewNote(view, s = { weight: "spending", show: "share" }) {
+  const how = [];
+  if (s.weight === "equal") how.push("Counted equally: each category counts once, whatever its spending, so the share is the number of categories above the threshold out of all categories with a value that month.");
+  if (view === "above" && s.show === "contribution") how.push("Contribution: each category above the threshold adds its share of the spending covered times its y/y; together, all categories give the spending-weighted y/y of the categories covered, close to the published one. Contributions are always weighted by spending.");
+  const base = view === "faster"
     ? "Each category’s 3m ann. is compared with its own y/y, and the spending weights of those above are added up, with the same categories, stand-ins and gaps as the threshold view. 3m ann. uses seasonally adjusted indexes where one exists; CPI y/y does not. The share by number of categories is in the table under the chart."
     : "Each category’s y/y is compared with each threshold, and the spending weights of the categories above it are added up, as a share of the weight of all categories with a y/y that month. Categories are the finest BLS or BEA publish; a published parent class stands in where a category is missing, categories never published are left out, and CPI owners’ equivalent rent is split into its four regional indexes. CPI y/y is not seasonally adjusted, as BLS publishes it.";
+  return [base, ...how].join(" ");
 }
 
-/** "Latest reading" for the view and the last month in the span with a share; facts only. */
-export function viewReading(m, thresholds, view, from, to, custom = null) {
-  const lower = name(m).replace("Core", "core");
-  const all = rows(m, thresholds).filter((r) => r.month >= from && r.month <= to);
-  const last = [...all].reverse().find((r) => (view === "faster" ? r.above : r.shares[0]) !== null);
-  if (!last) return [`There is no share for ${lower} in the period shown.`];
-  const when = longMonth(last.month);
-  if (view === "faster") {
-    return [
-      `In ${when}, ${percent(last.above)} of ${lower} spending was on categories whose prices rose faster over the past three months, at an annual pace, than over the past year (3m ann.: the 3-month change, annualized; y/y: the 12-month change).`,
-      `Counting each category once, without spending weights, the share was ${percent(last.count)}.`,
-    ];
-  }
-  const [first, ...rest] = thresholds.map((t, i) => [t, last.shares[i]]);
-  const out = [
-    `In ${when}, ${percent(first[1])} of ${lower} spending was on categories whose prices rose more than ${first[0]}% over the past year (y/y: the change from the same month a year earlier).`,
-    `${list(rest.map(([t, v]) => `${percent(v)} was above ${t}%`))}.`.replace(/^./, (c) => c.toUpperCase()),
-  ];
-  if (custom && custom.values[last.month] !== undefined && custom.values[last.month] !== null) out.push(`At your threshold, ${percent(custom.values[last.month])} was above ${custom.threshold}%.`);
-  return out;
-}

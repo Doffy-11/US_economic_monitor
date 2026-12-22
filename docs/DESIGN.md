@@ -1,6 +1,6 @@
 # Design system
 
-Applies to every section. Tokens live in `site/src/styles/page.css`; use them, never raw colours.
+Applies to every section. Tokens live in `site/src/styles/page.css`; use them, never raw colors.
 
 ## Type
 
@@ -16,7 +16,7 @@ self-hosted. Figures are tabular everywhere.
 | Subtitle | 14 px | sans, secondary ink |
 | Chart text, source line | 12 px | sans, secondary ink |
 
-## Colour
+## Color
 
 Light by default. A "Dark theme" button in the header switches to the dark column below; the
 choice is kept in the browser (`localStorage`) and applied before the page is drawn.
@@ -34,7 +34,7 @@ choice is kept in the browser (`localStorage`) and applied before the page is dr
 | `--shade` | #eceef1 | #23282e | Scenario areas (and recessions, if added) |
 | `--axis-line` | #6b7178 | #8a9099 | Axis lines |
 
-**Series** carry colour and line style together, so every chart also reads in grayscale:
+**Series** carry color and line style together, so every chart also reads in grayscale:
 
 | Series | Light | Dark | Line | Usual use |
 | --- | --- | --- | --- | --- |
@@ -44,10 +44,10 @@ choice is kept in the browser (`localStorage`) and applied before the page is dr
 | 4 | #548235 | #9BCB7A | dash-dot | A fourth series |
 | 5 | #262626 | #E3E3E3 | thin solid | A fifth series |
 
-All pass 3:1 contrast on both backgrounds. By hue alone some pairs fail the colour-blind checks
+All pass 3:1 contrast on both backgrounds. By hue alone some pairs fail the color-blind checks
 (olive against orange; in dark mode, gray against blue), so line styles are required, not
-decorative. A chart never shows more than five series. Text is never set in a series colour.
-Categories (shelter, energy and so on) have no colours of their own: rows are named, ordered and
+decorative. A chart never shows more than five series. Text is never set in a series color.
+Categories (shelter, energy and so on) have no colors of their own: rows are named, ordered and
 tagged instead.
 
 ## Layout
@@ -57,7 +57,7 @@ by side from 640 px and stack below that. No cards, shadows, gradients or icons.
 
 ## Figures
 
-General publication conventions; no institution's logos, colour bars, fonts or house style.
+General publication conventions; no institution's logos, color bars, fonts or house style.
 
 - **Title:** plain bold text above the chart, a descriptive title, without a figure number:
   each page has one chart, and a reference names the page ("How widespread"). It says what is shown, never what it means. The subtitle gives units and period.
@@ -74,20 +74,20 @@ General publication conventions; no institution's logos, colour bars, fonts or h
 - **Reference lines** (0, the 2% goal, 100): solid medium gray. No dashed reference lines; dashes
   mean series 2.
 - **Legend:** inside the plot, top-left, no box. If it would cover a data point, the chart labels
-  the line ends instead; a line that stops short of the right edge is labelled where it stops. A
+  the line ends instead; a line that stops short of the right edge is labeled where it stops. A
   chart with one line puts its latest value at its end and needs no legend.
-- **Months with no neighbour** (next to a month never published) are drawn as dots, since a
+- **Months with no neighbor** (next to a month never published) are drawn as dots, since a
   line cannot draw one point.
 - **Small multiples:** panels of the same measure (CPI and PCE) share a scale; different measures
   have their own.
 - **Dot rows** (Pulse, What moved): a filled dot draws the eye, a ring recedes. On a phone, row
   names move above the row.
-- **Scenarios** sit on the light gray shading, labelled "Scenarios", and the section carries the
+- **Scenarios** sit on the light gray shading, labeled "Scenarios", and the section carries the
   label "Arithmetic scenarios, not forecasts".
 - Each line chart has hover values, and a row of period buttons where it shows time.
 - Every setting is kept in the address under a name that starts with its section
   (`site/src/lib/url.js`), so a link reproduces the view; defaults are left out of the address.
-- The release note opens the page; the footer holds the disclaimer, sources, licences and links.
+- The release note opens the page; the footer holds the disclaimer, sources, licenses and links.
 - Tables sit behind a "Show all" toggle.
 
 ## Numbers and words
@@ -148,12 +148,12 @@ The site's one style system, on every page; all styles are in `site/src/styles/p
 and the chart style in `site/src/lib/figure.js` (`chartStyle`, `grid`, `gridLabels`,
 `baseline`). Where older sections of this file differ, this section wins. Restraint stays:
 no gradients, heavy shadows, emoji, decorative icons or KPI tiles. General chart-page
-conventions only; no other site's branding, colours, fonts or layout.
+conventions only; no other site's branding, colors, fonts or layout.
 
-### Colour
+### Color
 
 One accent, used only for the active sidebar item, selected toggles, links and focus rings.
-Everything else is neutral. Series colours in charts are unchanged (series 1 shares the accent).
+Everything else is neutral. Series colors in charts are unchanged (series 1 shares the accent).
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
@@ -169,7 +169,7 @@ Everything else is neutral. Series colours in charts are unchanged (series 1 sha
 
 ### Type: five sizes
 
-| Role | Size / line height | Weight | Font | Colour |
+| Role | Size / line height | Weight | Font | Color |
 | --- | --- | --- | --- | --- |
 | Page title | 32 / 40 px | 600 | serif (page titles only) | ink |
 | Section title, chart title, Latest reading text | 18 / 28 px | 600 (reading 400) | sans | ink |
@@ -190,7 +190,7 @@ groups 24; between sections 32 or 48. Panel padding 24 (16 on phones).
 - Sidebar, 240 px, on `--bg` with a 1 px line on its right. At the top a text wordmark
   ("US Inflation Monitor", serif) and, under it, the data dates in small text. Group labels in
   small muted text, 24 px above each group. Items 16 px, 8 px vertical padding; hover tints the
-  row with `--control`; the active item is bold, accent-coloured, with a 3 px accent bar.
+  row with `--control`; the active item is bold, accent-colored, with a 3 px accent bar.
 - Content column up to 1100 px beside the sidebar, 48 px from it.
 - Page head: serif title, then a 16 px intro (or, on the Overview, a one-line tagline).
 
@@ -218,7 +218,7 @@ Download in small muted text, 12 px apart.
 
 ### Controls and links
 
-Text links are accent-coloured and underlined on hover. Secondary buttons (theme, Menu, Change
+Text links are accent-colored and underlined on hover. Secondary buttons (theme, Menu, Change
 settings) are outlined: 1 px `--line`, radius 6, 32 px tall. Every interactive element has the
 same focus ring: 2 px accent outline, 2 px offset.
 

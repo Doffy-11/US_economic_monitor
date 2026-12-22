@@ -116,3 +116,17 @@ def test_custom_thresholds_are_checked_in_order_with_the_fixed_ones():
     assert breadth.check(result, sources())["status"] == "pass"
     good["custom"][6.0] = 60.0  # above the share for 5%
     assert breadth.check(result, sources())["status"] == "fail"
+
+
+def test_counted_shares_and_contributions():
+    # weights 10, 20, 30, 40; y/y 1, 3.5, 5.5, 8; thresholds 3, 5, 7
+    w = {"A": 10, "B": 20, "C": 30, "D": 40}
+    s = case({"A": (1, 2), "B": (3.5, 2), "C": (5.5, 2), "D": (8, 2)}, w)
+    assert s["counts"] == [75, 50, 25]
+    expected = [(w["B"] * 3.5 + w["C"] * 5.5 + w["D"] * 8) / 100, (w["C"] * 5.5 + w["D"] * 8) / 100, w["D"] * 8 / 100]
+    assert s["contrib"] == pytest.approx(expected)
+    assert "contrib_count" not in s
+    result = {"cpi_core": {"family": "cpi", "months": {"2026-11": s}}}
+    assert breadth.check(result, sources())["status"] == "pass"
+    s["contrib"] = [1.0, 2.0, 0.5]
+    assert breadth.check(result, sources())["status"] == "fail"

@@ -35,7 +35,7 @@ def trimmed_mean(pairs: Pairs, lower: float, upper: float) -> float:
     return weighted / kept
 
 
-def summarise(pairs: Pairs, trims: dict) -> dict[str, float]:
+def summarize(pairs: Pairs, trims: dict) -> dict[str, float]:
     return {
         name: weighted_median(pairs) if cut is None else trimmed_mean(pairs, *cut)
         for name, cut in trims.items()
@@ -131,7 +131,7 @@ def cpi(data: RawData, index: dict, gaps: dict, item_gaps: list[dict]) -> tuple[
         pairs = [(c, w) for c, w in pairs if c is not None and w is not None]
         if not pairs:
             continue  # BLS serves weights only from 2012
-        values = summarise(pairs, spec["trims"])
+        values = summarize(pairs, spec["trims"])
         for m in span:
             coverage[m] = sum(w for _, w in pairs) + unpublished
             note = [f"average of {len(span)} months"] if len(span) > 1 else []
@@ -165,7 +165,7 @@ def pce(data: RawData, index: dict) -> tuple[dict, dict]:
         after = sum(n1 * p0 / p1 for p0, p1, _, n1 in rows)
         pairs = [(p1 / p0 - 1, (n0 / before + n1 * p0 / p1 / after) / 2) for p0, p1, n0, n1 in rows]
         coverage[month] = before / cells(total)[2] * 100
-        for name, value in summarise(pairs, spec["trims"]).items():
+        for name, value in summarize(pairs, spec["trims"]).items():
             out[name][month] = value * 100
     return out, {"coverage": coverage, "notes": {}, "split_error": 0.0}
 

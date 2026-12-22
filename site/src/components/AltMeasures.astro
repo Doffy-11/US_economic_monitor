@@ -1,0 +1,86 @@
+---
+// Alternative measures: other ways to measure PCE inflation, in one table, with the shared panel.
+import MyRead from "./MyRead.astro";
+import * as alt from "../lib/alternatives-view.js";
+import { RANGES } from "../lib/breakdown-view.js";
+import { month } from "../lib/format.js";
+
+const { file, tree, release } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+// the category list for "Make your own": plain and official names, nesting, latest share
+const categories = tree.rows.filter((r) => r.id !== "1").map((r) => ({ id: r.id, parent: r.parent, depth: r.depth, name: r.name, bea: r.bea, share: r.share }));
+const payload = { ...file, release: release.released.pce, categories };
+const count = file.groups.reduce((n, g) => n + g.rows.length, 0);
+---
+<section id="alternatives" class="topic-page">
+  <h2>Alternative measures</h2>
+  <p class="intro">This page shows other ways to measure PCE inflation: the measures BEA publishes, its main parts, core with more left out, and the median and trimmed mean. Compare them side by side, or leave out any category yourself and see the result against core PCE.</p>
+  <MyRead section="alternatives" release={release} />
+
+  <div class="breakdown-layout">
+    <div class="chart-panel">
+      <figure class="main-figure">
+        <h3>PCE inflation, measured {count} ways: m/m, 3m ann., 6m ann. and y/y</h3>
+        <p class="subtitle">Percent, {month(file.as_of)}. Choose a column heading to sort by it.</p>
+        <div class="scroll breakdown-scroll">
+          <table class="breakdown-table alt-table" id="alt-table">
+            <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === "mm" ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}</tr></thead>
+            <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
+          </table>
+        </div>
+        <p class="table-count"><span id="alt-count"></span> <button type="button" class="link" id="alt-grouped" hidden>Back to grouped order</button> <span class="actions"><button type="button" class="link" id="alt-copy">Copy link</button> · <button type="button" class="link" data-csv-view="alt-view">Download CSV</button></span></p>
+
+        <details class="make-own" id="alt-own">
+          <summary>Make your own: choose what to leave out</summary>
+          <p class="subtitle">Tick any category to leave it out; leaving out a group leaves out all its parts.</p>
+          <div class="own-result" id="alt-result">
+            <table class="breakdown-table">
+              <thead><tr><th scope="col" class="cat">Measure</th>{Object.values(alt.RATES).map((l) => <th scope="col" class="num">{l}</th>)}</tr></thead>
+              <tbody id="alt-result-rows"></tbody>
+            </table>
+          </div>
+          <div class="own-shortcuts" id="alt-shortcuts"></div>
+          <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="alt-search" placeholder="Category" autocomplete="off" /></label>
+          <div class="own-list" id="alt-list"></div>
+          <button type="button" class="secondary" id="alt-clear">Leave nothing out</button>
+        </details>
+      </figure>
+    </div>
+
+    <aside class="detail" id="alt-detail" aria-labelledby="alt-detail-title" hidden>
+      <div class="detail-head">
+        <h3 id="alt-detail-title"></h3>
+        <button type="button" class="detail-close" id="alt-detail-close" aria-label="Close the measure panel">Close</button>
+      </div>
+      <p class="detail-trail" id="alt-detail-explain"></p>
+      <dl class="detail-facts" id="alt-detail-facts"></dl>
+      <div class="detail-controls">
+        <div class="toggle" id="alt-rates" role="group" aria-label="Rate">
+          {Object.entries(alt.RATES).map(([v, l]) => <button type="button" value={v} aria-pressed="false">{l}</button>)}
+        </div>
+        <div class="toggle" id="alt-ranges" role="group" aria-label="Period">
+          {RANGES.map(([v, l]) => <button type="button" value={v} aria-pressed="false">{l}</button>)}
+        </div>
+        <label class="tool"><span class="tool-name">Compare with</span><select id="alt-detail-compare"><option value="none">Nothing</option><option value="core">Core PCE</option></select></label>
+      </div>
+      <div class="plot" id="alt-detail-chart"></div>
+      <p class="detail-key" id="alt-detail-key"></p>
+      <p class="detail-note">The gray line is {file.goal}% a year. The Fed’s {file.goal}% target is for total PCE inflation over 12 months; the line is a reference.</p>
+      <p class="detail-source" id="alt-detail-source"></p>
+    </aside>
+  </div>
+
+  <div class="below">
+    <p class="howto"><b>How to read this:</b> Each row is one way to measure PCE inflation. Choose a column heading to sort, or a measure to see its history.</p>
+    <div class="fine">
+      <p class="note"><b>Note:</b> Rates come from BEA’s price indexes; m/m and y/y are not annualized. Measures that leave lines out take them out of the published total by their share of its spending at the start of each window, and so do not match a chained index exactly. The median and trimmed mean cover all of PCE, food and energy included, not core only: each month, {file.middle.components} PCE components are ranked by their one-month price change and weighted by spending. The median is the change where cumulative weight reaches 50%. The trimmed mean averages the changes after cutting {file.middle.trims[0]}% of weight from the lower tail and {file.middle.trims[1]}% from the upper; these cuts and the list of components follow the Dallas Fed’s published method for its trimmed-mean PCE (its list of 178, less one, because BEA has since merged two housing lines). Rates over 3, 6 and 12 months compound the monthly values. Both are our own calculation, not the Dallas Fed’s or any Federal Reserve published series, and no Federal Reserve data are shown.</p>
+      <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables 2.4.4U and 2.4.5U; measures that leave lines out, the median and the trimmed mean are our calculation.</p>
+      <p class="csv"><a href={`${base}data/pce-alternatives.csv`} download>All data (CSV)</a></p>
+    </div>
+  </div>
+
+  <script type="application/json" id="alt-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/alternatives.js";
+  </script>
+</section>

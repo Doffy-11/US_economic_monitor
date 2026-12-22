@@ -59,7 +59,7 @@ def quarters(short: dict, year: dict) -> dict:
     if not sa:
         return {}
     # every quarter from the first to the last complete one; an incomplete quarter has no rates,
-    # so a chart shows a gap there instead of joining its neighbours
+    # so a chart shows a gap there instead of joining its neighbors
     every, q = [], min(sa)
     while q <= max(sa):
         every.append(q)
@@ -73,14 +73,8 @@ def quarters(short: dict, year: dict) -> dict:
     return {q: r for q, r in out.items() if first and q >= first}
 
 
-def average(levels: dict, years: list[int]) -> float:
-    """Compound yearly rate from the December before the first year to the last December."""
-    first, last = years
-    return ((levels[f"{last}-12"] / levels[f"{first - 1}-12"]) ** (1 / (last - first + 1)) - 1) * 100
-
-
 def compute(data: RawData, categories: dict, page: dict) -> dict:
-    """{id: {name, family, average, months: {month: {horizon: rate}}}}"""
+    """{id: {name, family, months: {month: {horizon: rate}}, quarters}}"""
     out = {}
     for key, name, family, aggregate in MEASURES:
         ids = categories[family]["aggregates"][aggregate]
@@ -95,7 +89,7 @@ def compute(data: RawData, categories: dict, page: dict) -> dict:
         }
         # drop the first year, which has no 12-month rate yet
         first = min(m for m, r in months.items() if r[12] is not None)
-        out[key] = {"name": name, "family": family, "average": average(year, page["reference_years"]),
+        out[key] = {"name": name, "family": family,
                     "months": {m: r for m, r in months.items() if m >= first},
                     "quarters": quarters(short, year)}
     return out
