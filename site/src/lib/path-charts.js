@@ -163,6 +163,8 @@ paceInput.addEventListener("input", () => {
 });
 targetInput.addEventListener("change", () => {
   const v = Number(targetInput.value);
+  // an emptied box is no target: the last one stays
+  if (targetInput.value.trim() === "") return showControls();
   state.target = Number.isFinite(v) ? Math.min(TARGET.max, Math.max(TARGET.min, Math.round(v * 10) / 10)) : page.goal;
   url.set("path-target", String(state.target), String(page.goal));
   showControls();

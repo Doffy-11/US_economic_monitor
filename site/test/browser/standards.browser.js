@@ -12,7 +12,10 @@ const ENGINES = { chrome: () => chromium.launch({ executablePath: CHROME }), fir
 const wanted = (process.env.BROWSERS ?? "chrome,firefox,webkit").split(",");
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440, 1920];
 const PAGES = ["", "chart-builder/", "all-measures/", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "goods-housing-services/",
-  "what-moved-this-month/", "what-moved-this-month/?moved-item=New%20motor%20vehicles", "how-widespread/", "supply-and-demand/", "expectations/", "path-to-2-percent/", "release-notes/", "methods/", "404.html"];
+  "what-moved-this-month/", "what-moved-this-month/?moved-item=New%20motor%20vehicles", "how-widespread/", "supply-and-demand/", "expectations/", "path-to-2-percent/", "release-notes/", "methods/", "404.html",
+  // as a reader leaves them: a row chosen in By month, a panel open, ready-made charts
+  "breakdown/?breakdown-view=months&breakdown-row=371", "all-measures/?alt-view=months&alt-row=ny_mct", "breakdown/?breakdown-index=cpi&breakdown-row=SA0E",
+  "chart-builder/?chart-series=ny_sce_1y*val.ny_sce_3y*val.ny_sce_5y*val.atl_bie*val.be5*val.be10*val.be5y5y*val", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.cpi_median*yy"];
 // each date control, with the chart title that must follow it
 const DATED = [["", "#overview-dates"], ["chart-builder/", "#builder-dates"], ["goods-housing-services/", "#parts-dates"], ["how-widespread/", "#breadth-dates"], ["supply-and-demand/", "#supply-dates"],
   ["expectations/", "#expect-dates"], ["path-to-2-percent/", "#path-dates"], ["breakdown/?breakdown-row=374", "#detail-dates"], ["all-measures/?alt-row=core", "#alt-dates"], ["what-moved-this-month/?moved-item=New%20motor%20vehicles", "#moved-dates"]];
@@ -138,7 +141,7 @@ for (const name of wanted) {
             const out = [];
             const seen = (e) => e.getClientRects().length > 0;
             for (const p of document.querySelectorAll(".chart-panel, .table-panel, .detail, .plot")) if (seen(p) && !p.querySelector("svg") && !p.textContent.trim()) out.push(`empty ${p.id || p.className}`);
-            for (const c of document.querySelectorAll("button, select, input")) if (seen(c) && c.disabled) out.push(`inactive ${c.name || c.id || c.textContent}`);
+            for (const c of document.querySelectorAll("button, select, input")) if (seen(c) && c.disabled && !(c.getAttribute("aria-describedby") && seen(document.getElementById(c.getAttribute("aria-describedby"))))) out.push(`inactive ${c.name || c.id || c.textContent}`);
             const text = document.querySelector("main").innerText;
             for (const m of text.match(/[−-]0(?:\.0+)?(?![\d.])(?=%| pp|\s|$)/gm) ?? []) out.push(`signed zero ${m}`);
             for (const m of text.match(/\S*(?:\.ya?ml|\.py|\.json|\.astro|docs\/|config\/)\S*/g) ?? []) out.push(`file name ${m}`);

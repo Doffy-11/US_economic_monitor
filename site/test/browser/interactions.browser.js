@@ -229,6 +229,76 @@ for (const name of wanted) {
         }
       });
 
+      await step("dates with no value of a series: the page says so, and the other charts stay", async () => {
+        for (const path of ["expectations/?expect-range=2003-01_2004-01", "supply-and-demand/?supply-range=1960-01_1961-01", "supply-and-demand/?supply-range=1y", "expectations/?expect-range=1y"]) {
+          const page = await open(path);
+          const from = await page.$eval('.dates select[data-end="from"] option:last-child', (o) => o.value);
+          await page.selectOption('.dates select[data-end="from"]', from);
+          await page.selectOption('.dates select[data-end="to"]', { index: (await page.$$('.dates select[data-end="to"] option')).length - 1 });
+          const plots = await page.$$eval("main .plot", (x) => x.map((p) => (p.querySelector("svg") ? "drawn" : p.textContent)));
+          assert.ok(plots.length > 1 && plots.every((p) => p === "drawn" || /No value published/.test(p)), `${path}: ${plots}`);
+          await done(page);
+        }
+      });
+
+      await step("Breakdown: a link keeps the rows that are open; phones name only the settings in view", async () => {
+        const page = await open("breakdown/");
+        await page.click("#breakdown-table .twisty[aria-expanded=false]");
+        const rows = (p) => p.$$eval("#breakdown-table tbody tr", (x) => x.map((r) => r.dataset.id));
+        const shown = await rows(page);
+        const again = await open(page.url().slice(BASE.length));
+        assert.deepEqual(await rows(again), shown);
+        await done(again);
+        await done(page);
+        const phone = await open("breakdown/", 390);
+        assert.equal((await phone.textContent("#breakdown-settings .summary-text")).split(" · ").length, 4);
+        await done(phone);
+      });
+
+      await step("the ends: every category left out, the first month, an emptied target, From after To", async () => {
+        for (const out of ["73.371.374", "73.371.375.153.376"]) {
+          const all = await open(`all-measures/?alt-out=${out}`);
+          assert.doesNotMatch(await all.textContent("#alt-result-rows"), /loading|NaN|Infinity/i, out);
+          if (out.endsWith("374")) assert.match(await all.textContent("#alt-result-rows"), /every category is left out/);
+          await done(all);
+        }
+        const first = await open("breakdown/");
+        await first.selectOption('#breakdown-settings select[name="month"]', { index: (await first.$$('#breakdown-settings select[name="month"] option')).length - 1 });
+        await settled(first);
+        assert.match(await first.textContent("#breakdown-dashes"), /data on this page start in/);
+        await done(first);
+        const path = await open("path-to-2-percent/");
+        await path.fill("#path-target", "");
+        await path.dispatchEvent("#path-target", "change");
+        assert.equal(await path.inputValue("#path-target"), "2");
+        await done(path);
+        for (const [page0, months] of [["breakdown/?breakdown-view=months", "#breakdown-settings"], ["all-measures/?alt-view=months", "#alt-settings"]]) {
+          const page = await open(page0);
+          const ends = () => page.$$eval(`${months} select[name="pfrom"], ${months} select[name="pto"]`, (x) => x.map((s) => s.value));
+          await page.selectOption(`${months} select[name="pfrom"]`, "2020-03");
+          await settled(page);
+          assert.deepEqual(await ends(), ["2020-03", "2021-02"], `${page0}: the From chosen stands`);
+          await page.selectOption(`${months} select[name="pto"]`, "2019-06");
+          await settled(page);
+          assert.deepEqual(await ends(), ["2018-07", "2019-06"], `${page0}: the To chosen stands`);
+          await done(page);
+        }
+      });
+
+      await step("dragging a slider: the chart follows to the end, and so does the address", async () => {
+        const page = await open("path-to-2-percent/");
+        const last = await page.$eval("#path-pace", (e) => {
+          for (let i = 0; i < 260; i += 1) {
+            e.value = Number(e.min) + (i % 40) * Number(e.step);
+            e.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          return Number(e.value).toFixed(2);
+        });
+        assert.ok((await page.textContent("#path-pace-value")).replace("−", "-").startsWith(last));
+        await page.waitForFunction((v) => location.search.includes(`path-pace=${v}`), last, { timeout: 25000 });
+        await done(page);
+      });
+
       await step("Make your own: published PCE when nothing is left out, and the month of the shares", async () => {
         const page = await open("all-measures/");
         await page.click("#alt-own summary");

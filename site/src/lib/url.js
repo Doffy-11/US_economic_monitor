@@ -8,7 +8,7 @@ export const NAMES = [
   "pulse-range", "pulse-freq", "pulse-index", "pulse-measure", "pulse-rate",
   "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group", "moved-item", "moved-range",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view", "breadth-weight", "breadth-show",
-  "breakdown-index", "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month",
+  "breakdown-index", "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-open", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month",
   "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-closed", "alt-shut",
   "parts-index", "parts-rate", "parts-what", "parts-range",
   "supply-scope", "supply-range", "expect-range",
@@ -55,6 +55,7 @@ export function write(params, name, value, fallback) {
 /* ---- in the page ---- */
 
 let current = null;
+let later = null;
 
 function params() {
   if (current === null) {
@@ -67,7 +68,14 @@ function params() {
 function sync() {
   const url = new URL(location.href);
   url.search = current.toString();
-  history.replaceState(null, "", url);
+  if (url.href === location.href) return;
+  // Browsers limit how often the address may change (Safari: 100 times in 10 seconds, then an
+  // error), which dragging a slider can reach. The page goes on; the address follows later.
+  try {
+    history.replaceState(null, "", url);
+  } catch { /* tried again below */ }
+  clearTimeout(later);
+  if (location.href !== url.href) later = setTimeout(sync, 2000);
 }
 
 export const get = (name, allowed, fallback) => read(params(), name, allowed, fallback);

@@ -147,6 +147,15 @@ export function defaultOpen(idx, from) {
   return new Set(from === indexOf(idx).root ? indexOf(idx).open : [from]);
 }
 
+/** The open rows as the address keeps them: "" for the usual ones, "all", "none", or their ids. */
+export function openText(idx, from, open) {
+  const same = (a) => a.size === open.size && [...a].every((id) => open.has(id));
+  if (same(defaultOpen(idx, from))) return "";
+  if (!open.size) return "none";
+  return same(allOpen(idx, from)) ? "all" : [...open].sort().join(".");
+}
+export const openFrom = (idx, from, text) => (text === "all" ? allOpen(idx, from) : text === "none" ? new Set() : new Set(text.split(".").filter((id) => idx.kids.has(id))));
+
 /** Every row with children under the start row. */
 export function allOpen(idx, from) {
   const out = new Set();
@@ -370,12 +379,17 @@ export function mainGapText(idx, s) {
 }
 
 /**
- * Why a CPI number is not shown, or "" when it is not known: `what` is "rate", "share",
+ * Why a number is not shown, or "" when it is not known: `what` is "rate", "share",
  * "contribution" or "change". An item's gaps, last month and first weight come from the pipeline.
  */
 export function why(data, row, key, month, what = "rate") {
-  if (!row.gaps) return "";
   const start = shift(month, -SPAN[key]);
+  if (!row.gaps) {
+    // PCE has no gaps: a dash is a window that begins before this site's data
+    if (!data.all_months) return "";
+    const first = shift(data.all_months[0], -1);
+    return (what === "change" ? shift(start, -1) : start) < first ? `the PCE data on this page start in ${monthName(first)}, so there is no ${RATES[key]} yet` : "";
+  }
   const never = data.unpublished ?? {};
   const absent = (m) => row.gaps.includes(m) || m > row.last;
   const reason = (m) => (never[m] ? `BLS published no all-items index for ${monthName(m)} (2025 lapse in appropriations)` : `BLS did not publish this item for ${monthName(m)}`);

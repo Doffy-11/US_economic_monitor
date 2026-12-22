@@ -290,7 +290,7 @@ td.month { text-align: right; padding-right: var(--s-2); }
 /* By month: twelve months of one width, and the names take the rest (lib/table-ui.js) */
 @media (min-width: 40.01rem) {
   #breakdown-table.months { table-layout: fixed; width: max-content; }
-  #breakdown-table.months th.cat { width: var(--name, 14rem); min-width: var(--name, 14rem); max-width: var(--name, 14rem); box-sizing: border-box; }
+  #breakdown-table.months th.cat { width: var(--name, 14rem); min-width: var(--name, 14rem); max-width: var(--name, 14rem); box-sizing: border-box; overflow-wrap: anywhere; hyphens: auto; }
   #breakdown-table.months th.month, #breakdown-table.months td.month { width: 56px; min-width: 56px; max-width: 56px; padding-left: 0; padding-right: 6px; box-sizing: border-box; }
   #breakdown-table.months th.month { font-size: var(--t-note); white-space: nowrap; }
 }

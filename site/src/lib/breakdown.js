@@ -66,6 +66,10 @@ state.month = url.get("breakdown-month", isMonth, data.as_of);
 state.pto = url.get("breakdown-to", isMonth, data.as_of);
 state.pfrom = url.get("breakdown-from-month", isMonth, view.monthRange(data.all_months, null, state.pto)[0]);
 let open = view.defaultOpen(idx, state.from);
+// the rows the reader opened or closed are part of the link
+const openText = () => view.openText(idx, state.from, open);
+const linkedOpen = url.get("breakdown-open", (v) => /^[A-Za-z0-9.]{1,6000}$/.test(v ?? ""), null);
+if (linkedOpen) open = view.openFrom(idx, state.from, linkedOpen);
 
 // Larger data load on first use: recent months for "By month", one file per row for the panel.
 const cache = new Map();
@@ -167,6 +171,7 @@ function bar(value, scale) {
 function saveSettings() {
   for (const [key, setting] of Object.entries(view.SETTINGS)) url.set(setting.name, state[key], setting.fallback);
   url.set("breakdown-q", state.query, "");
+  url.set("breakdown-open", openText(), "");
   url.set("breakdown-row", state.row ?? (startRow() ? "none" : ""), startRow() ?? "");
   url.set("breakdown-from", state.from, ix.root);
   url.set("breakdown-range", state.range, DEFAULT_RANGE);
@@ -192,7 +197,6 @@ function draw() {
     shownMonth = state.month;
   }
   saveSettings();
-  sync();
   const rows = view.visible(data, idx, state, open, state.query);
   // one scale for every visible row, the start row included
   const scale = view.barScale(rows.map((r) => view.barValue(r.row, state)));
@@ -208,6 +212,7 @@ function draw() {
   byId("breakdown-settings").querySelector('[data-setting="bar"]').hidden = months;
   byId("breakdown-settings").querySelector('[data-setting="month"]').hidden = months;
   for (const k of ["pfrom", "pto"]) byId("breakdown-settings").querySelector(`[data-setting="${k}"]`).hidden = !months;
+  sync(); // after the settings in view are known: the phone summary names only those
   const period = shown();
   byId("breakdown-title").textContent = months
     ? `${view.startName(idx, state.from)}: ${view.RATES[state.rate]} by month`

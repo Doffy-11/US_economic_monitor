@@ -56,6 +56,7 @@ export function watchBox(scroller, after = () => {}) {
  * on a column edge, scrolls a column at a time, and opens at the newest month. */
 // the name column narrows (names wrap) before months are dropped: 12 months fit at 1280 px
 const NAME_MIN = 110;
+const NAME_MIN_NESTED = 176; // the Breakdown: names are indented by level
 export function fitMonths(table, months) {
   const scroller = table.closest(".breakdown-scroll");
   scroller.style.scrollPaddingLeft = "";
@@ -69,7 +70,7 @@ export function fitMonths(table, months) {
   const step = table.tHead.querySelector("th.month")?.offsetWidth ?? 0;
   if (step) { // phones hide the older months: the table then fits as it is
     const room = scroller.clientWidth;
-    const fit = Math.max(1, Math.min(cols, Math.floor((room - NAME_MIN) / step)));
+    const fit = Math.max(1, Math.min(cols, Math.floor((room - (table.id === "breakdown-table" ? NAME_MIN_NESTED : NAME_MIN)) / step)));
     const name = room - fit * step;
     table.style.setProperty("--name", `${name}px`);
     scroller.style.scrollPaddingLeft = `${name}px`;

@@ -287,6 +287,7 @@ function resultRows() {
     return [row("Your measure (loading)", {}, "yours"), row(core.name, core.rate)];
   }
   const mine = alt.custom(customData, state.outs).rate;
+  if (KEYS.every((k) => mine[k] === null)) return [row("Your measure: every category is left out, so there is nothing to measure", mine, "yours"), row(core.name, core.rate)];
   // the difference from core PCE, in percentage points, from full precision and rounded once
   const diff = alt.difference(mine, core.rate);
   const diffRow = el("tr", { class: "diff" }, el("th", { scope: "row", class: "cat", text: "Difference from core PCE, pp" }),
