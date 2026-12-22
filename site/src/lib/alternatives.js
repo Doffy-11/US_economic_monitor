@@ -121,7 +121,9 @@ function draw() {
     if (!alt.structural(why)) missing.set(why, [...(missing.get(why) ?? []), `${r.name} ${alt.RATES[k]} ${month(m)}`]);
     return el("span", { title: why, text: "–" });
   };
-  const cell = (r, m, k, v, cls) => el("td", { class: cls }, v === null || v === undefined ? note(r, m, k) : fmt(v, k));
+  // a level (expectation, index, contribution) shows its own units; a rate is a percent
+  const text = (r, v, k) => (r.unit === "level" ? `${rate(v, r.digits ?? 1)}${r.unit_label === "%" ? "%" : ` ${r.unit_label}`}` : fmt(v, k));
+  const cell = (r, m, k, v, cls) => el("td", { class: cls }, v === null || v === undefined ? note(r, m, k) : text(r, v, k));
   head(months, period);
   const body = [];
   let group = null;
@@ -149,7 +151,8 @@ function draw() {
     }
     const pick = el("button", { type: "button", class: "pick", text: r.name, "aria-pressed": String(state.row === r.id) });
     pick.addEventListener("click", () => choose(r.id));
-    const name = el("th", { scope: "row", class: "cat" }, el("div", { class: "measure" }, pick, el("span", { class: "explain", text: r.explain })));
+    const credit = r.publisher ? [el("span", { class: "credit", text: `${data.publishers?.[r.publisher] ?? ""}${r.status === "stale" ? ` · last good data, retrieved ${r.retrieved}` : ""}` })] : [];
+    const name = el("th", { scope: "row", class: "cat" }, el("div", { class: "measure" }, pick, el("span", { class: "explain", text: r.explain }), ...credit));
     const tr = el("tr", { class: state.row === r.id ? "chosen" : "", "data-id": r.id }, name);
     if (months) {
       const values = alt.monthValues(history, r.id, key, period);
@@ -303,14 +306,18 @@ function drawPanel() {
   const keys = row.only ? [row.only] : KEYS;
   byId("alt-detail-facts").replaceChildren(
     el("dt", { text: "Latest month" }), el("dd", { text: row.as_of ? month(row.as_of) : "–" }),
-    ...keys.flatMap((k) => [el("dt", { text: row.frequency === "quarterly" && k === "3m" ? "q/q ann." : alt.RATES[k] }), el("dd", { text: row.rate[k] === null ? "–" : `${fmt(row.rate[k], k)}%` })]));
+    ...keys.flatMap((k) => [el("dt", { text: row.unit === "level" ? `Value (${row.unit_label})` : row.frequency === "quarterly" && k === "3m" ? "q/q ann." : alt.RATES[k] }),
+      el("dd", { text: row.rate[k] === null ? "–" : row.unit === "level" ? `${rate(row.rate[k], row.digits ?? 1)}${row.unit_label === "%" ? "%" : ` ${row.unit_label}`}` : `${fmt(row.rate[k], k)}%` })]));
   for (const b of document.querySelectorAll("#alt-rates button")) {
     b.setAttribute("aria-pressed", String(b.value === rateKey));
     b.disabled = Boolean(row.only && b.value !== row.only) || (row.frequency === "quarterly" && b.value === "mm");
   }
   for (const b of document.querySelectorAll("#alt-ranges button")) b.setAttribute("aria-pressed", String(b.value === range));
   byId("alt-detail-compare").value = state.compare;
-  byId("alt-detail-source").textContent = `${row.source}.`;
+  // a Bank's or Treasury's series: its credit, as its terms ask, and the date it was read
+  byId("alt-detail-source").textContent = row.credit
+    ? `${row.credit}. Retrieved ${row.retrieved}${row.status === "stale" ? "; the source could not be read on the last update, so these are the last good data" : ""}. Not under this site's CC BY license.`
+    : `${row.source}.`;
   if (!history) {
     byId("alt-detail-chart").textContent = "Loading…";
     load("pce-alternatives-history.json").then((h) => { history = h; drawPanel(); });
@@ -321,8 +328,10 @@ function drawPanel() {
   const other = state.compare === "core" && row.id !== "core" ? core : null;
   const model = panel(data, row, h(row.id), { ...state, rate: rateKey }, range, other, other ? h("core") : null);
   // a share is not a rate: no 2% line
-  if (row.unit === "share") Object.assign(model, { reference: null, referenceLabel: "" });
-  byId("alt-detail-note").hidden = row.unit === "share";
+  // the 2% line is for percent rates and expectations, not shares, indexes or contributions
+  const noLine = row.unit === "share" || (row.unit === "level" && row.unit_label !== "%");
+  if (noLine) Object.assign(model, { reference: null, referenceLabel: "" });
+  byId("alt-detail-note").hidden = noLine;
   drawSeries(byId("alt-detail-chart"), byId("alt-detail-key"), model);
 }
 for (const b of document.querySelectorAll("#alt-rates button")) {

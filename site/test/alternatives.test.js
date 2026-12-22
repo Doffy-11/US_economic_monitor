@@ -42,9 +42,8 @@ test("a Less: line enters with a negative share", () => {
 });
 
 test("every measure in its section and group; empty sections hidden; a column heading sorts, fastest first", () => {
-  assert.equal(alt.rows(data).length, 79);
-  assert.deepEqual(alt.sections(data).map((x) => x.label), ["PCE", "CPI", "Producer and import prices"]);
-  assert.ok(!alt.sections(data).some((x) => x.id === "expectations" || x.id === "fed"));
+  assert.equal(alt.rows(data).length, 101);
+  assert.deepEqual(alt.sections(data).map((x) => x.label), ["PCE", "CPI", "Producer and import prices", "Expectations", "Fed measures"]);
   assert.deepEqual(Object.values(alt.RATES), ["m/m", "3m ann.", "6m ann.", "y/y"]);
   assert.deepEqual(alt.sorted(data, "groups").map((r) => r.id), alt.rows(data).map((r) => r.id));
   for (const key of Object.keys(alt.RATES)) {
@@ -57,10 +56,10 @@ test("every measure in its section and group; empty sections hidden; a column he
 test("the CSV holds the rows in the order shown, at all four rates, with source and release", () => {
   const shown = alt.sorted(data, "3m");
   const t = alt.table(data, shown, { release: "2026-11-25" });
-  assert.deepEqual(t.columns, ["group", "measure", "explanation", "m/m", "3m ann.", "6m ann.", "y/y", "month", "source", "release"]);
+  assert.deepEqual(t.columns, ["group", "measure", "explanation", "m/m", "3m ann.", "6m ann.", "y/y", "month", "source", "release", "units", "credit (third-party data, not under our CC BY license)"]);
   assert.deepEqual(t.rows.map((r) => r[1]), shown.map((r) => r.name));
   assert.deepEqual(t.rows[0].slice(3, 7), Object.keys(alt.RATES).map((k) => shown[0].rate[k]));
-  assert.equal(t.rows[0].at(-1), "2026-11-25");
+  assert.equal(t.rows[0][t.columns.indexOf("release")], "2026-11-25");
 });
 
 test("the median and trimmed mean say they cover all of PCE, and the trims are the Dallas Fed's", () => {
@@ -151,4 +150,29 @@ test("only gaps in the data are listed under the table", () => {
   assert.equal(alt.structural("needs Oct 2025, not published"), false);
   assert.match(row("cpi_median").source, /BLS CPI components/);
   assert.match(row("median").source, /BEA PCE components/);
+});
+
+test("Bank and Treasury rows: as published, with units, credit and retrieval date, and a reason for each empty column", () => {
+  const dallas = row("dallas_trimmed");
+  assert.equal(dallas.group, "middle");
+  assert.match(dallas.credit, /^Source: Federal Reserve Bank of Dallas/);
+  assert.equal(dallas.rate.mm, null);
+  assert.equal(alt.reason(dallas, dallas.as_of, "mm", {}, (m) => m), "not in the source's data");
+  assert.equal(dallas.average, null);
+  const sce = row("ny_sce_1y");
+  assert.equal(sce.unit, "level");
+  assert.equal(sce.unit_label, "%");
+  assert.match(sce.credit, /Survey of Consumer Expectations, © 2013-2026 Federal Reserve Bank of New York \(FRBNY\).*disclaims any responsibility/);
+  assert.equal(alt.reason(sce, sce.as_of, "3m", {}, (m) => m), "a level (%), not a rate: shown in the last column");
+  assert.ok(alt.structural(alt.reason(sce, sce.as_of, "3m", {}, (m) => m)));
+  assert.equal(row("sf_ismi").unit_label, "index");
+  assert.equal(row("sf_supply_core").unit_label, "pp");
+  assert.match(row("be5y5y").credit, /Treasury.*our calculation/);
+  for (const r of alt.rows(data).filter((x) => x.credit)) {
+    assert.ok(r.retrieved && r.status === "ok" && r.page.startsWith("https://"), r.id);
+    assert.doesNotMatch(r.page, /stlouisfed|fred/i, r.id);
+  }
+  const t = alt.table(data, [sce], {});
+  assert.equal(t.rows[0].at(-1), sce.credit);
+  assert.equal(t.rows[0].at(-2), "%");
 });

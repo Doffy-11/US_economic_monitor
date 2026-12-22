@@ -434,3 +434,4 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 10px; }
 /* All measures: section headings (PCE, CPI, producer and import prices) open and close */
 .alt-table tr.section-row th { padding: var(--s-5) 0 var(--s-2); text-align: left; font: 600 var(--t-body)/24px var(--sans); color: var(--ink); border-bottom: 2px solid var(--line); }
 .alt-table tr.section-row .cat-inner { align-items: center; }
+.alt-table .credit { font-size: 12px; line-height: 16px; color: var(--muted); font-style: italic; }

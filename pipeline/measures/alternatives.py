@@ -8,6 +8,7 @@ same arithmetic, which the page's tests compare with the rows computed here.
 
 from pipeline.measures import pce_breakdown as pb
 from pipeline.measures.rates import change as rates_change
+from pipeline.measures import external as ext
 from pipeline.measures import trimmed as tm
 from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
@@ -75,7 +76,8 @@ def _bls(data: RawData, ids: dict) -> dict:
     return {h: {m: rates_change(year if h == 12 else short, m, h) for m in months} for h in HORIZONS}
 
 
-def compute(data: RawData, categories: dict, middle: dict, gauges: dict | None = None, spread: dict | None = None) -> dict:
+def compute(data: RawData, categories: dict, middle: dict, gauges: dict | None = None, spread: dict | None = None,
+            external: dict | None = None, licences: dict | None = None) -> dict:
     """{as_of, sections, groups: [{id, label, section, rows: [{id, name, explain, source, family,
     as_of, latest, average, history}]}]}. `middle`: our median and trimmed-mean series by name;
     `gauges`: the Underlying-gauge splits; `spread`: the breadth results."""
@@ -90,8 +92,18 @@ def compute(data: RawData, categories: dict, middle: dict, gauges: dict | None =
     for group in cfg["groups"]:
         rows = []
         for row in group["rows"]:
-            quarterly, only = False, None
-            if "line" in row:
+            quarterly, only, extra = False, None, {}
+            if "external" in row:
+                # a Bank or Treasury series, as published: no average or other derived number
+                found = (external or {}).get("series", {}).get(row["external"])
+                if not found:
+                    continue
+                src = external["sources"][found["source"]]
+                rates, only = ext.rates(found["months"])
+                extra = {"credit": licences[src["licence"]]["attribution"], "page": src["page"], "retrieved": src["retrieved"],
+                         "status": src["status"], "unit_label": row.get("unit", "%"), "digits": row.get("digits", 1),
+                         "publisher": found["source"]}
+            elif "line" in row:
                 rates = {h: {m: pb.as_rate(pb.cumulative(prices[row["line"]], m, h), h) for m in months} for h in HORIZONS}
             elif "base" in row:
                 rates = {h: {m: pb.as_rate(leave_out_change(prices, spending, row["base"], row["out"], m, h), h) for m in months} for h in HORIZONS}
@@ -117,8 +129,9 @@ def compute(data: RawData, categories: dict, middle: dict, gauges: dict | None =
             rows.append({k: row[k] for k in ("id", "name", "explain")}
                         | {"source": _source(row), "family": row.get("family", group.get("family", "pce")),
                            "frequency": "quarterly" if quarterly else "monthly", "only": only,
-                           "unit": "share" if only else "rate"}
-                        | _summary(rates, cfg["average_years"], quarterly))
+                           "unit": "level" if extra and only else "share" if only else "rate"}
+                        | _summary(rates, cfg["average_years"], quarterly) | extra
+                        | ({"average": None} if extra else {}))
         out["groups"].append({"id": group["id"], "label": group["label"], "section": group.get("section", "pce"), "rows": rows})
     return out
 
@@ -136,6 +149,8 @@ def _source(row: dict) -> str:
         return f"U.S. Bureau of Labor Statistics, series {ids['sa'] + ' (m/m, 3m, 6m) and ' if ids.get('sa') else ''}{ids['nsa']}{' (y/y)' if ids.get('sa') else ''}"
     if "bea_q" in row:
         return f"U.S. Bureau of Economic Analysis, Table {row['bea_q']['table'][1]}.{int(row['bea_q']['table'][2:4])}.{int(row['bea_q']['table'][4:])}, line {row['bea_q']['line']}"
+    if "external" in row:
+        return f"{row.get('publisher_name', 'Published by its source')}; shown as published"
     if "breadth" in row:
         return f"Our calculation from {'BLS' if row['breadth']['family'] == 'cpi' else 'BEA'} components (How widespread page)"
     agency = "BLS CPI" if row.get("trimmed", "").startswith("cpi") else "BEA PCE"

@@ -1619,6 +1619,7 @@ pce_alternatives:
       rows:
         - {id: median, trimmed: pce_median, name: "Median PCE, all items", explain: "Each month, the middle price change of all PCE spending, food and energy included."}
         - {id: trimmed, trimmed: pce_trimmed_mean, name: "Trimmed-mean PCE, all items", explain: "Each month, the average change of all PCE, food and energy included, without the extremes."}
+        - {id: dallas_trimmed, external: dallas_trimmed, family: dallas_fed, publisher_name: "Federal Reserve Bank of Dallas", name: "Trimmed-mean PCE, Dallas Fed", explain: "The Dallas Fed's own trimmed mean, as it publishes it: 6-month annualized and 12-month rates."}
     - id: pce_breadth
       section: pce
       family: pce
@@ -1725,6 +1726,57 @@ pce_alternatives:
       rows:
         - {id: gdp_price, bea_q: {table: T10104, line: 1}, name: GDP price index, explain: "Prices of everything produced in the United States."}
         - {id: domestic_purchases, bea_q: {table: T10604, line: 1}, name: Gross domestic purchases price index, explain: "Prices of everything bought by US residents, imports included."}
+    - id: expect_households
+      section: expectations
+      family: ny_fed_sce
+      label: Households (New York Fed)
+      rows:
+        - {id: ny_sce_1y, external: ny_sce_1y, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: Expected inflation one year ahead, explain: "Median expected inflation rate over the next 12 months, in percent."}
+        - {id: ny_sce_3y, external: ny_sce_3y, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: Expected inflation three years ahead, explain: "Median expected inflation rate over the 12 months starting two years ahead, in percent."}
+        - {id: ny_sce_5y, external: ny_sce_5y, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: Expected inflation five years ahead, explain: "Median expected inflation rate over the 12 months starting four years ahead, in percent."}
+    - id: expect_firms
+      section: expectations
+      family: atlanta_fed
+      label: Firms (Atlanta Fed)
+      rows:
+        - {id: atl_bie, external: atl_bie, publisher_name: "Federal Reserve Bank of Atlanta, Business Inflation Expectations", name: Firms' expected unit cost growth, explain: "Firms' mean expected change in their unit costs over the next 12 months, in percent."}
+    - id: expect_markets
+      section: expectations
+      family: treasury
+      label: Markets (Treasury yields)
+      rows:
+        - {id: be5, external: treasury_be5, publisher_name: "U.S. Department of the Treasury; breakeven is our calculation", name: 5-year breakeven inflation, explain: "5-year nominal Treasury yield less the 5-year TIPS yield, monthly average, in percent."}
+        - {id: be10, external: treasury_be10, publisher_name: "U.S. Department of the Treasury; breakeven is our calculation", name: 10-year breakeven inflation, explain: "10-year nominal Treasury yield less the 10-year TIPS yield, monthly average, in percent."}
+        - {id: be5y5y, external: treasury_5y5y, publisher_name: "U.S. Department of the Treasury; forward rate is our calculation", name: "5-year, 5-year forward breakeven", explain: "Breakeven inflation for the five years that start five years from now, monthly average."}
+    - id: sf_fed
+      section: fed
+      family: sf_fed
+      label: San Francisco Fed
+      rows:
+        - {id: sf_cyclical, external: sf_cyclical, publisher_name: "Federal Reserve Bank of San Francisco", name: Cyclical core PCE, explain: "Core PCE categories whose prices move with the business cycle, y/y."}
+        - {id: sf_acyclical, external: sf_acyclical, publisher_name: "Federal Reserve Bank of San Francisco", name: Acyclical core PCE, explain: "Core PCE categories whose prices do not move with the business cycle, y/y."}
+        - {id: sf_supply_headline, external: sf_supply_headline, unit: "pp", publisher_name: "Federal Reserve Bank of San Francisco", name: "Supply-driven PCE inflation", explain: "Contribution of supply-driven categories to PCE y/y, in percentage points."}
+        - {id: sf_demand_headline, external: sf_demand_headline, unit: "pp", publisher_name: "Federal Reserve Bank of San Francisco", name: "Demand-driven PCE inflation", explain: "Contribution of demand-driven categories to PCE y/y, in percentage points."}
+        - {id: sf_ambiguous_headline, external: sf_ambiguous_headline, unit: "pp", publisher_name: "Federal Reserve Bank of San Francisco", name: "Ambiguous PCE inflation", explain: "Contribution of categories neither clearly supply- nor demand-driven, in percentage points."}
+        - {id: sf_supply_core, external: sf_supply_core, unit: "pp", publisher_name: "Federal Reserve Bank of San Francisco", name: "Supply-driven core PCE inflation", explain: "Contribution of supply-driven categories to core PCE y/y, in percentage points."}
+        - {id: sf_demand_core, external: sf_demand_core, unit: "pp", publisher_name: "Federal Reserve Bank of San Francisco", name: "Demand-driven core PCE inflation", explain: "Contribution of demand-driven categories to core PCE y/y, in percentage points."}
+        - {id: sf_ambiguous_core, external: sf_ambiguous_core, unit: "pp", publisher_name: "Federal Reserve Bank of San Francisco", name: "Ambiguous core PCE inflation", explain: "Contribution of ambiguous categories to core PCE y/y, in percentage points."}
+        - {id: sf_ismi, external: sf_ismi, unit: "index", digits: 2, publisher_name: "Federal Reserve Bank of San Francisco", name: Inflation Shock Momentum Index, explain: "Spending-weighted share of categories with rising price momentum, less those with falling."}
+    - id: ny_fed
+      section: fed
+      family: ny_fed
+      label: New York Fed
+      rows:
+        - {id: ny_mct, external: ny_mct, publisher_name: "Federal Reserve Bank of New York", name: Multivariate Core Trend inflation, explain: "The New York Fed's estimate of persistent PCE inflation, in percent."}
+    - id: atlanta_fed
+      section: fed
+      family: atlanta_fed
+      label: Atlanta Fed
+      rows:
+        - {id: atl_sticky, external: atl_sticky, publisher_name: "Federal Reserve Bank of Atlanta", name: Sticky-price CPI, explain: "CPI items whose prices change slowly: 3-month annualized and 12-month rates."}
+        - {id: atl_core_sticky, external: atl_core_sticky, publisher_name: "Federal Reserve Bank of Atlanta", name: Core sticky-price CPI, explain: "The same, without food and energy."}
+        - {id: atl_flexible, external: atl_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: Flexible-price CPI, explain: "CPI items whose prices change often: 3-month annualized and 12-month rates."}
+        - {id: atl_core_flexible, external: atl_core_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: Core flexible-price CPI, explain: "The same, without food and energy."}
   # Make your own: published aggregates used as the starting point when food, energy or both
   # are left out, so that leaving nothing out gives published PCE exactly.
   custom_bases: {"": 1, "73": 372, "371": 373, "73,371": 374}

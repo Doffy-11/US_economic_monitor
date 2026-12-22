@@ -295,6 +295,32 @@ and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's ra
   The page's tests compare it with the pipeline for core excluding housing, health care and
   both, and for the published starting points.
 
+## Federal Reserve Bank and Treasury series
+
+Shown on All measures under each publisher's terms (`config/sources.yaml`, `licences`), with the
+credit those terms ask for, and outside this site's CC BY license. Each file is fetched from the
+publisher's own site, never from FRED, kept as received in `data/raw/<source>/<date>/`, and read
+by `pipeline/fetch/external.py`:
+
+- Dallas Fed trimmed mean PCE (6-month annualized and 12-month), beside our own trimmed mean.
+- San Francisco Fed: cyclical and acyclical core PCE (y/y); supply-driven, demand-driven and
+  ambiguous contributions to headline and core PCE y/y (percentage points); the Inflation Shock
+  Momentum Index.
+- New York Fed: Multivariate Core Trend inflation (the estimate, not its band); Survey of Consumer
+  Expectations, median expected inflation 1, 3 and 5 years ahead.
+- Atlanta Fed: sticky, core sticky, flexible and core flexible CPI (3-month annualized and
+  12-month); Business Inflation Expectations, firms' mean expected unit cost growth over the next
+  12 months (converted from a fraction to percent).
+- Treasury: 5- and 10-year breakeven inflation (par nominal yield less par real yield) and the
+  5-year, 5-year forward rate, ((1 + b10)^10 / (1 + b5)^5)^(1/5) − 1, each day, then averaged over
+  the month. No 1-year breakeven: the real yield curve starts at 5 years.
+
+Rates sit in the matching columns (3m ann., 6m ann., y/y); levels (expectations, indexes,
+contributions) sit in the last column with their own units. No average or other number is derived
+from these series, and none enters our own calculations; a test checks that our measures are the
+same with or without them. If a source cannot be read or its file has changed, its last good data
+stay, marked with the date they were retrieved, and the BLS and BEA update goes on.
+
 ## Words on the page
 
 Rates show one decimal, except m/m, which shows two (monthly changes are small). Every number is

@@ -30,7 +30,8 @@ def read_manifest(path: Path) -> dict[str, dict]:
 
 def build(raw: Path, manifest: Path, out: Path, name: str) -> Path | None:
     known, new = read_manifest(manifest), []
-    for path in sorted(raw.glob("*/*/*.json")):
+    # BLS and BEA responses (.json, with a .meta sidecar) and the Bank and Treasury files as received
+    for path in sorted(p for p in raw.glob("*/*/*") if p.is_file() and p.suffix != ".meta" and not p.name.startswith(".")):
         relative = path.relative_to(raw).as_posix()
         source, day, _ = relative.split("/")
         digest = sha256(path)
@@ -47,7 +48,8 @@ def build(raw: Path, manifest: Path, out: Path, name: str) -> Path | None:
     with tarfile.open(archive, "x:gz") as tar:
         for path in new:
             for item in (path, path.with_suffix(".meta")):
-                tar.add(item, arcname=item.relative_to(raw).as_posix())
+                if item.exists():
+                    tar.add(item, arcname=item.relative_to(raw).as_posix())
     write(manifest, to_csv(FIELDS, [[row[f] for f in FIELDS] for _, row in sorted(known.items())]))
     return archive
 
