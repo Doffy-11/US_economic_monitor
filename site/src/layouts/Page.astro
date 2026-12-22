@@ -4,7 +4,7 @@ import ThemeScript from "../components/ThemeScript.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/page.css";
-import { readJson } from "../lib/data.js";
+import { noindex, readJson } from "../lib/data.js";
 import { day, month } from "../lib/format.js";
 import { groups } from "../lib/topics.js";
 
@@ -19,7 +19,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
+    {noindex() && <meta name="robots" content="noindex" />}
     <meta name="description" content={description} />
     <link rel="icon" href="data:," />
     <ThemeScript />

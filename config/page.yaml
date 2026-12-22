@@ -6,6 +6,9 @@ disclaimer: "Views are my own and do not represent the Bank of Canada."
 # Custom domain for GitHub Pages, for example inflation.example.com. Empty until chosen: the
 # site is then built for https://doffy-11.github.io/US_inflation_monitor/.
 domain:
+# Ask search engines not to index the site (a robots "noindex" tag on every page). On for the
+# quiet launch, while the site is reviewed online; set to false to let it be indexed.
+noindex: true
 goal_percent: 2                 # Federal Reserve goal, defined for headline PCE inflation
 moved:
   marker_points: 0.02           # solid dot: outside the prior range and further than this from average
