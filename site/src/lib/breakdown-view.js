@@ -178,7 +178,7 @@ export function table(data, rows, s, meta = {}) {
     name: `pce-breakdown-${s.from}-${s.rate}-${s.bar}-${s.layout}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     columns: ["row", "BEA line", "category", "level", `share of PCE at start of ${RATES[s.rate]} window, %`, `${RATES[s.rate]}`, `${BARS[s.bar]}, pp`, "month", "source", "release"],
     rows: rows.map(({ row, level }) => [row.id, row.line ?? "", row.name, level, shareValue(row, s), rateValue(row, s), barValue(row, s),
-      data.as_of, source, meta.release ?? ""]),
+      meta.month ?? data.as_of, source, meta.release ?? ""]),
   };
 }
 
@@ -226,5 +226,59 @@ export function panel(data, row, history, s, range, other = null, otherHistory =
     from,
     points: pick(history),
     compare: other && otherHistory ? { name: other.name, points: pick(otherHistory) } : null,
+  };
+}
+
+/* ---- Months: any past month for the bars, any period of up to twelve months for By month ---- */
+
+const SPAN = { mm: 1, "3m": 3, "6m": 6, yy: 12 };
+
+/**
+ * The rows at a past month, rebuilt from the history file (rates and the share of PCE spending
+ * by month): the rate, the share at the start of each window, the contribution (that share times
+ * the rate) and its change from the month before, for every rate. The same arithmetic as the
+ * pipeline; tests compare the two.
+ */
+export function atMonth(rows, history, month) {
+  const i = history.months.indexOf(month);
+  return rows.map((r) => {
+    const h = history.rows[r.id];
+    if (!h || i < 0) return r;
+    const at = (k, j) => (j >= 0 ? (h[k][j] ?? null) : null);
+    const contribution = (k, j) => {
+      const rate = at(k, j);
+      const share = at("share", j - SPAN[k]);
+      return rate === null || share === null ? null : (share * rate) / 100;
+    };
+    const out = { ...r, share: at("share", i), rate: {}, share_start: {}, contribution: {}, change: {} };
+    for (const k of Object.keys(SPAN)) {
+      out.rate[k] = at(k, i);
+      out.share_start[k] = at("share", i - SPAN[k]);
+      out.contribution[k] = contribution(k, i);
+      const before = contribution(k, i - 1);
+      out.change[k] = out.contribution[k] === null || before === null ? null : out.contribution[k] - before;
+    }
+    return out;
+  });
+}
+
+/** The months "By month" shows: from `from` to `to`, oldest first, at most twelve (the latest
+ * twelve of a longer period); `months` lists every month available. */
+export function monthRange(months, from, to) {
+  let [a, b] = [from, to].map((m) => months.indexOf(m));
+  if (b < 0) b = months.length - 1;
+  if (a < 0) a = b - MAX_MONTHS + 1;
+  if (a > b) [a, b] = [b, a];
+  a = Math.max(a, b - MAX_MONTHS + 1, 0);
+  return months.slice(a, b + 1);
+}
+
+/** "Download this view" for By month: one row per category, one column per month shown. */
+export function monthsTable(data, rows, s, shown, values, meta = {}) {
+  const source = `U.S. Bureau of Economic Analysis, Tables ${data.tables.prices} and ${data.tables.spending}; our calculation`;
+  return {
+    name: `pce-breakdown-${s.from}-${s.rate}-${shown[0]}-to-${shown.at(-1)}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    columns: ["row", "BEA line", "category", "level", ...shown.map((m) => `${RATES[s.rate]} ${m}`), "source", "release"],
+    rows: rows.map(({ row, level }) => [row.id, row.line ?? "", row.name, level, ...values(row.id), source, meta.release ?? ""]),
   };
 }

@@ -1511,6 +1511,8 @@ pce_breakdown:
 # BEA Table 2.4.4U (prices) and 2.4.5U (spending). "out" rows take lines out of `base` by
 # spending share at the start of each window; "trimmed" rows use our median and trimmed mean.
 pce_alternatives:
+  # The optional "2016-2019 average" column: the mean y/y over every month of these years.
+  average_years: [2016, 2019]
   groups:
     - id: published
       label: Published by BEA

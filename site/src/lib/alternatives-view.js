@@ -6,9 +6,15 @@
 
 // table columns, left to right; the panel chooses its rate among the same four
 export const RATES = { mm: "m/m", "3m": "3m ann.", "6m": "6m ann.", yy: "y/y" };
+export const VIEWS = { rates: "Rates", months: "By month" };
+export const MONTH_RATES = { yy: "y/y", mm: "m/m" };
+export const SORTS = { groups: "By group", release: "Latest release first" };
 export const SETTINGS = {
+  view: { name: "alt-view", values: Object.keys(VIEWS), fallback: "rates" },
+  mrate: { name: "alt-mrate", values: Object.keys(MONTH_RATES), fallback: "yy" },
   rate: { name: "alt-rate", values: Object.keys(RATES), fallback: "yy" },
-  sort: { name: "alt-sort", values: ["groups", ...Object.keys(RATES)], fallback: "groups" },
+  sort: { name: "alt-sort", values: [...Object.keys(SORTS), ...Object.keys(RATES)], fallback: "groups" },
+  avg: { name: "alt-avg", values: ["off", "on"], fallback: "off" },
   compare: { name: "alt-compare", values: ["none", "core"], fallback: "none" },
 };
 const ANNUALIZED = { 3: true, 6: true };
@@ -55,18 +61,65 @@ export function custom(customData, outs) {
 /** Every row, with its group, in page order. */
 export const rows = (data) => data.groups.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.id, groupLabel: g.label })));
 
-/** Rows in the chosen order: grouped as published, or fastest first at one rate. */
-export function sorted(data, sort) {
-  const all = rows(data);
-  if (sort === "groups") return all;
-  return [...all].sort((a, b) => (b.rate[sort] ?? -Infinity) - (a.rate[sort] ?? -Infinity));
+/** Rows in the chosen order: grouped as published; by latest release (the most recently
+ * released index first, groups kept in order within it); or fastest first at one rate.
+ * `list` defaults to the latest month's rows; `released` is release.json's dates by family. */
+export function sorted(data, sort, list = rows(data), released = {}) {
+  if (sort === "groups") return list;
+  if (sort === "release") {
+    const date = (r) => released[r.family ?? "pce"] ?? "";
+    return list.map((r, i) => [r, i]).sort(([a, i], [b, j]) => (date(b) < date(a) ? -1 : date(b) > date(a) ? 1 : i - j)).map(([r]) => r);
+  }
+  return [...list].sort((a, b) => (b.rate[sort] ?? -Infinity) - (a.rate[sort] ?? -Infinity));
 }
 
-/** "Download this view": the rows in the order shown, at all four rates, with source and release. */
+/** Every measure at one month, from the history file (`history.rows[id][rate][i]`). */
+export function atMonth(data, history, month) {
+  const i = history.months.indexOf(month);
+  return rows(data).map((r) => ({ ...r, rate: Object.fromEntries(Object.keys(RATES).map((k) => [k, i < 0 ? null : (history.rows[r.id]?.[k]?.[i] ?? null)])) }));
+}
+
+/** One measure's values over some months, at one rate. */
+export const monthValues = (history, id, key, months) => months.map((m) => {
+  const i = history.months.indexOf(m);
+  return i < 0 ? null : (history.rows[id]?.[key]?.[i] ?? null);
+});
+
+const MONTHS_BACK = { mm: 1, "3m": 3, "6m": 6, yy: 12 };
+const back = (key, by) => {
+  const t = Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) - 1 - by;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
+};
+/**
+ * Why a value is missing, in a few words: the month was never published, or the rate needs a
+ * month that was not ("needs Oct 2025, not published"), or the series starts later.
+ * `unpublished` is release.json's {family: {month: reason}}; `name(month)` formats a month.
+ */
+export function reason(row, month, key, unpublished, name, first = null) {
+  const gaps = unpublished?.[row.family ?? "pce"] ?? {};
+  if (gaps[month]) return `${name(month)} not published`;
+  const needed = back(month, MONTHS_BACK[key]);
+  if (gaps[needed]) return `needs ${name(needed)}, not published`;
+  if (first && month < first) return "before the series starts";
+  return "not available";
+}
+
+/** "Download this view" for Rates: the rows in the order shown, at all four rates for the month
+ * chosen, the 2016-2019 average when shown, with source and release. */
 export function table(data, shown, meta = {}) {
+  const avg = meta.avg ? [`average y/y ${data.average_years.join("-")}`] : [];
   return {
-    name: "alternative-measures",
-    columns: ["group", "measure", "explanation", ...Object.values(RATES), "month", "source", "release"],
-    rows: shown.map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), data.as_of, r.source, meta.release ?? ""]),
+    name: `all-measures-${meta.month ?? data.as_of}`,
+    columns: ["group", "measure", "explanation", ...Object.values(RATES), ...avg, "month", "source", "release"],
+    rows: shown.map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), ...(meta.avg ? [r.average] : []), meta.month ?? data.as_of, r.source, meta.release ?? ""]),
+  };
+}
+
+/** "Download this view" for By month: one row per measure, one column per month. */
+export function monthsTable(shown, key, months, values, meta = {}) {
+  return {
+    name: `all-measures-${key}-${months[0]}-to-${months.at(-1)}`,
+    columns: ["group", "measure", ...months.map((m) => `${MONTH_RATES[key]} ${m}`), "source", "release"],
+    rows: shown.map((r) => [r.groupLabel, r.name, ...values(r.id), r.source, meta.release ?? ""]),
   };
 }

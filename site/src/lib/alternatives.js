@@ -2,10 +2,11 @@
 // Every rate shown comes from the pipeline, except "Your measure", which uses the pipeline's
 // own arithmetic on its inputs (lib/alternatives-view.js; tested against the pipeline).
 import { register } from "./csv.js";
-import { rateOf } from "./format.js";
+import { month, rateOf, shortMonth } from "./format.js";
+import { toolbar } from "./toolbar.js";
 import * as url from "./url.js";
 import * as alt from "./alternatives-view.js";
-import { RANGES, defaultRange, panel } from "./breakdown-view.js";
+import { RANGES, defaultRange, monthRange, panel } from "./breakdown-view.js";
 import { drawSeries } from "./series-panel.js";
 
 const data = JSON.parse(document.getElementById("alt-data").textContent);
@@ -47,39 +48,114 @@ function save() {
   url.set("alt-out", [...state.outs].join("."), "");
 }
 
-/* ---- The table: grouped as published, or sorted by a column ---- */
+/* ---- The table: Rates for one month, or By month; grouped, by latest release, or by a column ---- */
+
+const isMonth = (v) => data.all_months.includes(v);
+state.month = url.get("alt-month", isMonth, data.as_of);
+state.pto = url.get("alt-to", isMonth, data.as_of);
+state.pfrom = url.get("alt-from", isMonth, monthRange(data.all_months, null, state.pto)[0]);
+const saveMonths = () => {
+  url.set("alt-month", state.month, data.as_of);
+  url.set("alt-to", state.pto, data.as_of);
+  url.set("alt-from", state.pfrom, monthRange(data.all_months, null, state.pto)[0]);
+};
+const firstMonth = (id) => {
+  if (!history) return null;
+  const k = history.rows[id]?.yy ?? [];
+  const i = k.findIndex((v) => v !== null);
+  return i < 0 ? null : history.months[i];
+};
+const needHistory = () => {
+  if (history) return false;
+  load("pce-alternatives-history.json").then((h) => { history = h; draw(); });
+  return true;
+};
+
+function head(months, period) {
+  const cells = [el("th", { scope: "col", class: "cat", text: "Measure" })];
+  if (months) period.forEach((m, i) => cells.push(el("th", { scope: "col", class: `num month${i < period.length - 3 ? " wide" : ""}`, text: shortMonth(m) })));
+  else {
+    for (const k of KEYS) {
+      const b = el("button", { type: "button", class: "sort", value: k, text: alt.RATES[k] });
+      b.addEventListener("click", () => {
+        state.sort = state.sort === k ? "groups" : k;
+        draw();
+      });
+      cells.push(el("th", { scope: "col", class: `num${k === "mm" ? " wide" : ""}`, "aria-sort": state.sort === k ? "descending" : "none" }, b));
+    }
+    if (state.avg === "on") cells.push(el("th", { scope: "col", class: "num wide", text: `${data.average_years.join("–")} avg.` }));
+  }
+  byId("alt-table").tHead.replaceChildren(el("tr", {}, ...cells));
+}
 
 function draw() {
+  const months = state.view === "months";
+  const period = monthRange(data.all_months, state.pfrom, state.pto);
+  [state.pfrom, state.pto] = [period[0], period.at(-1)];
   save();
-  const shown = alt.sorted(data, state.sort);
+  saveMonths();
+  const settings = byId("alt-settings");
+  settings.querySelector('[data-setting="month"]').hidden = months;
+  for (const k of ["pfrom", "pto", "mrate"]) settings.querySelector(`[data-setting="${k}"]`).hidden = !months;
+  settings.querySelector('[data-setting="avg"]').hidden = months;
+  sync();
+  // the latest month comes with the page; other months and By month need the history
+  const past = months || state.month !== data.as_of;
+  if (past && needHistory()) {
+    byId("alt-count").textContent = "Loading the months…";
+    return;
+  }
+  const list = past && !months ? alt.atMonth(data, history, state.month) : alt.rows(data);
+  const shown = alt.sorted(data, state.sort, list, data.released);
+  const key = months ? state.mrate : null;
+  const missing = new Map(); // reason -> cells
+  const note = (r, m, k) => {
+    const why = alt.reason(r, m, k, data.unpublished, month, firstMonth(r.id));
+    missing.set(why, [...(missing.get(why) ?? []), `${r.name} ${alt.RATES[k]} ${month(m)}`]);
+    return el("span", { title: why, text: "–" });
+  };
+  const cell = (r, m, k, v, cls) => el("td", { class: cls }, v === null || v === undefined ? note(r, m, k) : fmt(v, k));
+  head(months, period);
   const body = [];
   let group = null;
+  const span = months ? period.length + 1 : KEYS.length + 1 + (state.avg === "on" ? 1 : 0);
   for (const r of shown) {
     if (state.sort === "groups" && r.group !== group) {
       group = r.group;
-      body.push(el("tr", { class: "group-row" }, el("th", { scope: "colgroup", colspan: String(KEYS.length + 1), text: r.groupLabel })));
+      body.push(el("tr", { class: "group-row" }, el("th", { scope: "colgroup", colspan: String(span), text: r.groupLabel })));
     }
     const pick = el("button", { type: "button", class: "pick", text: r.name, "aria-pressed": String(state.row === r.id) });
     pick.addEventListener("click", () => choose(r.id));
     const name = el("th", { scope: "row", class: "cat" }, el("div", { class: "measure" }, pick, el("span", { class: "explain", text: r.explain })));
-    body.push(el("tr", { class: state.row === r.id ? "chosen" : "", "data-id": r.id }, name,
-      ...KEYS.map((k) => el("td", { class: `num${k === "mm" ? " wide" : ""}${k === state.sort ? " sorted" : ""}`, text: fmt(r.rate[k], k) }))));
+    const tr = el("tr", { class: state.row === r.id ? "chosen" : "", "data-id": r.id }, name);
+    if (months) {
+      const values = alt.monthValues(history, r.id, key, period);
+      period.forEach((m, i) => tr.append(cell(r, m, key, values[i], `num month${i < period.length - 3 ? " wide" : ""}`)));
+    } else {
+      for (const k of KEYS) tr.append(cell(r, state.month, k, r.rate[k], `num${k === "mm" ? " wide" : ""}${k === state.sort ? " sorted" : ""}`));
+      if (state.avg === "on") tr.append(el("td", { class: "num wide muted", text: fmt(r.average) }));
+    }
+    body.push(tr);
   }
   byId("alt-table").tBodies[0].replaceChildren(...body);
-  for (const th of byId("alt-table").tHead.querySelectorAll("th[aria-sort]")) {
-    th.setAttribute("aria-sort", th.querySelector("button").value === state.sort ? "descending" : "none");
-  }
+  // By month: the measure column stays in view, and the table opens at the newest month
+  byId("alt-table").classList.toggle("months", months);
+  const scroller = byId("alt-table").closest(".breakdown-scroll");
+  scroller.scrollLeft = months ? scroller.scrollWidth : 0;
+  // every dash says why, under the table
+  const box = byId("alt-missing");
+  box.hidden = !missing.size;
+  box.textContent = [...missing].map(([why, cells]) => `– ${why}: ${cells.length > 3 ? `${cells.slice(0, 3).join("; ")} and ${cells.length - 3} more` : cells.join("; ")}.`).join(" ");
   byId("alt-grouped").hidden = state.sort === "groups";
-  byId("alt-count").textContent = `${shown.length} measures${state.sort === "groups" ? "" : `, fastest ${alt.RATES[state.sort]} first`}.`;
-  register("alt-view", () => alt.table(data, shown, { release: data.release }));
+  const order = state.sort === "groups" ? "" : state.sort === "release" ? ", latest release first" : `, fastest ${alt.RATES[state.sort]} first`;
+  byId("alt-count").textContent = `${shown.length} measures${order}.`;
+  byId("alt-title").textContent = months ? `Inflation by month: ${alt.MONTH_RATES[key]}` : `Inflation, measured ${shown.length} ways: m/m, 3m ann., 6m ann. and y/y`;
+  byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}.` : `Percent, ${month(state.month)}. Choose a column heading to sort by it.`;
+  register("alt-view", () => (months
+    ? alt.monthsTable(shown, key, period, (id) => alt.monthValues(history, id, key, period), { release: data.release })
+    : alt.table(data, shown, { release: data.release, month: state.month, avg: state.avg === "on" })));
   drawOwn();
   if (state.row) drawPanel();
-}
-for (const b of byId("alt-table").tHead.querySelectorAll("button.sort")) {
-  b.addEventListener("click", () => {
-    state.sort = state.sort === b.value ? "groups" : b.value;
-    draw();
-  });
 }
 byId("alt-grouped").addEventListener("click", () => {
   state.sort = "groups";
@@ -242,6 +318,7 @@ byId("alt-copy").addEventListener("click", async (e) => {
   }
   setTimeout(() => (e.target.textContent = "Copy link"), 2000);
 });
+const sync = toolbar("alt-settings", state, () => draw());
 if (state.row) {
   panelNode.hidden = false;
   if (narrow()) panelNode.classList.add("overlay");

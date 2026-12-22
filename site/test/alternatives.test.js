@@ -75,3 +75,46 @@ test("no 2016–2019 normal is left in the data the pages read", () => {
   assert.ok(!("normal_months" in customData));
   assert.equal(data.goal, 2);
 });
+
+const altHistory = readJson("pce_alternatives_history.json");
+
+test("any month: values come from the history; the latest month equals the page's", () => {
+  const latest = alt.atMonth(data, altHistory, data.as_of);
+  for (const r of latest) {
+    const page = row(r.id);
+    for (const k of Object.keys(alt.RATES)) assert.ok(page.rate[k] === null ? r.rate[k] === null : Math.abs(r.rate[k] - page.rate[k]) <= 5.1e-4, `${r.id} ${k}`);
+  }
+  const older = alt.atMonth(data, altHistory, "2020-04");
+  const i = altHistory.months.indexOf("2020-04");
+  assert.equal(older.find((r) => r.id === "core").rate.yy, altHistory.rows.core.yy[i]);
+  assert.deepEqual(alt.monthValues(altHistory, "pce", "mm", ["2020-03", "2020-04"]), [altHistory.rows.pce.mm[i - 1], altHistory.rows.pce.mm[i]]);
+});
+
+test("sorting: by group, by latest release (most recent index first), by a column", () => {
+  const list = [{ id: "a", family: "pce", rate: { yy: 1 } }, { id: "b", family: "cpi", rate: { yy: 3 } }, { id: "c", family: "pce", rate: { yy: 2 } }];
+  const released = { pce: "2026-11-25", cpi: "2026-12-10" };
+  assert.deepEqual(alt.sorted(data, "groups", list).map((r) => r.id), ["a", "b", "c"]);
+  assert.deepEqual(alt.sorted(data, "release", list, released).map((r) => r.id), ["b", "a", "c"]);
+  assert.deepEqual(alt.sorted(data, "yy", list).map((r) => r.id), ["b", "c", "a"]);
+});
+
+test("a missing value says why", () => {
+  const name = (m) => ({ "2025-10": "Oct 2025", "2026-10": "Oct 2026" })[m] ?? m;
+  const unpublished = { cpi: { "2025-10": "Not published" } };
+  const cpi = { family: "cpi" };
+  assert.equal(alt.reason(cpi, "2025-10", "mm", unpublished, name), "Oct 2025 not published");
+  assert.equal(alt.reason(cpi, "2026-10", "yy", unpublished, name), "needs Oct 2025, not published");
+  assert.equal(alt.reason({ family: "pce" }, "2000-01", "yy", unpublished, name, "2008-01"), "before the series starts");
+});
+
+test("the CSV holds the month chosen, the average when shown, and By month's months", () => {
+  const shown = alt.atMonth(data, altHistory, "2024-06");
+  const t = alt.table(data, shown, { release: "r", month: "2024-06", avg: true });
+  assert.equal(t.name, "all-measures-2024-06");
+  assert.deepEqual(t.columns.slice(3, 9), ["m/m", "3m ann.", "6m ann.", "y/y", "average y/y 2016-2019", "month"]);
+  assert.equal(t.rows[0][7], row(shown[0].id).average);
+  assert.equal(t.rows[0][8], "2024-06");
+  const m = alt.monthsTable(shown.slice(0, 1), "mm", ["2024-05", "2024-06"], (id) => alt.monthValues(altHistory, id, "mm", ["2024-05", "2024-06"]));
+  assert.deepEqual(m.columns.slice(2, 4), ["m/m 2024-05", "m/m 2024-06"]);
+  assert.equal(row("pce").average, 1.5595);
+});

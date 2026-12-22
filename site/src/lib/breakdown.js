@@ -8,7 +8,8 @@ import * as view from "./breakdown-view.js";
 import { drawSeries } from "./series-panel.js";
 
 const data = JSON.parse(document.getElementById("breakdown-data").textContent);
-const idx = view.index(data.rows);
+// the rows of the month shown: the latest from the page, a past one rebuilt from the history
+let idx = view.index(data.rows);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const byId = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
@@ -26,6 +27,11 @@ const state = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [
 state.query = url.get("breakdown-q", (v) => typeof v === "string" && v.length <= 40, "");
 state.row = url.get("breakdown-row", (v) => idx.byId.has(v), null);
 state.range = url.get("breakdown-range", view.RANGES.map(([v]) => v), null); // null: the rate's default
+// the month of the bars, and the period of "By month" (at most twelve months); latest by default
+const isMonth = (v) => data.all_months.includes(v);
+state.month = url.get("breakdown-month", isMonth, data.as_of);
+state.pto = url.get("breakdown-to", isMonth, data.as_of);
+state.pfrom = url.get("breakdown-from-month", isMonth, view.monthRange(data.all_months, null, state.pto)[0]);
 let open = view.defaultOpen(idx, state.from);
 
 // Larger data load on first use: recent months for "By month", one file per row for the panel.
@@ -36,13 +42,32 @@ const load = (path) => {
 };
 let recent = null;
 const history = new Map();
+let full = null; // every month of every row, loaded the first time a past month is chosen
+let shownMonth = data.as_of;
+/** Rows for the chosen month; false while the history is loading. */
+function rowsForMonth() {
+  if (state.month === data.as_of) return data.rows;
+  if (!full) {
+    load("pce-breakdown-history.json").then((h) => { full = h; draw(); });
+    return false;
+  }
+  return view.atMonth(data.rows, full, state.month);
+}
 
 const fmtRate = (v) => rateOf(state.rate, v);
 const fmtShare = (v) => (v === null || v === undefined ? "–" : v.toFixed(Math.abs(v) < 1 ? 2 : 1).replace("-", "−"));
 const unit = () => "pp";
 
-/** The months "By month" shows: the latest twelve at most. */
-const shown = () => data.months.slice(-view.MAX_MONTHS);
+/** The months "By month" shows: the chosen period, at most twelve months. */
+const shown = () => view.monthRange(data.all_months, state.pfrom, state.pto);
+/** The values of one row over the months shown: from the recent file when the period is the
+ * latest months it holds, otherwise from the full history (loaded on first use). */
+function monthValues(id) {
+  const want = shown();
+  if (recent && want.every((m) => recent.months.includes(m))) return want.map((m) => recent.rows[id]?.[state.rate][recent.months.indexOf(m)] ?? null);
+  if (full) return want.map((m) => full.rows[id]?.[state.rate][full.months.indexOf(m)] ?? null);
+  return null;
+}
 
 function head(months) {
   // By month: no separate rate column, the newest month shows it
@@ -78,9 +103,25 @@ function saveSettings() {
   url.set("breakdown-q", state.query, "");
   url.set("breakdown-row", state.row ?? "", "");
   url.set("breakdown-range", state.range ?? "", "");
+  url.set("breakdown-month", state.month, data.as_of);
+  url.set("breakdown-to", state.pto, data.as_of);
+  url.set("breakdown-from-month", state.pfrom, view.monthRange(data.all_months, null, state.pto)[0]);
 }
 
 function draw() {
+  // keep the period within twelve months, whichever end was moved
+  const clamped = shown();
+  [state.pfrom, state.pto] = [clamped[0], clamped.at(-1)];
+  const monthRows = rowsForMonth();
+  if (monthRows === false) {
+    byId("breakdown-count").textContent = "Loading the month…";
+    return;
+  }
+  if (shownMonth !== state.month || monthRows !== idx.rows) {
+    idx = view.index(monthRows);
+    idx.rows = monthRows;
+    shownMonth = state.month;
+  }
   saveSettings();
   sync();
   const rows = view.visible(data, idx, state, open, state.query);
@@ -95,11 +136,17 @@ function draw() {
   byId("breakdown-month-note").hidden = !months;
   // the bar setting has no meaning in "By month"
   byId("breakdown-settings").querySelector('[data-setting="bar"]').hidden = months;
-  byId("breakdown-title").textContent = `${view.startName(idx, state.from)}: ${view.RATES[state.rate]}, share of spending and ${months ? "recent months" : view.BARS[state.bar].toLowerCase()}`;
-  byId("breakdown-subtitle").textContent = `Percent${months ? "" : "; contributions in percentage points of PCE"}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${month(data.as_of)}.`;
+  byId("breakdown-settings").querySelector('[data-setting="month"]').hidden = months;
+  for (const k of ["pfrom", "pto"]) byId("breakdown-settings").querySelector(`[data-setting="${k}"]`).hidden = !months;
+  const period = shown();
+  byId("breakdown-title").textContent = months
+    ? `${view.startName(idx, state.from)}: ${view.RATES[state.rate]} by month`
+    : `${view.startName(idx, state.from)}: ${view.RATES[state.rate]}, share of spending and ${view.BARS[state.bar].toLowerCase()}`;
+  byId("breakdown-subtitle").textContent = `Percent${months ? "" : "; contributions in percentage points of PCE"}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${months ? `${month(period[0])} to ${month(period.at(-1))}` : month(state.month)}.`;
   head(months);
   byId("breakdown-table").classList.toggle("months", months);
   if (months && !recent) load("pce-breakdown-recent.json").then((d) => { recent = d; draw(); });
+  if (months && recent && !full && !period.every((m) => recent.months.includes(m))) load("pce-breakdown-history.json").then((h) => { full = h; draw(); });
   const body = rows.map(({ row, level, hasKids, open: isOpen }) => {
     const th = el("th", { scope: "row", class: "cat" });
     const name = el("div", { class: "cat-inner", style: `--level: ${level}` });
@@ -120,8 +167,11 @@ function draw() {
     const tr = el("tr", { "data-id": row.id, class: `${state.row === row.id ? "chosen " : ""}level-${state.layout === "ranked" ? "flat" : Math.min(level, 3)}` }, th);
     if (!months) tr.append(el("td", { class: "wide", text: fmtShare(view.shareValue(row, state)) }));
     if (months) {
-      const values_ = (recent?.rows[row.id]?.[state.rate] ?? data.months.map(() => null)).slice(-view.MAX_MONTHS);
-      values_.forEach((v, i) => tr.append(el("td", { class: `month tone-${view.tone(v, data.reference[state.rate], state.rate) || "none"}${i < values_.length - 3 ? " wide" : ""}`, text: recent ? view.monthText(v, state.rate) : "…" })));
+      const values_ = monthValues(row.id);
+      period.forEach((m, i) => {
+        const v = values_ ? values_[i] : null;
+        tr.append(el("td", { class: `month tone-${view.tone(v, data.reference[state.rate], state.rate) || "none"}${i < period.length - 3 ? " wide" : ""}`, text: values_ ? view.monthText(v, state.rate) : "…" }));
+      });
     } else tr.append(el("td", { text: fmtRate(view.rateValue(row, state)) }), bar(view.barValue(row, state), scale));
     return tr;
   });
@@ -130,7 +180,9 @@ function draw() {
   const scroller = document.querySelector(".breakdown-scroll");
   if (months) scroller.scrollLeft = scroller.scrollWidth;
   byId("breakdown-count").textContent = `${rows.length} ${rows.length === 1 ? "row" : "rows"} shown${state.query ? ` for “${state.query}”` : ""}.`;
-  register("breakdown-view", () => view.table(data, rows, state, { release: data.release }));
+  register("breakdown-view", () => (months
+    ? view.monthsTable(data, rows, state, period, (id) => monthValues(id) ?? period.map(() => null), { release: data.release })
+    : view.table(data, rows, state, { release: data.release, month: state.month })));
   if (state.row) drawPanel();
 }
 

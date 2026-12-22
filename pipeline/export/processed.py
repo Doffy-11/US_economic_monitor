@@ -326,6 +326,7 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
     """pce_breakdown.json for the page and pce_breakdown.csv with the latest month of every row."""
     cfg = categories["pce_breakdown"]
     r4 = lambda v: None if v is None else round(v, 4)  # noqa: E731
+    r6 = lambda v: None if v is None else round(v, 6)  # noqa: E731
     rows, csv_rows = [], []
     for row in breakdown["rows"]:
         node = row["id"]
@@ -335,10 +336,11 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
             "id": str(node), "parent": None if row["parent"] is None else str(row["parent"]), "depth": row["depth"],
             "name": name, "bea": display_name(bea) if bea else None, "line": None if node == "xh" else node, "sign": row["sign"],
             "share": r4(row["share"]),
-            "share_start": {k: r4(v) for k, v in row["share_start"].items()},
+            # six decimals: the page rounds these once, to three for m/m and two otherwise
+            "share_start": {k: r6(v) for k, v in row["share_start"].items()},
             "rate": {k: r4(v) for k, v in row["latest"].items()},
-            "contribution": {k: r4(v) for k, v in row["contribution"].items()},
-            "change": {k: r4(v) for k, v in row["change"].items()},
+            "contribution": {k: r6(v) for k, v in row["contribution"].items()},
+            "change": {k: r6(v) for k, v in row["change"].items()},
             "recent": {k: [r4(v) for _, v in pairs] for k, pairs in row["recent"].items()},
         })
         csv_rows.append([row["id"], name, row["parent"] or "", row["depth"], r4(row["share"]),
@@ -346,12 +348,15 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
                          *(r4(row["contribution"][k]) for k in ("mm", "3m", "6m", "yy")),
                          *(r4(row["change"][k]) for k in ("mm", "3m", "6m", "yy"))])
     months = [m for m, _ in breakdown["rows"][0]["recent"]["yy"]]
-    # Every month of every row, for the category panel: one array per rate, aligned on `months`.
-    every = sorted({m for row in breakdown["rows"] for h in row["history"].values() for m in h})
-    r3 = lambda v: None if v is None else round(v, 3)  # noqa: E731
+    # Every month of every row, for the panel and for any past month in the table: one array per
+    # rate and the share of PCE spending, aligned on `months` (which start a year before the first
+    # y/y, so a window's starting share is there). The page rebuilds contributions from these
+    # (share at the start of the window times the rate), tested against the pipeline.
+    every = sorted({m for row in breakdown["rows"] for h in row["history"].values() for m in h} | set(breakdown["rows"][0]["share_history"]))
     write(folder / "pce_breakdown_history.json", json.dumps({
         **stamp, "as_of": breakdown["as_of"], "months": every,
-        "rows": {str(row["id"]): {k: [r3(h.get(m)) for m in every] for k, h in row["history"].items()} for row in breakdown["rows"]}},
+        "rows": {str(row["id"]): {**{k: [r6(h.get(m)) for m in every] for k, h in row["history"].items()},
+                                  "share": [r6(row["share_history"].get(m)) for m in every]} for row in breakdown["rows"]}},
         separators=(",", ":")) + "\n")
     write(folder / "pce_breakdown.json", json.dumps({
         **stamp, "as_of": breakdown["as_of"], "months": months, "goal": page["goal_percent"],
@@ -372,15 +377,16 @@ def write_alternatives(alt: dict, custom: dict, folder: Path, stamp: dict, licen
     "Make your own", and pce_alternatives.csv."""
     r4 = lambda v: None if v is None else round(v, 4)  # noqa: E731
     every = sorted({m for g in alt["groups"] for r in g["rows"] for h in r["history"].values() for m in h})
+    cfg_years = alt["average_years"]
     groups, history, csv_rows = [], {}, []
     for g in alt["groups"]:
         rows = []
         for r in g["rows"]:
-            rows.append({k: r[k] for k in ("id", "name", "explain", "source")} | {"rate": {k: r4(v) for k, v in r["latest"].items()}})
+            rows.append({k: r[k] for k in ("id", "name", "explain", "source", "family")} | {"rate": {k: r4(v) for k, v in r["latest"].items()}, "average": r4(r["average"])})
             history[r["id"]] = {k: [None if h.get(m) is None else round(h[m], 3) for m in every] for k, h in r["history"].items()}
-            csv_rows.append([g["label"], r["id"], r["name"], *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r["source"]])
+            csv_rows.append([g["label"], r["id"], r["name"], *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r4(r["average"]), r["source"]])
         groups.append({"id": g["id"], "label": g["label"], "rows": rows})
-    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"],
+    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"], "average_years": cfg_years,
         "reference": {k: r4(v) for k, v in pce_breakdown.reference(page["goal_percent"]).items()},
         # what our median and trimmed mean are built from: all of PCE, food and energy included
         "middle": {"components": len(categories["pce"]["underlying"]["components"]), "trims": categories["pce"]["underlying"]["trims"]["trimmed_mean"]},
@@ -388,7 +394,7 @@ def write_alternatives(alt: dict, custom: dict, folder: Path, stamp: dict, licen
     write(folder / "pce_alternatives_history.json", json.dumps({"as_of": alt["as_of"], "months": every, "rows": history}, separators=(",", ":")) + "\n")
     items = {k: [[s, None if c is None else round(c, 9)] for s, c in v] for k, v in custom["items"].items()}
     write(folder / "pce_custom.json", json.dumps({**custom, "items": items}, separators=(",", ":")) + "\n")
-    write(folder / "pce_alternatives.csv", to_csv(["group", "id", "measure", "m/m", "3m ann.", "6m ann.", "y/y", "source"], csv_rows))
+    write(folder / "pce_alternatives.csv", to_csv(["group", "id", "measure", "m/m", "3m ann.", "6m ann.", "y/y", f"average y/y {cfg_years[0]}-{cfg_years[1]}", "source"], csv_rows))
 
 
 def display_name(name: str) -> str:

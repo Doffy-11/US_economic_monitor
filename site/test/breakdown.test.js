@@ -147,7 +147,7 @@ test("the panel follows the table's rate: title, numbers, chart kind and 2% line
     assert.equal(m.from, key === "mm" ? "2024-11" : "2021-11");
     const last = m.points.at(-1);
     assert.equal(last.month, file.as_of);
-    assert.equal(last.value, Number(row.rate[key].toFixed(3)));
+    assert.ok(Math.abs(last.value - row.rate[key]) <= 5.1e-5);
     assert.ok(m.points.every((p) => p.month >= m.from));
   }
 });
@@ -164,7 +164,7 @@ test("panel periods and the compared row", () => {
   assert.equal(view.compareWith(idx, "116", "none"), null);
   const m = view.panel(data, idx.byId.get("116"), historyOf("116"), base, "all", idx.byId.get("374"), historyOf("374"));
   assert.equal(m.compare.name, "Core PCE");
-  assert.equal(m.compare.points.at(-1).value, Number(idx.byId.get("374").rate.yy.toFixed(3)));
+  assert.ok(Math.abs(m.compare.points.at(-1).value - idx.byId.get("374").rate.yy) <= 5.1e-5);
 });
 
 test("largest parts follow the bar setting; change from last month can sort", () => {
@@ -184,4 +184,46 @@ test("the CSV carries the source and release date", () => {
   const t = view.table(data, rows, base, { release: "2026-11-25" });
   assert.deepEqual(t.columns.slice(-3), ["month", "source", "release"]);
   assert.deepEqual(t.rows[0].slice(-3), [file.as_of, "U.S. Bureau of Economic Analysis, Tables 2.4.4U and 2.4.5U; our calculation", "2026-11-25"]);
+});
+
+const fullHistory = readJson("pce_breakdown_history.json");
+
+test("a past month is rebuilt with the pipeline's arithmetic: rate, starting share, contribution, change", () => {
+  const latest = view.atMonth(data.rows, fullHistory, file.as_of);
+  const before = view.atMonth(data.rows, fullHistory, fullHistory.months[fullHistory.months.indexOf(file.as_of) - 1]);
+  const byId = (rows) => new Map(rows.map((r) => [r.id, r]));
+  const [now, prev] = [byId(latest), byId(before)];
+  let checked = 0;
+  for (const r of data.rows) {
+    for (const k of Object.keys(view.RATES)) {
+      const mine = now.get(r.id);
+      // rates: six decimals in the history, four on the page; equal within that rounding
+      assert.ok(mine.rate[k] === r.rate[k] || Math.abs(mine.rate[k] - r.rate[k]) <= 5.1e-5, `${r.id} ${k} rate`);
+      assert.equal(mine.share_start[k], r.share_start[k], `${r.id} ${k} share`);
+      if (r.contribution[k] === null) continue;
+      // equal as the page shows them: three decimals for m/m contributions, two for the others
+      const d = k === "mm" ? 3 : 2;
+      assert.equal(view.points(mine.contribution[k], d), view.points(r.contribution[k], d), `${r.id} ${k} contribution`);
+      // last month's contribution: the pipeline's, minus its change from last month
+      // (the expected value is a difference of two rounded numbers, so compare within their rounding)
+      if (r.change[k] !== null) assert.ok(Math.abs(prev.get(r.id).contribution[k] - (r.contribution[k] - r.change[k])) < 2e-4, `${r.id} ${k} last month`);
+      if (r.change[k] !== null) assert.equal(view.points(mine.change[k], d), view.points(r.change[k], d), `${r.id} ${k} change`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 1200);
+});
+
+test("By month shows any period, at most twelve months", () => {
+  const months = fullHistory.months;
+  assert.deepEqual(view.monthRange(months, "2026-01", "2026-03"), ["2026-01", "2026-02", "2026-03"]);
+  assert.deepEqual(view.monthRange(months, "2026-03", "2026-01"), ["2026-01", "2026-02", "2026-03"]);
+  const long = view.monthRange(months, "2020-01", "2026-10");
+  assert.equal(long.length, 12);
+  assert.deepEqual([long[0], long.at(-1)], ["2025-11", "2026-10"]);
+  assert.deepEqual(view.monthRange(months, null, null).at(-1), file.as_of);
+  assert.equal(view.monthRange(months, null, null).length, 12);
+  const t = view.monthsTable(data, [{ row: idx.byId.get("1"), level: 0 }], { ...base, rate: "mm" }, ["2026-09", "2026-10"], () => [0.1, 0.2], { release: "2026-11-25" });
+  assert.deepEqual(t.columns.slice(4, 6), ["m/m 2026-09", "m/m 2026-10"]);
+  assert.deepEqual(t.rows[0].slice(4, 6), [0.1, 0.2]);
 });

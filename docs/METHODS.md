@@ -211,6 +211,12 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
 - **By month colors.** Light orange when the rate is above the 2% reference for that rate (the
   same monthly pace on m/m); light blue when prices fell (rate below zero); no color in between.
 - **Category panel.** Every month of the row at the table's rate, with the 2% reference.
+- **Any month.** The table can show any past month. The page rebuilds it from the history file
+  (each row's rates and share of PCE spending by month, six decimals): rate, share at the start
+  of the window, contribution (share × rate) and change from the month before, the pipeline's
+  arithmetic. Tests check the result equals the pipeline's at the latest month for every row and
+  rate, as displayed. Contributions and shares are exported with six decimals so that the page
+  rounds them only once. "By month" shows any period of up to twelve months.
 - **Removed (December 2026): each row's 2016–2019 average ("normal"),** its column, the
   "contribution above normal" and "difference from normal" bars, and the color bands built on
   it. Reason: a single 2% reference is simpler to read and does not suggest that each category
@@ -226,7 +232,16 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   (fuel oil; spending in the United States by nonresidents, a "Less:" line) do not add up
   closely to their parts: 16 of 111 parents are more than 0.1 point off.
 
-## Alternative measures
+## All measures (formerly Alternative measures)
+
+The table shows any month (from the measures' monthly history) or a run of up to twelve months
+at y/y or m/m. Rows sort by group, by latest release (the index released most recently first) or
+by any rate. An optional column gives each measure's mean y/y over 2016–2019 (`average_years`
+in `config/categories.yaml`), off by default. A value that cannot be computed shows a dash and
+the reason: the month was not published, the rate needs a month that was not, or the series
+starts later.
+
+### Measures
 
 Eighteen ways to measure PCE inflation, defined in `config/categories.yaml` (`pce_alternatives`)
 and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's rates.

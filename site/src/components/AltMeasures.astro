@@ -1,38 +1,62 @@
 ---
-// Alternative measures: other ways to measure PCE inflation, in one table, with the shared panel.
+// All measures: every measure in one table, for any month or as a run of months, with the
+// shared panel and "Make your own".
 import MyRead from "./MyRead.astro";
+import Toolbar from "./Toolbar.astro";
 import * as alt from "../lib/alternatives-view.js";
 import { RANGES } from "../lib/breakdown-view.js";
 import { month } from "../lib/format.js";
+import { readJson } from "../lib/data.js";
 
 const { file, tree, release } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 // the category list for "Make your own": plain and official names, nesting, latest share
 const categories = tree.rows.filter((r) => r.id !== "1").map((r) => ({ id: r.id, parent: r.parent, depth: r.depth, name: r.name, bea: r.bea, share: r.share }));
-const payload = { ...file, release: release.released.pce, categories };
+const payload = { ...file, release: release.released.pce, released: release.released, unpublished: release.unpublished, categories };
 const count = file.groups.reduce((n, g) => n + g.rows.length, 0);
+// every month of the history, for the month menus (newest first)
+const history = readJson("pce_alternatives_history.json");
+const allMonths = history.months.filter((m, i) => history.rows.pce.mm[i] !== null);
+const monthOptions = [...allMonths].reverse().map((m) => [m, month(m)]);
+payload.all_months = allMonths;
+const s = Object.fromEntries(Object.entries(alt.SETTINGS).map(([k, v]) => [k, v.fallback]));
+Object.assign(s, { month: file.as_of, pto: file.as_of, pfrom: allMonths[Math.max(0, allMonths.length - 12)] });
 ---
 <section id="alternatives" class="topic-page">
-  <h2>Alternative measures</h2>
-  <p class="intro">This page shows other ways to measure PCE inflation: the measures BEA publishes, its main parts, core with more left out, and the median and trimmed mean. Compare them side by side, or leave out any category yourself and see the result against core PCE.</p>
+  <h2>All measures</h2>
+  <p class="intro">This page shows every measure of inflation on the site in one table: the measures BEA publishes, their main parts, core with more left out, and the median and trimmed mean. Choose a month, or see a run of months; sort by group, by latest release or by any rate; or leave out categories yourself and compare the result with core PCE.</p>
   <MyRead section="alternatives" release={release} />
 
   <div class="breakdown-layout">
     <div class="chart-panel">
+      <Toolbar id="alt-settings" selected={s} more={true} controls={[
+        { key: "view", label: "View", options: Object.entries(alt.VIEWS) },
+        { key: "month", label: "Month", options: monthOptions, kind: "select" },
+        { key: "pfrom", label: "From", options: monthOptions, kind: "select" },
+        { key: "pto", label: "To", options: monthOptions, kind: "select" },
+        { key: "mrate", label: "Rate", options: Object.entries(alt.MONTH_RATES) },
+        { key: "sort", label: "Sort", options: [...Object.entries(alt.SORTS), ...Object.entries(alt.RATES).map(([k, l]) => [k, `Fastest ${l}`])], kind: "select" },
+      ]}>
+        <div class="tool toggle" data-setting="avg" role="group" aria-label="2016–2019 average column" slot="more">
+          <button type="button" name="avg" value="off" aria-pressed="true">No average</button>
+          <button type="button" name="avg" value="on" aria-pressed="false">{file.average_years.join("–")} average</button>
+        </div>
+      </Toolbar>
       <figure class="main-figure">
-        <h3>PCE inflation, measured {count} ways: m/m, 3m ann., 6m ann. and y/y</h3>
-        <p class="subtitle">Percent, {month(file.as_of)}. Choose a column heading to sort by it.</p>
+        <h3 id="alt-title">Inflation, measured {count} ways: m/m, 3m ann., 6m ann. and y/y</h3>
+        <p class="subtitle" id="alt-subtitle">Percent, {month(file.as_of)}. Choose a column heading to sort by it.</p>
         <div class="scroll breakdown-scroll">
           <table class="breakdown-table alt-table" id="alt-table">
             <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === "mm" ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}</tr></thead>
             <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
           </table>
         </div>
+        <p class="table-note" id="alt-missing" hidden></p>
         <p class="table-count"><span id="alt-count"></span> <button type="button" class="link" id="alt-grouped" hidden>Back to grouped order</button> <span class="actions"><button type="button" class="link" id="alt-copy">Copy link</button> · <button type="button" class="link" data-csv-view="alt-view">Download CSV</button></span></p>
 
         <details class="make-own" id="alt-own">
           <summary>Make your own: choose what to leave out</summary>
-          <p class="subtitle">Tick any category to leave it out; leaving out a group leaves out all its parts.</p>
+          <p class="subtitle">Tick any category to leave it out; leaving out a group leaves out all its parts. Latest month, {month(file.as_of)}.</p>
           <div class="own-result" id="alt-result">
             <table class="breakdown-table">
               <thead><tr><th scope="col" class="cat">Measure</th>{Object.values(alt.RATES).map((l) => <th scope="col" class="num">{l}</th>)}</tr></thead>
@@ -71,7 +95,7 @@ const count = file.groups.reduce((n, g) => n + g.rows.length, 0);
   </div>
 
   <div class="below">
-    <p class="howto"><b>How to read this:</b> Each row is one way to measure PCE inflation. Choose a column heading to sort, or a measure to see its history.</p>
+    <p class="howto"><b>How to read this:</b> Each row is one way to measure inflation. Choose a month or a run of months, a column heading to sort, or a measure to see its history.</p>
     <div class="fine">
       <p class="note"><b>Note:</b> Rates come from BEA’s price indexes; m/m and y/y are not annualized. Measures that leave lines out take them out of the published total by their share of its spending at the start of each window, and so do not match a chained index exactly. The median and trimmed mean cover all of PCE, food and energy included, not core only: each month, {file.middle.components} PCE components are ranked by their one-month price change and weighted by spending. The median is the change where cumulative weight reaches 50%. The trimmed mean averages the changes after cutting {file.middle.trims[0]}% of weight from the lower tail and {file.middle.trims[1]}% from the upper; these cuts and the list of components follow the Dallas Fed’s published method for its trimmed-mean PCE (its list of 178, less one, because BEA has since merged two housing lines). Rates over 3, 6 and 12 months compound the monthly values. Both are our own calculation, not the Dallas Fed’s or any Federal Reserve published series, and no Federal Reserve data are shown.</p>
       <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables 2.4.4U and 2.4.5U; measures that leave lines out, the median and the trimmed mean are our calculation.</p>

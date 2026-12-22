@@ -1,8 +1,4 @@
 ---
-import Page from "../../layouts/Page.astro";
-import AltMeasures from "../../components/AltMeasures.astro";
-import { readJson } from "../../lib/data.js";
+import Redirect from "../../components/Redirect.astro";
 ---
-<Page topic="alternatives" title="Alternative measures">
-  <AltMeasures file={readJson("pce_alternatives.json")} tree={readJson("pce_breakdown.json")} release={readJson("release.json")} />
-</Page>
+<Redirect to="all-measures/" label="All measures" />

@@ -35,8 +35,15 @@ def leave_out_change(prices: dict, spending: dict, base: int, out: list, month: 
     return pb.leave_out(whole, parts)
 
 
-def _summary(rates: dict, latest: str) -> dict:
-    return {"latest": {KEYS[h]: rates[h].get(latest) for h in HORIZONS},
+def average(yearly: dict, years: list[int]) -> float | None:
+    """Mean y/y over every month of `years` (inclusive); None if any month is missing."""
+    first, last = years
+    values = [yearly.get(f"{y}-{m:02d}") for y in range(first, last + 1) for m in range(1, 13)]
+    return None if None in values else sum(values) / len(values)
+
+
+def _summary(rates: dict, latest: str, years: list[int]) -> dict:
+    return {"latest": {KEYS[h]: rates[h].get(latest) for h in HORIZONS}, "average": average(rates[12], years),
             "history": {KEYS[h]: {m: v for m, v in rates[h].items() if v is not None} for h in HORIZONS}}
 
 
@@ -50,7 +57,7 @@ def compute(data: RawData, categories: dict, middle: dict) -> dict:
     spending = {n: _line(data, tree["spending"], n) for n in lines}
     months = sorted(m for m, v in prices[1].items() if v is not None)
     latest = months[-1]
-    out = {"as_of": latest, "groups": []}
+    out = {"as_of": latest, "average_years": cfg["average_years"], "groups": []}
     for group in cfg["groups"]:
         rows = []
         for row in group["rows"]:
@@ -63,7 +70,8 @@ def compute(data: RawData, categories: dict, middle: dict) -> dict:
                 every = tm.horizons(monthly)
                 # m/m is the monthly value itself; 3 and 6 months annualized; 12 is y/y
                 rates = {1: {m: v for m, v in monthly.items()}, **{h: {m: r[h] for m, r in every.items()} for h in (3, 6, 12)}}
-            rows.append({k: row[k] for k in ("id", "name", "explain")} | {"source": _source(row)} | _summary(rates, latest))
+            rows.append({k: row[k] for k in ("id", "name", "explain")} | {"source": _source(row), "family": row.get("family", group.get("family", "pce"))}
+                        | _summary(rates, latest, cfg["average_years"]))
         out["groups"].append({"id": group["id"], "label": group["label"], "rows": rows})
     return out
 
