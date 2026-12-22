@@ -100,7 +100,8 @@ Overview, Release notes and Methods have their own order. Methods is `site/conte
 - Lines are named at their ends, never in a legend box; by letter on phones in the Chart builder.
   Stacked bars, whose parts have no line ends, have a one-line legend above.
 - Color and line style go together, so every chart also reads in grayscale. Up to five series on
-  a page's own chart, eight in the Chart builder.
+  a page's own chart, eight in the Chart builder, where names at the line ends are short and unique
+  (`lib/chart-labels.js`) and, beyond three series, the values are in the list of series.
 - Reference lines (0, 2%) are thin, gray, solid and labeled; dashes mean a series.
 - A month with no neighbor is a dot; a month never published is named on the chart.
 - Panels of the same measure share a scale; different measures have their own. Different units go
@@ -117,19 +118,21 @@ Overview, Release notes and Methods have their own order. Methods is `site/conte
 ## Tables and panels
 
 - Numbers right-aligned in tabular figures, bold headings, 1 px dividers. Hover tints a row; the
-  chosen one has a tint and a 3 px accent bar. Phones use short months ("Nov 26").
+  chosen one has a 3 px accent bar and a bold name, and its cells keep their colors. Phones use short months ("Nov 26").
 - A table that fits scrolls with the page, its headings stuck to the top of the window. A wider
   one scrolls in its own box (at most 80% of the window high), with its headings and first column
   fixed and a thin accent line on the side where columns are hidden. The box is a labeled region
   in the tab order (`lib/table-ui.js`, `lib/page-ui.js`).
-- **By month on All measures:** the measure column narrows to 110 px before months are dropped, so
-  twelve fit at 1280 px.
+- **By month:** the name column narrows (to 110 px at least; 176 on the Breakdown, whose names are
+  indented) before months are dropped, so twelve
+  fit at 1280 px. The panel is closed at first and opens below the table; over the page on phones.
 - **Names that open a chart** are underlined links with a small chart icon; the 14 px chevron opens
   a row (`lib/icons.js`). From 88rem wide the panel is open at first with PCE; elsewhere it opens
   on a tap.
 - **Panels** say "Published by …" or "Our calculation", linked to Methods. The breadcrumb is a row
   of buttons.
-- **States:** "Loading …", "No published value in this period", "Could not load …" with Retry.
+- **States:** "Loading …", "No published value in this period", "Could not load …" with Retry, after a
+  second try (`lib/load.js`).
 
 ## Numbers and words
 

@@ -11,16 +11,15 @@ export const LETTERS = "ABCDEFGH";
 const toDate = (m) => new Date(`${m}-01T00:00:00Z`);
 /** A line's style: its slot's, or one given by the page (a category that keeps its color). */
 const lookOf = (l) => l.look ?? fig.SERIES[l.slot];
-const short = (text, most) => (text.length <= most ? text : `${text.slice(0, most - 1).trimEnd()}…`);
 
 /** Labels at the line ends, pushed apart; a line that stops early is labeled at the same margin. */
-function ends(lines, names, most) {
+function ends(lines, names) {
   return (index, { x, y }, values, d) => {
     const g = el("g", { "font-size": fig.TEXT, "text-anchor": "start", class: "line-ends" });
     const right = d.width - d.marginRight;
     const spots = lines.map((l, i) => {
       const last = l.shown.findLast((p) => p.value !== null);
-      return last ? { name: names[i], full: names[i], look: lookOf(l), at: y(last.value), to: y(last.value), px: x(last.date) } : null;
+      return last ? { name: names[i], full: l.entry.name, look: lookOf(l), at: y(last.value), to: y(last.value), px: x(last.date) } : null;
     }).filter(Boolean).sort((a, b) => a.at - b.at);
     const step = 16;
     const [top, bottom] = [d.marginTop + 2, d.height - d.marginBottom - 4];
@@ -34,8 +33,8 @@ function ends(lines, names, most) {
     for (const s of spots) {
       // a thin lead from the line's end to its name, in the line's own color
       g.append(el("path", { d: `M${Math.min(s.px, right) + 1},${s.to}L${right + 5},${s.to}L${right + 13},${s.at}`, fill: "none", stroke: s.look.stroke, "stroke-width": 1, "stroke-opacity": 0.7 }));
-      const t = el("text", { x: right + 16, y: s.at, dy: "0.35em", fill: "var(--ink)" }, short(s.name, most));
-      if (s.name.length > most) t.append(el("title", {}, s.full));
+      const t = el("text", { x: right + 16, y: s.at, dy: "0.35em", fill: "var(--ink)" }, s.name);
+      if (!s.name.startsWith(s.full)) t.append(el("title", {}, s.full));
       g.append(t);
     }
     return g;
@@ -44,14 +43,13 @@ function ends(lines, names, most) {
 
 /**
  * `chart`: {unit, lines: [{entry, rate, slot, points, unitLabel, rateLabel}]}; `span`: {from, to};
- * `o`: {width, letters (label by letter), most (letters of a name shown), reference, gaps, label}. Returns the Plot figure and the
+ * `o`: {width, letters (label by letter), reference, gaps, label}. Returns the Plot figure and the
  * rows for the readout and the numbers table.
  */
 export function drawLines(chart, span, o) {
   const inside = (m) => m >= span.from && m <= span.to;
   const lines = chart.lines.map((l) => ({ ...l, shown: l.points.filter((p) => inside(p.month)).map((p) => ({ ...p, date: toDate(p.month) })) }));
   const names = o.letters ? lines.map((l) => LETTERS[l.slot]) : view.labels(chart.lines);
-  const most = o.most ?? (o.width >= 760 ? 30 : 20);
   const values = lines.flatMap((l) => l.shown.map((p) => p.value)).filter((v) => v !== null);
   if (!values.length) return null;
   let [low, high] = [Math.min(...values), Math.max(...values)];
@@ -61,7 +59,7 @@ export function drawLines(chart, span, o) {
   const dates = [toDate(span.from), toDate(span.to)];
   const tick = (d) => rate(d, chart.unit === "mm" ? 2 : 1).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   const keep = Math.max(1, Math.round(lines[0].shown.length / 12));
-  const longest = Math.max(...names.map((n) => Math.min(n.length, most)));
+  const longest = Math.max(...names.map((n) => n.length));
   const right = o.letters ? 34 : Math.max(o.reference ? 74 : 40, 26 + longest * 7.1);
   const figure = Plot.plot({
     width: o.width, height: o.height ?? 380, marginLeft: 0, marginRight: right, marginTop: 20, marginBottom: 28, style: fig.chartStyle, ariaLabel: o.label,
@@ -78,7 +76,7 @@ export function drawLines(chart, span, o) {
       // the reference is named on the plot, over the line, where the names at the right leave it room
       ...(o.reference ? [Plot.text([o.reference.value], { y: (d) => d, frameAnchor: "right", textAnchor: "end", dx: -4, dy: -8, text: () => o.reference.label, fill: "var(--muted)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4 })] : []),
       ...fig.unpublished(o.gaps ?? {}, inside, (k) => new Date(`${k}-15T00:00:00Z`), month),
-      ends(lines, names, most),
+      ends(lines, names),
       fig.gridLabels(tick),
     ],
   });

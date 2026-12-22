@@ -6,6 +6,28 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**By month takes the whole width; a chosen row opens below the table** · 22 Dec 2026
+The side panel is closed at first in By month. Why: beside the table it hid up to six of the twelve
+months. Below, rather than over the page, because an overlay would cover the newest months; phones
+keep the overlay. Replaced the panel beside the table in both views.
+
+**The chosen row is marked by a bar and a bold name** · 22 Dec 2026
+Why: its blue background hid the cells' colors, and blue means falling prices. Replaced a blue row.
+
+**Chart builder: households' and markets' expectations never in one chart** · 22 Dec 2026
+When a chart has both, each gets its own, as does any inflation rate with them; one kind alone can
+still be compared with inflation. Why: as on the Expectations page, a survey and a market price are
+different things. Replaced one chart for every rate in percent.
+
+**Chart builder: short names at the line ends** · 22 Dec 2026
+At most 28 letters, no two alike, from `chart-labels.js`; the list above has the full names. With
+more than three series the values move into that list. Why: cut names read the same. Replaced names
+cut at 20 or 30 letters, and a paragraph of values.
+
+**An inactive control is allowed when its reason is beside it** · 22 Dec 2026
+Quarterly for monthly series, a rate no series has, downloads with nothing drawn. Why: choosing them
+gave an empty chart or jumped back silently. Replaced "no inactive control".
+
 **Dates above every chart, with From and To** · 22 Dec 2026
 One control everywhere: 1 year, 5 years, Since 2019, All, From, To; five years at first. Why: the
 same control in the same place on every page. Replaced a two-handle slider under the charts, the
@@ -20,20 +42,23 @@ out still opens those two.
 **Chart builder: up to eight lines, never two vertical axes** · 22 Dec 2026 (`b5b199b`)
 Series in different units go in separate charts, one above the other, with the same dates. Eight
 lines differ by dash, weight and marks because hue alone does not separate them (DESIGN.md).
-Why eight, and why no second axis: reason not recorded. Replaced Inflation rates, with its fixed
+Why eight: more cannot be told apart reliably. Why no second axis: the choice of two scales can
+make unrelated series look related. Replaced Inflation rates, with its fixed
 choice of four indexes, and the earlier rule against custom chart builders (`96cfeb2`).
 
 **Pages grouped by question** · 22 Dec 2026 (`660ffe0`)
 How high is inflation, what is behind it, what could come next, reference. A page is listed only
-once it exists. Reason not recorded. Replaced groups by topic, and before them top tabs.
+once it exists. Why: a newcomer looks for an answer, not a data source. Replaced groups by topic, and before them top tabs.
 
 **Underlying inflation merged into All measures** · 22 Dec 2026 (`afaea52`)
-Every measure is in one table; old addresses redirect. Reason not recorded. Replaced a page with
+Every measure is in one table; old addresses redirect. Why: the same measures were shown twice;
+one table avoids repetition. Replaced a page with
 our medians, trimmed means and simple splits, and Alternative measures.
 
 **Two levels of groups on All measures** · 22 Dec 2026 (`1174cdf`)
 Main groups (PCE, CPI, PPI, import prices, GDP prices, expectations) and subheadings, which open
-and close; Fed series sit under their subject. Reason not recorded. Replaced one level of sections,
+and close; Fed series sit under their subject. Why: over 100 measures are too many for one flat
+list, and each Fed measure belongs beside the subject it measures. Replaced one level of sections,
 with the Fed series in a section of their own.
 
 **"Latest reading" boxes removed** · 22 Dec 2026 (`a23ec96`, `1174cdf`)
@@ -41,20 +66,22 @@ Why: they repeated numbers already on the page; a number only they gave moved to
 subtitle. Replaced a tinted box of sentences under each chart.
 
 **PCE as the default index** · 21 to 22 Dec 2026 (`e80eaf1`, `f20433a`)
-Pages with a PCE / CPI switch open on PCE. Reason not recorded. Replaced CPI first.
+Pages with a PCE / CPI switch open on PCE. Why: the Fed's 2% target is for PCE inflation. Replaced CPI first.
 
 ## Reference values and colors
 
 **Three color steps in By month: above 2, 3 and 5%** · 22 Dec 2026 (`71077cf`)
 Three oranges; for m/m, the monthly paces that compound to each (`shade_percent` in
-`config/page.yaml`). Why: so that faster rates stand out (METHODS.md). Why 3 and 5: reason not
-recorded. Replaced one orange above 2%. Blue for falling prices stayed.
+`config/page.yaml`). Why: so that faster rates stand out (METHODS.md). Why 3 and 5: round
+numbers that separate moderately high from very high inflation; a display choice, not an official
+threshold. Replaced one orange above 2%. Blue for falling prices stayed.
 
 **The 2% line instead of a "normal" average** · 22 Dec 2026 (`b081a38`, `a23ec96`)
 Why: so that no past period reads as a norm, and because one reference is simpler to read and does
 not suggest that each category has its own target (METHODS.md). Replaced each row's
 2016–2019 "normal" and the 2015–2019 average. All measures keeps the 2016–2019 average as an
-optional column, off at first (`90fb949`); why it was kept: reason not recorded.
+optional column, off at first (`90fb949`); why it was kept: some readers
+want a pre-pandemic comparison; it is off so that it does not read as a norm.
 
 ## Data and methods
 
@@ -69,10 +96,11 @@ October 2025, for which BLS published no all-items index. Replaced nothing: the 
 We compute our own, following the Cleveland and Dallas Feds' published methods. Why: they were the
 public substitute for Fed series in the plan (PLAN.md). After the rule on Fed data changed
 (`45d37a0`), the Dallas Fed's trimmed mean PCE was added beside ours. The Cleveland Fed's series
-are used only to check ours and are never displayed; reason not recorded.
+are used only to check ours and are never displayed: there is no permission to display them yet.
 
 **Fed series never transformed** · 22 Dec 2026 (`45d37a0`, `3e5a263`)
-They are shown as published, credited, and never enter our calculations. Reason not recorded.
+They are shown as published, credited, and never enter our calculations. Why: they are the
+publisher's work, so we show and credit them as published, to stay safely within their terms.
 Replaced a rule that kept all Fed series off the page.
 
 **Sources not shown** · 20 to 22 Dec 2026
@@ -89,6 +117,6 @@ Replaced a rule that kept all Fed series off the page.
 ## Working
 
 **Working outside iCloud** · 22 Dec 2026
-The project moved to a folder that iCloud does not sync; the old copy is left untouched. Reason
-for the move not recorded. What is recorded: iCloud syncing made duplicate files ("name 2.py"),
-which git and the tests had to skip (`591aebc`, `afaea52`).
+The project moved to a folder that iCloud does not sync; the old copy is left untouched. Why:
+syncing froze builds and created duplicate files ("name 2.py"), which git and the tests had to
+skip (`591aebc`, `afaea52`).

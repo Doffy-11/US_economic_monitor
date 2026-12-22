@@ -21,9 +21,13 @@ const ANNUALIZED = { 3: true, 6: true };
 const KEY = { 1: "mm", 3: "3m", 6: "6m", 12: "yy" };
 const asRate = (change, h) => (change === null ? null : ANNUALIZED[h] ? ((1 + change) ** (12 / h) - 1) * 100 : change * 100);
 
-/** Change of `base` without the parts: parts are [share of base at the start, change]. */
+/** Below this share of spending (0.01%), what is left is rounding, not a measure. */
+const LEFT_AT_LEAST = 1e-4;
+/** Change of `base` without the parts: parts are [share of base at the start, change]. Null when
+ * the parts are all of it. */
 export function leaveOut(whole, parts) {
   const taken = parts.reduce((s, [w]) => s + w, 0);
+  if (1 - taken < LEFT_AT_LEAST) return null;
   return (whole - parts.reduce((s, [w, c]) => s + w * c, 0)) / (1 - taken);
 }
 

@@ -234,7 +234,11 @@ checks:
     # of CPI), and rounding. Chosen just above the largest found on 22 December 2026: 0.079 for CPI,
     # 0.024 for PCE.
     other_limit_pp: {cpi: 0.1, pce: 0.03}
-    # Groups against the total. How this one was chosen was not recorded when it was set.
+    # Groups against the total. The reason was not written down when it was set. Measured on
+    # 22 December 2026 over every month held (from March 2012 for CPI, February 2007 for PCE), the
+    # largest gap is 0.026 (core CPI, January 2024); the others are 0.024 for headline CPI
+    # (January 2020), 0.017 for headline PCE (April 2020) and 0.004 for core PCE (April 2020).
+    # The limit is 0.004 above the largest.
     group_limit_pp: 0.03
     bea_lines:
       - {price: DGDSRG, spending: DGDSRC, published: CE000885}

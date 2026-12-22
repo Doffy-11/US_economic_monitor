@@ -131,8 +131,9 @@ const SVGNS = "http://www.w3.org/2000/svg";
  * `chart`: a Plot figure with a "utc" x scale. `rows`: [{date, ...}] in date order. `say(row)`:
  * the readout text ("Oct 2026: core PCE 3.3%, headline PCE 3.8%"). `readout`: the element that
  * shows it; when the pointer leaves, it shows the latest row again, or the text `rest`.
+ * `onShow(row)`: called with the row pointed at, or null at rest.
  */
-export function crosshair(chart, rows, say, readout, key = (r) => r.month, rest = null) {
+export function crosshair(chart, rows, say, readout, key = (r) => r.month, rest = null, onShow = null) {
   const svg = chart.tagName.toLowerCase() === "svg" ? chart : chart.querySelector("svg");
   if (!svg || !rows.length) return;
   const x = chart.scale("x");
@@ -151,6 +152,7 @@ export function crosshair(chart, rows, say, readout, key = (r) => r.month, rest 
     line.setAttribute("x1", px);
     line.setAttribute("x2", px);
     line.setAttribute("visibility", visible ? "visible" : "hidden");
+    onShow?.(visible ? rows[at] : null);
     if (readout) readout.textContent = !visible && rest !== null ? rest : say(rows[at]);
   };
   const nearest = (px) => {

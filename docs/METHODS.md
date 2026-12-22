@@ -279,7 +279,10 @@ Every CPI item BLS publishes for the U.S. city average, nested as in BLS's own d
   window that crosses January uses the old weights before it and the new ones after. With W the
   weight (percent), I the item's index and T the all-items index, over the months m in the window,
   contribution = Σ W(m) × (I(m+1) / I(m) − 1) × T(m) / T(start), in percentage points of the
-  change in CPI. This is how a fixed-weight index moves, so the parts add up to the total.
+  change in CPI. This is how a fixed-weight index moves, so the parts add up to the total. BLS
+  changes the weights every January, which alone separates weight times rate from the contribution: energy in November
+  2026 had a weight of 6.3 at the start and a rate of 13.9%, which give 0.88, and contributes 0.91. With the
+  first weight only carried by prices, the two are equal (checked for this case, December 2026).
   Contributions to m/m, 3m ann. and 6m ann. use adjusted indexes, with each weight multiplied by
   the item's ratio of adjusted to unadjusted index, relative to the same ratio for all items.
 - **3 and 6 months, annualized.** The contributions over the window are all multiplied by one

@@ -5,7 +5,7 @@ the check. `make site` runs the page tests; the browser tests need a running pre
 preview` in `site/`). A line marked "by hand" is looked at on every change to the page it concerns.
 
 Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.browser.js`,
-**B** `builder.browser.js`, **H** `headings.browser.js` (same folder), **L** `lighthouse.mjs`
+**B** `builder.browser.js`, **I** `interactions.browser.js` (what a reader does), **H** `headings.browser.js` (same folder), **L** `lighthouse.mjs`
 (same folder), **P** page tests in `site/test/*.test.js`, **T** pipeline tests in `tests/`,
 **V** `make validate`.
 
@@ -32,9 +32,12 @@ Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.brow
 | Settings take at most two rows, plus the dates, at 1440 px | S |
 | Settings behind "More options" show when they are not at their default | S |
 | No table appears on two pages | by hand |
-| No empty panel and no inactive control; while data load, the panel says "Loading …" | S |
+| No empty panel; an inactive control has its reason beside it | S, I |
+| While data load, the panel says "Loading …"; a file is asked for twice before "Could not load"; one index's title never stands over another's numbers | S, I |
+| Every menu can go back to its first option; a choice is never undone silently | I |
+| In By month, twelve whole months from 1280 px, also with a row chosen; the chosen row keeps its colors | I |
 | Every dash has a reason, in the cell and in words | P; new tables by hand |
-| A link restores the view; an old address or setting opens the same view | S, B, P |
+| A link restores the view; an old address or setting opens the same view; what a link names and the site lacks is said | S, B, I, P |
 
 ## Layout
 
@@ -42,6 +45,7 @@ Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.brow
 | --- | --- |
 | At 360, 390, 768, 1024, 1280, 1440 and 1920 px: no sideways page scroll; no cut heading, column or control (a wide table scrolls in its own box) | S |
 | The same in Chrome, Firefox and WebKit, Safari's engine | S, B |
+| No two labels of a chart are alike, and none is cut, in every ready-made chart at every frequency | I, P |
 | Chart labels do not collide | by hand |
 
 ## Numbers
@@ -76,5 +80,5 @@ Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.brow
 
 1. `make test`, `make validate`, `make site`, then the browser tests in all three engines, and L.
 2. Pull request with the results; merge once they pass.
-3. Deploy, then run A and B against the live address (`BASE=https://… node --test …`).
+3. Deploy, then run A, B and I against the live address (`BASE=https://… node --test …`).
 4. Look at the changed pages live, on a laptop and a phone width, light and dark.

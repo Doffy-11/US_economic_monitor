@@ -25,12 +25,15 @@ export const DEFAULT = "pce*yy";
 export const FORMER_DEFAULT = "core*yy.pce*yy";
 export const readyFor = (series) => READY.find(([, , list]) => list.join(".") === series)?.[0] ?? "";
 
-/** One chart per unit, in this order. Never two units on one axis. */
+/** One chart per unit, in this order. Never two units on one axis. Expected inflation has the
+ * unit of a rate, but households' and markets' are never drawn together. */
 export const UNITS = {
   pct: { title: "Inflation rates", unit: "Percent a year", suffix: "%" },
   mm: { title: "Monthly changes", unit: "Percent, m/m, not annualized", suffix: "%" },
   idx: { title: "Price indexes", unit: "Index", suffix: "" },
+  households: { title: "Households: expected inflation" },
   cost: { title: "Expected growth in unit costs, not inflation", unit: "Percent over the next 12 months", suffix: "%" },
+  markets: { title: "Bond markets: breakeven inflation" },
   share: { title: "Shares", unit: "Percent of spending or of categories", suffix: "%" },
   pp: { title: "Contributions", unit: "Percentage points", suffix: " pp" },
   points: { title: "Indexes of shocks", unit: "Index value", suffix: "" },
@@ -41,14 +44,22 @@ export const unitOf = (entry, key) => (key === "mm" || key === "idx" ? key : ent
 
 /** Items are {id, rate, slot, hidden}. A slot (0 to 7) gives the line its color and style, and
  * stays with the series when others are removed. */
-export function decode(text, catalog) {
+export function decode(text, catalog, left = { unknown: [], rates: [], over: 0 }) {
   const out = [];
   const used = new Set();
   for (const part of String(text ?? "").split(".").slice(0, 40)) {
     const [id, key, ...flags] = part.split("*");
     const entry = catalog.get(id);
-    if (!entry || out.length >= MOST) continue;
+    if (!entry) {
+      if (id && id !== "none") left.unknown.push(id);
+      continue;
+    }
+    if (out.length >= MOST) {
+      left.over++;
+      continue;
+    }
     const ok = key in RATES && entry.rates[key] === null ? key : firstRate(entry);
+    if (key !== undefined && key !== ok) left.rates.push({ entry, asked: RATES[key] ?? key, used: ok });
     if (out.some((x) => x.id === id && x.rate === ok)) continue;
     const asked = flags.map(Number).find((n) => Number.isInteger(n) && n >= 1 && n <= MOST);
     out.push({ id, rate: ok, slot: asked && !used.has(asked - 1) ? asked - 1 : null, hidden: flags.includes("h") });
@@ -57,10 +68,18 @@ export function decode(text, catalog) {
   for (const item of out) if (item.slot === null) used.add((item.slot = free(used)));
   return out;
 }
+/** What a link asked for and did not get, in words; "" when nothing is missing. */
+export function leftOut(left) {
+  const out = [];
+  if (left.unknown.length) out.push(`Left out of this link: ${left.unknown.join(", ")}, which this site does not have.`);
+  if (left.over) out.push(`Left out of this link: ${left.over} series beyond the limit of ${MOST}.`);
+  for (const r of left.rates) out.push(`${r.entry.name} has no rate “${r.asked}”: shown ${r.used === "val" ? "as published" : `at ${RATES[r.used]}`}.`);
+  return out.join(" ");
+}
 const free = (used) => [...Array(MOST).keys()].find((n) => !used.has(n));
 export const encode = (items) => items.map((x, i) => [x.id, x.rate, ...(x.slot === i ? [] : [x.slot + 1]), ...(x.hidden ? ["h"] : [])].join("*")).join(".") || "none";
 /** Whether an address value is one we can read. */
-export const readable = (v) => typeof v === "string" && /^[A-Za-z0-9_*.-]{1,600}$/.test(v);
+export const readable = (v) => typeof v === "string" && v.length >= 1 && v.length <= 600;
 
 /** The rate a series opens at: y/y, or what it has. */
 export const firstRate = (entry, wanted = "yy") => (entry.rates[wanted] === null ? wanted : entry.rates.val === null ? "val" : ["yy", "3m", "6m", "mm"].find((k) => entry.rates[k] === null));
@@ -93,8 +112,13 @@ export function add(items, entry, key) {
 
 /** One rate for every series that has it; the others keep theirs. Doubles are dropped. */
 export function rateForAll(items, key, catalog, freq) {
-  return unique(items.map((x) => (options(catalog.get(x.id), freq).some((o) => o.key === key && !o.why) ? { ...x, rate: key } : x)));
+  return unique(items.map((x) => (drawable(catalog.get(x.id), key, freq) ? { ...x, rate: key } : x)));
 }
+/** The series that cannot take a rate, with the reason: [{name, rate, why}]. */
+export const without = (items, key, catalog, freq) => items.filter((x) => !drawable(catalog.get(x.id), key, freq))
+  .map((x) => ({ name: catalog.get(x.id).name, rate: x.rate, why: options(catalog.get(x.id), freq).find((o) => o.key === key)?.why ?? "not available" }));
+/** Whether any of the series has quarterly values. */
+export const hasQuarters = (items, catalog) => items.some((x) => catalog.get(x.id).rates.qq === null);
 const unique = (items) => items.filter((x, i) => items.findIndex((y) => y.id === x.id && y.rate === x.rate) === i);
 
 /** The rate every series shares, or "" when they differ (series shown as published aside). */
@@ -161,17 +185,20 @@ export const number = (value, entry, key) => (value === null || value === undefi
 
 /** The lines on show, by chart: [{unit, lines}], in the order of UNITS. */
 export function charts(lines) {
-  return Object.keys(UNITS).map((unit) => ({ unit, lines: lines.filter((l) => l.unit === unit) })).filter((c) => c.lines.length);
+  const kinds = new Set(lines.filter((l) => l.unit === "pct" && l.entry.expects).map((l) => l.entry.expects));
+  const keyOf = (l) => (l.unit === "pct" && l.entry.expects && kinds.size > 1 ? l.entry.expects : l.unit);
+  return Object.keys(UNITS).map((key) => ({ key, unit: key === "households" || key === "markets" ? "pct" : key, lines: lines.filter((l) => keyOf(l) === key) })).filter((c) => c.lines.length);
 }
 
-/** Names at the ends of the lines; the rate is added where a chart mixes rates. */
+/** Short names at the ends of the lines, no two alike; the rate is added where a chart mixes rates. */
 export function labels(lines) {
   const mixed = new Set(lines.filter((l) => l.rate !== "val").map((l) => l.rateLabel)).size > 1;
-  return lines.map((l) => `${l.entry.name}${mixed && l.rate !== "val" ? `, ${l.rateLabel}` : ""}`);
+  return lines.map((l) => `${l.entry.short ?? l.entry.name}${mixed && l.rate !== "val" ? `, ${l.rateLabel}` : ""}`);
 }
 
 /** A chart's title says what is in it: names for up to three lines, the unit beyond. */
 export function title(chart) {
+  if (chart.key !== chart.unit && UNITS[chart.key]) return UNITS[chart.key].title;
   const names = [...new Set(chart.lines.map((l) => l.entry.name))];
   const rates = [...new Set(chart.lines.filter((l) => l.rate !== "val").map((l) => l.rateLabel))];
   const what = names.length <= 3 ? (names.length < 2 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`) : `${UNITS[chart.unit].title}, ${names.length} series`;

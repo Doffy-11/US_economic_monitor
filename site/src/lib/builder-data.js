@@ -2,6 +2,7 @@
 // and one small data file per series, which the page loads only when the series is chosen.
 // Every number comes from data/processed; nothing is computed here.
 import { origin } from "./alternatives-view.js";
+import { shortNames } from "./chart-labels.js";
 import { readJson } from "./data.js";
 
 const MONTHLY = ["mm", "3m", "6m", "yy"];
@@ -13,6 +14,8 @@ const WHY = {
   bankQuarter: "monthly series, not averaged",
   ownQuarter: "no quarterly index",
 };
+// expected inflation comes from two kinds of source, which never share a chart (docs/DECISIONS.md)
+const EXPECTS = { ny_sce: "households", treasury_yields: "markets" };
 const UNITS = { "%": "pct", pp: "pp", index: "points" };
 const TAG = { pce: "PCE", cpi: "CPI", ppi: "PPI" };
 
@@ -71,6 +74,7 @@ function build() {
         words: [row?.bea, row?.official, row?.name].filter(Boolean).join(" "), family: r.family, quarterly: r.frequency === "quarterly" || undefined,
         // what the values are, so that only like is drawn with like
         unit: r.unit === "share" ? "share" : r.publisher === "atlanta_bie" ? "cost" : r.unit === "level" ? UNITS[r.unit_label] : "pct",
+        expects: r.unit === "level" ? EXPECTS[r.publisher] : undefined,
         digits: r.unit === "level" ? r.digits : undefined, bank: r.publisher ? true : undefined,
         source: r.source, origin: from.text, anchor: from.anchor, credit: r.credit, retrieved: r.credit ? r.retrieved : undefined,
         stale: r.status === "stale" || undefined, to_date: r.to_date ? r.through : undefined,
@@ -98,6 +102,8 @@ function build() {
       origin: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources",
     }, cpiHistory.rows[r.id], cpiHistory.months, "rate");
   }
+  const short = shortNames(catalog);
+  for (const e of catalog) if (short.get(e.id) !== e.name) e.short = short.get(e.id);
   cache = { catalog, files, alias: extra.alias, goal: tree.goal, pace: tree.reference.mm };
   return cache;
 }

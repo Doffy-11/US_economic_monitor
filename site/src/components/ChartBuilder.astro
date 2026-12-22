@@ -37,7 +37,7 @@ const count = list.length;
       { key: "rate", label: "Rate for all", options: [["", "Each its own"], ["yy", "y/y"], ["6m", "6m ann."], ["3m", "3m ann."], ["mm", "m/m"], ["qq", "q/q ann."], ["idx", "Index"]], kind: "select" },
       { key: "freq", label: "Frequency", options: [["m", "Monthly"], ["q", "Quarterly"]] },
       { key: "base", label: "Index = 100 in", options: [["", "First month shown"]], kind: "select" },
-    ]}><Dates id="builder-dates" slot="dates" /></Toolbar>
+    ]}><Dates id="builder-dates" slot="dates" /><p class="tool-note" id="builder-off" hidden></p></Toolbar>
 
     <div id="builder-charts" class="builder-charts"><noscript>The chart needs JavaScript. The numbers are in the CSV files below.</noscript></div>
 
@@ -53,7 +53,7 @@ const count = list.length;
     <div class="fine">
       <div class="source"><b>Sources:</b><ul class="source-list" id="builder-sources"></ul></div>
       <p class="csv">Headline and core CPI and PCE, every month: <a href={`${base}data/rates.csv`} download>monthly (CSV)</a> · <a href={`${base}data/rates-quarterly.csv`} download>quarterly (CSV)</a></p>
-      <Method><p>m/m and y/y are plain changes; 3m ann., 6m ann. and q/q ann. are compounded to a yearly rate. CPI and producer prices use the seasonally adjusted index where BLS publishes one, and the unadjusted index for y/y. An index is the published price index divided by its value in the chosen month, times 100. Quarterly rates use the average index of the quarter’s three months, when all three were published. A rate that a series does not have is grayed out with the reason. Federal Reserve Bank series are shown only as the Banks publish them: they are never averaged, annualized or turned into an index. More in <a href={`${base}methods/#chart-builder`}>Methods</a>.</p></Method>
+      <Method><p>m/m and y/y are plain changes; 3m ann., 6m ann. and q/q ann. are compounded to a yearly rate. CPI and producer prices use the seasonally adjusted index where BLS publishes one, and the unadjusted index for y/y. An index is the published price index divided by its value in the chosen month, times 100. Quarterly rates use the average index of the quarter’s three months, when all three were published. A rate that a series does not have is grayed out with the reason. Household surveys and breakevens are never drawn in one chart. Federal Reserve Bank series are shown only as the Banks publish them: they are never averaged, annualized or turned into an index. More in <a href={`${base}methods/#chart-builder`}>Methods</a>.</p></Method>
     </div>
   </div>
 

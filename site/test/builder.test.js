@@ -173,6 +173,27 @@ test("one unit per chart: rates, shares, points, contributions, unit costs and i
   for (const e of list) assert.ok(view.UNITS[e.unit], `${e.id}: ${e.unit}`);
 });
 
+test("chart labels: short, one per series, none alike", () => {
+  const labels = list.map((e) => e.short ?? e.name);
+  assert.equal(new Set(labels).size, list.length);
+  assert.deepEqual(labels.filter((l) => l.length > 28), []);
+});
+
+test("households' and markets' expectations are never in one chart; one kind alone joins inflation", () => {
+  const line = (id, key = "val") => ({ entry: catalog.get(id), rate: key, unit: view.unitOf(catalog.get(id), key), rateLabel: "" });
+  assert.deepEqual(view.charts(["ny_sce_1y", "ny_sce_3y", "atl_bie", "be5"].map((id) => line(id))).map((c) => [c.key, c.unit, c.lines.length]), [["households", "pct", 2], ["cost", "cost", 1], ["markets", "pct", 1]]);
+  assert.deepEqual(view.charts([line("core", "yy"), line("ny_sce_1y"), line("be5")]).map((c) => c.key), ["pct", "households", "markets"]);
+  assert.deepEqual(view.charts([line("core", "yy"), line("be5")]).map((c) => c.key), ["pct"]);
+});
+
+test("a link says what it names and this site lacks", () => {
+  const left = { unknown: [], rates: [], over: 0 };
+  view.decode(["nothere*yy", "ny_mct*mm", ...list.slice(0, 9).map((e) => `${e.id}*${view.firstRate(e)}`)].join("."), catalog, left);
+  assert.deepEqual([left.unknown, left.rates.length, left.over], [["nothere"], 1, 2]);
+  assert.match(view.leftOut(left), /nothere.*2 series beyond the limit of 8.*no rate “m\/m”: shown as published/);
+  assert.equal(view.leftOut({ unknown: [], rates: [], over: 0 }), "");
+});
+
 test("one rate for all changes only the series that have it; frequency maps the short rates", () => {
   const items = view.decode("core*yy.median*yy.be5*val", catalog);
   assert.deepEqual(view.rateForAll(items, "idx", catalog, "m").map((x) => x.rate), ["idx", "yy", "val"]);

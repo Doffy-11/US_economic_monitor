@@ -24,6 +24,22 @@ export function show(id, spec) {
   const plot = root.querySelector(".plot");
   const width = Math.max(260, Math.floor(root.clientWidth));
   const { rows, names } = spec;
+  // series start and end in different months: a period can hold none of this one's values
+  const some = rows.some((r) => r.values.some((v) => v !== null && v !== undefined));
+  for (const b of document.querySelectorAll(`[data-csv-view="${id}"]`)) {
+    b.disabled = !some;
+    if (some) b.removeAttribute("aria-describedby");
+    else b.setAttribute("aria-describedby", plot.id || (plot.id = `${id}-plot`));
+  }
+  if (!some) {
+    root.querySelector(".figure-title").textContent = spec.title;
+    for (const part of [".figure-unit", ".chart-readout"]) root.querySelector(part).textContent = "";
+    root.querySelector(".figure-legend").hidden = true;
+    document.getElementById(`${plot.id}-numbers`)?.replaceChildren();
+    document.getElementById(`${plot.id}-desc`)?.replaceChildren();
+    plot.replaceChildren(node("p", { className: "state-empty", textContent: "No value published in this period. Choose other dates above." }));
+    return;
+  }
   const [first, last] = [rows[0].month, rows.at(-1).month];
   const val = (v) => (v === null || v === undefined ? "no value" : `${spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits)}${spec.suffix}`);
   const total = (v) => (v === null || v === undefined ? "no value" : `${rate(v, spec.digits)}%`);

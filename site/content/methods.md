@@ -63,7 +63,8 @@ visit.
 The rates above for every measure and PCE category that has them, from the published indexes. An
 index is the published one divided by its value in the chosen month, times 100; series with no
 published index have none. Federal Reserve Bank series are shown only as the Banks publish them:
-never averaged, annualized or indexed. For headline and core CPI and PCE, the 1-month
+never averaged, annualized or indexed. Household surveys and breakevens are drawn in separate
+charts. For headline and core CPI and PCE, the 1-month
 and 12-month changes are checked against those BLS and BEA publish, to their one decimal, for
 each of the last 24 months.
 
@@ -111,7 +112,9 @@ nests them.
   same calendar year. The lowest rows have no published weight, so they show a rate only.
 - **Contribution:** each month's price change times that month's own weight, added up over the
   window. A window that crosses January uses the old weights before it and the new ones after.
-  So weight times rate is close to the contribution but not equal to it.
+  BLS changes the weights
+  every January, which alone separates weight times rate from the contribution: energy in November
+  2026 had a weight of 6.3 at the start and a rate of 13.9%, which give 0.88, and contributes 0.91.
 - **Checks:** our 12-month contributions, in every month, and one-month contributions of the
   current year are compared with the effects BLS publishes. One that differs by more than 0.0015
   percentage point is not shown. 3m ann. and 6m ann. contributions have no published counterpart.

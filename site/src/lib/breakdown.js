@@ -2,10 +2,11 @@
 // Every number comes from the pipeline's files; the browser only chooses, sorts and formats.
 import { register } from "./csv.js";
 import { month, rate, rateOf } from "./format.js";
-import { fitBox, showFailed, showLoading, watchBox } from "./table-ui.js";
+import { fitBox, fitMonths, panelByView, placePanel, showFailed, showLoading, watchBox, wide } from "./table-ui.js";
 import { chevron, nameWithIcon } from "./icons.js";
 import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
+import { getData } from "./load.js";
 import * as url from "./url.js";
 import * as view from "./breakdown-view.js";
 import { DEFAULT_RANGE, dateControl, span, valid } from "./ranges.js";
@@ -39,9 +40,7 @@ if (url.get("breakdown-index", ["cpi"], null)) {
 }
 async function fetchCpi() {
   if (!payloads.cpi) {
-    const r = await fetch(`${base}data/cpi-breakdown.json`);
-    if (!r.ok) throw new Error(r.status);
-    payloads.cpi = await r.json();
+    payloads.cpi = await getData("cpi-breakdown.json");
   }
   return payloads.cpi;
 }
@@ -57,7 +56,7 @@ state.query = url.get("breakdown-q", (v) => typeof v === "string" && v.length <=
 // wide screens start with the panel of total PCE open; elsewhere it opens when a row is chosen.
 // The address says "none" when a reader has closed it
 const OPENS = window.matchMedia("(min-width: 88rem)").matches;
-const startRow = () => (OPENS ? ix.root : null);
+const startRow = () => (OPENS && state.view !== "months" ? ix.root : null); // By month needs the whole width
 state.row = url.get("breakdown-row", (v) => v === "none" || idx.byId.has(v), startRow());
 if (state.row === "none") state.row = null;
 state.range = url.get("breakdown-range", valid, DEFAULT_RANGE);
@@ -67,12 +66,16 @@ state.month = url.get("breakdown-month", isMonth, data.as_of);
 state.pto = url.get("breakdown-to", isMonth, data.as_of);
 state.pfrom = url.get("breakdown-from-month", isMonth, view.monthRange(data.all_months, null, state.pto)[0]);
 let open = view.defaultOpen(idx, state.from);
+// the rows the reader opened or closed are part of the link
+const openText = () => view.openText(idx, state.from, open);
+const linkedOpen = url.get("breakdown-open", (v) => /^[A-Za-z0-9.]{1,6000}$/.test(v ?? ""), null);
+if (linkedOpen) open = view.openFrom(idx, state.from, linkedOpen);
 
 // Larger data load on first use: recent months for "By month", one file per row for the panel.
 const cache = new Map();
 const load = (path) => {
   // a failed load is forgotten, so Retry fetches again
-  if (!cache.has(path)) cache.set(path, fetch(`${base}data/${path}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+  if (!cache.has(path)) cache.set(path, getData(path)
     .catch((e) => { cache.delete(path); throw e; }));
   return cache.get(path);
 };
@@ -168,7 +171,8 @@ function bar(value, scale) {
 function saveSettings() {
   for (const [key, setting] of Object.entries(view.SETTINGS)) url.set(setting.name, state[key], setting.fallback);
   url.set("breakdown-q", state.query, "");
-  url.set("breakdown-row", state.row ?? (OPENS ? "none" : ""), startRow() ?? "");
+  url.set("breakdown-open", openText(), "");
+  url.set("breakdown-row", state.row ?? (startRow() ? "none" : ""), startRow() ?? "");
   url.set("breakdown-from", state.from, ix.root);
   url.set("breakdown-range", state.range, DEFAULT_RANGE);
   url.set("breakdown-month", state.month, data.as_of);
@@ -193,7 +197,6 @@ function draw() {
     shownMonth = state.month;
   }
   saveSettings();
-  sync();
   const rows = view.visible(data, idx, state, open, state.query);
   // one scale for every visible row, the start row included
   const scale = view.barScale(rows.map((r) => view.barValue(r.row, state)));
@@ -209,6 +212,7 @@ function draw() {
   byId("breakdown-settings").querySelector('[data-setting="bar"]').hidden = months;
   byId("breakdown-settings").querySelector('[data-setting="month"]').hidden = months;
   for (const k of ["pfrom", "pto"]) byId("breakdown-settings").querySelector(`[data-setting="${k}"]`).hidden = !months;
+  sync(); // after the settings in view are known: the phone summary names only those
   const period = shown();
   byId("breakdown-title").textContent = months
     ? `${view.startName(idx, state.from)}: ${view.RATES[state.rate]} by month`
@@ -260,11 +264,11 @@ function draw() {
   });
   byId("breakdown-table").tBodies[0].replaceChildren(...body);
   drawDashes();
-  byId("breakdown-gap").textContent = months || state.bar !== "contribution" ? "" : view.mainGapText(idx, state);
+  byId("breakdown-gap").textContent = months || state.bar !== "contribution" ? "" : [view.mainGapText(idx, state), data.index === "cpi" ? view.WEIGHTS_CHANGE : ""].filter(Boolean).join(" ");
   // by month opens at the newest month, on the right
   const scroller = document.querySelector(".breakdown-scroll");
   fitBox(scroller);
-  if (months) scroller.scrollLeft = scroller.scrollWidth;
+  fitMonths(byId("breakdown-table"), months);
   if (monthsMissing) showLoading(byId("breakdown-count"), "the months");
   else byId("breakdown-count").textContent = `${rows.length} ${rows.length === 1 ? "row" : "rows"} shown${state.query ? ` for “${state.query}”` : ""}.`;
   register("breakdown-view", () => (months
@@ -276,7 +280,6 @@ function draw() {
 /* ---- The category panel: time series first, parts second, source last ---- */
 
 const panelNode = byId("breakdown-detail");
-const narrow = () => !window.matchMedia("(min-width: 88rem)").matches;
 
 /** Make a row visible in the table: open the way to it, then show and highlight it. */
 function reveal(id) {
@@ -301,18 +304,15 @@ function choose(id, fromPanel = false) {
   if (fromPanel) reveal(id);
   draw();
   panelNode.hidden = false;
-  if (narrow()) {
-    panelNode.classList.add("overlay");
-    if (!fromPanel) byId("detail-close").focus();
-  }
-  if (fromPanel && !narrow()) document.querySelector(`tr[data-id="${id}"]`)?.scrollIntoView({ block: "nearest" });
+  placePanel(panelNode, state.view === "months");
+  if ((!wide() || state.view === "months") && !fromPanel) byId("detail-close").focus();
+  if (fromPanel && wide() && state.view !== "months") document.querySelector(`tr[data-id="${id}"]`)?.scrollIntoView({ block: "nearest" });
 }
 
 byId("detail-close").addEventListener("click", () => {
   const last = state.row;
   state.row = null;
   panelNode.hidden = true;
-  panelNode.classList.remove("overlay");
   draw();
   document.querySelector(`tr[data-id="${last}"] .pick`)?.focus();
 });
@@ -419,16 +419,27 @@ function dress() {
   for (const node of document.querySelectorAll("#breakdown [data-index]")) node.hidden = node.dataset.index !== data.index;
   byId("detail-compare").querySelector('[value="core"]').textContent = `Core ${ix.label}`;
 }
+/** Take one index's title and numbers away before the other's are ready. */
+function clear(what) {
+  for (const id of ["breakdown-title", "breakdown-subtitle", "breakdown-gap", "detail-title", "detail-trail", "detail-facts", "detail-source", "detail-key"]) byId(id).replaceChildren();
+  byId("breakdown-table").tHead.replaceChildren();
+  byId("breakdown-table").tBodies[0].replaceChildren();
+  for (const id of ["breakdown-dashes", "breakdown-legend", "detail-bea", "detail-parts-block"]) byId(id).hidden = true;
+  byId("detail-chart-numbers")?.replaceChildren();
+  showLoading(byId("breakdown-count"), what);
+  if (state.row) showLoading(byId("detail-chart"), what);
+}
 /** Switch between PCE and CPI: rate, bar, view, order and search stay; the rest starts afresh. */
 async function change() {
   const wanted = state.index;
-  if (wanted === "cpi" && !payloads.cpi) showLoading(byId("breakdown-count"), "the CPI table");
+  sync();
+  clear(`the ${wanted.toUpperCase()} table`);
   let next;
   try {
     next = wanted === "cpi" ? await fetchCpi() : payloads.pce;
   } catch {
     state.index = data.index;
-    sync();
+    draw();
     return showFailed(byId("breakdown-count"), () => { state.index = wanted; change(); }, "the CPI table");
   }
   if (state.index !== wanted) return; // switched back while loading
@@ -446,7 +457,11 @@ async function change() {
 }
 
 let shownFrom = state.from;
+const ends = view.monthEnds(state);
+const views = panelByView(panelNode, state, startRow);
 const sync = toolbar("breakdown-settings", state, () => {
+  views();
+  ends(data.all_months);
   if (state.index !== data.index) return change();
   if (state.from !== shownFrom) open = view.defaultOpen(idx, (shownFrom = state.from));
   draw();
@@ -475,7 +490,7 @@ byId("breakdown-copy").addEventListener("click", async (e) => {
   setTimeout(() => (e.target.textContent = "Copy link"), 2000);
 });
 dress();
-if (state.row && narrow()) panelNode.classList.add("overlay");
+if (state.row) placePanel(panelNode, state.view === "months");
 draw();
 
-watchBox(document.querySelector(".breakdown-scroll"));
+watchBox(document.querySelector(".breakdown-scroll"), () => fitMonths(byId("breakdown-table"), state.view === "months"));

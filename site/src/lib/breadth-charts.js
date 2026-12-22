@@ -9,6 +9,7 @@ import { month } from "./format.js";
 import { dates, within } from "./ranges.js";
 import { register } from "./csv.js";
 import { breadthAbove, breadthFaster } from "./tables.js";
+import { getData } from "./load.js";
 import * as url from "./url.js";
 import { el, onWidth } from "./svg.js";
 
@@ -35,8 +36,7 @@ let moreFile = null;
 let moreLoading = null;
 const needsMore = () => settings(state).weight === "equal" || (state.view === "above" && state.show === "contribution");
 function loadMore() {
-  moreLoading ??= fetch(`${import.meta.env.BASE_URL}data/breadth-more.json`.replace("//", "/"))
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+  moreLoading ??= getData("breadth-more.json")
     .then((data) => (moreFile = data))
     .catch((e) => { moreLoading = null; throw e; }); // a failed load is forgotten, so Retry fetches again
   return moreLoading;
@@ -47,8 +47,7 @@ function loadMore() {
 let customFile = null;
 let loading = null;
 function loadCustom() {
-  loading ??= fetch(`${import.meta.env.BASE_URL}data/breadth-custom.json`.replace("//", "/"))
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+  loading ??= getData("breadth-custom.json")
     .then((data) => (customFile = data))
     .catch((e) => { loading = null; throw e; });
   return loading;
@@ -128,12 +127,12 @@ function draw(span) {
   const fmt = (v) => valueText(v, s);
   byId("breadth-custom-setting").hidden = !above;
   byId("breadth-settings").querySelector(".more-options").hidden = !above;
-  sync([...(custom ? [`threshold ${state.custom}%`] : []), `${month(span.from)} to ${month(span.to)}`]);
   byId("breadth-title").textContent = viewTitle(m, state.view, T, custom ? state.custom : null, s);
   byId("breadth-subtitle").textContent = `${state.view === "faster" && s.weight === "equal" ? `Percent of ${name(m).replace("Core", "core")} categories, monthly` : words.unit}, ${month(span.from)} to ${month(span.to)}.`;
   byId("breadth-howto").textContent = viewHowto(state.view, s);
   byId("breadth-note").textContent = viewNote(state.view, s);
   byId("breadth-settings").querySelector('[data-setting="show"]').hidden = !above;
+  sync([...(custom ? [`threshold ${state.custom}%`] : []), `${month(span.from)} to ${month(span.to)}`]);
   byId("breadth-source").textContent = m.family === "cpi" ? "U.S. Bureau of Labor Statistics" : "U.S. Bureau of Economic Analysis";
   // numbers of another setting never stand under this one's title: "Loading…" until they arrive
   const waiting = needsMore() && !moreFile ? loadMore : above && state.custom !== null && !customFile ? loadCustom : null;
