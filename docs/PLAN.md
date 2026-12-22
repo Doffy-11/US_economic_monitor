@@ -147,7 +147,6 @@ The main risks are workload, data quirks and data rights; each has a safeguard b
 | BLS API daily query limits | Batched requests and cached history |
 | Third-party data rights | License field per series; no confirmed license, no display |
 | Our median and trimmed-mean series mistaken for Fed series | Labeled as our own calculation, with the methods cited |
-| Employer policy | Checked before launch; disclaimer on the tool |
 | Looking generic | The design standard and its review gate |
 
 ## Phases and milestones
@@ -184,11 +183,10 @@ Phase 0 is where Codex starts: it is mostly plumbing, and the design mock in it 
 - Removed on review: the 2016–2019 "normal" and the 2015–2019 average; a thin 2% reference line is the only benchmark. What moved keeps its prior 12-month average; Path to 2% keeps its three-month pace scenario.
 
 **Left before launch.**
-- Repository secrets `BLS_API_KEY` and `BEA_API_KEY` (none are set yet), then one manual run of "Update data" in GitHub Actions to check the pipeline in CI.
+- Repository secrets are set (`BLS_API_KEY`, `BEA_API_KEY`; `FRED_API_KEY` is set but unused). Next: one manual run of "Update data" in GitHub Actions to check the pipeline in CI.
 - Turn on the daily calendar check in `update.yml` (it is manual only) and the deploy after a successful update.
 - Choose the address; set `domain` in `config/page.yaml` and the DNS record if it is a custom domain.
 - Make the repository public (or keep it private on a paid plan) and turn on GitHub Pages.
-- Employer check and the disclaimer wording (see open decisions); the footer disclaimer is in place.
 - Refresh with the 23 December 2026 PCE release and write the first release note by hand; recheck the 2027 release calendar.
 - A last review of the live site on a phone and a laptop, in both themes.
 
@@ -205,7 +203,6 @@ Phase 0 is where Codex starts: it is mostly plumbing, and the design mock in it 
 - [x] **Front end:** Astro with Observable Plot.
 - [ ] **Address:** `inflation.zoandriantomanga.com`, `tools.zoandriantomanga.com/inflation`, or a standalone name.
 - [ ] **Name of the tool** (working title: US Inflation Monitor).
-- [ ] **Employer check:** confirm the Bank of Canada policy on outside public work, and the disclaimer wording on the tool itself.
 - [ ] **Licenses:** read the reuse terms of each Phase 2 survey source (regional Feds, New York, Philadelphia) before display; licensed third-party data stays out.
 - [ ] **Release note language:** English only, or English and French.
 - [ ] **Main site fix:** redirect `zoandriantomanga.com` to `www.zoandriantomanga.com` at the registrar (the bare domain currently returns an error).

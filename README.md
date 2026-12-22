@@ -1,7 +1,29 @@
 # US Inflation Monitor
 
-A data pipeline, and later a public page, that tracks US CPI and PCE inflation from BLS and
-BEA component data. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`.
+A public, static site that tracks US inflation from BLS and BEA component data, refreshed after
+every CPI and PCE release. It uses arithmetic on published indexes and spending weights only: no
+models, no forecasts. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design: `docs/DESIGN.md`.
+
+## Pages
+
+- **Overview:** the latest reading of each topic, with the latest release note.
+- **Inflation rates:** headline and core CPI and PCE at m/m, 3m ann., 6m ann. and y/y, monthly
+  or quarterly, against a 2% reference line.
+- **PCE breakdown:** every PCE category BEA publishes, nested, with its rate, share of spending
+  and contribution, by month or as bars, and a history panel for each category.
+- **Alternative measures:** 18 ways to measure PCE inflation (published measures, main parts,
+  core with more left out, our median and trimmed mean), and "Make your own".
+- **Underlying inflation:** our median and trimmed-mean CPI and PCE, and simple splits.
+- **What moved this month:** each component's contribution against its prior 12 months.
+- **How widespread:** the share of core spending, or of categories, above 3%, 5% and 7%, or
+  those categories' contribution, and the share that is speeding up.
+- **Path to 2%:** the monthly pace that brings 12-month inflation to a target, as scenarios.
+- **Release notes**, and **Methods and glossary**.
+
+Every view is stored in the link and can be downloaded as CSV. Numbers computed in the browser
+are tested against the pipeline.
+
+## Run it
 
 ```
 python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
@@ -9,19 +31,25 @@ export BLS_API_KEY=... BEA_API_KEY=...
 make update     # fetch, compute, validate, export (REFRESH=1 to download again today)
 make test
 make validate
-make preview    # build the page and serve it at http://localhost:4321 (needs Node)
+make preview    # build the site and serve it at http://localhost:4321 (needs Node)
 ```
 
-Raw downloads are not in git. Each run of the update workflow attaches them to a GitHub
-release with its validation report, and `data/raw_manifest.csv` lists every file with its SHA-256.
+A failed check stops `make update`, and nothing is exported.
+
+## Data and updates
+
+`.github/workflows/update.yml` runs the pipeline in GitHub Actions with the repository secrets
+`BLS_API_KEY` and `BEA_API_KEY`. It commits the outputs only if the data changed, and attaches
+the raw downloads (API keys removed) and the validation report to a GitHub release;
+`data/raw_manifest.csv` lists every raw file with its SHA-256. `.github/workflows/deploy.yml`
+builds `site/` from the committed data and publishes it to GitHub Pages (Settings > Pages >
+Source: "GitHub Actions"). For a custom domain, set `domain` in `config/page.yaml`, add a DNS
+CNAME record pointing to `doffy-11.github.io`, and enter the domain under Settings > Pages.
+
+Only public-domain data from the U.S. Bureau of Labor Statistics and the U.S. Bureau of Economic
+Analysis is shown. The median and trimmed-mean series are our own calculation, not Federal
+Reserve series.
+
+## License
 
 Code: MIT (`LICENSE`). Site text and charts: CC BY 4.0 (`LICENSE-CONTENT.md`).
-
-## Publishing (not yet live)
-
-`.github/workflows/deploy.yml` builds `site/` and deploys it to GitHub Pages, run by hand from
-the Actions tab. Before the first run: make the repository public (or use a paid plan), and set
-Settings > Pages > Source to "GitHub Actions". For a custom domain, set `domain` in
-`config/page.yaml`, add a DNS CNAME record for it pointing to `doffy-11.github.io`, and enter the
-same domain under Settings > Pages > Custom domain.
-
