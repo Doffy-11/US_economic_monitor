@@ -6,7 +6,7 @@ export const NAMES = [
   "pulse-range", "pulse-freq", "pulse-index", "pulse-measure", "pulse-rate",
   "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view",
-  "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row",
+  "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-range", "breakdown-compare",
   "path-pace", "path-target", "path-index",
   "gauges-range", "gauges-series", "gauges-index", "gauges-rate",
 ];

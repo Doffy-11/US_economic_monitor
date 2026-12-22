@@ -5,7 +5,7 @@ import { readJson } from "../src/lib/data.js";
 import * as view from "../src/lib/breakdown-view.js";
 
 const file = readJson("pce_breakdown.json");
-const data = { ...file, rows: file.rows.map(({ recent, yearly, ...row }) => row) };
+const data = { ...file, rows: file.rows.map(({ recent, ...row }) => row) };
 const idx = view.index(data.rows);
 const base = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v.fallback]));
 
@@ -45,12 +45,21 @@ test("search keeps the matches and the way to them", () => {
   assert.equal(view.visible(data, idx, base, new Set(), "153").at(-1).row.name, "Housing");
 });
 
-test("by month colours: above or below the row's own normal, nothing near it", () => {
-  assert.equal(view.tone(3.0, 2.0, "yy"), "above");
-  assert.equal(view.tone(1.4, 2.0, "yy"), "below");
-  assert.equal(view.tone(2.3, 2.0, "yy"), "");
-  assert.equal(view.tone(0.3, 0.17, "mm"), "above");
-  assert.equal(view.tone(null, 2.0, "yy"), "");
+test("by month colours: above or below the row's own normal by more than the band", () => {
+  assert.equal(view.tone(3.0, 2.0, 0.5), "above");
+  assert.equal(view.tone(1.4, 2.0, 0.5), "below");
+  assert.equal(view.tone(2.3, 2.0, 0.5), "");
+  assert.equal(view.tone(2.3, 2.0, 0.2), "above");
+  assert.equal(view.tone(null, 2.0, 0.5), "");
+  // the pipeline widens a band until at most two thirds of the recent cells are coloured
+  for (const key of Object.keys(view.RATES)) {
+    const b = file.near[key];
+    assert.ok(b.coloured <= 0.667 || b.band === (key === "mm" ? 0.25 : 3.0), key);
+    let coloured = 0, cells = 0;
+    for (const r of file.rows) r.recent[key].forEach((v) => { if (v !== null && r.normals[key] !== null) { cells++; if (view.tone(v, r.normals[key], b.band)) coloured++; } });
+    assert.ok(Math.abs(coloured / cells - b.coloured) < 0.002, `${key}: ${coloured / cells} vs ${b.coloured}`);
+    assert.match(view.band(file, key).text, /^Coloured: more than [\d.]+ points? above or below/);
+  }
 });
 
 test("the latest reading follows the settings and states facts", () => {
@@ -58,4 +67,57 @@ test("the latest reading follows the settings and states facts", () => {
   assert.match(text, /^In October 2026, PCE prices rose 3\.8% \(y\/y\); the 2016 to 2019 normal is 1\.6%\. By part, food and drink at home contributed, above its own normal, [+−]\d\.\d\d; energy .*; core PCE .* percentage points of PCE\.$/);
   assert.match(view.reading(data, idx, { ...base, from: "371", bar: "difference" }).join(" "), /^In October 2026, energy prices rose 22\.5% \(y\/y\)/);
   assert.doesNotMatch(text, /strong|weak|hot|cool|worr|good|bad/i);
+});
+
+const historyFile = readJson("pce_breakdown_history.json");
+const historyOf = (id) => ({ months: historyFile.months, ...historyFile.rows[id] });
+
+test("the panel follows the table's rate: title, numbers, chart kind and normal, for all four rates", () => {
+  const row = idx.byId.get("153");
+  for (const key of Object.keys(view.RATES)) {
+    const s = { ...base, rate: key };
+    const m = view.panel(row, historyOf("153"), s, view.defaultRange(key));
+    assert.equal(m.title, `Housing: ${view.RATES[key]}`);
+    assert.equal(m.kind, key === "mm" ? "columns" : "line");
+    assert.equal(m.normal, row.normals[key]);
+    assert.equal(m.from, key === "mm" ? "2024-11" : "2021-11");
+    const last = m.points.at(-1);
+    assert.equal(last.month, file.as_of);
+    assert.equal(last.value, Number(row.rate[key].toFixed(3)));
+    assert.ok(m.points.every((p) => p.month >= m.from));
+  }
+});
+
+test("panel periods and the compared row", () => {
+  const months = historyFile.months;
+  assert.equal(view.rangeStart("2016", months), "2016-01");
+  assert.deepEqual(view.RANGES.map(([v]) => v), ["2y", "5y", "2016", "all"]);
+  assert.equal(view.rangeStart("all", months), months[0]);
+  assert.equal(view.compareWith(idx, "153", "core").id, "374");
+  assert.equal(view.compareWith(idx, "153", "parent").id, "374");
+  assert.equal(view.compareWith(idx, "374", "core"), null);
+  assert.equal(view.compareWith(idx, "116", "parent").id, "114");
+  assert.equal(view.compareWith(idx, "116", "none"), null);
+  const m = view.panel(idx.byId.get("116"), historyOf("116"), base, "all", idx.byId.get("374"), historyOf("374"));
+  assert.equal(m.compare.name, "Core PCE");
+  assert.equal(m.compare.points.at(-1).value, Number(idx.byId.get("374").rate.yy.toFixed(3)));
+});
+
+test("largest parts follow the bar setting; change from last month can sort", () => {
+  for (const bar of Object.keys(view.BARS)) {
+    const s = { ...base, bar, rate: "3m" };
+    const parts = view.parts(idx, "xh", s);
+    assert.ok(parts.length <= 6 && parts.length > 0);
+    const sizes = parts.map((p) => Math.abs(p[bar]["3m"] ?? 0));
+    assert.deepEqual(sizes, [...sizes].sort((a, b) => b - a));
+  }
+  const ranked = view.visible(data, idx, { ...base, layout: "ranked", order: "change", rate: "mm" }, new Set()).map((r) => Math.abs(r.row.change.mm ?? 0));
+  assert.deepEqual(ranked, [...ranked].sort((a, b) => b - a));
+});
+
+test("the CSV carries the source and release date", () => {
+  const rows = view.visible(data, idx, base, view.defaultOpen(idx, "1"));
+  const t = view.table(data, rows, base, { release: "2026-11-25" });
+  assert.deepEqual(t.columns.slice(-3), ["month", "source", "release"]);
+  assert.deepEqual(t.rows[0].slice(-3), [file.as_of, "U.S. Bureau of Economic Analysis, Tables 2.4.4U and 2.4.5U; our calculation", "2026-11-25"]);
 });

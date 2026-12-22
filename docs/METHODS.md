@@ -192,14 +192,26 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
 - **Share.** The row's spending as a share of total PCE spending, signed.
 - **Contribution.** Share at the start of the window times the rate, in percentage points of
   PCE. **Contribution above normal**: the same share times (rate minus normal).
+- **Change from last month.** This month's contribution minus last month's, at the same rate
+  (each with its own start-of-window share).
+- **By month colours.** A month is coloured when it is more than a band away from the row's own
+  normal (on the same basis as the rate). The band is the narrowest of the choices in
+  `config/page.yaml` (`breakdown.near_points`) that leaves at most two thirds of the recent
+  cells coloured, chosen separately for each rate; the page states the band and the share
+  coloured. With the 25 Nov 2026 data: m/m 0.25 point (0.05 coloured 89%), 3m ann. 2.0, 6m
+  ann. 1.5, y/y 1.5.
+- **Category panel.** Every month of the row at the table's rate, with its normal on the same
+  basis (for m/m, the monthly pace of the normal).
 - **Core services excluding housing.** BEA publishes no index for it. Over each window, its
   change is core services' change (line 376) with housing (153) taken out by spending share at
   the start of the window: (change of 376 − s × change of 153) / (1 − s). The change is taken
   over the window, then annualized.
 - **Sums are approximate.** BEA's aggregates are chained (Fisher) indexes; adding children with
   fixed start-of-window shares does not reproduce them exactly. On the 25 Nov 2026 data, adding
-  the three parts of PCE gives a y/y within 0.01 point of the published one; gaps of about 0.1
-  point are normal elsewhere, and larger for energy, whose prices swing most.
+  the three parts of PCE gives a y/y within 0.01 point of the published one, and core's three
+  parts give it exactly; energy is within 0.05. A few small rows with very large price swings
+  (fuel oil; spending in the United States by nonresidents, a "Less:" line) do not add up
+  closely to their parts: 16 of 111 parents are more than 0.1 point off.
 
 ## Words on the page
 

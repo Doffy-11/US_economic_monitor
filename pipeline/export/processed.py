@@ -7,7 +7,7 @@ import os
 import re
 from pathlib import Path
 
-from pipeline.measures import contributions, trimmed
+from pipeline.measures import contributions, pce_breakdown, trimmed
 from pipeline.measures.path import yearly
 from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
@@ -307,7 +307,7 @@ def release_dates(as_of: dict, calendar: dict) -> dict:
     return {**dates, "latest": None if None in dates.values() else max(dates.values())}
 
 
-def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict, licences: dict) -> None:
+def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict, licences: dict, page: dict) -> None:
     """pce_breakdown.json for the page and pce_breakdown.csv with the latest month of every row."""
     cfg = categories["pce_breakdown"]
     r4 = lambda v: None if v is None else round(v, 4)  # noqa: E731
@@ -325,16 +325,24 @@ def write_breakdown(breakdown: dict, categories: dict, folder: Path, stamp: dict
             "contribution": {k: r4(v) for k, v in row["contribution"].items()},
             "above": {k: r4(v) for k, v in row["above"].items()},
             "difference": {k: r4(v) for k, v in row["difference"].items()},
+            "change": {k: r4(v) for k, v in row["change"].items()},
             "recent": {k: [r4(v) for _, v in pairs] for k, pairs in row["recent"].items()},
-            "yearly": [[m, r4(v)] for m, v in row["yearly"]],
         })
         csv_rows.append([row["id"], name, row["parent"] or "", row["depth"], r4(row["share"]), r4(row["normal"]),
                          *(r4(row["latest"][k]) for k in ("mm", "3m", "6m", "yy")),
                          *(r4(row["contribution"][k]) for k in ("mm", "3m", "6m", "yy")),
                          *(r4(row["above"][k]) for k in ("mm", "3m", "6m", "yy"))])
     months = [m for m, _ in breakdown["rows"][0]["recent"]["yy"]]
+    near = pce_breakdown.bands(breakdown, page["breakdown"]["near_points"], page["breakdown"]["most_coloured"])
+    # Every month of every row, for the category panel: one array per rate, aligned on `months`.
+    every = sorted({m for row in breakdown["rows"] for h in row["history"].values() for m in h})
+    r3 = lambda v: None if v is None else round(v, 3)  # noqa: E731
+    write(folder / "pce_breakdown_history.json", json.dumps({
+        **stamp, "as_of": breakdown["as_of"], "months": every,
+        "rows": {str(row["id"]): {k: [r3(h.get(m)) for m in every] for k, h in row["history"].items()} for row in breakdown["rows"]}},
+        separators=(",", ":")) + "\n")
     write(folder / "pce_breakdown.json", json.dumps({
-        **stamp, "as_of": breakdown["as_of"], "months": months, "normal_years": cfg["normal_years"],
+        **stamp, "as_of": breakdown["as_of"], "months": months, "normal_years": cfg["normal_years"], "near": near,
         "tables": {"prices": "2.4.4U", "spending": "2.4.5U"}, "attribution": licences["bea"],
         "units": "rates in percent (m/m and y/y not annualized); shares in percent of PCE spending; contributions in percentage points",
         "rows": rows}, separators=(",", ":")) + "\n")
@@ -386,5 +394,5 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
     write_gauges(result, gauges, folder, stamp, licences, categories)
     write_contributions(moved, categories, folder, stamp, licences, page)
     if breakdown is not None:
-        write_breakdown(breakdown, categories, folder, stamp, licences)
+        write_breakdown(breakdown, categories, folder, stamp, licences, page)
     return count

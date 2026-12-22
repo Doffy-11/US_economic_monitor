@@ -123,22 +123,43 @@ def compute(data: RawData, categories: dict) -> dict:
         normal = normal_of(rates[12], cfg["normal_years"])
         # the normal of a horizon: m/m compares with the monthly pace of the normal year
         normals = {h: None if normal is None else (((1 + normal / 100) ** (1 / 12) - 1) * 100 if h == 1 else normal) for h in HORIZONS}
-        entry = {**row, "share": share.get(latest), "normal": normal, "latest": {}, "contribution": {}, "above": {}, "difference": {}, "recent": {}}
+        entry = {**row, "share": share.get(latest), "normal": normal, "latest": {}, "contribution": {}, "above": {}, "difference": {},
+                 "change": {}, "recent": {}, "history": {}}
+
+        def contribution(h, m):
+            r, start = rates[h].get(m), share.get(shift(m, -h))
+            return None if r is None or start is None else start / 100 * r
+
         for h in HORIZONS:
             r = rates[h].get(latest)
             start = share.get(shift(latest, -h))
             entry["latest"][KEYS[h]] = r
-            entry["contribution"][KEYS[h]] = None if r is None or start is None else start / 100 * r
+            entry["contribution"][KEYS[h]] = contribution(h, latest)
+            # this month's contribution minus last month's, at the same rate
+            now, before = contribution(h, latest), contribution(h, shift(latest, -1))
+            entry["change"][KEYS[h]] = None if now is None or before is None else now - before
+            entry["history"][KEYS[h]] = {m: rates[h][m] for m in months if rates[h].get(m) is not None}
             entry["above"][KEYS[h]] = None if r is None or start is None or normals[h] is None else start / 100 * (r - normals[h])
             entry["difference"][KEYS[h]] = None if r is None or normals[h] is None else r - normals[h]
             entry["recent"][KEYS[h]] = [[m, rates[h].get(m)] for m in months[-RECENT:]]
         entry["normals"] = {KEYS[h]: normals[h] for h in HORIZONS}
-        # y/y in December of each year since the first normal year, then the latest month
-        entry["yearly"] = [[f"{y}-12", rates[12].get(f"{y}-12")] for y in range(cfg["normal_years"][0], int(latest[:4]))]
-        if not latest.endswith("-12"):
-            entry["yearly"].append([latest, rates[12].get(latest)])
         entry["share_year"] = {y: _average_share(share, y) for y in range(int(latest[:4]) - 1, int(latest[:4]))}
         out["rows"].append(entry)
+    return out
+
+
+def bands(result: dict, choices: dict, most: float) -> dict:
+    """The "near normal" band of the by-month colours, for each rate: the narrowest band from
+    `choices` that leaves at most `most` of the recent cells coloured."""
+    out = {}
+    for key in KEYS.values():
+        cells = [(v, r["normals"][key]) for r in result["rows"] for _, v in r["recent"][key] if v is not None and r["normals"][key] is not None]
+        options = choices["mm"] if key == "mm" else choices["other"]
+        coloured = {}
+        for band in options:
+            coloured[band] = sum(1 for v, n in cells if abs(v - n) > band) / len(cells)
+        chosen = next((b for b in options if coloured[b] <= most), options[-1])
+        out[key] = {"band": chosen, "coloured": coloured[chosen], "coloured_at_first": coloured[options[0]], "first": options[0]}
     return out
 
 
