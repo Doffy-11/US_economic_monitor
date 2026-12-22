@@ -1,8 +1,4 @@
 ---
-import Page from "../../layouts/Page.astro";
-import Underlying from "../../components/Underlying.astro";
-import { readJson } from "../../lib/data.js";
+import Redirect from "../../components/Redirect.astro";
 ---
-<Page topic="gauges" title="Underlying inflation">
-  <Underlying file={readJson("gauges.json")} release={readJson("release.json")} goal={readJson("rates.json").goal} />
-</Page>
+<Redirect to="all-measures/" label="All measures" />

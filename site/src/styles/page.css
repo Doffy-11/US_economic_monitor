@@ -431,3 +431,6 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: 10px; }
 .page-links li { display: flex; flex-direction: column; padding: var(--s-2) 0; border-bottom: 1px solid var(--grid); }
 .page-links a { font-weight: 600; }
 .page-links span { color: var(--muted); }
+/* All measures: section headings (PCE, CPI, producer and import prices) open and close */
+.alt-table tr.section-row th { padding: var(--s-5) 0 var(--s-2); text-align: left; font: 600 var(--t-body)/24px var(--sans); color: var(--ink); border-bottom: 2px solid var(--line); }
+.alt-table tr.section-row .cat-inner { align-items: center; }

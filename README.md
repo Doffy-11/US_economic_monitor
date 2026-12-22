@@ -11,9 +11,9 @@ models, no forecasts. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design: 
   or quarterly, against a 2% reference line.
 - **PCE breakdown:** every PCE category BEA publishes, nested, with its rate, share of spending
   and contribution, by month or as bars, and a history panel for each category.
-- **Alternative measures:** 18 ways to measure PCE inflation (published measures, main parts,
-  core with more left out, our median and trimmed mean), and "Make your own".
-- **Underlying inflation:** our median and trimmed-mean CPI and PCE, and simple splits.
+- **All measures:** every measure in one table, for any month or a run of months: PCE and CPI,
+  their parts, core with more left out, our median and trimmed means, how widespread inflation
+  is, producer and import prices, and the GDP price indexes; and "Make your own".
 - **What moved this month:** each component's contribution against its prior 12 months.
 - **How widespread:** the share of core spending, or of categories, above 3%, 5% and 7%, or
   those categories' contribution, and the share that is speeding up.

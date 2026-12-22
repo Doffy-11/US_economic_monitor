@@ -1511,10 +1511,19 @@ pce_breakdown:
 # BEA Table 2.4.4U (prices) and 2.4.5U (spending). "out" rows take lines out of `base` by
 # spending share at the start of each window; "trimmed" rows use our median and trimmed mean.
 pce_alternatives:
+  # All measures. Each row has one source:
+  #   line: a line of BEA Table 2.4.4U (PCE prices); base + out: that line with others taken out by
+  #   spending share; trimmed: our median or trimmed mean; split: an Underlying-gauge series
+  #   (pipeline/measures/splits.py); bls: {sa, nsa} BLS series (m/m, 3m and 6m from sa when given,
+  #   y/y from nsa); bea_q: {table, line} a quarterly BEA line; breadth: {family, band, weight}.
+  # `family` says which release the row comes from (for sorting and missing months).
   # The optional "2016-2019 average" column: the mean y/y over every month of these years.
   average_years: [2016, 2019]
+  sections: {pce: PCE, cpi: CPI, producer: Producer and import prices, expectations: Expectations, fed: Fed measures}
   groups:
     - id: published
+      section: pce
+      family: pce
       label: Published by BEA
       rows:
         - {id: pce, line: 1, name: PCE, explain: "All consumer spending."}
@@ -1524,26 +1533,121 @@ pce_alternatives:
         - {id: market, line: 377, name: Market-based PCE, explain: "Only prices paid in markets: leaves out prices BEA imputes, such as for free bank services."}
         - {id: market_core, line: 402, name: Market-based core PCE, explain: "Market-based PCE without food and energy."}
     - id: parts
+      section: pce
+      family: pce
       label: Parts
       rows:
         - {id: goods, line: 2, name: Goods, explain: "Things people buy, from cars to food."}
+        - {id: core_goods, line: 375, name: Core goods, explain: "Goods without food and energy."}
         - {id: durables, line: 3, name: Durable goods, explain: "Goods that last three years or more, such as cars and furniture."}
         - {id: nondurables, line: 72, name: Nondurable goods, explain: "Goods used up quickly, such as food, gasoline and medicine."}
         - {id: services, line: 150, name: Services, explain: "Everything that is not a good: rent, health care, travel, finance."}
-        - {id: core_goods, line: 375, name: Core goods, explain: "Goods without food and energy."}
+        - {id: core_services, line: 376, name: Core services, explain: "Services without energy."}
+        - {id: services_ex_housing, split: pce_services_ex_shelter, name: Core services excluding housing, explain: "Services without energy and housing, as BEA publishes it."}
         - {id: housing, line: 153, name: Housing, explain: "Rents, and the rent owners would pay themselves."}
-        - {id: services_ex_housing, base: 376, out: [153], name: Core services excluding housing, explain: "Services without energy and housing."}
+        - {id: health, line: 172, name: Health care, explain: "Doctors, hospitals, nursing homes and other health services."}
+        - {id: food, line: 73, name: Food and drink at home, explain: "Food and drink bought to eat and drink at home."}
+        - {id: energy, line: 371, name: Energy, explain: "Gasoline, fuel oil, electricity and gas."}
     - id: less
+      section: pce
+      family: pce
       label: Leave more out
       rows:
         - {id: core_ex_housing, base: 374, out: [153], name: Core PCE excluding housing, explain: "Core without rents, which move slowly."}
         - {id: core_ex_health, base: 374, out: [172], name: Core PCE excluding health care, explain: "Core without health care, whose prices are partly set by government programs."}
         - {id: core_ex_both, base: 374, out: [153, 172], name: Core PCE excluding housing and health care, explain: "Core without both."}
+        - {id: core_ex_housing_used, base: 374, out: [153, 12], name: Core PCE excluding housing and used vehicles, explain: "Core without rents and used cars and trucks."}
     - id: middle
+      section: pce
+      family: pce
       label: The middle
       rows:
         - {id: median, trimmed: pce_median, name: "Median PCE, all items", explain: "Each month, the middle price change of all PCE spending, food and energy included."}
         - {id: trimmed, trimmed: pce_trimmed_mean, name: "Trimmed-mean PCE, all items", explain: "Each month, the average change of all PCE, food and energy included, without the extremes."}
+    - id: pce_breadth
+      section: pce
+      family: pce
+      label: How widespread (share of core, y/y)
+      rows:
+        - {id: pce_ge3, breadth: {family: pce, band: ge3, weight: spending}, name: "Core PCE spending at or above 3%", explain: "Share of core spending on categories whose y/y is 3% or more."}
+        - {id: pce_ge3_count, breadth: {family: pce, band: ge3, weight: count}, name: "Core PCE categories at or above 3%", explain: "Share of core categories, each counted once, whose y/y is 3% or more."}
+        - {id: pce_ge4, breadth: {family: pce, band: ge4, weight: spending}, name: "Core PCE spending at or above 4%", explain: "Share of core spending on categories whose y/y is 4% or more."}
+        - {id: pce_ge4_count, breadth: {family: pce, band: ge4, weight: count}, name: "Core PCE categories at or above 4%", explain: "Share of core categories, each counted once, whose y/y is 4% or more."}
+        - {id: pce_lt0, breadth: {family: pce, band: lt0, weight: spending}, name: "Core PCE spending below 0%", explain: "Share of core spending on categories whose prices fell over the year."}
+        - {id: pce_lt0_count, breadth: {family: pce, band: lt0, weight: count}, name: "Core PCE categories below 0%", explain: "Share of core categories, each counted once, whose prices fell over the year."}
+    - id: cpi_published
+      section: cpi
+      family: cpi
+      label: Published by BLS
+      rows:
+        - {id: cpi, bls: {sa: CUSR0000SA0, nsa: CUUR0000SA0}, name: CPI, explain: "All items bought by urban consumers."}
+        - {id: cpi_core, bls: {sa: CUSR0000SA0L1E, nsa: CUUR0000SA0L1E}, name: Core CPI, explain: "All items without food and energy."}
+        - {id: cpi_ex_shelter, bls: {sa: CUSR0000SA0L2, nsa: CUUR0000SA0L2}, name: CPI excluding shelter, explain: "All items without rents and owners' equivalent rent."}
+    - id: cpi_parts
+      section: cpi
+      family: cpi
+      label: Parts
+      rows:
+        - {id: cpi_core_goods, bls: {sa: CUSR0000SACL1E, nsa: CUUR0000SACL1E}, name: Core goods, explain: "Goods without food and energy."}
+        - {id: cpi_services_ex_energy, bls: {sa: CUSR0000SASLE, nsa: CUUR0000SASLE}, name: Services excluding energy, explain: "All services without energy services."}
+        - {id: cpi_services_ex_shelter, split: cpi_services_ex_shelter, name: Core services excluding shelter, explain: "Services without energy and shelter: derived, as BLS publishes no such index."}
+        - {id: cpi_food, bls: {sa: CUSR0000SAF1, nsa: CUUR0000SAF1}, name: Food, explain: "Food at home and away from home."}
+        - {id: cpi_energy, bls: {sa: CUSR0000SA0E, nsa: CUUR0000SA0E}, name: Energy, explain: "Gasoline, fuel oil, electricity and gas."}
+        - {id: cpi_shelter, bls: {sa: CUSR0000SAH1, nsa: CUUR0000SAH1}, name: Shelter, explain: "Rent, owners' equivalent rent and lodging away from home."}
+        - {id: cpi_rent, bls: {sa: CUSR0000SEHA, nsa: CUUR0000SEHA}, name: Rent, explain: "Rent of primary residence."}
+        - {id: cpi_oer, bls: {sa: CUSR0000SEHC, nsa: CUUR0000SEHC}, name: Owners' equivalent rent, explain: "The rent owners would pay for their own homes."}
+    - id: cpi_middle
+      section: cpi
+      family: cpi
+      label: The middle
+      rows:
+        - {id: cpi_median, trimmed: cpi_median, name: "Median CPI", explain: "Each month, the middle price change of CPI spending (Cleveland Fed method, our calculation)."}
+        - {id: cpi_trimmed, trimmed: cpi_trimmed_mean, name: "16% trimmed-mean CPI", explain: "Each month, the average change without the 8% of spending at each end (our calculation)."}
+    - id: cpi_breadth
+      section: cpi
+      family: cpi
+      label: How widespread (share of core, y/y)
+      rows:
+        - {id: cpi_ge3, breadth: {family: cpi, band: ge3, weight: spending}, name: "Core CPI spending at or above 3%", explain: "Share of core spending on categories whose y/y is 3% or more."}
+        - {id: cpi_ge3_count, breadth: {family: cpi, band: ge3, weight: count}, name: "Core CPI categories at or above 3%", explain: "Share of core categories, each counted once, whose y/y is 3% or more."}
+        - {id: cpi_ge4, breadth: {family: cpi, band: ge4, weight: spending}, name: "Core CPI spending at or above 4%", explain: "Share of core spending on categories whose y/y is 4% or more."}
+        - {id: cpi_ge4_count, breadth: {family: cpi, band: ge4, weight: count}, name: "Core CPI categories at or above 4%", explain: "Share of core categories, each counted once, whose y/y is 4% or more."}
+        - {id: cpi_lt0, breadth: {family: cpi, band: lt0, weight: spending}, name: "Core CPI spending below 0%", explain: "Share of core spending on categories whose prices fell over the year."}
+        - {id: cpi_lt0_count, breadth: {family: cpi, band: lt0, weight: count}, name: "Core CPI categories below 0%", explain: "Share of core categories, each counted once, whose prices fell over the year."}
+    - id: ppi
+      section: producer
+      family: ppi
+      label: Producer prices (PPI)
+      rows:
+        - {id: ppi_fd, bls: {sa: WPSFD4, nsa: WPUFD4}, name: PPI final demand, explain: "Prices received by US producers for goods, services and construction sold for final use."}
+        - {id: ppi_fd_core, bls: {sa: WPSFD49116, nsa: WPUFD49116}, name: "PPI final demand excluding food, energy and trade", explain: "Final demand without food, energy and trade margins."}
+        - {id: ppi_health, bls: {nsa: "PCUASHC--ASHC--"}, name: Selected health care industries, explain: "Prices received by hospitals, doctors, nursing homes and other health care providers."}
+        - {id: ppi_hospitals, bls: {nsa: "PCU622---622---"}, name: Hospitals, explain: "Prices received by hospitals."}
+        - {id: ppi_general_hospitals, bls: {nsa: PCU622110622110}, name: General medical and surgical hospitals, explain: "Prices received by general hospitals."}
+        - {id: ppi_physicians, bls: {nsa: PCU621111621111}, name: Physicians' offices, explain: "Prices received by doctors' offices, except mental health."}
+        - {id: ppi_nursing, bls: {nsa: PCU623110623110}, name: Nursing care facilities, explain: "Prices received by nursing homes."}
+        - {id: ppi_labs, bls: {nsa: PCU621511621511}, name: Medical laboratories, explain: "Prices received by medical laboratories."}
+        - {id: ppi_home_health, bls: {nsa: PCU621610621610}, name: Home health care, explain: "Prices received for home health care services."}
+        - {id: ppi_air, bls: {nsa: PCU481111481111}, name: Scheduled air passenger transportation, explain: "Prices received by airlines for scheduled passenger flights."}
+        - {id: ppi_air_domestic, bls: {nsa: PCU4811114811111}, name: "Scheduled air passenger transportation, domestic", explain: "The same, for flights within the United States."}
+        - {id: ppi_manufacturing, bls: {nsa: "PCUOMFG--OMFG--"}, name: Manufacturing, explain: "Prices received by all manufacturing industries."}
+        - {id: ppi_trade, bls: {nsa: PCUATRADEATRADE}, name: Trade, explain: "Margins received by wholesalers and retailers."}
+        - {id: ppi_transport, bls: {nsa: PCUATRANSATRANS}, name: Transportation industries, explain: "Prices received by transportation industries (BLS publishes no aggregate with warehousing)."}
+        - {id: ppi_other_services, bls: {nsa: PCUASTDSVASTDSV}, name: Other selected services, explain: "Services other than trade, transportation and warehousing."}
+    - id: imports
+      section: producer
+      family: import
+      label: Import prices
+      rows:
+        - {id: import_all, bls: {nsa: EIUIR}, name: Import prices, explain: "Prices of all goods imported into the United States."}
+        - {id: import_ex_fuels, bls: {nsa: EIUIREXFUELS}, name: Import prices excluding fuels, explain: "Import prices without oil and other fuels."}
+    - id: gdp
+      section: producer
+      family: gdp
+      label: Broad price indexes (quarterly)
+      rows:
+        - {id: gdp_price, bea_q: {table: T10104, line: 1}, name: GDP price index, explain: "Prices of everything produced in the United States."}
+        - {id: domestic_purchases, bea_q: {table: T10604, line: 1}, name: Gross domestic purchases price index, explain: "Prices of everything bought by US residents, imports included."}
   # Make your own: published aggregates used as the starting point when food, energy or both
   # are left out, so that leaving nothing out gives published PCE exactly.
   custom_bases: {"": 1, "73": 372, "371": 373, "73,371": 374}

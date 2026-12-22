@@ -382,11 +382,11 @@ def write_alternatives(alt: dict, custom: dict, folder: Path, stamp: dict, licen
     for g in alt["groups"]:
         rows = []
         for r in g["rows"]:
-            rows.append({k: r[k] for k in ("id", "name", "explain", "source", "family")} | {"rate": {k: r4(v) for k, v in r["latest"].items()}, "average": r4(r["average"])})
+            rows.append({k: r[k] for k in ("id", "name", "explain", "source", "family", "as_of", "frequency", "only", "unit")} | {"rate": {k: r4(v) for k, v in r["latest"].items()}, "average": r4(r["average"])})
             history[r["id"]] = {k: [None if h.get(m) is None else round(h[m], 3) for m in every] for k, h in r["history"].items()}
-            csv_rows.append([g["label"], r["id"], r["name"], *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r4(r["average"]), r["source"]])
-        groups.append({"id": g["id"], "label": g["label"], "rows": rows})
-    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"], "average_years": cfg_years,
+            csv_rows.append([g["label"], r["id"], r["name"], r["as_of"], *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r4(r["average"]), r["source"]])
+        groups.append({"id": g["id"], "label": g["label"], "section": g["section"], "rows": rows})
+    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"], "average_years": cfg_years, "sections": alt["sections"],
         "reference": {k: r4(v) for k, v in pce_breakdown.reference(page["goal_percent"]).items()},
         # what our median and trimmed mean are built from: all of PCE, food and energy included
         "middle": {"components": len(categories["pce"]["underlying"]["components"]), "trims": categories["pce"]["underlying"]["trims"]["trimmed_mean"]},
@@ -394,7 +394,7 @@ def write_alternatives(alt: dict, custom: dict, folder: Path, stamp: dict, licen
     write(folder / "pce_alternatives_history.json", json.dumps({"as_of": alt["as_of"], "months": every, "rows": history}, separators=(",", ":")) + "\n")
     items = {k: [[s, None if c is None else round(c, 9)] for s, c in v] for k, v in custom["items"].items()}
     write(folder / "pce_custom.json", json.dumps({**custom, "items": items}, separators=(",", ":")) + "\n")
-    write(folder / "pce_alternatives.csv", to_csv(["group", "id", "measure", "m/m", "3m ann.", "6m ann.", "y/y", f"average y/y {cfg_years[0]}-{cfg_years[1]}", "source"], csv_rows))
+    write(folder / "pce_alternatives.csv", to_csv(["group", "id", "measure", "month", "m/m", "3m ann.", "6m ann.", "y/y", f"average y/y {cfg_years[0]}-{cfg_years[1]}", "source"], csv_rows))
 
 
 def display_name(name: str) -> str:

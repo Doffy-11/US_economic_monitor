@@ -59,6 +59,8 @@ sources:
       - {table: T20808, dataset: NIPA, history_start: 2007, title: "Contributions to percent change in PCE prices"}
       - {table: U20404, dataset: NIUnderlyingDetail, history_start: 2007, title: "Price indexes for PCE by type of product"}
       - {table: U20405, dataset: NIUnderlyingDetail, history_start: 2007, title: "PCE by type of product, current dollars"}
+      - {table: T10104, dataset: NIPA, history_start: 2007, frequency: Q, title: "Price indexes for gross domestic product"}
+      - {table: T10604, dataset: NIPA, history_start: 2007, frequency: Q, title: "Price indexes for gross domestic purchases"}
   fred:
     url: https://api.stlouisfed.org/fred
     # https://fred.stlouisfed.org/legal/ forbids storing, caching or archiving FRED content,
@@ -1074,3 +1076,25 @@ series:
   - {id: IA001260, source: bea, table: T20804, name: "PCE price index: PCE services excluding energy and housing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
   - {id: CUUR0000SASL2RS, source: bls, name: "CPI-U: Services less rent of shelter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
   - {id: CUSR0000SASL2RS, source: bls, name: "CPI-U: Services less rent of shelter", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  # All measures: CPI less shelter, producer prices and import prices (series IDs checked against the BLS catalog, 2026-12-22)
+  - {id: "CUUR0000SA0L2", source: bls, name: "CPI-U: All items less shelter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "CUSR0000SA0L2", source: bls, name: "CPI-U: All items less shelter", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: "WPUFD4", source: bls, name: "PPI: Final demand", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "WPSFD4", source: bls, name: "PPI: Final demand", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: "WPUFD49116", source: bls, name: "PPI: Final demand less foods, energy, and trade services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "WPSFD49116", source: bls, name: "PPI: Final demand less foods, energy, and trade services", units: "Index, base varies, SA", frequency: monthly, licence: bls}
+  - {id: "PCUASHC--ASHC--", source: bls, name: "PPI: Selected health care industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU622---622---", source: bls, name: "PPI: Hospitals", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU622110622110", source: bls, name: "PPI: General medical and surgical hospitals", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU621111621111", source: bls, name: "PPI: Offices of physicians, except mental health", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU623110623110", source: bls, name: "PPI: Nursing care facilities", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU621511621511", source: bls, name: "PPI: Medical laboratories", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU621610621610", source: bls, name: "PPI: Home health care services", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU481111481111", source: bls, name: "PPI: Scheduled passenger air transportation", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCU4811114811111", source: bls, name: "PPI: Scheduled passenger air transportation, domestic", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCUOMFG--OMFG--", source: bls, name: "PPI: Total manufacturing industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCUATRADEATRADE", source: bls, name: "PPI: Total trade industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCUATRANSATRANS", source: bls, name: "PPI: Transportation industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "PCUASTDSVASTDSV", source: bls, name: "PPI: Other selected services less trade, transportation, and warehousing industries", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "EIUIR", source: bls, name: "Import price index: All imports", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
+  - {id: "EIUIREXFUELS", source: bls, name: "Import price index: All imports excluding fuels", units: "Index, base varies, NSA", frequency: monthly, licence: bls}

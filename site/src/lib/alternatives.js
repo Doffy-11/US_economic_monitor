@@ -51,12 +51,16 @@ function save() {
 /* ---- The table: Rates for one month, or By month; grouped, by latest release, or by a column ---- */
 
 const isMonth = (v) => data.all_months.includes(v);
-state.month = url.get("alt-month", isMonth, data.as_of);
-state.pto = url.get("alt-to", isMonth, data.as_of);
+// "latest": each measure at its own latest month (CPI, PCE, PPI and GDP are released apart)
+state.month = url.get("alt-month", (v) => v === "latest" || isMonth(v), "latest");
+// sections a reader has closed
+state.closed = new Set((url.get("alt-closed", (v) => /^[a-z.]+$/.test(v ?? ""), "") || "").split(".").filter(Boolean));
+state.pto = url.get("alt-to", isMonth, data.all_months.at(-1));
 state.pfrom = url.get("alt-from", isMonth, monthRange(data.all_months, null, state.pto)[0]);
 const saveMonths = () => {
-  url.set("alt-month", state.month, data.as_of);
-  url.set("alt-to", state.pto, data.as_of);
+  url.set("alt-month", state.month, "latest");
+  url.set("alt-closed", [...state.closed].join("."), "");
+  url.set("alt-to", state.pto, data.all_months.at(-1));
   url.set("alt-from", state.pfrom, monthRange(data.all_months, null, state.pto)[0]);
 };
 const firstMonth = (id) => {
@@ -83,6 +87,7 @@ function head(months, period) {
       });
       cells.push(el("th", { scope: "col", class: `num${k === "mm" ? " wide" : ""}`, "aria-sort": state.sort === k ? "descending" : "none" }, b));
     }
+    if (state.month === "latest") cells.push(el("th", { scope: "col", class: "num", text: "Month" }));
     if (state.avg === "on") cells.push(el("th", { scope: "col", class: "num wide", text: `${data.average_years.join("–")} avg.` }));
   }
   byId("alt-table").tHead.replaceChildren(el("tr", {}, ...cells));
@@ -100,7 +105,7 @@ function draw() {
   settings.querySelector('[data-setting="avg"]').hidden = months;
   sync();
   // the latest month comes with the page; other months and By month need the history
-  const past = months || state.month !== data.as_of;
+  const past = months || state.month !== "latest";
   if (past && needHistory()) {
     byId("alt-count").textContent = "Loading the months…";
     return;
@@ -111,16 +116,34 @@ function draw() {
   const missing = new Map(); // reason -> cells
   const note = (r, m, k) => {
     const why = alt.reason(r, m, k, data.unpublished, month, firstMonth(r.id));
-    missing.set(why, [...(missing.get(why) ?? []), `${r.name} ${alt.RATES[k]} ${month(m)}`]);
+    // gaps in the data are listed under the table; dashes that come with the kind of series
+    // (a share has no m/m, a quarterly series none) are explained in the note and the tooltip
+    if (!alt.structural(why)) missing.set(why, [...(missing.get(why) ?? []), `${r.name} ${alt.RATES[k]} ${month(m)}`]);
     return el("span", { title: why, text: "–" });
   };
   const cell = (r, m, k, v, cls) => el("td", { class: cls }, v === null || v === undefined ? note(r, m, k) : fmt(v, k));
   head(months, period);
   const body = [];
   let group = null;
-  const span = months ? period.length + 1 : KEYS.length + 1 + (state.avg === "on" ? 1 : 0);
+  const span = months ? period.length + 1 : KEYS.length + 1 + (state.avg === "on" ? 1 : 0) + (state.month === "latest" ? 1 : 0);
+  let section = null;
+  const grouped = state.sort === "groups";
   for (const r of shown) {
-    if (state.sort === "groups" && r.group !== group) {
+    // sections (PCE, CPI, producer and import prices) open and close; groups inside them
+    if (grouped && r.section !== section) {
+      section = r.section;
+      const closed = state.closed.has(section);
+      const twisty = el("button", { type: "button", class: "twisty", "aria-expanded": String(!closed), "aria-label": `${closed ? "Open" : "Close"} ${data.sections[section]}`, text: closed ? "▸" : "▾" });
+      const id = section;
+      twisty.addEventListener("click", () => {
+        if (state.closed.has(id)) state.closed.delete(id);
+        else state.closed.add(id);
+        draw();
+      });
+      body.push(el("tr", { class: "section-row" }, el("th", { scope: "colgroup", colspan: String(span) }, el("div", { class: "cat-inner" }, twisty, el("span", { text: data.sections[section] })))));
+    }
+    if (grouped && state.closed.has(r.section)) continue;
+    if (grouped && r.group !== group) {
       group = r.group;
       body.push(el("tr", { class: "group-row" }, el("th", { scope: "colgroup", colspan: String(span), text: r.groupLabel })));
     }
@@ -132,7 +155,9 @@ function draw() {
       const values = alt.monthValues(history, r.id, key, period);
       period.forEach((m, i) => tr.append(cell(r, m, key, values[i], `num month${i < period.length - 3 ? " wide" : ""}`)));
     } else {
-      for (const k of KEYS) tr.append(cell(r, state.month, k, r.rate[k], `num${k === "mm" ? " wide" : ""}${k === state.sort ? " sorted" : ""}`));
+      const at = state.month === "latest" ? r.as_of : state.month;
+      for (const k of KEYS) tr.append(cell(r, at, k, r.rate[k], `num${k === "mm" ? " wide" : ""}${k === state.sort ? " sorted" : ""}`));
+      if (state.month === "latest") tr.append(el("td", { class: "num muted", text: r.as_of ? shortMonth(r.as_of) : "–" }));
       if (state.avg === "on") tr.append(el("td", { class: "num wide muted", text: fmt(r.average) }));
     }
     body.push(tr);
@@ -150,10 +175,11 @@ function draw() {
   const order = state.sort === "groups" ? "" : state.sort === "release" ? ", latest release first" : `, fastest ${alt.RATES[state.sort]} first`;
   byId("alt-count").textContent = `${shown.length} measures${order}.`;
   byId("alt-title").textContent = months ? `Inflation by month: ${alt.MONTH_RATES[key]}` : `Inflation, measured ${shown.length} ways: m/m, 3m ann., 6m ann. and y/y`;
-  byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}.` : `Percent, ${month(state.month)}. Choose a column heading to sort by it.`;
+  byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}.`
+    : `Percent${state.month === "latest" ? ", each measure at its latest month" : `, ${month(state.month)}`}. Shares of spending or categories in percent. Choose a column heading to sort by it.`;
   register("alt-view", () => (months
     ? alt.monthsTable(shown, key, period, (id) => alt.monthValues(history, id, key, period), { release: data.release })
-    : alt.table(data, shown, { release: data.release, month: state.month, avg: state.avg === "on" })));
+    : alt.table(data, shown, { release: data.release, released: data.released, month: state.month === "latest" ? null : state.month, avg: state.avg === "on" })));
   drawOwn();
   if (state.row) drawPanel();
 }
@@ -267,13 +293,21 @@ document.addEventListener("keydown", (e) => {
 });
 function drawPanel() {
   const row = alt.rows(data).find((r) => r.id === state.row);
-  const range = state.range ?? defaultRange(state.rate);
+  // a share has y/y only; a quarterly series has no m/m (its q/q ann. is in the 3m column)
+  const rateKey = row.only ?? (row.frequency === "quarterly" && state.rate === "mm" ? "3m" : state.rate);
+  const range = state.range ?? defaultRange(rateKey);
   panelNode.hidden = false;
   byId("alt-detail-title").textContent = row.name;
   byId("alt-detail-explain").textContent = row.explain;
   // all four rates here, so phones (which hide m/m in the table) still see it
-  byId("alt-detail-facts").replaceChildren(...KEYS.flatMap((k) => [el("dt", { text: alt.RATES[k] }), el("dd", { text: `${fmt(row.rate[k], k)}%` })]));
-  for (const b of document.querySelectorAll("#alt-rates button")) b.setAttribute("aria-pressed", String(b.value === state.rate));
+  const keys = row.only ? [row.only] : KEYS;
+  byId("alt-detail-facts").replaceChildren(
+    el("dt", { text: "Latest month" }), el("dd", { text: row.as_of ? month(row.as_of) : "–" }),
+    ...keys.flatMap((k) => [el("dt", { text: row.frequency === "quarterly" && k === "3m" ? "q/q ann." : alt.RATES[k] }), el("dd", { text: row.rate[k] === null ? "–" : `${fmt(row.rate[k], k)}%` })]));
+  for (const b of document.querySelectorAll("#alt-rates button")) {
+    b.setAttribute("aria-pressed", String(b.value === rateKey));
+    b.disabled = Boolean(row.only && b.value !== row.only) || (row.frequency === "quarterly" && b.value === "mm");
+  }
   for (const b of document.querySelectorAll("#alt-ranges button")) b.setAttribute("aria-pressed", String(b.value === range));
   byId("alt-detail-compare").value = state.compare;
   byId("alt-detail-source").textContent = `${row.source}.`;
@@ -285,7 +319,10 @@ function drawPanel() {
   const h = (id) => ({ months: history.months, ...history.rows[id] });
   const core = alt.rows(data).find((r) => r.id === "core");
   const other = state.compare === "core" && row.id !== "core" ? core : null;
-  const model = panel(data, row, h(row.id), state, range, other, other ? h("core") : null);
+  const model = panel(data, row, h(row.id), { ...state, rate: rateKey }, range, other, other ? h("core") : null);
+  // a share is not a rate: no 2% line
+  if (row.unit === "share") Object.assign(model, { reference: null, referenceLabel: "" });
+  byId("alt-detail-note").hidden = row.unit === "share";
   drawSeries(byId("alt-detail-chart"), byId("alt-detail-key"), model);
 }
 for (const b of document.querySelectorAll("#alt-rates button")) {

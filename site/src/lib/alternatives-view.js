@@ -58,8 +58,11 @@ export function custom(customData, outs) {
   return out;
 }
 
-/** Every row, with its group, in page order. */
-export const rows = (data) => data.groups.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.id, groupLabel: g.label })));
+/** Every row, with its group and section, in page order. */
+export const rows = (data) => data.groups.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.id, groupLabel: g.label, section: g.section })));
+
+/** Sections that hold at least one row, in order: [{id, label}]. Empty ones are left out. */
+export const sections = (data) => Object.entries(data.sections ?? {}).filter(([id]) => data.groups.some((g) => g.section === id && g.rows.length)).map(([id, label]) => ({ id, label }));
 
 /** Rows in the chosen order: grouped as published; by latest release (the most recently
  * released index first, groups kept in order within it); or fastest first at one rate.
@@ -67,8 +70,9 @@ export const rows = (data) => data.groups.flatMap((g) => g.rows.map((r) => ({ ..
 export function sorted(data, sort, list = rows(data), released = {}) {
   if (sort === "groups") return list;
   if (sort === "release") {
-    const date = (r) => released[r.family ?? "pce"] ?? "";
-    return list.map((r, i) => [r, i]).sort(([a, i], [b, j]) => (date(b) < date(a) ? -1 : date(b) > date(a) ? 1 : i - j)).map(([r]) => r);
+    // newest data first (each row's own latest month), then the most recent release date
+    const key = (r) => `${r.as_of ?? ""}|${released[r.family ?? "pce"] ?? ""}`;
+    return list.map((r, i) => [r, i]).sort(([a, i], [b, j]) => (key(b) < key(a) ? -1 : key(b) > key(a) ? 1 : i - j)).map(([r]) => r);
   }
   return [...list].sort((a, b) => (b.rate[sort] ?? -Infinity) - (a.rate[sort] ?? -Infinity));
 }
@@ -90,12 +94,19 @@ const back = (key, by) => {
   const t = Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) - 1 - by;
   return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
 };
+/** A reason that comes with the kind of series rather than with a gap in the data. */
+export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series");
+
 /**
  * Why a value is missing, in a few words: the month was never published, or the rate needs a
  * month that was not ("needs Oct 2025, not published"), or the series starts later.
  * `unpublished` is release.json's {family: {month: reason}}; `name(month)` formats a month.
  */
 export function reason(row, month, key, unpublished, name, first = null) {
+  if (row.only && key !== row.only) return `a share of spending or categories, on ${RATES[row.only]} only`;
+  if (row.frequency === "quarterly" && key === "mm") return "quarterly series: no m/m";
+  if (row.frequency === "quarterly" && !/-(03|06|09|12)$/.test(month)) return "quarterly series: values at quarter ends";
+  if (row.as_of && month > row.as_of) return "not yet released";
   const gaps = unpublished?.[row.family ?? "pce"] ?? {};
   if (gaps[month]) return `${name(month)} not published`;
   const needed = back(month, MONTHS_BACK[key]);
@@ -109,9 +120,11 @@ export function reason(row, month, key, unpublished, name, first = null) {
 export function table(data, shown, meta = {}) {
   const avg = meta.avg ? [`average y/y ${data.average_years.join("-")}`] : [];
   return {
-    name: `all-measures-${meta.month ?? data.as_of}`,
+    name: `all-measures-${meta.month ?? "latest"}`,
     columns: ["group", "measure", "explanation", ...Object.values(RATES), ...avg, "month", "source", "release"],
-    rows: shown.map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), ...(meta.avg ? [r.average] : []), meta.month ?? data.as_of, r.source, meta.release ?? ""]),
+    // each row's own month when showing the latest; the release date of its index where known
+    rows: shown.map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), ...(meta.avg ? [r.average] : []),
+      meta.month ?? r.as_of ?? data.as_of, r.source, meta.released?.[r.family ?? "pce"] ?? meta.release ?? ""]),
   };
 }
 

@@ -1,19 +1,68 @@
-group,id,measure,m/m,3m ann.,6m ann.,y/y,average y/y 2016-2019,source
-Published by BEA,pce,PCE,0.3175,4.7095,3.1327,3.8446,1.5595,"BEA Table 2.4.4U, line 1"
-Published by BEA,core,Core PCE,0.2925,3.6257,2.985,3.2611,1.6858,"BEA Table 2.4.4U, line 374"
-Published by BEA,ex_food,PCE excluding food,0.3108,4.9382,3.2713,3.9941,1.6808,"BEA Table 2.4.4U, line 372"
-Published by BEA,ex_energy,PCE excluding energy,0.3014,3.4847,2.8622,3.1607,1.5587,"BEA Table 2.4.4U, line 373"
-Published by BEA,market,Market-based PCE,0.2998,4.6558,3.0109,3.868,1.3084,"BEA Table 2.4.4U, line 377"
-Published by BEA,market_core,Market-based core PCE,0.2676,3.368,2.8187,3.1814,1.416,"BEA Table 2.4.4U, line 402"
-Parts,goods,Goods,0.3984,6.4022,2.556,4.4453,-0.2228,"BEA Table 2.4.4U, line 2"
-Parts,durables,Durable goods,0.0607,1.7016,1.6421,2.894,-1.6969,"BEA Table 2.4.4U, line 3"
-Parts,nondurables,Nondurable goods,0.579,9.0102,3.0474,5.2859,0.5377,"BEA Table 2.4.4U, line 72"
-Parts,services,Services,0.2812,3.9514,3.3958,3.5753,2.4009,"BEA Table 2.4.4U, line 150"
-Parts,core_goods,Core goods,0.3481,2.4028,1.4966,2.3466,-0.6233,"BEA Table 2.4.4U, line 375"
-Parts,housing,Housing,0.2869,3.2178,3.2065,3.2982,3.3988,"BEA Table 2.4.4U, line 153"
-Parts,services_ex_housing,Core services excluding housing,0.2706,4.2674,3.5511,3.6384,2.1672,"Our calculation: Table 2.4.4U line 376 without line 153, by spending share"
-Leave more out,core_ex_housing,Core PCE excluding housing,0.2937,3.7133,2.9372,3.2531,1.3276,"Our calculation: Table 2.4.4U line 374 without line 153, by spending share"
-Leave more out,core_ex_health,Core PCE excluding health care,0.3397,4.2255,3.1574,3.4087,1.7133,"Our calculation: Table 2.4.4U line 374 without line 172, by spending share"
-Leave more out,core_ex_both,Core PCE excluding housing and health care,0.3543,4.5093,3.1436,3.4401,1.2548,"Our calculation: Table 2.4.4U line 374 without lines 153 and 172, by spending share"
-The middle,median,"Median PCE, all items",0.3013,2.9946,2.8924,2.8144,2.2409,Our calculation from BEA's PCE components (docs/METHODS.md)
-The middle,trimmed,"Trimmed-mean PCE, all items",0.2329,2.5884,2.3859,2.371,1.8255,Our calculation from BEA's PCE components (docs/METHODS.md)
+group,id,measure,month,m/m,3m ann.,6m ann.,y/y,average y/y 2016-2019,source
+Published by BEA,pce,PCE,2026-10,0.3175,4.7095,3.1327,3.8446,1.5595,"BEA Table 2.4.4U, line 1"
+Published by BEA,core,Core PCE,2026-10,0.2925,3.6257,2.985,3.2611,1.6858,"BEA Table 2.4.4U, line 374"
+Published by BEA,ex_food,PCE excluding food,2026-10,0.3108,4.9382,3.2713,3.9941,1.6808,"BEA Table 2.4.4U, line 372"
+Published by BEA,ex_energy,PCE excluding energy,2026-10,0.3014,3.4847,2.8622,3.1607,1.5587,"BEA Table 2.4.4U, line 373"
+Published by BEA,market,Market-based PCE,2026-10,0.2998,4.6558,3.0109,3.868,1.3084,"BEA Table 2.4.4U, line 377"
+Published by BEA,market_core,Market-based core PCE,2026-10,0.2676,3.368,2.8187,3.1814,1.416,"BEA Table 2.4.4U, line 402"
+Parts,goods,Goods,2026-10,0.3984,6.4022,2.556,4.4453,-0.2228,"BEA Table 2.4.4U, line 2"
+Parts,core_goods,Core goods,2026-10,0.3481,2.4028,1.4966,2.3466,-0.6233,"BEA Table 2.4.4U, line 375"
+Parts,durables,Durable goods,2026-10,0.0607,1.7016,1.6421,2.894,-1.6969,"BEA Table 2.4.4U, line 3"
+Parts,nondurables,Nondurable goods,2026-10,0.579,9.0102,3.0474,5.2859,0.5377,"BEA Table 2.4.4U, line 72"
+Parts,services,Services,2026-10,0.2812,3.9514,3.3958,3.5753,2.4009,"BEA Table 2.4.4U, line 150"
+Parts,core_services,Core services,2026-10,0.2744,4.022,3.4701,3.5582,2.4499,"BEA Table 2.4.4U, line 376"
+Parts,services_ex_housing,Core services excluding housing,2026-10,0.2697,4.2668,3.5497,3.6379,2.1695,BEA Table 2.8.4 (PCE services excluding energy and housing)
+Parts,housing,Housing,2026-10,0.2869,3.2178,3.2065,3.2982,3.3988,"BEA Table 2.4.4U, line 153"
+Parts,health,Health care,2026-10,0.0935,1.1613,2.2654,2.6455,1.5693,"BEA Table 2.4.4U, line 172"
+Parts,food,Food and drink at home,2026-10,0.4117,1.7215,1.3213,1.9179,0.0998,"BEA Table 2.4.4U, line 73"
+Parts,energy,Energy,2026-10,0.7171,38.9702,9.7763,22.4548,1.9458,"BEA Table 2.4.4U, line 371"
+Leave more out,core_ex_housing,Core PCE excluding housing,2026-10,0.2937,3.7133,2.9372,3.2531,1.3276,"Our calculation: Table 2.4.4U line 374 without line 153, by spending share"
+Leave more out,core_ex_health,Core PCE excluding health care,2026-10,0.3397,4.2255,3.1574,3.4087,1.7133,"Our calculation: Table 2.4.4U line 374 without line 172, by spending share"
+Leave more out,core_ex_both,Core PCE excluding housing and health care,2026-10,0.3543,4.5093,3.1436,3.4401,1.2548,"Our calculation: Table 2.4.4U line 374 without lines 153 and 172, by spending share"
+Leave more out,core_ex_housing_used,Core PCE excluding housing and used vehicles,2026-10,0.3153,3.7811,2.9764,3.3489,1.3702,"Our calculation: Table 2.4.4U line 374 without lines 153 and 12, by spending share"
+The middle,median,"Median PCE, all items",2026-10,0.3013,2.9946,2.8924,2.8144,2.2409,Our calculation from BEA PCE components (docs/METHODS.md)
+The middle,trimmed,"Trimmed-mean PCE, all items",2026-10,0.2329,2.5884,2.3859,2.371,1.8255,Our calculation from BEA PCE components (docs/METHODS.md)
+"How widespread (share of core, y/y)",pce_ge3,Core PCE spending at or above 3%,2026-10,,,,55.0572,34.292,Our calculation from BEA components (How widespread page)
+"How widespread (share of core, y/y)",pce_ge3_count,Core PCE categories at or above 3%,2026-10,,,,51.0753,24.9776,Our calculation from BEA components (How widespread page)
+"How widespread (share of core, y/y)",pce_ge4,Core PCE spending at or above 4%,2026-10,,,,25.832,9.0232,Our calculation from BEA components (How widespread page)
+"How widespread (share of core, y/y)",pce_ge4_count,Core PCE categories at or above 4%,2026-10,,,,31.7204,12.8696,Our calculation from BEA components (How widespread page)
+"How widespread (share of core, y/y)",pce_lt0,Core PCE spending below 0%,2026-10,,,,10.1668,17.2553,Our calculation from BEA components (How widespread page)
+"How widespread (share of core, y/y)",pce_lt0_count,Core PCE categories below 0%,2026-10,,,,16.129,28.517,Our calculation from BEA components (How widespread page)
+Published by BLS,cpi,CPI,2026-11,-0.083,3.72,1.9357,3.677,1.912,"U.S. Bureau of Labor Statistics, series CUSR0000SA0 (m/m, 3m, 6m) and CUUR0000SA0 (y/y)"
+Published by BLS,cpi_core,Core CPI,2026-11,0.2448,3.5603,2.7625,2.8881,2.0969,"U.S. Bureau of Labor Statistics, series CUSR0000SA0L1E (m/m, 3m, 6m) and CUUR0000SA0L1E (y/y)"
+Published by BLS,cpi_ex_shelter,CPI excluding shelter,2026-11,-0.3507,3.2925,1.2003,3.6808,1.2019,"U.S. Bureau of Labor Statistics, series CUSR0000SA0L2 (m/m, 3m, 6m) and CUUR0000SA0L2 (y/y)"
+Parts,cpi_core_goods,Core goods,2026-11,-0.1139,1.1962,1.0338,0.6947,-0.2943,"U.S. Bureau of Labor Statistics, series CUSR0000SACL1E (m/m, 3m, 6m) and CUUR0000SACL1E (y/y)"
+Parts,cpi_services_ex_energy,Services excluding energy,2026-11,0.3358,4.2571,3.3114,3.5836,2.8806,"U.S. Bureau of Labor Statistics, series CUSR0000SASLE (m/m, 3m, 6m) and CUUR0000SASLE (y/y)"
+Parts,cpi_services_ex_shelter,Core services excluding shelter,2026-11,0.2336,3.9083,3.3347,3.4616,2.2928,"Our calculation from BLS core services and shelter, with their relative importance"
+Parts,cpi_food,Food,2026-11,0.522,4.2487,2.9333,3.3805,1.1047,"U.S. Bureau of Labor Statistics, series CUSR0000SAF1 (m/m, 3m, 6m) and CUUR0000SAF1 (y/y)"
+Parts,cpi_energy,Energy,2026-11,-4.5582,4.4852,-8.0686,13.9219,1.7934,"U.S. Bureau of Labor Statistics, series CUSR0000SA0E (m/m, 3m, 6m) and CUUR0000SA0E (y/y)"
+Parts,cpi_shelter,Shelter,2026-11,0.4081,4.5044,3.2949,3.6711,3.3478,"U.S. Bureau of Labor Statistics, series CUSR0000SAH1 (m/m, 3m, 6m) and CUUR0000SAH1 (y/y)"
+Parts,cpi_rent,Rent,2026-11,0.2167,2.6921,2.5165,3.0325,3.7276,"U.S. Bureau of Labor Statistics, series CUSR0000SEHA (m/m, 3m, 6m) and CUUR0000SEHA (y/y)"
+Parts,cpi_oer,Owners' equivalent rent,2026-11,0.2597,3.7791,3.2777,3.5424,3.3046,"U.S. Bureau of Labor Statistics, series CUSR0000SEHC (m/m, 3m, 6m) and CUUR0000SEHC (y/y)"
+The middle,cpi_median,Median CPI,2026-11,0.2208,3.364,2.8662,2.9501,2.5594,Our calculation from BLS CPI components (docs/METHODS.md)
+The middle,cpi_trimmed,16% trimmed-mean CPI,2026-11,0.2457,3.7696,2.8014,3.0054,2.0691,Our calculation from BLS CPI components (docs/METHODS.md)
+"How widespread (share of core, y/y)",cpi_ge3,Core CPI spending at or above 3%,2026-11,,,,64.031,41.4756,Our calculation from BLS components (How widespread page)
+"How widespread (share of core, y/y)",cpi_ge3_count,Core CPI categories at or above 3%,2026-11,,,,52.381,22.8833,Our calculation from BLS components (How widespread page)
+"How widespread (share of core, y/y)",cpi_ge4,Core CPI spending at or above 4%,2026-11,,,,32.3947,17.6078,Our calculation from BLS components (How widespread page)
+"How widespread (share of core, y/y)",cpi_ge4_count,Core CPI categories at or above 4%,2026-11,,,,36.1905,11.5017,Our calculation from BLS components (How widespread page)
+"How widespread (share of core, y/y)",cpi_lt0,Core CPI spending below 0%,2026-11,,,,10.3833,16.3294,Our calculation from BLS components (How widespread page)
+"How widespread (share of core, y/y)",cpi_lt0_count,Core CPI categories below 0%,2026-11,,,,19.0476,35.6875,Our calculation from BLS components (How widespread page)
+Producer prices (PPI),ppi_fd,PPI final demand,2026-11,-0.1251,5.6533,3.6756,5.7139,1.836,"U.S. Bureau of Labor Statistics, series WPSFD4 (m/m, 3m, 6m) and WPUFD4 (y/y)"
+Producer prices (PPI),ppi_fd_core,"PPI final demand excluding food, energy and trade",2026-11,0.3563,4.8883,4.4249,4.8973,2.0132,"U.S. Bureau of Labor Statistics, series WPSFD49116 (m/m, 3m, 6m) and WPUFD49116 (y/y)"
+Producer prices (PPI),ppi_health,Selected health care industries,2026-11,-0.0338,1.6026,2.0536,2.0941,1.5753,"U.S. Bureau of Labor Statistics, series PCUASHC--ASHC--"
+Producer prices (PPI),ppi_hospitals,Hospitals,2026-11,-0.0555,2.4244,3.1248,2.2303,1.8304,"U.S. Bureau of Labor Statistics, series PCU622---622---"
+Producer prices (PPI),ppi_general_hospitals,General medical and surgical hospitals,2026-11,-0.0767,2.1531,3.0447,2.2517,1.8785,"U.S. Bureau of Labor Statistics, series PCU622110622110"
+Producer prices (PPI),ppi_physicians,Physicians' offices,2026-11,0.0111,0.2263,0.2473,1.3106,0.5885,"U.S. Bureau of Labor Statistics, series PCU621111621111"
+Producer prices (PPI),ppi_nursing,Nursing care facilities,2026-11,0.0194,2.6937,2.1571,2.8989,3.0667,"U.S. Bureau of Labor Statistics, series PCU623110623110"
+Producer prices (PPI),ppi_labs,Medical laboratories,2026-11,0.0542,0.2565,-0.0709,0.236,-0.8895,"U.S. Bureau of Labor Statistics, series PCU621511621511"
+Producer prices (PPI),ppi_home_health,Home health care,2026-11,0.0006,1.157,0.8067,1.2274,1.9394,"U.S. Bureau of Labor Statistics, series PCU621610621610"
+Producer prices (PPI),ppi_air,Scheduled air passenger transportation,2026-11,-0.8603,22.9423,6.3011,18.691,1.4191,"U.S. Bureau of Labor Statistics, series PCU481111481111"
+Producer prices (PPI),ppi_air_domestic,"Scheduled air passenger transportation, domestic",2026-11,0.0147,34.5274,12.0969,19.2836,0.9717,"U.S. Bureau of Labor Statistics, series PCU4811114811111"
+Producer prices (PPI),ppi_manufacturing,Manufacturing,2026-11,-1.6954,4.6522,0.6305,10.9441,1.526,"U.S. Bureau of Labor Statistics, series PCUOMFG--OMFG--"
+Producer prices (PPI),ppi_trade,Trade,2026-11,0.4336,8.018,9.998,8.0019,1.8441,"U.S. Bureau of Labor Statistics, series PCUATRADEATRADE"
+Producer prices (PPI),ppi_transport,Transportation industries,2026-11,0.0434,17.9239,9.7283,14.0599,2.0314,"U.S. Bureau of Labor Statistics, series PCUATRANSATRANS"
+Producer prices (PPI),ppi_other_services,Other selected services,2026-11,0.2757,2.1586,3.0768,4.6088,2.8317,"U.S. Bureau of Labor Statistics, series PCUASTDSVASTDSV"
+Import prices,import_all,Import prices,2026-11,0.7807,11.9195,5.6517,9.7025,0.3772,"U.S. Bureau of Labor Statistics, series EIUIR"
+Import prices,import_ex_fuels,Import prices excluding fuels,2026-11,0.8683,8.1377,6.3095,6.8199,-0.0527,"U.S. Bureau of Labor Statistics, series EIUIREXFUELS"
+Broad price indexes (quarterly),gdp_price,GDP price index,2026-09,,1.9357,3.9964,3.6478,1.6815,"U.S. Bureau of Economic Analysis, Table 1.1.4, line 1"
+Broad price indexes (quarterly),domestic_purchases,Gross domestic purchases price index,2026-09,,2.6838,4.114,3.7084,1.526,"U.S. Bureau of Economic Analysis, Table 1.6.4, line 1"

@@ -5,7 +5,7 @@ import test from "node:test";
 import { ALIASES, NAMES, normalise, read, write } from "../src/lib/url.js";
 
 test("every name belongs to a section and is unique", () => {
-  const sections = ["pulse", "moved", "breadth", "path", "gauges", "breakdown", "alt"];
+  const sections = ["pulse", "moved", "breadth", "path", "breakdown", "alt"];
   assert.equal(new Set(NAMES).size, NAMES.length);
   for (const name of NAMES) assert.ok(sections.includes(name.split("-")[0]), name);
   for (const target of Object.values(ALIASES)) assert.ok(NAMES.includes(target), target);
@@ -29,7 +29,7 @@ test("old links keep working, and a new name wins over its old alias", () => {
   assert.equal(normalise("?range=1y&index=pce&scope=ex").toString(), "pulse-range=1y&moved-index=pce&breadth-scope=ex");
   assert.equal(normalise("?index=cpi&moved-index=pce").get("moved-index"), "pce");
   assert.equal(normalise("?moved-index=pce&index=cpi").get("moved-index"), "pce");
-  assert.equal(normalise("?utm_source=x&gauges-range=all").toString(), "gauges-range=all"); // unknown names dropped
+  assert.equal(normalise("?utm_source=x&pulse-range=all").toString(), "pulse-range=all"); // unknown names dropped
 });
 
 test("read falls back on missing or invalid values", () => {
@@ -37,7 +37,7 @@ test("read falls back on missing or invalid values", () => {
   assert.equal(read(p, "moved-index", ["cpi", "pce"], "cpi"), "cpi");
   assert.equal(read(p, "pulse-range", ["1y", "5y"], "5y"), "1y");
   assert.equal(read(p, "breadth-index", ["cpi", "pce"], "pce"), "pce");
-  assert.equal(read(normalise("?gauges-range=7"), "gauges-range", (v) => /^\d+$/.test(v), "x"), "7");
+  assert.equal(read(normalise("?pulse-range=7"), "pulse-range", (v) => /^\d+$/.test(v), "x"), "7");
   assert.throws(() => read(p, "no-such-setting", [], null));
 });
 

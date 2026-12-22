@@ -39,13 +39,15 @@ test("a Less: line enters with a negative share", () => {
   assert.ok(Number.isFinite(out.rate.yy));
 });
 
-test("eighteen measures in four groups; a column heading sorts, fastest first", () => {
-  assert.equal(alt.rows(data).length, 18);
-  assert.deepEqual(data.groups.map((g) => g.label), ["Published by BEA", "Parts", "Leave more out", "The middle"]);
+test("every measure in its section and group; empty sections hidden; a column heading sorts, fastest first", () => {
+  assert.equal(alt.rows(data).length, 67);
+  assert.deepEqual(alt.sections(data).map((x) => x.label), ["PCE", "CPI", "Producer and import prices"]);
+  assert.ok(!alt.sections(data).some((x) => x.id === "expectations" || x.id === "fed"));
   assert.deepEqual(Object.values(alt.RATES), ["m/m", "3m ann.", "6m ann.", "y/y"]);
   assert.deepEqual(alt.sorted(data, "groups").map((r) => r.id), alt.rows(data).map((r) => r.id));
   for (const key of Object.keys(alt.RATES)) {
-    const v = alt.sorted(data, key).map((r) => r.rate[key]);
+    // missing values sort last
+    const v = alt.sorted(data, key).map((r) => r.rate[key] ?? -Infinity);
     assert.deepEqual(v, [...v].sort((a, b) => b - a), key);
   }
 });
@@ -79,10 +81,10 @@ test("no 2016–2019 normal is left in the data the pages read", () => {
 const altHistory = readJson("pce_alternatives_history.json");
 
 test("any month: values come from the history; the latest month equals the page's", () => {
-  const latest = alt.atMonth(data, altHistory, data.as_of);
-  for (const r of latest) {
-    const page = row(r.id);
-    for (const k of Object.keys(alt.RATES)) assert.ok(page.rate[k] === null ? r.rate[k] === null : Math.abs(r.rate[k] - page.rate[k]) <= 5.1e-4, `${r.id} ${k}`);
+  // each measure at its own latest month (CPI, PCE, PPI and GDP are released apart)
+  for (const page of alt.rows(data)) {
+    const r = alt.atMonth(data, altHistory, page.as_of).find((x) => x.id === page.id);
+    for (const k of Object.keys(alt.RATES)) assert.ok(page.rate[k] === null ? r.rate[k] === null : Math.abs(r.rate[k] - page.rate[k]) <= 5.1e-4, `${page.id} ${k}`);
   }
   const older = alt.atMonth(data, altHistory, "2020-04");
   const i = altHistory.months.indexOf("2020-04");
@@ -117,4 +119,34 @@ test("the CSV holds the month chosen, the average when shown, and By month's mon
   const m = alt.monthsTable(shown.slice(0, 1), "mm", ["2024-05", "2024-06"], (id) => alt.monthValues(altHistory, id, "mm", ["2024-05", "2024-06"]));
   assert.deepEqual(m.columns.slice(2, 4), ["m/m 2024-05", "m/m 2024-06"]);
   assert.equal(row("pce").average, 1.5595);
+});
+
+test("shares, quarterly series and unreleased months say why a value is missing", () => {
+  const name = (m) => m;
+  const share = row("pce_ge3");
+  assert.equal(share.only, "yy");
+  assert.equal(share.rate.mm, null);
+  assert.equal(alt.reason(share, "2026-10", "mm", {}, name), "a share of spending or categories, on y/y only");
+  const gdp = row("gdp_price");
+  assert.equal(gdp.frequency, "quarterly");
+  assert.equal(alt.reason(gdp, "2026-09", "mm", {}, name), "quarterly series: no m/m");
+  assert.equal(alt.reason(gdp, "2026-08", "yy", {}, name), "quarterly series: values at quarter ends");
+  assert.equal(alt.reason(row("core"), "2026-11", "yy", {}, name), "not yet released");
+  // CPI y/y for Oct 2026 needs Oct 2025, never published
+  assert.equal(alt.reason(row("cpi"), "2026-10", "yy", { cpi: { "2025-10": "x" } }, (m) => ({ "2025-10": "Oct 2025" })[m] ?? m), "needs Oct 2025, not published");
+  const i = altHistory.months.indexOf("2026-10");
+  assert.equal(altHistory.rows.cpi.yy[i], null);
+});
+
+test("latest release first: the newest month first, the group order kept within it", () => {
+  const order = alt.sorted(data, "release", alt.rows(data), data.released).map((r) => r.as_of);
+  assert.deepEqual(order, [...order].sort().reverse());
+});
+
+test("only gaps in the data are listed under the table", () => {
+  assert.equal(alt.structural("a share of spending or categories, on y/y only"), true);
+  assert.equal(alt.structural("quarterly series: no m/m"), true);
+  assert.equal(alt.structural("needs Oct 2025, not published"), false);
+  assert.match(row("cpi_median").source, /BLS CPI components/);
+  assert.match(row("median").source, /BEA PCE components/);
 });

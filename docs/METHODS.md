@@ -243,6 +243,35 @@ starts later.
 
 ### Measures
 
+Sixty-seven measures in three sections (PCE; CPI; producer and import prices), each from its
+original source and listed with it in `config/categories.yaml`:
+
+- **PCE:** BEA Table 2.4.4U lines (PCE, core, excluding food or energy, market-based, goods,
+  services, core services, housing, health care, food and drink at home, energy); core services
+  excluding housing as BEA publishes it (Table 2.8.4); core with housing, health care or used
+  vehicles left out (our calculation, below); our median and trimmed mean.
+- **CPI:** BLS series: all items, core, all items less shelter, core goods, services less energy,
+  food, energy, shelter, rent, owners' equivalent rent; core services excluding shelter
+  (derived, see Underlying gauges); our median and 16% trimmed mean (Cleveland Fed method).
+  m/m, 3m ann. and 6m ann. use the seasonally adjusted index, y/y the unadjusted one.
+- **How widespread:** for core PCE and core CPI, the share of spending (or of categories,
+  each counted once) with y/y at or above 3% and 4%, and below 0% (`breadth.measures` in
+  `config/page.yaml`; "at or above" includes the threshold, unlike the How widespread page's
+  "above"). Shares have no m/m, 3m or 6m.
+- **Producer and import prices:** BLS PPI final demand and final demand less foods, energy and
+  trade services (seasonally adjusted for the short rates); the PPI industry indexes for selected
+  health care industries, hospitals, general hospitals, physicians' offices, nursing care,
+  medical laboratories, home health care, scheduled passenger air (all and domestic),
+  manufacturing, trade, transportation industries and other selected services (not seasonally
+  adjusted: BLS publishes no adjusted index; BLS publishes no aggregate for transportation with
+  warehousing); BLS import prices, all and excluding fuels.
+- **GDP price indexes (quarterly):** BEA Tables 1.1.4 and 1.6.4, line 1. Each quarter sits on its
+  last month: q/q annualized in the 3m ann. column, two quarters annualized in 6m ann., four
+  quarters in y/y; no m/m.
+- Each measure shows its own latest month by default, since the indexes are released on
+  different days. Underlying inflation (our median and trimmed means, and the simple splits) is
+  now part of this page; its addresses redirect here.
+
 Eighteen ways to measure PCE inflation, defined in `config/categories.yaml` (`pce_alternatives`)
 and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's rates.
 
