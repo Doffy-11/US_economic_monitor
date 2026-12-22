@@ -1,0 +1,11 @@
+---
+import Page from "../../layouts/Page.astro";
+import Moved from "../../components/Moved.astro";
+import { readJson } from "../../lib/data.js";
+
+const release = readJson("release.json");
+
+---
+<Page topic="moved" title="What moved">
+  <Moved file={readJson("contributions.json")} release={release} />
+</Page>

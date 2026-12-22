@@ -16,14 +16,14 @@ test("every setting belongs to exactly one topic page", async () => {
 test("old one-page links go to the right page with that page's settings only", () => {
   assert.equal(redirect("", ""), null);
   assert.equal(redirect("?junk=1", ""), null);
-  assert.deepEqual(redirect("", "#breadth"), { path: "breadth/", search: "" });
-  assert.deepEqual(redirect("", "#release-note"), { path: "notes/", search: "" });
-  assert.deepEqual(redirect("?breadth-index=cpi&path-pace=0.25", "#path"), { path: "path/", search: "?path-pace=0.25" });
-  assert.deepEqual(redirect("?breadth-index=cpi&breadth-range=1y", ""), { path: "breadth/", search: "?breadth-index=cpi&breadth-range=1y" });
+  assert.deepEqual(redirect("", "#breadth"), { path: "how-widespread/", search: "" });
+  assert.deepEqual(redirect("", "#release-note"), { path: "release-notes/", search: "" });
+  assert.deepEqual(redirect("?breadth-index=cpi&path-pace=0.25", "#path"), { path: "path-to-2-percent/", search: "?path-pace=0.25" });
+  assert.deepEqual(redirect("?breadth-index=cpi&breadth-range=1y", ""), { path: "how-widespread/", search: "?breadth-index=cpi&breadth-range=1y" });
   // names from before the prefixes: range was Pulse's, index What moved's, breadth the breadth range
   assert.deepEqual(redirect("?range=1y", ""), { path: "inflation-rates/", search: "?pulse-range=1y" });
-  assert.deepEqual(redirect("?index=pce&basis=yoy", "#moved"), { path: "what-moved/", search: "?moved-index=pce&moved-basis=yoy" });
-  assert.deepEqual(redirect("?breadth=all&scope=ex", "#breadth"), { path: "breadth/", search: "?breadth-range=all&breadth-scope=ex" });
+  assert.deepEqual(redirect("?index=pce&basis=yoy", "#moved"), { path: "what-moved-this-month/", search: "?moved-index=pce&moved-basis=yoy" });
+  assert.deepEqual(redirect("?breadth=all&scope=ex", "#breadth"), { path: "how-widespread/", search: "?breadth-range=all&breadth-scope=ex" });
 });
 
 test("the overview table carries the pipeline's latest rates", () => {
@@ -37,4 +37,15 @@ test("the overview table carries the pipeline's latest rates", () => {
     assert.equal(r.asOf, s.as_of);
   }
   assert.deepEqual(overview.columns(), ["mm", "ann3", "ann6", "yy"]);
+});
+
+test("every old address has a redirect page to the new one", async () => {
+  const { existsSync, readFileSync } = await import("node:fs");
+  for (const t of TOPICS.filter((x) => x.old)) {
+    for (const old of t.old) {
+      const file = new URL(`../src/pages/${old}index.astro`, import.meta.url);
+      assert.ok(existsSync(file), old);
+      assert.match(readFileSync(file, "utf8"), new RegExp(`to="${t.path}"`), old);
+    }
+  }
 });

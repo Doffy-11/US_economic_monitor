@@ -5,7 +5,7 @@ so it is derived from core services and shelter with their weights (docs/METHODS
 """
 
 from pipeline.measures.contributions import Cpi
-from pipeline.measures.rates import annualized
+from pipeline.measures.rates import change
 from pipeline.validate.published_changes import shift
 
 
@@ -66,14 +66,14 @@ def pce_lines(data, index: dict, published: dict) -> dict:
 
 
 def compute(data, categories: dict, sources: dict) -> dict:
-    """{"cpi_core_goods": {month: {3: rate, 12: rate}}, ...}"""
+    """{"cpi_core_goods": {month: {1: m/m, 3: 3m ann., 6: 6m ann., 12: y/y}}, ...}"""
     lines = {"cpi": cpi_lines(data, categories["cpi"]),
              "pce": pce_lines(data, categories["pce"], sources["checks"]["splits"])}
     out = {}
     for family, parts in lines.items():
         for key, (short, year) in parts.items():
             months = sorted(set(short) | set(year))
-            out[f"{family}_{key}"] = {m: {3: annualized(short, m, 3), 12: annualized(year, m, 12)} for m in months}
+            out[f"{family}_{key}"] = {m: {h: change(year if h == 12 else short, m, h) for h in (1, 3, 6, 12)} for m in months}
     return out
 
 

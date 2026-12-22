@@ -157,11 +157,8 @@ footer { margin-top: 3.5rem; border-top: 1px solid var(--rule); padding-top: 0.9
 footer p { margin: 0 0 0.4rem; }
 footer .disclaimer { color: var(--ink); }
 
-/* ---- Figures: numbered titles, Note and Source lines (docs/DESIGN.md) ---- */
-main { counter-reset: figure; }
-figure { counter-increment: figure; }
+/* ---- Figures: descriptive titles, Note and Source lines (docs/DESIGN.md) ---- */
 figure > h3 { font: 700 1.0625rem/1.35 var(--sans); }
-figure > h3::before { content: "Figure " counter(figure) ". "; }
 figure svg [aria-label="y-axis label"] text,
 figure svg [aria-label="x-axis label"] text { font-weight: 700; fill: var(--ink); font-size: 12px; }
 figure .note, figure .csv { color: var(--ink-2); font-size: 0.75rem; line-height: 1.5; margin: 0.6rem 0 0; }

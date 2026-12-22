@@ -70,17 +70,21 @@ export function reading(data, s, span) {
     if (yy) out.push(`Compared with the same quarter a year earlier, it ${yy} (y/y).`);
     return out;
   }
+  return monthlyReading(item, lower, span);
+}
+
+/** Plain sentences for the last month in the span with a value: m/m, 3m ann., 6m ann., y/y. */
+export function monthlyReading(item, lower, span) {
   const m = [...item.months].reverse().find((r) => within(span)(r.month) && [1, 3, 6, 12].some((h) => r[h] !== null));
   if (!m) return [`There is no reading for ${lower} in the period shown.`];
-  const prev = previousMonth(m.month);
-  const out = [];
   const LABEL = { 1: "m/m", 3: "3m ann.", 6: "6m ann.", 12: "y/y" };
-  const say = (h, text) => (m[h] === null ? `There is no ${LABEL[h]} for ${month(m.month)}, because a month it needs was never published.` : text);
-  out.push(say(1, `In ${longMonth(m.month)}, ${lower} ${moved(m[1])} from ${longMonth(prev, false)}, seasonally adjusted (m/m: the change from one month to the next, not annualized).`));
-  out.push(say(3, `Over the past three months, it ${moved(m[3], true)} (3m ann.).`));
-  out.push(say(6, `Over the past six months, it ${moved(m[6], true)} (6m ann.).`));
-  out.push(say(12, `Over the past year, it ${moved(m[12])} (y/y: the change from the same month a year earlier).`));
-  return out;
+  const say = (h, text) => (m[h] === null || m[h] === undefined ? `There is no ${LABEL[h]} for ${month(m.month)}, because a month it needs was never published.` : text);
+  return [
+    say(1, `In ${longMonth(m.month)}, ${lower} ${moved(m[1])} from ${longMonth(previousMonth(m.month), false)}, seasonally adjusted (m/m: the change from one month to the next, not annualized).`),
+    say(3, `Over the past three months, it ${moved(m[3], true)} (3m ann.).`),
+    say(6, `Over the past six months, it ${moved(m[6], true)} (6m ann.).`),
+    say(12, `Over the past year, it ${moved(m[12])} (y/y: the change from the same month a year earlier).`),
+  ];
 }
 
 const previousMonth = (key) => {

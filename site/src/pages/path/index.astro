@@ -1,11 +1,4 @@
 ---
-import Page from "../../layouts/Page.astro";
-import Path from "../../components/Path.astro";
-import { readJson } from "../../lib/data.js";
-
-const release = readJson("release.json");
-
+import Redirect from "../../components/Redirect.astro";
 ---
-<Page topic="path" title="Path to 2%">
-  <Path file={readJson("path.json")} release={release} />
-</Page>
+<Redirect to="path-to-2-percent/" label="Path to 2%" />

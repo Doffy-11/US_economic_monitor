@@ -1,7 +1,6 @@
 // Inflation rates: one large chart drawn from the settings box. Every setting is in the address.
-import * as Plot from "@observablehq/plot";
-import * as fig from "./figure.js";
-import { month, rate } from "./format.js";
+import { fillRows, rateChart } from "./rate-chart.js";
+import { month } from "./format.js";
 import { quarterName, readings } from "./pulse.js";
 import { rangeButtons, within } from "./ranges.js";
 import { register } from "./csv.js";
@@ -14,8 +13,6 @@ const page = JSON.parse(document.getElementById("rates-data").textContent);
 const data = readings({ series: Object.entries(page.series).map(([id, s]) => ({ id, name: s.name, as_of: s.asOf, average: s.average,
   months: s.months.map((m) => [m.month, m[1], m[3], m[6], m[12]]), quarters: s.quarters.map((q) => [q.quarter, q.qq, q.yy]) })) });
 const byId = (id) => document.getElementById(id);
-const toDate = (key) => new Date(`${key}-01T00:00:00Z`);
-const tick = (d) => rate(d).replace(/\.0$/, "");
 
 const state = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, url.get(v.name, v.values, v.fallback)]));
 const bounds = () => {
@@ -23,72 +20,13 @@ const bounds = () => {
   return { first: item.months[0].month, last: item.asOf };
 };
 
-function fillRows(tbody, rows) {
-  tbody.replaceChildren(...rows.map((cells) => {
-    const tr = document.createElement("tr");
-    cells.forEach((cell, i) => {
-      const node = document.createElement(i ? "td" : "th");
-      if (!i) node.scope = "row";
-      node.textContent = cell;
-      tr.append(node);
-    });
-    return tr;
-  }));
-}
-
 function chart(span) {
-  const holder = byId("rates-chart");
-  const width = Math.max(280, Math.floor(holder.clientWidth));
-  const rows = view.rows(data, state).filter((r) => within(span)(r.month)).map((r) => ({ ...r, date: toDate(r.month) }));
-  const dates = [toDate(span.from), toDate(span.to)];
-  const when = (r) => (state.freq === "q" ? quarterName(r.quarter) : month(r.month));
-  const readout = byId("rates-readout");
-  let figure;
-  if (view.alone(state)) {
-    const pace = ((1 + page.goal / 100) ** (1 / 12) - 1) * 100;
-    const values = rows.map((r) => r.main).filter((v) => v !== null);
-    const domain = [Math.min(0, Math.floor(Math.min(...values) * 10) / 10), Math.max(pace, Math.ceil(Math.max(...values) * 10) / 10)];
-    const say = (r) => `${when(r)}: m/m ${rate(r.main)}%`;
-    const latest = rows.findLast((r) => r.main !== null) ?? rows.at(-1);
-    figure = Plot.plot({
-      width, height: 380, marginLeft: 44, marginRight: 60, marginTop: 30, marginBottom: 28, style: fig.style,
-      ariaLabel: `${view.seriesName(state)}, m/m by month; the numbers are in the CSV file`,
-      x: { type: "utc", domain: dates, label: null }, y: { domain, label: null },
-      marks: [
-        fig.timeAxis(dates, month), fig.yAxis("Percent", (d) => String(Number(d.toFixed(2))).replace("-", "−")), fig.axisLines(),
-        Plot.rectY(rows, { x1: (r) => r.date, x2: (r) => toDate(`${r.month}-28`), y: (r) => r.main ?? NaN, fill: "var(--s1)", inset: 0.5 }),
-        Plot.ruleY([0], { stroke: "var(--axis-line)" }),
-        Plot.ruleY([pace], { stroke: "var(--ref)" }),
-        Plot.text([pace], { y: (d) => d, x: dates[1], text: () => `${page.goal}% pace`, textAnchor: "start", dx: 6, fill: "var(--ink-2)", fontSize: 12 }),
-        Plot.ruleX(rows, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
-      ],
-    });
-    readout.textContent = say(latest);
-    figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? latest)));
-  } else {
-    const items = [{ ...fig.SERIES[0], key: "year", label: "y/y" }, { ...fig.SERIES[1], key: "main", label: view.mainLabel(state) }];
-    const values = rows.flatMap((r) => [r.main, r.year]).filter((v) => v !== null);
-    const domain = [Math.min(0, Math.floor(Math.min(...values))), Math.max(page.goal, Math.ceil(Math.max(...values)))];
-    const latest = rows.findLast((r) => r.main !== null || r.year !== null) ?? rows.at(-1);
-    const points = items.flatMap((s) => rows.filter((r) => r[s.key] !== null).map((r) => [r.date, r[s.key]]));
-    const say = (r) => `${when(r)}: ${items.map((s) => `${s.label} ${rate(r[s.key])}%`).join(", ")}`;
-    figure = Plot.plot({
-      width, height: 380, marginLeft: 44, marginRight: 76, marginTop: 30, marginBottom: 28, style: fig.style,
-      ariaLabel: `${view.title(state)}; the numbers are in the CSV file`,
-      x: { type: "utc", domain: dates, label: null }, y: { domain, label: null },
-      marks: [
-        fig.timeAxis(dates, month), fig.yAxis("Percent", tick), fig.axisLines(),
-        fig.reference([page.goal]),
-        domain[0] < 0 ? fig.reference([0]) : null,
-        Plot.ruleX(rows, Plot.pointerX({ x: "date", stroke: "var(--rule)" })),
-        ...items.map((s) => fig.line(rows, { x: "date", y: (r) => r[s.key] ?? NaN }, s)),
-        fig.legend(items, points, items.map((s) => [latest.date, latest[s.key] ?? NaN])),
-      ],
-    });
-    readout.textContent = say(latest);
-    figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? latest)));
-  }
-  holder.replaceChildren(figure);
+  const rows = view.rows(data, state).filter((r) => within(span)(r.month));
+  rateChart(byId("rates-chart"), byId("rates-readout"), rows, span, {
+    alone: view.alone(state), mainLabel: view.mainLabel(state), goal: page.goal,
+    label: `${view.title(state)}; the numbers are in the CSV file`,
+    when: (r) => (state.freq === "q" ? quarterName(r.quarter) : month(r.month)),
+  });
 }
 
 function draw(span) {

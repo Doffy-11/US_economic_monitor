@@ -7,7 +7,7 @@ export const NAMES = [
   "moved-index", "moved-basis", "moved-components",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom",
   "path-pace", "path-target",
-  "gauges-range",
+  "gauges-range", "gauges-series", "gauges-index", "gauges-rate",
 ];
 
 /** Names used before settings were prefixed, still read so older links keep working.

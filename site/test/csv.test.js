@@ -72,16 +72,22 @@ test("Breadth: shares by month equal the pipeline's, for the range shown", () =>
   }
 });
 
-test("Path and gauges: tables carry the pipeline's numbers", () => {
+test("Path and gauges: tables carry the pipeline's numbers", async () => {
   const path = readJson("path.json");
   const s = tables.pathScenarios(path.measures);
   assert.equal(s.rows.filter((r) => r[2] === "published").length, Object.values(path.measures).reduce((n, m) => n + m.history.length, 0));
   assert.deepEqual(tables.pathNeeded(path.measures).rows[0].slice(3), path.measures.cpi_core.required[0].slice(2));
   assert.equal(tables.pathLeaving(path.measures).rows.length, 24);
   const g = readJson("gauges.json");
-  const ids = ["cpi_median", "pce_median"];
-  const t = tables.gauges(g.series, ids, span("2024-01_2026-12", "2000-01", "2026-12"), "trimmed");
+  const view = await import("../src/lib/underlying-view.js");
+  const st = { series: "median", index: "cpi", rate: "3m" };
+  const t = view.table(g, st, span("2024-01_2026-12", "2000-01", "2026-12"));
+  assert.deepEqual(t.columns, ["month", "cpi_median 3m ann.", "cpi_median y/y"]);
   const last = g.series.cpi_median.months.at(-1);
-  assert.deepEqual(t.rows.find((r) => r[0] === last[0]).slice(1, 3), [last[1], last[2]]);
+  assert.deepEqual(t.rows.find((r) => r[0] === last[0]).slice(1), [last[2], last[4]]);
   assert.ok(t.rows.every((r) => r[0] >= "2024-01"));
+  const mm = view.table(g, { ...st, series: "shelter", index: "pce", rate: "mm" }, span("2024-01_latest", "2000-01", g.series.pce_shelter.as_of));
+  assert.deepEqual(mm.columns, ["month", "pce_shelter m/m"]);
+  const reading = view.reading(g, st, span("5y", "2012-01", g.series.cpi_median.as_of)).join(" ");
+  assert.match(reading, /^In November 2026, median CPI (rose|fell|was unchanged)/);
 });

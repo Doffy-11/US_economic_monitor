@@ -92,12 +92,3 @@ export function pathNeeded(measures, extra = {}) {
   };
 }
 
-export function gauges(series, ids, span, group) {
-  const months = [...new Set(ids.flatMap((id) => series[id].months.map(([m]) => m)))].filter(within(span)).sort();
-  const index = ids.map((id) => Object.fromEntries(series[id].months.map(([m, short, year]) => [m, [short, year]])));
-  return {
-    name: slug("gauges", group, span.id),
-    columns: ["month", ...ids.flatMap((id) => [`${id} 3m ann.`, `${id} y/y`])],
-    rows: months.map((m) => [m, ...index.flatMap((x) => x[m] ?? [null, null])]),
-  };
-}

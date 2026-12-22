@@ -239,29 +239,31 @@ GAUGES = {"median": "Median", "trimmed_mean": "Trimmed mean", "core_goods": "Cor
 
 
 def write_gauges(result: dict, gauges: dict, folder: Path, stamp: dict, licences: dict, categories: dict) -> None:
-    """gauges.json and gauges.csv: 3 and 12-month annualized rates of the underlying gauges."""
+    """gauges.json and gauges.csv: m/m, 3m ann., 6m ann. and y/y of the underlying gauges."""
     series = {}
     for family, data in result.items():
         for name, monthly in data["series"].items():
             key = name.split("_", 1)[1]
             rates = trimmed.horizons(monthly)
-            series[name] = {m: {3: r[3], 12: r[12]} for m, r in rates.items()}
+            # m/m is the monthly value itself, not annualized; 3 and 6 months annualized; 12 is y/y
+            series[name] = {m: {1: monthly[m], 3: r[3], 6: r[6], 12: r[12]} for m, r in rates.items()}
     series.update(gauges)
     rows, out = [], {}
     for key, months in series.items():
         family, part = key.split("_", 1)
-        cells = [[m, *(None if r[h] is None else round(r[h], 4) for h in (3, 12))] for m, r in sorted(months.items())]
-        cells = [c for c in cells if c[1] is not None or c[2] is not None]
-        as_of = max(c[0] for c in cells if c[2] is not None)
+        cells = [[m, *(None if r.get(h) is None else round(r[h], 4) for h in (1, 3, 6, 12))] for m, r in sorted(months.items())]
+        cells = [c for c in cells if any(v is not None for v in c[1:])]
+        as_of = max(c[0] for c in cells if c[4] is not None)
         notes = result[family]["notes"] if part in ("median", "trimmed_mean") else {}
         out[key] = {"family": family, "part": part, "name": GAUGES[part], "as_of": as_of, "months": cells,
                     "ours": part in ("median", "trimmed_mean") or (family == "cpi" and part == "services_ex_shelter"),
                     "averaged": sorted(m for m, n in notes.items() if "average" in n),
                     "attribution": licences["bls" if family == "cpi" else "bea"]}
         rows += [[key, *("" if v is None else v for v in c)] for c in cells]
-    write(folder / "gauges.csv", to_csv(["series", "month", "3m ann.", "y/y"], rows))
+    write(folder / "gauges.csv", to_csv(["series", "month", "m/m", "3m ann.", "6m ann.", "y/y"], rows))
     trims = {f: categories[f]["underlying"]["trims"]["trimmed_mean"] for f in ("cpi", "pce")}
-    write(folder / "gauges.json", json.dumps({**stamp, "units": "percent; 3m ann. annualized, y/y not", "trims": trims, "series": out},
+    write(folder / "gauges.json", json.dumps({**stamp, "units": "percent; m/m and y/y not annualized, 3m ann. and 6m ann. annualized",
+        "columns": ["month", "m/m", "3m ann.", "6m ann.", "y/y"], "trims": trims, "series": out},
                                              separators=(",", ":")) + "\n")
 
 
