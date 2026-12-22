@@ -197,21 +197,23 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   within rounding (the larger of 2 million dollars and 0.6 million per child). BEA's names must
   match the configuration. Either failure stops the run.
 - **Rates.** m/m, 3m ann., 6m ann. and y/y of each row's own price index.
-- **Normal.** The row's own average y/y over every month of 2016 to 2019. For m/m the normal is
-  the monthly pace that compounds to it.
 - **Share.** The row's spending as a share of total PCE spending, signed.
 - **Contribution.** Share at the start of the window times the rate, in percentage points of
-  PCE. **Contribution above normal**: the same share times (rate minus normal).
+  PCE. This is the default bar.
 - **Change from last month.** This month's contribution minus last month's, at the same rate
   (each with its own start-of-window share).
-- **By month colours.** A month is coloured when it is more than a band away from the row's own
-  normal (on the same basis as the rate). The band is the narrowest of the choices in
-  `config/page.yaml` (`breakdown.near_points`) that leaves at most two thirds of the recent
-  cells coloured, chosen separately for each rate; the page states the band and the share
-  coloured. With the 25 Nov 2026 data: m/m 0.25 point (0.05 coloured 89%), 3m ann. 2.0, 6m
-  ann. 1.5, y/y 1.5.
-- **Category panel.** Every month of the row at the table's rate, with its normal on the same
-  basis (for m/m, the monthly pace of the normal).
+- **2% reference.** A thin line at 2% (`goal_percent` in `config/page.yaml`) on the panel's
+  time series and on the Alternative measures strips. On m/m it is drawn at the monthly pace
+  that compounds to 2% a year, (1.02)^(1/12) − 1, about 0.17%, and labelled "2% a year". The
+  Fed's 2% target is for total PCE over 12 months, not for each category: the page says the
+  line is a reference.
+- **By month colours.** Light orange when the rate is above the 2% reference for that rate (the
+  same monthly pace on m/m); light blue when prices fell (rate below zero); no colour in between.
+- **Category panel.** Every month of the row at the table's rate, with the 2% reference.
+- **Removed (December 2026): each row's 2016–2019 average ("normal"),** its column, the
+  "contribution above normal" and "difference from normal" bars, and the colour bands built on
+  it. Reason: a single 2% reference is simpler to read and does not suggest that each category
+  has its own target.
 - **Core services excluding housing.** BEA publishes no index for it. Over each window, its
   change is core services' change (line 376) with housing (153) taken out by spending share at
   the start of the window: (change of 376 − s × change of 153) / (1 − s). The change is taken
@@ -226,7 +228,7 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
 ## Alternative measures
 
 Eighteen ways to measure PCE inflation, defined in `config/categories.yaml` (`pce_alternatives`)
-and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's rates and normal.
+and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's rates.
 
 - **Published by BEA and parts:** Table 2.4.4U lines, as published.
 - **Leave more out** (core excluding housing, health care, or both) and core services
@@ -234,15 +236,17 @@ and computed in `pipeline/measures/alternatives.py`, with the PCE breakdown's ra
   each window, `(change of total − Σ sᵢ·change of line i) / (1 − Σ sᵢ)`, on cumulative changes,
   then annualized. We take the lines out of the published total rather than re-adding all the
   remaining parts, so that the result stays as close as possible to BEA's chained index.
-- **Median and trimmed mean:** the existing calculation (see "Median and trimmed mean", PCE):
-  monthly values, compounded over 3, 6 and 12 months.
+- **Median and trimmed mean, all items:** the existing calculation (see "Median and
+  trimmed-mean inflation", PCE). They cover all of PCE, food and energy included, not core only:
+  the 177 components are the Dallas Fed's list for its trimmed-mean PCE, and the 24% and 31%
+  cuts are the Dallas Fed's published method. Our own calculation, not the Dallas Fed's series;
+  no Federal Reserve data are displayed. Monthly values, compounded over 3, 6 and 12 months.
 - **Make your own** (in the page): the same arithmetic on every line of the PCE breakdown. It
   starts from published PCE, or from PCE excluding food, excluding energy or core PCE when food,
   energy or both are left out, so that leaving nothing out gives published PCE and leaving out
   food and energy gives published core PCE exactly. "Less:" lines enter with a negative share.
   The page's tests compare it with the pipeline for core excluding housing, health care and
-  both, and for the published starting points. Its normal is the mean of its y/y over 2016–2019.
-- **Normal:** each measure's mean y/y over 2016–2019; on m/m, its monthly equivalent.
+  both, and for the published starting points.
 
 ## Words on the page
 
@@ -327,7 +331,8 @@ published list of 178 components, less one because BEA has merged two tenant-occ
 lines. A component's weight is the average of two spending shares, both at last month's
 prices: one with last month's quantities, one with this month's. Quantity is nominal spending
 divided by price. The median uses the same components and weights; the Cleveland Fed's median
-PCE uses a longer list.
+PCE uses a longer list. The components cover all of PCE, food and energy included (all items,
+not core).
 
 ### Comparison with the Cleveland Fed
 

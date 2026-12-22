@@ -39,11 +39,11 @@ const history = new Map();
 
 const fmtRate = (v) => (v === null || v === undefined ? "–" : rate(v));
 const fmtShare = (v) => (v === null || v === undefined ? "–" : v.toFixed(Math.abs(v) < 1 ? 2 : 1).replace("-", "−"));
-const unit = () => (state.bar === "difference" ? "points" : "pp");
+const unit = () => "pp";
 
 function head(months) {
   const cells = [el("th", { scope: "col", text: "Category" }), el("th", { scope: "col", class: "wide", text: "Share, %" }),
-    el("th", { scope: "col", text: view.RATES[state.rate] }), el("th", { scope: "col", class: "wide", text: "Normal" })];
+    el("th", { scope: "col", text: view.RATES[state.rate] })];
   // oldest to newest, left to right; phones keep the three newest
   if (months) data.months.forEach((m, i) => cells.push(el("th", { scope: "col", class: `month${i < data.months.length - 3 ? " wide" : ""}`, text: month(m).replace(" 20", " ") })));
   else cells.push(el("th", { scope: "col", class: "barcol", text: view.BARS[state.bar] }));
@@ -80,11 +80,13 @@ function draw() {
   const values = rows.filter((r) => r.level > 0 || state.layout === "ranked").map((r) => Math.abs(view.barValue(r.row, state) ?? 0));
   const scale = Math.max(...values, 1e-9);
   const months = state.view === "months";
-  const band = view.band(data, state.rate);
+  const legend = view.legend(data, state.rate);
   byId("breakdown-legend").hidden = !months;
-  byId("breakdown-band").textContent = band.text;
+  byId("legend-above").textContent = legend.above;
+  byId("legend-falling").textContent = legend.falling;
+  byId("legend-between").textContent = legend.between;
   byId("breakdown-title").textContent = `${view.STARTS[state.from]}: ${view.RATES[state.rate]}, share of spending and ${months ? "recent months" : view.BARS[state.bar].toLowerCase()}`;
-  byId("breakdown-subtitle").textContent = `Percent${months ? "" : state.bar === "difference" ? "; difference in points" : "; contributions in percentage points of PCE"}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${month(data.as_of)}.`;
+  byId("breakdown-subtitle").textContent = `Percent${months ? "" : "; contributions in percentage points of PCE"}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${month(data.as_of)}.`;
   head(months);
   if (months && !recent) load("pce-breakdown-recent.json").then((d) => { recent = d; draw(); });
   const body = rows.map(({ row, level, hasKids, open: isOpen }) => {
@@ -105,10 +107,10 @@ function draw() {
     pick.addEventListener("click", () => choose(row.id));
     name.append(pick);
     const tr = el("tr", { "data-id": row.id, class: `${state.row === row.id ? "chosen " : ""}level-${state.layout === "ranked" ? "flat" : Math.min(level, 3)}` }, th,
-      el("td", { class: "wide", text: fmtShare(row.share) }), el("td", { text: fmtRate(view.rateValue(row, state)) }), el("td", { class: "wide muted", text: fmtRate(row.normals[state.rate]) }));
+      el("td", { class: "wide", text: fmtShare(row.share) }), el("td", { text: fmtRate(view.rateValue(row, state)) }));
     if (months) {
       const values_ = recent?.rows[row.id]?.[state.rate] ?? data.months.map(() => null);
-      values_.forEach((v, i) => tr.append(el("td", { class: `month tone-${view.tone(v, row.normals[state.rate], band.width) || "near"}${i < values_.length - 3 ? " wide" : ""}`, text: recent ? fmtRate(v) : "…" })));
+      values_.forEach((v, i) => tr.append(el("td", { class: `month tone-${view.tone(v, data.reference[state.rate]) || "none"}${i < values_.length - 3 ? " wide" : ""}`, text: recent ? fmtRate(v) : "…" })));
     } else tr.append(bar(view.barValue(row, state), scale));
     return tr;
   });
@@ -183,7 +185,6 @@ function drawPanel() {
   byId("detail-trail").textContent = view.trail(idx, row.id).slice(0, -1).join(" › ") || "Total";
   const facts = [
     [view.RATES[state.rate], `${fmtRate(view.rateValue(row, state))}%`],
-    [`Normal, ${data.normal_years.join("–")}, ${view.RATES[state.rate]}`, `${fmtRate(row.normals[state.rate])}%`],
     ["Share of PCE spending", `${fmtShare(row.share)}%`],
     [view.BARS[state.bar], `${view.points(view.barValue(row, state), view.digitsFor(state))} ${unit()}`],
   ];
@@ -208,7 +209,7 @@ function drawPanel() {
     Promise.all(waiting).then(drawPanel, () => (byId("detail-readout").textContent = "Could not load the history."));
     return;
   }
-  const model = view.panel(row, history.get(row.id), state, range, other, other ? history.get(other.id) : null);
+  const model = view.panel(data, row, history.get(row.id), state, range, other, other ? history.get(other.id) : null);
   drawSeries(byId("detail-chart"), byId("detail-readout"), byId("detail-key"), model);
 }
 

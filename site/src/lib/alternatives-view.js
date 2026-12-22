@@ -42,26 +42,22 @@ function windowChange(custom, base, rest, w) {
   return leaveOut(changeBase, parts);
 }
 
-/** {base, rest, rate: {3m, 6m, yy}, normal} of PCE with the `outs` categories left out. */
+/** {base, rest, rate: {3m, 6m, yy}} of PCE with the `outs` categories left out. */
 export function custom(customData, outs) {
   const { base, rest } = baseFor(customData, outs);
-  const windows = customData.windows;
   const out = { base, rest, rate: {} };
-  windows.forEach(([m, h], w) => {
-    if (m !== customData.latest) return;
+  customData.windows.forEach(([, h], w) => {
     out.rate[{ 3: "3m", 6: "6m", 12: "yy" }[h]] = asRate(windowChange(customData, base, rest, w), h);
   });
-  const yearly = windows.map(([m, h], w) => (m === customData.latest ? undefined : asRate(windowChange(customData, base, rest, w), h))).filter((v) => v !== undefined);
-  out.normal = yearly.length === customData.normal_months.length && !yearly.includes(null) ? yearly.reduce((a, b) => a + b, 0) / yearly.length : null;
   return out;
 }
 
 /** Every row, with its group, in page order. */
 export const rows = (data) => data.groups.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.id, groupLabel: g.label })));
 
-/** One scale for every strip: all y/y, 6m ann., 3m ann. and normals, and 2%. */
+/** One scale for every strip: all y/y, 6m ann., 3m ann., and the 2% reference. */
 export function stripDomain(data, extra = []) {
-  const values = [...rows(data).flatMap((r) => [r.rate.yy, r.rate["6m"], r.rate["3m"], r.normal]), ...extra, 2].filter((v) => v !== null && v !== undefined);
+  const values = [...rows(data).flatMap((r) => [r.rate.yy, r.rate["6m"], r.rate["3m"]]), ...extra, data.goal].filter((v) => v !== null && v !== undefined);
   return [Math.floor(Math.min(...values)), Math.ceil(Math.max(...values))];
 }
 
@@ -85,7 +81,7 @@ export function reading(data, s) {
 export function table(data, shown, meta = {}) {
   return {
     name: "alternative-measures",
-    columns: ["group", "measure", "explanation", "y/y", "6m ann.", "3m ann.", "normal y/y 2016-2019", "month", "source", "release"],
-    rows: shown.map((r) => [r.groupLabel, r.name, r.explain, r.rate.yy, r.rate["6m"], r.rate["3m"], r.normal, data.as_of, r.source, meta.release ?? ""]),
+    columns: ["group", "measure", "explanation", "y/y", "6m ann.", "3m ann.", "month", "source", "release"],
+    rows: shown.map((r) => [r.groupLabel, r.name, r.explain, r.rate.yy, r.rate["6m"], r.rate["3m"], data.as_of, r.source, meta.release ?? ""]),
   };
 }

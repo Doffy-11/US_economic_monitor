@@ -32,11 +32,12 @@ test("ranked: the lowest-level rows under the start row, sorted, with the pipeli
   assert.ok(rows.length > 50 && rows.every((r) => !idx.kids.has(r.row.id)));
   const rates = rows.map((r) => r.row.rate["6m"] ?? -Infinity);
   assert.deepEqual(rates, [...rates].sort((a, b) => b - a));
-  const bars = view.visible(data, idx, { ...s, order: "bar" }, new Set()).map((r) => Math.abs(r.row.above["6m"] ?? 0));
+  const bars = view.visible(data, idx, { ...s, order: "bar" }, new Set()).map((r) => Math.abs(r.row.contribution["6m"] ?? 0));
   assert.deepEqual(bars, [...bars].sort((a, b) => b - a));
   const csv = view.table(data, rows, s);
   const source = Object.fromEntries(file.rows.map((r) => [r.id, r]));
-  for (const r of csv.rows) assert.deepEqual([r[5], r[6], r[7]], [source[r[0]].rate["6m"], source[r[0]].normals["6m"], source[r[0]].above["6m"]]);
+  assert.deepEqual(csv.columns.slice(5, 7), ["6m ann.", "Contribution, pp"]);
+  for (const r of csv.rows) assert.deepEqual([r[5], r[6]], [source[r[0]].rate["6m"], source[r[0]].contribution["6m"]]);
 });
 
 test("search keeps the matches and the way to them", () => {
@@ -45,41 +46,46 @@ test("search keeps the matches and the way to them", () => {
   assert.equal(view.visible(data, idx, base, new Set(), "153").at(-1).row.name, "Housing");
 });
 
-test("by month colours: above or below the row's own normal by more than the band", () => {
-  assert.equal(view.tone(3.0, 2.0, 0.5), "above");
-  assert.equal(view.tone(1.4, 2.0, 0.5), "below");
-  assert.equal(view.tone(2.3, 2.0, 0.5), "");
-  assert.equal(view.tone(2.3, 2.0, 0.2), "above");
-  assert.equal(view.tone(null, 2.0, 0.5), "");
-  // the pipeline widens a band until at most two thirds of the recent cells are coloured
-  for (const key of Object.keys(view.RATES)) {
-    const b = file.near[key];
-    assert.ok(b.coloured <= 0.667 || b.band === (key === "mm" ? 0.25 : 3.0), key);
-    let coloured = 0, cells = 0;
-    for (const r of file.rows) r.recent[key].forEach((v) => { if (v !== null && r.normals[key] !== null) { cells++; if (view.tone(v, r.normals[key], b.band)) coloured++; } });
-    assert.ok(Math.abs(coloured / cells - b.coloured) < 0.002, `${key}: ${coloured / cells} vs ${b.coloured}`);
-    assert.match(view.band(file, key).text, /^Coloured: more than [\d.]+ points? above or below/);
-  }
+test("by month colours: above the 2% reference for the rate, falling, or nothing", () => {
+  // the reference comes from the pipeline: 2% a year, and for m/m its monthly pace
+  assert.equal(file.goal, 2);
+  for (const key of ["yy", "6m", "3m"]) assert.equal(file.reference[key], 2);
+  assert.ok(Math.abs((1 + file.reference.mm / 100) ** 12 - 1.02) < 1e-5);
+  assert.equal(file.reference.mm.toFixed(2), "0.17");
+  assert.equal(view.tone(2.1, 2), "above");
+  assert.equal(view.tone(2, 2), "");
+  assert.equal(view.tone(0.5, 2), "");
+  assert.equal(view.tone(0, 2), "");
+  assert.equal(view.tone(-0.1, 2), "falling");
+  assert.equal(view.tone(0.18, file.reference.mm), "above");
+  assert.equal(view.tone(0.16, file.reference.mm), "");
+  assert.equal(view.tone(null, 2), "");
+  assert.deepEqual(view.legend(file, "mm"), { above: "Prices rising above 0.17% m/m, the monthly pace of 2% a year", falling: "Prices falling", between: "No colour: in between" });
+  assert.equal(view.legend(file, "yy").above, "Prices rising above 2%");
+  assert.equal(view.referenceLabel(file, "mm"), "2% a year");
+  assert.equal(view.referenceLabel(file, "3m"), "2%");
 });
 
 test("the latest reading follows the settings and states facts", () => {
   const text = view.reading(data, idx, base).join(" ");
-  assert.match(text, /^In October 2026, PCE prices rose 3\.8% \(y\/y\); the 2016 to 2019 normal is 1\.6%\. By part, food and drink at home contributed, above its own normal, [+−]\d\.\d\d; energy .*; core PCE .* percentage points of PCE\.$/);
-  assert.match(view.reading(data, idx, { ...base, from: "371", bar: "difference" }).join(" "), /^In October 2026, energy prices rose 22\.5% \(y\/y\)/);
+  assert.match(text, /^In October 2026, PCE prices rose 3\.8% \(y\/y\)\. By part, food and drink at home contributed [+−]\d\.\d\d; energy .*; core PCE .* percentage points of PCE\.$/);
+  assert.match(view.reading(data, idx, { ...base, from: "371", bar: "change" }).join(" "), /^In October 2026, energy prices rose 22\.5% \(y\/y\)\. By part, .* contributed, compared with last month, /);
+  assert.doesNotMatch(text, /normal/i);
   assert.doesNotMatch(text, /strong|weak|hot|cool|worr|good|bad/i);
 });
 
 const historyFile = readJson("pce_breakdown_history.json");
 const historyOf = (id) => ({ months: historyFile.months, ...historyFile.rows[id] });
 
-test("the panel follows the table's rate: title, numbers, chart kind and normal, for all four rates", () => {
+test("the panel follows the table's rate: title, numbers, chart kind and 2% line, for all four rates", () => {
   const row = idx.byId.get("153");
   for (const key of Object.keys(view.RATES)) {
     const s = { ...base, rate: key };
-    const m = view.panel(row, historyOf("153"), s, view.defaultRange(key));
+    const m = view.panel(data, row, historyOf("153"), s, view.defaultRange(key));
     assert.equal(m.title, `Housing: ${view.RATES[key]}`);
     assert.equal(m.kind, key === "mm" ? "columns" : "line");
-    assert.equal(m.normal, row.normals[key]);
+    assert.equal(m.reference, file.reference[key]);
+    assert.equal(m.referenceLabel, key === "mm" ? "2% a year" : "2%");
     assert.equal(m.from, key === "mm" ? "2024-11" : "2021-11");
     const last = m.points.at(-1);
     assert.equal(last.month, file.as_of);
@@ -98,7 +104,7 @@ test("panel periods and the compared row", () => {
   assert.equal(view.compareWith(idx, "374", "core"), null);
   assert.equal(view.compareWith(idx, "116", "parent").id, "114");
   assert.equal(view.compareWith(idx, "116", "none"), null);
-  const m = view.panel(idx.byId.get("116"), historyOf("116"), base, "all", idx.byId.get("374"), historyOf("374"));
+  const m = view.panel(data, idx.byId.get("116"), historyOf("116"), base, "all", idx.byId.get("374"), historyOf("374"));
   assert.equal(m.compare.name, "Core PCE");
   assert.equal(m.compare.points.at(-1).value, Number(idx.byId.get("374").rate.yy.toFixed(3)));
 });

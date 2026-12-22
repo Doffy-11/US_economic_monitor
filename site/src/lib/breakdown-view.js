@@ -1,10 +1,10 @@
 // PCE breakdown page: which rows show, in what order, and the text around the table.
 // Pure functions of pce_breakdown.json and the settings. The browser computes no new numbers:
 // every value shown comes from the pipeline (AGENTS.md rule 9).
-import { longMonth, month, rate } from "./format.js";
+import { longMonth, rate } from "./format.js";
 
 export const RATES = { yy: "y/y", "6m": "6m ann.", "3m": "3m ann.", mm: "m/m" };
-export const BARS = { above: "Contribution above normal", contribution: "Contribution", difference: "Difference from normal", change: "Change from last month" };
+export const BARS = { contribution: "Contribution", change: "Change from last month" };
 export const STARTS = { 1: "All PCE", 73: "Food and drink at home", 371: "Energy", 375: "Core goods", 153: "Housing", xh: "Core services excluding housing" };
 export const ORDERS = { bea: "BEA order", bar: "Largest bar", rate: "Fastest rate", change: "Largest change from last month" };
 // An array, not an object: a numeric key ("2016") would be listed first.
@@ -12,7 +12,7 @@ export const RANGES = [["2y", "2 years"], ["5y", "5 years"], ["2016", "Since 201
 export const COMPARES = { none: "Nothing", core: "Core PCE", parent: "The group above" };
 export const SETTINGS = {
   rate: { name: "breakdown-rate", values: Object.keys(RATES), fallback: "yy" },
-  bar: { name: "breakdown-bar", values: Object.keys(BARS), fallback: "above" },
+  bar: { name: "breakdown-bar", values: Object.keys(BARS), fallback: "contribution" },
   from: { name: "breakdown-from", values: Object.keys(STARTS), fallback: "1" },
   order: { name: "breakdown-order", values: Object.keys(ORDERS), fallback: "bea" },
   layout: { name: "breakdown-layout", values: ["nested", "ranked"], fallback: "nested" },
@@ -114,20 +114,23 @@ export function allOpen(idx, from) {
   return out;
 }
 
-/** "By month" colour: above or below the row's own normal by more than the band, or nothing. */
-export function tone(value, normal, band) {
-  if (value === null || value === undefined || normal === null || normal === undefined) return "";
-  if (value - normal > band) return "above";
-  if (normal - value > band) return "below";
+/** "By month" colour: above the 2% reference for the rate (its monthly pace for m/m), falling
+ * (below zero), or nothing in between. `reference` comes from the pipeline. */
+export function tone(value, reference) {
+  if (value === null || value === undefined) return "";
+  if (value > reference) return "above";
+  if (value < 0) return "falling";
   return "";
 }
 
-/** The band for a rate (from the pipeline), and what it does, for the legend. */
-export function band(data, key) {
-  const b = data.near[key];
-  const pct = (v) => `${Math.round(v * 100)}%`;
-  const widened = b.band !== b.first ? `, widened from ${b.first} point, which coloured ${pct(b.coloured_at_first)} of the cells` : "";
-  return { width: b.band, text: `Coloured: more than ${b.band} point${b.band === 1 ? "" : "s"} above or below the category’s own normal; ${pct(b.coloured)} of the cells are coloured${widened}.` };
+/** The 2% reference line's label: "2%", or "2% a year" on m/m, where it is drawn at the monthly
+ * pace that compounds to 2% a year. */
+export const referenceLabel = (data, key) => `${data.goal}%${key === "mm" ? " a year" : ""}`;
+
+/** The by-month legend for a rate: [above, falling, between]. */
+export function legend(data, key) {
+  const pace = key === "mm" ? `above ${data.reference.mm.toFixed(2)}% m/m, the monthly pace of ${data.goal}% a year` : `above ${data.goal}%`;
+  return { above: `Prices rising ${pace}`, falling: "Prices falling", between: "No colour: in between" };
 }
 
 /** Plain sentences on the start row and its parts, for the settings. Facts only. */
@@ -136,12 +139,11 @@ export function reading(data, idx, s) {
   const label = RATES[s.rate];
   const name = start.id === "1" ? "PCE prices" : `${lower(start.name)} prices`;
   const word = (v) => (v === null || v === undefined ? "had no published change" : Math.abs(v) < 0.05 ? "were unchanged" : `${v > 0 ? "rose" : "fell"} ${rate(Math.abs(v))}%`);
-  const out = [`In ${longMonth(data.as_of)}, ${name} ${word(rateValue(start, s))} (${label}); the ${data.normal_years.join(" to ")} normal is ${rate(start.normals[s.rate])}%.`];
+  const out = [`In ${longMonth(data.as_of)}, ${name} ${word(rateValue(start, s))} (${label}).`];
   const parts = (idx.kids.get(start.id) ?? []).map((id) => idx.byId.get(id));
   if (parts.length) {
-    const what = s.bar === "difference" ? "differed from its own normal by" : s.bar === "contribution" ? "contributed" : "contributed, above its own normal,";
-    const unit = s.bar === "difference" ? "points" : "percentage points of PCE";
-    out.push(`By part, ${parts.map((p) => `${lower(p.name)} ${what} ${points(barValue(p, s), digitsFor(s))}`).join("; ")} ${unit}.`);
+    const what = s.bar === "change" ? "contributed, compared with last month," : "contributed";
+    out.push(`By part, ${parts.map((p) => `${lower(p.name)} ${what} ${points(barValue(p, s), digitsFor(s))}`).join("; ")} percentage points of PCE.`);
   }
   return out;
 }
@@ -151,7 +153,7 @@ const lower = (name) => (/^[A-Z]{2}/.test(name) ? name : name[0].toLowerCase() +
 
 /** Signed points; m/m contributions are small, so `digits` can be 3. */
 const points = (v, digits = 2) => (v === null || v === undefined ? "–" : `${v < 0 ? "−" : v > 0 ? "+" : ""}${Math.abs(v).toFixed(digits)}`);
-export const digitsFor = (s) => (s.rate === "mm" && s.bar !== "difference" ? 3 : 2);
+export const digitsFor = (s) => (s.rate === "mm" ? 3 : 2);
 export { points };
 
 /** "Download this view": exactly the rows, rate and measure shown, with source and release. */
@@ -159,9 +161,8 @@ export function table(data, rows, s, meta = {}) {
   const source = `U.S. Bureau of Economic Analysis, Tables ${data.tables.prices} and ${data.tables.spending}; our calculation`;
   return {
     name: `pce-breakdown-${s.from}-${s.rate}-${s.bar}-${s.layout}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    columns: ["row", "BEA line", "category", "level", "share of PCE, %", `${RATES[s.rate]}`, `normal ${RATES[s.rate]}`,
-      `${BARS[s.bar]}${s.bar === "difference" ? ", points" : ", pp"}`, "month", "source", "release"],
-    rows: rows.map(({ row, level }) => [row.id, row.line ?? "", row.name, level, row.share, rateValue(row, s), row.normals[s.rate], barValue(row, s),
+    columns: ["row", "BEA line", "category", "level", "share of PCE, %", `${RATES[s.rate]}`, `${BARS[s.bar]}, pp`, "month", "source", "release"],
+    rows: rows.map(({ row, level }) => [row.id, row.line ?? "", row.name, level, row.share, rateValue(row, s), barValue(row, s),
       data.as_of, source, meta.release ?? ""]),
   };
 }
@@ -194,22 +195,21 @@ export function rangeStart(range, months) {
 }
 
 /**
- * What the panel draws for a row at the table's rate: {title, label, kind, normal, points,
- * compare}. `history` is the row's file ({months, mm, 3m, 6m, yy}); `other` the compared row's.
+ * What the panel draws for a row at the table's rate: {title, label, kind, reference,
+ * referenceLabel, points, compare}. `history` is the row's file ({months, mm, 3m, 6m, yy});
+ * `other` the compared row's; `data` gives the 2% reference ({goal, reference}).
  */
-export function panel(row, history, s, range, other = null, otherHistory = null) {
+export function panel(data, row, history, s, range, other = null, otherHistory = null) {
   const from = rangeStart(range, history.months);
   const pick = (h) => history.months.map((m, i) => ({ month: m, value: h[s.rate][i] })).filter((p) => p.month >= from && p.value !== null);
   return {
     title: `${row.name}: ${RATES[s.rate]}`,
     label: RATES[s.rate],
     kind: s.rate === "mm" ? "columns" : "line",
-    normal: row.normals[s.rate],
+    reference: data.reference[s.rate],
+    referenceLabel: referenceLabel(data, s.rate),
     from,
     points: pick(history),
-    compare: other && otherHistory ? { name: other.name, normal: other.normals[s.rate], points: pick(otherHistory) } : null,
+    compare: other && otherHistory ? { name: other.name, points: pick(otherHistory) } : null,
   };
 }
-
-/** Months of the "by month" view, as short labels. */
-export const monthLabels = (data) => data.months.map((m) => month(m));

@@ -26,16 +26,17 @@ const payload = { ...file, release: release.released.pce, categories };
         { key: "order", label: "Order", options: Object.entries(alt.ORDERS) },
       ]} />
       <figure class="main-figure">
-        <h3>PCE inflation, measured {file.groups.reduce((n, g) => n + g.rows.length, 0)} ways: y/y, 6m ann., 3m ann. and normal</h3>
-        <p class="subtitle">Percent, {month(file.as_of)}. The strip shows each measure’s three rates and its normal on one scale; the gray line is 2%.</p>
-        <p class="legend strip-legend"><span class="mark m-yy"></span> y/y <span class="mark m-6m"></span> 6m ann. <span class="mark m-3m"></span> 3m ann. <span class="mark m-normal"></span> normal, {tree.normal_years.join("–")}</p>
+        <h3>PCE inflation, measured {file.groups.reduce((n, g) => n + g.rows.length, 0)} ways: y/y, 6m ann. and 3m ann.</h3>
+        <p class="subtitle">Percent, {month(file.as_of)}. The strip shows each measure’s three rates on one scale; the gray line is {file.goal}%.</p>
+        <p class="legend strip-legend"><span class="mark m-yy"></span> y/y <span class="mark m-6m"></span> 6m ann. <span class="mark m-3m"></span> 3m ann. <span class="mark m-ref"></span> {file.goal}%</p>
         <div class="scroll breakdown-scroll">
           <table class="breakdown-table alt-table" id="alt-table">
-            <thead><tr><th scope="col">Measure</th><th scope="col">y/y</th><th scope="col" class="wide">6m ann.</th><th scope="col" class="wide">3m ann.</th><th scope="col" class="wide">Normal</th><th scope="col" class="stripcol" id="alt-scale">{alt.scaleLabel([lo, hi])}</th></tr></thead>
+            <thead><tr><th scope="col">Measure</th><th scope="col">y/y</th><th scope="col" class="wide">6m ann.</th><th scope="col" class="wide">3m ann.</th><th scope="col" class="stripcol" id="alt-scale">{alt.scaleLabel([lo, hi])}</th></tr></thead>
             <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
           </table>
         </div>
         <p class="table-count"><span id="alt-count"></span> <span class="actions"><button type="button" class="link" id="alt-copy">Copy link</button> · <button type="button" class="link" data-csv-view="alt-view">Download CSV</button></span></p>
+        <p class="table-note">The Fed’s {file.goal}% target is for total PCE inflation over 12 months, not for each category. The line is a reference.</p>
 
         <details class="make-own" id="alt-own">
           <summary>Make your own: choose what to leave out</summary>
@@ -71,9 +72,9 @@ const payload = { ...file, release: release.released.pce, categories };
   </div>
 
   <div class="below">
-    <p class="howto"><b>How to read this:</b> each row is one way to measure PCE inflation. On the strip, points to the right of the gray 2% line are faster than 2%, and the normal mark shows where the measure ran in {tree.normal_years.join(" to ")}. Choose a measure to see its history.</p>
+    <p class="howto"><b>How to read this:</b> each row is one way to measure PCE inflation. On the strip, points to the right of the gray line are faster than {file.goal}%. Choose a measure to see its history, with a {file.goal}% reference line.</p>
     <div class="fine">
-      <p class="note"><b>Note:</b> Rates come from BEA’s price indexes; m/m and y/y are not annualized. Measures that leave lines out take them out of the published total by their share of its spending at the start of each window, and so do not match a chained index exactly. Median and trimmed mean use the repo’s existing calculation: each month, 177 PCE components (the Dallas Fed’s list, with two merged housing lines) are ranked by their one-month price change and weighted by spending; the median is the change where cumulative weight reaches 50%, and the trimmed mean averages the changes after cutting 24% of weight from the lower tail and 31% from the upper. Rates over 3, 6 and 12 months compound the monthly values. Both are our calculation, not Federal Reserve series. The normal is each measure’s average y/y over {tree.normal_years.join(" to ")}.</p>
+      <p class="note"><b>Note:</b> Rates come from BEA’s price indexes; m/m and y/y are not annualized. Measures that leave lines out take them out of the published total by their share of its spending at the start of each window, and so do not match a chained index exactly. The median and trimmed mean cover all of PCE, food and energy included, not core only: each month, {file.middle.components} PCE components are ranked by their one-month price change and weighted by spending. The median is the change where cumulative weight reaches 50%. The trimmed mean averages the changes after cutting {file.middle.trims[0]}% of weight from the lower tail and {file.middle.trims[1]}% from the upper; these cuts and the list of components follow the Dallas Fed’s published method for its trimmed-mean PCE (its list of 178, less one, because BEA has since merged two housing lines). Rates over 3, 6 and 12 months compound the monthly values. Both are our own calculation, not the Dallas Fed’s or any Federal Reserve published series, and no Federal Reserve data are shown.</p>
       <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables 2.4.4U and 2.4.5U; measures that leave lines out, the median and the trimmed mean are our calculation.</p>
       <p class="csv"><button type="button" class="link" data-csv-view="alt-view">Download this view (CSV)</button> · <a href={`${base}data/pce-alternatives.csv`} download>All data (CSV)</a></p>
     </div>

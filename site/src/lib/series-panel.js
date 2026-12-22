@@ -1,6 +1,7 @@
 // The category panel's chart, shared by the PCE breakdown and Alternative measures pages: one
-// monthly series at the chosen rate (columns for m/m, a line for the others), a dashed normal on
-// the same basis, and an optional thinner series to compare with. Hover shows month and value.
+// monthly series at the chosen rate (columns for m/m, a line for the others), a thin 2% reference
+// line labelled at its end (on m/m, at the monthly pace of 2% a year), and an optional thinner
+// series to compare with. Hover shows month and value.
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
@@ -22,7 +23,7 @@ export function drawSeries(holder, readout, keyNode, model) {
   const toDate = (m) => new Date(`${m}-01T00:00:00Z`);
   const pts = model.points.map((p) => ({ ...p, date: toDate(p.month) }));
   const cmp = model.compare ? model.compare.points.map((p) => ({ ...p, date: toDate(p.month) })) : [];
-  const values = [...pts, ...cmp].map((p) => p.value).concat(model.normal ?? []).filter((v) => v !== null);
+  const values = [...pts, ...cmp].map((p) => p.value).concat(model.reference ?? []).filter((v) => v !== null);
   const domain = [Math.min(0, ...values), Math.max(0, ...values)];
   const pad = (domain[1] - domain[0]) * 0.05;
   domain[0] -= domain[0] < 0 ? pad : 0;
@@ -45,17 +46,21 @@ export function drawSeries(holder, readout, keyNode, model) {
       ? Plot.rectY(pts, { x1: (p) => p.date, x2: (p) => new Date(Date.UTC(p.date.getUTCFullYear(), p.date.getUTCMonth(), 26)), y: "value", fill: "var(--s1)" })
       : Plot.lineY(pts, { x: "date", y: "value", stroke: "var(--s1)", strokeWidth: 2 }),
     model.compare ? Plot.lineY(cmp, { x: "date", y: "value", stroke: "var(--s3)", strokeWidth: 1.25, strokeDasharray: "1.5 3" }) : null,
-    model.normal === null ? null : Plot.ruleY([model.normal], { stroke: "var(--s2)", strokeDasharray: "5 4", strokeWidth: 1.5 }),
+    ...(model.reference === null || model.reference === undefined ? [] : [
+      Plot.ruleY([model.reference], { stroke: "var(--ref)", strokeWidth: 1 }),
+      // labelled in the right margin, clear of the columns and the line's end
+      Plot.text([model.reference], { y: (d) => d, frameAnchor: "right", textAnchor: "start", dx: 6, text: () => model.referenceLabel, fill: "var(--muted)", fontSize: 13 }),
+    ]),
     Plot.ruleX(pts, Plot.pointerX({ x: "date", stroke: "var(--line)" })),
   ];
-  const chart = Plot.plot({ width, height: 220, marginLeft: 36, marginRight: 8, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
+  const right = model.referenceLabel ? 12 + 7.5 * model.referenceLabel.length : 8;
+  const chart = Plot.plot({ width, height: 220, marginLeft: 36, marginRight: right, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
     ariaLabel: `${model.title}, monthly; the numbers are in the CSV file`, x: { type: "utc", domain: dates, label: null }, y: { domain, label: null }, marks });
   readout.textContent = latest ? say(latest) : "No published value in this period.";
   chart.addEventListener("input", () => (readout.textContent = chart.value ? say(chart.value) : latest ? say(latest) : ""));
   holder.replaceChildren(chart);
   const key = [
     el("span", { class: "key-item" }, el("span", { class: `key-line ${model.kind === "columns" ? "key-col" : ""}` }), ` ${model.label}`),
-    model.normal === null ? "" : el("span", { class: "key-item" }, el("span", { class: "key-line key-normal" }), ` normal, ${fmtRate(model.normal)}%`),
     model.compare ? el("span", { class: "key-item" }, el("span", { class: "key-line key-compare" }), ` ${model.compare.name}`) : "",
   ];
   keyNode.replaceChildren(...key);

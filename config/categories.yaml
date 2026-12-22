@@ -402,7 +402,8 @@ pce:
         - {name: "Less: expenditures in the United States by nonresidents", short: "Foreign visitors' spending (subtracted)", price: DEXFRG, spending: DEXFRC, sign: -1}
         - {name: "Final consumption expenditures of nonprofits serving households", short: "Nonprofit services", price: DNPIRG, spending: DNPIRC}
   # Components of our median and trimmed-mean PCE: the Dallas Fed's published list of 178,
-  # less one, because BEA has since merged two tenant-occupied housing lines.
+  # less one, because BEA has since merged two tenant-occupied housing lines. They cover all of
+  # PCE, food and energy included, not core only.
   underlying:
     trims: {median: null, trimmed_mean: [24, 31]}   # percent of weight cut, lower and upper tail
     components:
@@ -792,7 +793,6 @@ pce_breakdown:
   # Lines 343 to 368 (nonprofit gross output detail) are left out; 342 stays as one row.
   replaced: {145: [146, 149], 333: [334, 338]}
   dropped: [157, 158, 159]
-  normal_years: [2016, 2019]
   # Our own aggregate: core services (line 376) without housing (153), by spending share.
   derived:
     xh: {name: Core services excluding housing, from: 376, remove: [153]}
@@ -1280,8 +1280,8 @@ pce_alternatives:
     - id: middle
       label: The middle
       rows:
-        - {id: median, trimmed: pce_median, name: Median PCE, explain: "Each month, the price change in the middle of spending, when all components are ranked by their change."}
-        - {id: trimmed, trimmed: pce_trimmed_mean, name: Trimmed-mean PCE, explain: "Each month, the average change after leaving out the components with the largest and smallest changes."}
+        - {id: median, trimmed: pce_median, name: "Median PCE, all items", explain: "Each month, the middle price change of all PCE spending, food and energy included."}
+        - {id: trimmed, trimmed: pce_trimmed_mean, name: "Trimmed-mean PCE, all items", explain: "Each month, the average change of all PCE, food and energy included, without the extremes."}
   # Make your own: published aggregates used as the starting point when food, energy or both
   # are left out, so that leaving nothing out gives published PCE exactly.
   custom_bases: {"": 1, "73": 372, "371": 373, "73,371": 374}

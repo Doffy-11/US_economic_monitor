@@ -20,7 +20,6 @@ RELEASE, NEXT = "2026-11-25", "2026-12-23"
 YY = {1: 3.84, 374: 3.26, 73: 1.92, 371: 22.45, 375: 2.35, 153: 3.30, "xh": 3.64, 172: 2.65}
 SHARE_2025 = {73: 7.3, 371: 3.7, 375: 21.8, 153: 15.9, "xh": 51.3}
 # From yearly averages, so monthly averages may differ a little (energy most)
-NORMAL = {1: 1.56, 374: 1.69, 73: 0.10, 375: -0.62, 153: 3.40, "xh": 2.15}
 PUBLISHED_ONLY = {376: 3.56, 377: 3.87, 402: 3.18}  # lines that are not rows of the page
 
 
@@ -62,12 +61,6 @@ def test_published_lines_not_on_the_page():
 def test_2025_shares(rows):
     for node, value in SHARE_2025.items():
         assert rows[node]["share_year"][2025] == pytest.approx(value, abs=0.05), node
-
-
-def test_normals(rows):
-    for node, value in NORMAL.items():
-        assert rows[node]["normal"] == pytest.approx(value, abs=0.03), node
-    assert rows[371]["normal"] == pytest.approx(1.61, abs=0.4)  # energy: monthly vs yearly averages
 
 
 def test_adding_the_parts_back(rows):

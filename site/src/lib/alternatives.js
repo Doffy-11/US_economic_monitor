@@ -57,25 +57,51 @@ function yours() {
   if (!state.outs.size) return null;
   if (!customData) {
     load("pce-custom.json").then((d) => { customData = d; draw(); });
-    return { id: "yours", name: "Your measure", explain: "Loading…", rate: {}, normal: null, group: "own", groupLabel: "Make your own", source: "" };
+    return { id: "yours", name: "Your measure", explain: "Loading…", rate: {}, group: "own", groupLabel: "Make your own", source: "" };
   }
   const c = alt.custom(customData, state.outs);
   const names = [...state.outs].map((id) => cats.get(id)?.name).filter(Boolean);
-  return { id: "yours", name: "Your measure", explain: `PCE without ${names.join(", ").toLowerCase()}.`, rate: c.rate, normal: c.normal, group: "own", groupLabel: "Make your own",
+  return { id: "yours", name: "Your measure", explain: `PCE without ${names.join(", ").toLowerCase()}.`, rate: c.rate, group: "own", groupLabel: "Make your own",
     source: `Our calculation: Table 2.4.4U line ${c.base}${c.rest.length ? ` without lines ${c.rest.join(", ")}` : ""}, by spending share` };
 }
 
 function strip(r, domain, width) {
   const box = svg("svg", { width, height: 22, viewBox: `0 0 ${width} 22`, role: "img",
-    "aria-label": `${r.name}: y/y ${fmt(r.rate.yy)}, 6m ann. ${fmt(r.rate["6m"])}, 3m ann. ${fmt(r.rate["3m"])}, normal ${fmt(r.normal)}` });
+    "aria-label": `${r.name}: y/y ${fmt(r.rate.yy)}, 6m ann. ${fmt(r.rate["6m"])}, 3m ann. ${fmt(r.rate["3m"])}` });
   const x = (v) => 6 + ((v - domain[0]) / (domain[1] - domain[0])) * (width - 12);
   box.append(svg("line", { x1: 6, x2: width - 6, y1: 11, y2: 11, stroke: "var(--grid)" }));
-  box.append(svg("line", { x1: x(2), x2: x(2), y1: 2, y2: 20, stroke: "var(--ref)" }));
-  if (r.normal !== null && r.normal !== undefined) box.append(svg("line", { x1: x(r.normal), x2: x(r.normal), y1: 4, y2: 18, stroke: "var(--s2)", "stroke-width": 2 }));
+  box.append(svg("line", { x1: x(data.goal), x2: x(data.goal), y1: 2, y2: 20, stroke: "var(--ref)" }));
   if (r.rate["3m"] != null) box.append(svg("rect", { x: x(r.rate["3m"]) - 4, y: 7, width: 8, height: 8, fill: "var(--surface)", stroke: "var(--s1)", "stroke-width": 1.5, transform: `rotate(45 ${x(r.rate["3m"])} 11)` }));
   if (r.rate["6m"] != null) box.append(svg("circle", { cx: x(r.rate["6m"]), cy: 11, r: 4.5, fill: "var(--surface)", stroke: "var(--s1)", "stroke-width": 1.5 }));
   if (r.rate.yy != null) box.append(svg("circle", { cx: x(r.rate.yy), cy: 11, r: 4.5, fill: "var(--s1)" }));
   return box;
+}
+
+/** Narrows the strips by however much the table overflows, so they stay in view with the
+ * panel open and on phones; the measure column wraps to make room. */
+function fitStrips(shown, core, domain, width) {
+  const scroller = document.querySelector(".breakdown-scroll");
+  const over = scroller.scrollWidth - scroller.clientWidth;
+  if (over <= 0) return;
+  const narrower = Math.max(72, width - over - 4);
+  const byRow = new Map([...shown, core].filter(Boolean).map((r) => [r.id, r]));
+  for (const tr of byId("alt-table").tBodies[0].rows) {
+    const cell = tr.querySelector("td.stripcol");
+    if (!cell) continue;
+    const r = tr.classList.contains("yours-compare") ? core : byRow.get(tr.dataset.id);
+    if (r) cell.replaceChildren(strip(r, domain, narrower));
+  }
+  scaleHead(domain, narrower);
+}
+
+/** The strip column's header: its scale, and the 2% line labelled where the strips draw it. */
+function scaleHead(domain, width) {
+  const box = svg("svg", { width, height: 16, viewBox: `0 0 ${width} 16`, "aria-hidden": "true", class: "strip-head" });
+  const x = 6 + ((data.goal - domain[0]) / (domain[1] - domain[0])) * (width - 12);
+  const label = svg("text", { x, y: 12, "text-anchor": "middle", fill: "var(--muted)", "font-size": 13 });
+  label.textContent = `${data.goal}%`;
+  box.append(label);
+  byId("alt-scale").replaceChildren(document.createTextNode(alt.scaleLabel(domain)), box);
 }
 
 function draw() {
@@ -84,8 +110,8 @@ function draw() {
   const mine = yours();
   const list = alt.rows(data);
   const shown = mine ? [...list, mine] : list;
-  const domain = alt.stripDomain(data, mine ? [mine.rate.yy, mine.rate["6m"], mine.rate["3m"], mine.normal] : []);
-  const width = window.matchMedia("(max-width: 40rem)").matches ? 120 : 220;
+  const domain = alt.stripDomain(data, mine ? [mine.rate.yy, mine.rate["6m"], mine.rate["3m"]] : []);
+  const width = 220;
   const core = list.find((r) => r.id === "core");
   const ordered = state.order === "fastest" ? [...shown].sort((a, b) => (b.rate[state.rate] ?? -Infinity) - (a.rate[state.rate] ?? -Infinity)) : shown;
   const body = [];
@@ -102,15 +128,16 @@ function draw() {
     name.append(el("div", { class: "measure" }, pick, el("span", { class: "explain", text: r.explain })));
     body.push(el("tr", { class: `${state.row === r.id ? "chosen " : ""}${r.id === "yours" ? "yours" : ""}`, "data-id": r.id }, name,
       el("td", { text: fmt(r.rate.yy) }), el("td", { class: "wide", text: fmt(r.rate["6m"]) }), el("td", { class: "wide", text: fmt(r.rate["3m"]) }),
-      el("td", { class: "wide muted", text: fmt(r.normal) }), el("td", { class: "stripcol" }, strip(r, domain, width))));
+      el("td", { class: "stripcol" }, strip(r, domain, width))));
     if (r.id === "yours" && core) {
       body.push(el("tr", { class: "yours-compare" }, el("th", { scope: "row", class: "cat" }, el("span", { class: "explain", text: "Core PCE, for comparison" })),
         el("td", { text: fmt(core.rate.yy) }), el("td", { class: "wide", text: fmt(core.rate["6m"]) }), el("td", { class: "wide", text: fmt(core.rate["3m"]) }),
-        el("td", { class: "wide muted", text: fmt(core.normal) }), el("td", { class: "stripcol" }, strip(core, domain, width))));
+        el("td", { class: "stripcol" }, strip(core, domain, width))));
     }
   }
   byId("alt-table").tBodies[0].replaceChildren(...body);
-  byId("alt-scale").textContent = alt.scaleLabel(domain);
+  scaleHead(domain, width);
+  fitStrips(ordered, core, domain, width);
   byId("alt-count").textContent = `${shown.length} measures${state.outs.size ? `, including yours (${state.outs.size} left out)` : ""}.`;
   byId("alt-reading").textContent = alt.reading(data, state).join(" ");
   register("alt-view", () => alt.table(data, ordered, { release: data.release }));
@@ -163,8 +190,8 @@ const panelNode = byId("alt-detail");
 const narrow = () => !window.matchMedia("(min-width: 88rem)").matches;
 function choose(id) {
   state.row = id;
-  draw();
   panelNode.hidden = false;
+  draw();
   if (narrow()) {
     panelNode.classList.add("overlay");
     byId("alt-detail-close").focus();
@@ -187,7 +214,7 @@ function drawPanel() {
   panelNode.hidden = false;
   byId("alt-detail-title").textContent = row.name;
   byId("alt-detail-explain").textContent = row.explain;
-  const facts = [[alt.RATES[state.rate], `${fmt(row.rate[state.rate])}%`], [`Normal, ${alt.RATES[state.rate]}`, `${fmt(row.normals[state.rate])}%`]];
+  const facts = [[alt.RATES[state.rate], `${fmt(row.rate[state.rate])}%`]];
   byId("alt-detail-facts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   for (const b of document.querySelectorAll("#alt-ranges button")) b.setAttribute("aria-pressed", String(b.value === range));
   byId("alt-detail-compare").value = state.compare;
@@ -200,7 +227,7 @@ function drawPanel() {
   const h = (id) => ({ months: history.months, ...history.rows[id] });
   const core = alt.rows(data).find((r) => r.id === "core");
   const other = state.compare === "core" && row.id !== "core" ? core : null;
-  const model = panel(row, h(row.id), state, range, other, other ? h("core") : null);
+  const model = panel(data, row, h(row.id), state, range, other, other ? h("core") : null);
   drawSeries(byId("alt-detail-chart"), byId("alt-detail-readout"), byId("alt-detail-key"), model);
 }
 for (const b of document.querySelectorAll("#alt-ranges button")) {
@@ -226,5 +253,13 @@ byId("alt-copy").addEventListener("click", async (e) => {
   }
   setTimeout(() => (e.target.textContent = "Copy link"), 2000);
 });
-if (state.row && narrow()) panelNode.classList.add("overlay");
+if (state.row) {
+  panelNode.hidden = false;
+  if (narrow()) panelNode.classList.add("overlay");
+}
 draw();
+let resizing = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizing);
+  resizing = setTimeout(draw, 150);
+});

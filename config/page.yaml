@@ -20,8 +20,3 @@ path:
   scenario_months: 12          # length of the two constant-pace scenarios
   history_months: 24           # history shown before the scenarios
 
-breakdown:
-  # PCE breakdown, "by month": a cell is coloured when it is more than this many points from
-  # the row's own normal. The narrowest band that leaves at most two thirds of cells coloured.
-  near_points: {mm: [0.05, 0.1, 0.15, 0.2, 0.25], other: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]}
-  most_coloured: 0.667

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T14:33:30+00:00",
+ "generated": "2026-12-22T14:50:52+00:00",
  "inputs": [
   {
    "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
@@ -176,6 +176,20 @@
  ],
  "as_of": "2026-10",
  "attribution": "Source: U.S. Bureau of Economic Analysis",
+ "goal": 2,
+ "reference": {
+  "mm": 0.1652,
+  "3m": 2,
+  "6m": 2,
+  "yy": 2
+ },
+ "middle": {
+  "components": 177,
+  "trims": [
+   24,
+   31
+  ]
+ },
  "groups": [
   {
    "id": "published",
@@ -186,13 +200,6 @@
      "name": "PCE",
      "explain": "All consumer spending.",
      "source": "BEA Table 2.4.4U, line 1",
-     "normal": 1.5595,
-     "normals": {
-      "mm": 0.129,
-      "3m": 1.5595,
-      "6m": 1.5595,
-      "yy": 1.5595
-     },
      "rate": {
       "mm": 0.3175,
       "3m": 4.7095,
@@ -205,13 +212,6 @@
      "name": "Core PCE",
      "explain": "Without food and energy, whose prices swing most.",
      "source": "BEA Table 2.4.4U, line 374",
-     "normal": 1.6858,
-     "normals": {
-      "mm": 0.1394,
-      "3m": 1.6858,
-      "6m": 1.6858,
-      "yy": 1.6858
-     },
      "rate": {
       "mm": 0.2925,
       "3m": 3.6257,
@@ -224,13 +224,6 @@
      "name": "PCE excluding food",
      "explain": "Without food and drink bought for home.",
      "source": "BEA Table 2.4.4U, line 372",
-     "normal": 1.6808,
-     "normals": {
-      "mm": 0.139,
-      "3m": 1.6808,
-      "6m": 1.6808,
-      "yy": 1.6808
-     },
      "rate": {
       "mm": 0.3108,
       "3m": 4.9382,
@@ -243,13 +236,6 @@
      "name": "PCE excluding energy",
      "explain": "Without gasoline, fuel oil, electricity and gas.",
      "source": "BEA Table 2.4.4U, line 373",
-     "normal": 1.5587,
-     "normals": {
-      "mm": 0.129,
-      "3m": 1.5587,
-      "6m": 1.5587,
-      "yy": 1.5587
-     },
      "rate": {
       "mm": 0.3014,
       "3m": 3.4847,
@@ -262,13 +248,6 @@
      "name": "Market-based PCE",
      "explain": "Only prices paid in markets: leaves out prices BEA imputes, such as for free bank services.",
      "source": "BEA Table 2.4.4U, line 377",
-     "normal": 1.3084,
-     "normals": {
-      "mm": 0.1084,
-      "3m": 1.3084,
-      "6m": 1.3084,
-      "yy": 1.3084
-     },
      "rate": {
       "mm": 0.2998,
       "3m": 4.6558,
@@ -281,13 +260,6 @@
      "name": "Market-based core PCE",
      "explain": "Market-based PCE without food and energy.",
      "source": "BEA Table 2.4.4U, line 402",
-     "normal": 1.416,
-     "normals": {
-      "mm": 0.1172,
-      "3m": 1.416,
-      "6m": 1.416,
-      "yy": 1.416
-     },
      "rate": {
       "mm": 0.2676,
       "3m": 3.368,
@@ -306,13 +278,6 @@
      "name": "Goods",
      "explain": "Things people buy, from cars to food.",
      "source": "BEA Table 2.4.4U, line 2",
-     "normal": -0.2228,
-     "normals": {
-      "mm": -0.0186,
-      "3m": -0.2228,
-      "6m": -0.2228,
-      "yy": -0.2228
-     },
      "rate": {
       "mm": 0.3984,
       "3m": 6.4022,
@@ -325,13 +290,6 @@
      "name": "Durable goods",
      "explain": "Goods that last three years or more, such as cars and furniture.",
      "source": "BEA Table 2.4.4U, line 3",
-     "normal": -1.6969,
-     "normals": {
-      "mm": -0.1425,
-      "3m": -1.6969,
-      "6m": -1.6969,
-      "yy": -1.6969
-     },
      "rate": {
       "mm": 0.0607,
       "3m": 1.7016,
@@ -344,13 +302,6 @@
      "name": "Nondurable goods",
      "explain": "Goods used up quickly, such as food, gasoline and medicine.",
      "source": "BEA Table 2.4.4U, line 72",
-     "normal": 0.5377,
-     "normals": {
-      "mm": 0.0447,
-      "3m": 0.5377,
-      "6m": 0.5377,
-      "yy": 0.5377
-     },
      "rate": {
       "mm": 0.579,
       "3m": 9.0102,
@@ -363,13 +314,6 @@
      "name": "Services",
      "explain": "Everything that is not a good: rent, health care, travel, finance.",
      "source": "BEA Table 2.4.4U, line 150",
-     "normal": 2.4009,
-     "normals": {
-      "mm": 0.1979,
-      "3m": 2.4009,
-      "6m": 2.4009,
-      "yy": 2.4009
-     },
      "rate": {
       "mm": 0.2812,
       "3m": 3.9514,
@@ -382,13 +326,6 @@
      "name": "Core goods",
      "explain": "Goods without food and energy.",
      "source": "BEA Table 2.4.4U, line 375",
-     "normal": -0.6233,
-     "normals": {
-      "mm": -0.0521,
-      "3m": -0.6233,
-      "6m": -0.6233,
-      "yy": -0.6233
-     },
      "rate": {
       "mm": 0.3481,
       "3m": 2.4028,
@@ -401,13 +338,6 @@
      "name": "Housing",
      "explain": "Rents, and the rent owners would pay themselves.",
      "source": "BEA Table 2.4.4U, line 153",
-     "normal": 3.3988,
-     "normals": {
-      "mm": 0.2789,
-      "3m": 3.3988,
-      "6m": 3.3988,
-      "yy": 3.3988
-     },
      "rate": {
       "mm": 0.2869,
       "3m": 3.2178,
@@ -420,13 +350,6 @@
      "name": "Core services excluding housing",
      "explain": "Services without energy and housing.",
      "source": "Our calculation: Table 2.4.4U line 376 without line 153, by spending share",
-     "normal": 2.1672,
-     "normals": {
-      "mm": 0.1788,
-      "3m": 2.1672,
-      "6m": 2.1672,
-      "yy": 2.1672
-     },
      "rate": {
       "mm": 0.2706,
       "3m": 4.2674,
@@ -445,13 +368,6 @@
      "name": "Core PCE excluding housing",
      "explain": "Core without rents, which move slowly.",
      "source": "Our calculation: Table 2.4.4U line 374 without line 153, by spending share",
-     "normal": 1.3276,
-     "normals": {
-      "mm": 0.11,
-      "3m": 1.3276,
-      "6m": 1.3276,
-      "yy": 1.3276
-     },
      "rate": {
       "mm": 0.2937,
       "3m": 3.7133,
@@ -464,13 +380,6 @@
      "name": "Core PCE excluding health care",
      "explain": "Core without health care, whose prices are partly set by government programmes.",
      "source": "Our calculation: Table 2.4.4U line 374 without line 172, by spending share",
-     "normal": 1.7133,
-     "normals": {
-      "mm": 0.1417,
-      "3m": 1.7133,
-      "6m": 1.7133,
-      "yy": 1.7133
-     },
      "rate": {
       "mm": 0.3397,
       "3m": 4.2255,
@@ -483,13 +392,6 @@
      "name": "Core PCE excluding housing and health care",
      "explain": "Core without both.",
      "source": "Our calculation: Table 2.4.4U line 374 without lines 153 and 172, by spending share",
-     "normal": 1.2548,
-     "normals": {
-      "mm": 0.104,
-      "3m": 1.2548,
-      "6m": 1.2548,
-      "yy": 1.2548
-     },
      "rate": {
       "mm": 0.3543,
       "3m": 4.5093,
@@ -505,16 +407,9 @@
    "rows": [
     {
      "id": "median",
-     "name": "Median PCE",
-     "explain": "Each month, the price change in the middle of spending, when all components are ranked by their change.",
+     "name": "Median PCE, all items",
+     "explain": "Each month, the middle price change of all PCE spending, food and energy included.",
      "source": "Our calculation from BEA's PCE components (docs/METHODS.md)",
-     "normal": 2.2409,
-     "normals": {
-      "mm": 0.1848,
-      "3m": 2.2409,
-      "6m": 2.2409,
-      "yy": 2.2409
-     },
      "rate": {
       "mm": 0.3013,
       "3m": 2.9946,
@@ -524,16 +419,9 @@
     },
     {
      "id": "trimmed",
-     "name": "Trimmed-mean PCE",
-     "explain": "Each month, the average change after leaving out the components with the largest and smallest changes.",
+     "name": "Trimmed-mean PCE, all items",
+     "explain": "Each month, the average change of all PCE, food and energy included, without the extremes.",
      "source": "Our calculation from BEA's PCE components (docs/METHODS.md)",
-     "normal": 1.8255,
-     "normals": {
-      "mm": 0.1509,
-      "3m": 1.8255,
-      "6m": 1.8255,
-      "yy": 1.8255
-     },
      "rate": {
       "mm": 0.2329,
       "3m": 2.5884,

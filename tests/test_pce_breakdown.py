@@ -44,11 +44,11 @@ def test_leaving_out_by_spending_share():
     assert pb.leave_out(0.03, []) == pytest.approx(0.03)
 
 
-def test_normal_needs_every_month():
-    full = {f"{y}-{m:02d}": 2.0 for y in range(2016, 2020) for m in range(1, 13)}
-    assert pb.normal_of(full, [2016, 2019]) == pytest.approx(2.0)
-    del full["2017-05"]
-    assert pb.normal_of(full, [2016, 2019]) is None
+def test_the_2_percent_reference_at_each_rate():
+    ref = pb.reference(2)
+    assert ref["yy"] == ref["6m"] == ref["3m"] == 2
+    assert ref["mm"] == pytest.approx(0.1652, abs=1e-4)  # compounds to 2% a year
+    assert (1 + ref["mm"] / 100) ** 12 == pytest.approx(1.02)
 
 
 def small_data(break_sum=False):

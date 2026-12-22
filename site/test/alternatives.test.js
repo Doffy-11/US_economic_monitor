@@ -23,7 +23,6 @@ for (const [name, outs, id] of [
     const mine = alt.custom(customData, new Set(outs));
     const pipe = row(id);
     for (const key of ["yy", "6m", "3m"]) assert.equal(r4(mine.rate[key]), pipe.rate[key], `${id} ${key}`);
-    assert.equal(r4(mine.normal), pipe.normal, `${id} normal`);
   });
 }
 
@@ -45,8 +44,27 @@ test("eighteen measures in four groups, one scale for the strips, a factual read
   assert.deepEqual(data.groups.map((g) => g.label), ["Published by BEA", "Parts", "Leave more out", "The middle"]);
   const [lo, hi] = alt.stripDomain(data);
   assert.equal(alt.scaleLabel([-2, 10]), "On one scale, −2 to 10%");
-  for (const r of alt.rows(data)) for (const v of [r.rate.yy, r.rate["6m"], r.rate["3m"], r.normal]) if (v !== null) assert.ok(v >= lo && v <= hi);
+  for (const r of alt.rows(data)) for (const v of [r.rate.yy, r.rate["6m"], r.rate["3m"]]) if (v !== null) assert.ok(v >= lo && v <= hi);
   const text = alt.reading(data, { rate: "yy" }).join(" ");
   assert.match(text, /^In October 2026, core PCE prices rose 3\.3% \(y\/y\)\. Across the 18 measures on this page, the y\/y rate ran from /);
   assert.doesNotMatch(text, /\b(strong|weak|hot|cool|worr\w*|good|bad|better|worse)\b/i);
+});
+
+test("the median and trimmed mean say they cover all of PCE, and the trims are the Dallas Fed's", () => {
+  assert.equal(row("median").name, "Median PCE, all items");
+  assert.equal(row("trimmed").name, "Trimmed-mean PCE, all items");
+  for (const id of ["median", "trimmed"]) assert.match(row(id).explain, /all PCE( spending)?, food and energy included/);
+  assert.deepEqual(data.middle, { components: 177, trims: [24, 31] });
+});
+
+test("no 2016–2019 normal is left in the data the pages read", () => {
+  const breakdownFile = readJson("pce_breakdown.json");
+  for (const f of [data, breakdownFile]) {
+    assert.ok(!("normal_years" in f) && !("near" in f));
+    for (const r of f.rows ?? alt.rows(f)) for (const k of ["normal", "normals", "above", "difference"]) assert.ok(!(k in r), `${r.id} ${k}`);
+  }
+  assert.ok(!("normal_months" in customData));
+  assert.equal(data.goal, 2);
+  const [lo, hi] = alt.stripDomain(data);
+  assert.ok(lo <= data.goal && data.goal <= hi);
 });

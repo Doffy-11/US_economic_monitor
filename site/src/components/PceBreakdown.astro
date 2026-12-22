@@ -10,7 +10,7 @@ const { file } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 // The default view carries no monthly history; it loads on first use.
 const release = readJson("release.json");
-const payload = { as_of: file.as_of, months: file.months, normal_years: file.normal_years, tables: file.tables, near: file.near,
+const payload = { as_of: file.as_of, months: file.months, goal: file.goal, reference: file.reference, tables: file.tables,
   release: release.released.pce, rows: file.rows.map(({ recent, ...row }) => row) };
 const s = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v.fallback]));
 const idx = view.index(payload.rows);
@@ -47,7 +47,7 @@ const opts = (o) => Object.entries(o);
       <figure class="main-figure">
         <h3 id="breakdown-title">{view.STARTS[s.from]}: {view.RATES[s.rate]}, share of spending and {view.BARS[s.bar].toLowerCase()}</h3>
         <p class="subtitle"><span id="breakdown-subtitle">Percent; contributions in percentage points of PCE. {month(file.as_of)}.</span></p>
-        <p class="legend" id="breakdown-legend" hidden><span class="swatch tone-above"></span> above the category’s own {file.normal_years.join("–")} normal <span class="swatch tone-below"></span> below it; no colour: near it. <span id="breakdown-band"></span></p>
+        <p class="legend" id="breakdown-legend" hidden><span class="swatch tone-above"></span> <span id="legend-above">{view.legend(file, s.rate).above}</span> <span class="swatch tone-falling"></span> <span id="legend-falling">{view.legend(file, s.rate).falling}</span> <span class="swatch tone-none"></span> <span id="legend-between">{view.legend(file, s.rate).between}</span></p>
         <div class="scroll breakdown-scroll">
           <table class="breakdown-table" id="breakdown-table">
             <thead></thead>
@@ -55,6 +55,7 @@ const opts = (o) => Object.entries(o);
           </table>
         </div>
         <p class="table-count"><span id="breakdown-count"></span> <span class="actions"><button type="button" class="link" id="breakdown-copy">Copy link</button> · <button type="button" class="link" data-csv-view="breakdown-view">Download CSV</button></span></p>
+        <p class="table-note">The Fed’s {file.goal}% target is for total PCE inflation over 12 months, not for each category. The line is a reference.</p>
         <div class="reading"><h4>Latest reading</h4><p id="breakdown-reading">{view.reading(payload, idx, s).join(" ")}</p></div>
       </figure>
     </div>
@@ -84,10 +85,10 @@ const opts = (o) => Object.entries(o);
   </div>
 
   <div class="below">
-    <p class="howto"><b>How to read this:</b> each row is a category of consumer spending; its children add up to it. A bar to the right means the category added more to PCE inflation than it would at its own normal rate; to the left, less. Choose a row to see its history.</p>
+    <p class="howto"><b>How to read this:</b> each row is a category of consumer spending; its children add up to it. A bar shows the category’s contribution to PCE inflation at the chosen rate, or how much that contribution changed from last month; a bar to the left is negative. In “By month”, orange marks months above the {file.goal}% reference and blue marks falling prices. Choose a row to see its history, with a {file.goal}% reference line.</p>
     <div class="fine">
-      <p class="note"><b>Note:</b> Rates come from each category’s own BEA price index; m/m and y/y are not annualized. The normal is the category’s average y/y over {file.normal_years.join(" to ")}. A contribution is the category’s share of PCE spending at the start of the window times its rate; lines BEA labels “Less:” enter with a negative share. Core services excluding housing is our own row: core services with housing taken out by spending share. BEA’s totals are chained indexes, so adding the children’s contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p>
-      <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and {file.tables.spending}; normal and contributions are our calculation.</p>
+      <p class="note"><b>Note:</b> Rates come from each category’s own BEA price index; m/m and y/y are not annualized. On m/m, the {file.goal}% reference is drawn at the monthly pace that compounds to {file.goal}% a year. A contribution is the category’s share of PCE spending at the start of the window times its rate; lines BEA labels “Less:” enter with a negative share. Core services excluding housing is our own row: core services with housing taken out by spending share. BEA’s totals are chained indexes, so adding the children’s contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p>
+      <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and {file.tables.spending}; contributions are our calculation.</p>
       <p class="csv"><button type="button" class="link" data-csv-view="breakdown-view">Download this view (CSV)</button> · <a href={`${base}data/pce-breakdown.csv`} download>All data (CSV)</a></p>
     </div>
   </div>

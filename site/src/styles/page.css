@@ -332,12 +332,13 @@ th.barcol { text-align: left; }
 .bar-num { width: 3.5rem; text-align: right; }
 td.month { text-align: right; }
 td.month.tone-above { background: var(--warm-soft); }
-td.month.tone-below { background: var(--cool-soft); }
+td.month.tone-falling { background: var(--cool-soft); }
 .legend { margin: var(--s-1) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 .swatch { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; border-radius: 3px; margin-left: var(--s-2); }
 .swatch:first-child { margin-left: 0; }
 .swatch.tone-above { background: var(--warm-soft); border: 1px solid var(--line); }
-.swatch.tone-below { background: var(--cool-soft); border: 1px solid var(--line); }
+.swatch.tone-falling { background: var(--cool-soft); border: 1px solid var(--line); }
+.swatch.tone-none { background: var(--surface); border: 1px solid var(--line); }
 .table-count { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--muted); }
 .detail { padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 @media (min-width: 88rem) { .detail { position: sticky; top: var(--s-5); } }
@@ -372,7 +373,6 @@ td.month.tone-below { background: var(--cool-soft); }
 .key-item { display: inline-flex; align-items: center; gap: var(--s-1); }
 .key-line { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--s1); }
 .key-line.key-col { height: 10px; width: 8px; border: 0; background: var(--s1); }
-.key-line.key-normal { border-top: 1.5px dashed var(--s2); }
 .key-line.key-compare { border-top: 1.5px dotted var(--s3); }
 .detail-parts { list-style: none; margin: 0; padding: 0; font-size: var(--t-small); }
 .detail-parts li { display: flex; justify-content: space-between; gap: var(--s-3); padding: 6px 0; border-bottom: 1px solid var(--grid); }
@@ -384,18 +384,17 @@ td.month.tone-below { background: var(--cool-soft); }
 /* ---- Alternative measures ---- */
 .alt-table .measure { display: flex; flex-direction: column; gap: 2px; }
 .alt-table .explain { font-size: 13px; line-height: 18px; color: var(--muted); font-weight: 400; }
-.alt-table th.cat { min-width: 16rem; white-space: normal; }
+.alt-table th.cat { min-width: 9rem; white-space: normal; }
 .alt-table tr.group-row th { padding-top: var(--s-4); font-size: var(--t-small); font-weight: 600; color: var(--accent); border-bottom: 1px solid var(--line); }
 .alt-table tr.yours th, .alt-table tr.yours td { background: var(--accent-soft); }
 .alt-table tr.yours .pick { font-weight: 600; color: var(--ink); }
 .alt-table tr.yours-compare th, .alt-table tr.yours-compare td { color: var(--muted); }
-.stripcol { width: 240px; }
 .strip-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
 .mark { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; }
 .mark.m-yy { border-radius: 50%; background: var(--s1); }
 .mark.m-6m { border-radius: 50%; border: 1.5px solid var(--s1); }
 .mark.m-3m { border: 1.5px solid var(--s1); transform: rotate(45deg) scale(0.8); }
-.mark.m-normal { width: 3px; height: 14px; background: var(--s2); }
+.mark.m-ref { width: 1px; height: 14px; background: var(--ref); }
 .make-own { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); }
 .make-own summary { font-size: var(--t-body); font-weight: 600; }
 .make-own .subtitle { margin-top: var(--s-2); }
@@ -405,6 +404,6 @@ td.month.tone-below { background: var(--cool-soft); }
 .own-item { display: flex; align-items: center; gap: var(--s-2); padding: 3px 0 3px calc(var(--level) * 16px); }
 .own-item input { accent-color: var(--accent); }
 @media (max-width: 40rem) {
-  .alt-table th.cat { min-width: 10rem; }
-  .stripcol { width: 130px; }
 }
+.alt-table th.stripcol { white-space: normal; text-align: left; }
+.strip-head { display: block; }
