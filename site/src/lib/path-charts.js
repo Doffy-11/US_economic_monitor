@@ -2,41 +2,17 @@
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
-import { TITLES, negativeNote, two } from "./path.js";
+import { NAMES, TITLES, negativeNote, reading, two } from "./path.js";
+import { fillRows } from "./rate-chart.js";
 import * as sc from "./scenarios.js";
 import * as url from "./url.js";
 import { register } from "./csv.js";
-import { pathLeaving, pathNeeded, pathScenarios } from "./tables.js";
+import { pathNeeded, pathScenarios } from "./tables.js";
 import { el, onWidth } from "./svg.js";
 
 const page = JSON.parse(document.getElementById("path-data").textContent);
 const toDate = (key) => new Date(`${key}-01T00:00:00Z`);
 const width = (panel) => Math.max(260, Math.floor(panel.clientWidth));
-
-function leaving(panel, m) {
-  const rows = m.leaving.map(([key, source, value]) => ({ key, source, value }));
-  const values = rows.map((r) => r.value).filter((v) => v !== null);
-  const domain = [Math.min(0, ...values), Math.max(m.paces.goal.monthly, ...values) * 1.1];
-  const readout = panel.querySelector(".readout");
-  const say = (r) => `${month(r.key)} drops the change of ${month(r.source)}: ${two(r.value)}%`;
-  const figure = Plot.plot({
-    width: width(panel), height: 220, marginLeft: 40, marginRight: 70, marginTop: 30, marginBottom: 26, style: fig.style,
-    ariaLabel: `${panel.querySelector("h4").textContent}: m/m changes leaving the y/y window; the numbers are in the CSV file`,
-    x: { type: "band", domain: rows.map((r) => r.key), label: null, padding: 0.3 },
-    y: { domain, label: null },
-    marks: [
-      Plot.axisX({ tickSize: 0, fill: "var(--ink-2)", fontSize: 11, tickFormat: (k) => month(k).slice(0, 1) }),
-      fig.yAxis("Percent", (d) => two(d), 4), fig.axisLines(),
-      Plot.barY(rows, { x: "key", y: "value", fill: "var(--s1)", insetLeft: 0.5, insetRight: 0.5 }),
-      fig.reference([0, m.paces.goal.monthly]),
-      (index, { y }, values_, d) => el("text", { x: d.width - d.marginRight + 6, y: y(m.paces.goal.monthly), dy: "0.35em", fill: "var(--ink-2)", "text-anchor": "start", "font-size": 11 }, `${page.goal}% pace`),
-      Plot.barY(rows, Plot.pointerX({ x: "key", y1: domain[0], y2: domain[1], fill: "var(--ink)", fillOpacity: 0.06 })),
-    ],
-  });
-  readout.textContent = say(rows[0]);
-  figure.addEventListener("input", () => (readout.textContent = say(figure.value ?? rows[0])));
-  panel.querySelector(".plot").replaceChildren(figure);
-}
 
 /* ---- The reader's pace and target, kept in the address ---- */
 
@@ -46,6 +22,7 @@ const inRange = (lo, hi) => (v) => /^-?\d+(\.\d+)?$/.test(v ?? "") && Number(v) 
 const state = {
   pace: (() => { const v = url.get("path-pace", inRange(PACE.min, PACE.max), null); return v === null ? null : Number(v); })(),
   target: Number(url.get("path-target", inRange(TARGET.min, TARGET.max), String(page.goal))),
+  index: url.get("path-index", ["cpi_core", "pce_core"], "cpi_core"),
 };
 
 /** Scenario lines and paces for one index, from the browser arithmetic. */
@@ -89,8 +66,8 @@ function scenarios(panel, m) {
     ? `${month(r.key)}: y/y ${rate(r.value)}% published`
     : `${month(r.key)}: y/y ${rate(r.value)}% at the latest 3-month average m/m, ${rate(r.goal)}% at the ${state.target}% pace${r.mine === undefined ? "" : `, ${rate(r.mine)}% at your pace`}`);
   const figure = Plot.plot({
-    width: width(panel), height: 260, marginLeft: 40, marginRight: 150, marginTop: 30, marginBottom: 28, style: fig.style,
-    ariaLabel: `${panel.querySelector("h4").textContent}: y/y and arithmetic scenarios; the numbers are in the CSV file`,
+    width: width(panel), height: 380, marginLeft: 40, marginRight: 150, marginTop: 30, marginBottom: 28, style: fig.style,
+    ariaLabel: `${NAMES[state.index]}: y/y and arithmetic scenarios; the numbers are in the CSV file`,
     x: { type: "utc", domain: [history[0].date, end], label: null },
     y: { domain, label: null },
     marks: [
@@ -129,12 +106,21 @@ function custom() {
 }
 
 function drawAll() {
+  for (const b of document.querySelectorAll("#path-settings [data-setting] button")) b.setAttribute("aria-pressed", String(b.value === state.index));
+  url.set("path-index", state.index, "cpi_core");
   const required = fillTable();
-  const lines = Object.fromEntries(Object.entries(page.measures).map(([id, m]) => [id, compute(m).lines]));
-  register("path-scenarios", () => pathScenarios(page.measures, { ...custom(), lines }));
+  const m = page.measures[state.index];
+  const { lines } = compute(m);
+  const mineEnd = lines.mine?.at(-1);
+  document.getElementById("path-title").textContent = `${NAMES[state.index]}: y/y and constant-pace scenarios`;
+  document.getElementById("path-reading").textContent = reading(m, state.index, state.target, required[state.index],
+    mineEnd ? { pace: state.pace, month: mineEnd[0], value: mineEnd[1] } : null).join(" ");
+  document.getElementById("path-source").textContent = state.index.startsWith("cpi") ? "U.S. Bureau of Labor Statistics" : "U.S. Bureau of Economic Analysis";
+  fillRows(document.querySelector("#path-leaving tbody"), m.leaving.map(([key, source, value]) => [month(key), month(source), two(value)]));
+  const one = { [state.index]: m };
+  register("path-scenarios", () => pathScenarios(one, { ...custom(), lines: { [state.index]: lines } }));
   register("path-needed", () => pathNeeded(page.measures, { ...custom(), required }));
-  for (const panel of document.querySelectorAll("[data-leaving]")) leaving(panel, page.measures[panel.dataset.leaving]);
-  for (const panel of document.querySelectorAll("[data-scenario]")) scenarios(panel, page.measures[panel.dataset.scenario]);
+  scenarios(document.getElementById("path-chart"), m);
 }
 
 /* ---- Controls ---- */
@@ -145,7 +131,7 @@ const targetInput = document.getElementById("path-target");
 
 function showControls() {
   if (state.pace !== null) paceInput.value = state.pace;
-  paceOut.textContent = state.pace === null ? "not set; move the handle to add a line" : `${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% annualized)`;
+  paceOut.textContent = state.pace === null ? "not set" : `${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% annualized)`;
   targetInput.value = state.target;
 }
 
@@ -172,6 +158,11 @@ document.getElementById("path-reset").addEventListener("click", () => {
   drawAll();
 });
 
-register("path-leaving", () => pathLeaving(page.measures));
+for (const button of document.querySelectorAll("#path-settings [data-setting] button")) {
+  button.addEventListener("click", () => {
+    state.index = button.value;
+    drawAll();
+  });
+}
 showControls();
-onWidth(document.querySelector("#path .panels"), drawAll);
+onWidth(document.getElementById("path-chart"), drawAll);

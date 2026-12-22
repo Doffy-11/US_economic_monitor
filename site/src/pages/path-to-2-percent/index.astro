@@ -2,10 +2,7 @@
 import Page from "../../layouts/Page.astro";
 import Path from "../../components/Path.astro";
 import { readJson } from "../../lib/data.js";
-
-const release = readJson("release.json");
-
 ---
 <Page topic="path" title="Path to 2%">
-  <Path file={readJson("path.json")} release={release} />
+  <Path file={readJson("path.json")} release={readJson("release.json")} />
 </Page>

@@ -6,7 +6,7 @@ export const NAMES = [
   "pulse-range", "pulse-freq", "pulse-index", "pulse-measure", "pulse-rate",
   "moved-index", "moved-basis", "moved-components",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view",
-  "path-pace", "path-target",
+  "path-pace", "path-target", "path-index",
   "gauges-range", "gauges-series", "gauges-index", "gauges-rate",
 ];
 
