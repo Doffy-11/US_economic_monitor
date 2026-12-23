@@ -34,7 +34,7 @@ Paths are under `site/src/` unless they start with `pipeline/` or `config/`.
 | --- | --- | --- |
 | Design: type, colors, spacing | `styles/tokens.css`, `styles/page.css` | Nothing |
 | Menu and page names | `lib/topics.js` | One line for the page: name, address, menu group |
-| Page template | `layouts/Page.astro`; `components/Supply.astro` is the shortest page to copy | The introduction, the settings, the chart, the source and the method note |
+| Page template | `layouts/Page.astro`; `components/Parts.astro` is the shortest page to copy | The introduction, the settings, the chart, the source and the method note |
 | Settings bar | `components/Toolbar.astro`, `lib/toolbar.js` | The list of settings; add their names to `lib/url.js` so that links keep them |
 | Date control | `components/Dates.astro`, `lib/ranges.js` | Nothing for monthly data; the periods offered, if the topic needs others |
 | Line and stacked charts | `components/TimeFigure.astro`, `lib/time-figure.js` | The series, their names, unit and decimals; the 2% line is for inflation only, so choose another reference or none |

@@ -1,41 +1,62 @@
 ---
-// Inflation by goods, housing and services: what each adds to core inflation, month by month.
+// Contributions over time: inflation split three ways, one chart at a time.
 import { nameOf } from "../lib/topics.js";
 import Method from "./Method.astro";
 import Dates from "./Dates.astro";
 import TimeFigure from "./TimeFigure.astro";
 import Toolbar from "./Toolbar.astro";
 import * as view from "../lib/parts-view.js";
+import { bankFile } from "../lib/contributions-bank.js";
 import { readJson } from "../lib/data.js";
+import { day, month } from "../lib/format.js";
 
 const file = readJson("core_parts.json");
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const payload = { base, series: file.series, unpublished: readJson("release.json").unpublished };
-const selected = { index: "pce", rate: "yy", what: "contribution" };
-const only = { pce: { "data-index": "pce" }, cpi: { "data-index": "cpi", hidden: true } };
+const bank = bankFile();
+const views = (split) => view.BANK_VIEWS.filter((s) => s.split === split);
+const span = (split) => {
+  const all = views(split).flatMap((s) => view.rows(bank, s).map((r) => r.month)).sort();
+  return { first: all[0], last: all.at(-1) };
+};
+const from = Object.fromEntries(["supply", "cyclical"].map((k) => [k, bank.rows[view.bankIds(views(k)[0])[0]]]));
+const gap = (split) => view.largestGap(bank, views(split));
+const start = month(bank.months[bank.totals.core.findIndex((v) => v !== null)]);
+const payload = { base, series: file.series, unpublished: readJson("release.json").unpublished,
+  bounds: { supply: span("supply"), cyclical: span("cyclical") }, credit: { supply: from.supply.credit, cyclical: from.cyclical.credit } };
+const got = (r) => (r.retrieved ? ` Retrieved ${day(r.retrieved)}${r.stale ? "; the latest update could not be read" : ""}.` : "");
+const shown = view.DEFAULTS;
+const only = (what) => ({ "data-for": what, hidden: what !== shown.index });
+const has = (key) => !view.HAS[shown.split].includes(key);
 ---
 <section id="parts" class="topic-page">
   <h2>{nameOf("parts")}</h2>
-  <p class="intro">This page splits core inflation, which leaves out food and energy, into goods, housing and all other services, whose contributions add up to core apart from the gap stated under the chart. It covers core PCE or core CPI, one at a time, month by month.</p>
+  <p class="intro">This page shows what each part of inflation adds, month by month. Inflation is split by goods, housing and services, by supply and demand, or by cyclical and acyclical categories; the last two are San Francisco Fed series, as published.</p>
   <div class="chart-panel">
-    <Toolbar id="parts-settings" selected={selected} controls={[
-      { key: "index", label: "Index", options: Object.entries(view.INDEXES) },
-      { key: "what", label: "Show", options: Object.entries(view.SHOWS) },
-      { key: "rate", label: "Rate", options: Object.entries(view.RATES) },
+    <Toolbar id="parts-settings" selected={shown} controls={[
+      { key: "split", label: "Split by", options: Object.entries(view.SPLITS) },
+      { key: "index", label: "Index", options: Object.entries(view.INDEXES), hidden: has("index") },
+      { key: "scope", label: "PCE", options: Object.entries(view.SCOPES), hidden: has("scope") },
+      { key: "what", label: "Show", options: Object.entries(view.SHOWS), hidden: has("what") },
+      { key: "rate", label: "Rate", options: Object.entries(view.RATES), hidden: has("rate") },
     ]}><Dates id="parts-dates" slot="dates" /></Toolbar>
-    <TimeFigure id="parts-chart" title={view.title(selected)} />
+    <p class="figure-note" id="parts-limit">{view.LIMITS[shown.split]}</p>
+    <TimeFigure id="parts-chart" title={view.title(shown)} />
     <p class="figure-note" id="parts-gap" hidden></p>
   </div>
   <div class="below">
-    <p class="howto"><b>How to read this:</b> <span id="parts-howto"></span></p>
+    {Object.entries(view.WORDS).map(([split, words]) => <ul class="word-list" {...only(split)}>{words.map(([w, t]) => <li><b>{w}:</b> {t}</li>)}</ul>)}
+    <p class="howto"><b>How to read this:</b> <span id="parts-howto">{view.howto(shown)}</span></p>
     <div class="fine">
-      <p class="source" {...only.pce}><b>Source:</b> {view.SOURCE.pce}.</p>
-      <p class="source" {...only.cpi}><b>Source:</b> {view.SOURCE.cpi}.</p>
-      <p class="csv"><a id="parts-builder" href={`${base}chart-builder/`}>Open in Build a chart</a> · <button type="button" class="link" data-csv-view="parts-chart">Download this view (CSV)</button> · <a href={`${base}data/core-parts.csv`} download>All data (CSV)</a></p>
+      <p class="source" {...only("pce")}><b>Source:</b> {view.SOURCE.pce}.</p>
+      <p class="source" {...only("cpi")}><b>Source:</b> {view.SOURCE.cpi}.</p>
+      {[["supply", "supply- and demand-driven PCE inflation"], ["cyclical", "cyclical and acyclical core PCE inflation"]].map(([k, what]) => <p class="source" {...only(k)}><b>{from[k].credit.split(":")[0]}:</b>{from[k].credit.slice(from[k].credit.indexOf(":") + 1).replace(/\.$/, "")}, {what}.{got(from[k])} The published PCE rate is from the U.S. Bureau of Economic Analysis.</p>)}
+      <p class="csv"><a id="parts-builder" href={`${base}chart-builder/`}>Open in Build a chart</a> · <button type="button" class="link" data-csv-view="parts-chart">Download this view (CSV)</button><span {...only("pce cpi")} hidden={false}> · <a href={`${base}data/core-parts.csv`} download>All data (CSV)</a></span></p>
       <Method>
-        <p {...only.pce}>A part’s contribution is its share of core PCE spending at the start of the window times its own rate. Core services excluding housing is core services less housing. The three contributions do not add up exactly to published core PCE, because BEA’s index is chained: its weights move every month. The gap is given under the chart and in the numbers.</p>
-        <p {...only.cpi}>A part’s contribution adds up each month’s price change times the part’s weight in core CPI that month. Housing is BLS’s shelter index. BLS publishes no index for core services excluding shelter: its contribution is core services less shelter. 3m ann. contributions are scaled to the annualized core rate, and the parts and core are seasonally adjusted separately, so a gap can remain; it is given under the chart and in the numbers. A rate that starts or ends in October 2025, which BLS never published, is left empty.</p>
-        <p>More in <a href={`${base}methods/#inflation-by-goods-housing-and-services`}>Methods</a>.</p>
+        <p {...only("pce")}>A part’s contribution is its share of core PCE spending at the start of the window times its own rate. Core services excluding housing is core services less housing. The three contributions do not add up exactly to published core PCE, because BEA’s index is chained: its weights move every month. The gap is given under the chart and in the numbers.</p>
+        <p {...only("cpi")}>A part’s contribution adds up each month’s price change times the part’s weight in core CPI that month. Housing is BLS’s shelter index. BLS publishes no index for core services excluding shelter: its contribution is core services less shelter. 3m ann. contributions are scaled to the annualized core rate, and the parts and core are seasonally adjusted separately, so a gap can remain; it is given under the chart and in the numbers. A rate that starts or ends in October 2025, which BLS never published, is left empty.</p>
+        <p {...only("supply")}>The Bank sorts PCE categories each month with a statistical model of prices and quantities, and adds up the contributions of each group. This site does not change these numbers; it only compares the sum of the three parts with BEA’s y/y, which it matches to within {gap("supply")} percentage point in every month since {start}. They are not covered by this site’s license.</p>
+        <p {...only("cyclical")}>The Bank sorts core PCE categories into the two groups with a statistical model, and publishes each group’s own rate and its contribution to core PCE inflation. This site does not change these numbers; it only compares the sum of the two contributions with BEA’s y/y, which it matches to within {gap("cyclical")} percentage point in every month since {start}. They are not covered by this site’s license.</p>
+        <p>More in <a href={`${base}methods/#contributions-over-time`}>Methods</a>.</p>
       </Method>
     </div>
   </div>

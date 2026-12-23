@@ -16,6 +16,6 @@ const contents = headings.filter((h) => h.depth === 2);
       <p class="nav-heading">Contents</p>
       <ol>{contents.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
     </nav>
-    <div class="note-body methods-body"><Content /></div>
+    <div class="methods-body"><Content /></div>
   </section>
 </Page>

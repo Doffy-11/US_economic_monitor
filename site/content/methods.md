@@ -146,28 +146,31 @@ nests them.
 - **Dashes:** the reason for each one is given under the table, on the cell and in the panel.
 
 <span id="goods-housing-and-services"></span>
+<span id="inflation-by-goods-housing-and-services"></span>
+<span id="supply-and-demand"></span>
+<span id="inflation-by-supply-and-demand"></span>
 
-### Inflation by goods, housing and services
+### Contributions over time
 
-What core goods, housing and all other core services each add to core inflation.
+What each part adds to inflation, month by month, split three ways.
+
+**Goods, housing and services** (core PCE or core CPI, our calculation):
 
 - **PCE:** a part's share of core PCE spending at the start of the window times its rate.
 - **CPI:** the arithmetic of the CPI breakdown, with weights in core CPI. Housing is BLS's shelter
   index; other services are core services less shelter, which BLS does not publish.
-- **Gap:** the three contributions do not add up exactly to the published core rate. The page gives
-  the gap for the latest month and the largest one shown. For PCE it comes from BEA's chained
-  index; for 3m ann., from annualizing and from seasonal adjustment.
+- **Gap:** the three contributions do not add up exactly to the published core rate. For PCE the gap
+  comes from BEA's chained index; for 3m ann., from annualizing and from seasonal adjustment.
 
-<span id="supply-and-demand"></span>
+**Supply and demand** (headline or core PCE) and **cyclical and acyclical** (core PCE) are San Francisco
+Fed series, as published. For the first, the Bank compares each PCE category's price and quantity in a
+month with what a statistical model expected. If both moved the same way, the category is demand-driven
+that month; if they moved opposite ways, supply-driven; if either moved too little to tell, ambiguous.
+For the second, cyclical covers the core categories whose prices have moved with the state of the job
+market, and acyclical the others; the Bank publishes each group's own rate and its contribution.
 
-### Inflation by supply and demand
-
-Two sets of San Francisco Fed series, as published. The Bank compares each PCE category's price
-and quantity in a month with what a statistical model expected. If both moved the same way, the
-category is demand-driven that month; if they moved opposite ways, supply-driven; if either moved
-too little to tell, ambiguous. Cyclical core PCE covers the categories whose prices have moved with
-the state of the job market; acyclical covers the others. The page gives the largest gap, in any
-month, between the sum of the three parts and BEA's published y/y.
+For every split, the page gives the gap between the sum of the parts and the published rate, for the
+latest month and the largest one shown.
 
 <span id="expectations"></span>
 
@@ -329,7 +332,7 @@ Arithmetic scenarios, not forecasts.
 
 ## Series from other publishers
 
-Shown on Compare inflation measures, Inflation by supply and demand, Inflation expectations and in Build a chart. They are shown as published; breakevens are our
+Shown on Compare inflation measures, Contributions over time, Inflation expectations and in Build a chart. They are shown as published; breakevens are our
 calculation from Treasury yields. All are credited as their publishers ask (the full credit
 is in each measure's panel and in the CSV), and not covered by this site's license. They are never
 mixed into our calculations. If a source cannot be read, its last good data stay, with the date
@@ -337,8 +340,8 @@ they were retrieved, in US Eastern time.
 
 - **Federal Reserve Bank of Dallas:** trimmed mean PCE inflation (6-month annualized and 12-month),
   beside our own.
-- **Federal Reserve Bank of San Francisco:** cyclical and acyclical core PCE inflation (y/y);
-  supply-driven, demand-driven and ambiguous contributions to headline and core PCE y/y, in
+- **Federal Reserve Bank of San Francisco:** cyclical and acyclical core PCE inflation (y/y) and
+  their contributions to it; supply-driven, demand-driven and ambiguous contributions to headline and core PCE y/y, in
   percentage points; the Inflation Shock Momentum Index. Some of these rest on the Bank's
   statistical models.
 - **Federal Reserve Bank of New York:** Multivariate Core Trend inflation (the estimate of a

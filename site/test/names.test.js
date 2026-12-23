@@ -9,15 +9,15 @@ import { TOPICS, groups, nameOf } from "../src/lib/topics.js";
 const MENU = [
   [null, ["Overview"]],
   ["Data", ["Compare inflation measures", "Inflation expectations"]],
-  ["Breakdown", ["By category", "By goods, housing and services", "By supply and demand", "What moved this month", "Inflation breadth"]],
+  ["Breakdown", ["By category", "Contributions over time", "What moved this month", "Inflation breadth"]],
   ["Tools", ["Build a chart", "Path to 2%"]],
-  ["Reference", ["Release notes", "Methods and glossary"]],
+  ["Reference", ["Methods and glossary"]],
 ];
-const FULL = { "By category": "Inflation by category", "By goods, housing and services": "Inflation by goods, housing and services", "By supply and demand": "Inflation by supply and demand" };
+const FULL = { "By category": "Inflation by category" };
 const dist = new URL("../dist/", import.meta.url);
 const plain = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
-test("the menu has these groups and pages, in this order; three pages have a longer name outside it", () => {
+test("the menu has these groups and pages, in this order; one page has a longer name outside it", () => {
   assert.deepEqual(groups().map((g) => [g.group, g.items.map((t) => t.label)]), MENU);
   for (const t of TOPICS) assert.equal(nameOf(t.id), FULL[t.label] ?? t.label);
 });
@@ -42,7 +42,7 @@ test("built pages: menu, page title and tab title agree; the Overview names ever
 });
 
 test("no old page name is left: in the built pages, the data they load, the scripts and the docs", () => {
-  const OLD = [/\bAll measures\b(?! of)/, /\bChart builder\b/, /\bHow widespread\b/i, /(?<!by )\bGoods, housing and services\b/, /\bSupply and demand\b/, /(?<!Consumer |Inflation |Business )\bExpectations\b/,
+  const OLD = [/\bAll measures\b(?! of)/, /\bChart builder\b/, /\bHow widespread\b/i, /\bInflation by goods, housing\b/, /\bInflation by supply\b/, /\bBy goods, housing\b/, /\bBy supply and demand\b/, /\brelease notes?\b/i, /(?<!Consumer |Inflation |Business )\bExpectations\b/,
     /How high is inflation\?/, /What is behind it\?/, /What could come next\?/];
   const found = [];
   const look = (where, text) => OLD.forEach((re) => re.test(text) && found.push(`${where}: ${text.match(re)[0]} … ${text.slice(Math.max(0, text.search(re) - 40), text.search(re) + 50)}`));

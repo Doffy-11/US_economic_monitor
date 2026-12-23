@@ -245,7 +245,7 @@ for (const name of wanted) {
       });
 
       await step("new pages: settings by keyboard, links, arrow keys on the chart, CSV, Build a chart link, 390 px in both themes", async () => {
-        const page = await open("goods-housing-services/");
+        const page = await open("contributions-over-time/");
         await page.waitForSelector("#parts-chart svg");
         const file = JSON.parse(readFileSync(new URL("../../../data/processed/core_parts.json", import.meta.url)));
         const last = file.series.cpi["3m"].at(-1);
@@ -269,11 +269,12 @@ for (const name of wanted) {
         assert.deepEqual(await tags(page), [["cpi_core", "3m"], ["cpi_core_goods", "3m"], ["cpi_shelter", "3m"], ["cpi_services_ex_shelter", "3m"]]);
         await done(page);
         const supply = await open("supply-and-demand/?supply-scope=core&supply-range=1y");
-        assert.match(await supply.textContent("#supply-chart .figure-title"), /^Core PCE/);
-        assert.equal((await supply.$$("#supply .plot svg")).length, 2);
+        await supply.waitForSelector("#parts-chart .plot svg");
+        assert.match(await supply.textContent("#parts-chart .figure-title"), /^Core PCE, y\/y: supply-driven/);
+        assert.deepEqual([await param(supply, "parts-split"), await param(supply, "parts-range"), await param(supply, "supply-scope")], ["supply", "1y", null]);
         await done(supply);
         for (const theme of ["light", "dark"]) {
-          for (const path of ["breakdown/?breakdown-index=cpi", "goods-housing-services/", "supply-and-demand/", "expectations/", "expectations/?expect-who=households"]) {
+          for (const path of ["breakdown/?breakdown-index=cpi", "contributions-over-time/", "contributions-over-time/?parts-split=cyclical", "expectations/", "expectations/?expect-who=households"]) {
             const phone = await open(path, { width: 390, theme });
             assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, path);
             if (path === "expectations/") assert.ok((await phone.$$("#expect-overview tr[data-id]")).length > 20);

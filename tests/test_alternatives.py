@@ -15,7 +15,7 @@ def test_every_measure_is_defined_once_with_an_explanation_and_one_source():
     groups = cfg["groups"]
     assert set(g["section"] for g in groups) <= set(cfg["sections"])
     ids = [r["id"] for g in groups for r in g["rows"]]
-    assert len(ids) == len(set(ids)) == 166
+    assert len(ids) == len(set(ids)) == 168
     kinds = ("line", "base", "trimmed", "split", "bls", "bea_q", "breadth", "external")
     for g in groups:
         for r in g["rows"]:

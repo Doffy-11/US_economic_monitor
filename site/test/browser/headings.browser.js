@@ -85,7 +85,7 @@ test("closing a main group remembers its subheadings; the address keeps the stat
   await page.bringToFront();
   await page.click("#alt-open-all");
   assert.equal(await param(page, "alt-open"), "all");
-  assert.equal((await shownRows(page)).length, 166);
+  assert.equal((await shownRows(page)).length, 168);
   await page.click("#alt-close-all");
   assert.equal(await page.evaluate(() => location.search), "");
   assert.deepEqual(await shownRows(page), KEY_ROWS);

@@ -7,7 +7,7 @@ models, no forecasts. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design: 
 
 ## Pages
 
-- **Overview:** the latest rates, core and headline PCE, what moved, the next releases and the latest release note.
+- **Overview:** the latest rates, core and headline PCE, what moved and the next releases.
 - **Compare inflation measures:** every measure in one table, for any month or a run of months: PCE and CPI,
   their parts, core with more left out, our median and trimmed means, inflation
   breadth, producer and import prices, and the GDP price indexes; and "Make your own".
@@ -15,16 +15,15 @@ models, no forecasts. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design: 
   or quarterly, with one chart per unit, and CSV and PNG downloads.
 - **Inflation by category:** every category of PCE or CPI that BEA or BLS publishes, nested, with its rate, weight
   and contribution, as bars, by month or as the change between two dates, and a history panel for each category.
-- **Inflation by goods, housing and services:** what each adds to core inflation, month by month.
-- **Inflation by supply and demand:** the San Francisco Fed's supply-driven, demand-driven and ambiguous
-  contributions, and its cyclical and acyclical core PCE, as published.
+- **Contributions over time:** what each part adds to inflation, month by month, split by goods, housing and
+  services, by supply and demand, or by cyclical and acyclical (the last two from the San Francisco Fed, as published).
 - **What moved this month:** each component's contribution against its prior 12 months.
 - **Inflation breadth:** the share of core spending, or of categories, at or above 3%, 5% and 7%, or
   those categories' contribution, and the share that is speeding up.
 - **Inflation expectations:** households, businesses, forecasters, Fed officials, models and bond markets: the
   latest value of each, then the history.
 - **Path to 2%:** the monthly pace that brings 12-month inflation to a target, as scenarios.
-- **Release notes**, and **Methods and glossary**.
+- **Methods and glossary.**
 
 Every view is stored in the link and can be downloaded as CSV (except the Philadelphia Fed survey). Numbers computed in the browser
 are tested against the pipeline.

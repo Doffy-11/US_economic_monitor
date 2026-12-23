@@ -72,7 +72,7 @@ for (const name of wanted) {
         assert.deepEqual(await ids(builder), ["pce"], "Choose a chart: headline PCE");
         assert.equal(new URL(builder.url()).search, "", "y/y, five years");
         await done(builder);
-        for (const path of ["chart-builder/", "all-measures/", "all-measures/?alt-open=none&alt-view=months", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "breakdown/?breakdown-view=change", "what-moved-this-month/", "how-widespread/", "goods-housing-services/", "supply-and-demand/", "expectations/", "path-to-2-percent/"]) {
+        for (const path of ["chart-builder/", "all-measures/", "all-measures/?alt-open=none&alt-view=months", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "breakdown/?breakdown-view=change", "what-moved-this-month/", "how-widespread/", "contributions-over-time/", "contributions-over-time/?parts-split=supply", "expectations/", "path-to-2-percent/"]) {
           const page = await open(path);
           const count = (await page.$$("main select")).length;
           for (let i = 0; i < count; i++) {
@@ -259,7 +259,7 @@ for (const name of wanted) {
       });
 
       await step("dates with no value of a series: the page says so, and the other charts stay", async () => {
-        for (const path of ["expectations/?expect-range=2003-01_2004-01", "supply-and-demand/?supply-range=1960-01_1961-01", "supply-and-demand/?supply-range=1y", "expectations/?expect-range=1y"]) {
+        for (const path of ["expectations/?expect-range=2003-01_2004-01", "contributions-over-time/?parts-split=supply&parts-range=1960-01_1961-01", "contributions-over-time/?parts-split=supply&parts-range=1y", "expectations/?expect-range=1y"]) {
           const page = await open(path);
           const from = await page.$eval('.dates select[data-end="from"] option:last-child', (o) => o.value);
           await page.selectOption('.dates select[data-end="from"]', from);

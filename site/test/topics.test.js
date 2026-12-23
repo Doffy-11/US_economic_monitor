@@ -14,7 +14,8 @@ test("old one-page links go to the right page with that page's settings only", (
   assert.equal(redirect("", ""), null);
   assert.equal(redirect("?junk=1", ""), null);
   assert.deepEqual(redirect("", "#breadth"), { path: "how-widespread/", search: "" });
-  assert.deepEqual(redirect("", "#release-note"), { path: "release-notes/", search: "" });
+  assert.equal(redirect("", "#release-note"), null, "the release notes were on the Overview, and are gone");
+  assert.deepEqual(redirect("?supply-scope=core", ""), { path: "contributions-over-time/", search: "?supply-scope=core" });
   assert.deepEqual(redirect("?breadth-index=cpi&path-pace=0.25", "#path"), { path: "path-to-2-percent/", search: "?path-pace=0.25" });
   assert.deepEqual(redirect("?breadth-index=cpi&breadth-range=1y", ""), { path: "how-widespread/", search: "?breadth-index=cpi&breadth-range=1y" });
   // names from before the prefixes: range was Pulse's, index What moved's, breadth the breadth range

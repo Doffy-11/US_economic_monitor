@@ -18,6 +18,7 @@ test("every setting the page uses is registered", () => {
     const text = readFileSync(new URL(file, folder), "utf8");
     for (const m of text.matchAll(/url\.(?:get|set)\("([a-z-]+)"/g)) used.add(m[1]);
     for (const m of text.matchAll(/(?:dates|dateChoice)\("[a-z-]+", "([a-z-]+)"/g)) used.add(m[1]);
+    for (const m of text.matchAll(/\b(?:pick|get)\("([a-z]+-[a-z-]+)"/g)) used.add(m[1]);
     // settings declared as data, read through url.get(setting.name, ...)
     for (const m of text.matchAll(/name: "([a-z]+-[a-z-]+)", (?:values|label):/g)) used.add(m[1]);
   }

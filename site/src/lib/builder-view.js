@@ -17,6 +17,7 @@ export const READY = [
   ["core", "Core CPI and core PCE", ["cpi_core*yy", "core*yy"]],
   ["trend", "Trend measures", ["median*yy", "trimmed*yy", "dallas_trimmed*yy", "ny_mct*val", "cpi_median*yy", "cpi_trimmed*yy", "atl_core_sticky*yy"]],
   ["goods", "Goods and services", ["goods*yy", "services*yy"]],
+  ["cyclical", "Cyclical and acyclical core PCE", ["sf_cyclical*yy", "sf_acyclical*yy"]],
   ["producer", "Producer and import prices", ["ppi_fd*yy", "ppi_fd_core*yy", "import_all*yy", "import_ex_fuels*yy"]],
   ["expect", "Inflation expectations", ["ny_sce_1y*val", "ny_sce_3y*val", "ny_sce_5y*val", "atl_bie*val", "be5*val", "be10*val", "be5y5y*val"]],
 ];

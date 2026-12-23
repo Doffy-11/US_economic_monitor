@@ -1,14 +1,4 @@
 ---
-import Page from "../../layouts/Page.astro";
-import ReleaseNote from "../../components/ReleaseNote.astro";
-import { readJson } from "../../lib/data.js";
-
-const release = readJson("release.json");
+import Redirect from "../../components/Redirect.astro";
 ---
-<Page topic="notes">
-  <section class="topic-page">
-    <h2>Release notes</h2>
-    <p class="intro">This page holds the author’s notes on each CPI and PCE release: what changed and how to read it. They are the only place on the site with interpretation; every other page states facts.</p>
-  </section>
-  <ReleaseNote release={release} empty="No release note has been published yet." />
-</Page>
+<Redirect to="" />
