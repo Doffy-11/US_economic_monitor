@@ -148,65 +148,87 @@ export function monthsTable(shown, key, months, values, meta = {}) {
   };
 }
 
-/* ---- Two levels that open and close: main groups (sections) and their subheadings (groups) ---- */
+/* ---- Two levels that open and close: main groups (sections) and their subheadings (groups).
+   Each main group keeps one or two key rows in view, also while it is closed ---- */
 
-/** The page's first view: main groups and subheadings closed as set in config. */
-export const defaultOpenness = (data) => ({
-  shut: [...(data.closed_sections ?? [])].sort(),
-  closed: data.groups.filter((g) => g.closed).map((g) => g.id).sort(),
-});
-
-/** Address value for a set: its ids joined by dots, "none" when empty. */
-export const encodeSet = (set) => [...set].sort().join(".") || "none";
-/** Read an address value back; a missing or malformed one gives the default. */
-export function decodeSet(text, fallback) {
-  if (text === "none") return new Set();
-  if (!text || !/^[a-z0-9_.]+$/.test(text)) return new Set(fallback);
-  return new Set(text.split(".").filter(Boolean));
-}
-
-/** Whether a row is on show: its main group open and its subheading open. Closing a main group
- * leaves its subheadings' own state untouched, so reopening it shows them as they were. */
-export const isOpen = (r, shut, closed) => !shut.has(r.section) && !closed.has(r.group);
-
-/** The table's lines when grouped: a heading for each main group, then (unless the main group has
- * a single subheading) a heading for each subheading, then its rows. Counts are all the measures
- * under the heading, open or not.
- * [{kind: "section"|"group"|"row", id, label, count, open, level, row}] */
-export function layout(data, list, shut, closed) {
-  const out = [];
-  const bySection = new Map();
-  for (const g of data.groups) if (g.rows.length) bySection.set(g.section, [...(bySection.get(g.section) ?? []), g]);
-  let section = null;
-  let group = null;
-  for (const r of list) {
-    const groups = bySection.get(r.section) ?? [];
-    const single = groups.length === 1;
-    if (r.section !== section) {
-      section = r.section;
-      group = null;
-      out.push({ kind: "section", id: section, label: data.sections[section], count: groups.reduce((n, g) => n + g.rows.length, 0), open: !shut.has(section), level: 0 });
-    }
-    if (shut.has(section)) continue;
-    if (!single && r.group !== group) {
-      group = r.group;
-      const g = groups.find((x) => x.id === group);
-      out.push({ kind: "group", id: group, label: g.label, count: g.rows.length, open: !closed.has(group), level: 1 });
-    }
-    if (!single && closed.has(r.group)) continue;
-    out.push({ kind: "row", id: r.id, row: r, level: single ? 1 : 2 });
-  }
+const list_ = (text) => new Set(text.split(".").filter(Boolean));
+/** The subheadings of each main group: {section: [group]}, those with a row beyond the key rows. */
+function subheadings(data) {
+  const out = {};
+  for (const g of data.groups) if (restOf(data, g).length) (out[g.section] ??= []).push(g);
   return out;
 }
+const restOf = (data, g) => g.rows.filter((r) => !data.key_rows[g.section]?.includes(r.id));
+/** Whether a main group has more to show than its key rows. */
+export const hasMore = (data, section) => Boolean(subheadings(data)[section]);
+/** A main group with one subheading shows its rows without that subheading. */
+const isSingle = (data, section) => data.groups.filter((g) => g.section === section && g.rows.length).length === 1;
 
-/** Rows for a sorted view: only those under open headings. A main group with a single
- * subheading shows its rows whatever that subheading's state, as on the grouped view. */
-export function openRows(data, list, shut, closed) {
-  const single = new Set();
-  const count = new Map();
-  for (const g of data.groups) if (g.rows.length) count.set(g.section, (count.get(g.section) ?? 0) + 1);
-  for (const [s, n] of count) if (n === 1) single.add(s);
-  return list.filter((r) => !shut.has(r.section) && (single.has(r.section) || !closed.has(r.group)));
+/** What the reader opened: {sections, groups}, two sets of ids. Nothing at first. */
+export const nothingOpen = () => ({ sections: new Set(), groups: new Set() });
+export function everythingOpen(data) {
+  const subs = subheadings(data);
+  const sections = Object.keys(subs);
+  return { sections: new Set(sections), groups: new Set(sections.filter((s) => !isSingle(data, s)).flatMap((s) => subs[s].map((g) => g.id))) };
+}
+/** The address value: "none", "all", or the ids that are open, joined by dots. */
+export function encodeOpen(data, open) {
+  const all = everythingOpen(data);
+  const ids = [...open.sections, ...open.groups].sort();
+  if (!ids.length) return "none";
+  return ids.length === all.sections.size + all.groups.size ? "all" : ids.join(".");
+}
+export function decodeOpen(data, text) {
+  if (text === "all") return everythingOpen(data);
+  const all = everythingOpen(data);
+  const ids = list_(text ?? "");
+  return { sections: new Set([...all.sections].filter((s) => ids.has(s))), groups: new Set([...all.groups].filter((g) => ids.has(g))) };
+}
+/** An address written before December 2026 named what was closed; without a name, PCE and CPI were
+ * open except for their breadth shares. */
+const OLD_SHUT = "expectations.gdp.imports.ppi";
+const OLD_CLOSED = "cpi_all_breadth.cpi_breadth.pce_all_breadth.pce_breadth";
+export function openFromOld(data, shut, closed) {
+  const all = everythingOpen(data);
+  const [s, c] = [shut ?? OLD_SHUT, closed ?? OLD_CLOSED].map((t) => (t === "none" ? new Set() : list_(t)));
+  return { sections: new Set([...all.sections].filter((x) => !s.has(x))), groups: new Set([...all.groups].filter((x) => !c.has(x))) };
+}
+
+/** Rows whose name, explanation or publisher holds the text. */
+export function search(data, list, query) {
+  const q = query.trim().toLowerCase();
+  return q ? list.filter((r) => [r.name, r.explain, data.publishers?.[r.publisher] ?? ""].some((t) => t.toLowerCase().includes(q))) : list;
+}
+
+/** The table's lines when grouped: for each main group its heading, its key rows, then, when open,
+ * a heading for each subheading (unless there is only one) and its other rows. A main group's count
+ * is all its measures; a subheading's, the rows listed under it. With `searching`, `list` holds the
+ * matches, every heading with a match is open, and `found` counts them.
+ * [{kind: "section"|"group"|"row", id, label, count, found, open, more, level, row}] */
+export function layout(data, list, open, searching = false) {
+  const byId = new Map(list.map((r) => [r.id, r]));
+  const subs = subheadings(data);
+  const out = [];
+  for (const { id, label } of sections(data)) {
+    const mine = list.filter((r) => r.section === id);
+    if (!mine.length) continue;
+    const count = data.groups.filter((g) => g.section === id).reduce((n, g) => n + g.rows.length, 0);
+    const more = hasMore(data, id);
+    const isOpen = searching || (more && open.sections.has(id));
+    out.push({ kind: "section", id, label, count, found: mine.length, open: isOpen, more, level: 0 });
+    for (const k of data.key_rows[id] ?? []) if (byId.has(k)) out.push({ kind: "row", id: k, row: byId.get(k), level: 1 });
+    if (!isOpen) continue;
+    const single = isSingle(data, id);
+    for (const g of subs[id] ?? []) {
+      const rest = restOf(data, g);
+      const shown = rest.filter((r) => byId.has(r.id));
+      if (!shown.length) continue;
+      const groupOpen = searching || single || open.groups.has(g.id);
+      if (!single) out.push({ kind: "group", id: g.id, label: g.label, count: rest.length, found: shown.length, open: groupOpen, more: true, level: 1 });
+      if (groupOpen) for (const r of shown) out.push({ kind: "row", id: r.id, row: byId.get(r.id), level: single ? 1 : 2 });
+    }
+  }
+  return out;
 }
 
 /** Quarterly rows: their month is the quarter's last month, written "Q3 2026". */

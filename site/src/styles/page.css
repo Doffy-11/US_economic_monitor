@@ -52,6 +52,12 @@ a:hover { text-decoration-color: currentColor; }
 .site-nav .nav-group.headed li a { margin-left: 0; padding-left: var(--s-3); font-weight: 400; }
 .site-nav li a[aria-current="page"] { color: var(--accent); border-left-color: var(--accent); font-weight: 600; background: var(--surface); }
 .nav-foot { margin-top: var(--s-6); }
+/* beside the page the menu fits a window 900 px high, theme button included */
+@media (min-width: 64rem) {
+  .sidebar { padding-block: var(--s-5) var(--s-4); }
+  .site-nav .nav-group.headed, .nav-foot { margin-top: var(--s-4); }
+  .nav-foot { gap: var(--s-2); }
+}
 
 /* ---- Buttons: secondary outlined, links in accent ---- */
 .theme, .menu, .change-settings {
@@ -423,7 +429,8 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .alt-table .credit { font-size: var(--t-note); line-height: 18px; color: var(--muted); font-style: italic; }
 
 /* Compare inflation measures: groups open and close; By month fits whole columns, names and headings fixed */
-.table-tools { margin: var(--s-2) 0 0; font-size: var(--t-small); }
+.table-tools { margin: 0; font-size: var(--t-small); }
+.title-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-4); }
 .alt-table.months .explain, .alt-table.months .credit { display: none; }
 .alt-table.months th.cat { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--grid); width: var(--name, 14rem); min-width: var(--name, 14rem); max-width: var(--name, 14rem); box-sizing: border-box; padding-right: var(--s-2); overflow-wrap: break-word; hyphens: auto; }
 /* month columns: the widest heading ("Sep 26", about 51 px) plus 12 px of clear space */
@@ -446,9 +453,10 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .alt-table .head-toggle[aria-expanded="true"] .arrow { transform: rotate(90deg); }
 .alt-table .head-toggle .head-name { flex: 1 1 auto; min-width: 0; white-space: normal; }
 .alt-table .head-toggle .count { flex: none; margin-left: auto; color: var(--muted); font-size: var(--t-small); font-weight: 400; font-variant-numeric: tabular-nums; }
+.alt-table .head-toggle.fixed { cursor: default; }
 .alt-table .head-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* main group: a light neutral band across the table, bold name */
-.alt-table tr.section-row th { border-top: var(--s-3) solid var(--surface); }
+.alt-table tr.section-row th { border-top: var(--s-2) solid var(--surface); }
 .alt-table tr.section-row .head-toggle { background: var(--shade); font-weight: 700; font-size: var(--t-body); min-height: 40px; }
 .alt-table tr.section-row .head-toggle:hover { background: var(--band); }
 /* subheading: one step in, no band, smaller arrow, medium weight, normal text color */
@@ -467,8 +475,8 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
   .alt-table th.cat.level-2 { padding-left: var(--s-5); }
   .alt-table tr.group-row .head-toggle { padding-left: 14px; }
 }
-/* By month: headings stay in view while the months scroll */
-.alt-table.months .head-toggle { position: sticky; left: 0; width: var(--box, 100%); }
+/* headings, with their counts, stay in view while the columns scroll sideways */
+.alt-table .head-toggle { position: sticky; left: 0; width: var(--box, 100%); }
 .alt-table .qtag { display: block; font-size: var(--t-note); line-height: 1.2; color: var(--muted); }
 
 /* Path to 2%: the pace slider. Set: a filled handle on a blue track. Not set: an empty handle on a gray track. */

@@ -6,6 +6,21 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**Compare inflation measures opens on its key figures** · 22 Dec 2026
+Every main group is closed at first, with one or two key rows always in view under its heading, and the
+history panel is closed. Why: the page is for comparing indexes, so key figures show first and detail
+is one click away. Replaced PCE and CPI open at first, with the panel of PCE beside them. An address
+says what is open (`alt-open`); one written before this change opens the view it had. Import prices
+have only their two key rows, so their heading has no arrow. Sorting now covers every measure, not
+only open headings (with all closed, it would have sorted eleven rows), and the page has a search.
+
+**The line above Change gives the two rates only** · 22 Dec 2026
+Why: the change is in the table's first row; worked out before rounding, it could look one digit off
+beside two rounded rates. Replaced a sentence that ended with the change.
+
+**A tighter menu** · 22 Dec 2026
+Less space between groups, same text size. Why: at 1440 x 900 the menu had its own scroll bar.
+
 **Change is a view of Inflation by category, not a page** · 22 Dec 2026
 Show has three choices: Bars, By month and Change, which compares two dates. Why: it has the same rows
 as the other two, so a page would repeat the table, and the menu stays clear. The panel opens below

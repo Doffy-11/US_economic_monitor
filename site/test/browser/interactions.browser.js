@@ -72,7 +72,7 @@ for (const name of wanted) {
         assert.deepEqual(await ids(builder), ["pce"], "Choose a chart: headline PCE");
         assert.equal(new URL(builder.url()).search, "", "y/y, five years");
         await done(builder);
-        for (const path of ["chart-builder/", "all-measures/", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "breakdown/?breakdown-view=change", "what-moved-this-month/", "how-widespread/", "goods-housing-services/", "supply-and-demand/", "expectations/", "path-to-2-percent/"]) {
+        for (const path of ["chart-builder/", "all-measures/", "all-measures/?alt-open=none&alt-view=months", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "breakdown/?breakdown-view=change", "what-moved-this-month/", "how-widespread/", "goods-housing-services/", "supply-and-demand/", "expectations/", "path-to-2-percent/"]) {
           const page = await open(path);
           const count = (await page.$$("main select")).length;
           for (let i = 0; i < count; i++) {
@@ -345,7 +345,7 @@ for (const name of wanted) {
         assert.equal(await page.textContent("tr.chosen .pick-name"), "Energy");
         assert.equal(await page.isVisible("#breakdown-detail"), true);
         assert.equal((await page.$$eval("#detail-facts dt", (x) => x.filter((e) => /^Share of PCE spending/.test(e.textContent)).length)), 2);
-        assert.match(await page.textContent("#breakdown-summary"), /^PCE y\/y: [\d.]+% in \w+ \d{4}, [\d.]+% in \w+ \d{4}, a change of [+−][\d.]+ points\.$/);
+        assert.match(await page.textContent("#breakdown-summary"), /^PCE y\/y: [\d.]+% in \w+ \d{4}, [\d.]+% in \w+ \d{4}\.$/);
         assert.match(await page.textContent("#breakdown .howto:not([hidden])"), /later contribution minus the earlier one/);
         assert.match(await page.textContent("#breakdown-gap"), /a gap of/);
         // Custom: the same month is gray, and From after To moves the other end

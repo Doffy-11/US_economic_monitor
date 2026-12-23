@@ -10,7 +10,7 @@ import puppeteer from "puppeteer-core";
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
-const PAGES = ["", "chart-builder/", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.cpi_median*mm.pce*idx.atl_bie*val.pce_ge3*val*h", "breakdown/", "all-measures/", "all-measures/?alt-view=months", "what-moved-this-month/", "how-widespread/",
+const PAGES = ["", "chart-builder/", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.cpi_median*mm.pce*idx.atl_bie*val.pce_ge3*val*h", "breakdown/", "all-measures/", "all-measures/?alt-open=none&alt-view=months", "all-measures/?alt-view=months", "what-moved-this-month/", "how-widespread/",
   "path-to-2-percent/", "release-notes/", "methods/", "breakdown/?breakdown-view=change", "breakdown/?breakdown-view=change&breakdown-index=cpi&breakdown-row=SA0E", "breakdown/?breakdown-row=374", "all-measures/?alt-row=core",
   "breakdown/?breakdown-index=cpi", "breakdown/?breakdown-index=cpi&breakdown-view=months&breakdown-to=2025-12", "goods-housing-services/", "goods-housing-services/?parts-index=cpi&parts-what=rate", "supply-and-demand/", "expectations/", "404.html", "breakdown/?breakdown-view=months&breakdown-row=371", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.be5*val.ny_sce_1y*val", "what-moved-this-month/?moved-item=New%20motor%20vehicles"];
 let browser;

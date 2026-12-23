@@ -177,51 +177,75 @@ test("Bank and Treasury rows: as published, with units, credit and retrieval dat
   assert.equal(t.rows[0].at(-2), "%");
 });
 
-test("first view: PCE and CPI open with headline measures, parts, underlying and Federal Reserve Bank measures; the rest closed", () => {
-  const { shut, closed } = alt.defaultOpenness(data);
-  assert.deepEqual(shut, ["expectations", "gdp", "imports", "ppi"]);
-  assert.deepEqual(closed, ["cpi_all_breadth", "cpi_breadth", "pce_all_breadth", "pce_breadth"]);
-  const lines = alt.layout(data, alt.rows(data), new Set(shut), new Set(closed));
-  const heads = lines.filter((l) => l.kind !== "row").map((l) => `${l.kind === "section" ? "" : "  "}${l.label} ${l.open ? "open" : "closed"} ${l.count}`);
-  assert.deepEqual(heads.filter((h) => !h.startsWith(" ")), ["PCE open 46", "CPI open 29", "Producer prices (PPI) closed 15", "Import prices closed 2", "GDP prices (quarterly) closed 2", "Inflation expectations closed 7"]);
-  assert.ok(heads.includes("  Median and trimmed mean open 3"));
-  assert.ok(heads.includes("  Core excluding more items open 4"));
-  const shown = lines.filter((l) => l.kind === "row").map((l) => l.row.group);
-  assert.deepEqual([...new Set(shown)], ["published", "parts", "less", "middle", "pce_banks", "cpi_published", "cpi_parts", "cpi_middle", "cpi_banks"]);
+const heads = (lines) => lines.filter((l) => l.kind !== "row").map((l) => `${l.kind === "section" ? "" : "  "}${l.label} ${l.open ? "open" : "closed"} ${l.count}`);
+const rowIds = (lines) => lines.filter((l) => l.kind === "row").map((l) => l.id);
+
+test("first view: every main group closed, its key rows in view, and the count of all its measures", () => {
+  const lines = alt.layout(data, alt.rows(data), alt.nothingOpen());
+  assert.deepEqual(heads(lines), ["PCE closed 46", "CPI closed 29", "Producer prices (PPI) closed 15", "Import prices closed 2", "GDP prices (quarterly) closed 2", "Inflation expectations closed 7"]);
+  assert.deepEqual(rowIds(lines), ["pce", "core", "cpi", "cpi_core", "ppi_fd", "ppi_fd_core", "import_all", "import_ex_fuels", "gdp_price", "ny_sce_1y", "be5"]);
+  // import prices have no measure beyond their key rows, so there is nothing to open
+  assert.deepEqual(lines.filter((l) => l.kind === "section" && !l.more).map((l) => l.id), ["imports"]);
+  for (const [section, ids] of Object.entries(data.key_rows)) for (const id of ids) assert.equal(alt.rows(data).find((r) => r.id === id)?.section, section, id);
 });
 
-test("closing a main group keeps its subheadings as they were; open and close all", () => {
-  const shut = new Set();
-  const closed = new Set(["parts"]);
-  const rowsOf = () => alt.layout(data, alt.rows(data), shut, closed).filter((l) => l.kind === "row").map((l) => l.row.group);
-  assert.ok(!rowsOf().includes("parts") && rowsOf().includes("less"));
-  shut.add("pce");
-  assert.ok(!rowsOf().some((g) => ["published", "parts", "less"].includes(g)));
-  // the PCE heading stays, its subheadings are hidden, and "parts" is still remembered as closed
-  assert.ok(alt.layout(data, alt.rows(data), shut, closed).some((l) => l.kind === "section" && l.id === "pce" && !l.open));
-  shut.delete("pce");
-  assert.ok(!rowsOf().includes("parts") && rowsOf().includes("less"));
-  // a main group with one subheading shows no subheading line; its measures sit one step in
-  const ppi = alt.layout(data, alt.rows(data), new Set(), new Set()).filter((l) => l.row?.section === "ppi" || l.id === "ppi");
-  assert.equal(ppi.filter((l) => l.kind === "group").length, 0);
-  assert.ok(ppi.filter((l) => l.kind === "row").every((l) => l.level === 1));
+test("an open group shows its subheadings, closed, under the key rows; no measure is lost or listed twice", () => {
+  const open = alt.nothingOpen();
+  open.sections.add("cpi");
+  const cpi = alt.layout(data, alt.rows(data), open);
+  const at = cpi.findIndex((l) => l.id === "cpi" && l.kind === "section");
+  assert.deepEqual(cpi.slice(at + 1, at + 4).map((l) => [l.kind, l.id]), [["row", "cpi"], ["row", "cpi_core"], ["group", "cpi_published"]]);
+  assert.ok(cpi.filter((l) => l.kind === "group").every((l) => !l.open));
+  const all = alt.layout(data, alt.rows(data), alt.everythingOpen(data));
+  assert.deepEqual([...rowIds(all)].sort(), alt.rows(data).map((r) => r.id).sort());
+  // a main group's count is all its measures; a subheading's, the rows listed under it
+  for (const [i, l] of all.entries()) {
+    const next = all.findIndex((x, k) => k > i && (x.kind === "section" || (l.kind === "group" && x.kind === "group")));
+    if (l.kind !== "row") assert.equal(rowIds(all.slice(i, next < 0 ? undefined : next)).length, l.count, l.label);
+  }
+  // one subheading only: its measures come straight under the heading
+  assert.ok(!all.some((l) => l.kind === "group" && ["ppi", "gdp"].includes(l.id)));
 });
 
-test("the address keeps the open and closed state", () => {
-  const { shut } = alt.defaultOpenness(data);
-  assert.equal(alt.encodeSet(new Set(shut)), "expectations.gdp.imports.ppi");
-  assert.deepEqual([...alt.decodeSet("cpi.pce", shut)], ["cpi", "pce"]);
-  assert.deepEqual([...alt.decodeSet("none", shut)], []);
-  assert.deepEqual([...alt.decodeSet("bad value!", shut)], shut);
-  assert.deepEqual([...alt.decodeSet(alt.encodeSet(new Set(["parts", "less"])), [])], ["less", "parts"]);
+test("closing a main group keeps its subheadings as they were", () => {
+  const open = alt.nothingOpen();
+  open.groups.add("less");
+  assert.ok(!rowIds(alt.layout(data, alt.rows(data), open)).includes("core_ex_both"));
+  open.sections.add("pce");
+  assert.ok(rowIds(alt.layout(data, alt.rows(data), open)).includes("core_ex_both"));
 });
 
-test("sorting ignores closed headings", () => {
-  const { shut, closed } = alt.defaultOpenness(data);
-  const open = alt.openRows(data, alt.rows(data), new Set(shut), new Set(closed));
-  const fast = alt.sorted(data, "yy", open);
-  assert.ok(fast.every((r) => ["pce", "cpi"].includes(r.section)));
-  assert.ok(!fast.some((r) => r.group.endsWith("breadth")));
+test("the address keeps what is open; an older address opens the view it had", () => {
+  const read = (text) => alt.encodeOpen(data, alt.decodeOpen(data, text));
+  for (const text of ["none", "all", "cpi.cpi_parts", "less", "expect_markets.expectations.ppi"]) assert.equal(read(text), text);
+  assert.equal(read("nonsense.imports"), "none");
+  const shown = (shut, closed) => rowIds(alt.layout(data, alt.rows(data), alt.openFromOld(data, shut, closed)));
+  // no name in the old address: PCE and CPI open, except for their breadth shares
+  const usual = shown(null, null);
+  for (const r of alt.rows(data)) {
+    const wanted = (["pce", "cpi"].includes(r.section) && !r.group.endsWith("breadth")) || data.key_rows[r.section].includes(r.id);
+    assert.equal(usual.includes(r.id), wanted, r.id);
+  }
+  assert.equal(shown("none", "none").length, alt.rows(data).length);
+  assert.equal(shown("cpi.expectations.gdp.imports.pce.ppi", null).length, 11);
+  assert.ok(shown("pce", null).includes("ppi_labs") && !shown("pce", null).includes("median"));
+  assert.ok(!shown(null, "parts").includes("housing") && shown(null, "parts").includes("pce_ge3"));
+});
+
+test("search opens the headings that hold a match, and only those", () => {
+  const lines = alt.layout(data, alt.search(data, alt.rows(data), " Median "), alt.nothingOpen(), true);
+  assert.ok(rowIds(lines).includes("median") && rowIds(lines).includes("cpi_median"));
+  assert.ok(lines.filter((l) => l.kind !== "row").every((l) => l.open && l.found >= 1 && l.found <= l.count));
+  assert.ok(!lines.some((l) => l.id === "ppi"));
+  assert.equal(alt.search(data, alt.rows(data), "no such thing").length, 0);
+  assert.equal(alt.search(data, alt.rows(data), "").length, alt.rows(data).length);
+});
+
+test("sorting covers every measure, open or not", () => {
+  const fast = alt.sorted(data, "yy", alt.search(data, alt.rows(data), ""));
+  assert.equal(fast.length, alt.rows(data).length);
+  const values = fast.map((r) => r.rate.yy ?? -Infinity);
+  assert.deepEqual(values, [...values].sort((a, b) => b - a));
 });
 
 test("each Fed measure sits with its subject, the Bank in its name; GDP rows name their quarter", () => {

@@ -55,6 +55,7 @@ named, ordered and tagged.
   (`site/src/lib/topics.js`), theme button. The active page is bold, accent-colored, with a 3 px
   bar. Group headings are plain text, as large as the links and semibold; no label takes more than two
   lines. Page, tab and link names come from the same list (`nameOf`). On phones (under 640 px) it folds into a header bar with a Menu button.
+  The whole menu fits a window 900 px high.
 - **Content column** up to 1100 px, left-aligned, 48 px from the sidebar; text at most 70
   characters wide. Within a group 8 or 12 px, between groups 24, between sections 32 or 48.
 - **Addresses:** each page has its own and embeds only its own data; every old address redirects
@@ -128,8 +129,11 @@ Overview, Release notes and Methods have their own order. Methods is `site/conte
   indented) before months are dropped, so twelve
   fit at 1280 px. The panel is closed at first and opens below the table; over the page on phones.
 - **Names that open a chart** are underlined links with a small chart icon; the 14 px chevron opens
-  a row (`lib/icons.js`). From 88rem wide the panel is open at first with PCE; elsewhere it opens
-  on a tap.
+  a row (`lib/icons.js`). On Inflation by category, from 88rem wide, the panel is open at first with PCE;
+  elsewhere it opens when a row is chosen.
+- **Compare inflation measures:** main groups and subheadings are closed at first; each main group keeps its
+  key rows (`key_rows` in `config/categories.yaml`) under its heading, open or closed. A heading with nothing
+  more to show has no arrow. "Open all" and "Close all" sit on the title line.
 - **Panels** say "Published by …" or "Our calculation", linked to Methods. The breadcrumb is a row
   of buttons.
 - **States:** "Loading …", "No published value in this period", "Could not load …" with Retry, after a

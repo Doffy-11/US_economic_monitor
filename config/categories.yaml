@@ -1732,9 +1732,16 @@ pce_alternatives:
   # `family` says which release the row comes from (for sorting and missing months).
   # The optional "2016-2019 average" column: the mean y/y over every month of these years.
   average_years: [2016, 2019]
-  # main groups, in order; those listed in closed_sections start closed on the page
+  # main groups, in order, all closed at first on the page
   sections: {pce: PCE, cpi: CPI, ppi: Producer prices (PPI), imports: Import prices, gdp: GDP prices (quarterly), expectations: Inflation expectations}
-  closed_sections: [ppi, imports, gdp, expectations]
+  # the rows that stay in view under each main group's heading, also while it is closed
+  key_rows:
+    pce: [pce, core]
+    cpi: [cpi, cpi_core]
+    ppi: [ppi_fd, ppi_fd_core]
+    imports: [import_all, import_ex_fuels]
+    gdp: [gdp_price]
+    expectations: [ny_sce_1y, be5]
   groups:
     - id: published
       section: pce
@@ -1796,7 +1803,6 @@ pce_alternatives:
         - {id: sf_ismi, external: sf_ismi, unit: "index", digits: 2, publisher_name: "Federal Reserve Bank of San Francisco", name: "Inflation Shock Momentum Index (San Francisco Fed)", explain: "Spending-weighted share of categories with rising price momentum, less those with falling."}
         - {id: ny_mct, external: ny_mct, publisher_name: "Federal Reserve Bank of New York", name: "Multivariate Core Trend inflation (New York Fed)", explain: "The New York Fed's estimate of persistent PCE inflation, in percent."}
     - id: pce_breadth
-      closed: true
       section: pce
       family: pce
       label: "Inflation breadth: core PCE, y/y"
@@ -1808,7 +1814,6 @@ pce_alternatives:
         - {id: pce_lt0, breadth: {family: pce, band: lt0, weight: spending}, name: "Core PCE spending below 0%", explain: "Share of core spending on categories whose prices fell over the year."}
         - {id: pce_lt0_count, breadth: {family: pce, band: lt0, weight: count}, name: "Core PCE categories below 0%", explain: "Share of core categories, each counted once, whose prices fell over the year."}
     - id: pce_all_breadth
-      closed: true
       section: pce
       family: pce
       label: "Inflation breadth: all-items PCE, y/y"
@@ -1857,7 +1862,6 @@ pce_alternatives:
         - {id: atl_flexible, external: atl_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: "Flexible-price CPI (Atlanta Fed)", explain: "CPI items whose prices change often: 3-month annualized and 12-month rates."}
         - {id: atl_core_flexible, external: atl_core_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: "Core flexible-price CPI (Atlanta Fed)", explain: "The same, without food and energy."}
     - id: cpi_breadth
-      closed: true
       section: cpi
       family: cpi
       label: "Inflation breadth: core CPI, y/y"
@@ -1869,7 +1873,6 @@ pce_alternatives:
         - {id: cpi_lt0, breadth: {family: cpi, band: lt0, weight: spending}, name: "Core CPI spending below 0%", explain: "Share of core spending on categories whose prices fell over the year."}
         - {id: cpi_lt0_count, breadth: {family: cpi, band: lt0, weight: count}, name: "Core CPI categories below 0%", explain: "Share of core categories, each counted once, whose prices fell over the year."}
     - id: cpi_all_breadth
-      closed: true
       section: cpi
       family: cpi
       label: "Inflation breadth: all-items CPI, y/y"

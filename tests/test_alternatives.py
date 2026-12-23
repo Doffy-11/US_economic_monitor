@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from pipeline import config
@@ -57,3 +60,14 @@ def test_starting_points_for_make_your_own():
     assert bases == {"": 1, "73": 372, "371": 373, "73,371": 374}
     names = CATS["pce_breakdown"]["names"]
     assert names[1] == "Personal consumption expenditures" and 73 in names and 371 in names
+
+
+def test_key_rows_are_rows_of_their_own_group_and_exported_as_configured():
+    root = Path(__file__).resolve().parents[1]
+    cfg = CATS["pce_alternatives"]
+    assert list(cfg["key_rows"]) == list(cfg["sections"])
+    for section, ids in cfg["key_rows"].items():
+        rows = {r["id"] for g in cfg["groups"] if g.get("section", "pce") == section for r in g["rows"]}
+        assert 1 <= len(ids) <= 2 and set(ids) <= rows, section
+    exported = json.loads((root / "data" / "processed" / "pce_alternatives.json").read_text())
+    assert exported["key_rows"] == cfg["key_rows"]

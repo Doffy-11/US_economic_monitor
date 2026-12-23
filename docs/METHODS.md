@@ -421,9 +421,8 @@ rates):
   PCE and follow the Dallas Fed's method (above). All four are our calculation.
 - Federal Reserve Bank and Treasury series are described in the next section.
 - Main groups (PCE, CPI, producer prices, import prices, GDP prices, expectations) and their
-  subheadings open and close; PCE and CPI open with their headline measures, parts, underlying
-  measures and Federal Reserve Bank measures, and the rest start closed (`config/categories.yaml`, `closed_sections` and `closed`).
-  Sorting lists only the measures under open headings.
+  subheadings open and close, and all start closed. One or two key rows of each main group stay in
+  view under its heading (`config/categories.yaml`, `key_rows`). Sorting covers every measure.
 
 ## Federal Reserve Bank and Treasury series
 

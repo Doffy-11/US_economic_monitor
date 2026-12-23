@@ -47,7 +47,7 @@ test("Change from the previous month is the pipeline's own change from last mont
 test("the line above the table and the gap come from unrounded values", () => {
   const { pce } = sets;
   const idx = compare(pce, "2025-11", "2026-10");
-  assert.equal(view.changeLine(idx, base, { from: "2025-11", to: "2026-10" }), "PCE y/y: 2.7% in Nov 2025, 3.8% in Oct 2026, a change of +1.1 points.");
+  assert.equal(view.changeLine(idx, base, { from: "2025-11", to: "2026-10" }), "PCE y/y: 2.7% in Nov 2025, 3.8% in Oct 2026.");
   // worked out by hand from BEA's raw tables, not with this code (docs/METHODS.md)
   const hand = { 73: -0.002, 371: 0.659, 375: 0.218, 153: 0, xh: 0.269, 1: 1.134 };
   for (const [id, v] of Object.entries(hand)) assert.ok(Math.abs(idx.byId.get(id).diff.yy - v) < 0.0006, `${id}: ${idx.byId.get(id).diff.yy}`);

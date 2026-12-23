@@ -89,7 +89,7 @@ def compute(data: RawData, categories: dict, middle: dict, gauges: dict | None =
     spending = {n: _line(data, tree["spending"], n) for n in lines}
     months = sorted(m for m, v in prices[1].items() if v is not None)
     out = {"as_of": months[-1], "average_years": cfg["average_years"], "sections": cfg["sections"],
-           "closed_sections": cfg.get("closed_sections", []), "groups": []}
+           "key_rows": cfg["key_rows"], "groups": []}
     for group in cfg["groups"]:
         rows = []
         for row in group["rows"]:
@@ -134,7 +134,7 @@ def compute(data: RawData, categories: dict, middle: dict, gauges: dict | None =
                         | _summary(rates, cfg["average_years"], quarterly) | extra
                         | ({"average": None} if extra else {}))
         out["groups"].append({"id": group["id"], "label": group["label"], "section": group.get("section", "pce"),
-                              "closed": bool(group.get("closed")), "rows": rows})
+                              "rows": rows})
     return out
 
 

@@ -33,6 +33,8 @@ Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.brow
 | Settings behind "More options" show when they are not at their default | S |
 | Menu, page title and tab title agree; the three "By …" pages have their full name outside the menu; no old page name is left; no menu label takes more than two lines | P (`names.test.js`), S |
 | No table appears on two pages | by hand |
+| On Compare inflation measures, the PCE, CPI and producer price groups with their key rows are in view at 1440 x 900; sorting and search cover every measure | H, P |
+| At 1440 x 900 the menu shows whole, theme button included | H |
 | One main chart at a time: other views of the same data use a switch (Show), except charts meant to be compared with each other | by hand |
 | In Change, the settings, the line above the table and the main rows are in view at 1440 x 900 | I |
 | An open row never leaves the page scrolling sideways when the window narrows or a phone or tablet turns; the edge of a scrolling table is gray, not the blue of the chosen row | I |
