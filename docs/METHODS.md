@@ -537,7 +537,7 @@ October 2025, is August's weight updated by the item's price change relative to 
 
 ## Median and trimmed-mean inflation (our own series)
 
-These are US Inflation Monitor calculations, not Federal Reserve series.
+These are US Economic Monitor calculations, not Federal Reserve series.
 
 Each month, components are sorted by one-month price change. The **median** is the change of
 the component at which cumulative weight reaches 50%. A **trimmed mean** cuts a fixed share of

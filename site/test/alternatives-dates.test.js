@@ -3,11 +3,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import * as alt from "../src/lib/alternatives-view.js";
+import { compareView } from "../src/lib/alternatives-view.js";
+import { COMPARE } from "../src/lib/compare-settings.js";
 import { readJson } from "../src/lib/data.js";
 import { shift, shortMonth } from "../src/lib/format.js";
 import { measures } from "../src/lib/measures-data.js";
 
+const alt = compareView(COMPARE.inflation);
 const { file: data, held } = measures();
 const history = alt.withHeld(readJson("pce_alternatives_history.json"), held);
 const all = alt.rows(data);

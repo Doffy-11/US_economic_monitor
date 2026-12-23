@@ -1,49 +1,43 @@
-// Alternative measures: the sortable table, "Make your own", and the shared measure panel.
+// The Compare tables: the sortable table, By month and the shared measure panel. What differs
+// between the monitors comes from compare-settings.js.
 // Every rate shown comes from the pipeline, except "Your measure", which uses the pipeline's
 // own arithmetic on its inputs (lib/alternatives-view.js; tested against the pipeline).
 import { register } from "./csv.js";
-import { day, month, rate, rateOf, shortMonth, signed } from "./format.js";
+import { day, month, rate, rateOf, shortMonth } from "./format.js";
+import { el } from "./dom.js";
 import { chevron, nameWithIcon } from "./icons.js";
 import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
 import { fitBox, fitMonths, panelByView, placePanel, refitPanel, showFailed, showLoading, watchBox, wide } from "./table-ui.js";
 import { getData } from "./load.js";
 import * as url from "./url.js";
-import * as alt from "./alternatives-view.js";
-import { cutsFor, drawShades, legend as toneLegend, monthEnds, monthRange, panel, panelBounds, tone } from "./breakdown-view.js";
+import { compareView } from "./alternatives-view.js";
+import { COMPARE } from "./compare-settings.js";
+import { known, ownMeasure } from "./own-measure.js";
+import { colorer, key as toneKey } from "./tones.js";
+import { drawShades, monthEnds, monthRange, panel, panelBounds } from "./breakdown-view.js";
 import { DEFAULT_RANGE, dateControl, span as spanOf, valid } from "./ranges.js";
 import { drawSeries } from "./series-panel.js";
 
 const data = JSON.parse(document.getElementById("alt-data").textContent);
+const settings = COMPARE[data.monitor];
+const alt = compareView(settings);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const byId = (id) => document.getElementById(id);
-const el = (tag, attrs = {}, ...kids) => {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") node.className = v;
-    else if (k === "text") node.textContent = v;
-    else node.setAttribute(k, v);
-  }
-  node.append(...kids);
-  return node;
-};
 const fmt = (v, k = "yy") => rateOf(k, v);
 const KEYS = Object.keys(alt.RATES);
 
-const cats = new Map(data.categories.map((c) => [c.id, c]));
-const kids = new Map();
-for (const c of data.categories) if (c.parent && c.parent !== "1") kids.set(c.parent, [...(kids.get(c.parent) ?? []), c.id]);
 const state = Object.fromEntries(Object.entries(alt.SETTINGS).map(([k, v]) => [k, url.get(v.name, v.values, v.fallback)]));
 // An address written before December 2026 names no open group: it opens the view it had then, with PCE
 // and CPI open and, on wide screens, the panel of PCE. New addresses always say what is open.
-const OLD = url.any("alt-") && url.get("alt-open", (v) => v !== null, null) === null;
+const OLD = Boolean(settings.old) && url.any("alt-") && url.get("alt-open", (v) => v !== null, null) === null;
 const wideThen = OLD && state.view !== "months" && window.matchMedia("(min-width: 88rem)").matches;
 // the panel is closed at first, so that the table has the full width
-state.row = url.get("alt-row", (v) => v === "none" || alt.rows(data).some((r) => r.id === v), wideThen ? "pce" : null);
+state.row = url.get("alt-row", (v) => v === "none" || alt.rows(data).some((r) => r.id === v), wideThen ? settings.old.row : null);
 if (state.row === "none") state.row = null;
 state.query = url.get("alt-q", (v) => typeof v === "string" && v.length <= 40, "");
 state.range = url.get("alt-range", valid, DEFAULT_RANGE);
-state.outs = new Set((url.get("alt-out", (v) => /^[0-9.]+$/.test(v ?? ""), "") || "").split(".").filter((id) => cats.has(id)));
+state.outs = settings.own ? known(data, (url.get("alt-out", (v) => /^[0-9.]+$/.test(v ?? ""), "") || "").split(".")) : new Set();
 
 const cache = new Map();
 const load = (path) => {
@@ -52,7 +46,6 @@ const load = (path) => {
     .catch((e) => { cache.delete(path); throw e; }));
   return cache.get(path);
 };
-let customData = null;
 let history = null;
 
 function save() {
@@ -76,7 +69,7 @@ state.month = url.get("alt-month", (v) => v === "latest" || isMonth(v), "latest"
 const idsOnly = (v) => /^[a-z0-9_.]+$/.test(v ?? "");
 state.open = OLD ? alt.openFromOld(data, url.get("alt-shut", idsOnly, null), url.get("alt-closed", idsOnly, null)) : alt.decodeOpen(data, url.get("alt-open", idsOnly, "none"));
 for (const name of ["alt-shut", "alt-closed"]) url.set(name, "", "");
-// By month ends by default at the latest month with CPI or PCE data (a market series can run a
+// By month ends by default at the latest month of the main groups (a market series can run a
 // month ahead); later months stay selectable
 const LAST_CORE = alt.lastCoreMonth(data);
 state.pto = url.get("alt-to", isMonth, LAST_CORE);
@@ -94,7 +87,7 @@ const firstMonth = (id) => {
 };
 const needHistory = () => {
   if (history) return false;
-  load("pce-alternatives-history.json").then((h) => { history = alt.withHeld(h, data.held); draw(); }, () => showFailed(byId("alt-count"), draw, "the months"));
+  load(settings.files.history).then((h) => { history = alt.withHeld(h, data.held); draw(); }, () => showFailed(byId("alt-count"), draw, "the months"));
   return true;
 };
 const QUARTER_TAGS = {
@@ -118,7 +111,7 @@ function head(months, period) {
     }
   }
   // By month: a month-wide column, its heading on two lines ("2016–19" over "avg.")
-  const [y0, y1] = data.average_years;
+  const [y0, y1] = data.average_years ?? [];
   if (state.avg === "on") cells.push(months
     ? el("th", { scope: "col", class: "num month avg", title: avgHead() }, el("span", { class: "line", text: `${y0}–${String(y1).slice(2)}` }), el("span", { class: "line", text: "avg." }))
     : el("th", { scope: "col", class: "num wide avg", text: avgHead() }));
@@ -126,6 +119,7 @@ function head(months, period) {
   byId("alt-table").tHead.replaceChildren(el("tr", {}, ...cells));
 }
 
+const drawOwn = settings.own ? ownMeasure({ data, state, alt, load, draw: () => draw() }) : () => {};
 const narrow = window.matchMedia("(max-width: 40rem)"); // as in the styles (.wide)
 narrow.addEventListener("change", () => draw());
 function draw() {
@@ -133,11 +127,11 @@ function draw() {
   const period = monthRange(data.all_months, state.pfrom, state.pto);
   [state.pfrom, state.pto] = [period[0], period.at(-1)];
   save();
-  const settings = byId("alt-settings");
-  settings.querySelector('[data-setting="month"]').hidden = months;
-  for (const k of ["pfrom", "pto", "mrate"]) settings.querySelector(`[data-setting="${k}"]`).hidden = !months;
+  const bar = byId("alt-settings");
+  bar.querySelector('[data-setting="month"]').hidden = months;
+  for (const k of ["pfrom", "pto", "mrate"]) bar.querySelector(`[data-setting="${k}"]`).hidden = !months;
   // "More options" only when it has something to show (the average column, in both views)
-  const more = settings.querySelector(".more-options");
+  const more = bar.querySelector(".more-options");
   const extra = [...byId("alt-settings-more").querySelectorAll(".tool")];
   more.hidden = !extra.some((t) => !t.hidden);
   sync();
@@ -179,6 +173,7 @@ function draw() {
     }
     return td;
   };
+  const color = months ? colorer(settings, data, history, key) : null;
   head(months, period);
   const body = [];
   // a heading row spans the columns on show: phones leave out m/m and the average in Rates, and a
@@ -215,8 +210,7 @@ function draw() {
     const tr = el("tr", { class: state.row === r.id ? "chosen" : "", "data-id": r.id }, name);
     if (months) {
       const values = alt.monthValues(history, r.id, key, period);
-      // shaded as on Inflation by category, inflation rates in percent only
-      const shade = (v) => (r.unit === "rate" && v !== null ? ` tone-${tone(v, cutsFor(data, key), key) || "none"}` : "");
+      const shade = (v) => (r.unit === "rate" && v !== null ? ` tone-${color(r, v) || "none"}` : "");
       period.forEach((m, i) => tr.append(cell(r, m, key, values[i], `num month${shade(values[i])}`)));
     } else {
       const at = state.month === "latest" ? r.as_of : state.month;
@@ -238,14 +232,13 @@ function draw() {
     body.push(tr);
   }
   const left = alt.leftOut(state.sort, found);
-  if (!shown.length) body.push(el("tr", {}, el("td", { colspan: String(span), class: "state-empty", text: found.length ? "The measures that match are not inflation rates, so this order has none of them." : `No measure matches “${state.query.trim()}”.` })));
+  if (!shown.length) body.push(el("tr", {}, el("td", { colspan: String(span), class: "state-empty", text: found.length ? `The measures that match are not ${settings.rateName[1]}, so this order has none of them.` : `No measure matches “${state.query.trim()}”.` })));
   byId("alt-table").tBodies[0].replaceChildren(...body);
   byId("alt-table").closest(".main-figure").querySelector(".table-tools").hidden = !grouped || searching; // nothing to open or close
   byId("alt-table").classList.toggle("months", months);
   byId("alt-table").classList.toggle("with-average", state.avg === "on");
   byId("alt-legend").hidden = !months;
-  const legend = toneLegend(data, key ?? "yy");
-  drawShades(byId("alt-shades"), legend.shades);
+  drawShades(byId("alt-shades"), toneKey(settings, data, key ?? settings.rate).shades);
   fitMonths(byId("alt-table"), months);
   // the box's scroll mode first, then open on the newest month (a mode change resets the scroll)
   const tableBox = byId("alt-table").closest(".breakdown-scroll");
@@ -259,7 +252,7 @@ function draw() {
   byId("alt-marks").textContent = [...marks].map(([status, means]) => `${status[0]} = ${status}: ${means}.`).join(" ");
   for (const p of document.querySelectorAll("#alternatives .howto")) p.hidden = p.dataset.view !== (months ? "months" : "rates");
   byId("alt-grouped").hidden = grouped;
-  const order = grouped ? "" : state.sort === "release" ? ", latest release first" : `, fastest ${alt.RATES[state.sort]} first${months ? ", each at its latest month" : ""}`;
+  const order = grouped ? "" : state.sort === "release" ? ", latest release first" : `, ${settings.sortWord.toLowerCase()} ${alt.RATES[state.sort]} first${months ? ", each at its latest month" : ""}`;
   const visible = lines.filter((l) => l.kind === "row").length;
   byId("alt-count").textContent = searching ? `${found.length} of ${list.length} measures match “${state.query.trim()}”${order}.`
     : grouped ? `${list.length} measures, ${visible === list.length ? "all" : visible} shown.` : `${shown.length} measures${order}.`;
@@ -269,7 +262,7 @@ function draw() {
   byId("alt-nofile").hidden = !inView.some((r) => r.download === false);
   const csv = document.querySelector('[data-csv-view="alt-view"]');
   csv.disabled = !inView.some((r) => r.download !== false); // nothing to put in a file
-  byId("alt-title").textContent = months ? `Inflation measures by month: ${alt.MONTH_RATES[key]}` : "Inflation measures: m/m, 3m ann., 6m ann. and y/y";
+  byId("alt-title").textContent = months ? `${settings.title} by month: ${alt.MONTH_RATES[key]}` : `${settings.title}: ${alt.COLUMNS}`;
   byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}; other units next to the name.`
     : `Percent${state.month === "latest" ? ", each measure at its latest month" : `, ${month(state.month)}`}; other units next to the value. Choose a column heading to sort by it.`;
   register("alt-view", () => (months
@@ -297,109 +290,6 @@ watchBox(byId("alt-table").closest(".breakdown-scroll"), () => {
   box.scrollLeft = state.view === "months" ? box.scrollWidth : 0;
   refitPanel(panelNode, state.view === "months", () => (state.row ? drawPanel() : null));
 });
-
-/* ---- Make your own: the result at four rates above a checklist of the PCE tree ---- */
-
-const SHORTCUTS = ["73", "371", "153", "172", "375"];
-const ownOpen = new Set(["374"]); // main groups, with core's three parts
-const ticked = (id) => state.outs.has(id);
-function covered(id) {
-  for (let c = cats.get(id); c && c.parent && c.parent !== "1"; c = cats.get(c.parent)) if (state.outs.has(c.parent)) return true;
-  return false;
-}
-function toggle(id, on) {
-  if (on) {
-    state.outs.add(id);
-    // leaving out a group leaves out everything in it: drop its parts from the list
-    const drop = (k) => (kids.get(k) ?? []).forEach((c) => { state.outs.delete(c); drop(c); });
-    drop(id);
-  } else state.outs.delete(id);
-  draw();
-}
-function resultRows() {
-  const core = alt.rows(data).find((r) => r.id === "core");
-  const row = (name, values, cls = "") => el("tr", { class: cls }, el("th", { scope: "row", class: "cat", text: name }), ...KEYS.map((k) => el("td", { class: "num", text: fmt(values[k], k) })));
-  // nothing left out: that is PCE as BEA publishes it
-  if (!state.outs.size) return [row("Your measure: PCE as published, nothing left out", alt.rows(data).find((r) => r.id === "pce").rate, "yours"), row(core.name, core.rate)];
-  if (!customData) {
-    load("pce-custom.json").then((d) => { customData = d; drawOwn(); }, () => showFailed(byId("alt-tags"), drawOwn, "your measure's data"));
-    return [row("Your measure (loading)", {}, "yours"), row(core.name, core.rate)];
-  }
-  const mine = alt.custom(customData, state.outs).rate;
-  if (KEYS.every((k) => mine[k] === null)) return [row("Your measure: every category is left out, so there is nothing to measure", mine, "yours"), row(core.name, core.rate)];
-  // the difference from core PCE, in percentage points, from full precision and rounded once
-  const diff = alt.difference(mine, core.rate);
-  const diffRow = el("tr", { class: "diff" }, el("th", { scope: "row", class: "cat", text: "Difference from core PCE, pp" }),
-    ...KEYS.map((k) => el("td", { class: "num", text: diff[k] === null ? "–" : signed(diff[k], k === "mm" ? 2 : 1) })));
-  return [row("Your measure", mine, "yours"), row(core.name, core.rate), diffRow];
-}
-function item(c, level, searching) {
-  const hasKids = kids.has(c.id);
-  const parts = [];
-  if (hasKids && !searching) {
-    const isOpen = ownOpen.has(c.id);
-    const twisty = el("button", { type: "button", class: "twisty", "aria-expanded": String(isOpen), "aria-label": `${isOpen ? "Close" : "Open"} ${c.name}` }, chevron());
-    twisty.addEventListener("click", () => {
-      if (ownOpen.has(c.id)) ownOpen.delete(c.id);
-      else ownOpen.add(c.id);
-      drawOwn();
-    });
-    parts.push(twisty);
-  } else parts.push(el("span", { class: "twisty-space" }));
-  // our own row (core services excluding housing) has no BEA line to leave out: choose its parts
-  if (c.id === "xh") parts.push(el("span", { class: "own-label", text: c.name }));
-  else {
-    const box = el("input", { type: "checkbox", id: `out-${c.id}` });
-    box.checked = ticked(c.id) || covered(c.id);
-    box.disabled = covered(c.id);
-    box.addEventListener("change", () => toggle(c.id, box.checked));
-    parts.push(box, el("label", { for: `out-${c.id}`, text: `${c.name} (${c.share === null ? "–" : rate(c.share, 1)}%)` }));
-  }
-  return el("div", { class: "own-item", style: `--level: ${level}` }, ...parts);
-}
-function drawOwn() {
-  byId("alt-result-rows").replaceChildren(...resultRows());
-  // what is left out, as tags that put a category back, with their count and a reset
-  const outs = [...state.outs].map((id) => cats.get(id)).filter(Boolean);
-  const tags = byId("alt-tags");
-  if (!outs.length) tags.replaceChildren(el("p", { class: "own-count", text: "Nothing left out." }));
-  else {
-    const reset = el("button", { type: "button", class: "link", text: "Reset" });
-    reset.addEventListener("click", () => {
-      state.outs.clear();
-      draw();
-      byId("alt-search").focus();
-    });
-    tags.replaceChildren(el("p", { class: "own-count", text: `Left out: ${outs.length} ${outs.length === 1 ? "category" : "categories"}. ` }, reset),
-      el("ul", { class: "tag-list" }, ...outs.map((c) => {
-        const b = el("button", { type: "button", class: "tag", "aria-label": `Put back ${c.name}` }, el("span", { text: c.name }), el("span", { class: "tag-x", "aria-hidden": "true", text: "×" }));
-        b.addEventListener("click", () => {
-          toggle(c.id, false);
-          (byId("alt-tags").querySelector(".tag") ?? byId("alt-search")).focus();
-        });
-        return el("li", {}, b);
-      })));
-  }
-  byId("alt-shortcuts").replaceChildren(...SHORTCUTS.map((id) => {
-    const b = el("button", { type: "button", class: "secondary", "aria-pressed": String(ticked(id)), text: cats.get(id).name });
-    b.addEventListener("click", () => toggle(id, !ticked(id)));
-    return b;
-  }));
-  const q = byId("alt-search").value.trim().toLowerCase();
-  const list = [];
-  if (q) {
-    for (const c of data.categories) if (c.name.toLowerCase().includes(q) || (c.bea ?? "").toLowerCase().includes(q)) list.push(item(c, 0, true));
-  } else {
-    const walk = (c, level) => {
-      list.push(item(c, level, false));
-      if (ownOpen.has(c.id)) (kids.get(c.id) ?? []).forEach((k) => walk(cats.get(k), level + 1));
-    };
-    data.categories.filter((c) => c.depth === 1).forEach((c) => walk(c, 0));
-  }
-  byId("alt-list").replaceChildren(...list.slice(0, 200));
-}
-byId("alt-search").addEventListener("input", drawOwn);
-if (state.outs.size) byId("alt-own").open = true;
 
 /* ---- The measure panel: the rate is chosen here ---- */
 
@@ -455,20 +345,20 @@ function drawPanel() {
   if (row.page) byId("alt-detail-source").append(" ", el("a", { href: row.page, text: "Publisher’s page" }));
   if (!history) {
     showLoading(byId("alt-detail-chart"), "the history");
-    load("pce-alternatives-history.json").then((h) => { history = alt.withHeld(h, data.held); drawPanel(); }, () => showFailed(byId("alt-detail-chart"), drawPanel, "the history"));
+    load(settings.files.history).then((h) => { history = alt.withHeld(h, data.held); drawPanel(); }, () => showFailed(byId("alt-detail-chart"), drawPanel, "the history"));
     return;
   }
   const h = (id) => ({ months: history.months, ...history.rows[id] });
-  const core = alt.rows(data).find((r) => r.id === "core");
-  const other = state.compare === "core" && row.id !== "core" ? core : null;
+  const main = settings.compare.id;
+  const other = state.compare === main && row.id !== main ? alt.rows(data).find((r) => r.id === main) : null;
   panelDates = panelBounds(h(row.id), rateKey);
   const shown = spanOf(state.range, panelDates.first, panelDates.last);
   showDates(shown);
-  const model = panel(data, row, h(row.id), { ...state, rate: rateKey }, shown, other, other ? h("core") : null);
-  // a share is not a rate: no 2% line
+  const model = panel(data, row, h(row.id), { ...state, rate: rateKey }, shown, other, other ? h(main) : null);
   // the 2% line is for percent rates and expectations, not shares, indexes or contributions
-  const noLine = row.unit === "share" || (row.unit === "level" && row.unit_label !== "%");
+  const noLine = !settings.reference || row.unit === "share" || (row.unit === "level" && row.unit_label !== "%");
   if (noLine) Object.assign(model, { reference: null, referenceLabel: "" });
+  Object.assign(model, { title: `${row.name}: ${alt.RATES[rateKey]}`, label: alt.RATES[rateKey] });
   // a level is named and printed in its own unit, not as a y/y in percent
   if (row.unit === "level") Object.assign(model, { title: row.name, label: "value", unit: row.unit_label === "%" ? "%" : ` ${row.unit_label}`, digits: row.digits ?? 1, dots: Boolean(row.published) });
   model.status = (m) => alt.statusAt(row, m);

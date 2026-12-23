@@ -480,7 +480,7 @@ byId("builder-png").addEventListener("click", async (e) => {
         const { figure } = drawLines(c, shown, { width, reference: view.reference(c.unit, data), gaps: gapsOf(c.lines), label: view.title(c) });
         return figure.tagName.toLowerCase() === "svg" ? figure : figure.querySelector("svg");
       },
-    })), [`Sources. ${view.sources(lines.map((l) => l.entry).filter((x, i, all) => all.indexOf(x) === i)).map(view.sourceText).join(" ")}`, `US Inflation Monitor, ${location.origin}${base}`]);
+    })), [`Sources. ${view.sources(lines.map((l) => l.entry).filter((x, i, all) => all.indexOf(x) === i)).map(view.sourceText).join(" ")}`, `US Economic Monitor, ${location.origin}${base}`]);
     const link = el("a", { href: URL.createObjectURL(blob), download: `chart-${shown.from}-to-${shown.to}.png` });
     document.body.append(link);
     link.click();

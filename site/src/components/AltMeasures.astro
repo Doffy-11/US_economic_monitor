@@ -1,120 +1,41 @@
 ---
-// Compare inflation measures: every measure in one table, for any month or as a run of months, with the
-// shared panel and "Make your own".
-import { nameOf } from "../lib/topics.js";
-import MyRead from "./MyRead.astro";
-import Dates from "./Dates.astro";
-import Toolbar from "./Toolbar.astro";
-import * as alt from "../lib/alternatives-view.js";
+// Compare inflation measures: the shared Compare table (CompareTable.astro) with this monitor's
+// words, and "Make your own".
+import CompareTable from "./CompareTable.astro";
+import { compareView } from "../lib/alternatives-view.js";
+import { COMPARE } from "../lib/compare-settings.js";
 import { month } from "../lib/format.js";
 import { readJson } from "../lib/data.js";
 
 const { file, held, tree, release } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const alt = compareView(COMPARE.inflation);
 // the category list for "Make your own": plain and official names, nesting, latest share
 const categories = tree.rows.filter((r) => r.id !== "1").map((r) => ({ id: r.id, parent: r.parent, depth: r.depth, name: r.name, bea: r.bea, share: r.share }));
-const payload = { ...file, held, release: release.released.pce, released: release.released, unpublished: release.unpublished, categories };
-// every month of the history, for the month menus (newest first)
-const history = readJson("pce_alternatives_history.json");
-// every month that any measure has a value for
-const allMonths = history.months.filter((m, i) => Object.values(history.rows).some((r) => r.yy[i] !== null || r.mm[i] !== null));
-const monthOptions = [...allMonths].reverse().map((m) => [m, month(m)]);
-payload.all_months = allMonths;
-const s = Object.fromEntries(Object.entries(alt.SETTINGS).map(([k, v]) => [k, v.fallback]));
-Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math.max(0, allMonths.length - 12)] });
-import Method from "./Method.astro";
 ---
-<section id="alternatives" class="topic-page">
-  <h2>{nameOf("alternatives")}</h2>
-  <p class="intro">Every measure of inflation on the site in one table, with those of the Federal Reserve Banks and other publishers beside our own. The main figures of each index show first. Open a group for the rest, or choose a measure to see its history.</p>
-  <MyRead section="alternatives" release={release} />
-
-  <div class="breakdown-layout">
-    <div class="chart-panel">
-      <Toolbar id="alt-settings" selected={s} more={true} controls={[
-        { key: "view", label: "View", options: Object.entries(alt.VIEWS) },
-        { label: "Search", search: "alt-find", placeholder: "Find a measure" },
-        { key: "sort", label: "Sort", options: [...Object.entries(alt.SORTS), ...Object.entries(alt.RATES).map(([k, l]) => [k, `Fastest ${l}`])], kind: "select" },
-        { key: "mrate", label: "Rate", options: Object.entries(alt.MONTH_RATES) },
-        { key: "month", label: "Month", options: [["latest", "Latest for each"], ...monthOptions], kind: "select" },
-        { key: "pfrom", label: "From", options: monthOptions, kind: "select" },
-        { key: "pto", label: "To", options: monthOptions, kind: "select" },
-      ]}>
-        <div class="tool toggle" data-setting="avg" role="group" aria-label="2016–2019 average column" slot="more">
-          <button type="button" name="avg" value="off" aria-pressed="true">No average</button>
-          <button type="button" name="avg" value="on" aria-pressed="false">{file.average_years.join("–")} average</button>
-        </div>
-      </Toolbar>
-      <figure class="main-figure">
-        <div class="title-line"><h3 id="alt-title">Inflation measures: m/m, 3m ann., 6m ann. and y/y</h3>
-          <p class="table-tools"><button type="button" class="link" id="alt-open-all">Open all</button> · <button type="button" class="link" id="alt-close-all">Close all</button></p>
-        </div>
-        <p class="subtitle" id="alt-subtitle">Percent, {month(file.as_of)}. Choose a column heading to sort by it.</p>
-        <p class="legend" id="alt-legend" hidden><span id="alt-shades"></span><span class="legend-item"><span class="swatch tone-falling"></span> Prices falling</span> <span class="legend-item"><span class="swatch tone-none"></span> No color: 0 to 2%, or not a rate in percent</span></p>
-        <div class="scroll breakdown-scroll">
-          <table class="breakdown-table alt-table" id="alt-table">
-            <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === "mm" ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}<th scope="col" class="num when">Month</th></tr></thead>
-            <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
-          </table>
-        </div>
-        <p class="table-note" id="alt-marks" hidden></p>
-        <p class="table-note" id="alt-missing" hidden></p>
-        <p class="table-count"><span id="alt-count"></span> <button type="button" class="link" id="alt-grouped" hidden>Back to grouped order</button> <span class="actions"><button type="button" class="link" id="alt-copy">Copy link</button> · <button type="button" class="link" data-csv-view="alt-view">Download CSV</button></span></p>
-        <p class="table-note" id="alt-nofile">Not in the CSV files: the <a href={file.pages.philly_spf}>Philadelphia Fed survey</a>, which is shown here but not offered as a download.</p>
-
-        <details class="make-own" id="alt-own">
-          <summary>Make your own: choose what to leave out</summary>
-          <p class="subtitle">Tick any category to leave it out; leaving out a group leaves out all its parts. Latest month, {month(tree.as_of)}.</p>
-          <div class="own-result" id="alt-result">
-            <table class="breakdown-table">
-              <thead><tr><th scope="col" class="cat">Measure</th>{Object.values(alt.RATES).map((l) => <th scope="col" class="num">{l}</th>)}</tr></thead>
-              <tbody id="alt-result-rows"></tbody>
-            </table>
-          </div>
-          <div class="own-tags" id="alt-tags" aria-live="polite"></div>
-          <div class="own-shortcuts" id="alt-shortcuts"></div>
-          <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="alt-search" placeholder="Category" autocomplete="off" /></label>
-          <p class="subtitle own-shares">In brackets, the share of PCE spending in {month(tree.as_of)}. Inflation by category shows the share at the start of each rate’s window, so the two can differ.</p>
-          <div class="own-list" id="alt-list"></div>
-        </details>
-      </figure>
-    </div>
-
-    <aside class="detail" id="alt-detail" aria-labelledby="alt-detail-title" hidden>
-      <div class="detail-head">
-        <h3 id="alt-detail-title"></h3>
-        <p class="origin"><a id="alt-detail-origin" href={`${base}methods/`}></a></p>
-        <button type="button" class="detail-close" id="alt-detail-close" aria-label="Close the measure panel">Close</button>
+<CompareTable monitor="inflation" topic="alternatives" file={file} history={readJson("pce_alternatives_history.json")} release={release}
+  extra={{ held, release: release.released.pce, categories }}
+  intro="Every measure of inflation on the site in one table, with those of the Federal Reserve Banks and other publishers beside our own. The main figures of each index show first. Open a group for the rest, or choose a measure to see its history.">
+  <Fragment slot="nofile">Not in the CSV files: the <a href={file.pages.philly_spf}>Philadelphia Fed survey</a>, which is shown here but not offered as a download.</Fragment>
+    <details class="make-own" id="alt-own" slot="own">
+      <summary>Make your own: choose what to leave out</summary>
+      <p class="subtitle">Tick any category to leave it out; leaving out a group leaves out all its parts. Latest month, {month(tree.as_of)}.</p>
+      <div class="own-result" id="alt-result">
+        <table class="breakdown-table">
+          <thead><tr><th scope="col" class="cat">Measure</th>{Object.values(alt.RATES).map((l) => <th scope="col" class="num">{l}</th>)}</tr></thead>
+          <tbody id="alt-result-rows"></tbody>
+        </table>
       </div>
-      <p class="detail-trail" id="alt-detail-explain"></p>
-      <dl class="detail-facts" id="alt-detail-facts"></dl>
-      <div class="detail-controls">
-        <div class="toggle" id="alt-rates" role="group" aria-label="Rate">
-          {Object.entries(alt.RATES).map(([v, l]) => <button type="button" value={v} aria-pressed="false">{l}</button>)}
-        </div>
-        <label class="tool"><span class="tool-name">Compare with</span><select id="alt-detail-compare"><option value="none">Nothing</option><option value="core">Core PCE</option></select></label>
-      </div>
-      <Dates id="alt-dates" folded />
-      <div class="plot" id="alt-detail-chart"></div>
-      <p class="detail-key" id="alt-detail-key"></p>
-      <p class="detail-note" id="alt-detail-note">The gray line is {file.goal}% a year. The Fed’s {file.goal}% target is for total PCE inflation over 12 months; the line is a reference.</p>
-      <p class="detail-add"><a class="secondary" id="alt-detail-add" href={`${base}chart-builder/`}>Add to chart</a></p>
-      <p class="detail-source" id="alt-detail-source"></p>
-    </aside>
-  </div>
-
-  <div class="below">
-    <p class="howto" data-view="rates"><b>How to read this:</b> Each row is one way to measure inflation. Under a closed heading only its main figures show; open it for the rest. Choose a month or a run of months, a column heading to sort, or a measure to see its history.</p>
-    <p class="howto" data-view="months" hidden><b>How to read this:</b> Each row is one way to measure inflation, and each column a month. A cell’s color shows how fast prices rose: the darker the orange, the faster; blue means they fell. The key above the table gives the steps. Numbers that are not an inflation rate, such as shares, have no color. Choose a measure to see its history.</p>
-    <div class="fine">
-      <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis (PCE Tables 2.4.4U, 2.4.5U and 2.8.4; GDP Tables 1.1.4 and 1.6.4) and U.S. Bureau of Labor Statistics (CPI, PPI, import prices); measures that leave lines out, the medians, trimmed means and shares are our calculation. Each measure's series is in its panel.</p>
-      <p class="csv"><a href={`${base}data/pce-alternatives.csv`} download>All data (CSV)</a>, without the Philadelphia Fed survey</p>
-      <Method><p>Rates come from published BEA and BLS indexes; m/m and y/y are not annualized, and quarterly GDP price rows show q/q ann. and two quarters annualized in the 3m ann. and 6m ann. columns. Measures that leave lines out, the medians, trimmed means and inflation breadth shares are our calculation; Surveys, forecasts, models and other series of the Federal Reserve Banks, the Federal Reserve Board and the University of Michigan are shown as published, and breakevens are our calculation from Treasury yields; both are credited in each panel and in the CSV, and are not under this site's CC BY license. How each measure is built, including the breakeven formula and why there is no 1-year breakeven, is in <a href={`${base}methods/#compare-inflation-measures`}>Methods</a>.</p></Method>
-    </div>
-  </div>
-
-  <script type="application/json" id="alt-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
-  <script>
-    import "../lib/alternatives.js";
-  </script>
-</section>
+      <div class="own-tags" id="alt-tags" aria-live="polite"></div>
+      <div class="own-shortcuts" id="alt-shortcuts"></div>
+      <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="alt-search" placeholder="Category" autocomplete="off" /></label>
+      <p class="subtitle own-shares">In brackets, the share of PCE spending in {month(tree.as_of)}. Inflation by category shows the share at the start of each rate’s window, so the two can differ.</p>
+      <div class="own-list" id="alt-list"></div>
+    </details>
+  <Fragment slot="reference">The gray line is {file.goal}% a year. The Fed’s {file.goal}% target is for total PCE inflation over 12 months; the line is a reference.</Fragment>
+  <Fragment slot="how-rates">Each row is one way to measure inflation. Under a closed heading only its main figures show; open it for the rest. Choose a month or a run of months, a column heading to sort, or a measure to see its history.</Fragment>
+  <Fragment slot="how-months">Each row is one way to measure inflation, and each column a month. A cell’s color shows how fast prices rose: the darker the orange, the faster; blue means they fell. The key above the table gives the steps. Numbers that are not an inflation rate, such as shares, have no color. Choose a measure to see its history.</Fragment>
+  <Fragment slot="source">U.S. Bureau of Economic Analysis (PCE Tables 2.4.4U, 2.4.5U and 2.8.4; GDP Tables 1.1.4 and 1.6.4) and U.S. Bureau of Labor Statistics (CPI, PPI, import prices); measures that leave lines out, the medians, trimmed means and shares are our calculation. Each measure's series is in its panel.</Fragment>
+  <Fragment slot="csv">, without the Philadelphia Fed survey</Fragment>
+  <Fragment slot="method"><p>Rates come from published BEA and BLS indexes; m/m and y/y are not annualized, and quarterly GDP price rows show q/q ann. and two quarters annualized in the 3m ann. and 6m ann. columns. Measures that leave lines out, the medians, trimmed means and inflation breadth shares are our calculation; Surveys, forecasts, models and other series of the Federal Reserve Banks, the Federal Reserve Board and the University of Michigan are shown as published, and breakevens are our calculation from Treasury yields; both are credited in each panel and in the CSV, and are not under this site's CC BY license. How each measure is built, including the breakeven formula and why there is no 1-year breakeven, is in <a href={`${base}methods/#compare-inflation-measures`}>Methods</a>.</p></Fragment>
+</CompareTable>

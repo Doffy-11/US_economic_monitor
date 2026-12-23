@@ -1,14 +1,16 @@
-# US Inflation Monitor: project plan
+# US Economic Monitor: project plan
 
-Dec 20, 2026, updated Dec 22, 2026 · Zo Andriantomanga
+Dec 20, 2026, updated Dec 23, 2026 · Zo Andriantomanga
 
 ## Purpose and scope
 
-The US Inflation Monitor is a public page, refreshed after every CPI and PCE release, that distills BLS and BEA component data into a few clear measures explained in plain words. Our own numbers are arithmetic on published indexes and weights, with no statistical models. Federal Reserve Bank and Treasury series are shown beside them, as published and credited.
+The US Economic Monitor is one public site with three monitors, Inflation, Labor market and Real activity. It turns published data into a few clear measures explained in plain words, and updates itself after each release. Our own numbers are arithmetic on published data, with no statistical models; series of the Federal Reserve Banks and other publishers are shown beside them, as published and credited.
 
-- **In scope:** US CPI and PCE, headline and core, down to the lowest published category; a chart builder for every series on the site; what moved each month; breadth; supply and demand contributions as the San Francisco Fed publishes them; expectations; the path back to 2%; our own median and trimmed-mean measures; a short note after each release.
-- **Out of scope for now:** our own model-based trends (DFM-SV, UCSV) and driver decompositions, other countries, and any copyrighted or licensed data. The nowcast comes last in the order below.
-- **Audience:** economists, market analysts and informed readers who want one page they can trust on release day.
+- **Inflation** is live. **Labor market** (232 indicators) and **Real activity** (85) open step by step. Their indicators are listed in `config/labor.yaml` and `config/activity.yaml`: topics only, with every number from its original publisher.
+- **Not used:** ADP, CBO, ISM, the Conference Board, consensus forecasts, FRED, and any source whose terms are unclear after a short look. Such a series is left out and reported.
+- **Out of scope:** our own models and driver decompositions, forecasts, other countries.
+- **Text:** no verdicts, active titles, gauges or KPI tiles. Notes explain the calculation.
+- **Audience:** economists, market analysts and informed readers.
 - **Home:** a standalone tool, linked from a Tools section on zoandriantomanga.com.
 
 ## Setup
@@ -36,11 +38,11 @@ GitHub Pages · Free hosting on your · own subdomain\
 links to each tool\
 Personal site · Google Site with a · Tools section
 
-- **Repository:** one public GitHub repo, `us-inflation-monitor`, with `pipeline/` (Python), `data/processed/` and a manifest of raw files (the raw files are release assets, not in git), `site/` (front end), `tests/`, and `docs/` (plan, methods, design, playbook, decisions), plus AGENTS.md at the root.
+- **Repository:** one public GitHub repo, `us-economic-monitor`, with `pipeline/` (Python), `data/processed/` and a manifest of raw files (the raw files are release assets, not in git), `site/` (front end), `tests/`, and `docs/` (plan, methods, design, playbook, decisions), plus AGENTS.md at the root.
 - **Pipeline:** Python 3.12 with pandas, numpy and requests; one command (`make update`) runs fetch, transform, compute, validate and export.
 - **Schedule:** automatic. GitHub Actions reads the release calendar every morning and updates on release days; every weekday evening it checks every source. The site is published only when a number or a month changed. It can also be started by hand.
 - **Front end:** a static site that reads the exported JSON and CSV files and draws the charts in the browser; it rebuilds after each successful pipeline run.
-- **Hosting:** GitHub Pages, live at doffy-11.github.io/US_inflation_monitor with search listing off; later on a subdomain of zoandriantomanga.com, set with one CNAME record at the domain registrar.
+- **Hosting:** GitHub Pages, live at doffy-11.github.io/US_economic_monitor with search listing off; later on a subdomain of zoandriantomanga.com, set with one CNAME record at the domain registrar.
 - **Cost:** zero, apart from the domain you already own.
 
 ## Data sources
@@ -62,9 +64,32 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 
 ## Page structure
 
-Each page has one subject and its own address; the menu groups them by short topics. Inflation by category
-is listed there as "By category". The sidebar lists a page only once it
-exists, and every old address redirects, keeping its settings.
+A top bar on every page: the site's name, the monitors with live pages, Build a chart, Methods and the theme button. The left menu shows the active monitor's pages, in the same groups for each. On phones, one Menu button. Addresses are `/inflation/…`, `/labor/…`, `/activity/…`, with `/chart-builder/` and `/methods/` at the top; every old address redirects and keeps its settings. The home address opens the Inflation overview until step 2 creates the home page.
+
+| Monitor | Data | Breakdown | Tools |
+| --- | --- | --- | --- |
+| Inflation: Overview | Compare inflation measures, Inflation expectations | By category, Contributions over time, What moved this month, Inflation breadth | Path to 2% |
+| Labor market: Overview | Compare labor market measures, Unemployment and participation, Openings, hiring and quits, Wages and labor costs | By industry, Contributions over time, What moved this month, Breadth of hiring | |
+| Real activity: Overview | Compare real activity measures, GDP nowcasts, Consumers, Housing, Business and industry | By GDP component, Contributions over time, What moved this quarter, Breadth of growth | |
+
+**Rules for every page**
+
+- Settings, then dates, then one main chart with a switch, then the table or notes, source and download. Names that open a chart look clickable.
+- **Compare pages** use one table: groups closed at first with their key rows in view, search, sort, one month or By month, a chart for any row, download. Long sets of cuts (Atlanta Fed, Indeed) stay closed.
+- **By month colors** of Labor market and Real activity: where a value sits in its series' own history at the same rate, since 2000 or its first month. Top tenth and next 15 percent in two oranges, bottom tenth and next 15 percent in two blues, the middle half without color; none, with the reason, under 10 years of history. One line says that orange is high and blue is low for this series, neither good nor bad. "No colors" is an option. Inflation keeps its own colors.
+- **Rates and units:** indexes and dollars: m/m, 3m ann., 6m ann., y/y (quarterly: q/q ann., y/y). Jobs: change in thousands over one month, 3-month and 12-month averages. Percentages: the level, and the change in percentage points. A series published only as a rate is shown as published. Each value shows its own month or quarter.
+- **Reference lines:** zero for changes; the FOMC longer-run median for the unemployment rate and real GDP growth; 2% for inflation only.
+
+**Rules for the data**
+
+- Each monitor is downloaded, checked and exported on its own (`pipeline/monitors/`): one that fails keeps its last good data, and the others still update.
+- New series start in 2000 where they exist; Inflation keeps its own start. The BLS reader must learn quarterly data. No new API key: Census indicators come as zip files (https://www.census.gov/econ_datasets).
+- Checks: our changes against the published ones; industries add up to total nonfarm; GDP contributions add up to GDP growth.
+- Missing months are never filled. October 2025 has no household survey: check on the BLS site which series are affected and which later rates cannot be computed, and say so on the page.
+- January household survey levels include new population estimates: the January change in household employment carries a note.
+- `config/release_calendar.yaml` gets the releases of each new source, from official schedules.
+
+**The Inflation monitor and the shared pages, all live**
 
 | Group | Page | What it shows | State |
 | --- | --- | --- | --- |
@@ -75,9 +100,9 @@ exists, and every old address redirects, keeping its settings.
 | | Contributions over time | What each part adds to inflation, month by month, split three ways: goods, housing and services (core PCE or CPI, our calculation); supply and demand (headline or core PCE) and cyclical and acyclical (core PCE), both the San Francisco Fed's, exactly as published | Live |
 | | What moved this month | Each component's contribution against its prior 12 months | Live |
 | | Inflation breadth | Share of spending or categories at or above 3%, 5% and 7%, and the share speeding up | Live |
-| Tools | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
-| | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |
-| Reference | Methods and glossary | How each number is built | Live |
+| Shared | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
+| Tools | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |
+| Shared | Methods and glossary | How each number is built | Live |
 
 **Interactivity for analysts:** every setting saved in the link; CSV of exactly what is shown; numbers computed in the browser are tested against the pipeline. Larger data load on first use. The default view tells the whole story without a click.
 
@@ -106,7 +131,7 @@ Our own model-based trends (DFM-SV, UCSV, survey-anchored) and driver decomposit
 
 The page should read like a central bank note or a Financial Times chart page, not a generated dashboard. The design system is in [DESIGN.md](DESIGN.md), what to reuse for a new page in [PLAYBOOK.md](PLAYBOOK.md), and past choices in [DECISIONS.md](DECISIONS.md).
 
-**Review gate:** no page ships until it has been looked at on a phone and a laptop, and compared side by side with the Atlanta Fed dashboard and an FT chart page.
+**Review gate:** no page ships until it has been looked at on a phone and a laptop.
 
 ## Engineering rules
 
@@ -129,16 +154,21 @@ The main risks are workload, data quirks and data rights; each has a safeguard b
 
 ## Phases and milestones
 
-The order from December 2026. Each step is finished, checked and live before the next begins.
+Each step is one pull request, checked and live before the next begins. The owner starts a step with "Do step N of docs/PLAN.md". Search listing stays off until step 9.
 
-| Step | Content | Gate |
+| Step | Content | State |
 | --- | --- | --- |
-| Done | Foundation; the first pages; Compare inflation measures and the breakdown; Federal Reserve Bank and Treasury series; the design and usability pass; Build a chart and the grouped menu; the CPI breakdown and the three new pages | Passed |
-| 1 · Launch | Search listing on (`noindex: false`), address chosen | A last review on phone and laptop |
-| 2 · CPI and PCE compared | Weights, scope and the gap between the two, using BEA Tables 9.1U (reconciliation) and 2.4.4U-D | Their terms and timeliness are checked first |
-| 3 · Inflation nowcast | On the same data layer | Its own plan and method note first |
+| 1 · One site | New name and address, top bar and per-monitor menus, Inflation pages under `/inflation/`, monitors run on their own, the Compare table reads its settings | Done, 23 Dec 2026 |
+| 2 · Labor market opens | Its data except wages. Overview, Compare, Unemployment and participation, Openings, hiring and quits (with openings against unemployment as one of the charts). The home page: latest main figures of each live monitor, next releases, what is tracked, the tools | Next |
+| 3 · Wages and labor costs | Data, page, rows in Compare. Indeed's posted wages only if the license with the wage tracker data itself is CC BY 4.0; credit Indeed Hiring Lab | |
+| 4 · Labor breakdown | By industry (nested: change, average change, share of jobs), Contributions over time (goods, private services, government), What moved this month (each industry against its prior 12 months), Breadth of hiring (the diffusion indexes BLS publishes) | |
+| 5 · Real activity opens | GDP, consumers, government, trade, nowcasts, and the Chicago Fed index if its terms allow. Overview, Compare, GDP nowcasts, Consumers | |
+| 6 · Housing, and Business and industry | Data, pages, rows in Compare. Mortgage rate: Freddie Mac's content use policy, no download if the terms do not cover one. Shipments and orders: nominal, and price-adjusted where a matching BLS producer price exists, naming it | |
+| 7 · Real activity breakdown | By GDP component (nested, rates and contributions), Contributions over time (as BEA publishes them), What moved this quarter, Breadth of growth (share of real consumer spending categories growing) | |
+| 8 · Across the three | Build a chart with every series and ready-made charts mixing topics (wages and services inflation; unemployment and core inflation; jobs and GDP); jobs as first reported against the latest estimate, if BLS's file can be downloaded | |
+| 9 · Cleanup and public launch | GitHub cleanup, search listing on. Only when the owner says so | |
 
-Every release: update the data, run the checks, keep the revision log.
+New series join Build a chart in the step that adds them. Our own calculations in step 2 are initial claims per 1,000 payroll jobs, and the Sahm rule on current data, crediting Claudia Sahm and stating how the missing October 2025 is treated.
 
 ## Status, 23 December 2026
 
@@ -156,7 +186,7 @@ Every release: update the data, run the checks, keep the revision log.
 
 - [x] **Front end:** Astro with Observable Plot.
 - [ ] **Address:** `inflation.zoandriantomanga.com`, `tools.zoandriantomanga.com/inflation`, or a standalone name.
-- [ ] **Name of the tool** (working title: US Inflation Monitor).
+- [x] **Name:** US Economic Monitor.
 - [x] **Licenses:** terms read, or written permission recorded, for every outside source shown (`config/sources.yaml`). Any other source is read before display; licensed third-party data stays out.
 - [ ] **Main site fix:** redirect `zoandriantomanga.com` to `www.zoandriantomanga.com` at the registrar (the bare domain currently returns an error).
 

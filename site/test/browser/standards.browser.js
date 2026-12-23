@@ -7,18 +7,18 @@ import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright-core";
 
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
+const BASE = process.env.BASE ?? "http://localhost:4321/US_economic_monitor/";
 const ENGINES = { chrome: () => chromium.launch({ executablePath: CHROME }), firefox: () => firefox.launch(), webkit: () => webkit.launch() };
 const wanted = (process.env.BROWSERS ?? "chrome,firefox,webkit").split(",");
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440, 1920];
-const PAGES = ["", "chart-builder/", "all-measures/", "all-measures/?alt-open=none&alt-view=months", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "breakdown/?breakdown-view=change", "breakdown/?breakdown-view=change&breakdown-with=custom&breakdown-change-from=2025-11&breakdown-row=371", "contributions-over-time/", "contributions-over-time/?parts-split=cyclical",
-  "what-moved-this-month/", "what-moved-this-month/?moved-item=New%20motor%20vehicles", "how-widespread/", "contributions-over-time/?parts-split=supply", "expectations/", "expectations/?expect-who=businesses&expect-firms=index", "expectations/?expect-who=forecasters&expect-pros=pce", "path-to-2-percent/", "methods/", "404.html",
+const PAGES = ["inflation/", "chart-builder/", "inflation/all-measures/", "inflation/all-measures/?alt-open=none&alt-view=months", "inflation/all-measures/?alt-view=months", "inflation/breakdown/", "inflation/breakdown/?breakdown-view=months", "inflation/breakdown/?breakdown-view=change", "inflation/breakdown/?breakdown-view=change&breakdown-with=custom&breakdown-change-from=2025-11&breakdown-row=371", "inflation/contributions-over-time/", "inflation/contributions-over-time/?parts-split=cyclical",
+  "inflation/what-moved-this-month/", "inflation/what-moved-this-month/?moved-item=New%20motor%20vehicles", "inflation/how-widespread/", "inflation/contributions-over-time/?parts-split=supply", "inflation/expectations/", "inflation/expectations/?expect-who=businesses&expect-firms=index", "inflation/expectations/?expect-who=forecasters&expect-pros=pce", "inflation/path-to-2-percent/", "methods/", "404.html",
   // as a reader leaves them: a row chosen in By month, a panel open, ready-made charts
-  "breakdown/?breakdown-view=months&breakdown-row=371", "all-measures/?alt-view=months&alt-row=ny_mct", "breakdown/?breakdown-index=cpi&breakdown-row=SA0E",
+  "inflation/breakdown/?breakdown-view=months&breakdown-row=371", "inflation/all-measures/?alt-view=months&alt-row=ny_mct", "inflation/breakdown/?breakdown-index=cpi&breakdown-row=SA0E",
   "chart-builder/?chart-series=ny_sce_1y*val.ny_sce_3y*val.ny_sce_5y*val.atl_bie*val.be5*val.be10*val.be5y5y*val", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.cpi_median*yy"];
 // each date control, with the chart title that must follow it
-const DATED = [["", "#overview-dates"], ["chart-builder/", "#builder-dates"], ["contributions-over-time/", "#parts-dates"], ["how-widespread/", "#breadth-dates"],
-  ["expectations/?expect-who=households", "#expect-dates"], ["path-to-2-percent/", "#path-dates"], ["breakdown/?breakdown-row=374", "#detail-dates"], ["all-measures/?alt-row=core", "#alt-dates"], ["what-moved-this-month/?moved-item=New%20motor%20vehicles", "#moved-dates"]];
+const DATED = [["inflation/", "#overview-dates"], ["chart-builder/", "#builder-dates"], ["inflation/contributions-over-time/", "#parts-dates"], ["inflation/how-widespread/", "#breadth-dates"],
+  ["inflation/expectations/?expect-who=households", "#expect-dates"], ["inflation/path-to-2-percent/", "#path-dates"], ["inflation/breakdown/?breakdown-row=374", "#detail-dates"], ["inflation/all-measures/?alt-row=core", "#alt-dates"], ["inflation/what-moved-this-month/?moved-item=New%20motor%20vehicles", "#moved-dates"]];
 
 for (const name of wanted) {
   test(name, async (t) => {
@@ -76,7 +76,7 @@ for (const name of wanted) {
       });
 
       await step("the panels' old links open the same months", async () => {
-        for (const [path, id] of [["breakdown/?breakdown-row=374&breakdown-range=2016", "#detail-dates"], ["all-measures/?alt-row=core&alt-range=2016", "#alt-dates"]]) {
+        for (const [path, id] of [["inflation/breakdown/?breakdown-row=374&breakdown-range=2016", "#detail-dates"], ["inflation/all-measures/?alt-row=core&alt-range=2016", "#alt-dates"]]) {
           const page = await open(path);
           assert.equal(await page.inputValue(`${id} select[data-end="from"]`), "2016-01", path);
           assert.ok(await page.isVisible(`${id} select[data-end="from"]`), `${path}: From and To in view`);
@@ -160,9 +160,9 @@ for (const name of wanted) {
       await step("while data load, every panel says so, and none is empty", async () => {
         const found = [];
         const month = "2025-06";
-        const paths = ["chart-builder/", "all-measures/?alt-view=months&alt-row=core", `all-measures/?alt-month=${month}&alt-row=core`, "breakdown/?breakdown-row=374", "breakdown/?breakdown-view=months&breakdown-row=374",
-          `breakdown/?breakdown-month=${month}&breakdown-row=374`, "what-moved-this-month/?moved-item=New%20motor%20vehicles", `what-moved-this-month/?moved-month=${month}`,
-          "how-widespread/?breadth-weight=equal", "how-widespread/?breadth-show=contribution", "how-widespread/?breadth-custom=4"];
+        const paths = ["chart-builder/", "inflation/all-measures/?alt-view=months&alt-row=core", `inflation/all-measures/?alt-month=${month}&alt-row=core`, "inflation/breakdown/?breakdown-row=374", "inflation/breakdown/?breakdown-view=months&breakdown-row=374",
+          `inflation/breakdown/?breakdown-month=${month}&breakdown-row=374`, "inflation/what-moved-this-month/?moved-item=New%20motor%20vehicles", `inflation/what-moved-this-month/?moved-month=${month}`,
+          "inflation/how-widespread/?breadth-weight=equal", "inflation/how-widespread/?breadth-show=contribution", "inflation/how-widespread/?breadth-custom=4"];
         await Promise.all(paths.map(async (path) => {
           const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
           const page = await context.newPage();
@@ -229,12 +229,12 @@ for (const name of wanted) {
       });
 
       await step("Inflation by category: settings set under More options are in view", async () => {
-        const page = await open("breakdown/?breakdown-bar=change");
+        const page = await open("inflation/breakdown/?breakdown-bar=change");
         assert.ok(await page.isVisible('#breakdown-settings-more button[value="change"]'));
         assert.match(await page.textContent("#breakdown-settings .more-options"), /1 set/);
         const wrapped = await page.$$eval("#breakdown-table .keep", (x) => x.filter((e) => e.getClientRects().length > 1).length);
         assert.equal(wrapped, 0, "the chart icon stays with the name's last word");
-        await page.goto(`${BASE}breakdown/?breakdown-view=months`, { waitUntil: "networkidle" });
+        await page.goto(`${BASE}inflation/breakdown/?breakdown-view=months`, { waitUntil: "networkidle" });
         const top = await page.$eval("#breakdown-table thead th.cat", (h) => { const b = h.getBoundingClientRect(); return document.elementFromPoint(b.left + 20, b.top + b.height / 2).textContent; });
         assert.equal(top, "Category", "its heading stays in front of the months");
         await done(page);
@@ -242,10 +242,10 @@ for (const name of wanted) {
 
       await step("menu: headings as large as links and not clickable, no label over two lines, laptop and phone, light and dark", async () => {
         for (const [width, theme] of [[1280, "light"], [1440, "dark"], [390, "light"], [360, "dark"]]) {
-          const page = await open("breakdown/", width);
+          const page = await open("inflation/breakdown/", width);
           await page.evaluate((x) => { document.documentElement.dataset.theme = x; }, theme);
           if (width < 640) await page.click("#menu-button");
-          const got = await page.$eval("#site-nav", (nav) => {
+          const got = await page.$eval(width < 640 ? "#menu" : "#site-nav", (nav) => {
             const size = (e) => parseFloat(getComputedStyle(e).fontSize);
             const links = [...nav.querySelectorAll("li a")];
             const heads = [...nav.querySelectorAll(".nav-heading")];
@@ -257,7 +257,7 @@ for (const name of wanted) {
               long: links.filter((a) => lines(a) > 2).map((a) => a.textContent), current: nav.querySelector('[aria-current="page"]').textContent,
             };
           });
-          assert.equal(got.names.length, 10);
+          assert.equal(got.names.length, width < 640 ? 11 : 8);
           assert.deepEqual([got.seen, got.smaller, got.clickable, got.long, got.current], [true, 0, 0, [], "By category"], `${width} ${theme}`);
           await done(page);
         }
@@ -266,7 +266,7 @@ for (const name of wanted) {
       await step("Page not found: our own page, with the menu and the two links", async () => {
         const page = await open("no-such-page/");
         assert.match(await page.textContent("main h2"), /Page not found/);
-        assert.ok((await page.$$("#site-nav a")).length > 10);
+        assert.equal((await page.$$("#site-top a")).length, 3);
         await page.click('main a:has-text("Compare inflation measures")');
         await page.waitForURL(/all-measures\/$/);
         await done(page);

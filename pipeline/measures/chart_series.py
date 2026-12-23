@@ -67,7 +67,7 @@ def compute(data: RawData, categories: dict) -> dict:
     for row in (r for g in cfg["groups"] for r in g["rows"] if "bls" in r):
         if (code := row["bls"]["nsa"][8:]) in codes and row["bls"]["nsa"].startswith("CUUR0000"):
             alias[code] = row["id"]
-    for code in codes - set(alias):
+    for code in sorted(codes - set(alias)):
         year = _bls(data, f"CUUR0000{code}")
         add(f"cpi-{code}", _bls(data, f"CUSR0000{code}") if f"CUSR0000{code}" in data.bls else year, year)
     # only rows of the breakdown are aliases the page can meet

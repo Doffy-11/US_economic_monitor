@@ -32,7 +32,8 @@ for everything else; both under the SIL Open Font License and self-hosted.
 | Series 5, thin solid | see `figure.js` | |
 | Series 6 to 8: long dash, dash-dot-dot, thin with round marks | `--s6`, `--s7`, `--s8` | #A02FC0, #8C2F3E, #0A8FBA light; #C07BE8, #EA6078, #35A7BD dark. Build a chart only: hue alone does not separate all eight, so dash, weight and marks always differ too |
 | Parts of a stacked bar | `--part1` to `--part3` | #1F4E79, #C55A11, #0A8FBA light; #3F78C0, #E08A50, #7FD0D8 dark. Checked for color blindness, every pair; a thin gap separates the parts, and a legend above the chart names them. On Contributions over time each part keeps its color as a line |
-| By month: above 2%, 3%, 5%; falling | `--warm-soft`, `--warm-mid`, `--warm-strong`, `--cool-soft` | light #FBE2CF, #F5C29C, #ECA06A, #D9E7F4; dark #3F2A1C, #6E4220, #9A5420, #1F3550. Text on them is `--ink`: at least 7.6:1 light and 4.7:1 dark |
+| By month, Inflation: above 2%, 3%, 5%; falling | `--warm-soft`, `--warm-mid`, `--warm-strong`, `--cool-soft` | light #FBE2CF, #F5C29C, #ECA06A, #D9E7F4; dark #3F2A1C, #6E4220, #9A5420, #1F3550. Text on them is `--ink`: at least 7.6:1 light and 4.7:1 dark |
+| By month, Labor market and Real activity: top tenth, next 15 percent; bottom tenth, next 15 percent of the series' own history (`lib/tones.js`) | `--warm-mid`, `--warm-soft`; `--cool-mid`, `--cool-soft` | `--cool-mid` #AECBE6 light, #2C5483 dark |
 | Surface, text, small text | `--surface`, `--ink`, `--muted` | #FFFFFF, #1D2126, #545B63 light; #191D22, #E8EAED, #A9AFB7 dark. `--muted` is at least 4.5:1 on both surfaces |
 | Borders, gridlines, toggle track | `--line`, `--grid`, `--control` | #DDE1E5, #ECEEF1, #EEF0F3 light; #333941, #262B31, #232830 dark |
 | Selected row and toggle | `--accent-soft` | #E9F0F7 light, #1C2836 dark |
@@ -50,11 +51,15 @@ named, ordered and tagged.
 
 ## Layout
 
-- **Sidebar**, 240 px: wordmark, data dates, pages grouped as Data, Breakdown, Tools and Reference
-  (`site/src/lib/topics.js`), theme button. The active page is bold, accent-colored, with a 3 px
+- **Top bar** on every page: the site's name, the monitors with live pages, then Build a chart, Methods and
+  the theme button. The active one has an accent-colored name on `--accent-soft`. It scrolls away with the page.
+- **Left menu**, 264 px: the pages of the active monitor only, grouped as Data, Breakdown and Tools
+  (`site/src/lib/topics.js`), then the date the data were retrieved. Build a chart and Methods belong to no monitor: no
+  left menu, and the page is centered. The active page is bold, accent-colored, with a 3 px
   bar. Group headings are plain text, as large as the links and semibold; no label takes more than two
-  lines. Page, tab and link names come from the same list (`nameOf`). On phones (under 640 px) it folds into a header bar with a Menu button.
-  The whole menu fits a window 900 px high.
+  lines. Page, tab and link names come from the same list (`nameOf`). Under 1024 px there is one
+  header with the name and a Menu button; its menu lists the monitors, the pages of the active one, then
+  the shared pages. The left menu fits a window 900 px high.
 - **Content column** up to 1100 px, left-aligned, 48 px from the sidebar; text at most 70
   characters wide. Within a group 8 or 12 px, between groups 24, between sections 32 or 48.
 - **Addresses:** each page has its own and embeds only its own data; every old address redirects
@@ -137,6 +142,8 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
 - **Compare inflation measures:** main groups and subheadings are closed at first; each main group keeps its
   key rows (`key_rows` in `config/categories.yaml`) under its heading, open or closed. A heading with nothing
   more to show has no arrow. "Open all" and "Close all" sit on the title line.
+- **Compare tables** share one component (`CompareTable.astro`). Columns, rates, colors and words of each
+  monitor are in `lib/compare-settings.js`; groups and key rows come with the data.
 - **Panels** say "Published by …" or "Our calculation", linked to Methods. The breadcrumb is a row
   of buttons.
 - **States:** "Loading …", "No published value in this period", "Could not load …" with Retry, after a

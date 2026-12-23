@@ -1,4 +1,5 @@
-// Alternative measures page: the table, its sorting, the CSV, and "Make your own".
+// The Compare tables: the table, its sorting, the CSV, and "Make your own". What differs between
+// the monitors is in compare-settings.js: compareView(settings) gives a monitor's functions.
 // "Make your own" uses the pipeline's arithmetic (pipeline/measures/alternatives.py): start from
 // published PCE, or PCE excluding food, energy or both when those are left out, then take the
 // other ticked categories out by spending share at the start of each window. Tests check it
@@ -6,19 +7,8 @@
 import { shortMonth } from "./format.js";
 import { statusOf } from "./status.js";
 
-// table columns, left to right; the panel chooses its rate among the same four
-export const RATES = { mm: "m/m", "3m": "3m ann.", "6m": "6m ann.", yy: "y/y" };
-export const VIEWS = { rates: "Rates", months: "By month" };
-export const MONTH_RATES = { yy: "y/y", mm: "m/m" };
-export const SORTS = { groups: "By group", release: "Latest release first" };
-export const SETTINGS = {
-  view: { name: "alt-view", values: Object.keys(VIEWS), fallback: "rates" },
-  mrate: { name: "alt-mrate", values: Object.keys(MONTH_RATES), fallback: "yy" },
-  rate: { name: "alt-rate", values: Object.keys(RATES), fallback: "yy" },
-  sort: { name: "alt-sort", values: [...Object.keys(SORTS), ...Object.keys(RATES)], fallback: "groups" },
-  avg: { name: "alt-avg", values: ["off", "on"], fallback: "off" },
-  compare: { name: "alt-compare", values: ["none", "core"], fallback: "none" },
-};
+/* ---- Make your own (Inflation only) ---- */
+
 const ANNUALIZED = { 3: true, 6: true };
 const KEY = { 1: "mm", 3: "3m", 6: "6m", 12: "yy" };
 const asRate = (change, h) => (change === null ? null : ANNUALIZED[h] ? ((1 + change) ** (12 / h) - 1) * 100 : change * 100);
@@ -64,39 +54,17 @@ export function custom(customData, outs) {
   return out;
 }
 
+/** Make your own: your measure minus core PCE at each rate, in percentage points, from full
+ * precision (rounded once, on the page). Null where either is missing. */
+export const difference = (mine, core) => Object.fromEntries(Object.values(KEY).map((k) => [k, mine[k] === null || mine[k] === undefined || core[k] === null || core[k] === undefined ? null : mine[k] - core[k]]));
+
+/* ---- The table ---- */
+
 /** Every row, with its group and section, in page order. */
 export const rows = (data) => data.groups.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.id, groupLabel: g.label, section: g.section })));
 
 /** Sections that hold at least one row, in order: [{id, label}]. Empty ones are left out. */
 export const sections = (data) => Object.entries(data.sections ?? {}).filter(([id]) => data.groups.some((g) => g.section === id && g.rows.length)).map(([id, label]) => ({ id, label }));
-
-/** Rows in the chosen order: grouped as published; by latest release (the most recently
- * released index first, groups kept in order within it); or fastest first at one rate.
- * `list` defaults to the latest month's rows; `released` is release.json's dates by family. */
-export function sorted(data, sort, list = rows(data), released = {}) {
-  if (sort === "groups") return list;
-  if (sort === "release") {
-    // newest data first (each row's own latest month), then the most recent release date
-    const key = (r) => `${r.as_of ?? ""}|${released[r.family ?? "pce"] ?? ""}`;
-    return list.map((r, i) => [r, i]).sort(([a, i], [b, j]) => (key(b) < key(a) ? -1 : key(b) > key(a) ? 1 : i - j)).map(([r]) => r);
-  }
-  // inflation rates only (`leftOut` counts the others); those with no value at this rate come last
-  const value = (r) => r.rate[sort] ?? null;
-  return list.filter((r) => kindOf(r) === null).sort((a, b) => (value(a) === null || value(b) === null ? (value(a) === null) - (value(b) === null) : value(b) - value(a)));
-}
-const KINDS = { share: ["share", "shares"], index: ["index", "indexes"], pp: ["contribution in percentage points", "contributions in percentage points"], expectation: ["expectation", "expectations"] };
-/** What a row is when it is not an inflation rate (a key of KINDS), or null. A Bank's own inflation
- * measure in percent is a rate, whichever column it is shown in. */
-const kindOf = (r) => (r.section === "expectations" ? "expectation" : r.unit === "share" ? "share" : r.unit === "level" && r.unit_label !== "%" ? r.unit_label : null);
-/** What a sort by a rate leaves out of `list`, and why, as a sentence; "" when nothing is. */
-export function leftOut(sort, list) {
-  if (!Object.hasOwn(RATES, sort)) return "";
-  const parts = Object.entries(KINDS).map(([k, names]) => [list.filter((r) => kindOf(r) === k).length, names]).filter(([n]) => n);
-  if (!parts.length) return "";
-  const total = parts.reduce((n, [k]) => n + k, 0);
-  const words = parts.map(([n, [one, more]]) => `${n} ${n === 1 ? one : more}`);
-  return `${total} left out, as ${total === 1 ? "it is not an inflation rate" : "they are not inflation rates"}: ${words.length < 2 ? words[0] : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`}.`;
-}
 
 /* ---- The month a value is for, and whether it is final ---- */
 
@@ -115,24 +83,12 @@ export function dated(r, chosen = null) {
   return { month: quarterly ? quarterLabel(at) : at, text: name(at), status: statusAt(r, at), latest: "" };
 }
 
-/** The served history with the page's own copy of the series that are in no file (`held`). */
-export const withHeld = (history, held = {}) => ({ ...history, rows: { ...history.rows,
-  ...Object.fromEntries(Object.entries(held).map(([id, h]) => [id, Object.fromEntries(Object.keys(RATES).map((k) => [k, history.months.map((m) => (k === "yy" ? (h[m] ?? null) : null))]))])) } });
-const inFiles = (r) => r.download !== false;
-
-/** Every measure at one month, from the history file (`history.rows[id][rate][i]`). */
-export function atMonth(data, history, month) {
-  const i = history.months.indexOf(month);
-  return rows(data).map((r) => ({ ...r, rate: Object.fromEntries(Object.keys(RATES).map((k) => [k, i < 0 ? null : (history.rows[r.id]?.[k]?.[i] ?? null)])) }));
-}
-
 /** One measure's values over some months, at one rate. */
 export const monthValues = (history, id, key, months) => months.map((m) => {
   const i = history.months.indexOf(m);
   return i < 0 ? null : (history.rows[id]?.[key]?.[i] ?? null);
 });
 
-const MONTHS_BACK = { mm: 1, "3m": 3, "6m": 6, yy: 12 };
 const back = (key, by) => {
   const t = Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) - 1 - by;
   return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
@@ -140,65 +96,10 @@ const back = (key, by) => {
 /** A reason that comes with the kind of series rather than with a gap in the data. */
 export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series") || why.startsWith("a level") || why.startsWith("published ") || why.startsWith("not in the");
 
-/**
- * Why a value is missing, in a few words: the month was never published, or the rate needs a
- * month that was not ("needs Oct 2025, not published"), or the series starts later.
- * `unpublished` is release.json's {family: {month: reason}}; `name(month)` formats a month.
- */
-export function reason(row, month, key, unpublished, name, first = null) {
-  if (row.unit === "level" && key !== row.only) return `a level (${row.unit_label}), not a rate: shown in the last column`;
-  if (row.only && key !== row.only) return `a share of spending or categories, on ${RATES[row.only]} only`;
-  // a quarterly or yearly survey has values at its own dates only
-  if (row.published && month <= (row.as_of ?? month)) return `published ${row.published}: none for this month`;
-  // a Bank's series: the columns it does not publish stay empty
-  if (row.credit && month <= (row.as_of ?? month)) return "not in the source's data";
-  if (row.frequency === "quarterly" && key === "mm") return "quarterly series: no m/m";
-  if (row.frequency === "quarterly" && !/-(03|06|09|12)$/.test(month)) return "quarterly series: values at quarter ends";
-  if (row.as_of && month > row.as_of) return "not yet released";
-  const gaps = unpublished?.[row.family ?? "pce"] ?? {};
-  if (gaps[month]) return `${name(month)} not published`;
-  const needed = back(month, MONTHS_BACK[key]);
-  if (gaps[needed]) return `needs ${name(needed)}, not published`;
-  if (first && month < first) return "before the series starts";
-  return "not available";
-}
-
-const unitsOf = (r) => (r.unit === "level" ? r.unit_label : r.unit === "share" ? "percent of spending or categories" : "percent");
 /** The month, the status and, for a month chosen, the latest month the table names instead. */
 function datedCells(r, chosen) {
   const d = dated(r, chosen);
   return [d.month, d.status, ...(chosen ? [d.latest ? (r.frequency === "quarterly" ? quarterLabel(r.as_of) : r.as_of) : null] : [])];
-}
-
-/** "Download this view" for Rates: the rows in the order shown, at all four rates for the month
- * chosen, the 2016-2019 average when shown, with source and release. */
-export function table(data, shown, meta = {}) {
-  const avg = meta.avg ? [`average y/y ${data.average_years.join("-")}`] : [];
-  return {
-    name: `inflation-measures-${meta.month ?? "latest"}`,
-    // third-party rows carry their publisher's credit; they are not under our CC BY license
-    columns: ["group", "measure", "explanation", ...Object.values(RATES), ...avg, "month", "status", ...(meta.month ? ["latest month, where the month chosen has no value"] : []), "source", "release", "units", "credit (third-party data, not under our CC BY license)"],
-    // each row's own month when showing the latest; the release date of its index where known
-    rows: shown.filter(inFiles).map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), ...(meta.avg ? [r.average] : []),
-      // quarterly rows name their quarter, and say which quarterly rate each column holds
-      ...datedCells(r, meta.month ?? null), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? "pce"] ?? meta.release ?? ""),
-      r.unit === "rate" && r.frequency === "quarterly" ? `percent; quarterly: the ${RATES["3m"]} column holds q/q ann., the ${RATES["6m"]} column two quarters annualized, no m/m` : unitsOf(r), r.credit ?? ""]),
-  };
-}
-
-/** "Download this view" for By month: one row per measure, one column per month, the average when
- * shown; `status` is about the one month named beside it (a row's latest). */
-export function monthsTable(data, shown, key, months, values, meta = {}) {
-  return {
-    name: `inflation-measures-${key}-${months[0]}-to-${months.at(-1)}`,
-    columns: ["group", "measure", ...months.map((m) => `${MONTH_RATES[key]} ${m}`), ...(meta.avg ? [`average y/y ${data.average_years.join("-")}`] : []), "status", "month of the status", "units", "source", "release", "credit (third-party data, not under our CC BY license)"],
-    rows: shown.filter(inFiles).map((r) => {
-      const v = values(r.id);
-      const state = months.map((m, i) => (v[i] === null || v[i] === undefined ? "" : statusAt(r, m)));
-      const i = state.findIndex(Boolean);
-      return [r.groupLabel, r.name, ...v, ...(meta.avg ? [r.average] : []), state[i] ?? "", months[i] ?? null, unitsOf(r), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? "pce"] ?? meta.release ?? ""), r.credit ?? ""];
-    }),
-  };
 }
 
 /* ---- Two levels that open and close: main groups (sections) and their subheadings (groups).
@@ -237,20 +138,7 @@ export function decodeOpen(data, text) {
   const ids = list_(text ?? "");
   return { sections: new Set([...all.sections].filter((s) => ids.has(s))), groups: new Set([...all.groups].filter((g) => ids.has(g))) };
 }
-/** An address written before December 2026 named what was closed; without a name, PCE and CPI were
- * open except for their breadth shares. */
-const OLD_SHUT = "expectations.gdp.imports.ppi";
-const OLD_CLOSED = "cpi_all_breadth.cpi_breadth.pce_all_breadth.pce_breadth";
-export function openFromOld(data, shut, closed) {
-  const all = everythingOpen(data);
-  const [s, c] = [shut ?? OLD_SHUT, closed ?? OLD_CLOSED].map((t) => (t === "none" ? new Set() : list_(t)));
-  return { sections: new Set([...all.sections].filter((x) => !s.has(x))), groups: new Set([...all.groups].filter((x) => !c.has(x))) };
-}
-
 /** Rows whose name, explanation or publisher holds the text. */
-/** The index of a row, beside its name where the group headings are gone or far: two rows are "Energy". */
-const INDEX_OF = { pce: "PCE", cpi: "CPI", ppi: "PPI", imports: "Import prices", gdp: "GDP prices", expectations: "Inflation expectations" };
-export const indexOf = (row) => INDEX_OF[row.section];
 export function search(data, list, query) {
   const q = query.trim().toLowerCase();
   return q ? list.filter((r) => [r.name, r.explain, data.publishers?.[r.publisher] ?? ""].some((t) => t.toLowerCase().includes(q))) : list;
@@ -290,9 +178,6 @@ export function layout(data, list, open, searching = false) {
 /** Quarterly rows: their month is the quarter's last month, written "Q3 2026". */
 export const quarterLabel = (key) => `Q${Math.ceil(Number(key.slice(5, 7)) / 3)} ${key.slice(0, 4)}`;
 
-/** The latest month with CPI or PCE data: the newest month of our own PCE and CPI rows. */
-export const lastCoreMonth = (data) => rows(data).filter((r) => ["pce", "cpi"].includes(r.section) && !r.publisher && r.as_of).map((r) => r.as_of).sort().at(-1) ?? data.all_months.at(-1);
-
 /** Where a measure's numbers come from, for its panel: published by an agency or a Bank, or our
  * calculation; with the Methods section that explains it. {text, anchor} */
 export function origin(row, publishers = {}) {
@@ -307,6 +192,138 @@ export function origin(row, publishers = {}) {
   return { text: "Our calculation", anchor: "our-calculations-page-by-page" };
 }
 
-/** Make your own: your measure minus core PCE at each rate, in percentage points, from full
- * precision (rounded once, on the page). Null where either is missing. */
-export const difference = (mine, core) => Object.fromEntries(Object.keys(RATES).map((k) => [k, mine[k] === null || mine[k] === undefined || core[k] === null || core[k] === undefined ? null : mine[k] - core[k]]));
+/* ---- One monitor's table: everything above, and what its settings decide ---- */
+
+export function compareView(settings) {
+  const RATES = settings.rates;
+  const VIEWS = { rates: "Rates", months: "By month" };
+  const MONTH_RATES = settings.monthRates;
+  const SORTS = { groups: "By group", release: "Latest release first" };
+  /** The controls' settings in the address. */
+  const SETTINGS = {
+    view: { name: "alt-view", values: Object.keys(VIEWS), fallback: "rates" },
+    mrate: { name: "alt-mrate", values: Object.keys(MONTH_RATES), fallback: settings.rate },
+    rate: { name: "alt-rate", values: Object.keys(RATES), fallback: settings.rate },
+    sort: { name: "alt-sort", values: [...Object.keys(SORTS), ...Object.keys(RATES)], fallback: "groups" },
+    avg: { name: "alt-avg", values: ["off", "on"], fallback: "off" },
+    compare: { name: "alt-compare", values: ["none", settings.compare.id], fallback: "none" },
+  };
+  /** The columns in words: "m/m, 3m ann., 6m ann. and y/y". */
+  const COLUMNS = `${Object.values(RATES).slice(0, -1).join(", ")} and ${Object.values(RATES).at(-1)}`;
+
+  /** Rows in the chosen order: grouped as published; by latest release (the most recently
+   * released index first, groups kept in order within it); or fastest first at one rate.
+   * `list` defaults to the latest month's rows; `released` is release.json's dates by family. */
+  function sorted(data, sort, list = rows(data), released = {}) {
+    if (sort === "groups") return list;
+    if (sort === "release") {
+      // newest data first (each row's own latest month), then the most recent release date
+      const key = (r) => `${r.as_of ?? ""}|${released[r.family ?? settings.family] ?? ""}`;
+      return list.map((r, i) => [r, i]).sort(([a, i], [b, j]) => (key(b) < key(a) ? -1 : key(b) > key(a) ? 1 : i - j)).map(([r]) => r);
+    }
+    // inflation rates only (`leftOut` counts the others); those with no value at this rate come last
+    const value = (r) => r.rate[sort] ?? null;
+    return list.filter((r) => kindOf(r) === null).sort((a, b) => (value(a) === null || value(b) === null ? (value(a) === null) - (value(b) === null) : value(b) - value(a)));
+  }
+  /** What a row is when it is not an inflation rate (a key of `settings.kinds`), or null. A Bank's own inflation
+   * measure in percent is a rate, whichever column it is shown in. */
+  const kindOf = (r) => (settings.levels[r.section] ?? (r.unit === "share" ? "share" : r.unit === "level" && r.unit_label !== "%" ? r.unit_label : null));
+  /** What a sort by a rate leaves out of `list`, and why, as a sentence; "" when nothing is. */
+  function leftOut(sort, list) {
+    if (!Object.hasOwn(RATES, sort)) return "";
+    const parts = Object.entries(settings.kinds).map(([k, names]) => [list.filter((r) => kindOf(r) === k).length, names]).filter(([n]) => n);
+    if (!parts.length) return "";
+    const total = parts.reduce((n, [k]) => n + k, 0);
+    const words = parts.map(([n, [one, more]]) => `${n} ${n === 1 ? one : more}`);
+    return `${total} left out, as ${total === 1 ? `it is not ${settings.rateName[0]}` : `they are not ${settings.rateName[1]}`}: ${words.length < 2 ? words[0] : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`}.`;
+  }
+
+  /** The served history with the page's own copy of the series that are in no file (`held`). */
+  const withHeld = (history, held = {}) => ({ ...history, rows: { ...history.rows,
+    ...Object.fromEntries(Object.entries(held).map(([id, h]) => [id, Object.fromEntries(Object.keys(RATES).map((k) => [k, history.months.map((m) => (k === "yy" ? (h[m] ?? null) : null))]))])) } });
+  const inFiles = (r) => r.download !== false;
+
+  /** Every measure at one month, from the history file (`history.rows[id][rate][i]`). */
+  function atMonth(data, history, month) {
+    const i = history.months.indexOf(month);
+    return rows(data).map((r) => ({ ...r, rate: Object.fromEntries(Object.keys(RATES).map((k) => [k, i < 0 ? null : (history.rows[r.id]?.[k]?.[i] ?? null)])) }));
+  }
+
+  /**
+   * Why a value is missing, in a few words: the month was never published, or the rate needs a
+   * month that was not ("needs Oct 2025, not published"), or the series starts later.
+   * `unpublished` is release.json's {family: {month: reason}}; `name(month)` formats a month.
+   */
+  function reason(row, month, key, unpublished, name, first = null) {
+    if (row.unit === "level" && key !== row.only) return `a level (${row.unit_label}), not a rate: shown in the last column`;
+    if (row.only && key !== row.only) return `a share of ${settings.shareOf}, on ${RATES[row.only]} only`;
+    // a quarterly or yearly survey has values at its own dates only
+    if (row.published && month <= (row.as_of ?? month)) return `published ${row.published}: none for this month`;
+    // a Bank's series: the columns it does not publish stay empty
+    if (row.credit && month <= (row.as_of ?? month)) return "not in the source's data";
+    if (row.frequency === "quarterly" && key === "mm") return "quarterly series: no m/m";
+    if (row.frequency === "quarterly" && !/-(03|06|09|12)$/.test(month)) return "quarterly series: values at quarter ends";
+    if (row.as_of && month > row.as_of) return "not yet released";
+    const gaps = unpublished?.[row.family ?? settings.family] ?? {};
+    if (gaps[month]) return `${name(month)} not published`;
+    const needed = back(month, settings.back[key]);
+    if (gaps[needed]) return `needs ${name(needed)}, not published`;
+    if (first && month < first) return "before the series starts";
+    return "not available";
+  }
+
+  const unitsOf = (r) => (r.unit === "level" ? r.unit_label : r.unit === "share" ? `percent of ${settings.shareOf}` : "percent");
+
+  /** "Download this view" for Rates: the rows in the order shown, at all four rates for the month
+   * chosen, the 2016-2019 average when shown, with source and release. */
+  function table(data, shown, meta = {}) {
+    const avg = meta.avg ? [`average y/y ${data.average_years.join("-")}`] : [];
+    return {
+      name: `${settings.files.name}-${meta.month ?? "latest"}`,
+      // third-party rows carry their publisher's credit; they are not under our CC BY license
+      columns: ["group", "measure", "explanation", ...Object.values(RATES), ...avg, "month", "status", ...(meta.month ? ["latest month, where the month chosen has no value"] : []), "source", "release", "units", "credit (third-party data, not under our CC BY license)"],
+      // each row's own month when showing the latest; the release date of its index where known
+      rows: shown.filter(inFiles).map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), ...(meta.avg ? [r.average] : []),
+        // quarterly rows name their quarter, and say which quarterly rate each column holds
+        ...datedCells(r, meta.month ?? null), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? settings.family] ?? meta.release ?? ""),
+        r.unit === "rate" && r.frequency === "quarterly" ? `percent; quarterly: the ${RATES["3m"]} column holds q/q ann., the ${RATES["6m"]} column two quarters annualized, no m/m` : unitsOf(r), r.credit ?? ""]),
+    };
+  }
+
+  /** "Download this view" for By month: one row per measure, one column per month, the average when
+   * shown; `status` is about the one month named beside it (a row's latest). */
+  function monthsTable(data, shown, key, months, values, meta = {}) {
+    return {
+      name: `${settings.files.name}-${key}-${months[0]}-to-${months.at(-1)}`,
+      columns: ["group", "measure", ...months.map((m) => `${MONTH_RATES[key]} ${m}`), ...(meta.avg ? [`average y/y ${data.average_years.join("-")}`] : []), "status", "month of the status", "units", "source", "release", "credit (third-party data, not under our CC BY license)"],
+      rows: shown.filter(inFiles).map((r) => {
+        const v = values(r.id);
+        const state = months.map((m, i) => (v[i] === null || v[i] === undefined ? "" : statusAt(r, m)));
+        const i = state.findIndex(Boolean);
+        return [r.groupLabel, r.name, ...v, ...(meta.avg ? [r.average] : []), state[i] ?? "", months[i] ?? null, unitsOf(r), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? settings.family] ?? meta.release ?? ""), r.credit ?? ""];
+      }),
+    };
+  }
+
+  /** An address written before December 2026 named what was closed; without a name, PCE and CPI were
+   * open except for their breadth shares. */
+  function openFromOld(data, shut, closed) {
+    const all = everythingOpen(data);
+    const [s, c] = [shut ?? settings.old.shut, closed ?? settings.old.closed].map((t) => (t === "none" ? new Set() : list_(t)));
+    return { sections: new Set([...all.sections].filter((x) => !s.has(x))), groups: new Set([...all.groups].filter((x) => !c.has(x))) };
+  }
+
+  /** The index of a row, beside its name where the group headings are gone or far: two rows are "Energy". */
+  const indexOf = (row) => settings.tags[row.section];
+
+  /** The latest month of the main groups (`settings.anchor`): the newest month of their own rows. */
+  const lastCoreMonth = (data) => rows(data).filter((r) => settings.anchor.includes(r.section) && !r.publisher && r.as_of).map((r) => r.as_of).sort().at(-1) ?? data.all_months.at(-1);
+
+  return {
+    settings,
+    COLUMNS, MONTH_RATES, RATES, SETTINGS, SORTS, VIEWS, atMonth, indexOf, lastCoreMonth, leftOut,
+    monthsTable, openFromOld, reason, sorted, table, withHeld, baseFor, custom, dated, decodeOpen,
+    difference, encodeOpen, everythingOpen, hasMore, layout, leaveOut, monthValues, nothingOpen, origin,
+    quarterLabel, rows, search, sections, statusAt, structural,
+  };
+}

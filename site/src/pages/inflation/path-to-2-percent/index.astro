@@ -1,0 +1,8 @@
+---
+import Page from "../../../layouts/Page.astro";
+import Path from "../../../components/Path.astro";
+import { readJson } from "../../../lib/data.js";
+---
+<Page topic="path">
+  <Path file={readJson("path.json")} release={readJson("release.json")} />
+</Page>

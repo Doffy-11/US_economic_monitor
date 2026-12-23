@@ -4,38 +4,44 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
-import { TOPICS, groups, nameOf } from "../src/lib/topics.js";
+import { MONITORS, TOPICS, groups, nameOf, shared } from "../src/lib/topics.js";
 
 const MENU = [
   [null, ["Overview"]],
   ["Data", ["Compare inflation measures", "Inflation expectations"]],
   ["Breakdown", ["By category", "Contributions over time", "What moved this month", "Inflation breadth"]],
-  ["Tools", ["Build a chart", "Path to 2%"]],
-  ["Reference", ["Methods and glossary"]],
+  ["Tools", ["Path to 2%"]],
 ];
-const FULL = { "By category": "Inflation by category" };
+const TOP = [["Inflation"], ["Build a chart", "Methods"]]; // the monitors with live pages, and the pages they share
+const FULL = { "By category": "Inflation by category", Methods: "Methods and glossary" };
 const dist = new URL("../dist/", import.meta.url);
 const plain = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
-test("the menu has these groups and pages, in this order; one page has a longer name outside it", () => {
-  assert.deepEqual(groups().map((g) => [g.group, g.items.map((t) => t.label)]), MENU);
+test("the top bar and the menu have these groups and pages, in this order; two pages have a longer name outside them", () => {
+  assert.deepEqual([MONITORS.map((m) => m.label), shared().map((t) => t.label)], TOP);
+  assert.deepEqual(groups("inflation").map((g) => [g.group, g.items.map((t) => t.label)]), MENU);
   for (const t of TOPICS) assert.equal(nameOf(t.id), FULL[t.label] ?? t.label);
 });
 
 test("built pages: menu, page title and tab title agree; the Overview names every page once", { skip: !process.env.BUILT && "after a build: make site" }, () => {
   for (const t of TOPICS) {
     const html = readFileSync(new URL(`${t.path}index.html`, dist), "utf8");
-    const nav = html.match(/<nav id="site-nav"[\s\S]*?<\/nav>/)[0];
-    assert.deepEqual([...nav.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), MENU.flatMap(([, x]) => x), t.path);
-    assert.deepEqual([...nav.matchAll(/<p class="nav-heading"[^>]*>([^<]*)<\/p>/g)].map((m) => m[1]), MENU.slice(1).map(([g]) => g), t.path);
-    assert.equal(nav.match(/<a [^>]*aria-current="page"[^>]*>([^<]*)</)[1], t.label);
-    assert.equal(html.match(/<title>([^<]*)</)[1], `${nameOf(t.id)} · US Inflation Monitor`);
+    const part = (id) => html.match(new RegExp(`<nav id="${id}"[\\s\\S]*?</nav>`))?.[0] ?? "";
+    const links = (nav) => [...nav.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]);
+    const mine = t.monitor ? MENU.flatMap(([, x]) => x) : []; // the shared pages have no left menu
+    assert.deepEqual(links(part("site-top")), TOP.flat(), t.path);
+    assert.deepEqual(links(part("site-nav")), mine, t.path);
+    assert.deepEqual(links(part("menu")), [...TOP[0], ...mine, ...TOP[1]], `${t.path}: phones, the monitors first`);
+    if (t.monitor) assert.deepEqual([...part("site-nav").matchAll(/<p class="nav-heading"[^>]*>([^<]*)<\/p>/g)].map((m) => m[1]), MENU.slice(1).map(([g]) => g), t.path);
+    assert.equal(part(t.monitor ? "site-nav" : "site-top").match(/<a [^>]*aria-current="page"[^>]*>([^<]*)</)[1], t.label);
+    assert.equal(part("site-top").match(/<a [^>]*aria-current="true"[^>]*>([^<]*)</)?.[1], t.monitor ? "Inflation" : undefined);
+    assert.equal(html.match(/<title>([^<]*)</)[1], `${nameOf(t.id)} · US Economic Monitor`);
     assert.equal(html.match(/<h2[^>]*>([^<]*)</)[1], nameOf(t.id));
   }
-  const list = readFileSync(new URL("index.html", dist), "utf8").match(/<div class="page-groups"[\s\S]*?<\/section>/)[0];
+  const list = readFileSync(new URL("inflation/index.html", dist), "utf8").match(/<div class="page-groups"[\s\S]*?<\/section>/)[0];
   // the pages named in the two lists at the top are not listed again
-  const ABOVE = ["Inflation expectations", "Build a chart", "Path to 2%"];
-  assert.deepEqual([...list.matchAll(/<h4[^>]*>([^<]*)</g)].map((m) => m[1]), ["Data", "Breakdown", "Reference"]);
+  const ABOVE = ["Inflation expectations", "Path to 2%"];
+  assert.deepEqual([...list.matchAll(/<h4[^>]*>([^<]*)</g)].map((m) => m[1]), ["Data", "Breakdown"]);
   const items = [...list.matchAll(/<a [^>]*>([^<]*)<\/a><span[^>]*>([^<]*)</g)];
   assert.deepEqual(items.map((m) => m[1]), MENU.slice(1).flatMap(([, x]) => x.filter((l) => !ABOVE.includes(l)).map((l) => FULL[l] ?? l)));
   assert.ok(items.every((m) => m[2].length > 20 && m[2].length < 100));

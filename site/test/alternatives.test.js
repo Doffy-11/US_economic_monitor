@@ -3,9 +3,11 @@ import test from "node:test";
 
 import { measures } from "../src/lib/measures-data.js";
 import { readJson } from "../src/lib/data.js";
-import * as alt from "../src/lib/alternatives-view.js";
+import { compareView } from "../src/lib/alternatives-view.js";
+import { COMPARE } from "../src/lib/compare-settings.js";
 import { rateOf, shift } from "../src/lib/format.js";
 
+const alt = compareView(COMPARE.inflation);
 const { file: data, held } = measures();
 const customData = readJson("pce_custom.json");
 const row = (id) => alt.rows(data).find((r) => r.id === id);

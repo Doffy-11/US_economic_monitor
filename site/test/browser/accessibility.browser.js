@@ -10,10 +10,10 @@ import { closeBrowser } from "./close.js";
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
-const PAGES = ["", "chart-builder/", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.cpi_median*mm.pce*idx.atl_bie*val.pce_ge3*val*h", "breakdown/", "all-measures/", "all-measures/?alt-open=none&alt-view=months", "all-measures/?alt-view=months", "what-moved-this-month/", "how-widespread/",
-  "path-to-2-percent/", "methods/", "breakdown/?breakdown-view=change", "breakdown/?breakdown-view=change&breakdown-index=cpi&breakdown-row=SA0E", "breakdown/?breakdown-row=374", "all-measures/?alt-row=core",
-  "breakdown/?breakdown-index=cpi", "breakdown/?breakdown-index=cpi&breakdown-view=months&breakdown-to=2025-12", "contributions-over-time/", "contributions-over-time/?parts-index=cpi&parts-what=rate", "contributions-over-time/?parts-split=supply", "contributions-over-time/?parts-split=cyclical", "expectations/", "expectations/?expect-who=households&expect-house=people", "expectations/?expect-who=businesses", "404.html", "breakdown/?breakdown-view=months&breakdown-row=371", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.be5*val.ny_sce_1y*val", "what-moved-this-month/?moved-item=New%20motor%20vehicles"];
+const BASE = process.env.BASE ?? "http://localhost:4321/US_economic_monitor/";
+const PAGES = ["inflation/", "chart-builder/", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.cpi_median*mm.pce*idx.atl_bie*val.pce_ge3*val*h", "inflation/breakdown/", "inflation/all-measures/", "inflation/all-measures/?alt-open=none&alt-view=months", "inflation/all-measures/?alt-view=months", "inflation/what-moved-this-month/", "inflation/how-widespread/",
+  "inflation/path-to-2-percent/", "methods/", "inflation/breakdown/?breakdown-view=change", "inflation/breakdown/?breakdown-view=change&breakdown-index=cpi&breakdown-row=SA0E", "inflation/breakdown/?breakdown-row=374", "inflation/all-measures/?alt-row=core",
+  "inflation/breakdown/?breakdown-index=cpi", "inflation/breakdown/?breakdown-index=cpi&breakdown-view=months&breakdown-to=2025-12", "inflation/contributions-over-time/", "inflation/contributions-over-time/?parts-index=cpi&parts-what=rate", "inflation/contributions-over-time/?parts-split=supply", "inflation/contributions-over-time/?parts-split=cyclical", "inflation/expectations/", "inflation/expectations/?expect-who=households&expect-house=people", "inflation/expectations/?expect-who=businesses", "404.html", "inflation/breakdown/?breakdown-view=months&breakdown-row=371", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.be5*val.ny_sce_1y*val", "inflation/what-moved-this-month/?moved-item=New%20motor%20vehicles"];
 let browser;
 before(async () => { browser = await puppeteer.launch({ executablePath: CHROME, headless: true }); });
 after(() => closeBrowser(browser));
@@ -43,7 +43,7 @@ for (const theme of ["light", "dark"]) {
   }
 }
 
-for (const [path, row, panel] of [["breakdown/", 'tr[data-id="374"] .pick', "#breakdown-detail"], ["all-measures/", 'tr[data-id="core"] .pick', "#alt-detail"]]) {
+for (const [path, row, panel] of [["inflation/breakdown/", 'tr[data-id="374"] .pick', "#breakdown-detail"], ["inflation/all-measures/", 'tr[data-id="core"] .pick', "#alt-detail"]]) {
   test(`${path}: Escape closes the panel and returns to the row that opened it`, async () => {
     for (const width of [1440, 390]) {
       const page = await open(path, width);

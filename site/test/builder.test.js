@@ -5,11 +5,13 @@ import test from "node:test";
 
 import { catalog as build, files as buildFiles, settings } from "../src/lib/builder-data.js";
 import * as view from "../src/lib/builder-view.js";
-import { withHeld } from "../src/lib/alternatives-view.js";
+import { compareView } from "../src/lib/alternatives-view.js";
+import { COMPARE } from "../src/lib/compare-settings.js";
 import { measures as allMeasures } from "../src/lib/measures-data.js";
 import { readJson, readText } from "../src/lib/data.js";
 import { shift } from "../src/lib/format.js";
 
+const { withHeld } = compareView(COMPARE.inflation);
 const list = build();
 const catalog = new Map(list.map((e) => [e.id, e]));
 // a series that is in no file comes with the page (`data`)

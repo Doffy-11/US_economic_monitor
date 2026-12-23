@@ -8,7 +8,7 @@ import puppeteer from "puppeteer-core";
 import { closeBrowser } from "./close.js";
 
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
+const BASE = process.env.BASE ?? "http://localhost:4321/US_economic_monitor/";
 let browser;
 before(async () => { browser = await puppeteer.launch({ executablePath: CHROME, headless: true }); });
 after(() => closeBrowser(browser));
@@ -16,7 +16,7 @@ after(() => closeBrowser(browser));
 async function open(query = "", width = 1440) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 900 });
-  await page.goto(`${BASE}all-measures/${query}`, { waitUntil: "networkidle0" });
+  await page.goto(`${BASE}inflation/all-measures/${query}`, { waitUntil: "networkidle0" });
   return page;
 }
 const heading = (kind, id) => `#alt-table .head-toggle[data-kind="${kind}"][data-id="${id}"]`;
@@ -141,14 +141,14 @@ test("on phones 'Back to grouped order' shows only once the table is sorted", as
   await page.close();
 });
 
-test("at 1440 x 900 the menu fits, theme button included, on every page", async () => {
+test("at 1440 x 900 the menu fits on every page, and the theme button is in the top bar", async () => {
   const page = await open();
   const links = await page.$$eval("#site-nav a", (x) => x.map((a) => a.href));
-  assert.ok(links.length > 10);
+  assert.equal(links.length, 8);
   for (const link of links) {
     await page.goto(link);
-    const [over, button] = await page.$eval(".sidebar", (e) => [e.scrollHeight - e.clientHeight, e.querySelector(".theme").getBoundingClientRect().bottom]);
-    assert.ok(over <= 0 && button <= 900, `${link}: ${over} ${button}`);
+    const [over, button] = await page.$eval("#site-nav", (e) => [e.scrollHeight - e.clientHeight, document.querySelector(".top-nav .theme").getBoundingClientRect().bottom]);
+    assert.ok(over <= 0 && button <= 60, `${link}: ${over} ${button}`);
   }
   await page.close();
 });
