@@ -70,6 +70,8 @@ export function drawLines(chart, span, o) {
       ...(o.reference ? [fig.reference([o.reference.value])] : []),
       ...lines.flatMap((l) => [
         fig.line(l.shown, { x: "date", y: (p) => p.value ?? NaN }, lookOf(l)),
+        // values at a survey's own dates: a dot marks each, the line only joins them
+        l.entry.published ? Plot.dot(l.shown, { x: "date", y: "value", r: 2.5, fill: lookOf(l).stroke }) : null,
         // the eighth style is a thin line with round marks
         lookOf(l).marks ? Plot.dot(l.shown.filter((p, i) => p.value !== null && i % keep === 0), { x: "date", y: "value", r: 3, fill: "var(--surface)", stroke: lookOf(l).stroke, strokeWidth: 1.75 }) : null,
       ]),

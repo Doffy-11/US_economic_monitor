@@ -1,8 +1,9 @@
 ---
 import Page from "../../layouts/Page.astro";
 import AltMeasures from "../../components/AltMeasures.astro";
+import { measures } from "../../lib/measures-data.js";
 import { readJson } from "../../lib/data.js";
 ---
 <Page topic="alternatives">
-  <AltMeasures file={readJson("pce_alternatives.json")} tree={readJson("pce_breakdown.json")} release={readJson("release.json")} />
+  <AltMeasures {...measures()} tree={readJson("pce_breakdown.json")} release={readJson("release.json")} />
 </Page>

@@ -16,7 +16,8 @@ def test_every_source_is_cleared_credited_and_off_fred():
     for spec in SOURCES["external"]:
         licence = SOURCES["licences"][spec["licence"]]
         assert licence["status"] == "confirmed" and licence["attribution"] and licence["url"] and licence["checked"]
-        assert "stlouisfed" not in spec["url"] and "fred" not in spec["url"].lower()
+        text = json.dumps(spec).lower()
+        assert "stlouisfed" not in text and "fred." not in text and "/fred" not in text
         assert spec["publisher"]
 
 
@@ -80,7 +81,7 @@ def test_each_source_parses_into_months():
         assert series, spec["id"]
         for key, months in series.items():
             assert all(len(m) == 7 and m[4] == "-" for m in months), key
-            assert all(set(r) <= {"3m", "6m", "yy", "value"} for r in months.values()), key
+            assert all(set(r) <= {"3m", "6m", "yy", "value", "preliminary"} for r in months.values()), key
 
 
 @pytest.mark.skipif(not raw_ready(), reason="no Bank or Treasury files on disk")
@@ -99,10 +100,51 @@ def test_our_measures_do_not_change_with_the_outside_series():
     for rid, latest in ours.items():
         assert theirs[rid]["latest"] == latest, rid
     added = [r for r in theirs.values() if r.get("credit")]
-    assert len(added) == 22 and all(r["average"] is None for r in added)
+    assert len(added) == 87 and all(r["average"] is None for r in added)
 
 
 def test_a_month_of_daily_data_is_to_date_until_its_last_weekday():
     assert ext.to_date("2026-12-21") is True   # Monday; weekdays remain in December
     assert ext.to_date("2026-10-30") is False  # Friday 30 October: no weekday left
     assert ext.to_date(None) is False
+
+
+def test_michigan_marks_a_preliminary_month_and_only_that_month():
+    monthly = b"Month,Year,1,5\nNovember,2026,3.6,3.3\nDecember,2026,3.4,3.1\n"
+    page = "<h2>{} Results for December 2026</h2>"
+    current = b"x,y,1,5\nDecember,2026(P),3.4,3.1\n"
+    early = ex.michigan({"monthly": monthly, "current": current, "home": page.format("Preliminary").encode()})
+    assert early["mich_1y"]["2026-12"] == {"value": 3.4, "preliminary": 1}
+    assert early["mich_5y"]["2026-11"] == {"value": 3.3}
+    final = ex.michigan({"monthly": monthly, "current": b"x,y,1,5\nDecember,2026,3.5,3.2\n", "home": page.format("Final").encode()})
+    assert "preliminary" not in final["mich_1y"]["2026-12"]
+    with pytest.raises(ex.FetchError):
+        ex.michigan({"monthly": monthly, "current": current, "home": b"<p>new page</p>"})
+
+
+def test_fed_projections_are_the_medians_by_year_from_the_meeting():
+    def table(head):
+        cells = lambda row, tag: "<tr>" + "".join(f"<{tag}>{c}</{tag}>" for c in row) + "</tr>"  # noqa: E731
+        return ("<table>" + cells(["Variable", head, "Range"], "th") + cells(["2026", "2027", "Longer run", "2026", "2027", "Longer run"], "th")
+                + cells(["PCE inflation", "3.7", "2.4", "2.0", "9", "9", "9"], "td") + cells(["Core PCE inflation4", "3.3", "2.7", "", "9", "9", ""], "td") + "</table>").encode()
+    assert ex.fomc_table(table("Median1"), "20261209") == {"fomc_pce_y0": 3.7, "fomc_pce_y1": 2.4, "fomc_pce_long": 2.0, "fomc_core_y0": 3.3, "fomc_core_y1": 2.7}
+    with pytest.raises(ex.FetchError):
+        ex.fomc_table(table("Central tendency"), "20261209")
+
+
+def test_a_source_not_offered_as_a_file_is_only_in_the_display_only_export():
+    from pipeline.archive import kept_back
+    assert kept_back(SOURCES) == {"philly_spf"}
+    folder = config.PROCESSED_DIR
+    held = json.loads((folder / "display_only.json").read_text())
+    assert set(held["history"]) == {"spf_cpi_1y", "spf_cpi_10y", "spf_pce_q", "spf_core_q", "spf_pce_10y"}
+    assert set(held["sources"]) == {"philly_spf"} and "Not offered as a download" in held["notice"]
+    for name in ("external.json", "pce_alternatives_history.json", "pce_alternatives.csv"):
+        text = (folder / name).read_text()
+        assert "spf_" not in text and "Professional Forecasters" not in text, name
+
+
+def test_a_quarterly_survey_is_never_spread_over_months():
+    import pandas as pd
+    frame = pd.DataFrame([["Date", "Mean"], ["2026.3", "3.3"], ["2026.4", "3.5"], ["note", "x"]])
+    assert ex._quarters(frame, 1, 0, 1, 1) == {"2026-07": {"value": 3.3}, "2026-10": {"value": 3.5}}

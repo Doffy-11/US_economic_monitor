@@ -6,6 +6,7 @@ import test from "node:test";
 import { bankSeries } from "../src/lib/bank-data.js";
 import { monthly } from "../src/lib/bank-series.js";
 import { catalog } from "../src/lib/builder-data.js";
+import { measures } from "../src/lib/measures-data.js";
 import { readJson } from "../src/lib/data.js";
 import * as expect from "../src/lib/expect-view.js";
 import * as parts from "../src/lib/parts-view.js";
@@ -51,7 +52,7 @@ test("stacked pieces: above zero go up, below zero go down, and a missing part d
 });
 
 test("Bank and Treasury series are drawn exactly as stored, each with its credit", () => {
-  const ids = [...supply.ids("headline"), ...supply.ids("core"), ...supply.CYCLICAL, ...expect.CHARTS.flatMap((c) => c.ids)];
+  const ids = [...supply.ids("headline"), ...supply.ids("core"), ...supply.CYCLICAL];
   const history = readJson("pce_alternatives_history.json");
   const data = bankSeries(ids);
   for (const id of ids) {
@@ -62,13 +63,40 @@ test("Bank and Treasury series are drawn exactly as stored, each with its credit
   assert.ok(external.sources);
 });
 
-test("expectations are never mixed: each chart has one kind of series, and firms are not called inflation", () => {
-  const all = expect.CHARTS.flatMap((c) => c.ids);
-  assert.equal(new Set(all).size, all.length);
-  assert.deepEqual(expect.CHARTS.map((c) => c.ids.length), [3, 1, 3]);
-  assert.match(expect.CHARTS[1].note, /not expected inflation/);
-  assert.doesNotMatch(expect.CHARTS[1].title, /inflation/);
-  assert.match(expect.CHARTS[2].note, /risk and liquidity premiums/);
+const { file: measuresFile } = measures();
+const byId = Object.fromEntries(measuresFile.groups.flatMap((g) => g.rows).map((r) => [r.id, r]));
+const latest = byId.fomc_pce_y1.as_of;
+const charts = expect.everyView().filter((s) => s.who !== "overview").map((s) => ({ s, c: expect.chart(s, latest) }));
+const drawn = () => [...new Set(charts.flatMap(({ c }) => c.lines.map(([id]) => id)))];
+
+test("expectations: every measure of the group is in a view, and percent never meets an index", () => {
+  const listed = measuresFile.groups.filter((g) => g.id.startsWith("expect_")).flatMap((g) => g.rows.map((r) => r.id));
+  assert.equal(listed.length, 72);
+  assert.deepEqual(drawn().sort(), [...listed].sort());
+  for (const { c } of charts) {
+    assert.equal(new Set(c.lines.map(([id]) => byId[id].unit_label)).size, 1, c.title);
+    assert.equal(Boolean(c.index), byId[c.lines[0][0]].unit_label === "index", c.title);
+    assert.ok(c.lines.length <= 6 && c.note.length > 40, c.title);
+  }
+  const note = (who, more = {}) => expect.chart({ ...expect.DEFAULTS, who, ...more }, latest).note;
+  assert.match(note("businesses"), /not inflation/);
+  assert.match(note("businesses", { firms: "index" }), /not a rate of inflation/);
+  assert.match(note("markets"), /risk and liquidity premiums/);
+});
+
+test("expectations Overview: the latest published values, no past change, no index, no forecast of one quarter", () => {
+  const o = expect.overview(byId);
+  const rows = o.groups.flatMap((g) => g.rows);
+  assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
+  for (const r of rows) {
+    assert.equal(r.value, byId[r.id].rate.yy, r.id);
+    assert.ok(r.value >= o.low && r.value <= o.high && r.month === byId[r.id].as_of, r.id);
+    assert.doesNotMatch(r.id, /_past$|_now$|_q$/);
+    assert.notEqual(byId[r.id].unit_label, "index");
+  }
+  const table = expect.overviewTable(o);
+  assert.equal(table.rows.length, rows.length - 3);
+  assert.doesNotMatch(JSON.stringify(table), /Philadelphia/);
 });
 
 test("supply and demand: the gap the page states covers every month, headline and core", () => {
@@ -88,7 +116,6 @@ test("supply and demand: the gap the page states covers every month, headline an
 test("the links to Build a chart name series that it has, at rates they have", () => {
   const known = new Map(catalog().map((e) => [e.id, e]));
   for (const s of options) for (const id of parts.BUILDER[s.index]) assert.equal(known.get(id)?.rates[s.rate], null, `${id} ${s.rate}`);
-  for (const id of [...supply.ids("headline"), ...supply.ids("core"), ...all()]) assert.equal(known.get(id)?.rates.val, null, id);
+  for (const id of [...supply.ids("headline"), ...supply.ids("core"), ...drawn()]) assert.equal(known.get(id)?.rates.val, null, id);
   for (const id of supply.CYCLICAL) assert.equal(known.get(id)?.rates.yy, null, id);
-  function all() { return expect.CHARTS.flatMap((c) => c.ids); }
 });

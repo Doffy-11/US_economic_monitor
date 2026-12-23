@@ -79,6 +79,9 @@ Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.brow
 | Standard | Check |
 | --- | --- |
 | A series is shown only with a confirmed license and its credit in `config/sources.yaml` | V |
+| A source that may be shown but not offered as a file (`download: false`) is in no CSV, no file the site serves and no raw release archive; a note beside the download says so | P, T |
+| A quarterly or yearly source is drawn at its own dates; no month is filled in, and an empty month says how often it is published | P |
+| Percent and index values are never on one chart, and an index is left out when sorting by a rate | P |
 | No data from FRED | T |
 | API keys never in code, config, logs or output | by hand, before each commit |
 

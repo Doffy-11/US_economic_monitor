@@ -2,10 +2,15 @@ PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 # REFRESH=1 downloads again even if today's copy exists (use it after a release).
 REFRESH ?=
 
-.PHONY: update test validate archive site preview
+.PHONY: update outside test validate archive site preview
 
 update:
 	$(PYTHON) -m pipeline.run update $(if $(REFRESH),--refresh)
+
+# Outside sources alone (Banks, the Board, Michigan, the Treasury), without a BLS or BEA download:
+# make outside ONLY="michigan richmond"
+outside:
+	$(PYTHON) -m pipeline.run outside $(ONLY)
 
 test:
 	$(PYTHON) -m pytest -q

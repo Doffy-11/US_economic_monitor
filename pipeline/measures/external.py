@@ -2,7 +2,7 @@
 fails (docs/METHODS.md, "Federal Reserve Bank and Treasury series").
 
 collect() parses each source's latest files. A source that cannot be read keeps the series of
-the last export (data/processed/external.json), marked "stale" with the date it was retrieved
+the last export (data/processed/external.json, display_only.json), marked "stale" with the date it was retrieved
 and the problem; one never read before is "missing". Nothing here enters our own calculations.
 """
 
@@ -13,10 +13,15 @@ from pipeline.fetch import external as ex
 from pipeline.fetch.common import FetchError
 
 
-def collect(sources: dict, root: Path, previous: Path) -> dict:
+def collect(sources: dict, root: Path, *previous: Path) -> dict:
     """{"sources": {id: {licence, page, retrieved, status, problem, series}},
         "series": {series id: {"source": id, "months": {month: {key: value}}}}}"""
-    before = json.loads(previous.read_text()) if previous.exists() else {"sources": {}, "series": {}}
+    before: dict = {"sources": {}, "series": {}}
+    for path in previous:  # the exported series, and those shown but never offered as a file
+        if path.exists():
+            last = json.loads(path.read_text())
+            before["sources"].update(last["sources"])
+            before["series"].update(last["series"])
     out: dict = {"sources": {}, "series": {}}
     for spec in sources.get("external", []):
         base = {"licence": spec["licence"], "page": spec["page"], "publisher": spec["publisher"]}

@@ -85,7 +85,7 @@ test("closing a main group remembers its subheadings; the address keeps the stat
   await page.bringToFront();
   await page.click("#alt-open-all");
   assert.equal(await param(page, "alt-open"), "all");
-  assert.equal((await shownRows(page)).length, 101);
+  assert.equal((await shownRows(page)).length, 166);
   await page.click("#alt-close-all");
   assert.equal(await page.evaluate(() => location.search), "");
   assert.deepEqual(await shownRows(page), KEY_ROWS);
@@ -125,7 +125,19 @@ test("search opens the groups with a match; sorting covers every measure", async
   await page.$eval("#alt-find", (e) => { e.value = ""; e.dispatchEvent(new Event("input", { bubbles: true })); });
   assert.deepEqual(await shownRows(page), KEY_ROWS);
   await page.click('#alt-table .sort[value="yy"]');
-  assert.equal((await shownRows(page)).length, 101);
+  assert.equal((await shownRows(page)).length, 149); // the 17 index measures are not rates;
+  await page.close();
+});
+
+test("on phones 'Back to grouped order' shows only once the table is sorted", async () => {
+  const page = await open();
+  await page.setViewport({ width: 390, height: 800 });
+  const seen = () => page.$eval("#alt-grouped", (e) => e.getClientRects().length > 0);
+  assert.equal(await seen(), false);
+  await page.$eval('#alt-table .sort[value="yy"]', (b) => b.click());
+  assert.equal(await seen(), true);
+  await page.click("#alt-grouped");
+  assert.equal(await seen(), false);
   await page.close();
 });
 

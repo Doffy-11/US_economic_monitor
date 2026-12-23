@@ -229,6 +229,35 @@ for (const name of wanted) {
         }
       });
 
+      await step("Inflation expectations: every view draws, its settings and address agree, and the survey not offered as a file has no CSV", async () => {
+        const page = await open("expectations/");
+        assert.ok(!(await page.isVisible("#expect-dates")) && (await page.isVisible("#expect-overview")) && (await page.isVisible("#expect-nofile")));
+        const pick = (key, value) => page.selectOption(`#expect-settings select[name="${key}"]`, value);
+        const drawnAs = async (title) => {
+          await page.waitForFunction((t) => document.querySelector("#expect-chart .figure-title").textContent.includes(t) && document.querySelector("#expect-chart .plot svg"), title);
+          return (await page.textContent("#expect-note")).length > 40;
+        };
+        for (const [set, title] of [[[["who", "households"]], "one year ahead"], [[["house", "long"]], "3 to 10 years"], [[["house", "items"]], "by item"], [[["house", "people"]], "by age"], [[["people", "income"]], "by income"],
+          [[["who", "businesses"]], "unit costs"], [[["firms", "prices"]], "by manufacturers"], [[["sector", "svc"]], "non-manufacturers"], [[["firms", "index"]], "New York manufacturers"], [[["survey", "tssos"]], "Texas service firms"],
+          [[["who", "forecasters"]], "Professional forecasters"], [[["pros", "core"]], "core PCE"], [[["who", "models"]], "Cleveland Fed model"], [[["model", "cie"]], "Common Inflation"], [[["who", "markets"]], "breakeven"]]) {
+          for (const [k, v] of set) await pick(k, v);
+          assert.ok(await drawnAs(title), title);
+          const spf = title === "Professional forecasters";
+          assert.equal(await page.isVisible("#expect-csv"), !spf, title);
+          assert.equal(await page.isVisible("#expect-nofile"), spf, title);
+          const again = await open(page.url().slice(BASE.length));
+          assert.equal(await again.textContent("#expect-chart .figure-title"), await page.textContent("#expect-chart .figure-title"));
+          await done(again);
+        }
+        await pick("who", "overview");
+        assert.ok(await page.isVisible("#expect-overview"));
+        assert.equal(new URL(page.url()).search, "");
+        await done(page);
+        const old = await open("expectations/?expect-range=1y");
+        assert.match(await old.textContent("#expect-chart .figure-title"), /^Households/);
+        await done(old);
+      });
+
       await step("dates with no value of a series: the page says so, and the other charts stay", async () => {
         for (const path of ["expectations/?expect-range=2003-01_2004-01", "supply-and-demand/?supply-range=1960-01_1961-01", "supply-and-demand/?supply-range=1y", "expectations/?expect-range=1y"]) {
           const page = await open(path);
@@ -236,7 +265,7 @@ for (const name of wanted) {
           await page.selectOption('.dates select[data-end="from"]', from);
           await page.selectOption('.dates select[data-end="to"]', { index: (await page.$$('.dates select[data-end="to"] option')).length - 1 });
           const plots = await page.$$eval("main .plot", (x) => x.map((p) => (p.querySelector("svg") ? "drawn" : p.textContent)));
-          assert.ok(plots.length > 1 && plots.every((p) => p === "drawn" || /No value published/.test(p)), `${path}: ${plots}`);
+          assert.ok(plots.length > (path.startsWith("expect") ? 0 : 1) && plots.every((p) => p === "drawn" || /No value published/.test(p)), `${path}: ${plots}`);
           await done(page);
         }
       });

@@ -38,11 +38,13 @@ export const UNITS = {
   mm: { title: "Monthly changes", unit: "Percent, m/m, not annualized", suffix: "%" },
   idx: { title: "Price indexes", unit: "Index", suffix: "" },
   households: { title: "Households: expected inflation" },
-  cost: { title: "Expected growth in unit costs, not inflation", unit: "Percent over the next 12 months", suffix: "%" },
+  cost: { title: "Expected growth in unit costs, not inflation", unit: "Percent a year", suffix: "%" },
+  own: { title: "Firms’ own prices paid and received", unit: "Percent over 12 months", suffix: "%" },
   markets: { title: "Bond markets: breakeven inflation" },
   share: { title: "Shares", unit: "Percent of spending or of categories", suffix: "%" },
   pp: { title: "Contributions", unit: "Percentage points", suffix: " pp" },
   points: { title: "Indexes of shocks", unit: "Index value", suffix: "" },
+  diffusion: { title: "Prices paid and received, index", unit: "Index: percent of firms reporting a rise less percent reporting a fall", suffix: "" },
 };
 export const unitOf = (entry, key) => (key === "mm" || key === "idx" ? key : entry.unit);
 
@@ -101,7 +103,7 @@ export function options(entry, freq) {
     if (freq === "q" && !why && entry.rates.qq) why = entry.rates.qq;
     return { key, label: entry.quarterly && freq !== "q" && QUARTER_RATES[key] ? QUARTER_RATES[key] : RATES[key], why };
   });
-  if (entry.rates.val === null) out.unshift({ key: "val", label: levelName(entry), why: freq === "q" ? "monthly series, not averaged" : null });
+  if (entry.rates.val === null) out.unshift({ key: "val", label: levelName(entry), why: freq !== "q" ? null : entry.published ? "shown at its own dates, under Monthly" : "monthly series, not averaged" });
   return out;
 }
 /** Whether a series has a line in this view: Bank series and shares have no quarterly values. */
@@ -177,6 +179,8 @@ export function points(entry, file, key, freq, base) {
   if (!drawable(entry, key, freq)) return [];
   if (freq === "q") return key === "idx" ? rebase(quarters(file.q_level), quarterOf(base)) : quarters(key === "qq" ? file.qq : file.q_yy);
   const rows = key === "idx" ? rebase(list(file.level_from, file.level), entry.quarterly ? quarterEnd(quarterOf(base)) : base) : list(file.from, file[key]);
+  // a quarterly or yearly survey has values at its own dates: the months between are not gaps
+  if (entry.published) return rows.filter((r) => r.value !== null);
   // a quarterly series has one value a quarter: the months between are not gaps
   return entry.quarterly ? rows.filter((r) => /-(03|06|09|12)$/.test(r.month)).map((r) => ({ ...r, key: quarterOf(r.month) })) : rows;
 }
@@ -213,7 +217,7 @@ export function title(chart) {
 
 export function subtitle(chart, s, span) {
   const unit = chart.unit === "idx" ? `Index, ${s.freq === "q" ? quarterName(quarterOf(s.base)) : month(s.base)} = 100` : `${UNITS[chart.unit].unit}${chart.lines.every((l) => l.rate === "val" && l.entry.own && l.unit !== "share") ? ", our calculation" : ""}`;
-  return `${unit}, ${s.freq === "q" ? "quarterly" : "monthly"}, ${month(span.from)} to ${month(span.to)}.`;
+  return `${unit}, ${s.freq === "q" ? "quarterly" : chart.lines.every((l) => l.entry.published) ? "at each source’s own dates" : "monthly"}, ${month(span.from)} to ${month(span.to)}.`;
 }
 
 /** Whether, and where, the 2% line is drawn: on yearly rates, and on m/m at the monthly pace of
@@ -227,7 +231,7 @@ export function sources(entries) {
   const out = new Map();
   for (const e of entries) {
     const key = e.credit ?? e.origin;
-    if (!out.has(key)) out.set(key, { text: e.origin, anchor: e.anchor, credit: e.credit ?? null, retrieved: e.retrieved ?? null, stale: Boolean(e.stale), names: [] });
+    if (!out.has(key)) out.set(key, { text: e.origin, anchor: e.anchor, credit: e.credit ?? null, page: e.page ?? null, retrieved: e.retrieved ?? null, stale: Boolean(e.stale), names: [] });
     out.get(key).names.push(e.name);
   }
   return [...out.values()];
@@ -239,7 +243,11 @@ export const sourceText = (s) => `${s.names.join("; ")}: ${creditText(s) || `${s
 
 /* ---- CSV: exactly the lines and periods shown ---- */
 
-export function table(lines, freq, span) {
+/** The lines a file may hold: a series shown but not offered as a download is left out. */
+export const inFiles = (lines) => lines.filter((l) => l.entry.download !== false);
+
+export function table(all, freq, span) {
+  const lines = inFiles(all);
   const keys = [...new Set(lines.flatMap((l) => l.points.map((p) => p.month)))].filter((m) => m >= span.from && m <= span.to).sort();
   const at = lines.map((l) => new Map(l.points.map((p) => [p.month, p.value])));
   const entries = [...new Map(lines.map((l) => [l.entry.id, l.entry])).values()];
@@ -254,7 +262,7 @@ export const unitLabel = (entry, key, freq, base) => {
   const unit = unitOf(entry, key);
   if (unit === "idx") return `index, ${freq === "q" ? quarterName(quarterOf(base)) : month(base)} = 100`;
   if (key === "val" && entry.own && unit !== "share") return "level, our calculation, %";
-  return key === "val" ? { pct: "%", cost: "unit costs, %", share: "share, %", pp: "pp", points: "index" }[unit] : `${rateLabel(entry, key, freq)}, %`;
+  return key === "val" ? { pct: "%", cost: "unit costs, %", own: "own prices, %", diffusion: "index", share: "share, %", pp: "pp", points: "index" }[unit] : `${rateLabel(entry, key, freq)}, %`;
 };
 
 /* ---- Search ---- */
@@ -268,7 +276,7 @@ export const WORDS = {
   doctor: ["physician"], doctors: ["physician"], hospital: ["hospital"], medicine: ["drugs", "pharmaceutical", "prescription"], drugs: ["pharmaceutical", "prescription"], medical: ["health"],
   airfare: ["air passenger", "air transportation"], airfares: ["air passenger", "air transportation"], flights: ["airfare", "air passenger"],
   restaurants: ["meals", "food away"], restaurant: ["meals", "food away"], phone: ["telephone", "cellular", "telecommunication"],
-  tips: ["breakeven"], bond: ["breakeven"], bonds: ["breakeven"], markets: ["breakeven", "market"], households: ["expected inflation"], survey: ["expected"],
+  tips: ["breakeven"], bond: ["breakeven"], bonds: ["breakeven"], markets: ["breakeven", "market"], households: ["expected inflation"], survey: ["expected"], forecasters: ["forecasters"], fomc: ["fed officials"], ceo: ["ceos"], ceos: ["ceos"], tuition: ["college"],
   school: ["education"], college: ["higher education"], power: ["electricity"], clothes: ["clothing"], booze: ["alcoholic"], wholesale: ["ppi"], deflator: ["gdp price", "domestic purchases"],
   widespread: ["at or above"], breadth: ["at or above"], tariff: ["import"], tariffs: ["import"],
 };

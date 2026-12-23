@@ -4,6 +4,7 @@
 import { origin } from "./alternatives-view.js";
 import { shortNames } from "./chart-labels.js";
 import { readJson } from "./data.js";
+import { measures as allMeasures } from "./measures-data.js";
 
 const MONTHLY = ["mm", "3m", "6m", "yy"];
 const WHY = {
@@ -17,7 +18,9 @@ const WHY = {
   ownQuarter: "no quarterly index",
 };
 // expected inflation comes from two kinds of source, which never share a chart (docs/DECISIONS.md)
-const EXPECTS = { ny_sce: "households", treasury_yields: "markets" };
+const EXPECTS = { ny_sce: "households", michigan: "households", treasury_yields: "markets" };
+// firms' own costs and prices are not inflation: each kind has its own chart
+const OWN_PRICES = { atlanta_bie: "cost", richmond: "own" };
 const UNITS = { "%": "pct", pp: "pp", index: "points" };
 const TAG = { pce: "PCE", cpi: "CPI", ppi: "PPI" };
 
@@ -29,7 +32,7 @@ const named = (name, section) => (!TAG[section] || name.includes(TAG[section]) |
 let cache = null;
 function build() {
   if (cache) return cache;
-  const measures = readJson("pce_alternatives.json");
+  const { file: measures, held } = allMeasures();
   const measuresHistory = readJson("pce_alternatives_history.json");
   const tree = readJson("pce_breakdown.json");
   const treeHistory = readJson("pce_breakdown_history.json");
@@ -58,11 +61,12 @@ function build() {
     const keep = months.map((_, i) => MONTHLY.some((k) => (history[k]?.[i] ?? null) !== null));
     const [a, b] = [keep.indexOf(true), keep.lastIndexOf(true)];
     file.from = months[a];
-    if (kind === "level") file.val = history.yy.slice(a, b + 1);
+    if (kind === "level") file.val = [...history.yy.slice(a, b + 1)];
     else for (const k of MONTHLY) if (rates[k] === null) file[k] = history[k].slice(a, b + 1);
     if (more) Object.assign(file, { level_from: more.from, level: more.level, q_from: more.q_from, q_level: more.q_level, qq: more.qq, q_yy: more.yy });
-    files[entry.id] = file;
-    catalog.push({ ...entry, first: months[a], last: months[b], rates });
+    // a series that is in no file: the page carries its values
+    if (entry.download !== false) files[entry.id] = file;
+    catalog.push({ ...entry, first: months[a], last: months[b], rates, ...(entry.download === false ? { data: file } : {}) });
   };
 
   const only = (g) => measures.groups.filter((x) => x.section === g.section).length === 1;
@@ -75,12 +79,13 @@ function build() {
         id: r.id, name: HEADLINE[r.id] ?? named(r.name, g.section), group: only(g) ? measures.sections[g.section] : `${measures.sections[g.section]}: ${g.label}`, explain: r.explain,
         words: [row?.bea, row?.official, row?.name].filter(Boolean).join(" "), family: r.family, quarterly: r.frequency === "quarterly" || undefined,
         // what the values are, so that only like is drawn with like
-        unit: r.unit === "share" ? "share" : r.publisher === "atlanta_bie" ? "cost" : r.unit === "level" ? UNITS[r.unit_label] : "pct",
+        unit: r.unit === "share" ? "share" : OWN_PRICES[r.publisher] ? OWN_PRICES[r.publisher] : r.index ? "diffusion" : r.unit === "level" ? UNITS[r.unit_label] : "pct",
         expects: r.unit === "level" ? EXPECTS[r.publisher] : undefined,
         own: (kind === "level" && from.text.startsWith("Our calculation")) || undefined, digits: r.unit === "level" ? r.digits : undefined, bank: r.publisher ? true : undefined,
         source: r.source, origin: from.text, anchor: from.anchor, credit: r.credit, retrieved: r.credit ? r.retrieved : undefined,
         stale: r.status === "stale" || undefined, to_date: r.to_date ? r.through : undefined,
-      }, measuresHistory.rows[r.id], measuresHistory.months, kind);
+        page: r.page, published: r.published, preliminary: r.preliminary || undefined, download: r.download,
+      }, measuresHistory.rows[r.id] ?? { yy: measuresHistory.months.map((m) => held[r.id][m] ?? null) }, measuresHistory.months, kind);
     }
   }
   for (const r of tree.rows) {

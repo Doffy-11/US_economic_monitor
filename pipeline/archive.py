@@ -28,12 +28,20 @@ def read_manifest(path: Path) -> dict[str, dict]:
         return {row["file"]: row for row in csv.DictReader(handle)}
 
 
-def build(raw: Path, manifest: Path, out: Path, name: str) -> Path | None:
+def kept_back(sources: dict) -> set[str]:
+    """Outside sources whose licence says `download: false`: a release archive is public, so their
+    files stay out of it."""
+    return {s["id"] for s in sources.get("external", []) if not sources["licences"][s["licence"]].get("download", True)}
+
+
+def build(raw: Path, manifest: Path, out: Path, name: str, held: frozenset | set = frozenset()) -> Path | None:
     known, new = read_manifest(manifest), []
     # BLS and BEA responses (.json, with a .meta sidecar) and the Bank and Treasury files as received
     for path in sorted(p for p in raw.glob("*/*/*") if p.is_file() and p.suffix != ".meta" and not p.name.startswith(".")):
         relative = path.relative_to(raw).as_posix()
         source, day, _ = relative.split("/")
+        if source in held:
+            continue
         digest = sha256(path)
         if relative in known:
             if known[relative]["sha256"] != digest:
@@ -56,5 +64,5 @@ def build(raw: Path, manifest: Path, out: Path, name: str) -> Path | None:
 
 if __name__ == "__main__":
     tag = sys.argv[1] if len(sys.argv) > 1 else f"raw-{datetime.now(UTC):%Y-%m-%dT%H%M%SZ}"
-    made = build(config.RAW_DIR, config.MANIFEST, config.ARCHIVE_DIR, tag)
+    made = build(config.RAW_DIR, config.MANIFEST, config.ARCHIVE_DIR, tag, kept_back(config.load("sources")))
     print(made.relative_to(config.ROOT) if made else "nothing new to archive")

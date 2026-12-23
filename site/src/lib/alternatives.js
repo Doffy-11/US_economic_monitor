@@ -94,7 +94,7 @@ const firstMonth = (id) => {
 };
 const needHistory = () => {
   if (history) return false;
-  load("pce-alternatives-history.json").then((h) => { history = h; draw(); }, () => showFailed(byId("alt-count"), draw, "the months"));
+  load("pce-alternatives-history.json").then((h) => { history = alt.withHeld(h, data.held); draw(); }, () => showFailed(byId("alt-count"), draw, "the months"));
   return true;
 };
 const QUARTER_TAGS = {
@@ -164,7 +164,8 @@ function draw() {
   // a level (expectation, index, contribution) shows its own units; a rate is a percent. By
   // month shows numbers only: the units are next to the name.
   const number = (r, v, k) => (r.unit === "level" ? rate(v, r.digits ?? 1) : fmt(v, k));
-  const text = (r, v, k) => (r.unit === "level" ? `${number(r, v, k)}${r.unit_label === "%" ? "%" : ` ${r.unit_label}`}` : number(r, v, k));
+  // "index" goes under its value, as a tag: beside it, it made the table wider than its box
+  const text = (r, v, k) => (r.unit === "level" ? `${number(r, v, k)}${r.unit_label === "%" ? "%" : r.unit_label === "index" ? "" : ` ${r.unit_label}`}` : number(r, v, k));
   const cell = (r, m, k, v, cls) => el("td", { class: cls }, v === null || v === undefined ? note(r, m, k) : months ? number(r, v, k) : text(r, v, k));
   head(months, period);
   const body = [];
@@ -208,11 +209,11 @@ function draw() {
       for (const k of KEYS) {
         const td = cell(r, at, k, r.rate[k], `num${k === "mm" ? " wide" : ""}${k === state.sort ? " sorted" : ""}`);
         // quarterly rows: the 3m and 6m columns hold quarterly rates, labeled in the cell
-        const tag = r.frequency === "quarterly" && r.rate[k] !== null ? QUARTER_TAGS[k] : null;
+        const tag = r.rate[k] === null ? null : r.frequency === "quarterly" ? QUARTER_TAGS[k] : r.unit === "level" && r.unit_label === "index" ? { title: "An index, not a rate", text: "index" } : null;
         if (tag) td.append(el("span", { class: "qtag", title: tag.title, text: tag.text }));
         tr.append(td);
       }
-      if (state.month === "latest") tr.append(el("td", { class: "num muted", text: r.as_of ? `${r.frequency === "quarterly" ? alt.quarterLabel(r.as_of) : shortMonth(r.as_of)}${r.to_date ? ", to date" : ""}` : "–" }));
+      if (state.month === "latest") tr.append(el("td", { class: "num muted", text: r.as_of ? `${r.frequency === "quarterly" ? alt.quarterLabel(r.as_of) : shortMonth(r.as_of)}${r.to_date ? ", to date" : r.preliminary ? ", preliminary" : ""}` : "–" }));
     }
     if (state.avg === "on") tr.append(el("td", { class: `num muted${months ? " month" : " wide"}`, text: fmt(r.average) }));
     body.push(tr);
@@ -239,6 +240,9 @@ function draw() {
   const visible = lines.filter((l) => l.kind === "row").length;
   byId("alt-count").textContent = searching ? `${shown.length} of ${list.length} measures match “${state.query.trim()}”${order}.`
     : grouped ? `${list.length} measures, ${visible === list.length ? "all" : visible} shown.` : `${shown.length} measures${order}.`;
+  const left = alt.notRanked(state.sort, found);
+  if (left) byId("alt-count").textContent += ` ${left} index ${left === 1 ? "measure" : "measures"} left out: an index is not a rate.`;
+  byId("alt-nofile").hidden = !shown.some((r) => r.download === false);
   byId("alt-title").textContent = months ? `Inflation measures by month: ${alt.MONTH_RATES[key]}` : "Inflation measures: m/m, 3m ann., 6m ann. and y/y";
   byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}; other units next to the name.`
     : `Percent${state.month === "latest" ? ", each measure at its latest month" : `, ${month(state.month)}`}; other units next to the value. Choose a column heading to sort by it.`;
@@ -394,6 +398,7 @@ document.addEventListener("keydown", (e) => {
 });
 function drawPanel() {
   const row = alt.rows(data).find((r) => r.id === state.row);
+  if (!row) return; // closed while its history was loading
   // a share has y/y only; a quarterly series has no m/m (its q/q ann. is in the 3m column)
   const rateKey = row.only ?? (row.frequency === "quarterly" && state.rate === "mm" ? "3m" : state.rate);
   panelNode.hidden = false;
@@ -403,13 +408,14 @@ function drawPanel() {
   const keys = row.only ? [row.only] : KEYS;
   byId("alt-detail-facts").replaceChildren(
     // a month of daily data still running is labeled "to date", with its last day
-    el("dt", { text: row.frequency === "quarterly" ? "Latest quarter" : "Latest month" }), el("dd", { text: row.as_of ? `${row.frequency === "quarterly" ? alt.quarterLabel(row.as_of) : month(row.as_of)}${row.to_date ? `, to date (through ${row.through})` : ""}` : "–" }),
+    el("dt", { text: row.frequency === "quarterly" ? "Latest quarter" : "Latest month" }), el("dd", { text: row.as_of ? `${row.frequency === "quarterly" ? alt.quarterLabel(row.as_of) : month(row.as_of)}${row.to_date ? `, to date (through ${row.through})` : row.preliminary ? ", preliminary" : ""}` : "–" }),
     ...keys.flatMap((k) => [el("dt", { text: row.unit === "level" ? `Value (${row.unit_label})` : row.frequency === "quarterly" ? ({ "3m": "q/q ann.", "6m": "2q ann.", yy: "4q (y/y)" }[k] ?? alt.RATES[k]) : alt.RATES[k] }),
       el("dd", { text: row.rate[k] === null ? "–" : row.unit === "level" ? `${rate(row.rate[k], row.digits ?? 1)}${row.unit_label === "%" ? "%" : ` ${row.unit_label}`}` : `${fmt(row.rate[k], k)}%` })]));
   for (const b of document.querySelectorAll("#alt-rates button")) {
     b.setAttribute("aria-pressed", String(b.value === rateKey));
     b.hidden = Boolean(row.only && b.value !== row.only) || (row.frequency === "quarterly" && b.value === "mm");
   }
+  byId("alt-rates").hidden = row.unit === "level"; // a level has no rate to choose
   byId("alt-detail-compare").value = state.compare;
   byId("alt-detail-add").href = addLink(base, row.id, row.unit === "rate" ? rateKey : "val");
   // where the numbers come from, linked to the Methods section that explains them
@@ -418,11 +424,12 @@ function drawPanel() {
   byId("alt-detail-origin").href = `${base}methods/#${from.anchor}`;
   // a Bank's or Treasury's series: its credit, as its terms ask, and the date it was read
   byId("alt-detail-source").textContent = row.credit
-    ? `${row.credit}. Retrieved ${row.retrieved}${row.status === "stale" ? "; the source could not be read on the last update, so these are the last good data" : ""}. Not under this site's CC BY license.`
+    ? `${row.credit.replace(/\.$/, "")}. Retrieved ${row.retrieved}${row.status === "stale" ? "; the source could not be read on the last update, so these are the last good data" : ""}. Not under this site's CC BY license.${row.published ? ` Published ${row.published}: the line joins the values, marked with dots.` : ""}`
     : `${row.source}.`;
+  if (row.page) byId("alt-detail-source").append(" ", el("a", { href: row.page, text: "Publisher’s page" }));
   if (!history) {
     showLoading(byId("alt-detail-chart"), "the history");
-    load("pce-alternatives-history.json").then((h) => { history = h; drawPanel(); }, () => showFailed(byId("alt-detail-chart"), drawPanel, "the history"));
+    load("pce-alternatives-history.json").then((h) => { history = alt.withHeld(h, data.held); drawPanel(); }, () => showFailed(byId("alt-detail-chart"), drawPanel, "the history"));
     return;
   }
   const h = (id) => ({ months: history.months, ...history.rows[id] });
@@ -436,6 +443,8 @@ function drawPanel() {
   // the 2% line is for percent rates and expectations, not shares, indexes or contributions
   const noLine = row.unit === "share" || (row.unit === "level" && row.unit_label !== "%");
   if (noLine) Object.assign(model, { reference: null, referenceLabel: "" });
+  // a level is named and printed in its own unit, not as a y/y in percent
+  if (row.unit === "level") Object.assign(model, { title: row.name, label: "value", unit: row.unit_label === "%" ? "%" : ` ${row.unit_label}`, digits: row.digits ?? 1, dots: Boolean(row.published) });
   byId("alt-detail-note").hidden = noLine;
   drawSeries(byId("alt-detail-chart"), byId("alt-detail-key"), model);
 }

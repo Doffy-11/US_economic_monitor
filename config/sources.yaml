@@ -54,6 +54,59 @@ licences:
     checked: 2026-12-22
     attribution: "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation"
 
+  # Survey, forecast and model series for Inflation expectations, cleared 2026-12-22.
+  michigan:
+    status: confirmed
+    terms: "Written permission, email held by the owner, no conditions stated."
+    url: https://www.sca.isr.umich.edu/
+    checked: 2026-12-22
+    attribution: "Source: University of Michigan, Surveys of Consumers"
+  richmond_fed:
+    status: confirmed
+    terms: "Written permission, email held by the owner, no conditions stated. Covers the Bank's business surveys; the CFO Survey, which has two other owners, is not included."
+    url: https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about
+    checked: 2026-12-22
+    attribution: "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)"
+  cleveland_fed_sofie:
+    status: confirmed
+    terms: "Users may reproduce Federal Reserve Bank of Cleveland publications on its website without limitation as to number, for noncommercial, personal or educational purposes, with credit to the Bank (terms last updated 2022-04-13). No notice beside the data beyond a suggested citation."
+    url: https://www.clevelandfed.org/privacy
+    checked: 2026-12-22
+    attribution: "Source: Federal Reserve Bank of Cleveland, Survey of Firms' Inflation Expectations (SoFIE), https://doi.org/10.26509/frbc-sofie"
+  cleveland_fed_infexp:
+    status: confirmed
+    terms: "Same terms as above; the notice beside the data adds: licensed under Creative Commons Attribution-ShareAlike 4.0 International."
+    url: https://www.clevelandfed.org/privacy
+    checked: 2026-12-22
+    attribution: "Source: Federal Reserve Bank of Cleveland, Inflation Expectations, https://doi.org/10.26509/frbc-infexp, CC BY-SA 4.0"
+  federal_reserve_board:
+    status: confirmed
+    terms: "Unless otherwise indicated, information on the Board's website is in the public domain and may be copied and distributed without permission; cite the Board as the source. No other notice beside the projections, the Index of Common Inflation Expectations or the TIPS model."
+    url: https://www.federalreserve.gov/disclaimer.htm
+    checked: 2026-12-22
+    attribution: "Source: Board of Governors of the Federal Reserve System"
+  ny_fed_surveys:
+    status: confirmed
+    terms: "Terms of Use (last updated 2023-06-09): content, which includes data, may be downloaded, stored, copied and distributed with the Bank's notice. The two business surveys are not among the content under further use restrictions."
+    url: https://www.newyorkfed.org/privacy/termsofuse
+    checked: 2026-12-22
+    attribution: "Source: Empire State Manufacturing Survey and Business Leaders Survey. © 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org."
+  dallas_fed_surveys:
+    status: confirmed
+    terms: "Reproduction of the Bank's information and data may be made without limitation as to quantity, provided it is not distributed for the purpose of private gain and is appropriately credited to the Bank."
+    url: https://www.dallasfed.org/fed/disclaimer
+    checked: 2026-12-22
+    attribution: "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey"
+  # Shown in charts and tables, never offered as a file: left out of every CSV, of the site's data
+  # files and of the raw release archives (`download: false`).
+  philadelphia_fed:
+    status: confirmed
+    download: false
+    terms: "Site content may be used for informational, educational, and research purposes only (notice updated 2026-04-01). The owner decided on 2026-12-22 to show the survey in charts and tables, with credit and a link, for this free, educational, noncommercial site, without a download. A request for written permission is drafted in docs/permission-requests.md."
+    url: https://www.philadelphiafed.org/about-us/privacy-notice
+    checked: 2026-12-22
+    attribution: "Source: Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters"
+
 # Federal Reserve Bank data may be shown when the Bank's own terms allow non-commercial reuse
 # with credit (AGENTS.md rule 3). Each Bank gets an entry under `licences` with status, terms,
 # url, checked (the date) and attribution, and a series uses it only once status is
@@ -62,12 +115,12 @@ licences:
 # Not fetched: the terms of each source, read on 2026-12-22. A series is shown only after its
 # entry moves to `licences` with status "confirmed" (written permission where the terms need it).
 terms_checked:
-  philadelphia_fed:
-    series: ["Survey of Professional Forecasters: CPI 1 and 10 years, PCE next quarter and 10 years, core PCE next quarter"]
-    url: https://www.philadelphiafed.org/about-us/privacy-notice
+  cbo:
+    series: ["CPI and PCE price index projections"]
+    url: https://www.cbo.gov/about/copyright
     checked: 2026-12-22
-    terms: "Site content may be used for informational, educational, and research purposes only (notice updated 2026-04-01); no explicit reproduction grant or credit condition: ask before showing."
-    status: needs permission
+    terms: "Could not be read: the site refuses automated requests, for the terms and for the data."
+    status: left out
   st_louis_fed:
     series: ["Price Pressures Measure"]
     url: https://www.stlouisfed.org/about-us/legal-information
@@ -83,8 +136,7 @@ terms_checked:
 
 # Need written permission before any use: draft requests in docs/permission-requests.md (not sent).
 permission_requests:
-  - {name: "Cleveland Fed inflation expectations (1, 5 and 10 years)", publisher: Federal Reserve Bank of Cleveland}
-  - {name: "University of Michigan Surveys of Consumers: expected inflation, 1 year and 5 to 10 years", publisher: University of Michigan}
+  - {name: "The CFO Survey", publisher: "Duke University, Federal Reserve Bank of Richmond and Federal Reserve Bank of Atlanta"}
   - {name: "Zillow Observed Rent Index", publisher: Zillow}
 
 # Never fetched or displayed.
@@ -1484,5 +1536,50 @@ external:
   - {id: ny_sce, publisher: "Federal Reserve Bank of New York, Survey of Consumer Expectations", licence: ny_fed_sce, url: "https://www.newyorkfed.org/medialibrary/interactives/sce/sce/downloads/data/frbny-sce-data.xlsx", format: xlsx, page: "https://www.newyorkfed.org/microeconomics/sce"}
   - {id: atlanta_sticky, publisher: "Federal Reserve Bank of Atlanta", licence: atlanta_fed, url: "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/sticky-price/sticky-price.xlsx", format: xlsx, page: "https://www.atlantafed.org/research/inflationproject/stickyprice"}
   - {id: atlanta_bie, publisher: "Federal Reserve Bank of Atlanta", licence: atlanta_fed, url: "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/business-inflation-expectations/bie-data.xlsx", format: xlsx, page: "https://www.atlantafed.org/research/inflationproject/bie"}
+  - id: michigan
+    publisher: "University of Michigan, Surveys of Consumers"
+    licence: michigan
+    format: files
+    url: "https://www.sca.isr.umich.edu/"
+    page: "https://www.sca.isr.umich.edu/"
+    files:
+      monthly: {url: "https://www.sca.isr.umich.edu/files/tbmpx1px5.csv", format: csv}
+      current: {url: "https://www.sca.isr.umich.edu/files/tbcpx1px5.csv", format: csv}
+      home: {url: "https://www.sca.isr.umich.edu/", format: html}   # says "Preliminary" or "Final Results for ..."
+  - id: richmond
+    publisher: "Federal Reserve Bank of Richmond, Fifth District business surveys"
+    licence: richmond_fed
+    format: files
+    url: "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about"
+    page: "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about"
+    files:
+      mfg: {url: "https://www.richmondfed.org/-/media/RichmondFedOrg/region_communities/regional_data_analysis/regional_economy/surveys_of_business_conditions/manufacturing/data/mfg_historicaldata.xlsx", format: xlsx}
+      svc: {url: "https://www.richmondfed.org/-/media/RichmondFedOrg/region_communities/regional_data_analysis/regional_economy/surveys_of_business_conditions/non-manufacturing/data/nmf_historicaldata.xlsx", format: xlsx}
+  - {id: cleveland_sofie, publisher: "Federal Reserve Bank of Cleveland, Survey of Firms' Inflation Expectations", licence: cleveland_fed_sofie, url: "https://www.clevelandfed.org/-/media/files/webcharts/survey_of_firms/sofie_statistics.xlsx", format: xlsx, page: "https://www.clevelandfed.org/indicators-and-data/survey-of-firms-inflation-expectations"}
+  - {id: cleveland_infexp, publisher: "Federal Reserve Bank of Cleveland", licence: cleveland_fed_infexp, url: "https://www.clevelandfed.org/-/media/files/webcharts/inflationexpectations/inflation-expectations.xlsx", format: xlsx, page: "https://www.clevelandfed.org/indicators-and-data/inflation-expectations"}
+  - {id: ny_empire, publisher: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", licence: ny_fed_surveys, url: "https://www.newyorkfed.org/medialibrary/media/survey/empire/data/esms_seasonallyadjusted_diffusion.csv", format: csv, page: "https://www.newyorkfed.org/survey/empire/empiresurvey_overview"}
+  - {id: ny_leaders, publisher: "Federal Reserve Bank of New York, Business Leaders Survey", licence: ny_fed_surveys, url: "https://www.newyorkfed.org/medialibrary/media/survey/business_leaders/data/bls_notseasonallyadjusted_diffusion.csv", format: csv, page: "https://www.newyorkfed.org/survey/business_leaders/bls_overview"}
+  - {id: dallas_tmos, publisher: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", licence: dallas_fed_surveys, url: "https://www.dallasfed.org/~/media/Documents/research/surveys/tmos/documents/index_sa.xls", format: xls, page: "https://www.dallasfed.org/research/surveys/tmos"}
+  - {id: dallas_tssos, publisher: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", licence: dallas_fed_surveys, url: "https://www.dallasfed.org/~/media/Documents/research/surveys/tssos/documents/tssos_index_sa.xls", format: xls, page: "https://www.dallasfed.org/research/surveys/tssos"}
+  - id: philly_spf
+    publisher: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters"
+    licence: philadelphia_fed
+    format: files
+    url: "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters"
+    page: "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters"
+    files:
+      median: {url: "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/historical-data/medianLevel.xlsx", format: xlsx}
+      inflation: {url: "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/historical-data/Inflation.xlsx", format: xlsx}
+  # one page per meeting with projections. The calendar links those since 2021; `earlier` lists the
+  # others, from September 2015, the first whose table prints medians
+  - id: fomc_sep
+    publisher: "Federal Reserve Board, FOMC Summary of Economic Projections"
+    licence: federal_reserve_board
+    format: fomc
+    url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    page: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    earlier: [20150917, 20151216, 20160316, 20160615, 20160921, 20161214, 20170315, 20170614, 20170920, 20171213, 20180321, 20180613, 20180926, 20181219, 20190320, 20190619, 20190918, 20191211, 20200610, 20200916, 20201216]
+  - {id: frb_cie, publisher: "Federal Reserve Board, Index of Common Inflation Expectations", licence: federal_reserve_board, url: "https://www.federalreserve.gov/econres/notes/feds-notes/FEDS-Note-2873-cie-data.csv", format: csv, page: "https://www.federalreserve.gov/econres/notes/feds-notes/research-data-series-index-of-common-inflation-expectations-20210305.htm"}
+  - {id: frb_dkw, publisher: "Federal Reserve Board, TIPS model (D'Amico, Kim and Wei)", licence: federal_reserve_board, url: "https://www.federalreserve.gov/econres/notes/feds-notes/DKW_updates.csv", format: csv, page: "https://www.federalreserve.gov/econres/notes/feds-notes/tips-from-tips-update-and-discussions-20190521.html"}
   # one file per year and curve; past years are downloaded again once a year
   - {id: treasury_yields, publisher: "U.S. Department of the Treasury; breakevens are our calculation", licence: treasury, url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?type={type}&field_tdr_date_value={year}&page&_format=csv", format: treasury, first_year: 2007, page: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates"}

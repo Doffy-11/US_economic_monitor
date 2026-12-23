@@ -1,54 +1,19 @@
 # Permission requests (drafts, not sent)
 
-Drafted 22 December 2026 for three data sets that need written permission before the US Inflation
-Monitor may show them (AGENTS.md rule 3). Fill in the bracketed parts before sending. Record any
-answer, with its date, in `config/sources.yaml`.
+Drafted 22 December 2026 for data sets whose terms ask for written permission, or do not settle our use
+(AGENTS.md rule 3). Fill in the bracketed parts before sending. Record any answer, with its date, in
+`config/sources.yaml`. Emails, names and addresses are never kept in this repository.
 
-## Federal Reserve Bank of Cleveland: inflation expectations
+## Status
 
-To: [Cleveland Fed research or communications contact]
-Subject: Request to show the Cleveland Fed's inflation expectations on a non-commercial website
-
-Dear [name],
-
-I run the US Inflation Monitor, a free, non-commercial website that tracks US inflation from public
-BLS and BEA data and explains how each number is built
-([site address]; source code at https://github.com/Doffy-11/US_inflation_monitor).
-
-I would like to show the Federal Reserve Bank of Cleveland's estimates of expected inflation at
-1, 5 and 10 years, updated monthly, as a line chart and a table, with a CSV download of the series
-shown. Each would be credited "Source: Federal Reserve Bank of Cleveland" with a link to your page,
-and the site would say that the Bank does not endorse it. The data would be downloaded from your
-website, not from a third party, and would not be used for any commercial purpose.
-
-Could you tell me whether this use is permitted, and whether you would like a different credit line?
-
-Thank you,
-[Your name]
-[Contact address]
-
-## University of Michigan: Surveys of Consumers
-
-To: [Surveys of Consumers contact]
-Subject: Request to show expected inflation from the Surveys of Consumers on a non-commercial website
-
-Dear [name],
-
-I run the US Inflation Monitor, a free, non-commercial website that tracks US inflation from public
-BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_inflation_monitor).
-
-I would like to show the median expected change in prices over the next year and over the next
-5 to 10 years from the Surveys of Consumers, monthly, as a line chart and a table, with a CSV
-download of the values shown. They would be credited "Source: University of Michigan, Surveys of
-Consumers" with a link to your site, and the site would state that the University does not endorse
-it. No commercial use is planned.
-
-May I show these series on these terms? If permission depends on how often the site updates or how
-much history it shows, I would be glad to follow your conditions.
-
-Thank you,
-[Your name]
-[Contact address]
+| Publisher | Data | Status |
+| --- | --- | --- |
+| University of Michigan | Surveys of Consumers, expected inflation | Granted in writing; recorded 22 December 2026; no conditions stated; email held by the owner |
+| Federal Reserve Bank of Richmond | Manufacturing and non-manufacturing surveys | Granted in writing; recorded 22 December 2026; no conditions stated; email held by the owner |
+| Federal Reserve Bank of Cleveland | Expected inflation model; Survey of Firms' Inflation Expectations | No request needed: its terms allow noncommercial reproduction with credit (read 22 December 2026) |
+| Federal Reserve Bank of Philadelphia | Survey of Professional Forecasters | Draft below, for the owner to send. Shown meanwhile without a download, by the owner's decision of 22 December 2026 |
+| Duke University, Richmond Fed and Atlanta Fed | The CFO Survey | Draft below; not shown |
+| Zillow; St. Louis Fed; EIA | See below | Drafts below; not shown |
 
 ## Zillow: Zillow Observed Rent Index
 
@@ -84,12 +49,36 @@ BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_
 Your site's terms allow use for informational, educational and research purposes. I would like to
 show the median Survey of Professional Forecasters forecasts of CPI inflation over the next year
 and the next 10 years, PCE inflation for the next quarter and the next 10 years, and core PCE
-inflation for the next quarter, with each survey's date, as a table and a chart with a CSV download
-of the values shown. They would be credited "Source: Federal Reserve Bank of Philadelphia, Survey of
+inflation for the next quarter, with each survey's date, in tables and charts, and to offer a CSV
+download of the values shown. The site now shows them in charts and tables, without any download.
+They are credited "Source: Federal Reserve Bank of Philadelphia, Survey of
 Professional Forecasters" with a link to your page, downloaded from your website, and the site
 would state that the Bank does not endorse it. No commercial use is planned.
 
 May I show these series on these terms, and is there a credit line you would prefer?
+
+Thank you,
+[Your name]
+[Contact address]
+
+## Duke University, Federal Reserve Bank of Richmond and Federal Reserve Bank of Atlanta: The CFO Survey
+
+To: [The CFO Survey contact at each of the three institutions]
+Subject: Request to show price and cost expectations from The CFO Survey on a non-commercial website
+
+Dear CFO Survey team,
+
+I run the US Inflation Monitor, a free, non-commercial website that tracks US inflation from public
+BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_inflation_monitor).
+
+I would like to show the survey's results on firms' expected growth in their own prices and unit
+costs, by quarter, as a chart and a table, with a CSV download of the values shown. They would be
+credited to Duke University's Fuqua School of Business and the Federal Reserve Banks of Richmond and
+Atlanta, with a link to the survey's page, downloaded from your website, and the site would state that
+none of the three endorses it. No commercial use is planned.
+
+As the survey has three owners, may I show these series with the agreement of all three, and is there
+a credit line you would prefer?
 
 Thank you,
 [Your name]
@@ -153,7 +142,8 @@ data, credited "Source: Federal Reserve Bank of Atlanta" with a link to your pag
 
 - Sticky-price, core sticky-price, flexible-price and core flexible-price CPI (3-month annualized
   and 12-month rates), from https://www.atlantafed.org/research/inflationproject/stickyprice
-- Business Inflation Expectations: firms' mean expected unit cost growth over the next 12 months,
+- Business Inflation Expectations: firms' mean expected unit cost growth over the next 12 months and
+  over the next 5 to 10 years,
   from https://www.atlantafed.org/research/inflationproject/bie
 
 A copy of the page is at [page address]; the series are also offered there as a CSV download with

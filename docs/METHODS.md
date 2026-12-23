@@ -419,12 +419,12 @@ rates):
 - CPI services excluding shelter is derived, as BLS publishes no such index. The median and 16%
   trimmed-mean CPI follow the Cleveland Fed's method; the PCE median and trimmed mean cover all of
   PCE and follow the Dallas Fed's method (above). All four are our calculation.
-- Federal Reserve Bank and Treasury series are described in the next section.
+- Series from other publishers (Federal Reserve Banks, the Board, Michigan, Treasury) are described in the next section.
 - Main groups (PCE, CPI, producer prices, import prices, GDP prices, expectations) and their
   subheadings open and close, and all start closed. One or two key rows of each main group stay in
   view under its heading (`config/categories.yaml`, `key_rows`). Sorting covers every measure.
 
-## Federal Reserve Bank and Treasury series
+## Series from other publishers
 
 Inflation by supply and demand gives the largest gap, in any month, between the sum of the San
 Francisco Fed's three parts and BEA's y/y, rounded up to 0.1 point (`lib/supply-view.js`; added
@@ -439,14 +439,45 @@ by `pipeline/fetch/external.py`:
 - San Francisco Fed: cyclical and acyclical core PCE (y/y); supply-driven, demand-driven and
   ambiguous contributions to headline and core PCE y/y (percentage points); the Inflation Shock
   Momentum Index.
-- New York Fed: Multivariate Core Trend inflation (the estimate, not its band); Survey of Consumer
-  Expectations, median expected inflation 1, 3 and 5 years ahead.
+- New York Fed: Multivariate Core Trend inflation (the estimate, not its band); the surveys below.
 - Atlanta Fed: sticky, core sticky, flexible and core flexible CPI (3-month annualized and
-  12-month); Business Inflation Expectations, firms' mean expected unit cost growth over the next
-  12 months (converted from a fraction to percent).
+  12-month); the survey below.
 - Treasury: 5- and 10-year breakeven inflation (par nominal yield less par real yield) and the
   5-year forward, starting in 5 years, ((1 + b10)^10 / (1 + b5)^5)^(1/5) − 1, each day, then averaged over
   the month. No 1-year breakeven: the real yield curve starts at 5 years.
+
+### Expected inflation and firms' prices
+
+Added in December 2026. Definitions are those of each publisher's own files and pages.
+
+| Source | Series | Statistic and horizon | Dates |
+| --- | --- | --- | --- |
+| University of Michigan, Surveys of Consumers | expected change in prices, next year and next 5 to 10 years | median, percent a year; US households. A preliminary month is marked until the final release | monthly |
+| New York Fed, Survey of Consumer Expectations | inflation 1, 3 and 5 years ahead; price of gas, food, rent, medical care, college and homes one year ahead; inflation one year ahead by age, education and income | median; US household heads. Three and five years ahead are the 12 months that start two and four years from the survey | monthly |
+| Cleveland Fed, Survey of Firms' Inflation Expectations | CPI over the next 12 months; CPI, average of the next 5 years | mean of chief executives of US firms | quarterly from April 2018, on the quarter's first month; the 5-year question each October |
+| Atlanta Fed, Business Inflation Expectations | growth in own unit costs over the next 12 months, and per year over the next 5 to 10 years (fractions turned into percent) | mean; firms in the Sixth District. Not inflation | monthly; the longer question quarterly |
+| Richmond Fed, manufacturing and non-manufacturing surveys | prices paid and received: last 12 months, and expected over the next 12 | average percent change, not seasonally adjusted; Fifth District | monthly |
+| New York Fed, Empire State Manufacturing and Business Leaders surveys; Dallas Fed, Texas Manufacturing and Texas Service Sector Outlook surveys | prices paid (inputs) and received (selling): now, and six months ahead | index: percent of firms reporting a rise less percent reporting a fall, against the month before. Seasonally adjusted by the Bank where needed; Business Leaders prices are not | monthly |
+| Philadelphia Fed, Survey of Professional Forecasters | CPI over the next four quarters and 10 years; PCE next quarter and 10 years; core PCE next quarter | median, annualized or a yearly average | quarterly, on the quarter's middle month |
+| Federal Open Market Committee, Summary of Economic Projections | PCE and core PCE for the year of the meeting and the next three; PCE longer run (none is given for core) | median of participants, fourth quarter to fourth quarter; from September 2015 | four meetings a year; no projections in March 2020 |
+| Cleveland Fed, expected inflation model | CPI over 1, 5 and 10 years (fractions turned into percent) | model estimate | monthly |
+| Federal Reserve Board, D'Amico, Kim and Wei TIPS model | expected CPI inflation, 5 and 10 years | model estimate; the last day published in each month | monthly |
+| Federal Reserve Board, Index of Common Inflation Expectations | one index on two scales: forecasters' 10-year PCE, and Michigan's 5 to 10 years | model estimate | quarterly |
+
+- **Richmond horizon.** The Bank's data dictionary describes all its survey questions as six months
+  ahead and its price changes as annualized; its monthly releases describe the price questions as the
+  last 12 months and the next 12. The site uses the releases' wording, and the latest values of the
+  file equal those the releases print.
+- **Own dates.** A quarterly or yearly series has values at its own dates only (`published` in
+  `config/categories.yaml`). Charts mark each with a dot and join them by a line; no month is filled.
+- **Not offered as a file.** A licence with `download: false` (the Philadelphia Fed survey) is shown
+  in charts and tables but left out of every CSV, of the files the site serves and of the raw release
+  archives. Its values are exported to `data/processed/display_only.json`, which only the site's build
+  reads, and are carried inside the pages that draw them.
+- **Update.** `make outside` fetches these sources alone and recomputes from the BLS and BEA files
+  already stored; `make outside ONLY="michigan richmond"` fetches those named.
+- **Left out.** CBO's projections: its site refuses automated requests, so neither its terms nor its
+  file could be read. The CFO Survey: it has three owners, none asked yet.
 
 Rates sit in the matching columns (3m ann., 6m ann., y/y); levels (expectations, indexes,
 contributions) sit in the last column with their own units. No average or other number is derived

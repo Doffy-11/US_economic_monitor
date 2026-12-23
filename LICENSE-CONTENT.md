@@ -9,6 +9,6 @@ https://creativecommons.org/licenses/by/4.0/legalcode
 Code is under the MIT license (`LICENSE`). Data from the U.S. Bureau of Labor Statistics and
 the U.S. Bureau of Economic Analysis are public domain; please cite the agency as the source.
 
-Third-party data shown on the site (for example series published by a Federal Reserve Bank)
+Third-party data shown on the site (for example series published by a Federal Reserve Bank or the University of Michigan)
 are not covered by this license: they keep their publisher's terms, which are listed with
 their credit in `config/sources.yaml` and on the Methods page.

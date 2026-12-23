@@ -1,4 +1,5 @@
-"""Federal Reserve Bank and Treasury files, fetched from each publisher's own site (never FRED).
+"""Outside files (Federal Reserve Banks, the Board, the Treasury, the University of Michigan), fetched
+from each publisher's own site (never FRED).
 
 Each source is fetched and parsed on its own. A source that is late, missing or changed is
 reported and skipped: the export keeps its last good data, with its date, and the BLS and BEA
@@ -7,11 +8,14 @@ These series are shown as published and never enter our own calculations.
 
 parse() returns {series id: {month: {key: value}}}, keys among "3m", "6m", "yy" (rates on our
 definitions) and "value" (a level: an expectation, an index or a contribution), with "months"
-as "YYYY-MM".
+as "YYYY-MM"; "preliminary": 1 marks a value its publisher will replace. A quarterly or yearly
+source has values only at the months of its own surveys: nothing is filled in between.
 """
 
 import io
 import re
+from html import unescape
+from html.parser import HTMLParser
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -49,12 +53,18 @@ class Store:
         return path
 
 
+MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+
+
 def _month(value) -> str | None:
-    """"1988m1", "2026-11-01", 202611, a datetime: "YYYY-MM"; None for anything else."""
+    """"1988m1", "2026-11-01", 202611, "Nov-26", a datetime: "YYYY-MM"; None for anything else."""
     if isinstance(value, (datetime, pd.Timestamp)):
         return f"{value.year}-{value.month:02d}"
     text = str(value).strip()
-    for pattern in (r"^(\d{4})m(\d{1,2})$", r"^(\d{4})-(\d{2})(?:-\d{2})?", r"^(\d{4})(\d{2})$"):
+    named = re.match(r"^([A-Za-z]{3})-(\d{2})$", text)
+    if named and named.group(1).lower() in MONTHS:
+        return f"20{named.group(2)}-{MONTHS.index(named.group(1).lower()) + 1:02d}"
+    for pattern in (r"^(\d{4})m(\d{1,2})$", r"^(\d{4})-(\d{1,2})(?:-\d{1,2})?", r"^(\d{4})(\d{2})$"):
         m = re.match(pattern, text)
         if m:
             return f"{m.group(1)}-{int(m.group(2)):02d}"
@@ -129,12 +139,33 @@ def ny_mct(body: bytes) -> dict:
     return _series(f, head + 1, date_col, {("ny_mct", "value"): first + 1})
 
 
+SCE_GROUPS = {"age_u40": "Age Under 40", "age_40_60": "Age 40-60", "age_o60": "Age Over 60",
+              "edu_hs": "Education High School or Less", "edu_some": "Education Some College", "edu_ba": "Education BA or Higher",
+              "inc_u50": "Income under 50k", "inc_50_100": "Income 50-100k", "inc_o100": "Income Over 100k"}
+
+
 def ny_sce(body: bytes) -> dict:
     f = _excel(body, "Inflation expectations")
     head = next(i for i in range(10) if any("Median one-year ahead" in str(x) for x in f.iloc[i]))
-    return _series(f, head + 1, 0, {("ny_sce_1y", "value"): _column(f, head, "Median one-year ahead expected"),
-                                    ("ny_sce_3y", "value"): _column(f, head, "Median three-year ahead expected"),
-                                    ("ny_sce_5y", "value"): _column(f, head, "Median five-year ahead expected")})
+    out = _series(f, head + 1, 0, {("ny_sce_1y", "value"): _column(f, head, "Median one-year ahead expected"),
+                                   ("ny_sce_3y", "value"): _column(f, head, "Median three-year ahead expected"),
+                                   ("ny_sce_5y", "value"): _column(f, head, "Median five-year ahead expected")})
+    # one-year change in the price of single items, and of homes
+    f = _excel(body, "Commodity expectations")
+    head = next(i for i in range(10) if "Rent" in [str(x).strip() for x in f.iloc[i]])
+    out |= _series(f, head + 1, 0, {(f"ny_sce_{key}", "value"): _column(f, head, label) for key, label in
+                                    (("gas", "Gas"), ("food", "Food"), ("rent", "Rent"), ("medical", "Medical care"), ("college", "College education"))})
+    f = _excel(body, "Home price expectations")
+    head = next(i for i in range(10) if any("Median expected home price change" in str(x) for x in f.iloc[i]))
+    out |= _series(f, head + 1, 0, {("ny_sce_home", "value"): _column(f, head, "Median expected home price change")})
+    # one-year-ahead inflation by group: the first of the sheet's three blocks (then 3 and 5 years)
+    f = _excel(body, "Inflation expectations Demo")
+    head = next(i for i in range(10) if "Age Under 40" in [str(x).strip() for x in f.iloc[i]])
+    three = _column(f, head - 1, "Median three-year ahead")
+    cols = {(f"ny_sce_{key}", "value"): _column(f, head, label) for key, label in SCE_GROUPS.items()}
+    if max(cols.values()) >= three or "one-year" not in str(f.iloc[head - 1, 0]).lower():
+        raise FetchError("the blocks of the sheet by group have moved")
+    return out | _series(f, head + 1, 0, cols)
 
 
 def atlanta_sticky(body: bytes) -> dict:
@@ -154,6 +185,11 @@ def atlanta_bie(body: bytes) -> dict:
     q4 = _column(f, 1, "Projecting ahead")
     mean = _column(f, 2, "Mean", q4)
     out = _series(f, 3, 0, {("atl_bie", "value"): mean})
+    # the longer-run question, "per year over the next five to 10 years", asked once a quarter
+    f = _excel(body, "Quarterly - Long-Term Infl Exp")
+    if "five to 10 years" not in str(f.iloc[0, 0]).lower():
+        raise FetchError("the longer-run question has changed")
+    out |= _series(f, 3, 0, {("atl_bie_long", "value"): _column(f, 2, "Mean")})
     return {k: {m: {"value": r["value"] * 100} for m, r in v.items()} for k, v in out.items()}
 
 
@@ -197,14 +233,246 @@ def through(bodies: dict) -> str | None:
     return last.isoformat() if last else None
 
 
+def michigan(bodies: dict) -> dict:
+    """Median expected price change, next year and next 5 to 10 years. The monthly file has the
+    history; the current table and the home page say whether the latest month is preliminary."""
+    def read(body, first):
+        out: dict = {}
+        for row in pd.read_csv(io.BytesIO(body), header=None, dtype=str, names=range(20)).itertuples(index=False):
+            name = re.match(r"^\s*([A-Za-z]{3})[a-z]*\b(.*)$", str(row[0]))
+            year = re.match(r"^\s*(\d{4})", str(row[1]))
+            if not name or not year or name.group(1).lower() not in MONTHS:
+                continue
+            m = f"{year.group(1)}-{MONTHS.index(name.group(1).lower()) + 1:02d}"
+            prelim = "(p" in f"{row[0]} {row[1]} {row[2]}".lower()
+            values = [v for v in (_number(x) for x in row[2:]) if v is not None] if first is None else [_number(row[first]), _number(row[first + 1])]
+            for key, v in zip(("mich_1y", "mich_5y"), values):
+                if v is not None:
+                    out.setdefault(key, {})[m] = {"value": v, **({"preliminary": 1} if prelim else {})}
+        return out
+
+    out = read(bodies["monthly"], 2)
+    for key, months in read(bodies["current"], None).items():
+        for m, r in months.items():
+            if m not in out.get(key, {}) or "preliminary" in r:
+                out.setdefault(key, {})[m] = r
+    page = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", bodies["home"].decode("utf-8", "replace"))))
+    state = re.search(r"(Preliminary|Final) Results for ([A-Z][a-z]+) (\d{4})", page)
+    if not state:
+        raise FetchError("the home page no longer says whether results are preliminary")
+    if state.group(1) == "Preliminary":
+        m = f"{state.group(3)}-{MONTHS.index(state.group(2)[:3].lower()) + 1:02d}"
+        for months in out.values():
+            if m in months:
+                months[m]["preliminary"] = 1
+    return out
+
+
+def richmond(bodies: dict) -> dict:
+    """Average percent change in prices paid and received, not seasonally adjusted: over the last
+    12 months, and expected over the next 12 (the horizon each release states)."""
+    out: dict = {}
+    names = {"mfg": ("nsa_mfg_pct_chg_prcs_pd", "nsa_mfg_pct_chg_prcs_recd"), "svc": ("nsa_svc_pct_chg_prcs_pd", "nsa_svc_prcs_recd")}
+    for sector, (paid, received) in names.items():
+        f = _excel(bodies[sector], 0)
+        heads = [str(x).strip() for x in f.iloc[0]]
+        cols = {}
+        for what, name in (("paid", paid), ("received", received)):
+            for when, end in (("past", "_c"), ("next", "_e")):
+                if name + end not in heads:
+                    raise FetchError(f"column not found: {name + end!r}")
+                cols[(f"ric_{sector}_{what}_{when}", "value")] = heads.index(name + end)
+        out |= _series(f, 1, 0, cols)
+    return out
+
+
+def _quarters(frame: pd.DataFrame, start: int, date_col: int, value_col: int, month: int) -> dict:
+    """{month: {"value"}} from dates written "2026.4": a quarter's survey sits on the month of the
+    quarter in which it is taken (`month`: 1, 2 or 3)."""
+    out = {}
+    for row in frame.iloc[start:].itertuples(index=False):
+        q = re.match(r"^(\d{4})\.([1-4])0?$", str(row[date_col]).strip())
+        v = _number(row[value_col])
+        if q and v is not None:
+            out[f"{q.group(1)}-{(int(q.group(2)) - 1) * 3 + month:02d}"] = {"value": v}
+    return out
+
+
+def cleveland_sofie(body: bytes) -> dict:
+    """CEOs' mean expected CPI inflation: next 12 months (every quarter), and the average over the
+    next 5 years (each October). Surveys are taken in the first month of the quarter."""
+    out = {}
+    for key, sheet, words in (("sofie_1y", "Question_1", "over the next 12 months"), ("sofie_5y", "Question_2C", "over the next 5 years")):
+        f = _excel(body, sheet)
+        top = " ".join(str(x) for x in f.iloc[:4, 0])
+        if words not in top or "Consumer Price Index" not in top:
+            raise FetchError(f"{sheet}: the question has changed")
+        out[key] = _quarters(f, 4, 0, 1, 1)
+    return out
+
+
+def cleveland_infexp(body: bytes) -> dict:
+    """The Bank's model of expected inflation; the file has fractions."""
+    f = _excel(body, "Expected Inflation")
+    heads = [str(x).strip() for x in f.iloc[0]]
+    out = _series(f, 1, 0, {(f"cle_{n}y", "value"): heads.index(f"{n} year Expected Inflation") for n in (1, 5, 10)})
+    return {k: {m: {"value": r["value"] * 100} for m, r in v.items()} for k, v in out.items()}
+
+
+def _csv_columns(body: bytes, columns: dict) -> dict:
+    f = pd.read_csv(io.BytesIO(body), header=None, dtype=str, encoding="utf-8-sig")
+    heads = [str(x).strip() for x in f.iloc[0]]
+    missing = [c for c in columns.values() if c not in heads]
+    if missing:
+        raise FetchError(f"columns not found: {missing}")
+    return _series(f, 1, 0, {(k, "value"): heads.index(c) for k, c in columns.items()})
+
+
+def ny_empire(body: bytes) -> dict:
+    return _csv_columns(body, {"esms_paid_now": "PPCDISA", "esms_paid_next": "PPFDISA", "esms_received_now": "PRCDISA", "esms_received_next": "PRFDISA"})
+
+
+def ny_leaders(body: bytes) -> dict:
+    return _csv_columns(body, {"bls_paid_now": "PPCDINA", "bls_paid_next": "PPFDINA", "bls_received_now": "PRCDINA", "bls_received_next": "PRFDINA"})
+
+
+def _dallas_survey(body: bytes, columns: dict) -> dict:
+    f = _excel(body, 0)
+    heads = [str(x).strip() for x in f.iloc[0]]
+    missing = [c for c in columns.values() if c not in heads]
+    if missing:
+        raise FetchError(f"columns not found: {missing}")
+    return _series(f, 1, 0, {(k, "value"): heads.index(c) for k, c in columns.items()})
+
+
+def dallas_tmos(body: bytes) -> dict:
+    return _dallas_survey(body, {"tmos_paid_now": "prm", "tmos_paid_next": "fprm", "tmos_received_now": "pfg", "tmos_received_next": "fpfg"})
+
+
+def dallas_tssos(body: bytes) -> dict:
+    return _dallas_survey(body, {"tssos_paid_now": "inp", "tssos_paid_next": "finp", "tssos_received_now": "sell", "tssos_received_next": "fsell"})
+
+
+def philly_spf(bodies: dict) -> dict:
+    """Medians, on the middle month of the survey's quarter. CPI over the next year is the Bank's
+    own four-quarter figure; the next quarter's PCE and core PCE are annualized quarterly rates."""
+    out: dict = {}
+    def add(key, frame, column):
+        heads = [str(x).strip() for x in frame.iloc[0]]
+        year, quarter, col = heads.index("YEAR"), heads.index("QUARTER"), heads.index(column)
+        for row in frame.iloc[1:].itertuples(index=False):
+            v = _number(row[col])
+            if v is not None:
+                out.setdefault(key, {})[f"{int(row[year])}-{int(row[quarter]) * 3 - 1:02d}"] = {"value": v}
+    add("spf_cpi_1y", _excel(bodies["inflation"], "INFLATION"), "INFCPI1YR")
+    for key, sheet, column in (("spf_cpi_10y", "CPI10", "CPI10"), ("spf_pce_10y", "PCE10", "PCE10"), ("spf_pce_q", "PCE", "PCE3"), ("spf_core_q", "COREPCE", "COREPCE3")):
+        add(key, _excel(bodies["median"], sheet), column)
+    return out
+
+
+class _Tables(HTMLParser):
+    """Every table of a page as rows of cell texts."""
+
+    def __init__(self):
+        super().__init__()
+        self.tables, self.cell = [], False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "table":
+            self.tables.append([])
+        elif tag == "tr" and self.tables:
+            self.tables[-1].append([])
+        elif tag in ("td", "th") and self.tables and self.tables[-1]:
+            self.tables[-1][-1].append("")
+            self.cell = True
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th"):
+            self.cell = False
+
+    def handle_data(self, data):
+        if self.cell and self.tables[-1] and self.tables[-1][-1]:
+            self.tables[-1][-1][-1] += data
+
+
+def fomc_table(body: bytes, day: str) -> dict:
+    """The medians of one Summary of Economic Projections (Table 1): {series: value}. A series is
+    a measure and how many years ahead of the meeting's year ("y0" to "y3"), or the longer run."""
+    reader = _Tables()
+    reader.feed(body.decode("utf-8", "replace"))
+    rows = [[re.sub(r"\s+", " ", c).strip() for c in row] for row in (reader.tables or [[]])[0]]
+    if len(rows) < 3 or not re.match(r"^Median ?1?$", rows[0][1] if len(rows[0]) > 1 else "") or "Longer run" not in rows[1]:
+        raise FetchError(f"projections of {day}: the table has changed")
+    heads = [h for h in rows[1] if h != "Variable"]
+    n = heads.index("Longer run") + 1  # the first block of columns holds the medians
+    out = {}
+    for key, name in (("pce", "PCE inflation"), ("core", "Core PCE inflation")):
+        row = next((r for r in rows if re.sub(r" ?\d$", "", r[0]) == name), None)
+        if row is None:
+            raise FetchError(f"projections of {day}: no row {name!r}")
+        for head, cell in zip(heads[:n], row[1:n + 1]):
+            v = _number(cell)
+            if v is not None:
+                out[f"fomc_{key}_{'long' if head == 'Longer run' else f'y{int(head) - int(day[:4])}'}"] = v
+    return out
+
+
+def fomc_sep(bodies: dict) -> dict:
+    out: dict = {}
+    for day, body in sorted(bodies.items()):
+        for key, v in fomc_table(body, day).items():
+            out.setdefault(key, {})[f"{day[:4]}-{day[4:6]}"] = {"value": v}
+    return out
+
+
+def frb_cie(body: bytes) -> dict:
+    return _csv_columns(body, {"cie_spf": "CIE_spf", "cie_mich": "CIE_mich"})
+
+
+def frb_dkw(body: bytes) -> dict:
+    """The TIPS model's daily file: the last day published in each month, as published."""
+    lines = body.decode("utf-8", "replace").splitlines()
+    head = next(i for i, line in enumerate(lines) if line.startswith('"date"'))
+    f = pd.read_csv(io.StringIO("\n".join(lines[head:])))
+    out: dict = {"dkw_5y": {}, "dkw_10y": {}}
+    for d, a, b in sorted(zip(f["date"].astype(str), f["exp.inflation.5"], f["exp.inflation.10"])):
+        for key, v in (("dkw_5y", _number(a)), ("dkw_10y", _number(b))):
+            if v is not None:
+                out[key][d[:7]] = {"value": v}
+    return out
+
+
 PARSERS = {"dallas_trimmed": dallas, "sf_cyclical": sf_cyclical, "sf_supply_demand": sf_supply_demand, "sf_ismi": sf_ismi,
-           "ny_mct": ny_mct, "ny_sce": ny_sce, "atlanta_sticky": atlanta_sticky, "atlanta_bie": atlanta_bie}
+           "ny_mct": ny_mct, "ny_sce": ny_sce, "atlanta_sticky": atlanta_sticky, "atlanta_bie": atlanta_bie,
+           "michigan": michigan, "richmond": richmond, "cleveland_sofie": cleveland_sofie, "cleveland_infexp": cleveland_infexp,
+           "ny_empire": ny_empire, "ny_leaders": ny_leaders, "dallas_tmos": dallas_tmos, "dallas_tssos": dallas_tssos,
+           "philly_spf": philly_spf, "fomc_sep": fomc_sep, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
 KINDS = {"daily_treasury_yield_curve": "nominal", "daily_treasury_real_yield_curve": "real"}
 
 
 def fetch(spec: dict, root: Path, refresh: bool = False, today: date | None = None) -> list[Path]:
     """Download one source's files (today's copy is reused unless `refresh`). Raises FetchError."""
     store = Store(root, spec["id"], today)
+    if spec["format"] == "files":  # one source, several files: {name: {url, format}}
+        paths = []
+        for name, file in spec["files"].items():
+            name = f"{spec['id']}_{name}.{file['format']}"
+            hit = None if refresh else store.fresh(name, 0)
+            paths.append(hit or store.save(name, http("GET", file["url"], headers=UA)))
+        return paths
+    if spec["format"] == "fomc":
+        # the calendar lists the meetings with projections since 2021; earlier ones are in the
+        # configuration. A page already on disk is not downloaded again, except the latest
+        calendar = store.fresh("fomc_calendar.html", 0) if not refresh else None
+        calendar = calendar or store.save("fomc_calendar.html", http("GET", spec["url"], headers=UA))
+        found = dict(re.findall(r'(/monetarypolicy/fomcprojtable?(\d{8})\.htm)', calendar.read_text("utf-8", "replace")))
+        pages = {day: f"/monetarypolicy/fomcprojtabl{day}.htm" for day in map(str, spec["earlier"])} | {day: path for path, day in found.items()}
+        paths = [calendar]
+        for day, path in sorted(pages.items()):
+            name = f"fomc_projections_{day}.html"
+            hit = store.fresh(name, 0) if day == max(pages) else store.latest(name)
+            paths.append(hit or store.save(name, http("GET", f"https://www.federalreserve.gov{path}", headers=UA)))
+        return paths
     if spec["format"] != "treasury":
         name = f"{spec['id']}.{spec['format']}"
         hit = None if refresh else store.fresh(name, 0)
@@ -234,11 +502,18 @@ def parse(spec: dict, root: Path) -> tuple[dict, str, str | None]:
         if not bodies:
             raise FetchError(f"{spec['id']}: no file on disk")
         return treasury(bodies), max(dates), through(bodies)
-    last = store.latest(f"{spec['id']}.{spec['format']}")
-    if not last:
+    if spec["format"] == "files":
+        found = {name: store.latest(f"{spec['id']}_{name}.{file['format']}") for name, file in spec["files"].items()}
+    elif spec["format"] == "fomc":
+        found = {p.stem.rsplit("_", 1)[1]: p for p in sorted(store.dir.glob("*/fomc_projections_*.html"))}
+    else:
+        found = {"": store.latest(f"{spec['id']}.{spec['format']}")}
+    if not found or None in found.values():
         raise FetchError(f"{spec['id']}: no file on disk")
+    last = max(found.values(), key=lambda p: p.parent.name)
     try:
-        series = PARSERS[spec["id"]](last.read_bytes())
+        bodies = {name: path.read_bytes() for name, path in found.items()}
+        series = PARSERS[spec["id"]](bodies if spec["format"] in ("files", "fomc") else bodies[""])
     except FetchError:
         raise
     except Exception as exc:  # a changed file: report it, keep the last good data

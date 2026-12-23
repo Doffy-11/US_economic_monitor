@@ -58,6 +58,7 @@ docs/
 ## Commands
 
 - `make update`: fetch, transform, compute, validate, export (stops on any failure)
+- `make outside`: fetch the outside sources alone (`ONLY="michigan richmond"` for some), then recompute from stored BLS and BEA files
 - `make test`: unit tests (pytest)
 - `make validate`: run only the checks (sums, published aggregates, licences)
 - `make site`: build the static site locally into `site/dist/`

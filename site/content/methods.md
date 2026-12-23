@@ -24,6 +24,13 @@ The same short labels are used on every page, in every CSV file and here.
   categories, with y/y at or above a threshold such as 3%.
 - **Breakeven inflation:** the difference between the yield of an ordinary Treasury note and the
   yield of an inflation-protected one (TIPS) of the same maturity.
+- **Prices paid and received:** what firms pay for their inputs, and what they charge. Some surveys
+  ask by how many percent; others publish an index.
+- **Prices paid or received index:** the percent of firms reporting a rise less the percent reporting
+  a fall. Above zero, more firms report a rise. It is not a rate of inflation.
+- **Median projection (Fed officials):** the middle one of the forecasts that Federal Reserve Board
+  members and Bank presidents publish four times a year.
+- **Preliminary:** a first value that its publisher replaces with a final one.
 - **2% reference:** the Federal Reserve's goal is 2% a year for headline PCE over 12 months. The
   site draws it as a reference line on other measures too; it is not a target for each category.
   On m/m it is the monthly pace that adds up to 2% a year, (1.02)^(1/12) − 1, about 0.17%.
@@ -34,11 +41,10 @@ The same short labels are used on every page, in every CSV file and here.
   their spending weights (relative importance), producer price indexes (PPI) and import prices.
 - **U.S. Bureau of Economic Analysis (BEA):** the price index for personal consumption
   expenditures (PCE) and its components, PCE spending, and the GDP price indexes.
-- **Federal Reserve Banks of Dallas, San Francisco, New York and Atlanta, and the U.S. Department
-  of the Treasury:** the series credited to them (see "Federal Reserve Bank and
-  Treasury series" below).
+- **Federal Reserve Banks and Board, the University of Michigan and the U.S. Department of the
+  Treasury:** the series credited to them (see "Series from other publishers" below).
 
-BLS and BEA data are public domain. The Bank and Treasury series are shown under each publisher's
+BLS and BEA data are public domain. The others are shown under each publisher's
 terms, with the credit those terms ask for, and are not covered by this site's license. Every
 series is downloaded from its publisher's own site and kept as received; nothing is copied from
 data aggregators.
@@ -66,9 +72,9 @@ visit.
 
 The rates above for every measure and PCE category that has them, from the published indexes. An
 index is the published one divided by its value in the chosen month, times 100; series with no
-published index have none. Federal Reserve Bank series are shown only as the Banks publish them:
-never averaged, annualized or indexed. Household surveys and breakevens are drawn in separate
-charts. For headline and core CPI and PCE, the 1-month
+published index have none. Series from other publishers are shown only as published:
+never averaged, annualized or indexed. Household surveys, breakevens, firms' own costs and prices,
+and price indexes are drawn in separate charts. For headline and core CPI and PCE, the 1-month
 and 12-month changes are checked against those BLS and BEA publish, to their one decimal, for
 each of the last 24 months.
 
@@ -167,9 +173,14 @@ month, between the sum of the three parts and BEA's published y/y.
 
 ### Inflation expectations
 
-Three charts, because the series measure different things: households' expected inflation (New York
-Fed survey), firms' expected growth in their own unit costs, which is not inflation (Atlanta Fed
-survey), and breakeven rates from Treasury yields, which also include risk and liquidity premiums.
+One chart at a time, chosen under "Who". The Overview puts the latest value of each source on one
+line, grouped by how far ahead it looks; past price changes, single items and indexes are left to the
+other views, which show the history. The sources ask different people about different things (CPI,
+PCE, unit costs, firms' own prices), so gaps between them are not errors. Percent and index values are
+never on one chart. Quarterly and yearly surveys keep their own dates, marked with dots; no month is
+filled in. Some surveys cover one region only, which the note under the chart names. The Philadelphia
+Fed survey is shown but not offered as a download. Each series is defined under
+[Series from other publishers](#series-from-other-publishers).
 
 <span id="all-measures"></span>
 
@@ -316,10 +327,10 @@ Arithmetic scenarios, not forecasts.
   latest month T, for h = 3, 6 and 9: (1 + g)^h = (1 + target) × NSA(T + h − 12) ÷ (SA(T) ×
   factor(T + h)). A negative pace means prices would have to fall every month until then.
 
-## Federal Reserve Bank and Treasury series
+## Series from other publishers
 
-Shown on Compare inflation measures, Inflation by supply and demand, Inflation expectations and in Build a chart. The Banks' series are shown as they release them; breakevens are our
-calculation from Treasury yields. All are credited as its terms ask (the full credit
+Shown on Compare inflation measures, Inflation by supply and demand, Inflation expectations and in Build a chart. They are shown as published; breakevens are our
+calculation from Treasury yields. All are credited as their publishers ask (the full credit
 is in each measure's panel and in the CSV), and not covered by this site's license. They are never
 mixed into our calculations. If a source cannot be read, its last good data stay, with the date
 they were retrieved.
@@ -331,11 +342,36 @@ they were retrieved.
   percentage points; the Inflation Shock Momentum Index. Some of these rest on the Bank's
   statistical models.
 - **Federal Reserve Bank of New York:** Multivariate Core Trend inflation (the estimate of a
-  statistical model, without its band); the Survey of Consumer Expectations' median expected
-  inflation 1, 3 and 5 years ahead.
+  statistical model, without its band). Survey of Consumer Expectations, a sample of US household
+  heads: the median expected inflation 1, 3 and 5 years ahead (the last two are the 12 months that
+  start two and four years from now); one year ahead by age, education and income; and the expected
+  one-year change in the prices of gas, food, rent, medical care, college and homes. Empire State
+  Manufacturing Survey (New York State) and Business Leaders Survey (service firms in New York State,
+  northern New Jersey and southwestern Connecticut): prices paid and received indexes, against the
+  month before and six months ahead.
 - **Federal Reserve Bank of Atlanta:** sticky-price, core sticky, flexible and core flexible CPI
-  (3-month annualized and 12-month); firms' mean expected unit cost growth over the next 12 months,
-  from the Business Inflation Expectations survey.
+  (3-month annualized and 12-month). Business Inflation Expectations, firms in the Bank's district:
+  mean expected growth of their own unit costs over the next 12 months and, each quarter, per year
+  over the next 5 to 10 years.
+- **University of Michigan, Surveys of Consumers:** US households' median expected change in prices
+  over the next year, and per year over the next 5 to 10 years. The first value of a month is
+  preliminary, and marked so.
+- **Federal Reserve Bank of Richmond:** firms in the Bank's district, manufacturing and
+  non-manufacturing: the average percent change in the prices they paid and received over the last
+  12 months, and the change they expect over the next 12. Not seasonally adjusted.
+- **Federal Reserve Bank of Cleveland:** the mean CPI inflation that chief executives of US firms
+  expect over the next 12 months, each quarter, and on average over the next 5 years, each October;
+  and the Bank's model of expected inflation over 1, 5 and 10 years.
+- **Federal Reserve Bank of Dallas, business surveys:** Texas manufacturers and service firms: indexes
+  of prices paid and received (inputs and selling prices), against the month before and six months ahead.
+- **Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters:** medians, each quarter:
+  CPI over the next year and 10 years, PCE for the next quarter and 10 years, core PCE for the next
+  quarter. Not offered as a download here.
+- **Federal Open Market Committee:** the median projection of PCE and core PCE inflation for each
+  year, fourth quarter to fourth quarter, and of PCE inflation in the longer run.
+- **Federal Reserve Board:** the staff's TIPS model (D'Amico, Kim and Wei), expected inflation over 5
+  and 10 years, on the last day published in each month; and its index of
+  common inflation expectations, one quarterly index on a forecasters' scale and a households' scale.
 - **U.S. Department of the Treasury, our calculation:** 5- and 10-year breakeven inflation, the
   par nominal yield less the par real (TIPS) yield, each day, averaged over the month; and the
   5-year forward, starting in 5 years, ((1 + b10)^10 / (1 + b5)^5)^(1/5) − 1, where b5 and b10 are the

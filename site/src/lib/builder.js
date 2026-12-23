@@ -90,7 +90,7 @@ const usesIndex = () => state.items.some((x) => x.rate === "idx");
 
 /* ---- Data: one file per series, on first use ---- */
 
-const files = new Map();
+const files = new Map(data.catalog.filter((e) => e.data).map((e) => [e.id, e.data])); // in the page: in no file
 const pending = new Map();
 function load(id) {
   if (!pending.has(id)) {
@@ -259,14 +259,14 @@ function block(chart, shown, at) {
 }
 
 /** The downloads work only when a chart is on show; the text in its place says why. */
-function downloads(on) {
-  for (const b of [document.querySelector('[data-csv-view="builder-view"]'), byId("builder-png")]) {
-    b.disabled = !on;
-    if (on) b.removeAttribute("aria-describedby");
-    else b.setAttribute("aria-describedby", "builder-charts");
+function downloads(on, csv = on) {
+  for (const [b, can] of [[document.querySelector('[data-csv-view="builder-view"]'), csv], [byId("builder-png"), on]]) {
+    b.disabled = !can;
+    if (can) b.removeAttribute("aria-describedby");
+    else b.setAttribute("aria-describedby", on ? "builder-nofile" : "builder-charts");
   }
 }
-const NO_QUARTERS = "Quarterly is off: these series are published monthly and have no quarterly values.";
+const NO_QUARTERS = "Quarterly is off: these series are shown at their own dates, never averaged to quarters.";
 let asked = 0; // the latest request for files: an older one never draws, nor says it failed
 let current = null; // {lines, charts, shown, at}: what is on show, for the downloads
 function draw() {
@@ -322,7 +322,8 @@ function draw() {
   const charts = view.charts(lines);
   current = { lines, charts, shown, at };
   values.clear();
-  downloads(charts.length > 0);
+  downloads(charts.length > 0, view.inFiles(lines).length > 0);
+  byId("builder-nofile").hidden = view.inFiles(lines).length === lines.length;
   if (!charts.length) box.replaceChildren(el("p", { class: "state-empty", text: state.items.length ? "No line to show. Show a hidden series, or change the rate, the frequency or the dates." : "No series yet. Search for one above, or start from a ready-made chart." }));
   else {
     const blocks = charts.map((c) => block(c, shown, at));
@@ -332,7 +333,7 @@ function draw() {
   }
   showValues();
   const from = view.sources(lines.map((l) => l.entry).filter((e, i, all) => all.indexOf(e) === i));
-  byId("builder-sources").replaceChildren(...from.map((s) => el("li", {}, `${s.names.join("; ")}: `, el("a", { href: `${base}methods/#${s.anchor}`, text: s.text }), s.credit ? `. ${view.creditText(s)}` : ".")));
+  byId("builder-sources").replaceChildren(...from.map((s) => el("li", {}, `${s.names.join("; ")}: `, el("a", { href: `${base}methods/#${s.anchor}`, text: s.text }), ...(s.credit ? [`. ${view.creditText(s)} `, el("a", { href: s.page, text: "Publisher’s page" })] : ["."]))));
   register("builder-view", () => view.table(lines, state.freq, shown));
 }
 

@@ -6,6 +6,38 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**Inflation expectations is one chart with a switch, "Who"** · 22 Dec 2026
+Overview first (the latest value of each source as a dot, by how far ahead it looks), then households,
+businesses, forecasters and the Fed, models and bond markets. Why: about seventy series from a dozen
+sources do not fit in charts one above the other. Replaced three charts (households, firms, markets).
+An address that holds only dates still opens households. The Overview has no dates control: it shows
+latest values only. The 2% line is left out where it does not apply: single items, firms' own prices,
+indexes, and the Fed's projections, whose longer-run line is already there.
+
+**Firms' unit costs share a chart with chief executives' expected CPI** · 22 Dec 2026
+Why: asked for by the owner, as "Expected inflation and costs"; both are percent a year, and the note
+says costs are not inflation. In Build a chart they stay apart.
+
+**The Philadelphia Fed survey is shown without a download** · 22 Dec 2026
+The owner's decision: its terms allow informational, educational and research use, and this site is
+free, educational and noncommercial. A permission request is drafted, not sent. Its values are in
+`data/processed/display_only.json`, because the site is built from the public repository.
+
+**University of Michigan and Richmond Fed surveys are used** · 22 Dec 2026
+Why: the owner has written permission from both, with no conditions stated. Replaced "not used".
+CBO is left out (its site refuses automated requests, so its terms could not be read), and so is the
+CFO Survey (three owners, none asked yet).
+
+**Richmond price changes are described as over 12 months** · 22 Dec 2026
+Why: the Bank's releases say so; its data dictionary's general text says six months, annualized.
+
+**An index is left out when sorting by a rate** · 22 Dec 2026
+Why: an index of 58 is not a price change of 58%. The count under the table says how many are left out.
+Replaced sorting that covered every measure; the San Francisco Fed's shock index is left out too.
+
+**No data dates under the site name** · 22 Dec 2026
+Why: asked for by the owner; each page states its own months. Replaced "Data to Nov 2026 (CPI), Oct 2026 (PCE)".
+
 **Compare inflation measures opens on its key figures** · 22 Dec 2026
 Every main group is closed at first, with one or two key rows always in view under its heading, and the
 history panel is closed. Why: the page is for comparing indexes, so key figures show first and detail
