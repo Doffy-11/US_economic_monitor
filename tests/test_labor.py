@@ -7,7 +7,7 @@ import pytest
 from pipeline import config
 from pipeline.export.labor import following
 from pipeline.fetch import bls
-from pipeline.measures import labor
+from pipeline.measures import industries, labor
 from pipeline.validate import labor as checks
 
 
@@ -92,3 +92,56 @@ def test_next_release_only_when_the_calendar_has_it():
     dates = [{"reference": "2026-11", "date": date(2027, 1, 5)}, {"reference": "2027-10", "date": date(2027, 12, 1)}]
     assert following(dates, "2026-10", date(2026, 12, 23), 1)["date"] == "2027-01-05"
     assert following(dates, "2026-11", date(2027, 1, 6), 1) is None
+
+
+SMALL = {
+    "marker_jobs": 1, "main": {"06000000": "goods"}, "diffusion": [],
+    "derived": [{"id": "less_a", "of": "00000000", "less": ["06000000"]}],
+    "industries": [
+        {"code": "00000000", "depth": 0, "name": "Total"},
+        {"code": "06000000", "depth": 1, "name": "A", "item": True},
+        {"code": "07000000", "depth": 1, "name": "B"},
+        {"code": "07100000", "depth": 2, "name": "B1", "item": True},
+        {"code": "07900000", "depth": 2, "name": "Other B", "item": True, "rest": True},
+    ],
+}
+
+
+def small():
+    levels = {"00000000": [100 + i for i in range(14)], "06000000": [40 + 2 * i for i in range(14)], "07000000": [60 - i for i in range(14)], "07100000": [50 - i for i in range(14)]}
+    return {industries.series(c): {m: {"value": float(v), "net_changes": {}, "pct_changes": {}} for m, v in run("2025-01", x).items()} for c, x in levels.items()}
+
+
+def test_industries_are_nested_and_the_rest_is_calculated():
+    assert industries.tree(SMALL) == {"00000000": None, "06000000": "00000000", "07000000": "00000000", "07100000": "07000000", "07900000": "07000000"}
+    found = industries.compute(SMALL, small(), "2026-01")
+    rows, m = found["rows"], "2026-01"
+    assert rows["07900000"]["lv"][m] == 10 and rows["07900000"]["d1"][m] == 0 and rows["less_a"]["d1"][m] == -1
+    assert rows["06000000"]["d3"][m] == 2 and rows["06000000"]["yy"][m] == pytest.approx(60) and rows["06000000"]["cy"][m] == pytest.approx(24)
+    assert rows["00000000"]["cy"][m] == pytest.approx(rows["00000000"]["yy"][m]) == pytest.approx(rows["06000000"]["cy"][m] + rows["07000000"]["cy"][m])
+    # only A has more jobs than a year before: an industry with no change is not growing
+    assert found["growing"][m] == pytest.approx(100 * 64 / 112, abs=1e-4)
+    assert found["moved"]["2026-02"]["other"]["now"] == pytest.approx(0)
+
+
+def test_an_industry_whose_parts_do_not_add_up_stops_the_export():
+    limits, data = {"industry_rounding": 0.5}, small()
+    whole = SMALL | {"industries": [r for r in SMALL["industries"] if r["code"] != "07900000"] + [{"code": "07900000", "depth": 2, "name": "B2", "item": True}]}
+    data[industries.series("07900000")] = {m: {"value": 10.0} for m in data[industries.series("07000000")]}
+    assert checks.industry_sums(whole, data, limits, "2025-01")["status"] == "pass"
+    data[industries.series("07100000")]["2025-06"]["value"] += 5
+    assert checks.industry_sums(whole, data, limits, "2025-01")["status"] == "fail"
+    del data[industries.series("06000000")]["2026-02"]
+    assert checks.industry_months(whole, data)["status"] == "fail"
+
+
+def test_the_industry_list_is_whole():
+    cfg = config.load("industries")
+    codes = [r["code"] for r in cfg["industries"]]
+    assert len(set(codes)) == len(codes) and len({r["name"] for r in cfg["industries"]}) == len(codes)
+    below, chosen = industries.parts(cfg), set(industries.items(cfg))
+    # the industries of What moved hold every job once: each branch of the tree crosses the list once
+    def once(code, above):
+        here = above + (code in chosen)
+        return all(once(c, here) for c in below[code]) if code in below and here == 0 else here == 1 or code in below
+    assert once(industries.TOTAL, 0)

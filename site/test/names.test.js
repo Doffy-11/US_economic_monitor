@@ -15,17 +15,19 @@ const MENU = [
 const LABOR = [
   [null, ["Overview"]],
   ["Data", ["Compare labor market measures", "Unemployment and participation", "Openings, hiring and quits", "Wages and labor costs"]],
+  ["Breakdown", ["By industry", "Contributions over time", "What moved this month", "Breadth of hiring"]],
 ];
 const TOP = [["Inflation", "Labor market"], ["Build a chart", "Methods"]]; // the monitors with live pages, and the pages they share
 const FULL = { "By category": "Inflation by category", Methods: "Methods and glossary" };
+const LONG = { labor: "Labor market overview", industries: "Jobs by industry", jobs_parts: "Contributions to job growth", jobs_moved: "What moved in jobs this month" };
 const dist = new URL("../dist/", import.meta.url);
 const plain = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
-test("the top bar and the menu have these groups and pages, in this order; two pages have a longer name outside them", () => {
+test("the top bar and the menu have these groups and pages, in this order; some have a longer name outside them", () => {
   assert.deepEqual([MONITORS.map((m) => m.label), shared().map((t) => t.label)], TOP);
   assert.deepEqual(groups("inflation").map((g) => [g.group, g.items.map((t) => t.label)]), MENU);
   assert.deepEqual(groups("labor").map((g) => [g.group, g.items.map((t) => t.label)]), LABOR);
-  for (const t of TOPICS) assert.equal(nameOf(t.id), t.id === "labor" ? "Labor market overview" : FULL[t.label] ?? t.label);
+  for (const t of TOPICS) assert.equal(nameOf(t.id), LONG[t.id] ?? FULL[t.label] ?? t.label);
 });
 
 test("built pages: menu, page title and tab title agree; the Overview names every page once", { skip: !process.env.BUILT && "after a build: make site" }, () => {

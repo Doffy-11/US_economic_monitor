@@ -52,7 +52,7 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
         <div class="title-line"><h3 id="alt-title">{settings.title}{settings.mixed ? "" : `: ${alt.COLUMNS}`}</h3>
           <p class="table-tools"><button type="button" class="link" id="alt-open-all">Open all</button> · <button type="button" class="link" id="alt-close-all">Close all</button></p>
         </div>
-        <p class="subtitle" id="alt-subtitle">{settings.mixed ? "Each measure at its latest month. Choose a column heading to sort its group." : `Percent, ${month(file.as_of)}. Choose a column heading to sort by it.`}</p>
+        <p class="subtitle" id="alt-subtitle">{settings.mixed ? `Each measure at its latest month. ${settings.headings} Choose a column heading to sort its group.` : `Percent, ${month(file.as_of)}. Choose a column heading to sort by it.`}</p>
         <p class="legend" id="alt-legend" hidden><span id="alt-shades"></span>{key.low.map((k) => <Fragment><span class="legend-item"><span class={`swatch tone-${k.tone}`}></span> {k.text}</span>{" "}</Fragment>)}<span class="legend-item"><span class="swatch tone-none"></span> {key.none}</span>{key.note && <span class="legend-note">{key.note}</span>}</p>
         <div class="scroll breakdown-scroll">
           <table class={`breakdown-table alt-table${settings.mixed ? " mixed" : ""}`} id="alt-table">

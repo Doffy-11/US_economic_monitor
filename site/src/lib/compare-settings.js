@@ -56,6 +56,7 @@ const LABOR = {
   levels: {},
   kinds: {},
   title: "Labor market measures",
+  headings: "“3m avg” and “12m avg” are averages per month.",
   mixed: format, // rows of different units
   own: false,
   average: false,

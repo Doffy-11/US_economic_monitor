@@ -222,6 +222,7 @@ function linesFor(shown) {
 }
 
 const periodName = (m) => (state.freq === "q" ? quarterName(view.quarterOf(m)) : month(m));
+const hasGap = (l, m) => Boolean((l.entry.gaps && m in l.entry.gaps) || (l.entry.family === "cpi" && state.freq === "m" && m in data.unpublished.cpi));
 const gapsOf = (lines) => ({ ...Object.assign({}, ...lines.map((l) => l.entry.gaps ?? {})), ...(lines.some((l) => l.entry.family === "cpi") && state.freq === "m" ? data.unpublished.cpi : {}) });
 const open = new Set(); // "Numbers in this chart" tables left open
 
@@ -233,7 +234,7 @@ function block(chart, shown, at) {
   const node = el("section", { class: "builder-chart", "aria-label": view.title(chart) },
     el("h3", { text: view.title(chart) }), el("p", { class: "subtitle", text: view.subtitle(chart, s, shown) }), readout, holder);
   return { node, holder, readout, finish(width) {
-    const made = drawLines(chart, shown, { width, letters: width < 560, reference: view.reference(chart.unit, data, chart.lines), gaps: gapsOf(chart.lines), label: view.title(chart) });
+    const made = drawLines(chart, shown, { width, letters: width < 560, reference: view.reference(chart.unit, data, chart.lines), gaps: gapsOf(chart.lines), hasGap, label: view.title(chart) });
     if (!made) return;
     const { figure, rows, lines } = made;
     holder.replaceChildren(figure);
@@ -478,7 +479,7 @@ byId("builder-png").addEventListener("click", async (e) => {
     const blob = await toPng(charts.map((c) => ({
       title: view.title(c), subtitle: view.subtitle(c, { freq: state.freq, base: at }, shown), height: 380,
       draw: (width) => {
-        const { figure } = drawLines(c, shown, { width, reference: view.reference(c.unit, data, c.lines), gaps: gapsOf(c.lines), label: view.title(c) });
+        const { figure } = drawLines(c, shown, { width, reference: view.reference(c.unit, data, c.lines), gaps: gapsOf(c.lines), hasGap, label: view.title(c) });
         return figure.tagName.toLowerCase() === "svg" ? figure : figure.querySelector("svg");
       },
     })), [`Sources. ${view.sources(lines.map((l) => l.entry).filter((x, i, all) => all.indexOf(x) === i)).map(view.sourceText).join(" ")}`, `US Economic Monitor, ${location.origin}${base}`]);

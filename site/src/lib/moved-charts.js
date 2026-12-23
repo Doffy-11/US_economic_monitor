@@ -1,8 +1,8 @@
 // Draws "What moved this month". One row per item: the range of its contributions over the
 // prior 12 months, a tick at their average, and a dot for this month.
 import * as Plot from "@observablehq/plot";
-import { points } from "./format.js";
 import * as text from "./moved.js";
+import { MOVED } from "./moved-settings.js";
 import { register } from "./csv.js";
 import { movedComponents, movedGroups } from "./tables.js";
 import { getData } from "./load.js";
@@ -15,13 +15,14 @@ import * as fig from "./figure.js";
 import { addLink } from "./builder-view.js";
 
 const page = JSON.parse(document.getElementById("moved-data").textContent);
+const words = MOVED[page.monitor ?? "inflation"];
+const points = words.number;
 const byId = (id) => document.getElementById(id);
-const COLUMNS = 116; // the two columns of numbers at the right
-const NOW = 64; // the right edge of "This month": clear of "Versus average"
+const [COLUMNS, NOW] = words.numbers ?? [116, 64]; // the two columns of numbers at the right; NOW: the right edge of "This month": clear of "Versus average"
 
 function rangeChart(holder, readout, rows, width, color, onPick = null) {
   const wide = width >= 560;
-  const left = wide ? 264 : 4;
+  const left = wide ? Math.min(words.left ?? 264, Math.round(width * 0.47)) : 4;
   const step = wide ? 27 : 44; // phones: each row is a 44 px touch target
   const top = 34;
   const height = top + rows.length * step + 26;
@@ -49,14 +50,14 @@ function rangeChart(holder, readout, rows, width, color, onPick = null) {
       const number = { y, dy: "0.35em", "text-anchor": "end", "font-size": fig.TEXT, fill: "var(--ink)" };
       row.append(el("text", { ...number, x: width - NOW }, points(r.now)));
       row.append(el("text", { ...number, x: width, "font-weight": strong ? 600 : 400 }, points(r.gap, true)));
-      reports(row, readout, text.readout(r));
+      reports(row, readout, text.readout(r, words));
       if (r.full_name && onPick) {
         // a component's row opens its history: a button, by pointer or by Enter and Space
         row.style.cursor = "pointer";
         row.setAttribute("role", "button");
         // its name is what the row shows; the readout's sentence is its description
         row.removeAttribute("aria-label");
-        row.prepend(el("desc", {}, text.readout(r)));
+        row.prepend(el("desc", {}, text.readout(r, words)));
         row.addEventListener("click", () => onPick(r.full_name));
         row.addEventListener("keydown", (e) => {
           if (e.key !== "Enter" && e.key !== " ") return;
@@ -71,8 +72,8 @@ function rangeChart(holder, readout, rows, width, color, onPick = null) {
   const room = width - left - COLUMNS;
   const chart = Plot.plot({
     width, height: height + 14, marginLeft: left, marginRight: COLUMNS, marginTop: top, marginBottom: 28, style: fig.chartStyle,
-    ariaLabel: "Contributions this month against the prior 12 months; every number is in the table under the chart",
-    x: { domain, label: null, ticks: Math.max(3, Math.floor(room / 64)), tickSize: 0, tickFormat: (d) => String(Number(d.toFixed(2))).replace("-", "−") },
+    ariaLabel: words.chartLabel,
+    x: { domain, label: null, ticks: Math.max(3, Math.floor(room / 64)), tickSize: 0, tickFormat: words.tick },
     marks: [
       Plot.gridX({ ticks: Math.max(3, Math.floor(room / 64)), stroke: "var(--grid)", strokeOpacity: 1 }),
       Plot.ruleX([0], { stroke: "var(--ref)" }),
@@ -85,7 +86,7 @@ function rangeChart(holder, readout, rows, width, color, onPick = null) {
 }
 
 function fillTable(m, group) {
-  const head = ["Component", "This month", "Average", "Versus average", "Lowest", "Highest"];
+  const head = [words.item, "This month", "Average", "Versus average", "Lowest", "Highest"];
   const table = byId("moved-table");
   const line = (cells, tag, strong) => {
     const tr = document.createElement("tr");
@@ -104,13 +105,13 @@ function fillTable(m, group) {
   table.tBodies[0].replaceChildren(
     line(cells(text.totalRow(m)), "td", true),
     ...groups.flatMap((g) => [line(cells(g), "td", true), ...m.components.filter((c) => c.tag === g.tag).map((c) => line(cells(c), "td"))]),
-    ...(group === "all" ? [line(cells({ ...m.other, name: "Not published separately" }), "td")] : []),
+    ...(group === "all" ? [line(cells({ ...m.other, name: words.other }), "td")] : []),
   );
 }
 
 /* ---- Settings, kept in the address ---- */
 
-const KEY = () => `${state.index}_${state.basis}`;
+const KEY = () => words.key(state);
 const state = {
   index: url.get("moved-index", ["pce", "cpi"], "pce"),
   basis: url.get("moved-basis", ["core", "headline"], "core"),
@@ -126,7 +127,7 @@ const period = { value: url.get("moved-range", valid, DEFAULT_RANGE), months: nu
 let history = null;
 let loading = null;
 function loadHistory() {
-  loading ??= getData("contributions-history.json")
+  loading ??= getData(words.file)
     .then((data) => (history = data))
     .catch((e) => { loading = null; throw e; }); // a failed load is forgotten, so Retry fetches again
   return loading;
@@ -151,7 +152,7 @@ function draw() {
   if (state.month && !months.includes(state.month)) {
     // the month asked for, by a link or before a change of index, is not here: say which one is shown
     const asked = /^\d{4}-(0[1-9]|1[0-2])$/.test(state.month) ? monthName(state.month) : `“${state.month}”`;
-    byId("moved-message").textContent = `${asked} is not on this page for ${state.index.toUpperCase()}: ${monthName(base.as_of)} is shown.`;
+    byId("moved-message").textContent = `${asked} is not on this page${words.id === "inflation" ? ` for ${state.index.toUpperCase()}` : ""}: ${monthName(base.as_of)} is shown.`;
     state.month = null;
   }
   monthSelect.replaceChildren(...months.map((mk) => option(mk, monthName(mk), mk === (state.month ?? base.as_of))));
@@ -175,22 +176,22 @@ function draw() {
   url.set("moved-group", state.group, "all");
 
   // core in series 1, headline in series 3 (gray)
-  const color = state.basis === "core" ? "var(--s1)" : "var(--s3)";
+  const color = words.id === "labor" || state.basis === "core" ? "var(--s1)" : "var(--s3)";
   const groups = m.groups.filter((g) => state.group === "all" || g.tag === state.group).map((g, i, list) => ({ ...g, group: true, lastGroup: i === list.length - 1 }));
   const rows = [text.totalRow(m), ...groups, ...text.chartRows(m, { group: state.group, sort: state.sort, all: state.all })];
   byId("moved-title").textContent = state.group === "all" ? text.componentTitle(m) : `${text.componentTitle(m)}: ${state.group}`;
-  byId("moved-subtitle").textContent = `${text.subtitle(m)} Sorted by ${{ now: "contribution", gap: "difference from average", name: "name" }[state.sort]}.`;
-  byId("moved-average").textContent = text.averageNote(m);
+  byId("moved-subtitle").textContent = `${text.subtitle(m)} Sorted by ${{ now: words.what.toLowerCase(), gap: "difference from average", name: "name" }[state.sort]}.`;
+  if (byId("moved-average")) byId("moved-average").textContent = text.averageNote(m);
   const few = text.fewRows(m, page.few);
   const box = byId("moved-few");
   box.hidden = !few.length;
   box.querySelector("summary").textContent = `Items averaged over fewer months (${few.length})`;
   fillRows(box.querySelector("tbody"), few);
-  byId("moved-source").textContent = m.attribution.replace(/^Source: /, "");
-  byId("moved-rest").hidden = m.family !== "cpi" || state.group !== "all";
+  if (m.attribution) byId("moved-source").textContent = m.attribution.replace(/^Source: /, "");
+  if (byId("moved-rest")) byId("moved-rest").hidden = m.family !== "cpi" || state.group !== "all";
   const more = byId("moved-more");
   more.hidden = state.group !== "all";
-  more.textContent = state.all ? "Show only the largest differences" : `Show all ${m.components.length} components`;
+  more.textContent = state.all ? "Show only the largest differences" : `Show all ${m.components.length} ${words.plural}`;
   rangeChart(byId("moved-chart"), byId("moved-readout"), rows, Math.floor(byId("moved-chart").clientWidth), color, pick);
   fillTable(m, state.group);
   register("moved-components", () => {
@@ -227,12 +228,12 @@ function drawHistory() {
   url.set("moved-item", state.item, null);
   url.set("moved-range", state.item ? period.value : "", DEFAULT_RANGE);
   historySync();
-  const chosen = page.measures[state.index] && text.itemChoices(page.measures[state.index].components).find((c) => c.full === state.item);
+  const chosen = page.measures[words.id === "labor" ? "jobs" : state.index] && text.itemChoices(page.measures[words.id === "labor" ? "jobs" : state.index].components).find((c) => c.full === state.item);
   byId("moved-history-name").textContent = chosen?.short ?? state.item ?? "";
   byId("moved-history-full").textContent = state.item && chosen && chosen.short !== state.item ? `${state.index.startsWith("cpi") ? "BLS" : "BEA"} name: ${state.item}.` : "";
-  const id = state.item && page.chart[state.index]?.[state.item];
+  const id = state.item && page.chart[words.id === "labor" ? "jobs" : state.index]?.[state.item];
   byId("moved-add-line").hidden = !id;
-  if (id) byId("moved-add").href = addLink(import.meta.env.BASE_URL.replace(/\/?$/, "/"), id, "mm");
+  if (id) byId("moved-add").href = addLink(import.meta.env.BASE_URL.replace(/\/?$/, "/"), id, words.rate);
   if (!state.item) return holder.replaceChildren();
   if (!history) {
     showLoading(holder, "the history");
@@ -246,13 +247,13 @@ function drawHistory() {
   const rows = all.filter((r) => within(shown)(r.month)).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) }));
   const values = rows.flatMap((r) => [r.now, r.usual]).filter((v) => v !== null);
   const domain = [Math.min(0, ...values), Math.max(0, ...values)];
-  const say = (r) => `${monthName(r.month)}: ${r.now === null ? "no value" : `${points(r.now)} pp`}${r.usual === null ? "" : `, average of the prior 12 months ${points(r.usual)} pp`}`;
+  const say = (r) => `${monthName(r.month)}: ${r.now === null ? "no value" : `${points(r.now)} ${words.unit}`}${r.usual === null ? "" : `, average of the prior 12 months ${points(r.usual)} ${words.unit}`}`;
   const latest = rows.findLast((r) => r.now !== null) ?? rows.at(-1);
   const width = Math.max(280, Math.floor(holder.clientWidth));
   const tick = (d) => String(Number(d.toFixed(3))).replace("-", "−");
   const figure = Plot.plot({
     width, height: 220, marginLeft: fig.leftMargin(domain, tick, 4), marginRight: 12, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
-    ariaLabel: `${state.item}: contribution to m/m by month`,
+    ariaLabel: `${state.item}: ${words.history}`,
     x: { type: "band", domain: rows.map((r) => r.month), label: null, padding: 0.25 },
     y: { domain, label: null },
     marks: [
@@ -269,9 +270,9 @@ function drawHistory() {
   readout.textContent = say(latest);
   holder.replaceChildren(figure);
   fig.crosshair(figure, rows, say, readout);
-  fig.describe(holder, figure, `Column chart: ${state.item}, contribution to m/m by month, in percentage points, with the average of the prior 12 months as a tick. Latest, ${say(latest)}.`,
-    ["Month", "Contribution, pp", "Average of the prior 12 months, pp"], rows.map((r) => [monthName(r.month), r.now === null ? "–" : points(r.now), r.usual === null ? "–" : points(r.usual)]));
-  byId("moved-history-subtitle").textContent = `Contribution to m/m by month, pp; blue bars are months marked solid in the chart above. Tick: average of the prior 12 months. ${monthName(rows[0].month)} to ${monthName(rows.at(-1).month)}; this history starts in ${monthName(period.months.first)}. ${rows.filter((r) => r.now === null).length ? "Months with no bar have no published change." : ""}`;
+  fig.describe(holder, figure, `Column chart: ${state.item}, ${words.history}, in ${words.unitLong}, with the average of the prior 12 months as a tick. Latest, ${say(latest)}.`,
+    ["Month", `${words.what}, ${words.unit}`, `Average of the prior 12 months, ${words.unit}`], rows.map((r) => [monthName(r.month), r.now === null ? "–" : points(r.now), r.usual === null ? "–" : points(r.usual)]));
+  byId("moved-history-subtitle").textContent = `${words.history[0].toUpperCase()}${words.history.slice(1)}, ${words.unit}; blue bars are months marked solid in the chart above. Tick: average of the prior 12 months. ${monthName(rows[0].month)} to ${monthName(rows.at(-1).month)}; this history starts in ${monthName(period.months.first)}. ${rows.filter((r) => r.now === null).length ? words.missing : ""}`;
 }
 
 const sync = toolbar("moved-settings", state, () => {

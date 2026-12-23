@@ -25,6 +25,7 @@ Makefile                 # make update, make test, make validate, make site
 pyproject.toml
 config/
   labor.yaml, activity.yaml  # the indicators of the Labor market and Real activity monitors, one line each
+  industries.yaml        # the industries of the jobs report: codes, names, nesting; the diffusion indexes
   categories.yaml        # single source of truth for CPI and PCE components, groupings, weights
   sources.yaml           # every series ID, its source, units and frequency
   page.yaml              # reference values, breadth thresholds and marker rules used on the page
@@ -99,7 +100,7 @@ docs/
 6. **No hard-coded numbers** in charts, headline sentences or captions. Everything shown comes
    from `data/processed/`.
 7. **One mapping file.** Component lists, groupings and weights live only in
-   `config/categories.yaml`. Do not redefine categories inside modules.
+   `config/categories.yaml` (prices) and `config/industries.yaml` (jobs). Do not redefine categories inside modules.
 8. **Do not change a method silently.** Any change to how a measure is computed updates
    `docs/METHODS.md` in the same commit, with a one-line reason.
 9. **Browser numbers match the pipeline.** Every number computed in the browser must equal the
@@ -121,6 +122,7 @@ All our own measures are arithmetic on published indexes and weights. No models 
 | Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate; labelled on the page as arithmetic scenarios, not forecasts |
 | Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist; CPI services ex shelter is derived (docs/METHODS.md) |
 | Labor market: changes in jobs, percentages, hours, wages and labor costs, flow rates, openings per unemployed person, Sahm rule | measures/labor.py | Changes match those BLS publishes; industries add up to total nonfarm; rates and ratios match the published ones |
+| Jobs by industry: changes, shares, contributions, the calculated "Other", share of jobs in growing industries | measures/industries.py | Changes match those BLS publishes; the parts of each industry add up to it within rounding |
 | Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/trimmed.py | Compared internally with the Cleveland Fed series, which is never displayed; gaps reported |
 
 Tolerances are defined in `config/sources.yaml`. Do not loosen a tolerance to make a test pass;

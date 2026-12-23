@@ -4,6 +4,8 @@ import LaborChart from "../../components/LaborChart.astro";
 import LaborLatest from "../../components/LaborLatest.astro";
 import MyRead from "../../components/MyRead.astro";
 import NextReleases from "../../components/NextReleases.astro";
+import { month, count } from "../../lib/format.js";
+import { topChanges } from "../../lib/jobs-data.js";
 import { measures } from "../../lib/labor-data.js";
 import { groups, nameOf, pathOf } from "../../lib/topics.js";
 
@@ -15,7 +17,13 @@ const SHOWS = {
   unemployment: "Unemployment by definition and group, participation, employment ratios and the Sahm rule",
   wages: "Hourly earnings, the employment cost index, the Atlanta Fed tracker, posted wages, real earnings and labor costs",
   openings: "Openings, hires, quits and layoffs, labor force flows, and openings against unemployment",
+  industries: "Jobs, changes and contributions of every industry in the jobs report",
+  jobs_parts: "Jobs added by goods, private services and government, or by health care and the rest",
+  jobs_moved: "Each industry’s change this month, against its own prior 12 months",
+  hiring: "The BLS diffusion index, and the share of jobs in industries adding jobs",
 };
+const moved = topChanges();
+const sides = [["Largest gains", moved.gains], ["Largest losses", moved.losses]];
 ---
 <Page topic="labor">
   <section id="labor" class="topic-page">
@@ -25,6 +33,12 @@ const SHOWS = {
     <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
     <LaborLatest /></div>
     <LaborChart page="labor" />
+    <div class="table-panel moved-jobs">
+      <h3 class="panel-title">What moved, {month(moved.as_of)}</h3>
+      <p class="subtitle">Largest changes in payroll jobs from the month before, by industry, in thousands. Total nonfarm {count(moved.total, 0, true)}.</p>
+      <div class="moved-sides">{sides.map(([title, rows]) => <div><h4>{title}</h4><ol class="moved-list">{rows.map((r) => <li><span>{r.name}</span><span class="num">{count(r.now, 1, true)}</span></li>)}</ol></div>)}</div>
+      <p class="more"><a href={`${base}${pathOf("jobs_moved")}`}>All industries</a></p>
+    </div>
     <div class="site-lists after">
       <div>
         <h3>What we track</h3>

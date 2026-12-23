@@ -15,7 +15,8 @@ import { colorer } from "../src/lib/tones.js";
 const { file, history } = measures();
 const alt = compareView(COMPARE.labor);
 const rows = alt.rows(file);
-const entries = new Map(catalog().filter((e) => e.labels).map((e) => [e.id, e]));
+const every = new Map(catalog().map((e) => [e.id, e]));
+const entries = new Map(catalog().filter((e) => rows.some((r) => r.id === e.id)).map((e) => [e.id, e])); // the industries: jobs.test.js
 const PERCENT = { mm: "d1", "3m": "d3", "6m": "d6", yy: "d12" };
 const COLUMNS = { jobs: { val: "d1", a3: "d3", a12: "d12", lvl: "lv" }, change: { val: "d1" }, index: PERCENT, wage: PERCENT };
 const RATE = { val: "lv", c1: "d1", c3: "d3", c12: "d12" };
@@ -126,7 +127,7 @@ test("every view of the pages has its series, and colors need ten years of histo
     const c = view.chart(page, s);
     assert.ok(c.lines.length <= view.MOST_LINES || c.choose || page !== "wages", c.id);
     assert.ok(c.title && c.note && c.unit, c.id);
-    for (const [id, key] of view.seriesOf(c)) assert.equal(entries.get(id)?.rates[key], null, `${c.id}: ${id}`);
+    for (const [id, key] of view.seriesOf(c)) assert.equal(every.get(id)?.rates[key], null, `${c.id}: ${id}`);
     assert.equal(Boolean(c.reference), c.id === "unemployment-rate", c.id);
   }
   const color = colorer(COMPARE.labor, file, alt.ready(file, history), "main");

@@ -1,7 +1,7 @@
 // Build a chart: the rules, as pure functions of the catalog, the series files and the settings.
 // Which rates a series can show, what goes in which chart, the address, the search and the CSV.
 import { statusOf } from "./status.js";
-import { day, digitsOf, month, rate, shift, signed, whole } from "./format.js";
+import { day, digitsOf, month, rate, shift, signed, count } from "./format.js";
 import { quarterEnd, quarterName } from "./pulse.js";
 
 export const MOST = 8;
@@ -21,6 +21,8 @@ export const READY = [
   ["producer", "Producer and import prices", ["ppi_fd*yy", "ppi_fd_core*yy", "import_all*yy", "import_ex_fuels*yy"]],
   ["expect", "Inflation expectations", ["ny_sce_1y*val", "ny_sce_3y*val", "ny_sce_5y*val", "atl_bie*val", "be5*val", "be10*val", "be5y5y*val"]],
   ["jobs", "Payroll jobs", ["jobs_total_nonfarm*val", "jobs_total_nonfarm*a3"]],
+  ["health", "Health care and other private jobs", ["jobs_health_care_and_social_assistance*a3", "jobs-other-private*a3"]],
+  ["sectors", "Goods and private services jobs", ["jobs-06000000*a3", "jobs-08000000*a3"]],
   ["unemployment", "Unemployment rate and U-6", ["unemployment_unemployment_rate_u_3*val", "unemployment_u_6*val"]],
   ["wages", "Wage measures", ["ahe_total_private*yy", "eci_wages_and_salaries_private_industry*yy", "wgt_overall*val", "indeed_overall_3_month_average*val"]],
   ["jolts", "Openings, hires and quits", ["jolts_openings_rate_total_nonfarm*val", "jolts_hires_rate*val", "jolts_quits_rate*val"]],
@@ -58,6 +60,7 @@ export const UNITS = {
   jobs: { title: "Changes in jobs", unit: "Thousands of jobs", suffix: " thousand" },
   joblevel: { title: "Number of jobs", unit: "Thousands of jobs", suffix: " thousand" },
   level: { title: "Labor market rates", unit: "Percent", suffix: "%" },
+  hiring: { title: "Diffusion indexes of payroll jobs", unit: "Index, 50 = as many industries add jobs as cut them", suffix: "" },
   ratio: { title: "Ratios", unit: "Ratio", suffix: "" },
   rule: { title: "Sahm rule", unit: "Percentage points", suffix: " pp" },
   pts: { title: "Changes in rates", unit: "Percentage points", suffix: " pp" },
@@ -214,7 +217,7 @@ export function text(value, entry, key) {
   const unit = unitOf(entry, key);
   return `${number(value, entry, key)}${UNITS[unit].suffix}`;
 }
-export const number = (value, entry, key) => (value === null || value === undefined ? "–" : entry.unit === "jobs" ? whole(value, key !== "lvl") : isChange(key) ? signed(value, entry.digits ?? 1) : rate(value, key === "val" ? entry.digits ?? 1 : digitsOf(key)));
+export const number = (value, entry, key) => (value === null || value === undefined ? "–" : entry.unit === "jobs" ? count(value, entry.digits ?? 0, key !== "lvl") : isChange(key) ? signed(value, entry.digits ?? 1) : rate(value, key === "val" ? entry.digits ?? 1 : digitsOf(key)));
 
 /** The lines on show, by chart: [{unit, lines}], in the order of UNITS. */
 export function charts(lines) {
@@ -237,6 +240,15 @@ export const gapName = (lines) => (m, any = false) => {
   const own = lines.filter((l) => any || (l.entry.gaps && m in l.entry.gaps));
   return own.length && own.every((l) => l.entry.published === "quarterly") ? quarterName(quarterOf(m)) : month(m);
 };
+/** The lines a missing month concerns, by name, when it concerns only some of a chart's lines: "Atlanta Fed". */
+export function gapOwners(lines, m, hasGap = (l) => Boolean(l.entry.gaps && m in l.entry.gaps)) {
+  const own = lines.filter((l) => hasGap(l, m));
+  if (!own.length || own.length === lines.length) return "";
+  const full = (l) => l.entry.short ?? l.entry.line ?? l.entry.name;
+  const lead = (l) => full(l).split(",")[0];
+  const names = [...new Set(own.map((l) => (lines.some((x) => full(x) !== full(l) && lead(x) === lead(l)) ? full(l) : lead(l))))];
+  return names.join(", ").length <= 40 ? names.join(", ") : `${names.length} of ${new Set(lines.map(full)).size} series`;
+}
 /** A chart's title says what is in it: names for up to three lines, the unit beyond. */
 export function title(chart) {
   if (chart.key !== chart.unit && UNITS[chart.key]) return UNITS[chart.key].title;
@@ -299,7 +311,7 @@ export function table(all, freq, span) {
 export const unitLabel = (entry, key, freq, base) => {
   const unit = unitOf(entry, key);
   if (unit === "idx") return `index, ${freq === "q" ? quarterName(quarterOf(base)) : month(base)} = 100`;
-  if (entry.labels) return [told({ entry, rate: key }) ? rateLabel(entry, key, freq) : "", { jobs: "thousands", joblevel: "thousands", ratio: "ratio", rule: "pp", pts: "", ratiochange: "" }[unit] ?? "%"].filter(Boolean).join(", ");
+  if (entry.labels) return [told({ entry, rate: key }) ? rateLabel(entry, key, freq) : "", { jobs: "thousands", joblevel: "thousands", ratio: "ratio", rule: "pp", hiring: "index", pts: "", ratiochange: "" }[unit] ?? "%"].filter(Boolean).join(", ");
   if (key === "val" && entry.own && unit !== "share") return "level, our calculation, %";
   return key === "val" ? { pct: "%", cost: "unit costs, %", own: "own prices, %", diffusion: "index", share: "share, %", pp: "pp", points: "index" }[unit] : `${rateLabel(entry, key, freq)}, %`;
 };

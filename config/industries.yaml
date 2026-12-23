@@ -1,0 +1,203 @@
+# The industries of the payroll survey shown on the breakdown pages of the Labor market monitor: their BLS codes, names
+# and nesting, in one place. They are the industries of Table B-1 of the BLS jobs report: those with a value for the
+# latest month on the day of the report (finer ones come a month later). Seasonally adjusted.
+#   code      the eight digits of the BLS series CES<code>01, jobs in thousands
+#   depth     how far it is nested: a row belongs to the last one above it that is one step less deep
+#   name      our short name; `official` is the one BLS uses, where it differs
+#   item      one of the industries of What moved this month and of the share of jobs in growing industries;
+#             together they are every payroll job once
+#   rest      not published: what is left of the row above after its published parts (our calculation)
+marker_jobs: 1   # What moved: a dot is solid when it is outside the range and more than this many thousand from the average
+few_months: 12
+main: {"06000000": goods, "08000000": private services, "90000000": government}   # the groups named first on What moved
+# Totals we calculate for the charts: {id, name, of, less}.
+derived:
+  - {id: jobs_other_private, name: "All other private jobs", explain: "Private jobs outside health care and social assistance", of: "05000000", less: ["65620000"]}
+# The BLS diffusion indexes of payroll employment. BLS publishes those over 12 months without seasonal adjustment.
+diffusion:
+  - {id: diffusion_private_1, scope: private, span: 1, series: CES0500000021, name: "Diffusion index, total private, 1 month"}
+  - {id: diffusion_private_3, scope: private, span: 3, series: CES0500000022, name: "Diffusion index, total private, 3 months"}
+  - {id: diffusion_private_6, scope: private, span: 6, series: CES0500000023, name: "Diffusion index, total private, 6 months"}
+  - {id: diffusion_private_12, scope: private, span: 12, series: CEU0500000024, name: "Diffusion index, total private, 12 months"}
+  - {id: diffusion_manufacturing_1, scope: manufacturing, span: 1, series: CES3000000021, name: "Diffusion index, manufacturing, 1 month"}
+  - {id: diffusion_manufacturing_3, scope: manufacturing, span: 3, series: CES3000000022, name: "Diffusion index, manufacturing, 3 months"}
+  - {id: diffusion_manufacturing_6, scope: manufacturing, span: 6, series: CES3000000023, name: "Diffusion index, manufacturing, 6 months"}
+  - {id: diffusion_manufacturing_12, scope: manufacturing, span: 12, series: CEU3000000024, name: "Diffusion index, manufacturing, 12 months"}
+industries:
+  - {code: "00000000", depth: 0, name: "Total nonfarm"}
+  - {code: "05000000", depth: 1, name: "Total private"}
+  - {code: "06000000", depth: 2, name: "Goods-producing"}
+  - {code: "10000000", depth: 3, name: "Mining and logging"}
+  - {code: "10113300", depth: 4, name: "Logging", item: true}
+  - {code: "10210000", depth: 4, name: "Mining, quarrying, oil and gas extraction", official: "Mining, quarrying, and oil and gas extraction"}
+  - {code: "10211000", depth: 5, name: "Oil and gas extraction", item: true}
+  - {code: "10212000", depth: 5, name: "Mining (except oil and gas)", item: true}
+  - {code: "10212100", depth: 6, name: "Coal mining"}
+  - {code: "10212200", depth: 6, name: "Metal ore mining"}
+  - {code: "10212300", depth: 6, name: "Nonmetallic mineral mining", official: "Nonmetallic mineral mining and quarrying"}
+  - {code: "10213000", depth: 5, name: "Mining support activities", official: "Support activities for mining", item: true}
+  - {code: "20000000", depth: 3, name: "Construction"}
+  - {code: "20236000", depth: 4, name: "Construction of buildings", item: true}
+  - {code: "20236100", depth: 5, name: "Residential building", official: "Residential building construction"}
+  - {code: "20236200", depth: 5, name: "Nonresidential building", official: "Nonresidential building construction"}
+  - {code: "20237000", depth: 4, name: "Heavy and civil engineering", official: "Heavy and civil engineering construction", item: true}
+  - {code: "20238000", depth: 4, name: "Specialty trade contractors", item: true}
+  - {code: "20238001", depth: 5, name: "Residential specialty trades", official: "Residential specialty trade contractors"}
+  - {code: "20238002", depth: 5, name: "Nonresidential specialty trades", official: "Nonresidential specialty trade contractors"}
+  - {code: "30000000", depth: 3, name: "Manufacturing"}
+  - {code: "31000000", depth: 4, name: "Durable goods"}
+  - {code: "31321000", depth: 5, name: "Wood products", official: "Wood product manufacturing", item: true}
+  - {code: "31327000", depth: 5, name: "Nonmetallic mineral products", official: "Nonmetallic mineral product manufacturing", item: true}
+  - {code: "31331000", depth: 5, name: "Primary metals", official: "Primary metal manufacturing", item: true}
+  - {code: "31332000", depth: 5, name: "Fabricated metal products", official: "Fabricated metal product manufacturing", item: true}
+  - {code: "31333000", depth: 5, name: "Machinery", official: "Machinery manufacturing", item: true}
+  - {code: "31334000", depth: 5, name: "Computers and electronics", official: "Computer and electronic product manufacturing", item: true}
+  - {code: "31334100", depth: 6, name: "Computers and peripherals", official: "Computer and peripheral equipment manufacturing"}
+  - {code: "31334200", depth: 6, name: "Communications equipment", official: "Communications equipment manufacturing"}
+  - {code: "31334400", depth: 6, name: "Semiconductors and components", official: "Semiconductor and other electronic component manufacturing"}
+  - {code: "31334500", depth: 6, name: "Electronic instruments", official: "Navigational, measuring, electromedical, and control instruments manufacturing"}
+  - {code: "31334600", depth: 6, name: "Media, audio and video equipment", official: "Manufacturing and reproducing magnetic and optical media and audio and video equipment manufacturing"}
+  - {code: "31335000", depth: 5, name: "Electrical equipment and appliances", official: "Electrical equipment, appliance, and component manufacturing", item: true}
+  - {code: "31336000", depth: 5, name: "Transportation equipment", official: "Transportation equipment manufacturing", item: true}
+  - {code: "31336001", depth: 6, name: "Motor vehicles and parts"}
+  - {code: "31336900", depth: 6, name: "Other transportation equipment", rest: true}
+  - {code: "31337000", depth: 5, name: "Furniture", official: "Furniture and related product manufacturing", item: true}
+  - {code: "31339000", depth: 5, name: "Miscellaneous manufacturing", item: true}
+  - {code: "32000000", depth: 4, name: "Nondurable goods"}
+  - {code: "32311000", depth: 5, name: "Food manufacturing", item: true}
+  - {code: "32313000", depth: 5, name: "Textile mills", item: true}
+  - {code: "32314000", depth: 5, name: "Textile product mills", item: true}
+  - {code: "32315000", depth: 5, name: "Apparel", official: "Apparel manufacturing", item: true}
+  - {code: "32322000", depth: 5, name: "Paper", official: "Paper manufacturing", item: true}
+  - {code: "32323000", depth: 5, name: "Printing", official: "Printing and related support activities", item: true}
+  - {code: "32324000", depth: 5, name: "Petroleum and coal products", official: "Petroleum and coal products manufacturing", item: true}
+  - {code: "32325000", depth: 5, name: "Chemicals", official: "Chemical manufacturing", item: true}
+  - {code: "32326000", depth: 5, name: "Plastics and rubber products", official: "Plastics and rubber products manufacturing", item: true}
+  - {code: "32329000", depth: 5, name: "Beverages, tobacco and leather", official: "Beverage, tobacco, and leather and allied product manufacturing", item: true}
+  - {code: "08000000", depth: 2, name: "Private service-providing"}
+  - {code: "40000000", depth: 3, name: "Trade, transportation and utilities", official: "Trade, transportation, and utilities"}
+  - {code: "41420000", depth: 4, name: "Wholesale trade"}
+  - {code: "41423000", depth: 5, name: "Wholesale, durable goods", official: "Merchant wholesalers, durable goods", item: true}
+  - {code: "41424000", depth: 5, name: "Wholesale, nondurable goods", official: "Merchant wholesalers, nondurable goods", item: true}
+  - {code: "41425000", depth: 5, name: "Wholesale agents and brokers", official: "Wholesale trade agents and brokers", item: true}
+  - {code: "42000000", depth: 4, name: "Retail trade"}
+  - {code: "42441000", depth: 5, name: "Motor vehicle and parts dealers", item: true}
+  - {code: "42441100", depth: 6, name: "Automobile dealers"}
+  - {code: "42441200", depth: 6, name: "Other motor vehicle dealers"}
+  - {code: "42441300", depth: 6, name: "Auto parts and tire stores", official: "Automotive parts, accessories, and tire retailers"}
+  - {code: "42444000", depth: 5, name: "Building material and garden stores", official: "Building material and garden equipment and supplies dealers", item: true}
+  - {code: "42445000", depth: 5, name: "Food and beverage stores", official: "Food and beverage retailers", item: true}
+  - {code: "42449000", depth: 5, name: "Furniture, electronics and appliance stores", official: "Furniture, home furnishings, electronics, and appliance retailers", item: true}
+  - {code: "42449100", depth: 6, name: "Furniture and home furnishings stores", official: "Furniture and home furnishings retailers"}
+  - {code: "42449200", depth: 6, name: "Electronics and appliance stores", official: "Electronics and appliance retailers"}
+  - {code: "42455000", depth: 5, name: "General merchandise stores", official: "General merchandise retailers", item: true}
+  - {code: "42455100", depth: 6, name: "Department stores"}
+  - {code: "42455200", depth: 6, name: "Warehouse clubs and supercenters", official: "Warehouse clubs, supercenters, and other general merchandise retailers"}
+  - {code: "42456000", depth: 5, name: "Health and personal care stores", official: "Health and personal care retailers", item: true}
+  - {code: "42457000", depth: 5, name: "Gasoline stations and fuel dealers", item: true}
+  - {code: "42458000", depth: 5, name: "Clothing, shoe and jewelry stores", official: "Clothing, clothing accessories, shoe, and jewelry retailers", item: true}
+  - {code: "42459000", depth: 5, name: "Sporting goods, hobby, book and other stores", official: "Sporting goods, hobby, musical instrument, book, and miscellaneous retailers", item: true}
+  - {code: "43000000", depth: 4, name: "Transportation and warehousing"}
+  - {code: "43481000", depth: 5, name: "Air transportation", item: true}
+  - {code: "43482000", depth: 5, name: "Rail transportation", item: true}
+  - {code: "43483000", depth: 5, name: "Water transportation", item: true}
+  - {code: "43484000", depth: 5, name: "Truck transportation", item: true}
+  - {code: "43485000", depth: 5, name: "Transit and ground passenger transportation", item: true}
+  - {code: "43486000", depth: 5, name: "Pipeline transportation", item: true}
+  - {code: "43487000", depth: 5, name: "Scenic and sightseeing transportation", item: true}
+  - {code: "43488000", depth: 5, name: "Transportation support activities", official: "Support activities for transportation", item: true}
+  - {code: "43492000", depth: 5, name: "Couriers and messengers", item: true}
+  - {code: "43493000", depth: 5, name: "Warehousing and storage", item: true}
+  - {code: "44220000", depth: 4, name: "Utilities", item: true}
+  - {code: "50000000", depth: 3, name: "Information"}
+  - {code: "50512000", depth: 4, name: "Motion pictures and sound recording", official: "Motion picture and sound recording industries", item: true}
+  - {code: "50513000", depth: 4, name: "Publishing", official: "Publishing industries", item: true}
+  - {code: "50516000", depth: 4, name: "Broadcasting and content providers", item: true}
+  - {code: "50517000", depth: 4, name: "Telecommunications", item: true}
+  - {code: "50518000", depth: 4, name: "Computing infrastructure and data processing", official: "Computing infrastructure providers, data processing, web hosting, and related services", item: true}
+  - {code: "50519000", depth: 4, name: "Web search, libraries and other information", official: "Web search portals, libraries, archives, and other information services", item: true}
+  - {code: "55000000", depth: 3, name: "Financial activities"}
+  - {code: "55520000", depth: 4, name: "Finance and insurance"}
+  - {code: "55521000", depth: 5, name: "Central bank", official: "Monetary authorities-central bank", item: true}
+  - {code: "55522000", depth: 5, name: "Credit intermediation", official: "Credit intermediation and related activities", item: true}
+  - {code: "55522100", depth: 6, name: "Depository credit", official: "Depository credit intermediation"}
+  - {code: "55522110", depth: 7, name: "Commercial banking"}
+  - {code: "55522190", depth: 7, name: "Other depository credit", rest: true}
+  - {code: "55522200", depth: 6, name: "Nondepository credit", official: "Nondepository credit intermediation"}
+  - {code: "55522300", depth: 6, name: "Credit support activities", official: "Activities related to credit intermediation"}
+  - {code: "55523000", depth: 5, name: "Securities, funds and trusts", official: "Securities, commodity contracts, funds, trusts, and other financial vehicles, investments, and related activities", item: true}
+  - {code: "55524000", depth: 5, name: "Insurance", official: "Insurance carriers and related activities", item: true}
+  - {code: "55530000", depth: 4, name: "Real estate, rental and leasing", official: "Real estate and rental and leasing"}
+  - {code: "55531000", depth: 5, name: "Real estate", item: true}
+  - {code: "55532000", depth: 5, name: "Rental and leasing services", item: true}
+  - {code: "55533000", depth: 5, name: "Lessors of intangible assets", official: "Lessors of nonfinancial intangible assets (except copyrighted works)", item: true}
+  - {code: "60000000", depth: 3, name: "Professional and business services"}
+  - {code: "60540000", depth: 4, name: "Professional, scientific and technical services", official: "Professional, scientific, and technical services", item: true}
+  - {code: "60541100", depth: 5, name: "Legal services"}
+  - {code: "60541200", depth: 5, name: "Accounting and bookkeeping", official: "Accounting, tax preparation, bookkeeping, and payroll services"}
+  - {code: "60541300", depth: 5, name: "Architecture and engineering", official: "Architectural, engineering, and related services"}
+  - {code: "60541400", depth: 5, name: "Specialized design", official: "Specialized design services"}
+  - {code: "60541500", depth: 5, name: "Computer systems design", official: "Computer systems design and related services"}
+  - {code: "60541600", depth: 5, name: "Management and technical consulting", official: "Management, scientific, and technical consulting services"}
+  - {code: "60541700", depth: 5, name: "Scientific research and development", official: "Scientific research and development services"}
+  - {code: "60541800", depth: 5, name: "Advertising and public relations", official: "Advertising, public relations, and related services"}
+  - {code: "60541900", depth: 5, name: "Other professional and technical services", official: "Other professional, scientific, and technical services"}
+  - {code: "60550000", depth: 4, name: "Management of companies", official: "Management of companies and enterprises", item: true}
+  - {code: "60560000", depth: 4, name: "Administrative and waste services", official: "Administrative and support and waste management and remediation services"}
+  - {code: "60561000", depth: 5, name: "Administrative and support services", item: true}
+  - {code: "60561100", depth: 6, name: "Office administrative services"}
+  - {code: "60561200", depth: 6, name: "Facilities support services"}
+  - {code: "60561300", depth: 6, name: "Employment services"}
+  - {code: "60561320", depth: 7, name: "Temporary help services"}
+  - {code: "60561390", depth: 7, name: "Other employment services", rest: true}
+  - {code: "60561400", depth: 6, name: "Business support services"}
+  - {code: "60561500", depth: 6, name: "Travel arrangement and reservation", official: "Travel arrangement and reservation services"}
+  - {code: "60561600", depth: 6, name: "Investigation and security", official: "Investigation and security services"}
+  - {code: "60561700", depth: 6, name: "Services to buildings and dwellings"}
+  - {code: "60561900", depth: 6, name: "Other support services"}
+  - {code: "60562000", depth: 5, name: "Waste management and remediation", official: "Waste management and remediation services", item: true}
+  - {code: "65000000", depth: 3, name: "Private education and health services"}
+  - {code: "65610000", depth: 4, name: "Private educational services", item: true}
+  - {code: "65620000", depth: 4, name: "Health care and social assistance"}
+  - {code: "65620001", depth: 5, name: "Health care"}
+  - {code: "65621000", depth: 6, name: "Ambulatory health care", official: "Ambulatory health care services", item: true}
+  - {code: "65621100", depth: 7, name: "Offices of physicians"}
+  - {code: "65621200", depth: 7, name: "Offices of dentists"}
+  - {code: "65621300", depth: 7, name: "Offices of other health practitioners"}
+  - {code: "65621400", depth: 7, name: "Outpatient care centers"}
+  - {code: "65621500", depth: 7, name: "Medical and diagnostic laboratories"}
+  - {code: "65621600", depth: 7, name: "Home health care", official: "Home health care services"}
+  - {code: "65621900", depth: 7, name: "Other ambulatory health care", official: "Other ambulatory health care services"}
+  - {code: "65622000", depth: 6, name: "Hospitals", item: true}
+  - {code: "65623000", depth: 6, name: "Nursing and residential care", official: "Nursing and residential care facilities", item: true}
+  - {code: "65623100", depth: 7, name: "Skilled nursing care", official: "Skilled nursing care facilities"}
+  - {code: "65623200", depth: 7, name: "Residential disability and mental health care", official: "Residential intellectual and developmental disability, mental health, and substance abuse facilities"}
+  - {code: "65623300", depth: 7, name: "Retirement communities and assisted living", official: "Continuing care retirement communities and assisted living facilities for the elderly"}
+  - {code: "65623900", depth: 7, name: "Other residential care", official: "Other residential care facilities"}
+  - {code: "65624000", depth: 5, name: "Social assistance", item: true}
+  - {code: "65624100", depth: 6, name: "Individual and family services"}
+  - {code: "65624200", depth: 6, name: "Community food, housing and relief services", official: "Community food and housing, and emergency and other relief services"}
+  - {code: "65624300", depth: 6, name: "Vocational rehabilitation", official: "Vocational rehabilitation services"}
+  - {code: "65624400", depth: 6, name: "Child care", official: "Child care services"}
+  - {code: "70000000", depth: 3, name: "Leisure and hospitality"}
+  - {code: "70710000", depth: 4, name: "Arts, entertainment and recreation", official: "Arts, entertainment, and recreation"}
+  - {code: "70711000", depth: 5, name: "Performing arts and spectator sports", official: "Performing arts, spectator sports, and related industries", item: true}
+  - {code: "70712000", depth: 5, name: "Museums and historical sites", official: "Museums, historical sites, and similar institutions", item: true}
+  - {code: "70713000", depth: 5, name: "Amusement, gambling and recreation", official: "Amusement, gambling, and recreation industries", item: true}
+  - {code: "70720000", depth: 4, name: "Accommodation and food services"}
+  - {code: "70721000", depth: 5, name: "Accommodation", item: true}
+  - {code: "70722000", depth: 5, name: "Food services and drinking places", item: true}
+  - {code: "80000000", depth: 3, name: "Other services"}
+  - {code: "80811000", depth: 4, name: "Repair and maintenance", item: true}
+  - {code: "80812000", depth: 4, name: "Personal and laundry services", item: true}
+  - {code: "80813000", depth: 4, name: "Membership associations and organizations", official: "Religious, grantmaking, civic, professional, and similar organizations", item: true}
+  - {code: "90000000", depth: 1, name: "Government"}
+  - {code: "90910000", depth: 2, name: "Federal government", official: "Federal"}
+  - {code: "90911000", depth: 3, name: "Federal, except Postal Service", official: "Federal, except U.S. Postal Service", item: true}
+  - {code: "90919120", depth: 3, name: "Postal Service", official: "U.S. Postal Service", item: true}
+  - {code: "90920000", depth: 2, name: "State government"}
+  - {code: "90921611", depth: 3, name: "State government education", item: true}
+  - {code: "90922000", depth: 3, name: "State government, except education", official: "State government, excluding education", item: true}
+  - {code: "90930000", depth: 2, name: "Local government"}
+  - {code: "90931611", depth: 3, name: "Local government education", item: true}
+  - {code: "90932000", depth: 3, name: "Local government, except education", official: "Local government, excluding education", item: true}

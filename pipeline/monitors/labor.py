@@ -11,6 +11,7 @@ from pipeline.export import labor as output
 from pipeline.fetch import bls
 from pipeline.fetch.common import RawStore, retrieved_on
 from pipeline.measures import external as ext_measures
+from pipeline.measures import industries
 from pipeline.measures import labor as measures
 from pipeline.monitors.inflation import download_outside
 from pipeline.validate import labor as checks
@@ -21,7 +22,7 @@ FOLDER = config.PROCESSED_DIR / "labor"
 
 def fetch_bls(sources: dict, cfg: dict, refresh: bool) -> None:
     api = {**sources["sources"]["bls"], **cfg["bls"]}
-    paths = bls.fetch(api, measures.series_ids(cfg), RawStore(config.RAW_DIR, STORE), os.environ.get("BLS_API_KEY"), refresh)
+    paths = bls.fetch(api, sorted({*measures.series_ids(cfg), *industries.series_ids(config.load("industries"))}), RawStore(config.RAW_DIR, STORE), os.environ.get("BLS_API_KEY"), refresh)
     print(f"fetch: {len(paths)} raw files in use")
 
 
@@ -45,15 +46,17 @@ def load() -> tuple[dict, list]:
 
 def validate(export: bool = False) -> bool:
     sources, cfg = config.load("sources"), config.load("labor")
+    ind = config.load("industries")
     data, inputs = load()
-    done, found = [checks.licences(sources), checks.coverage(cfg, data)], None
-    if done[1]["status"] == "pass":
+    done, found, jobs = [checks.licences(sources), checks.coverage(cfg, data), checks.industry_months(ind, data)], None, None
+    if all(c["status"] == "pass" for c in done[1:]):
         outside = ext_measures.collect({"external": sources["labor_external"]}, config.RAW_DIR, FOLDER / "external.json")
         for sid, src in outside["sources"].items():
             if src["status"] != "ok":
                 print(f"external: {sid} {src['status']} (data of {src['retrieved']}): {src['problem']}", file=sys.stderr)
         found = measures.compute(cfg, data, outside)
-        done += checks.run(cfg, sources, data, found, outside)
+        jobs = industries.compute(ind, data, cfg["first_month"])
+        done += checks.run(cfg, sources, data, found, outside, ind, jobs)
     good, now = all(c["status"] == "pass" for c in done), datetime.now(UTC)
     config.VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
     path = config.VALIDATION_DIR / f"{now:%Y-%m-%dT%H%M%S}Z-labor.json"
@@ -66,7 +69,7 @@ def validate(export: bool = False) -> bool:
         if "gaps" in check:
             print("        largest gaps: " + ", ".join(f"{k} {v:g}" for k, v in check["gaps"].items()))
     if export and good:
-        logged = output.export(cfg, sources, config.load("page"), data, inputs, found, outside, config.load("release_calendar"), FOLDER, config.VALIDATION_DIR / "revisions.csv", now)
+        logged = output.export(cfg, sources, config.load("page"), data, inputs, found, outside, config.load("release_calendar"), FOLDER, config.VALIDATION_DIR / "revisions.csv", now, ind, jobs)
         print(f"export: data/processed/labor/ written, {logged} rows added to the revision log")
     print(f"report: {path.relative_to(config.ROOT)}")
     return good

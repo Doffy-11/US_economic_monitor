@@ -2,6 +2,7 @@
 // Pure functions of pce_breakdown.json or cpi_breakdown.json and the settings. The browser computes no new numbers:
 // every value shown comes from the pipeline (AGENTS.md rule 9).
 import { withGaps } from "./alternatives-view.js";
+import * as jobs from "./breakdown-jobs.js";
 import { list, month as monthName, rate, shift, signed } from "./format.js";
 
 /** "By month" shows at most this many months. */
@@ -20,7 +21,7 @@ export const INDEXES = {
     all: "All CPI", share: "Weight, %", shareOf: "relative importance", shareFact: "Relative importance (weight in CPI)",
     source: () => "U.S. Bureau of Labor Statistics, Consumer Price Index; contributions are our calculation" },
 };
-export const indexOf = (idx) => (idx.byId.has("SA0") ? INDEXES.cpi : INDEXES.pce);
+export const indexOf = (idx) => (idx.byId.has(jobs.JOBS.root) ? jobs.JOBS : idx.byId.has("SA0") ? INDEXES.cpi : INDEXES.pce);
 export const STARTS = INDEXES.pce.starts;
 export const startName = (idx, id) => (id === indexOf(idx).root ? indexOf(idx).all : idx.byId.get(id).name);
 export const ORDERS = { bea: "Published order", bar: "Largest bar", rate: "Fastest rate", change: "Largest change from last month" };
@@ -41,6 +42,9 @@ export const SETTINGS = {
   versus: { name: "breakdown-with", values: Object.keys(WITH), fallback: "12" },
   corder: { name: "breakdown-change-order", values: Object.keys(CHANGE_ORDERS), fallback: "bea" },
 };
+/** What a page needs of its table: Inflation's two indexes, or the Labor market's industries, whose
+ * figures, formats and files are in breakdown-jobs.js (`own`). */
+export const setup = (index) => (index === "jobs" ? { ix: jobs.JOBS, own: jobs, settings: jobs.settings(SETTINGS) } : { ix: INDEXES[index], own: null, settings: SETTINGS });
 
 
 /** {byId, kids}: rows by id, and each row's children in BEA order. */
@@ -114,7 +118,7 @@ function sorter(s) {
 export function visible(data, idx, s, open, query = "") {
   const q = query.trim().toLowerCase();
   const start = idx.byId.get(s.from) ?? idx.byId.get(indexOf(idx).root);
-  const order = sorter(s);
+  const order = s.index === "jobs" ? jobs.sorter(s) : sorter(s);
   const sortIds = (ids) => (order ? [...ids].sort((a, b) => order(idx.byId.get(a), idx.byId.get(b))) : ids);
   if (s.layout === "ranked") {
     const leaves = [];

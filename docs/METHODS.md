@@ -525,6 +525,14 @@ The readers' version, with every formula and the months lost to October 2025, is
   for hours, labor costs and the ECI), 24 months; the eleven main industries against total nonfarm, durable and nondurable against manufacturing, federal, state
   and local against government, private and government against the total; quits, layoffs and other against total separations; unemployed ÷ (employed + unemployed) against the
   unemployment rate; the openings ratio against JTS000000000000000UOR; flow rates against 100.
+- **Jobs by industry** (`config/industries.yaml`, `pipeline/measures/industries.py`, `pipeline/export/labor.py`; formulas in the readers'
+  version): `CES<code>01` for each code; `item`: the industries of What moved, which hold every job once; `rest`: the part above less its
+  published parts; `derived`: total private less health care and social assistance. The list is the industries with a value for the
+  report's month on the day of the report. What moved: `describe` and `marked` of `measures/contributions.py`, marker `marker_jobs`.
+  Checks: every series complete to the same month; each industry's 1, 3 and 12-month net changes and 12-month percent change against BLS's own,
+  24 months; the parts of each industry, and the items against total nonfarm, within half the last published decimal of each number added
+  (`industry_rounding`), from the first month shown; no `rest` below zero; diffusion indexes and the growing share between 0 and 100. Files:
+  `industries.json`, `industries_history.json`, `industries_moved.json`. In the browser: `site/test/jobs.test.js`.
 - **San Francisco Fed:** the Bank's long file gives the official change and the weather effect; its file of recent months gives the
   adjusted change. The two must agree over the last six months; older months of the recent file hold earlier estimates.
 - **Atlanta Fed Wage Growth Tracker:** the Bank's Excel file; `WGT` in `pipeline/fetch/external.py` names each column. Cells formatted as

@@ -34,6 +34,11 @@ const LABOR = [
   { id: "unemployment", label: "Unemployment and participation", path: "labor/unemployment-and-participation/", prefix: "people-", group: DATA },
   { id: "openings", label: "Openings, hiring and quits", path: "labor/openings-hiring-and-quits/", prefix: "openings-", group: DATA },
   { id: "wages", label: "Wages and labor costs", path: "labor/wages-and-labor-costs/", prefix: "wages-", group: DATA },
+  // the first and the third share their settings with Inflation's pages ("breakdown-", "moved-")
+  { id: "industries", label: "By industry", name: "Jobs by industry", path: "labor/by-industry/", group: PARTS },
+  { id: "jobs_parts", label: "Contributions over time", name: "Contributions to job growth", path: "labor/contributions-over-time/", prefix: "jobs-", group: PARTS },
+  { id: "jobs_moved", label: "What moved this month", name: "What moved in jobs this month", path: "labor/what-moved-this-month/", group: PARTS },
+  { id: "hiring", label: "Breadth of hiring", path: "labor/breadth-of-hiring/", prefix: "hiring-", group: PARTS },
 ];
 const SHARED = [
   // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed
