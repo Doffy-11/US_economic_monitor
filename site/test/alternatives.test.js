@@ -57,7 +57,7 @@ test("every measure in its section and group; empty sections hidden; a column he
 test("the CSV holds the rows in the order shown, at all four rates, with source and release", () => {
   const shown = alt.sorted(data, "3m");
   const t = alt.table(data, shown, { release: "2026-11-25" });
-  assert.deepEqual(t.columns, ["group", "measure", "explanation", "m/m", "3m ann.", "6m ann.", "y/y", "month", "source", "release", "units", "credit (third-party data, not under our CC BY license)"]);
+  assert.deepEqual(t.columns, ["group", "measure", "explanation", "m/m", "3m ann.", "6m ann.", "y/y", "month", "status", "source", "release", "units", "credit (third-party data, not under our CC BY license)"]);
   assert.deepEqual(t.rows.map((r) => r[1]), shown.filter((r) => r.download !== false).map((r) => r.name));
   assert.deepEqual(t.rows[0].slice(3, 7), Object.keys(alt.RATES).map((k) => shown[0].rate[k]));
   assert.equal(t.rows[0][t.columns.indexOf("release")], "2026-11-25");
@@ -118,7 +118,7 @@ test("the CSV holds the month chosen, the average when shown, and By month's mon
   assert.deepEqual(t.columns.slice(3, 9), ["m/m", "3m ann.", "6m ann.", "y/y", "average y/y 2016-2019", "month"]);
   assert.equal(t.rows[0][7], row(shown[0].id).average);
   assert.equal(t.rows[0][8], "2024-06");
-  const m = alt.monthsTable(shown.slice(0, 1), "mm", ["2024-05", "2024-06"], (id) => alt.monthValues(altHistory, id, "mm", ["2024-05", "2024-06"]));
+  const m = alt.monthsTable(data, shown.slice(0, 1), "mm", ["2024-05", "2024-06"], (id) => alt.monthValues(altHistory, id, "mm", ["2024-05", "2024-06"]));
   assert.deepEqual(m.columns.slice(2, 4), ["m/m 2024-05", "m/m 2024-06"]);
   assert.equal(rateOf("yy", row("pce").average), "1.6");
 });
@@ -244,7 +244,7 @@ test("search opens the headings that hold a match, and only those", () => {
 
 test("sorting covers every measure, open or not", () => {
   const fast = alt.sorted(data, "yy", alt.search(data, alt.rows(data), ""));
-  assert.equal(fast.length + alt.notRanked("yy", alt.rows(data)), alt.rows(data).length);
+  assert.equal(fast.length + Number(alt.leftOut("yy", alt.rows(data)).split(" ")[0]), alt.rows(data).length);
   const values = fast.map((r) => r.rate.yy ?? -Infinity);
   assert.deepEqual(values, [...values].sort((a, b) => b - a));
 });
@@ -285,13 +285,11 @@ test("make your own: the difference from core PCE is zero with food and energy l
 });
 
 test("an index has no place in a sort by a rate; the Philadelphia Fed survey is in no CSV", () => {
-  assert.equal(alt.notRanked("yy", alt.rows(data)), 17);
-  assert.equal(alt.notRanked("groups", alt.rows(data)), 0);
   assert.ok(!alt.sorted(data, "yy").some((r) => r.unit_label === "index"));
   const shown = alt.rows(data);
   assert.ok(shown.some((r) => r.id === "spf_cpi_1y"));
   assert.doesNotMatch(JSON.stringify(alt.table(data, shown, { release: "r" })), /Philadelphia|forecasters, /i);
-  assert.equal(alt.monthsTable(shown, "yy", ["2026-11"], () => [1]).rows.length, 161);
+  assert.equal(alt.monthsTable(data, shown, "yy", ["2026-11"], () => [1]).rows.length, 161);
 });
 
 test("a survey says how often it is published where a month has no value", () => {

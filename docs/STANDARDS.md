@@ -6,7 +6,7 @@ preview` in `site/`). A line marked "by hand" is looked at on every change to th
 
 Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.browser.js`,
 **B** `builder.browser.js`, **I** `interactions.browser.js` (what a reader does), **H** `headings.browser.js` (same folder), **L** `lighthouse.mjs`
-(same folder), **P** page tests in `site/test/*.test.js`, **T** pipeline tests in `tests/`,
+(same folder), **C** `compare.browser.js` (months, sorts and files), **P** page tests in `site/test/*.test.js`, **T** pipeline tests in `tests/`,
 **V** `make validate`.
 
 ## Accessibility
@@ -33,7 +33,7 @@ Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.brow
 | Settings behind "More options" show when they are not at their default | S |
 | Menu, page title and tab title agree; the three "By …" pages have their full name outside the menu; no old page name is left; no menu label takes more than two lines | P (`names.test.js`), S |
 | No table appears on two pages | by hand |
-| On Compare inflation measures, the PCE, CPI and producer price groups with their key rows are in view at 1440 x 900; sorting and search cover every measure | H, P |
+| On Compare inflation measures, the PCE, CPI and producer price groups with their key rows are in view at 1440 x 900; search covers every measure | H, P |
 | At 1440 x 900 the menu shows whole, theme button included | H |
 | One main chart at a time: other views of the same data use a switch (Show), except charts meant to be compared with each other | by hand |
 | In Change, the settings, the line above the table and the main rows are in view at 1440 x 900 | I |
@@ -81,7 +81,10 @@ Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.brow
 | A series is shown only with a confirmed license and its credit in `config/sources.yaml` | V |
 | A source that may be shown but not offered as a file (`download: false`) is in no CSV, no file the site serves and no raw release archive; a note beside the download says so | P, T |
 | A quarterly or yearly source is drawn at its own dates; no month is filled in, and an empty month says how often it is published | P |
-| Percent and index values are never on one chart, and an index is left out when sorting by a rate | P |
+| Percent and index values are never on one chart, and a sort by a rate ranks inflation rates only, with a count of what it leaves out | P, C |
+| A month still running is marked "to date", and a value to be revised "preliminary", wherever the value shows and in the file | P, C |
+| "Download this view" holds the rows and values on show, in their order; no month or quarter where there is no value | P, C |
+| Retrieval dates are in US Eastern time | T, C |
 | No data from FRED | T |
 | API keys never in code, config, logs or output | by hand, before each commit |
 

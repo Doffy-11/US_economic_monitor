@@ -35,7 +35,8 @@ export function drawSeries(holder, keyNode, model) {
   const dates = [toDate(model.from), toDate(pts.at(-1)?.month ?? model.from)];
   const tick = (d) => String(Number(d.toFixed(model.kind === "columns" ? 2 : 1))).replace("-", "−");
   const byMonth = new Map(cmp.map((p) => [p.month, p.value]));
-  const say = (p) => `${month(p.month)}: ${model.label} ${p.value === null ? "no value" : `${fmtRate(p.value)}${unit_}`}${model.compare ? `; ${model.compare.name} ${byMonth.get(p.month) == null ? "no value" : `${fmtRate(byMonth.get(p.month))}%`}` : ""}`;
+  const state = (p) => { const s = p.value !== null && model.status?.(p.month); return s ? `, ${s}` : ""; }; // "to date", "preliminary"
+  const say = (p) => `${month(p.month)}: ${model.label} ${p.value === null ? "no value" : `${fmtRate(p.value)}${unit_}${state(p)}`}${model.compare ? `; ${model.compare.name} ${byMonth.get(p.month) == null ? "no value" : `${fmtRate(byMonth.get(p.month))}%`}` : ""}`;
   // the panel is narrow: tick labels sit left of the plot, and dates are short
   const years = (dates[1] - dates[0]) / 31557600000;
   const xAxis = Plot.axisX({ ticks: years < 3 ? "6 months" : years < 9 ? "1 year" : "5 years", tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT,
@@ -73,7 +74,7 @@ export function drawSeries(holder, keyNode, model) {
     fig.describe(holder, chart,
       `${model.kind === "columns" ? "Column" : "Line"} chart of ${model.title.endsWith(unit) ? model.title : `${model.title}, ${unit}`}, ${model.dots ? "at its own dates" : "monthly"}, from ${month(pts[0].month)} to ${month(pts.at(-1).month)}${model.reference === null || model.reference === undefined ? "" : `, with a gray line at ${model.referenceLabel}`}${model.compare ? `, compared with ${model.compare.name}` : ""}. In ${month(pts.at(-1).month)}, ${fmtRate(pts.at(-1).value)}${unit_}.`,
       ["Month", `${model.label}, ${unit_.trim()}`, ...(model.compare ? [`${model.compare.name}, %`] : [])],
-      pts.map((p) => [month(p.month), p.value === null ? "–" : fmtRate(p.value), ...(model.compare ? [byMonth.get(p.month) == null ? "–" : fmtRate(byMonth.get(p.month))] : [])]));
+      pts.map((p) => [month(p.month), p.value === null ? "–" : `${fmtRate(p.value)}${state(p)}`, ...(model.compare ? [byMonth.get(p.month) == null ? "–" : fmtRate(byMonth.get(p.month))] : [])]));
   }
   keyNode.replaceChildren(...(model.compare ? [
     el("span", { class: "key-item" }, el("span", { class: `key-line ${model.kind === "columns" ? "key-col" : ""}` }), ` ${model.label}`),

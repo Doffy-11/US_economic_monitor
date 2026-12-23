@@ -135,7 +135,7 @@ export function overview(byId) {
 }
 /** The Overview as a CSV: without the series that are not offered as a file. */
 export const overviewTable = (o) => ({
-  name: "inflation-expectations-latest", columns: ["how far ahead", "who was asked", "publisher", "about", "value, %", "month", "note", "credit (third-party data, not under our CC BY license)"],
+  name: "inflation-expectations-latest", columns: ["how far ahead", "who was asked", "publisher", "about", "value, %", "month", "status", "credit (third-party data, not under our CC BY license)"],
   rows: o.groups.flatMap((g) => g.rows.filter((r) => r.download).map((r) => [g.label, r.who, r.publisher, r.about, r.value, r.month, r.state, r.source])),
 });
 export const dated = (r) => `${month(r.month)}${r.state ? `, ${r.state}` : ""}`;

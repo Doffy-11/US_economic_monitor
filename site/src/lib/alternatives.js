@@ -2,7 +2,7 @@
 // Every rate shown comes from the pipeline, except "Your measure", which uses the pipeline's
 // own arithmetic on its inputs (lib/alternatives-view.js; tested against the pipeline).
 import { register } from "./csv.js";
-import { month, rate, rateOf, shortMonth, signed } from "./format.js";
+import { day, month, rate, rateOf, shortMonth, signed } from "./format.js";
 import { chevron, nameWithIcon } from "./icons.js";
 import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
@@ -114,18 +114,20 @@ function head(months, period) {
         state.sort = state.sort === k ? "groups" : k;
         draw();
       });
-      cells.push(el("th", { scope: "col", class: `num${k === "mm" ? " wide" : ""}`, "aria-sort": state.sort === k ? "descending" : "none" }, b));
+      cells.push(el("th", { scope: "col", class: `num rate-${k}${k === "mm" ? " wide" : ""}`, "aria-sort": state.sort === k ? "descending" : "none" }, b));
     }
-    if (state.month === "latest") cells.push(el("th", { scope: "col", class: "num", text: "Month" }));
   }
   // By month: a month-wide column, its heading on two lines ("2016–19" over "avg.")
   const [y0, y1] = data.average_years;
   if (state.avg === "on") cells.push(months
     ? el("th", { scope: "col", class: "num month avg", title: avgHead() }, el("span", { class: "line", text: `${y0}–${String(y1).slice(2)}` }), el("span", { class: "line", text: "avg." }))
-    : el("th", { scope: "col", class: "num wide", text: avgHead() }));
+    : el("th", { scope: "col", class: "num wide avg", text: avgHead() }));
+  if (!months) cells.push(el("th", { scope: "col", class: "num when", text: "Month" })); // always, and last
   byId("alt-table").tHead.replaceChildren(el("tr", {}, ...cells));
 }
 
+const narrow = window.matchMedia("(max-width: 40rem)"); // as in the styles (.wide)
+narrow.addEventListener("change", () => draw());
 function draw() {
   const months = state.view === "months";
   const period = monthRange(data.all_months, state.pfrom, state.pto);
@@ -154,6 +156,7 @@ function draw() {
   const shown = alt.sorted(data, state.sort, found, data.released);
   const key = months ? state.mrate : null;
   const missing = new Map(); // reason -> cells
+  const marks = new Map(); // By month: status -> what it means, for the values on show
   const note = (r, m, k) => {
     const why = alt.reason(r, m, k, data.unpublished, month, firstMonth(r.id));
     // gaps in the data are listed under the table; dashes that come with the kind of series
@@ -166,10 +169,21 @@ function draw() {
   const number = (r, v, k) => (r.unit === "level" ? rate(v, r.digits ?? 1) : fmt(v, k));
   // "index" goes under its value, as a tag: beside it, it made the table wider than its box
   const text = (r, v, k) => (r.unit === "level" ? `${number(r, v, k)}${r.unit_label === "%" ? "%" : r.unit_label === "index" ? "" : ` ${r.unit_label}`}` : number(r, v, k));
-  const cell = (r, m, k, v, cls) => el("td", { class: cls }, v === null || v === undefined ? note(r, m, k) : months ? number(r, v, k) : text(r, v, k));
+  const cell = (r, m, k, v, cls) => {
+    const td = el("td", { class: cls }, v === null || v === undefined ? note(r, m, k) : months ? number(r, v, k) : text(r, v, k));
+    const status = months && v !== null && v !== undefined ? alt.statusAt(r, m) : "";
+    if (status) {
+      // a small letter beside the value, in the space between the columns: the numbers stay in line
+      td.append(el("span", { class: "mark", title: status, "aria-hidden": "true", text: status[0] }), el("span", { class: "visually-hidden", text: ` ${status}` }));
+      marks.set(status, status === "to date" ? `the average of the days${r.through ? ` through ${day(r.through)}` : " so far"}, as the month is not over` : "the publisher will revise it");
+    }
+    return td;
+  };
   head(months, period);
   const body = [];
-  const span = (months ? period.length + 1 : KEYS.length + 1 + (state.month === "latest" ? 1 : 0)) + (state.avg === "on" ? 1 : 0);
+  // a heading row spans the columns on show: phones leave out m/m and the average in Rates, and a
+  // row that counts them would make the table's fixed widths share space with a column nobody sees
+  const span = months ? period.length + 1 + (state.avg === "on" ? 1 : 0) : KEYS.length + 2 + (narrow.matches ? -1 : state.avg === "on" ? 1 : 0);
   const lines = grouped ? alt.layout(data, shown, state.open, searching) : shown.map((r) => ({ kind: "row", id: r.id, row: r, level: 0 }));
   for (const line of lines) {
     if (line.kind !== "row") {
@@ -196,7 +210,7 @@ function draw() {
     const pick = el("button", { type: "button", class: "pick", "aria-pressed": String(state.row === r.id) },
       nameWithIcon(months && r.unit === "level" && r.unit_label !== "%" ? `${r.name} (${r.unit_label})` : r.name));
     pick.addEventListener("click", () => choose(r.id));
-    const credit = r.publisher ? [el("span", { class: "credit", text: `${data.publishers?.[r.publisher] ?? ""}${r.status === "stale" ? ` · last good data, retrieved ${r.retrieved}` : ""}` })] : [];
+    const credit = r.publisher ? [el("span", { class: "credit", text: `${data.publishers?.[r.publisher] ?? ""}${r.status === "stale" ? ` · last good data, retrieved ${day(r.retrieved)}` : ""}` })] : [];
     const name = el("th", { scope: "row", class: `cat level-${line.level}` }, el("div", { class: "measure" }, pick, el("span", { class: "explain", text: r.explain }), ...credit));
     const tr = el("tr", { class: state.row === r.id ? "chosen" : "", "data-id": r.id }, name);
     if (months) {
@@ -213,15 +227,22 @@ function draw() {
         if (tag) td.append(el("span", { class: "qtag", title: tag.title, text: tag.text }));
         tr.append(td);
       }
-      if (state.month === "latest") tr.append(el("td", { class: "num muted", text: r.as_of ? `${r.frequency === "quarterly" ? alt.quarterLabel(r.as_of) : shortMonth(r.as_of)}${r.to_date ? ", to date" : r.preliminary ? ", preliminary" : ""}` : "–" }));
     }
     if (state.avg === "on") tr.append(el("td", { class: `num muted${months ? " month" : " wide"}`, text: fmt(r.average) }));
+    if (!months) {
+      // the month of the value, with its status; no value: a dash, and where the row's data end
+      const d = alt.dated(r, state.month === "latest" ? null : state.month);
+      const under = d.status || d.latest;
+      tr.append(el("td", { class: "num muted when", text: d.text }, ...(under ? [el("span", { class: "qtag", text: under.replace(/ (?=\S+$)/, "\u00a0") })] : [])));
+    }
     body.push(tr);
   }
-  if (!shown.length) body.push(el("tr", {}, el("td", { colspan: String(span), class: "state-empty", text: `No measure matches “${state.query.trim()}”.` })));
+  const left = alt.leftOut(state.sort, found);
+  if (!shown.length) body.push(el("tr", {}, el("td", { colspan: String(span), class: "state-empty", text: found.length ? "The measures that match are not inflation rates, so this order has none of them." : `No measure matches “${state.query.trim()}”.` })));
   byId("alt-table").tBodies[0].replaceChildren(...body);
   byId("alt-table").closest(".main-figure").querySelector(".table-tools").hidden = !grouped || searching; // nothing to open or close
   byId("alt-table").classList.toggle("months", months);
+  byId("alt-table").classList.toggle("with-average", state.avg === "on");
   byId("alt-legend").hidden = !months;
   const legend = toneLegend(data, key ?? "yy");
   drawShades(byId("alt-shades"), legend.shades);
@@ -234,21 +255,26 @@ function draw() {
   const box = byId("alt-missing");
   box.hidden = !missing.size;
   box.textContent = [...missing].map(([why, cells]) => `– ${why}: ${cells.length > 3 ? `${cells.slice(0, 3).join("; ")} and ${cells.length - 3} more` : cells.join("; ")}.`).join(" ");
+  byId("alt-marks").hidden = !marks.size;
+  byId("alt-marks").textContent = [...marks].map(([status, means]) => `${status[0]} = ${status}: ${means}.`).join(" ");
   for (const p of document.querySelectorAll("#alternatives .howto")) p.hidden = p.dataset.view !== (months ? "months" : "rates");
   byId("alt-grouped").hidden = grouped;
-  const order = grouped ? "" : state.sort === "release" ? ", latest release first" : `, fastest ${alt.RATES[state.sort]} first`;
+  const order = grouped ? "" : state.sort === "release" ? ", latest release first" : `, fastest ${alt.RATES[state.sort]} first${months ? ", each at its latest month" : ""}`;
   const visible = lines.filter((l) => l.kind === "row").length;
-  byId("alt-count").textContent = searching ? `${shown.length} of ${list.length} measures match “${state.query.trim()}”${order}.`
+  byId("alt-count").textContent = searching ? `${found.length} of ${list.length} measures match “${state.query.trim()}”${order}.`
     : grouped ? `${list.length} measures, ${visible === list.length ? "all" : visible} shown.` : `${shown.length} measures${order}.`;
-  const left = alt.notRanked(state.sort, found);
-  if (left) byId("alt-count").textContent += ` ${left} index ${left === 1 ? "measure" : "measures"} left out: an index is not a rate.`;
-  byId("alt-nofile").hidden = !shown.some((r) => r.download === false);
+  if (left) byId("alt-count").textContent += ` ${left}`;
+  // the file holds the rows on show, in their order: a closed group is not in it
+  const inView = lines.filter((l) => l.kind === "row").map((l) => l.row);
+  byId("alt-nofile").hidden = !inView.some((r) => r.download === false);
+  const csv = document.querySelector('[data-csv-view="alt-view"]');
+  csv.disabled = !inView.some((r) => r.download !== false); // nothing to put in a file
   byId("alt-title").textContent = months ? `Inflation measures by month: ${alt.MONTH_RATES[key]}` : "Inflation measures: m/m, 3m ann., 6m ann. and y/y";
   byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}; other units next to the name.`
     : `Percent${state.month === "latest" ? ", each measure at its latest month" : `, ${month(state.month)}`}; other units next to the value. Choose a column heading to sort by it.`;
   register("alt-view", () => (months
-    ? alt.monthsTable(shown, key, period, (id) => alt.monthValues(history, id, key, period), { release: data.release })
-    : alt.table(data, shown, { release: data.release, released: data.released, month: state.month === "latest" ? null : state.month, avg: state.avg === "on" })));
+    ? alt.monthsTable(data, inView, key, period, (id) => alt.monthValues(history, id, key, period), { release: data.release, released: data.released, avg: state.avg === "on" })
+    : alt.table(data, inView, { release: data.release, released: data.released, month: state.month === "latest" ? null : state.month, avg: state.avg === "on" })));
   drawOwn();
   if (state.row) drawPanel();
 }
@@ -424,7 +450,7 @@ function drawPanel() {
   byId("alt-detail-origin").href = `${base}methods/#${from.anchor}`;
   // a Bank's or Treasury's series: its credit, as its terms ask, and the date it was read
   byId("alt-detail-source").textContent = row.credit
-    ? `${row.credit.replace(/\.$/, "")}. Retrieved ${row.retrieved}${row.status === "stale" ? "; the source could not be read on the last update, so these are the last good data" : ""}. Not under this site's CC BY license.${row.published ? ` Published ${row.published}: the line joins the values, marked with dots.` : ""}`
+    ? `${row.credit.replace(/\.$/, "")}. Retrieved ${day(row.retrieved)}${row.status === "stale" ? "; the source could not be read on the last update, so these are the last good data" : ""}. Not under this site's CC BY license.${row.published ? ` Published ${row.published}: the line joins the values, marked with dots.` : ""}`
     : `${row.source}.`;
   if (row.page) byId("alt-detail-source").append(" ", el("a", { href: row.page, text: "Publisher’s page" }));
   if (!history) {
@@ -445,6 +471,7 @@ function drawPanel() {
   if (noLine) Object.assign(model, { reference: null, referenceLabel: "" });
   // a level is named and printed in its own unit, not as a y/y in percent
   if (row.unit === "level") Object.assign(model, { title: row.name, label: "value", unit: row.unit_label === "%" ? "%" : ` ${row.unit_label}`, digits: row.digits ?? 1, dots: Boolean(row.published) });
+  model.status = (m) => alt.statusAt(row, m);
   byId("alt-detail-note").hidden = noLine;
   drawSeries(byId("alt-detail-chart"), byId("alt-detail-key"), model);
 }

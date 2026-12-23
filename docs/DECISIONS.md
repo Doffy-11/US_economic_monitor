@@ -31,7 +31,26 @@ CFO Survey (three owners, none asked yet).
 **Richmond price changes are described as over 12 months** · 22 Dec 2026
 Why: the Bank's releases say so; its data dictionary's general text says six months, annualized.
 
-**An index is left out when sorting by a rate** · 22 Dec 2026
+**A sort by a rate ranks inflation rates only** · 22 Dec 2026
+The Federal Reserve Banks' own inflation measures are ranked; shares, indexes, contributions in
+percentage points and expectations are not, and the line under the table counts each. Why: asked for
+by the owner; "Fastest y/y" began with a share of spending. Replaced leaving out indexes only.
+
+**Month is always the last column of Rates, and columns keep one width** · 22 Dec 2026
+A row with no value shows a dash and, when its data end earlier, its latest month. "To date" and
+"preliminary" go with the value at any month, in every view, chart and file. On phones the table now
+fits its box, so Month is in view. Why: asked for by the owner. Replaced a column that showed only
+with "Latest for each", and widths that followed the contents.
+
+**Download this view holds the rows on show** · 22 Dec 2026
+A closed group is not in the file; "All data (CSV)" has every measure. Why: the owner asked that the
+file match the table. Replaced a file of every measure, whatever was open.
+
+**Retrieval dates in US Eastern time** · 22 Dec 2026
+Why: asked for by the owner; a download made in the evening showed the next day's date. The raw
+folders keep their UTC names, as raw files are never moved. Replaced the folder's date.
+
+**An index is left out when sorting by a rate** · 22 Dec 2026 (since replaced by the entry above)
 Why: an index of 58 is not a price change of 58%. The count under the table says how many are left out.
 Replaced sorting that covered every measure; the San Francisco Fed's shock index is left out too.
 

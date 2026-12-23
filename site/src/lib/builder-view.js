@@ -1,5 +1,6 @@
 // Build a chart: the rules, as pure functions of the catalog, the series files and the settings.
 // Which rates a series can show, what goes in which chart, the address, the search and the CSV.
+import { statusOf } from "./status.js";
 import { day, digitsOf, month, rate, shift } from "./format.js";
 import { quarterEnd, quarterName } from "./pulse.js";
 
@@ -241,6 +242,9 @@ export const creditText = (s) => (s.credit ? `${s.credit.replace(/^Source: /, ""
 /** One source as a sentence, for the CSV and the image. */
 export const sourceText = (s) => `${s.names.join("; ")}: ${creditText(s) || `${s.text}.`}`;
 
+/** "to date", "preliminary" or "" for a series' value at a month. */
+export const statusAt = (entry, m) => statusOf(entry, entry.last, m);
+
 /* ---- CSV: exactly the lines and periods shown ---- */
 
 /** The lines a file may hold: a series shown but not offered as a download is left out. */
@@ -251,10 +255,13 @@ export function table(all, freq, span) {
   const keys = [...new Set(lines.flatMap((l) => l.points.map((p) => p.month)))].filter((m) => m >= span.from && m <= span.to).sort();
   const at = lines.map((l) => new Map(l.points.map((p) => [p.month, p.value])));
   const entries = [...new Map(lines.map((l) => [l.entry.id, l.entry])).values()];
+  // a month still running, or a value to be revised: the column is there when a value shown is one
+  const state = keys.map((m) => lines.filter((l, i) => (at[i].get(m) ?? null) !== null && statusAt(l.entry, m)).map((l) => `${l.entry.name}: ${statusAt(l.entry, m)}`).join("; "));
+  const status = state.some(Boolean);
   return {
     name: `chart-${freq === "q" ? "quarterly-" : ""}${span.from}-to-${span.to}`,
-    columns: [freq === "q" ? "quarter" : "month", ...lines.map((l) => `${l.entry.name}, ${l.unitLabel}`)],
-    rows: [...keys.map((m) => [freq === "q" ? quarterOf(m) : m, ...at.map((x) => x.get(m) ?? null)]), [], ["Sources"], ...sources(entries).map((s) => [sourceText(s)])],
+    columns: [freq === "q" ? "quarter" : "month", ...lines.map((l) => `${l.entry.name}, ${l.unitLabel}`), ...(status ? ["status"] : [])],
+    rows: [...keys.map((m, i) => [freq === "q" ? quarterOf(m) : m, ...at.map((x) => x.get(m) ?? null), ...(status ? [state[i]] : [])]), [], ["Sources"], ...sources(entries).map((s) => [sourceText(s)])],
   };
 }
 /** The unit of a line in the CSV and the numbers table: "y/y, %", "index, Jan 2020 = 100". */

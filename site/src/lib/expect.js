@@ -4,6 +4,7 @@ import { register } from "./csv.js";
 import { month, shift } from "./format.js";
 import { getData } from "./load.js";
 import { DEFAULT_RANGE, dates, valid, within } from "./ranges.js";
+import { statusOf } from "./status.js";
 import { onWidth } from "./svg.js";
 import { showFailed, showLoading } from "./table-ui.js";
 import { show } from "./time-figure.js";
@@ -95,6 +96,7 @@ function drawHistory(span) {
   const credits = [...new Set(on.map((s) => s.source))].map((i) => page.sources[i].credit);
   show("expect-chart", {
     kind: "lines", title: c.title, unit: c.unit, names: c.lines.map(([, n]) => n), digits: c.digits ?? 1, suffix: c.index ? "" : "%", line: null,
+    status: (i, m) => statusOf({ to_date: on[i].through, preliminary: on[i].preliminary }, on[i].last, m),
     published: on.map((s) => s.published), own: true, reference: c.goal === false ? null : page.goal,
     rows: months(first, last).filter(within(span)).map((m) => ({ month: m, values: on.map((s) => value(s, m)) })),
     // a view whose every series is in no file has no CSV at all

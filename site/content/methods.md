@@ -333,7 +333,7 @@ Shown on Compare inflation measures, Inflation by supply and demand, Inflation e
 calculation from Treasury yields. All are credited as their publishers ask (the full credit
 is in each measure's panel and in the CSV), and not covered by this site's license. They are never
 mixed into our calculations. If a source cannot be read, its last good data stay, with the date
-they were retrieved.
+they were retrieved, in US Eastern time.
 
 - **Federal Reserve Bank of Dallas:** trimmed mean PCE inflation (6-month annualized and 12-month),
   beside our own.
