@@ -808,3 +808,31 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 /* The home page's table: a heading row for each monitor */
 .overview-table tr.part-row th { padding-top: var(--s-3); text-align: left; font-weight: 600; }
 @media (max-width: 40rem) { .line-choices label { min-height: 44px; } }
+
+/* Labor market: What moved on the Overview, and By industry's table of figures */
+.moved-jobs { margin-top: var(--s-5); }
+.moved-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s-6); }
+.moved-sides h4 { margin: var(--s-3) 0 0; font-size: var(--t-small); font-weight: 600; }
+.moved-sides .moved-list { margin-top: var(--s-1); }
+.breakdown-table.jobs.months td.month { font-size: var(--t-note); }
+.breakdown-table.jobs.months .pick svg { display: none; }
+.breakdown-table.jobs.change thead th.wide { width: 5.25rem; }
+@media (min-width: 64rem) { .breakdown-table.jobs.change th.cat { min-width: 15rem; } }
+@media (max-width: 640px) { .moved-sides { grid-template-columns: 1fr; } }
+.breakdown-table.jobs:not(.months) td:not(.barcol), .breakdown-table.jobs:not(.months) thead th:not(.cat):not(.barcol) { text-align: right; }
+.breakdown-table.jobs:not(.months) th.barcol, .breakdown-table.jobs:not(.months) td.barcol { padding-left: var(--s-5); }
+@media (max-width: 640px) {
+  .breakdown-table.jobs:not(.months) .barcol { width: 6.5rem; min-width: 0; white-space: normal; padding-left: var(--s-2); }
+  .breakdown-table.jobs:not(.months) { table-layout: fixed; width: 100%; }
+  .breakdown-table.jobs:not(.months) thead th:not(.cat):not(.barcol):not(.wide) { width: 3.75rem; white-space: normal; }
+  .breakdown-table.jobs .cat-inner { padding-left: calc(var(--level, 0) * 8px); }
+  .breakdown-table.jobs .pick { overflow-wrap: anywhere; hyphens: auto; }
+  .breakdown-table.jobs:not(.months) th.barcol { text-align: right; }
+  .breakdown-table.jobs:not(.months) thead th { font-size: var(--t-note); }
+  .breakdown-table.jobs .bar-track { display: none; }
+  .breakdown-table.jobs .bar-cell { justify-content: flex-end; }
+  .breakdown-table.jobs .pick svg { display: none; }
+}
+@media (min-width: 640.01px) { .breakdown-table.jobs:not(.months) .barcol { width: 24%; min-width: 8.5rem; } }
+@media (max-width: 640px) { #builder-ready { max-width: 100%; } }
+@media (min-width: 64rem) { .alt-table tr.own-heads .head-toggle, .alt-table tr.own-heads .head-toggle * { overflow: visible; white-space: nowrap; } }

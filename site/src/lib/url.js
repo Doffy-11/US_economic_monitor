@@ -8,7 +8,7 @@ export const NAMES = [
   "pulse-range", "pulse-freq", "pulse-index", "pulse-measure", "pulse-rate",
   "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group", "moved-item", "moved-range",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view", "breadth-weight", "breadth-show",
-  "breakdown-index", "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-open", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month", "breakdown-with", "breakdown-change-to", "breakdown-change-from", "breakdown-change-order",
+  "breakdown-index", "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-open", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month", "breakdown-with", "breakdown-change-to", "breakdown-change-from", "breakdown-change-order", "breakdown-figure",
   "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-open", "alt-q", "alt-color",
   // what was closed on Compare inflation measures before December 2026: read, no longer written
   "alt-closed", "alt-shut",
@@ -18,6 +18,7 @@ export const NAMES = [
   "expect-who", "expect-house", "expect-people", "expect-firms", "expect-sector", "expect-survey", "expect-pros", "expect-model", "expect-range",
   "path-pace", "path-target", "path-index", "path-range", "overview-range",
   "labor-show", "labor-range", "people-show", "people-group", "people-range", "openings-show", "openings-from", "openings-range",
+  "jobs-split", "jobs-figure", "jobs-range", "hiring-show", "hiring-scope", "hiring-span", "hiring-range",
   "wages-show", "wages-who", "wages-rate", "wages-for", "wages-cut", "wages-category", "wages-lines", "wages-range",
 ];
 

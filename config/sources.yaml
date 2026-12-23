@@ -242,6 +242,9 @@ checks:
     percent: 0.051
     # Sums of published levels, in thousands of jobs: half a thousand for each part and for the sum.
     jobs_sum: {total: 6, manufacturing: 1.5, government: 2, private_and_government: 1.5}
+    # The parts of each industry against it: rounding only, half of the last decimal BLS publishes for each part and for
+    # the sum (some industries are published in thousands, others in tenths of a thousand).
+    industry_rounding: 0.5
     # Rates with one decimal: quits, layoffs and other separations against total separations.
     separations: 0.201
     unemployment_rate: 0.051   # unemployed over labor force, against the published rate

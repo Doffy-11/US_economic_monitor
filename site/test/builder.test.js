@@ -31,8 +31,8 @@ test("the catalog holds every measure and every PCE and CPI category once", () =
   const rows = measuresFile.groups.flatMap((g) => g.rows.map((r) => r.id));
   const categories = readJson("pce_breakdown.json").rows.map((r) => extra.alias[r.id] ?? `pce-${r.id}`);
   categories.push(...readJson("cpi_breakdown.json").rows.map((r) => extra.alias[r.id] ?? `cpi-${r.id}`));
-  assert.deepEqual([...catalog.keys()].sort(), [...new Set([...rows, ...categories, ...labor.map((r) => r.id)])].sort());
-  assert.equal(new Set(list.map((e) => e.name)).size, list.length, "names are unique");
+  assert.deepEqual([...catalog.keys()].sort(), [...new Set([...rows, ...categories, ...labor.map((r) => r.id), ...list.filter((e) => /^(jobs-|diffusion_)/.test(e.id)).map((e) => e.id)])].sort());
+  assert.equal(new Set(list.map((e) => e.name)).size, list.length, "names are unique"); // the industries are counted in jobs.test.js
 });
 
 test("every monthly rate of every series is the pipeline's value, month by month", () => {
@@ -154,7 +154,7 @@ test("a link restores the chart: series, rates, line styles and hidden lines", (
 
 test("the default is headline PCE at y/y; ready-made charts name themselves; old Inflation rates links translate", () => {
   assert.equal(view.DEFAULT, "pce*yy");
-  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Cyclical and acyclical core PCE", "Producer and import prices", "Inflation expectations", "Payroll jobs", "Unemployment rate and U-6", "Wage measures", "Openings, hires and quits"]);
+  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Cyclical and acyclical core PCE", "Producer and import prices", "Inflation expectations", "Payroll jobs", "Health care and other private jobs", "Goods and private services jobs", "Unemployment rate and U-6", "Wage measures", "Openings, hires and quits"]);
   for (const [id, , series] of view.READY) assert.equal(view.readyFor(series.join(".")), id);
   assert.equal(view.readyFor(view.DEFAULT), "", "headline PCE alone is no ready-made chart");
   assert.equal(view.FORMER_DEFAULT, view.READY[0][2].join("."));

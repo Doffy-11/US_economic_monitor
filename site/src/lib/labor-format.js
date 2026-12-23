@@ -7,14 +7,15 @@ import { month, rate, shift, signed, whole } from "./format.js";
 
 /* ---- The column headings, by kind of group (`heads` in config/labor.yaml) ---- */
 
-const changes = (level, unit) => [["lv", level, level], ...[["d1", "1 month", "1\u00a0mo."], ["d3", "3 months", "3\u00a0mo."], ["d12", "12 months", "12\u00a0mo."]].map(([k, name, short]) => [k, `Change in ${name}`, `${short}${unit}`])];
-/** {unit, columns: four of [key, heading, short heading] or null, so that the columns of all groups line up}. */
+const changes = (level) => [["lv", level, level], ["d1", "Change in 1 month", "1m change"], ["d3", "Change in 3 months", "3m change"], ["d12", "Change in 12 months", "12m change"]];
+/** {unit, title: the unit in the group's title, where it says more; columns: four of [key, full meaning, heading] or
+ * null, so that the columns of all groups line up}. The meaning shows when pointing at a heading. */
 export const HEADS = {
-  jobs: { unit: "thousands", columns: [["lv", "Level", "Level"], ["d1", "Added this month", "Added"], ["d3", "Average per month, 3 months", "Avg., 3\u00a0mo."], ["d12", "Average per month, 12 months", "Avg., 12\u00a0mo."]] },
-  change: { unit: "thousands", columns: [null, ["d1", "Added this month", "Added"], null, null] },
-  rate: { unit: "percent", points: true, columns: changes("Rate", ", pts") },
-  ratio: { unit: "ratio", columns: changes("Ratio", " change") },
-  points: { unit: "percentage points", columns: changes("Level", " change") },
+  jobs: { unit: "thousands", columns: [["lv", "Level", "Level"], ["d1", "Added this month", "1m change"], ["d3", "Average per month, 3 months", "3m avg"], ["d12", "Average per month, 12 months", "12m avg"]] },
+  change: { unit: "thousands", columns: [null, ["d1", "Added this month", "1m change"], null, null] },
+  rate: { unit: "percent", title: "percent; changes in points", points: true, columns: changes("Rate") },
+  ratio: { unit: "ratio", columns: changes("Ratio") },
+  points: { unit: "percentage points", columns: changes("Level") },
   month: { unit: "percent", columns: [["d1", "m/m", "m/m"], ["d3", "3m ann.", "3m ann."], ["d6", "6m ann.", "6m ann."], ["d12", "y/y", "y/y"]] },
   quarter: { unit: "percent", columns: [null, ["d3", "q/q ann.", "q/q ann."], null, ["d12", "y/y", "y/y"]] },
 };
@@ -29,7 +30,7 @@ export function nameOf(r, k) {
   return (columnsOf(r).find(([key]) => key === k)?.[1] ?? "").replace("this month", "in the month");
 }
 /** The same, short, for a button. */
-export const shortOf = (r, k) => (k === "d3" && r.frequency === "quarterly" && r.unit === "percent" ? "1\u00a0qtr., pts" : columnsOf(r).find(([key]) => key === k)?.[2] ?? "");
+export const shortOf = (r, k) => (k === "d3" && r.frequency === "quarterly" && r.unit === "percent" ? "1q change" : columnsOf(r).find(([key]) => key === k)?.[2] ?? "");
 
 /* ---- By month: one figure for each row, by what the reader chose ---- */
 

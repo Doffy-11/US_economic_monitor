@@ -4,6 +4,7 @@
 import { origin } from "./alternatives-view.js";
 import { shortNames } from "./chart-labels.js";
 import { readJson } from "./data.js";
+import { chartId, industries } from "./jobs-data.js";
 import { measures as laborMeasures } from "./labor-data.js";
 import { measures as allMeasures } from "./measures-data.js";
 
@@ -58,6 +59,37 @@ function addLabor(catalog, files) {
       source: r.source, origin: from.text, anchor: from.anchor, credit: r.credit, retrieved: r.credit ? r.retrieved : undefined, stale: r.status === "stale" || undefined, page: r.page,
     });
   }
+}
+
+/** The industries of the payroll survey that are not in the Compare table, the totals we calculate from them,
+ * and the measures of the breadth of hiring (config/industries.yaml). */
+function addIndustries(catalog, files) {
+  const { file, history } = industries();
+  const { publishers } = laborMeasures().file;
+  const byId = new Map(file.rows.map((r) => [r.id, r]));
+  for (const e of catalog) if (e.unit === "jobs") e.digits = file.rows.find((r) => r.alias === e.id)?.digits ?? 0;
+  const add = (entry, columns, months = history.months) => {
+    const [a, b] = [months.findIndex((_, i) => columns.some(([, , c]) => c[i] !== null)), months.length];
+    files[entry.id] = { from: months[a], ...Object.fromEntries(columns.map(([key, , c]) => [key, c.slice(a, b)])) };
+    const from = origin({ source: entry.source, gaps: {} }, publishers);
+    catalog.push({ family: "jobs", ...entry, own: from.text.startsWith("Our calculation") || undefined, labels: Object.fromEntries(columns.map(([key, label]) => [key, label])),
+      rates: { ...Object.fromEntries([...MONTHLY, "qq", "idx", "val"].map((k) => [k, "not used for this series"])), ...Object.fromEntries(columns.map(([key]) => [key, null])) },
+      first: months[a], last: months[b - 1], origin: from.text, anchor: from.anchor });
+  };
+  const jobs = (id) => [["val", "Added in the month", "d1"], ["a3", "Average per month, 3 months", "d3"], ["a12", "Average per month, 12 months", "d12"], ["lvl", "Level", "lv"]].map(([key, label, k]) => [key, label, history.rows[id][k]]);
+  const group = "Labor market: Jobs by industry";
+  for (const r of file.rows.filter((x) => !x.alias)) {
+    const top = [];
+    for (let p = byId.get(r.parent); p?.parent; p = byId.get(p.parent)) top.unshift(p.name);
+    add({ id: chartId(r), name: `Jobs: ${r.name}`, line: r.name, group, explain: top.length > 1 ? `In ${top.slice(1).join(" › ")}` : "Total nonfarm", words: r.official ?? "", unit: "jobs", digits: r.digits,
+      source: r.rest ? "Our calculation: the industry above less the parts BLS publishes" : `BLS series ${r.series}` }, jobs(r.id));
+  }
+  for (const d of file.derived) add({ id: chartId(d), name: d.name, group, explain: d.explain, unit: "jobs", digits: d.digits,
+    source: `Our calculation from BLS series ${[d.of, ...d.less].map((c) => byId.get(c).series).join(", ")}` }, jobs(d.id));
+  const breadth = "Labor market: Breadth of hiring";
+  for (const d of file.diffusion) add({ id: d.id, name: d.name, group: breadth, explain: `Above 50, more industries add jobs than cut them${d.adjusted ? "" : "; not seasonally adjusted"}`, unit: "hiring", digits: 1, source: `BLS series ${d.series}` }, [["val", "As published", history.diffusion[d.id]]]);
+  add({ id: "jobs-in-growing-industries", name: "Share of jobs in growing industries", group: breadth, explain: `Of ${file.growing.items} industries, those with more jobs than 12 months before`, unit: "level", digits: 1,
+    source: "Our calculation from BLS payroll jobs by industry" }, [["val", "Percent of jobs", history.growing]]);
 }
 
 let cache = null;
@@ -141,6 +173,7 @@ function build() {
     }, cpiHistory.rows[r.id], cpiHistory.months, "rate");
   }
   addLabor(catalog, files);
+  addIndustries(catalog, files);
   const short = shortNames(catalog);
   for (const e of catalog) if (short.get(e.id) !== e.name) e.short = short.get(e.id);
   cache = { catalog, files, alias: extra.alias, goal: tree.goal, pace: tree.reference.mm };

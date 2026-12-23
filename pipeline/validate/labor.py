@@ -1,6 +1,7 @@
 """Checks of the Labor market monitor: licences, missing months, our changes against the published
 ones, and sums (tolerances in config/sources.yaml, `checks.labor`)."""
 
+from pipeline.measures import industries
 from pipeline.measures.labor import CHANGES, PERCENT, QUARTERLY, levels, live, series_ids, series_of, shift
 
 SECTORS = ("CES1000000001", "CES2000000001", "CES3000000001", "CES4000000001", "CES5000000001", "CES5500000001",
@@ -122,6 +123,63 @@ def sums(cfg: dict, bls: dict, measures: dict, limits: dict) -> dict:
     return result("labor sums", problems, gaps=gaps)
 
 
+def decimals(level: dict[str, float]) -> int:
+    """BLS publishes an industry in thousands of jobs, or in tenths of a thousand."""
+    return int(any(v != int(v) for v in level.values()))
+
+
+def industry_sums(ind: dict, bls: dict, limits: dict, first: str) -> dict:
+    """The parts of every industry add up to it, and the industries of What moved to total nonfarm. Where
+    BLS does not publish every part, the rest is our calculation: it must not be below zero. From the first month shown."""
+    problems, gaps = [], {}
+    level = {r["code"]: levels(bls, industries.series(r["code"])) for r in ind["industries"] if not r.get("rest")}
+    names = {r["code"]: r["name"] for r in ind["industries"]}
+    below = {k: v for k, v in industries.parts(ind).items() if all(c in level for c in v)}
+    slack = lambda codes: sum(limits["industry_rounding"] * 10 ** -decimals(level[c]) for c in codes) + 1e-6  # noqa: E731
+    compared = 0
+    for whole, codes in [*below.items(), (industries.TOTAL, industries.items(ind))]:
+        gap, m = max((abs(v - sum(level[c][m] for c in codes)), m) for m, v in level[whole].items() if m >= first and all(m in level[c] for c in codes))
+        compared += 1
+        gaps[names[whole]] = max(gaps.get(names[whole], 0), round(gap, 1))
+        if gap > slack([whole, *codes]):
+            problems.append(f"{names[whole]}: its parts miss it by {gap:.1f} thousand in {m}, limit {slack([whole, *codes]):.2f}")
+    found = industries.all_levels(ind, bls)
+    problems += [f"{r['name']}: below zero in {min(found[r['code']], key=found[r['code']].get)}" for r in ind["industries"] if r.get("rest") and min(found[r["code"]].values()) < 0]
+    return result("labor industries add up", problems, compared=compared, gaps=dict(sorted(gaps.items(), key=lambda g: -g[1])[:3]))
+
+
+def industry_changes(ind: dict, bls: dict, found: dict, limits: dict) -> dict:
+    """Our changes of every published industry against those BLS gives beside its level."""
+    problems, compared = [], 0
+    for r in ind["industries"]:
+        if r.get("rest"):
+            continue
+        rows, ours = bls[industries.series(r["code"])], found["rows"][r["code"]]
+        for m in sorted(rows)[-limits["window_months"]:]:
+            pairs = [(k, ours[k].get(m), n, rows[m]["net_changes"].get(n), limits["change"]) for k, n in (("d1", 1), ("d3", 3), ("d12", 12))]
+            pairs.append(("yy", ours["yy"].get(m), 1, rows[m]["pct_changes"].get(12), limits["percent"]))
+            for key, a, times, b, limit in pairs:
+                compared += 1
+                if a is None or b is None or abs(a * times - b) > limit:
+                    problems.append(f"{r['name']} {key} {m}: ours {a}, published {b}")
+    problems += [f"{k} {m}: {v} is not between 0 and 100" for k, s in {**found["diffusion"], "growing": found["growing"]}.items() for m, v in s.items() if not 0 <= v <= 100]
+    return result("labor industries, published changes", problems, compared=compared)
+
+
+def industry_months(ind: dict, bls: dict) -> dict:
+    """Every industry and diffusion index is there, to the same month, without a missing one."""
+    problems, last = [], {}
+    for s in industries.series_ids(ind):
+        have = levels(bls, s) if s in bls else {}
+        if not have:
+            problems.append(f"{s}: no data")
+            continue
+        last[s] = max(have)
+        problems += lacking(s, have, 1, {})
+    newest = max(last.values(), default="")
+    return result("labor industries coverage", problems + [f"{s}: ends in {m}, others in {newest}" for s, m in last.items() if m < newest])
+
+
 def outside_months(cfg: dict, outside: dict) -> dict:
     """The outside monthly series lack only the known months."""
     problems = []
@@ -132,6 +190,6 @@ def outside_months(cfg: dict, outside: dict) -> dict:
     return result("labor outside series", problems)
 
 
-def run(cfg: dict, sources: dict, bls: dict, measures: dict, outside: dict) -> list[dict]:
+def run(cfg: dict, sources: dict, bls: dict, measures: dict, outside: dict, ind: dict, found: dict) -> list[dict]:
     limits = sources["checks"]["labor"]
-    return [published(cfg, bls, measures, limits), sums(cfg, bls, measures, limits), outside_months(cfg, outside)]
+    return [published(cfg, bls, measures, limits), sums(cfg, bls, measures, limits), outside_months(cfg, outside), industry_sums(ind, bls, limits, cfg["first_month"]), industry_changes(ind, bls, found, limits)]

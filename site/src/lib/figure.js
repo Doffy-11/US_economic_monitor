@@ -60,21 +60,22 @@ export function leftMargin([low, high], tickFormat, ticks = 5) {
  * Months an agency never published, inside the chart: a dotted line at the month and a short
  * label at the top, "Oct 2025 not published". `months` is {"2025-10": reason} (release.json);
  * `inside(key)` says whether a month is in the chart; `x(key)` gives its position. Several labels are
- * one under the other. `dates`: the ends of a time axis, where a label turns inward.
+ * one under the other. `dates`: the ends of a time axis, where a label turns inward. `whose(key)`: the
+ * series concerned, when they are only some of those on the chart; "" when all are.
  */
-export function unpublished(months, inside, x, name, dates = null) {
+export function unpublished(months, inside, x, name, dates = null, whose = () => "") {
   const keys = Object.keys(months ?? {}).filter(inside);
   if (!keys.length) return [];
   // months in a row share one label
   const nth = (k) => Number(k.slice(0, 4)) * 12 + Number(k.slice(5, 7));
-  const runs = keys.sort().reduce((out, k) => (out.length && nth(k) === nth(out.at(-1).at(-1)) + 1 ? out.at(-1).push(k) : out.push([k]), out), []);
+  const runs = keys.sort().reduce((out, k) => (out.length && nth(k) === nth(out.at(-1).at(-1)) + 1 && whose(k) === whose(out.at(-1)[0]) ? out.at(-1).push(k) : out.push([k]), out), []);
   return [
     Plot.ruleX(keys, { x, stroke: "var(--axis-line)", strokeDasharray: "2 3" }),
     ...runs.map((r, i) => {
       const middle = r.length > 1 ? new Date((+x(r[0]) + +x(r.at(-1))) / 2) : x(r[0]);
       const place = dates ? (middle - dates[0]) / (dates[1] - dates[0]) : 0.5;
-      return Plot.text([r], { x: () => middle, text: () => (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))}: no value` : `${name(r[0])} not published`), frameAnchor: "top", dy: 2 + 17 * i, fontSize: TEXT, fill: "var(--muted)",
-        textAnchor: place > 0.8 ? "end" : place < 0.2 ? "start" : "middle", stroke: "var(--surface)", strokeWidth: 4, paintOrder: "stroke" });
+      return Plot.text([r], { x: () => middle, text: () => (whose(r[0]) ? `${whose(r[0])}: ` : "") + (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))}: no value` : `${name(r[0])} not published`), frameAnchor: "top", dy: 2 + 17 * i, fontSize: TEXT, fill: "var(--muted)",
+        textAnchor: place > (whose(r[0]) ? 0.65 : 0.8) ? "end" : place < (whose(r[0]) ? 0.35 : 0.2) ? "start" : "middle", stroke: "var(--surface)", strokeWidth: 4, paintOrder: "stroke" });
     }),
   ];
 }

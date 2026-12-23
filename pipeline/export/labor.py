@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 
 from pipeline.export.processed import append_log, read, revisions, to_csv, write
-from pipeline.measures.labor import PERCENT, QUARTERLY, levels, live, series_of, shift
+from pipeline.measures import industries
+from pipeline.measures.labor import PERCENT, PRECISION, QUARTERLY, levels, live, series_of, shift
+from pipeline.validate.labor import decimals
 
 RELEASES = {"jobs": "jobs_total_nonfarm", "jolts": "jolts_openings_rate_total_nonfarm", "productivity": "hours_hours_worked_nonfarm_business",
             "eci": "eci_wages_and_salaries_private_industry", "weekly": "uwe_median_nominal", "real_earnings": "real_hourly_all_private_employees"}
@@ -22,9 +24,9 @@ COLUMNS = {
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
-def series_rows(cfg: dict, bls: dict) -> list[list]:
+def series_rows(cfg: dict, bls: dict, ind: dict) -> list[list]:
     """The published levels we use, for the file and the revision log."""
-    ids = sorted({s for r in live(cfg) for s in series_of(r) if s in bls})
+    ids = sorted({s for r in live(cfg) for s in series_of(r) if s in bls} | set(industries.series_ids(ind)))
     return [[s, m, f"{v:g}" if abs(v) < 1e5 else f"{v:.10g}"] for s in ids for m, v in levels(bls, s).items() if m >= cfg["first_month"]]
 
 
@@ -48,11 +50,54 @@ def source_of(r: dict, licence: dict) -> str:
     return licence["attribution"].removeprefix("Source: ")
 
 
-def export(cfg: dict, sources: dict, page: dict, bls: dict, inputs: list, measures: dict, outside: dict, calendar: dict, folder: Path, log: Path, now) -> int:
+def write_industries(cfg: dict, ind: dict, bls: dict, found: dict, folder: Path, stamp: dict) -> None:
+    """industries.json: the list, its nesting and the diffusion indexes. industries_history.json: every number by
+    month. industries_moved.json: each month's changes against the prior 12, in the shape What moved reads."""
+    rows, last = found["rows"], max(found["rows"][industries.TOTAL]["lv"])
+    months, m = [], cfg["first_month"]
+    while m <= last:
+        months.append(m)
+        m = shift(m, 1)
+    known = {r.get("series"): r["id"] for r in live(cfg) if r["unit"] == "jobs"}  # an industry that is also in the Compare table
+    above = industries.tree(ind)
+    whole = {r["code"]: decimals(levels(bls, industries.series(r["code"]))) if not r.get("rest") else 1 for r in ind["industries"]}
+    entry = lambda key: {"first": min(rows[key]["lv"]), "rate": {k: rows[key][k].get(last) for k in ("d1", "d3", "d12", "yy")}, "lv": rows[key]["lv"][last], "share": rows[key]["share"][last], "cy": rows[key]["cy"].get(last)}  # noqa: E731
+    lean = lambda months_: {"first": min(months_), "last": max(months_)}  # noqa: E731
+    write(folder / "industries.json", json.dumps({
+        **stamp, "as_of": last,
+        "units": "lv: thousands of jobs; share: percent of total nonfarm; d1: change over 1 month, d3 and d12: average change per month over 3 and 12 months, thousands; yy: percent; cy: contribution to the y/y of total nonfarm, percentage points",
+        "rows": [{"id": r["code"], "parent": above[r["code"]], "name": r["name"], "official": r.get("official"), "item": r.get("item", False), "rest": r.get("rest", False),
+                  "series": None if r.get("rest") else industries.series(r["code"]), "alias": known.get(industries.series(r["code"])), "digits": whole[r["code"]], **entry(r["code"])} for r in ind["industries"]],
+        "derived": [{"id": d["id"], "name": d["name"], "explain": d["explain"], "of": d["of"], "less": d["less"], "digits": 1, **entry(d["id"])} for d in ind["derived"]],
+        "diffusion": [{**{k: d[k] for k in ("id", "scope", "span", "series", "name")}, "adjusted": d["series"].startswith("CES"), **lean(found["diffusion"][d["id"]])} for d in ind["diffusion"]],
+        "growing": {"items": len(industries.items(ind)), **lean(found["growing"])},
+    }, separators=(",", ":")) + "\n")
+    cells = lambda values: [values.get(x) for x in months]  # noqa: E731
+    write(folder / "industries_history.json", json.dumps({
+        **stamp, "months": months, "rows": {key: {k: cells(r[k]) for k in industries.KEYS} for key, r in rows.items()},
+        "diffusion": {key: cells(v) for key, v in found["diffusion"].items()}, "growing": cells(found["growing"]),
+    }, separators=(",", ":")) + "\n")
+    names = {r["code"]: r["name"] for r in ind["industries"]}
+    tag = {}
+    for code in names:
+        tag[code] = ind["main"].get(code) or tag.get(above[code])
+    codes = [*ind["main"], *industries.items(ind)]
+    cell = lambda s: [None if s.get(f) is None else round(s[f], PRECISION) for f in ("now", "usual", "gap", "low", "high")] + [s["months"], int(s.get("marked", False))]  # noqa: E731
+    write(folder / "industries_moved.json", json.dumps({
+        **stamp, "as_of": last, "marker_jobs": ind["marker_jobs"], "few_months": ind["few_months"], "units": "thousands of jobs",
+        "fields": ["item", "now", "usual", "gap", "low", "high", "months", "marked"],
+        "items": [{"id": c, "name": names[c], "full_name": names[c], "tag": tag[c], "kind": "group" if c in ind["main"] else "component"} for c in codes],
+        "months": {m: {"total": cell(s["total"]), "other": cell(s["other"]), "groups": [[codes.index(c), *cell(s["rows"][c])] for c in ind["main"]],
+                       "components": [[codes.index(c), *cell(s["rows"][c])] for c in industries.items(ind)]} for m, s in found["moved"].items()},
+    }, separators=(",", ":")) + "\n")
+
+
+def export(cfg: dict, sources: dict, page: dict, bls: dict, inputs: list, measures: dict, outside: dict, calendar: dict, folder: Path, log: Path, now, ind: dict, jobs: dict) -> int:
     stamp = {"generated": now.isoformat(timespec="seconds"), "inputs": inputs}
-    levels_ = series_rows(cfg, bls)
+    levels_ = series_rows(cfg, bls, ind)
     count = append_log(log, revisions(read(folder / "series.csv"), levels_, now.date().isoformat()))
     write(folder / "series.csv", to_csv(["series", "month", "value"], levels_))
+    write_industries(cfg, ind, bls, jobs, folder, stamp)
 
     by_group = {t["group"]: t for t in cfg["table"]}
     groups = {t["group"]: {"id": t["id"], "label": t["group"], "section": t["id"], "heads": t["heads"], "rows": []} for t in cfg["table"]}

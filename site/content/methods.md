@@ -402,6 +402,46 @@ wage earners and clerical workers (production and nonsupervisory employees).
 **Labor costs** come from Productivity and Costs, quarterly. Hourly compensation is wages, benefits and other pay per hour; unit labor
 costs are hourly compensation ÷ output per hour, so they fall when output per hour grows faster than compensation.
 
+### Jobs by industry
+
+The pages By industry, Contributions over time, What moved this month and Breadth of hiring use the payroll jobs of every
+industry BLS publishes with the jobs report (Table B-1), seasonally adjusted and nested as BLS nests them. The two
+industries of the specialty trades that separate residential from nonresidential work start in 2001, the others in 2000.
+Finer industries come out a month later and are left out.
+
+**Each column,** in thousands of jobs unless it says otherwise:
+
+- 1m change = jobs this month − jobs the month before.
+- 3m avg = (jobs this month − jobs 3 months before) ÷ 3, an average per month. 12m avg is the same over 12 months.
+- Share = the industry's jobs ÷ total nonfarm jobs × 100.
+- y/y = (jobs this month ÷ jobs 12 months before − 1) × 100.
+- Contribution to y/y = the industry's change over 12 months ÷ total nonfarm jobs 12 months before × 100, in percentage
+  points. The contributions of an industry's parts add up to its own.
+
+**Other.** BLS does not publish every part of transportation equipment, of depository credit intermediation and of employment
+services. What is left there is shown as "Other", our calculation: the industry less its published parts.
+
+**Rounding.** BLS rounds each industry, the finer ones to a hundred jobs and the main ones to a thousand, so parts can differ
+from their total by the rounding. The site checks that they never differ by more.
+
+**Contributions over time** shows the changes above for the parts of total nonfarm: goods-producing, private service-providing
+and government; or health care and social assistance, all other private industries (total private less health care and social
+assistance) and government. Each split holds every job once, so the parts add up to the total.
+
+**What moved this month** compares each industry's 1m change with the average, the lowest and the highest of its prior 12
+changes. Its industries hold every job once; the row "Rounding" is the total less their sum. BLS revises
+the last two months with each report, and every month once a year.
+
+**Breadth of hiring** has two measures:
+
+- The BLS diffusion index, as published: the percent of industries with more jobs than 1, 3, 6 or 12 months before, plus half of
+  the percent with no change. At 50, as many industries add jobs as cut them. BLS counts 4-digit industries, finer than the ones
+  shown here. The index over 12 months is not seasonally adjusted.
+- The share of jobs in growing industries, our calculation: the jobs in the industries of What moved that have more jobs than 12
+  months before ÷ the jobs in all of them × 100. It weighs each industry by its size, and government is included.
+
+### Labor market series from other publishers
+
 **Shown as published, with credit:**
 
 - **Federal Reserve Bank of Atlanta,** Wage Growth Tracker: the median 12-month change in the hourly wage of the same people, a year

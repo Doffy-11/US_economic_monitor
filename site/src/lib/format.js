@@ -46,6 +46,14 @@ export function whole(value, sign = false) {
   return `${value < 0 ? "−" : sign ? "+" : ""}${text.replace(/\B(?=(\d{3})+$)/g, ",")}`;
 }
 
+/** A count with `digits` decimals, commas, and a sign when asked: "24,371.4", "+24.5", "−6". */
+export function count(value, digits = 0, sign = false) {
+  if (value === null || value === undefined) return "–";
+  const [n, part] = fixed(value, digits).split(".");
+  const text = part ? `${n.replace(/\B(?=(\d{3})+$)/g, ",")}.${part}` : n.replace(/\B(?=(\d{3})+$)/g, ",");
+  return Number(`${n}.${part ?? 0}`) === 0 ? text : `${value < 0 ? "−" : sign ? "+" : ""}${text}`;
+}
+
 /** The scale of a level: from zero, unless its values stay in the upper half of that range (a
  * participation rate); then around the values. [low, high] */
 export function scale(values) {

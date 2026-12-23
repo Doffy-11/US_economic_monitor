@@ -20,7 +20,7 @@ export const PAGES = {
   },
 };
 PAGES.wages = {
-  show: { name: "wages-show", label: "Show", options: { main: "Main wage measures", hourly: "Average hourly earnings", eci: "Employment cost index", tracker: "Atlanta Fed tracker", posted: "Posted wages", real: "Real earnings", weekly: "Weekly earnings by position", costs: "Labor costs" }, fallback: "main" },
+  show: { name: "wages-show", label: "Show", options: { main: "Main wage measures", hourly: "Average hourly earnings", eci: "Employment cost index", tracker: "Atlanta Fed tracker", posted: "Posted wages", real: "Real earnings", weekly: "Weekly earnings distribution", costs: "Labor costs" }, fallback: "main" },
   who: { name: "wages-who", label: "Workers", fallback: "all", when: (s) => s.show === "hourly",
     options: { all: "All private, and nonsupervisory", goods_producing: "Goods-producing", mining_and_logging: "Mining and logging", construction: "Construction", manufacturing: "Manufacturing", trade_transportation_and_utilities: "Trade, transportation and utilities", information: "Information", financial_activities: "Financial activities", professional_and_business_services: "Professional and business services", private_education_and_health_services: "Private education and health services", leisure_and_hospitality: "Leisure and hospitality", other_services: "Other services" } },
   rate: { name: "wages-rate", label: "Rate", options: { yy: "y/y", "6m": "6m ann.", "3m": "3m ann.", mm: "m/m" }, fallback: "yy", when: (s) => s.show === "hourly" },
@@ -30,6 +30,17 @@ PAGES.wages = {
   category: { name: "wages-category", label: "Jobs", fallback: "overall", when: (s) => s.show === "posted",
     options: { overall: "All jobs", administrative_assistance: "Administrative assistance", childcare: "Childcare", cleaning_sanitation: "Cleaning and sanitation", community_social_service: "Community and social service", construction: "Construction", customer_service: "Customer service", dental: "Dental", education_instruction: "Education and instruction", food_preparation_service: "Food preparation and service", installation_maintenance: "Installation and maintenance", loading_stocking: "Loading and stocking", management: "Management", medical_technician: "Medical technician", nursing: "Nursing", personal_care_home_health: "Personal care and home health", production_manufacturing: "Production and manufacturing", retail: "Retail", security_public_safety: "Security and public safety", therapy: "Therapy" } },
   range: { name: "wages-range", label: "Dates" },
+};
+PAGES.jobs_parts = {
+  show: { name: "jobs-split", label: "Split by", options: { sector: "Goods, private services, government", health: "Health care, other private, government" }, fallback: "sector" },
+  figure: { name: "jobs-figure", label: "Figure", options: { val: "1m change", a3: "3m avg", a12: "12m avg" }, fallback: "val", when: () => true },
+  range: { name: "jobs-range", label: "Dates" },
+};
+PAGES.hiring = {
+  show: { name: "hiring-show", label: "Show", options: { diffusion: "Diffusion index", growing: "Share of jobs in growing industries" }, fallback: "diffusion" },
+  scope: { name: "hiring-scope", label: "Industries", options: { private: "Total private", manufacturing: "Manufacturing" }, fallback: "private", when: (s) => s.show === "diffusion" },
+  span: { name: "hiring-span", label: "Over", options: { 1: "1 month", 3: "3 months", 6: "6 months", 12: "12 months" }, fallback: "1", when: (s) => s.show === "diffusion" },
+  range: { name: "hiring-range", label: "Dates" },
 };
 /** The lines of a view with more than MOST_LINES: the reader picks which. Kept in the address. */
 export const MOST_LINES = 5;
@@ -103,7 +114,7 @@ function wages(s) {
   }
   if (s.show === "real") return { ...base, id: "real-earnings", title: "Real average earnings, all private employees: y/y", lines: [yy("real_hourly_all_private_employees", "Hourly"), yy("real_weekly_all_private_employees", "Weekly")],
     note: "Average earnings of private employees after inflation, by the CPI. Weekly earnings also change with the hours worked. The CPI for October 2025 was never published, so that month and October 2026, which compares with it, have no value." };
-  if (s.show === "weekly") return { ...base, id: "weekly-earnings-by-position", title: "Usual weekly earnings, from the 10th to the 90th percentile: y/y", lines: [["uwe_10th_percentile", "10th"], ["uwe_25th_percentile", "25th"], ["uwe_median_nominal", "50th (median)"], ["uwe_75th_percentile", "75th"], ["uwe_90th_percentile", "90th"]].map(([id, n]) => yy(id, n)),
+  if (s.show === "weekly") return { ...base, id: "weekly-earnings-distribution", title: "Usual weekly earnings, from the 10th to the 90th percentile: y/y", lines: [["uwe_10th_percentile", "10th"], ["uwe_25th_percentile", "25th"], ["uwe_median_nominal", "50th (median)"], ["uwe_75th_percentile", "75th"], ["uwe_90th_percentile", "90th"]].map(([id, n]) => yy(id, n)),
     note: "Full-time wage and salary workers, from the household survey. At the 10th percentile, 10 percent earn less. One value a quarter, not seasonally adjusted. The last quarter of 2025 was not produced, as October 2025 was not surveyed; the change over the year to the last quarter of 2026 will be missing too." };
   if (s.show === "costs") return { ...base, id: "labor-costs", title: "Labor costs, nonfarm business: y/y", lines: [yy("cost_hourly_compensation_nonfarm_business", "Hourly compensation"), yy("cost_real_hourly_compensation_nonfarm_business", "Real compensation"), yy("cost_unit_labor_costs_nonfarm_business", "Unit labor costs")],
     note: "Hourly compensation is all pay and benefits per hour worked, of employees and the self-employed. Real compensation is after inflation, by the CPI. Unit labor costs are hourly compensation divided by output per hour. One value a quarter; no quarter is missing." };
@@ -114,6 +125,22 @@ function wages(s) {
 /** The view chosen: {id, title, unit, kind ("lines", "bars", "scatter"), lines, note, reference}. */
 export function chart(page, s) {
   if (page === "wages") return wages(s);
+  if (page === "jobs_parts") {
+    const [k, health] = [s.figure, s.show === "health"];
+    const parts = health ? [["jobs_health_care_and_social_assistance", "Health care, social assistance"], ["jobs-other-private", "All other private"]] : [["jobs-06000000", "Goods-producing"], ["jobs-08000000", "Private services"]];
+    return { id: `jobs-by-${s.show}-${k}`, title: `Jobs added, by ${health ? "health care, other private industries and government" : "goods-producing industries, private services and government"}: ${PAGES.jobs_parts.figure.options[k]}`,
+      unit: k === "val" ? "Thousands of jobs" : `Thousands of jobs a month, average of ${k.slice(1)} months`, kind: "bars", scale: "jobs", decimals: 1,
+      lines: [...parts, ["jobs_government", "Government"]].map(([id, n]) => [id, k, n]), line: ["jobs_total_nonfarm", k, "Total nonfarm"],
+      note: `${health ? "All other private jobs are total private jobs less health care and social assistance, our calculation. " : ""}Before rounding, the three parts add up exactly to total nonfarm, the line. Bars above zero are gains, bars below zero are losses.` };
+  }
+  if (page === "hiring") {
+    if (s.show === "growing") return { id: "jobs-in-growing-industries", title: "Share of jobs in industries adding jobs over 12 months", unit: "Percent of payroll jobs, our calculation", kind: "lines", scale: "level", lines: [val("jobs-in-growing-industries", "Share of jobs")],
+      note: "An industry counts when it has more jobs than 12 months before, whatever the size of the gain, and it counts with its jobs in the month. Industries are those of What moved this month, government included; together they hold every payroll job." };
+    const [where, over] = [s.scope === "private" ? "total private" : "manufacturing", PAGES.hiring.span.options[s.span]];
+    return { id: `diffusion-index-${s.scope}-${s.span}`, title: `Diffusion index of payroll jobs, ${where}, over ${over}`, unit: `Index${s.span === "12" ? ", not seasonally adjusted" : ""}`, kind: "lines", scale: "level", at: { value: 50, label: "50", free: true },
+      lines: [val(`diffusion_${s.scope}_${s.span}`, "Diffusion index")],
+      note: `The percent of industries with more jobs than ${over} before, plus half of the percent with no change. At 50, as many industries add jobs as cut them. Published by the BLS${s.span === "12" ? ", without seasonal adjustment over 12 months" : ""}.` };
+  }
   if (page === "labor" && s.show === "wages") return wages({ show: "main" });
   if (page === "labor" && s.show === "jobs") {
     return { id: "jobs-added", title: "Payroll jobs, total nonfarm: change from the month before", unit: "Thousands of jobs", kind: "bars", scale: "jobs",

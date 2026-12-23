@@ -6,6 +6,25 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**The labor breakdown has four pages, on the parts Inflation uses** · 23 Dec 2026
+By industry, Contributions over time, What moved this month, Breadth of hiring. The table and the What moved chart read their columns, words and
+units from a settings file per monitor (`lib/breakdown-jobs.js`, `lib/moved-settings.js`). Why: asked for by the owner; one part, two
+monitors. Replaced parts written for prices alone.
+
+**The industry list is what BLS publishes with the jobs report** · 23 Dec 2026
+173 industries of Table B-1 and three calculated "Other". Finer industries, which come a month later, are left out: a row without the
+latest month cannot be compared. They stay out of the Compare table and its count, and can be searched in Build a chart. Why: asked for by the owner.
+
+**The share of jobs in growing industries uses the industries of What moved** · 23 Dec 2026
+They hold every job once, government included, and an industry counts when it has more jobs than 12 months before. Why: any finer list leaves jobs out.
+
+**A "not published" label names its series** · 23 Dec 2026
+When the gap concerns only some lines of the chart. Why: asked for by the owner; it read as if every line had the gap.
+
+**Short headings in the labor Compare table** · 23 Dec 2026
+"1m change", "3m avg", "12m avg" on one line, the unit in the group's title, one sentence on the averages, the full meaning on pointing and
+for screen readers. Why: asked for by the owner. Replaced headings on three lines.
+
 **In the labor Compare table, each group has its own column headings** · 23 Dec 2026
 With the unit in the group's heading; the headings of the group in view stay at the top. Sorting works inside a group, and there is
 no sort across units. By month offers "Jobs added, rates, y/y", "Change in 1 month or quarter" and "Change in 12 months", and each heading says which figure and unit its rows show.

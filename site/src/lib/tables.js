@@ -1,12 +1,14 @@
 // What each figure shows, as a table, for "Download this view". Pure functions of the same data
 // and settings the chart is drawn from, tested against the pipeline's files.
 import { componentRows, label, totalRow } from "./moved.js";
+import { settingsOf } from "./moved-settings.js";
 import { rows as breadthRows } from "./breadth.js";
 import { within } from "./ranges.js";
 
 const slug = (...parts) => parts.filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const movedColumns = ["item", "group", "contribution to m/m, pp", "average of prior 12 months, pp", "difference, pp", "lowest of prior 12 months, pp", "highest of prior 12 months, pp", "months averaged", "marked"];
+const jobsColumns = ["industry", "group", "change in jobs, thousands", "average of prior 12 months, thousands", "difference, thousands", "lowest of prior 12 months, thousands", "highest of prior 12 months, thousands", "months averaged", "marked"];
 const movedRow = (r) => [r.full_name ?? r.name, r.tag ?? "", r.now, r.usual, r.gap, r.low ?? null, r.high ?? null, r.months ?? null, r.marked ? 1 : 0];
 
 export function movedGroups(m) {
@@ -14,7 +16,8 @@ export function movedGroups(m) {
 }
 
 export function movedComponents(m, all) {
-  return { name: slug("moved-components", label(m), m.as_of, all && "all"), columns: movedColumns, rows: componentRows(m, all).map(movedRow) };
+  const jobs = settingsOf(m).id === "labor";
+  return { name: slug(jobs ? "jobs-moved" : "moved-components", !jobs && label(m), m.as_of, all && "all"), columns: jobs ? jobsColumns : movedColumns, rows: componentRows(m, all).map(movedRow) };
 }
 
 /** Exactly what the threshold view shows: spending or counted shares, or contributions. */

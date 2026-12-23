@@ -1,0 +1,29 @@
+---
+import Page from "../../../layouts/Page.astro";
+import Breakdown from "../../../components/Breakdown.astro";
+import Method from "../../../components/Method.astro";
+import { industries } from "../../../lib/jobs-data.js";
+import { measures } from "../../../lib/labor-data.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const { rows } = industries().file;
+const rest = rows.filter((r) => r.rest);
+const late = rows.filter((r) => r.first > rows[0].first);
+---
+<Page topic="industries">
+  <Breakdown index="jobs" topic="industries" release={measures().release}>
+    <p class="intro" slot="intro">Payroll jobs in {rows.length - 1} industries and groups of industries, nested as in the BLS jobs report. One month shows the jobs and their changes, By month how each industry’s changes moved, and Change what changed between two dates. Open a row to see its parts, or choose one to see its history.</p>
+    <Fragment slot="change-note">Jobs at the two dates, and the difference between them. Choose a row to see its history.</Fragment>
+    <Fragment slot="month-note">A color compares a value with the industry’s own history at the same figure, since 2000. The last two months are still being revised.</Fragment>
+    <Fragment slot="below">
+      <p class="howto" data-view="bars"><b>How to read this:</b> Each row is an industry, and its parts add up to it. The 1m change is in thousands of jobs; “3m avg” and “12m avg” are averages per month. The bar is the industry’s contribution to the y/y of total nonfarm, in percentage points: the contributions of the parts add up to that y/y. Choose a row to see its history.</p>
+      <p class="howto" data-view="months" hidden><b>How to read this:</b> Each row is an industry, and each column a month. Orange is high for this industry, blue is low; neither means good or bad. The key above the table gives the steps. Choose a row to see its history.</p>
+      <p class="howto" data-view="change" hidden><b>How to read this:</b> Each row is an industry, with its jobs at the two dates. The bar is the later number less the earlier one, in thousands: to the right of the line, the industry has more jobs than before; to the left, fewer. Choose a row to see its history.</p>
+      <div class="fine">
+        <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Current Employment Statistics, seasonally adjusted; shares, averages, y/y and contributions are our calculation.</p>
+        <p class="csv"><a href={`${base}data/jobs-by-industry.csv`} download>All data (CSV)</a></p>
+        <Method><p>The industries are those BLS publishes with the jobs report (Table B-1). Finer ones come out a month later and are left out. Changes are calculated from the published levels and match those BLS publishes. A share is the industry’s jobs ÷ total nonfarm jobs. A contribution is the industry’s change over 12 months ÷ total nonfarm jobs a year earlier. BLS does not publish every part of {rest.length} industries: “{rest.map((r) => r.name).join("”, “")}” are what is left, our calculation. {late.map((r) => r.name).join(" and ")} start in 2001. BLS revises the first two estimates of each month, and all of them once a year. More in <a href={`${base}methods/#jobs-by-industry`}>Methods</a>.</p></Method>
+      </div>
+    </Fragment>
+  </Breakdown>
+</Page>

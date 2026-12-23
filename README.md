@@ -14,6 +14,9 @@ The home page has the latest figures of each monitor. Labor market (`/labor/`):
 - **Overview:** the latest figures, jobs added and the unemployment rate, and the next releases.
 - **Compare labor market measures:** 232 measures in one table, for any month or a run of months.
 - **Unemployment and participation**, **Openings, hiring and quits**, and **Wages and labor costs:** one chart each, with a switch.
+- **Jobs by industry:** every industry of the BLS jobs report, nested, with its jobs, changes and contribution, by month or
+  between two dates, and its history.
+- **Contributions to job growth**, **What moved in jobs this month** and **Breadth of hiring:** which industries add or cut jobs, and how many do.
 
 Inflation (`/inflation/`), and Build a chart and Methods, which every monitor shares:
 

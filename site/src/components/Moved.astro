@@ -1,5 +1,7 @@
 ---
-// What moved this month: one chart of contributions; month, sort and group in the settings toolbar.
+// What moved this month: one chart of the changes; month, sort and group in the settings toolbar. What
+// differs between the monitors is in lib/moved-settings.js; the texts below are Inflation's, and the Labor
+// market's page gives its own in the slots.
 import { nameOf, pathOf } from "../lib/topics.js";
 import { points } from "../lib/format.js";
 import * as text from "../lib/moved.js";
@@ -8,29 +10,31 @@ import MyRead from "./MyRead.astro";
 import Dates from "./Dates.astro";
 import Toolbar from "./Toolbar.astro";
 
-const { file, release } = Astro.props;
+const { file, release, monitor = "inflation", topic = "moved", history = readJson("contributions_history.json"), chart = catalogIds() } = Astro.props;
+const words = MOVED[monitor];
+const inflation = monitor === "inflation";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const start = file.measures.pce_core;
-const history = readJson("contributions_history.json");
+const start = file.measures[inflation ? "pce_core" : "jobs"];
 // Only the list of months goes in the page; their numbers load when a reader picks one.
 const months = Object.fromEntries(Object.entries(history.measures).map(([k, h]) => [k, Object.keys(h.months).sort().reverse()]));
-const payload = { few: file.few_months, measures: file.measures, months, unpublished: release.unpublished, chart: catalogIds() };
+const payload = { ...(inflation ? {} : { monitor }), few: file.few_months, measures: file.measures, months, unpublished: release.unpublished, chart };
 const rest = "Point at or tap a row for its numbers; choose a row to see its history below.";
 import Method from "./Method.astro";
+import { MOVED } from "../lib/moved-settings.js";
 import { catalogIds } from "../lib/builder-data.js";
 ---
 <section id="moved" class="topic-page">
-  <h2>{nameOf("moved")}</h2>
-  <p class="intro">This page splits the monthly change in prices into the contributions of each group and component, and sets each one against its own range over the prior 12 months. Use it to see which items contributed most to the month’s change and which were out of line with their recent past.</p>
-  <p class="page-note">This page covers this month’s price changes. For what changed between two dates, see <a href={`${base}${pathOf("breakdown")}?breakdown-view=change`}>{nameOf("breakdown")}</a>.</p>
-  <MyRead section="moved" release={release} />
+  <h2>{nameOf(topic)}</h2>
+  <slot name="intro"><p class="intro">This page splits the monthly change in prices into the contributions of each group and component, and sets each one against its own range over the prior 12 months. Use it to see which items contributed most to the month’s change and which were out of line with their recent past.</p>
+  <p class="page-note">This page covers this month’s price changes. For what changed between two dates, see <a href={`${base}${pathOf("breakdown")}?breakdown-view=change`}>{nameOf("breakdown")}</a>.</p></slot>
+  <MyRead section={topic} release={release} />
 
   <div class="chart-panel">
-    <Toolbar id="moved-settings" selected={{ index: "pce", basis: "core", sort: "gap" }} more={true} controls={[
+    <Toolbar id="moved-settings" selected={{ index: "pce", basis: "core", sort: "gap" }} more={true} controls={inflation ? [
       { key: "index", label: "Index", options: [["pce", "PCE"], ["cpi", "CPI"]] },
       { key: "basis", label: "Measure", options: [["core", "Core"], ["headline", "Headline"]] },
-    ]}>
-      <label class="tool" data-setting="sort"><span class="tool-name">Sort</span><select name="sort">{Object.entries(text.SORTS).map(([v, l]) => <option value={v} selected={v === "gap"}>{l}</option>)}</select></label>
+    ] : [{ key: "sort", label: "Sort", options: Object.entries(words.sorts), kind: "select" }]}>
+      {inflation && <label class="tool" data-setting="sort"><span class="tool-name">Sort</span><select name="sort">{Object.entries(words.sorts).map(([v, l]) => <option value={v} selected={v === "gap"}>{l}</option>)}</select></label>}
       <label class="tool"><span class="tool-name">Month</span><select id="moved-month"></select></label>
       <label class="tool" data-setting="group" slot="more"><span class="tool-name">Group</span><select id="moved-group" name="group"></select></label>
     </Toolbar>
@@ -44,26 +48,26 @@ import { catalogIds } from "../lib/builder-data.js";
   </div>
 
   <div class="below">
-    <p class="howto"><b>How to read this:</b> each row is one item; a dot to the right of its tick means it added more to this month’s m/m than its average over the prior 12 months, and the bar shows how far its contribution ranged over those months.</p>
+    <slot name="howto"><p class="howto"><b>How to read this:</b> each row is one item; a dot to the right of its tick means it added more to this month’s m/m than its average over the prior 12 months, and the bar shows how far its contribution ranged over those months.</p></slot>
     <div class="fine">
       <details id="moved-few" hidden><summary></summary><div class="scroll"><table><caption class="subtitle">Items whose average uses fewer than {file.few_months} of the prior 12 months, because a change was not published.</caption><thead><tr><th scope="col">Item</th><th scope="col">Months in the average</th></tr></thead><tbody></tbody></table></div></details>
       <details>
         <summary>All numbers</summary>
-        <div class="scroll"><table id="moved-table"><caption class="subtitle">Contributions to m/m, pp. Lowest and highest are over the prior 12 months.</caption><thead></thead><tbody></tbody></table></div>
+        <div class="scroll"><table id="moved-table"><caption class="subtitle">{inflation ? "Contributions to m/m, pp" : "Change in jobs, thousands"}. Lowest and highest are over the prior 12 months.</caption><thead></thead><tbody></tbody></table></div>
       </details>
-      <p class="source"><b>Source:</b> <span id="moved-source">{start.attribution.replace(/^Source: /, "")}</span>. Contributions are our calculation.</p>
-      <p class="csv"><button type="button" class="link" data-csv-view="moved-components">Download this view (CSV)</button> · <a href={`${base}data/contributions.csv`} download>All data (CSV)</a></p>
-      <Method><p>A contribution is the item’s weight times its seasonally adjusted m/m, in percentage points of the index’s m/m; the components and “Not published separately” add up to the total, and each group is computed from its own published index. The bar spans the lowest to highest contribution of the prior 12 months and the tick is their average; a dot is solid when it lies outside the bar and more than {points(file.marker_points)} pp from the tick. <span id="moved-average">{text.averageNote(start)}</span><span id="moved-rest">“Not published separately” is the weight with no published index of its own. </span></p></Method>
+      <slot name="source"><p class="source"><b>Source:</b> <span id="moved-source">{start.attribution?.replace(/^Source: /, "")}</span>. Contributions are our calculation.</p></slot>
+      <p class="csv"><button type="button" class="link" data-csv-view="moved-components">Download this view (CSV)</button> · <a href={`${base}${words.csv}`} download>All data (CSV)</a></p>
+      <slot name="method"><Method><p>A contribution is the item’s weight times its seasonally adjusted m/m, in percentage points of the index’s m/m; the components and “Not published separately” add up to the total, and each group is computed from its own published index. The bar spans the lowest to highest contribution of the prior 12 months and the tick is their average; a dot is solid when it lies outside the bar and more than {points(file.marker_points ?? file.marker)} pp from the tick. <span id="moved-average">{text.averageNote(start)}</span><span id="moved-rest">“Not published separately” is the weight with no published index of its own. </span></p></Method></slot>
     </div>
   </div>
 
   <div id="moved-history-block" hidden>
-  <h3 class="section-title">Category history: <span id="moved-history-name"></span></h3>
+  <h3 class="section-title">{inflation ? "Category" : "Industry"} history: <span id="moved-history-name"></span></h3>
   <p class="subtitle" id="moved-history-full"></p>
   <p class="back-link"><a href="#moved-title">Back to the chart</a></p>
   <div class="chart-panel" id="moved-history">
     <Toolbar id="moved-history-settings" controls={[{ key: "item", label: "Item", options: [["", "Choose an item"]], kind: "select" }]}><Dates id="moved-dates" slot="dates" /></Toolbar>
-    <p class="subtitle"><span id="moved-history-subtitle">Contribution to m/m by month, pp, with the item’s average of the prior 12 months. Loaded when you choose a row.</span><span class="readout" id="moved-history-readout"></span></p>
+    <p class="subtitle"><span id="moved-history-subtitle">{inflation ? "Contribution to m/m by month, pp" : "Change in jobs by month, thousands"}, with the item’s average of the prior 12 months. Loaded when you choose a row.</span><span class="readout" id="moved-history-readout"></span></p>
     <div class="plot" id="moved-history-chart"></div>
     <p class="detail-add" id="moved-add-line" hidden><a class="secondary" id="moved-add" href={`${base}chart-builder/`}>Add to chart</a></p>
   </div>

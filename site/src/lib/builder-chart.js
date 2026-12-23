@@ -84,7 +84,7 @@ export function drawLines(chart, span, o) {
       ]),
       // the reference is named on the plot, over the line, where the names at the right leave it room
       ...(o.reference ? [Plot.text([o.reference.value], { y: (d) => d, frameAnchor: atLeft ? "left" : "right", textAnchor: atLeft ? "start" : "end", dx: 4 * (atLeft ? 1 : -1), dy: -8, text: () => o.reference.label, fill: "var(--muted)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4 })] : []),
-      ...fig.unpublished(o.gaps ?? {}, inside, (k) => new Date(`${k}-15T00:00:00Z`), view.gapName(chart.lines), dates),
+      ...fig.unpublished(o.gaps ?? {}, inside, (k) => new Date(`${k}-15T00:00:00Z`), view.gapName(chart.lines), dates, (m) => view.gapOwners(chart.lines, m, o.hasGap)),
       ends(lines, names),
       fig.axisLeft(tick),
     ],

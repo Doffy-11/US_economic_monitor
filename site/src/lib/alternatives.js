@@ -116,7 +116,7 @@ function headRow(line, toggle) {
     const id = `${line.id}.${k}`;
     const full = mixed.headOf(heads, [k, long]);
     const word = state.month === "latest" ? full : full.replace("this month", "in the month");
-    const b = el("button", { type: "button", class: "sort", value: id, text: narrow.matches ? short : word, ...(narrow.matches && short !== long ? { "aria-label": word } : {}) });
+    const b = el("button", { type: "button", class: "sort", value: id, text: short, ...(short !== long ? { title: word, "aria-label": `${short}: ${word}` } : {}) });
     b.addEventListener("click", () => {
       state.sort = state.sort === id ? "groups" : id;
       if (state.sort === id && line.more) state.open.sections.add(line.id); // sorting shows the whole group
@@ -223,7 +223,7 @@ function draw() {
       // text when there is nothing to open: no measure beyond the key rows, or a search, which
       // opens every heading that holds a match
       const own = mixed && lines[lines.indexOf(line) + 1].row; // a row of the group: all have its unit
-      const unit = own && (months ? mixed.figureOf(own, key) : mixed.headsOf(own).unit);
+      const unit = own && (months ? mixed.figureOf(own, key) : mixed.headsOf(own).title ?? mixed.headsOf(own).unit);
       const words = [el("span", { class: "head-name", text: own ? (unit === "ratio" ? `${line.label}, ratio` : `${line.label}, ${unit}`) : line.label }),
         el("span", { class: "count", text: `${own?.publisher ? `${data.publishers[own.publisher]} · ` : ""}${searching ? `${line.found} of ` : ""}${line.count} ${line.count === 1 ? "measure" : "measures"}` })];
       if (mixed && !months) words.splice(0, 2, el("span", { class: "head-words" }, ...words)); // the second under the first
@@ -316,7 +316,7 @@ function draw() {
   const csv = document.querySelector('[data-csv-view="alt-view"]');
   csv.disabled = !inView.some((r) => r.download !== false); // nothing to put in a file
   byId("alt-title").textContent = months ? `${settings.title} by month: ${mixed ? alt.MONTH_RATES[key][0].toLowerCase() + alt.MONTH_RATES[key].slice(1) : alt.MONTH_RATES[key]}` : mixed ? settings.title : `${settings.title}: ${alt.COLUMNS}`;
-  if (mixed) byId("alt-subtitle").textContent = months ? `${month(period[0])} to ${month(period.at(-1))}. Each heading says what its rows show, and in which unit.` : `${state.month === "latest" ? "Each measure at its latest month" : month(state.month)}. Choose a column heading to sort its group.`;
+  if (mixed) byId("alt-subtitle").textContent = months ? `${month(period[0])} to ${month(period.at(-1))}. Each heading says what its rows show, and in which unit.` : `${state.month === "latest" ? "Each measure at its latest month" : month(state.month)}. ${settings.headings} Choose a column heading to sort its group.`;
   else byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}; other units next to the name.`
     : `Percent${state.month === "latest" ? ", each measure at its latest month" : `, ${month(state.month)}`}; other units next to the value. Choose a column heading to sort by it.`;
   register("alt-view", () => (months

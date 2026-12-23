@@ -3,7 +3,7 @@
 import * as fig from "./figure.js";
 import { number, text } from "./builder-view.js";
 import { register } from "./csv.js";
-import { month, shift, whole } from "./format.js";
+import { count, month, shift, whole } from "./format.js";
 import { getData } from "./load.js";
 import { dates, within } from "./ranges.js";
 import { quarterLabel } from "./alternatives-view.js";
@@ -100,17 +100,18 @@ function draw(span) {
   const months = [];
   for (let m = first; m <= last; m = shift(m, 1)) if (within(span)(m)) months.push(m);
   const entry = (i) => data.series[c.lines[i][0]];
-  const [write, cell] = [(v, i = 0) => text(v, entry(i), c.lines[i][1]), (v) => number(v, entry(0), c.lines[0][1])];
+  let [write, cell] = [(v, i = 0) => text(v, entry(i), c.lines[i][1]), (v) => number(v, entry(0), c.lines[0][1])];
+  if (c.decimals !== undefined) [write, cell] = [(v) => `${count(v, c.decimals, true)} thousand`, (v) => count(v, c.decimals, true)];
   const goal = c.reference && data.reference;
   byId("labor-note").textContent = `${c.note}${goal ? ` The gray line is ${number(goal.value, entry(0), "val")}%, the median of the Federal Reserve’s projections of the rate in the longer run (${month(goal.month)}).` : ""}`;
   const source = [...new Set(all.map(([id]) => data.series[id].source))].join("; ") + (goal ? `. ${goal.credit}` : "");
-  const csv = { name: `${c.id}-${span.from}-to-${span.to}`, unit: c.kind === "bars" ? "thousands" : { ratio: "ratio", rule: "pp" }[c.scale] ?? "%", source };
+  const csv = { name: `${c.id}-${span.from}-to-${span.to}`, unit: c.kind === "bars" ? "thousands" : c.at ? "index" : { ratio: "ratio", rule: "pp" }[c.scale] ?? "%", source };
   if (c.kind === "scatter") return scatter(c, months.map((m) => ({ month: m, x: at(c.lines[0], m), y: at(c.lines[1], m) })), csv);
   show("labor-chart", {
     kind: c.kind === "bars" ? "stack" : "lines", title: c.title, unit: c.unit, names: c.lines.map(([, , n]) => n), line: c.line?.[2] ?? null, lineUnit: csv.unit,
     scale: c.scale, write, cell, tick: c.kind === "bars" ? (v) => whole(v) : undefined, gaps: Object.assign({}, ...c.lines.map((l, i) => entry(i).gaps ?? {})),
-    reference: goal ? { value: goal.value, label: `FOMC longer run: ${number(goal.value, entry(0), "val")}%`, free: true } : null,
-    ...quarters(c, entry), looks: c.looks,
+    reference: goal ? { value: goal.value, label: `FOMC longer run: ${number(goal.value, entry(0), "val")}%`, free: true } : c.at ?? null,
+    gapsOf: c.lines.map((_, i) => entry(i).gaps), ...quarters(c, entry), looks: c.looks,
     rows: months.map((m) => ({ month: m, values: c.lines.map((l) => at(l, m)), line: c.line ? at(c.line, m) : null })), csv,
   });
 }
@@ -120,7 +121,7 @@ function quarters(c, entry) {
   const published = c.lines.map((_, i) => entry(i).published ?? null);
   if (!published.some(Boolean)) return {};
   const every = published.every(Boolean);
-  return { own: true, breaks: true, published, gapsOf: c.lines.map((_, i) => entry(i).gaps), rhythm: every ? "quarterly" : "monthly and quarterly",
+  return { own: true, breaks: true, published, rhythm: every ? "quarterly" : "monthly and quarterly",
     nameOf: (m, i) => (every || (i !== undefined && published[i]) ? quarterLabel(m) : month(m)) };
 }
 

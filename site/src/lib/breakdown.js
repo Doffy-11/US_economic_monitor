@@ -1,4 +1,5 @@
-// Inflation by category, PCE or CPI: draws the nested table and the category panel from the settings.
+// The nested table and its side panel, from the settings: Inflation by category (PCE or CPI), and the
+// Labor market's By industry, whose figures and words are in breakdown-jobs.js (`own`).
 // Every number comes from the pipeline's files; the browser only chooses, sorts and formats.
 import { register } from "./csv.js";
 import { month, rate, rateOf } from "./format.js";
@@ -11,10 +12,12 @@ import * as url from "./url.js";
 import * as view from "./breakdown-view.js";
 import { DEFAULT_RANGE, dateControl, span, valid } from "./ranges.js";
 import { drawSeries } from "./series-panel.js";
+import { historyTone } from "./tones.js";
 
 let data = JSON.parse(document.getElementById("breakdown-data").textContent); // the index on show
-const payloads = { pce: data };
-let ix = view.INDEXES.pce;
+const payloads = { [data.index]: data };
+const { own, settings: SETTINGS } = view.setup(data.index);
+let { ix } = view.setup(data.index);
 // the rows of the month shown: the latest from the page, a past one rebuilt from the history
 let idx = view.index(data.rows);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -31,7 +34,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 // a link to the CPI table: its data come first, as the other settings are read against them
-if (url.get("breakdown-index", ["cpi"], null)) {
+if (!own && url.get("breakdown-index", ["cpi"], null)) {
   try {
     use(await fetchCpi());
   } catch {
@@ -46,10 +49,10 @@ async function fetchCpi() {
 }
 function use(next) {
   data = next;
-  ix = view.INDEXES[data.index];
+  ({ ix } = view.setup(data.index));
   idx = view.index(data.rows);
 }
-const state = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, url.get(v.name, v.values, v.fallback)]));
+const state = Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, url.get(v.name, v.values, v.fallback)]));
 if (!ix.starts.includes(state.from)) state.from = ix.root;
 state.index = data.index;
 state.query = url.get("breakdown-q", (v) => typeof v === "string" && v.length <= 40, "");
@@ -93,8 +96,22 @@ const load = (path) => {
 };
 let recent = null;
 const history = new Map();
+let past = {}; // the rows of the past month on show
 let every = null; // every month of every row, loaded the first time a past month is chosen
 const numbers = new Map(); // one month's numbers, by index and month, for Change
+/** The files of single months that are not here yet, asked for; false while one is loading. */
+function haveMonths(want, what) {
+  const missing = want.filter((m) => !numbers.has(`${data.index}-${m}`));
+  if (!missing.length) return true;
+  const [asked, was] = [data.index, state.view];
+  Promise.all(missing.map((m) => load(`months/${asked}-${m}.json`).then((d) => numbers.set(`${asked}-${m}`, d))))
+    .then(() => { if (asked === data.index && state.view === was) draw(); }, () => {
+      if (asked !== data.index || state.view !== was) return;
+      showFailed(byId("breakdown-count"), draw, what);
+      if (state.row) showFailed(byId("detail-chart"), draw, what);
+    });
+  return false;
+}
 let compared = { key: "", rows: null };
 /** Load a file of the index on show; dropped if the reader has switched meanwhile. */
 function loadFor(file, keep, failed) {
@@ -109,19 +126,10 @@ function loadFor(file, keep, failed) {
 function rowsForChange() {
   const dates = view.changeDates(state);
   const want = [dates.from, dates.to].filter((m) => isMonth(m));
-  const missing = want.filter((m) => !numbers.has(`${data.index}-${m}`));
-  if (missing.length) {
-    const asked = data.index;
-    Promise.all(missing.map((m) => load(`months/${asked}-${m}.json`).then((d) => numbers.set(`${asked}-${m}`, d))))
-      .then(() => { if (asked === data.index && state.view === "change") draw(); }, () => {
-        if (asked !== data.index || state.view !== "change") return;
-        showFailed(byId("breakdown-count"), draw, "the two dates");
-        if (state.row) showFailed(byId("detail-chart"), draw, "the two dates");
-      });
-    return false;
-  }
+  if (!haveMonths(want, "the two dates")) return false;
   const key = `${data.index} ${dates.from} ${dates.to}`;
   if (compared.key !== key) {
+    if (own) return (compared = { key, rows: own.between(data.rows, ...[dates.from, dates.to].map((m) => numbers.get(`jobs-${m}`) ?? Object.fromEntries(data.rows.map((r) => [r.id, { lv: null, share: null }])))) }).rows;
     const none = Object.fromEntries(Object.keys(view.RATES).map((k) => [k, null]));
     const at = (m) => numbers.get(`${data.index}-${m}`) ?? Object.fromEntries(data.rows.map((r) => [r.id, { rate: none, share_start: none, contribution: none }]));
     compared = { key, rows: view.between(data.rows, at(dates.from), at(dates.to)) };
@@ -148,6 +156,7 @@ function dressDates() {
 /** Rows for the chosen month; false while the history is loading. */
 function rowsForMonth() {
   if (state.month === data.as_of) return data.rows;
+  if (own) return haveMonths([state.month], "the month") && (past.month === state.month ? past : (past = { month: state.month, rows: own.atMonth(data.rows, numbers.get(`jobs-${state.month}`)) })).rows;
   if (!every) {
     loadFor("breakdown-history.json", (h) => { every = h; }, () => showFailed(byId("breakdown-count"), draw, "the month"));
     return false;
@@ -171,6 +180,14 @@ function monthValues(id) {
 }
 
 function head(months) {
+  const cell = (cls, text, title = null) => el("th", { scope: "col", class: cls, text, ...(title ? { title, "aria-label": `${text}: ${title}` } : {}) });
+  if (own && !months) {
+    const { from, to } = view.changeDates(state);
+    const cells = state.view === "change"
+      ? [cell("wide", `Jobs, ${month(from)}`), cell("wide", `Jobs, ${month(to)}`), cell("wide", `Share, ${month(from)}, %`), cell("wide", `Share, ${month(to)}, %`), cell("", "Change, %"), cell("barcol", "Change, thousands")]
+      : own.COLUMNS.map(([k, text, title, wide]) => cell(k === "cy" ? "barcol" : wide ? "wide" : "", text, title));
+    return byId("breakdown-table").tHead.replaceChildren(el("tr", {}, cell("cat", "Industry"), ...cells));
+  }
   if (state.view === "change") {
     const { from, to } = view.changeDates(state);
     const r = view.RATES[state.rate];
@@ -180,7 +197,7 @@ function head(months) {
   }
   // By month: no separate rate column, the newest month shows it
   // By month: no Share column (it could only be half in view) and no separate rate column
-  const cells = [el("th", { scope: "col", class: "cat", text: "Category" })];
+  const cells = [el("th", { scope: "col", class: "cat", text: own ? "Industry" : "Category" })];
   if (!months) cells.push(el("th", { scope: "col", class: "wide", text: ix.share }), el("th", { scope: "col", text: view.RATES[state.rate] }));
   // oldest to newest, left to right; phones keep the three newest
   if (months) shown().forEach((m, i, all) => cells.push(el("th", { scope: "col", class: `month${i < all.length - 3 ? " wide" : ""}`, text: month(m).replace(" 20", " ") })));
@@ -191,7 +208,7 @@ function head(months) {
 /** A dash carries its reason: on the cell, and in the list under the table. */
 let dashes = new Map();
 function explain(td, row, key, m, what) {
-  const reason = view.why(data, row, key, m, what);
+  const reason = own ? own.why(data, row, key, m) : view.why(data, row, key, m, what);
   if (!reason) return td;
   td.title = `${reason[0].toUpperCase()}${reason.slice(1)}.`;
   if (!dashes.has(reason)) dashes.set(reason, new Set());
@@ -210,7 +227,7 @@ function drawDashes() {
   }))] : []));
 }
 
-function bar(value, scale) {
+function bar(value, scale, text = null) {
   const td = el("td", { class: "barcol" });
   const cell = el("div", { class: "bar-cell" });
   td.append(cell);
@@ -219,17 +236,17 @@ function bar(value, scale) {
     return td;
   }
   const box = view.barBox(value, scale);
-  const tone = state.view === "change" || state.bar === "contribution" ? "plain" : value >= 0 ? "up" : "down";
+  const tone = own || state.view === "change" || state.bar === "contribution" ? "plain" : value >= 0 ? "up" : "down";
   // the zero line shows only when some bars are negative
   const track = el("span", { class: "bar-track", "aria-hidden": "true", style: scale.zero > 0 || state.view === "change" ? `--zero: ${scale.zero * 100}%` : "" });
   if (scale.zero > 0 || state.view === "change") track.classList.add("has-negative");
   track.append(el("span", { class: `bar-fill ${tone}`, style: `left: ${box.left}%; width: ${box.width}%` }));
-  cell.append(track, el("span", { class: "bar-num", text: view.points(value, view.digitsFor(state)) }));
+  cell.append(track, el("span", { class: "bar-num", text: text ?? view.points(value, view.digitsFor(state)) }));
   return td;
 }
 
 function saveSettings() {
-  for (const [key, setting] of Object.entries(view.SETTINGS)) url.set(setting.name, state[key], setting.fallback);
+  for (const [key, setting] of Object.entries(SETTINGS)) url.set(setting.name, state[key], setting.fallback);
   url.set("breakdown-q", state.query, "");
   url.set("breakdown-open", openText(), "");
   url.set("breakdown-row", state.row ?? (startRow() ? "none" : ""), startRow() ?? "");
@@ -253,7 +270,8 @@ function draw() {
   dressDates();
   const only = (name, on) => { byId("breakdown-settings").querySelector(`[data-setting="${name}"]`).hidden = !on; };
   // each view has its own settings
-  for (const k of ["bar", "month", "order"]) only(k, !full() || (k === "order" && months));
+  if (own) only("rate", months);
+  for (const k of [...(own ? [] : ["bar"]), "month", "order"]) only(k, !full() || (k === "order" && months));
   for (const k of ["pfrom", "pto"]) only(k, months);
   for (const k of ["versus", "vto", "corder"]) only(k, change);
   only("vfrom", change && state.versus === "custom");
@@ -277,27 +295,29 @@ function draw() {
   saveSettings();
   const rows = view.visible(data, idx, state, open, state.query);
   // one scale for every visible row, the start row included
-  const scale = view.barScale(rows.map((r) => view.barValue(r.row, state)));
-  const legend = view.legend(data, state.rate);
+  const scale = view.barScale(rows.map((r) => (own ?? view).barValue(r.row, state)));
   byId("breakdown-legend").hidden = !months;
-  byId("legend-above").textContent = legend.above;
-  view.drawShades(byId("breakdown-shades"), legend.shades);
-  byId("legend-falling").textContent = legend.falling;
-  byId("legend-between").textContent = legend.between;
+  if (!own) {
+    const legend = view.legend(data, state.rate);
+    byId("legend-above").textContent = legend.above;
+    view.drawShades(byId("breakdown-shades"), legend.shades);
+    byId("legend-falling").textContent = legend.falling;
+    byId("legend-between").textContent = legend.between;
+  }
   byId("breakdown-month-note").hidden = !months;
   howto();
   sync(); // after the settings in view are known: the phone summary names only those
   const period = shown();
   const dates = view.changeDates(state);
   byId("breakdown-summary").hidden = !change;
-  byId("breakdown-summary").textContent = change ? view.changeLine(idx, state, dates) : "";
+  byId("breakdown-summary").textContent = !change ? "" : own ? own.changeLine(idx.byId.get(ix.root), dates) : view.changeLine(idx, state, dates);
   byId("breakdown-change-note").hidden = !change;
-  byId("breakdown-title").textContent = change
+  byId("breakdown-title").textContent = own ? own.title(view.startName(idx, state.from), state) : change
     ? `${view.startName(idx, state.from)}: change in contributions to ${view.RATES[state.rate]}`
     : months
     ? `${view.startName(idx, state.from)}: ${view.RATES[state.rate]} by month`
     : `${view.startName(idx, state.from)}: ${view.RATES[state.rate]}, ${ix.shareOf} and ${view.BARS[state.bar].toLowerCase()}`;
-  byId("breakdown-subtitle").textContent = `Percent${months ? "" : `; contributions in percentage points of ${ix.label}`}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${change ? `${month(dates.from)} to ${month(dates.to)}` : months ? `${month(period[0])} to ${month(period.at(-1))}` : month(state.month)}.`;
+  byId("breakdown-subtitle").textContent = own ? own.subtitle(state, dates, period) : `Percent${months ? "" : `; contributions in percentage points of ${ix.label}`}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${change ? `${month(dates.from)} to ${month(dates.to)}` : months ? `${month(period[0])} to ${month(period.at(-1))}` : month(state.month)}.`;
   head(months);
   byId("breakdown-table").classList.toggle("months", months);
   byId("breakdown-table").classList.toggle("change", change);
@@ -323,6 +343,19 @@ function draw() {
     pick.addEventListener("click", () => choose(row.id));
     name.append(pick);
     const tr = el("tr", { "data-id": row.id, class: `${state.row === row.id ? "chosen " : ""}level-${state.layout === "ranked" ? "flat" : Math.min(level, 3)}` }, th);
+    if (own && !months) {
+      const figures = change ? [["lv", row.was.lv, dates.from], ["lv", row.now.lv, dates.to], ["share", row.was.share, dates.from], ["share", row.now.share, dates.to], ["pct", row.diff.pct, dates.from]]
+        : own.COLUMNS.slice(0, -1).map(([k]) => [k, row.now[k], state.month]);
+      const wide = change ? [true, true, true, true, false] : own.COLUMNS.map((c) => c[3]);
+      const value = own.barValue(row, state);
+      const last = bar(value, scale, own.number(row, change ? "d1" : "cy", value));
+      if (value === null) explain(last, row, change ? "lv" : "cy", change ? dates.from : state.month);
+      tr.append(...figures.map(([k, v, m], i) => {
+        const td = el("td", { class: wide[i] ? "wide" : "", text: v === null ? "–" : k === "pct" ? rate(v, 1) : own.number(row, k, v) });
+        return v === null ? explain(td, row, k === "pct" ? "lv" : k, m) : td;
+      }), last);
+      return tr;
+    }
     if (change) {
       const cell = (v, what, m, text) => {
         const td = el("td", { class: "wide", text: v === null ? "–" : text(v) });
@@ -343,7 +376,8 @@ function draw() {
       const values_ = monthValues(row.id);
       period.forEach((m, i) => {
         const v = values_ ? values_[i] : null;
-        const td = el("td", { class: `month tone-${view.tone(v, view.cutsFor(data, state.rate), state.rate) || "none"}${i < period.length - 3 ? " wide" : ""}`, text: values_ ? view.monthText(v, state.rate) : "…" });
+        const color = own ? historyTone(v, recent?.cuts[row.id][state.rate]) : view.tone(v, view.cutsFor(data, state.rate), state.rate);
+        const td = el("td", { class: `month tone-${color || "none"}${i < period.length - 3 ? " wide" : ""}`, text: values_ ? (own ? own.number(row, state.rate, v) : view.monthText(v, state.rate)) : "…" });
         tr.append(values_ && v === null ? explain(td, row, state.rate, m, "rate") : td);
       });
     } else {
@@ -357,14 +391,14 @@ function draw() {
   });
   byId("breakdown-table").tBodies[0].replaceChildren(...body);
   drawDashes();
-  byId("breakdown-gap").textContent = change ? view.changeGapText(idx, state, rows) : months || state.bar !== "contribution" ? "" : [view.mainGapText(idx, state), data.index === "cpi" ? view.WEIGHTS_CHANGE : ""].filter(Boolean).join(" ");
+  byId("breakdown-gap").textContent = own ? own.gapText(idx, state, rows) : change ? view.changeGapText(idx, state, rows) : months || state.bar !== "contribution" ? "" : [view.mainGapText(idx, state), data.index === "cpi" ? view.WEIGHTS_CHANGE : ""].filter(Boolean).join(" ");
   // by month opens at the newest month, on the right
   const scroller = document.querySelector(".breakdown-scroll");
   fitBox(scroller);
   fitMonths(byId("breakdown-table"), months);
   if (monthsMissing) showLoading(byId("breakdown-count"), "the months");
   else byId("breakdown-count").textContent = `${rows.length} ${rows.length === 1 ? "row" : "rows"} shown${state.query ? ` for “${state.query}”` : ""}.`;
-  register("breakdown-view", () => (change ? view.changeTable(data, rows, state, dates, { release: data.release }) : months
+  register("breakdown-view", () => (own ? own.table(data, rows, state, { dates, period, values: (id) => monthValues(id) ?? period.map(() => null) }) : change ? view.changeTable(data, rows, state, dates, { release: data.release }) : months
     ? view.monthsTable(data, rows, state, period, (id) => monthValues(id) ?? period.map(() => null), { release: data.release })
     : view.table(data, rows, state, { release: data.release, month: state.month })));
   if (state.row) drawPanel();
@@ -433,14 +467,20 @@ function waitPanel() {
 function drawPanel() {
   if (state.view === "change" && idx.rows !== compared.rows) return; // its two dates are still loading
   const row = idx.byId.get(state.row);
-  const other = view.compareWith(idx, row.id, state.compare);
+  // jobs in thousands are not compared across industries: their y/y is
+  const compares = !own || state.figure === "yy";
+  const other = compares ? view.compareWith(idx, row.id, state.compare) : null;
+  if (own) {
+    byId("detail-figure").value = state.figure;
+    byId("detail-compare").closest(".tool").hidden = !compares;
+  }
   panelNode.hidden = false;
   byId("detail-title").textContent = `${row.name}`;
   // BEA's official name, when the page uses a plainer one
   const official = view.official(row);
   byId("detail-bea").hidden = !official || official === row.name;
   byId("detail-bea").textContent = `${ix.agency} name: ${official}`;
-  byId("detail-origin").textContent = `Published by the U.S. Bureau of ${ix.agency === "BEA" ? "Economic Analysis" : "Labor Statistics"}`;
+  byId("detail-origin").textContent = row.rest ? "Our calculation" : `Published by the U.S. Bureau of ${ix.agency === "BEA" ? "Economic Analysis" : "Labor Statistics"}`;
   // the breadcrumb: each level above the row is a button that opens that level's panel
   const above = view.trailIds(idx, row.id).slice(0, -1);
   byId("detail-trail").replaceChildren(...(above.length ? above.flatMap((t, i) => {
@@ -458,7 +498,7 @@ function drawPanel() {
   const dates = view.changeDates(state);
   const k = state.rate;
   const inPoints = (v) => `${view.points(v, view.digitsFor(state))} ${unit()}`;
-  const facts = state.view === "change" ? [
+  const facts = own ? own.facts(data, row, state, dates) : state.view === "change" ? [
     ...twice(view.RATES[k], row.was.rate[k], row.rate[k], (v) => `${fmtRate(v)}%`, "rate"),
     ...twice(`${ix.shareFact}, start of ${view.RATES[k]} window`, row.was.share_start[k], row.share_start[k], (v) => `${fmtShare(v)}%`, "share"),
     ...twice("Contribution", row.was.contribution[k], row.contribution[k], inPoints, "contribution"),
@@ -471,16 +511,16 @@ function drawPanel() {
   byId("detail-facts").replaceChildren(...facts.flatMap(([k, v, reason]) => [el("dt", { text: k }), el("dd", { text: v }), ...(reason ? [el("dd", { class: "fact-why", text: `${reason[0].toUpperCase()}${reason.slice(1)}.` })] : [])]));
   byId("detail-compare").value = state.compare;
   // parts, by the table's bar setting
-  const parts = view.parts(idx, row.id, state);
+  const parts = (own ?? view).parts(idx, row.id, state);
   byId("detail-parts-block").hidden = !parts.length;
-  byId("detail-parts-title").textContent = `Largest parts, ${state.view === "change" ? "change in contribution" : view.BARS[state.bar].toLowerCase()} (${view.RATES[state.rate]})`;
+  byId("detail-parts-title").textContent = own ? own.partsTitle(state) : `Largest parts, ${state.view === "change" ? "change in contribution" : view.BARS[state.bar].toLowerCase()} (${view.RATES[state.rate]})`;
   byId("detail-parts").replaceChildren(...parts.map((p) => {
     const button = el("button", { type: "button", class: "pick", text: p.name });
     button.addEventListener("click", () => choose(p.id, true));
-    return el("li", {}, button, el("span", { class: "part-num", text: `${view.points(view.barValue(p, state), view.digitsFor(state))} ${unit()}` }));
+    return el("li", {}, button, el("span", { class: "part-num", text: own ? own.partValue(p, state) : `${view.points(view.barValue(p, state), view.digitsFor(state))} ${unit()}` }));
   }));
-  byId("detail-add").href = addLink(base, data.alias[row.id] ?? `${data.index}-${row.id}`, state.rate);
-  byId("detail-source").textContent = data.index === "cpi"
+  byId("detail-add").href = addLink(base, data.alias[row.id] ?? `${data.index}-${row.id}`, own ? own.chartRate(state.figure) : state.rate);
+  byId("detail-source").textContent = own ? own.source(row) : data.index === "cpi"
     ? `BLS item ${row.id}: ${row.adjusted ? `CUSR0000${row.id} (m/m, 3m, 6m) and CUUR0000${row.id} (y/y)` : `CUUR0000${row.id}, not seasonally adjusted`}.`
     : row.line
     ? `BEA Table ${data.tables.prices}, line ${row.line}; spending from Table ${data.tables.spending}.`
@@ -492,11 +532,11 @@ function drawPanel() {
     Promise.all(waiting).then(() => (state.row === asked ? drawPanel() : null), () => showFailed(byId("detail-chart"), drawPanel, "the history"));
     return;
   }
-  const own = history.get(row.id);
-  panelDates = view.panelBounds(own, state.rate);
+  const past_ = history.get(row.id);
+  panelDates = view.panelBounds(past_, own ? state.figure : state.rate);
   const period = span(state.range, panelDates.first, panelDates.last);
   showDates(period);
-  const model = view.panel(data, row, own, state, period, other, other ? history.get(other.id) : null);
+  const model = own ? own.panel(row, past_, state, period, other, other ? history.get(other.id) : null) : view.panel(data, row, past_, state, period, other, other ? history.get(other.id) : null);
   drawSeries(byId("detail-chart"), byId("detail-key"), model);
 }
 
@@ -508,6 +548,12 @@ const showDates = dateControl("detail-dates", () => panelDates, (value) => {
 });
 byId("detail-compare").addEventListener("change", (e) => {
   state.compare = e.target.value;
+  saveSettings();
+  drawPanel();
+});
+
+byId("detail-figure")?.addEventListener("change", (e) => {
+  state.figure = e.target.value;
   saveSettings();
   drawPanel();
 });
@@ -525,10 +571,10 @@ function dress() {
   const months = data.all_months.toReversed().map((m) => [m, month(m)]);
   for (const name of ["month", "pfrom", "pto", "vfrom", "vto"]) fill(name, months);
   fill("from", ix.starts.map((id) => [id, view.startName(idx, id)]));
-  Object.assign(sync.defaults, { index: "pce", from: ix.root, month: data.as_of, pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0], vto: data.as_of, vfrom: view.changeDates({ vto: data.as_of, versus: "12" }).from });
+  Object.assign(sync.defaults, { index: own ? "jobs" : "pce", from: ix.root, month: data.as_of, pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0], vto: data.as_of, vfrom: view.changeDates({ vto: data.as_of, versus: "12" }).from });
   for (const node of document.querySelectorAll("#breakdown [data-index]")) node.hidden = node.dataset.index !== data.index;
   howto();
-  byId("detail-compare").querySelector('[value="core"]').textContent = `Core ${ix.label}`;
+  if (!own) byId("detail-compare").querySelector('[value="core"]').textContent = `Core ${ix.label}`;
 }
 /** Take one index's title and numbers away before the other's are ready. */
 function clear(what) {
