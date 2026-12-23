@@ -38,7 +38,7 @@ Personal site · Google Site with a · Tools section
 
 - **Repository:** one public GitHub repo, `us-inflation-monitor`, with `pipeline/` (Python), `data/processed/` and a manifest of raw files (the raw files are release assets, not in git), `site/` (front end), `tests/`, and `docs/` (plan, methods, design, playbook, decisions), plus AGENTS.md at the root.
 - **Pipeline:** Python 3.12 with pandas, numpy and requests; one command (`make update`) runs fetch, transform, compute, validate and export.
-- **Schedule (off until launch; updates are started by hand):** GitHub Actions checks the BLS and BEA release calendars every morning and runs the full pipeline on release days; a manual trigger is kept for revisions.
+- **Schedule:** automatic. GitHub Actions reads the release calendar every morning and updates on release days; every weekday evening it checks every source. The site is published only when a number or a month changed. It can also be started by hand.
 - **Front end:** a static site that reads the exported JSON and CSV files and draws the charts in the browser; it rebuilds after each successful pipeline run.
 - **Hosting:** GitHub Pages, live at doffy-11.github.io/US_inflation_monitor with search listing off; later on a subdomain of zoandriantomanga.com, set with one CNAME record at the domain registrar.
 - **Cost:** zero, apart from the domain you already own.
@@ -134,7 +134,7 @@ The order from December 2026. Each step is finished, checked and live before the
 | Step | Content | Gate |
 | --- | --- | --- |
 | Done | Foundation; the first pages; Compare inflation measures and the breakdown; Federal Reserve Bank and Treasury series; the design and usability pass; Build a chart and the grouped menu; the CPI breakdown and the three new pages | Passed |
-| 1 · Launch | Search listing on (`noindex: false`), scheduled updates on, address chosen | A scheduled run completes in CI; a last review on phone and laptop |
+| 1 · Launch | Search listing on (`noindex: false`), address chosen | A last review on phone and laptop |
 | 2 · CPI and PCE compared | Weights, scope and the gap between the two, using BEA Tables 9.1U (reconciliation) and 2.4.4U-D | Their terms and timeliness are checked first |
 | 3 · Inflation nowcast | On the same data layer | Its own plan and method note first |
 
@@ -150,7 +150,7 @@ Every release: update the data, run the checks, keep the revision log.
 - Every view stored in the link, CSV of each view, browser numbers tested against the pipeline.
 - Reuse terms read and recorded in `config/sources.yaml` for every outside series shown.
 
-**Off on purpose until launch:** search listing (`noindex: true` in `config/page.yaml`) and scheduled updates (`update.yml` and `deploy.yml` are started by hand).
+**Updates are automatic. The public launch is still to come:** search listing is off (`noindex: true` in `config/page.yaml`).
 
 ## Open decisions
 

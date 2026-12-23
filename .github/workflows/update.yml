@@ -6,6 +6,13 @@ name: Update data
 # Nothing is committed or published unless every check and every test passes.
 on:
   workflow_dispatch:
+  schedule:   # US Eastern time, summer and winter
+    - {cron: "47 8 * * *", timezone: "America/New_York"}
+    - {cron: "17 9 * * *", timezone: "America/New_York"}
+    - {cron: "7 10 * * *", timezone: "America/New_York"}
+    - {cron: "7 11 * * *", timezone: "America/New_York"}
+    - {cron: "17 12 * * *", timezone: "America/New_York"}
+    - {cron: "37 18 * * 1-5", timezone: "America/New_York"}   # every source; the same text as EVENING below
 
 permissions:
   contents: read
