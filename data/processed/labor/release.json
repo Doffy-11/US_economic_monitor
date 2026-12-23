@@ -1,0 +1,59 @@
+{
+  "generated": "2026-12-23T19:09:25+00:00",
+  "inputs": [
+    {
+      "file": "bls_labor/2026-12-23/timeseries_29bdad274f.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_e235d39580.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_458a7d4c0e.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_92a0dbca54.json",
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "as_of": {
+    "jobs": "2026-11",
+    "jolts": "2026-10",
+    "productivity": "2026-09"
+  },
+  "released": {
+    "jobs": "2026-12-04",
+    "jolts": null,
+    "productivity": null,
+    "latest": "2026-12-04"
+  },
+  "author": "Zo Andriantomanga",
+  "next": {
+    "jobs": {
+      "reference": "2026-12",
+      "date": "2027-01-08",
+      "revision": false
+    },
+    "jolts": {
+      "reference": "2026-11",
+      "date": "2027-01-05",
+      "revision": false
+    },
+    "productivity": {
+      "reference": "2026-12",
+      "date": "2027-02-04",
+      "revision": false
+    }
+  },
+  "unpublished": {
+    "household": {
+      "2025-10": "no household survey: 2025 lapse in appropriations"
+    },
+    "flows": {
+      "2025-10": "no household survey: 2025 lapse in appropriations",
+      "2025-11": "needs the October 2025 household survey"
+    }
+  }
+}

@@ -4,7 +4,7 @@
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import * as view from "./builder-view.js";
-import { month, rate } from "./format.js";
+import { month, rate, scale, whole } from "./format.js";
 import { el } from "./svg.js";
 
 export const LETTERS = "ABCDEFGH";
@@ -54,12 +54,18 @@ export function drawLines(chart, span, o) {
   if (!values.length) return null;
   let [low, high] = [Math.min(...values), Math.max(...values)];
   if (chart.unit !== "idx") [low, high] = [Math.min(0, low), Math.max(0, high, o.reference?.value ?? 0)];
+  // a level far from zero, such as a participation rate, is drawn around its values
+  if (chart.unit === "level" || chart.unit === "joblevel") [low, high] = scale([...values, ...(o.reference ? [o.reference.value] : [])]);
   const pad = (high - low || 1) * 0.06;
   const domain = [low < 0 || chart.unit === "idx" ? low - pad : low, high + pad];
   const dates = [toDate(span.from), toDate(span.to)];
-  const tick = (d) => rate(d, chart.unit === "mm" ? 2 : 1).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  const tick = (d) => chart.unit.startsWith("job") ? whole(d) : rate(d, chart.unit === "mm" ? 2 : 1).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   const keep = Math.max(1, Math.round(lines[0].shown.length / 12));
   const longest = Math.max(...names.map((n) => n.length));
+  // the name of a reference sits at the right, or at the left where the lines cross it at the right
+  const near = (part) => Math.min(...part.map((p) => Math.abs((p.value ?? Infinity) - o.reference.value)));
+  const fifth = (l, end) => (end ? l.shown.slice(-Math.ceil(l.shown.length / 4)) : l.shown.slice(0, Math.ceil(l.shown.length / 4)));
+  const atLeft = o.reference?.free && near(lines.flatMap((l) => fifth(l, true))) < near(lines.flatMap((l) => fifth(l, false)));
   const right = o.letters ? 34 : Math.max(o.reference ? 74 : 40, 26 + longest * 7.1);
   const figure = Plot.plot({
     width: o.width, height: o.height ?? 380, marginLeft: 0, marginRight: right, marginTop: 20, marginBottom: 28, style: fig.chartStyle, ariaLabel: o.label,
@@ -76,7 +82,7 @@ export function drawLines(chart, span, o) {
         lookOf(l).marks ? Plot.dot(l.shown.filter((p, i) => p.value !== null && i % keep === 0), { x: "date", y: "value", r: 3, fill: "var(--surface)", stroke: lookOf(l).stroke, strokeWidth: 1.75 }) : null,
       ]),
       // the reference is named on the plot, over the line, where the names at the right leave it room
-      ...(o.reference ? [Plot.text([o.reference.value], { y: (d) => d, frameAnchor: "right", textAnchor: "end", dx: -4, dy: -8, text: () => o.reference.label, fill: "var(--muted)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4 })] : []),
+      ...(o.reference ? [Plot.text([o.reference.value], { y: (d) => d, frameAnchor: atLeft ? "left" : "right", textAnchor: atLeft ? "start" : "end", dx: atLeft ? 44 : -4, dy: -8, text: () => o.reference.label, fill: "var(--muted)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4 })] : []),
       ...fig.unpublished(o.gaps ?? {}, inside, (k) => new Date(`${k}-15T00:00:00Z`), month),
       ends(lines, names),
       fig.gridLabels(tick),

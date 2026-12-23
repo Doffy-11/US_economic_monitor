@@ -148,7 +148,7 @@ function drawTags(notes) {
       drawTags(notes);
       showValues();
     });
-    return el("li", { class: `series-tag${item.hidden ? " off" : ""}${openTags.has(id) ? " open" : ""}${entry.own ? " own" : ""}`, "data-id": item.id, "data-slot": String(item.slot) },
+    return el("li", { class: `series-tag${item.hidden ? " off" : ""}${openTags.has(id) ? " open" : ""}${entry.own || entry.labels ? " own" : ""}`, "data-id": item.id, "data-slot": String(item.slot) },
       el("span", { class: "tag-letter", "aria-hidden": "true", text: LETTERS[item.slot] }), sample(item.slot),
       el("span", { class: "tag-name" }, el("span", { text: entry.name }), el("span", { class: "visually-hidden", text: `, ${STYLES[item.slot]} line` }),
         ...(note ? [el("span", { class: "tag-note", text: note })] : [])),
@@ -222,7 +222,7 @@ function linesFor(shown) {
 }
 
 const periodName = (m) => (state.freq === "q" ? quarterName(view.quarterOf(m)) : month(m));
-const gapsOf = (lines) => ({ ...(lines.some((l) => l.entry.family === "cpi") && state.freq === "m" ? data.unpublished.cpi : {}) });
+const gapsOf = (lines) => ({ ...Object.assign({}, ...lines.map((l) => l.entry.gaps ?? {})), ...(lines.some((l) => l.entry.family === "cpi") && state.freq === "m" ? data.unpublished.cpi : {}) });
 const open = new Set(); // "Numbers in this chart" tables left open
 
 function block(chart, shown, at) {
@@ -237,7 +237,7 @@ function block(chart, shown, at) {
     if (!made) return;
     const { figure, rows, lines } = made;
     holder.replaceChildren(figure);
-    const named = (l) => `${l.entry.name}${l.rate === "val" || l.rate === "idx" ? "" : ` ${l.rateLabel}`}`;
+    const named = (l) => `${l.entry.name}${!view.told(l) || l.rate === "idx" ? "" : `${l.entry.labels ? "," : ""} ${l.rateLabel}`}`;
     const state = (l, m) => { const s = view.statusAt(l.entry, m); return s && `, ${s}`; };
     const say = (r) => `${periodName(r.month)}: ${lines.map((l, i) => (r.values[i] === undefined ? null : `${named(l)} ${view.text(r.values[i], l.entry, l.rate)}${r.values[i] === null ? "" : state(l, r.month)}`)).filter(Boolean).join("; ")}`;
     // at rest, each series at its own latest month: indexes are released on different days

@@ -18,10 +18,12 @@ from pathlib import Path
 from pipeline import config
 from pipeline.fetch.common import EASTERN, http, parse_json
 
-NAMES = {"cpi": "CPI", "ppi": "PPI", "imports": "Import prices", "gdp": "GDP prices", "pce": "PCE"}
+NAMES = {"cpi": "CPI", "ppi": "PPI", "imports": "Import prices", "gdp": "GDP prices", "pce": "PCE",
+         "jobs": "Jobs report", "jolts": "Job openings", "productivity": "Productivity"}
 ROWS = {"ppi": "ppi_fd", "imports": "import_all", "gdp": "gdp_price"}  # rows of the comparison table
 BEA_NAMES = {"gdp": "Gross Domestic Product", "pce": "Personal Income and Outlays"}
 RELEASED = time(8, 30)
+LATER = {"jolts": time(10)}  # released at another hour
 WEEK = timedelta(days=7)
 
 
@@ -29,7 +31,9 @@ def published(folder: Path) -> dict[str, str]:
     """{release: last month in the committed data}; a quarter is its last month."""
     out = dict(json.loads((folder / "release.json").read_text())["as_of"])
     rows = {r["id"]: r["as_of"] for g in json.loads((folder / "pce_alternatives.json").read_text())["groups"] for r in g["rows"]}
-    return out | {name: rows[row] for name, row in ROWS.items()}
+    out |= {name: rows[row] for name, row in ROWS.items()}
+    labor = folder / "labor" / "release.json"
+    return out | (json.loads(labor.read_text())["as_of"] if labor.exists() else {})
 
 
 def on_day(calendar: dict, day: date) -> list[dict]:
@@ -39,10 +43,8 @@ def on_day(calendar: dict, day: date) -> list[dict]:
 def pending(calendar: dict, have: dict, now: datetime) -> list[str]:
     """Today's releases that are out by the clock and not in our data. A later estimate of the
     same quarter has no new month to look for, so it stays pending all morning."""
-    if now.time() < RELEASED:
-        return []
     return [f"{NAMES[r['name']]} for {r['reference']}" for r in on_day(calendar, now.date())
-            if have[r["name"]] < r["reference"] or r.get("revision")]
+            if now.time() >= LATER.get(r["name"], RELEASED) and (have[r["name"]] < r["reference"] or r.get("revision"))]
 
 
 def late(calendar: dict, have: dict, today: date) -> list[str]:
@@ -72,7 +74,9 @@ def ending(calendar: dict, today: date) -> list[str]:
 def failing(folder: Path, today: date) -> list[str]:
     """Outside sources that could not be read for a week or more."""
     out = []
-    for path in (folder / "external.json", folder / "display_only.json"):
+    for path in (folder / "external.json", folder / "display_only.json", folder / "labor" / "external.json"):
+        if not path.exists():
+            continue
         for name, s in json.loads(path.read_text())["sources"].items():
             since = s.get("failing_since")
             if since and today - date.fromisoformat(since) >= WEEK:

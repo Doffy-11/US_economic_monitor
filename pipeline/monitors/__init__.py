@@ -4,7 +4,7 @@ A module here has update(refresh), check() and, if it has outside sources, outsi
 each returns False when a check failed, and then exports nothing.
 """
 
-from pipeline.monitors import inflation
+from pipeline.monitors import inflation, labor
 
-MONITORS = {"inflation": inflation}
-NAMES = {"inflation": "Inflation"}
+MONITORS = {"inflation": inflation, "labor": labor}
+NAMES = {"inflation": "Inflation", "labor": "Labor market"}

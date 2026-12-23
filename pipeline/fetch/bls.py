@@ -85,17 +85,21 @@ def number(text: str | None) -> float | None:
 
 
 def parse(payload: dict) -> dict[str, dict[str, dict]]:
-    """{series: {"YYYY-MM": {value, pct_changes, aspects, footnotes}}}, missing values as None."""
+    """{series: {"YYYY-MM": {value, pct_changes, net_changes, aspects, footnotes}}}, missing values as None."""
     out: dict[str, dict[str, dict]] = {}
     for series in payload["Results"]["series"]:
         months = out.setdefault(series["seriesID"], {})
         for row in series["data"]:
-            if not "M01" <= row["period"] <= "M12":
+            period = row["period"]
+            if "Q01" <= period <= "Q04":  # a quarter is written as its last month; Q05 is the annual average
+                period = f"M{int(period[1:]) * 3:02d}"
+            if not "M01" <= period <= "M12":
                 continue  # M13 is the annual average
-            changes = (row.get("calculations") or {}).get("pct_changes") or {}
-            months[f"{row['year']}-{row['period'][1:]}"] = {
+            changes = row.get("calculations") or {}
+            months[f"{row['year']}-{period[1:]}"] = {
                 "value": number(row["value"]),
-                "pct_changes": {int(k): number(v) for k, v in changes.items()},
+                "pct_changes": {int(k): number(v) for k, v in (changes.get("pct_changes") or {}).items()},
+                "net_changes": {int(k): number(v) for k, v in (changes.get("net_changes") or {}).items()},
                 "aspects": {a["name"]: a["value"] for a in row.get("aspects") or []},
                 "footnotes": [f["text"] for f in row.get("footnotes") or [] if f.get("text")],
             }

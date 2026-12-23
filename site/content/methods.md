@@ -38,13 +38,15 @@ The same short labels are used on every page, in every CSV file and here.
 ## Data sources
 
 - **U.S. Bureau of Labor Statistics (BLS):** the consumer price index (CPI) and its components,
-  their spending weights (relative importance), producer price indexes (PPI) and import prices.
+  their spending weights (relative importance), producer price indexes (PPI) and import prices;
+  payroll jobs, unemployment, participation, openings, hires, separations, flows and hours.
 - **U.S. Bureau of Economic Analysis (BEA):** the price index for personal consumption
   expenditures (PCE) and its components, PCE spending, and the GDP price indexes.
+- **U.S. Census Bureau:** the survey of plant capacity.
 - **Federal Reserve Banks and Board, the University of Michigan and the U.S. Department of the
   Treasury:** the series credited to them (see "Series from other publishers" below).
 
-BLS and BEA data are public domain. The others are shown under each publisher's
+BLS, BEA and Census Bureau data are public domain. The others are shown under each publisher's
 terms, with the credit those terms ask for, and are not covered by this site's license. Every
 series is downloaded from its publisher's own site and kept as received; nothing is copied from
 data aggregators.
@@ -77,6 +79,9 @@ never averaged, annualized or indexed. Household surveys, breakevens, firms' own
 and price indexes are drawn in separate charts. For headline and core CPI and PCE, the 1-month
 and 12-month changes are checked against those BLS and BEA publish, to their one decimal, for
 each of the last 24 months.
+
+Labor market series keep their own units, in charts of their own: thousands of jobs, percent, a ratio, or
+percentage points. Jobs can be shown as the monthly change, its 3- or 12-month average, or the level.
 
 Quarterly rates use the average index of the quarter's three months, and only quarters with all
 three months published. CPI has no average for the fourth quarter of 2025, because October 2025
@@ -329,6 +334,82 @@ Arithmetic scenarios, not forecasts.
 - **Pace needed:** the constant monthly pace g that puts y/y at the target h months after the
   latest month T, for h = 3, 6 and 9: (1 + g)^h = (1 + target) × NSA(T + h − 12) ÷ (SA(T) ×
   factor(T + h)). A negative pace means prices would have to fall every month until then.
+
+## Labor market
+
+Seventy measures, from 2000 or the first month published. All but one are seasonally adjusted by their
+publisher; the share of plants short of labor is not adjusted.
+
+**How changes are shown.** It depends on what is measured.
+
+| Measure | Level | 1 month | 3 and 12 months |
+| --- | --- | --- | --- |
+| Payroll and household employment | Thousands of people or jobs | Change in thousands | Average monthly change in thousands: the change over the period ÷ 3 or 12 |
+| Percentages, such as the unemployment rate | The percentage, as published | Change in percentage points | Change in percentage points over the period |
+| Openings per unemployed person; Sahm rule | The ratio; percentage points | Difference | Difference over the period |
+| Hours | Not shown | Percent change | 3 months: percent change at a yearly rate. 12 months: percent change |
+| Weather-adjusted payroll jobs | Not published | Change in thousands, as published | None |
+
+A quarterly series has no 1-month change; its "3 months" is the change from the quarter before.
+For all BLS series, the 1-, 3- and 12-month changes are checked against those BLS publishes, for each of
+the last 24 months. The one exception is the 3-month change of hours, which BLS does not publish at a yearly rate.
+
+**Payroll jobs** come from the survey of employers (Current Employment Statistics). The main industries
+must add up to total nonfarm; the update stops if they do not. BLS revises the first two
+estimates of each month, and all of them once a year. **Household employment**, unemployment, participation
+and employment ratios come from the survey of households (Current Population Survey). In January
+it takes in new population estimates, and earlier months are not revised, so the January change in
+household employment is not only a change in the number of people with a job.
+
+**U-1 to U-6** are six definitions of unemployment that BLS publishes. U-3 is the official rate.
+
+**Openings, hires, quits, layoffs and other separations** are rates from the Job Openings and Labor
+Turnover Survey. Openings are a share of employment plus openings; the others are a share of employment.
+
+**Openings per unemployed person** = job openings ÷ unemployed people, both in thousands, for the same month. BLS publishes
+the inverse, with one decimal; ours must agree with it.
+
+**Labor force flows.** BLS publishes how many people moved between employed, unemployed and not in the
+labor force from one month to the next. The rate from state A to state B = people who went from A to B ÷ all people
+counted in A a month earlier (the three flows that start in A). The three rates from a state add up to 100%.
+
+**Sahm rule on current data** = the average unemployment rate of the latest three months − the lowest of
+the three-month averages of the 12 months before. The rule is by the economist Claudia Sahm, and marks
+0.50 percentage points. We calculate it on the unemployment rate as it stands today, not as first published.
+
+**Hours.** Aggregate weekly hours of production and nonsupervisory employees, private sector, monthly; and hours worked in the
+nonfarm business sector, quarterly.
+
+**Shown as published, with credit:**
+
+- **Federal Reserve Bank of San Francisco:** the change in payroll jobs without the effect of unusual
+  weather. The value is the official change less the weather effect in the Bank's file, for its model in which
+  weather has the same effect in all regions. It is not under this site's license.
+- **U.S. Census Bureau,** Quarterly Survey of Plant Capacity Utilization: the share of manufacturing plants running below full
+  capacity that name insufficient supply of labor as a reason, from 2013.
+- **Board of Governors of the Federal Reserve System:** the median of the longer-run unemployment rate in the
+  latest projections, the gray line on the unemployment rate.
+
+**Colors in the By month table** compare a value with its own series at the same rate, since 2000 or its
+first month: the highest tenth and the next 15 percent in two oranges, the lowest tenth and the next 15 percent in two
+blues, the middle half with no color. A series with fewer than 10 years of values has none. Orange is high and blue is low;
+neither means good or bad.
+
+**October 2025.** The household survey was not taken that month, because of the lapse in government
+funding, and BLS did not collect it later. The gap is never filled:
+
+| Measures | Months with no value | Changes that cannot be calculated |
+| --- | --- | --- |
+| Unemployment, participation, employment ratios, household employment, openings per unemployed person | October 2025 | 1 month: November 2025. 3 months: January 2026. 12 months: October 2026 |
+| Labor force flows, which compare two months | October and November 2025 | 1 month: December 2025. 3 months: January and February 2026. 12 months: October and November 2026 |
+| Sahm rule | October, November and December 2025, whose three-month averages need October | 1 month: January 2026. 3 months: January to March 2026. 12 months: October to December 2026 |
+
+From January to December 2026, the Sahm rule compares with the lowest of the averages that exist: 9 to 11 of
+them, not 12. Payroll jobs, hours, openings, hires, quits and
+layoffs were published for October 2025.
+
+**Not shown:** initial claims for unemployment insurance per 1,000 payroll jobs. The Department of Labor's
+website refuses automated downloads.
 
 ## Series from other publishers
 

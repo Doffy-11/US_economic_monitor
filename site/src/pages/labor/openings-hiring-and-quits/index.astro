@@ -1,0 +1,26 @@
+---
+import Page from "../../../layouts/Page.astro";
+import LaborChart from "../../../components/LaborChart.astro";
+import Method from "../../../components/Method.astro";
+import MyRead from "../../../components/MyRead.astro";
+import { measures } from "../../../lib/labor-data.js";
+import { nameOf } from "../../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<Page topic="openings">
+  <section id="openings" class="topic-page">
+    <h2>{nameOf("openings")}</h2>
+    <p class="intro">Open jobs, hires and separations from the monthly survey of employers, and moves between work, unemployment and being out of the labor force. Choose a measure under “Show”.</p>
+    <MyRead section="openings" release={measures().release} />
+    <LaborChart page="openings" />
+    <div class="below">
+      <p class="howto"><b>How to read this:</b> Rates are shares, so that months with more or fewer jobs compare. On openings against unemployment, follow the line from one month to the next; the marked dot is the latest month.</p>
+      <div class="fine">
+        <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Job Openings and Labor Turnover Survey and Current Population Survey. Openings per unemployed person and the flow rates are our calculation.</p>
+        <p class="csv"><a href={`${base}data/labor-measures.csv`} download>All labor market data (CSV)</a></p>
+        <Method><p>Openings, hires, quits and layoffs are shown as published, seasonally adjusted. October 2025 has no number of unemployed people, so no openings per unemployed person and no dot; the labor force flows miss October and November 2025. More in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></Method>
+      </div>
+    </div>
+  </section>
+</Page>

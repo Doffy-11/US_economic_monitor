@@ -1,12 +1,12 @@
 ---
 // Site footer: disclaimer, sources, licenses and links. Every text comes from data/processed.
-const { release, retrieved = null } = Astro.props; // `retrieved`: on pages without a left menu, which shows it
+const { release, retrieved = null, census = false } = Astro.props; // `retrieved`: on pages without a left menu, which shows it
 const methods = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}methods/`;
 ---
 <footer>
   {retrieved && <p>{retrieved}</p>}
   <p class="disclaimer">{release.disclaimer}</p>
-  <p>Data: {["bls", "bea"].map((k) => release.attribution[k].replace(/^Source: /, "")).join("; ")}, public domain. These agencies do not endorse this page. Median, trimmed-mean and other derived series are our calculation. Series from Federal Reserve Banks and the Treasury are shown under their publishers' terms, with the credit they ask for, and are not covered by this site's license.</p>
+  <p>Data: {["bls", "bea"].map((k) => release.attribution[k].replace(/^Source: /, "")).join("; ")}, public domain. These agencies do not endorse this page. Median, trimmed-mean and other derived series are our calculation.{census && " The survey of plant capacity is from the U.S. Census Bureau."} Series from Federal Reserve Banks and the Treasury are shown under their publishers' terms, with the credit they ask for, and are not covered by this site's license.</p>
   <p>Code: MIT license. Text and charts: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href={release.repository}>Source code</a> · <a href={methods}>Methods</a> · <a href={`${methods}#glossary`}>Glossary of rate labels</a></p>
 </footer>

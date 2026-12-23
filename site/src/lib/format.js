@@ -38,6 +38,23 @@ export function signed(value, digits = 2) {
   return `${value < 0 ? "−" : "+"}${text}`;
 }
 
+/** A count, such as thousands of jobs: no decimals, commas, and a sign when asked: "159,209", "+47". */
+export function whole(value, sign = false) {
+  if (value === null || value === undefined) return "–";
+  const text = fixed(value, 0);
+  if (Number(text) === 0) return text;
+  return `${value < 0 ? "−" : sign ? "+" : ""}${text.replace(/\B(?=(\d{3})+$)/g, ",")}`;
+}
+
+/** The scale of a level: from zero, unless its values stay in the upper half of that range (a
+ * participation rate); then around the values. [low, high] */
+export function scale(values) {
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  if (low < high / 2) return [Math.min(0, low), Math.max(0, high)];
+  const pad = (high - low || 1) * 0.08;
+  return [low - pad, high];
+}
+
 export const rounded = (value) => Number(value.toFixed(1));
 
 /** "2026-11" -> "Nov 2026" */

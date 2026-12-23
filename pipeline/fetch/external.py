@@ -407,23 +407,31 @@ class _Tables(HTMLParser):
 def fomc_table(body: bytes, day: str) -> dict:
     """The medians of one Summary of Economic Projections (Table 1): {series: value}. A series is
     a measure and how many years ahead of the meeting's year ("y0" to "y3"), or the longer run."""
+    rows = _fomc_rows(body, day)
+    out = {}
+    for key, name in (("pce", "PCE inflation"), ("core", "Core PCE inflation")):
+        for head, v in _fomc_medians(rows, name, day).items():
+            out[f"fomc_{key}_{'long' if head == 'Longer run' else f'y{int(head) - int(day[:4])}'}"] = v
+    return out
+
+
+def _fomc_rows(body: bytes, day: str) -> list[list[str]]:
     reader = _Tables()
     reader.feed(body.decode("utf-8", "replace"))
     rows = [[re.sub(r"\s+", " ", c).strip() for c in row] for row in (reader.tables or [[]])[0]]
     if len(rows) < 3 or not re.match(r"^Median ?1?$", rows[0][1] if len(rows[0]) > 1 else "") or "Longer run" not in rows[1]:
         raise FetchError(f"projections of {day}: the table has changed")
+    return rows
+
+
+def _fomc_medians(rows: list[list[str]], name: str, day: str) -> dict:
+    """{"2026": median, ..., "Longer run": median} of one row of the table."""
     heads = [h for h in rows[1] if h != "Variable"]
     n = heads.index("Longer run") + 1  # the first block of columns holds the medians
-    out = {}
-    for key, name in (("pce", "PCE inflation"), ("core", "Core PCE inflation")):
-        row = next((r for r in rows if re.sub(r" ?\d$", "", r[0]) == name), None)
-        if row is None:
-            raise FetchError(f"projections of {day}: no row {name!r}")
-        for head, cell in zip(heads[:n], row[1:n + 1]):
-            v = _number(cell)
-            if v is not None:
-                out[f"fomc_{key}_{'long' if head == 'Longer run' else f'y{int(head) - int(day[:4])}'}"] = v
-    return out
+    row = next((r for r in rows if re.sub(r" ?\d$", "", r[0]) == name), None)
+    if row is None:
+        raise FetchError(f"projections of {day}: no row {name!r}")
+    return {head: v for head, cell in zip(heads[:n], row[1:n + 1]) if (v := _number(cell)) is not None}
 
 
 def fomc_sep(bodies: dict) -> dict:
@@ -432,6 +440,85 @@ def fomc_sep(bodies: dict) -> dict:
         for key, v in fomc_table(body, day).items():
             out.setdefault(key, {})[f"{day[:4]}-{day[4:6]}"] = {"value": v}
     return out
+
+
+def fomc_unemployment(bodies: dict) -> dict:
+    """The median longer-run unemployment rate of each set of projections."""
+    out = {}
+    for day, body in sorted(bodies.items()):
+        rows = _fomc_rows(body, day)
+        out[f"{day[:4]}-{day[4:6]}"] = {"value": _fomc_medians(rows, "Unemployment rate", day)["Longer run"]}
+    return {"fomc_unemployment_long": out}
+
+
+def sf_weather(bodies: dict) -> dict:
+    """The Bank's weather-adjusted change in payroll jobs, in thousands, no-regional-heterogeneity model.
+    Its full file gives the BLS change and the effect of the weather; the adjusted change is the
+    first less the second, as in the Bank's file of recent months. The two must agree over the last
+    six months, those of the Bank's table; before that the file of recent months keeps older
+    estimates, up to 2 thousand jobs apart on 23 December 2026."""
+    f = _excel(bodies["all"], "Data")
+    row = next(i for i in range(len(f)) if str(f.iloc[i, 0]).strip() == "Time")
+    effect = _column(f, row, "employment change (thousands; No-Regional")
+    official = _column(f, row, "Official BLS")
+    out = {}
+    for i in range(row + 1, len(f)):
+        found = re.match(r"([A-Z][a-z]{2})[a-z]*\.? (\d{4})$", str(f.iloc[i, 0]).strip())
+        a, b = _number(f.iloc[i, official]), _number(f.iloc[i, effect])
+        if found and a is not None and b is not None:
+            out[f"{found[2]}-{MONTHS.index(found[1].lower()) + 1:02d}"] = {"value": round(a - b, 8)}
+    recent = pd.read_csv(io.BytesIO(bodies["recent"]), encoding="utf-8-sig")
+    column = next(c for c in recent.columns if c.startswith("Weather-adj ("))
+    for day, value in list(zip(recent["Date"], recent[column]))[-6:]:
+        month, _, year = str(day).split("/")
+        ours = out.get(f"{year}-{int(month):02d}")
+        if ours is None or abs(ours["value"] - float(value)) > 0.0051:
+            raise FetchError(f"sf_weather: the Bank's two files differ in {year}-{int(month):02d}")
+    return {"sf_weather": out}
+
+
+def _qpc_files(spec: dict, store: Store) -> list[Path]:
+    """The survey's quarterly tables, found on its page for each year. A quarter already on disk is
+    not downloaded again."""
+    paths = []
+    for year in range(spec["first_year"], store.today.year + 1):
+        try:
+            page = http("GET", spec["url"].format(year=year), headers=UA).decode("utf-8", "replace")
+        except FetchError:
+            if year == store.today.year:
+                break  # no page before the year's first quarter is out
+            raise
+        for link in sorted(set(re.findall(r'href="([^"]*q[1-4]\.xlsx?)"', page))):
+            quarter = re.search(r"q([1-4])\.(xlsx?)$", link)
+            name = f"census_qpc_{year}Q{quarter[1]}.{quarter[2]}"
+            paths.append(store.latest(name) or store.save(name, http("GET", f"https:{link}" if link.startswith("//") else link, headers=UA)))
+    if not paths:
+        raise FetchError("census_qpc: no table found")
+    return paths
+
+
+def census_qpc(bodies: dict) -> dict:
+    """Share of plants below full capacity that name insufficient supply of labor, all manufacturing.
+    Until 2021 the reasons are rows and the first column is all manufacturing; since 2022 the
+    reasons are columns. The files of 2013 give the question's number (54) in place of its words."""
+    out = {}
+    for quarter, body in bodies.items():
+        value = None
+        for name, f in pd.read_excel(io.BytesIO(body), sheet_name=None, header=None).items():
+            if name == "Checkbox":
+                row = next(i for i in range(len(f)) if str(f.iloc[i, 0]).strip() in ("Insufficient supply of labor", "Insufficient supply of local labor force/skills", "54", "54.0"))
+                if "All Manufacturing" not in str(f.iloc[3, 1]) + str(f.iloc[4, 1]):
+                    raise FetchError(f"census_qpc: {quarter}: the first column is not all manufacturing")
+                value = _number(f.iloc[row, 1])
+            elif name == "Table 3b":
+                head = next(i for i in range(len(f)) if "Insufficient supply of labor" in [str(x).strip() for x in f.iloc[i]])
+                column = [str(x).strip() for x in f.iloc[head]].index("Insufficient supply of labor")
+                row = next(i for i in range(len(f)) if str(f.iloc[i, 1]).startswith("All Manufacturing"))
+                value = _number(f.iloc[row, column])
+        if value is None:
+            raise FetchError(f"census_qpc: {quarter}: no value")
+        out[f"{quarter[:4]}-{int(quarter[5]) * 3:02d}"] = {"value": value}
+    return {"census_qpc": out}
 
 
 def frb_cie(body: bytes) -> dict:
@@ -455,13 +542,15 @@ PARSERS = {"dallas_trimmed": dallas, "sf_cyclical": sf_cyclical, "sf_supply_dema
            "ny_mct": ny_mct, "ny_sce": ny_sce, "atlanta_sticky": atlanta_sticky, "atlanta_bie": atlanta_bie,
            "michigan": michigan, "richmond": richmond, "cleveland_sofie": cleveland_sofie, "cleveland_infexp": cleveland_infexp,
            "ny_empire": ny_empire, "ny_leaders": ny_leaders, "dallas_tmos": dallas_tmos, "dallas_tssos": dallas_tssos,
-           "philly_spf": philly_spf, "fomc_sep": fomc_sep, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
+           "philly_spf": philly_spf, "fomc_sep": fomc_sep, "fomc_unemployment": fomc_unemployment, "sf_weather": sf_weather, "census_qpc": census_qpc, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
 KINDS = {"daily_treasury_yield_curve": "nominal", "daily_treasury_real_yield_curve": "real"}
 
 
 def fetch(spec: dict, root: Path, refresh: bool = False, today: date | None = None) -> list[Path]:
     """Download one source's files (today's copy is reused unless `refresh`). Raises FetchError."""
-    store = Store(root, spec["id"], today)
+    store = Store(root, spec.get("folder", spec["id"]), today)
+    if spec["format"] == "qpc":
+        return _qpc_files(spec, store)
     if spec["format"] == "files":  # one source, several files: {name: {url, format}}
         paths = []
         for name, file in spec["files"].items():
@@ -501,7 +590,7 @@ def fetch(spec: dict, root: Path, refresh: bool = False, today: date | None = No
 def parse(spec: dict, root: Path) -> tuple[dict, str, str | None]:
     """The latest files of one source on disk: (series, retrieval date, last day of daily data
     or None). Raises on any problem."""
-    store = Store(root, spec["id"])
+    store = Store(root, spec.get("folder", spec["id"]))
     if spec["format"] == "treasury":
         bodies, dates = {}, []
         for path in sorted(store.dir.glob("*/*.csv")):
@@ -519,6 +608,8 @@ def parse(spec: dict, root: Path) -> tuple[dict, str, str | None]:
         return series, max(dates), last_day
     if spec["format"] == "files":
         found = {name: store.latest(f"{spec['id']}_{name}.{file['format']}") for name, file in spec["files"].items()}
+    elif spec["format"] == "qpc":
+        found = {p.stem.rsplit("_", 1)[1]: p for p in sorted(store.dir.glob("*/census_qpc_*.xls*"))}
     elif spec["format"] == "fomc":
         found = {p.stem.rsplit("_", 1)[1]: p for p in sorted(store.dir.glob("*/fomc_projections_*.html"))}
     else:
@@ -527,7 +618,7 @@ def parse(spec: dict, root: Path) -> tuple[dict, str, str | None]:
         raise FetchError(f"{spec['id']}: no file on disk")
     try:
         bodies = {name: path.read_bytes() for name, path in found.items()}
-        series = PARSERS[spec["id"]](bodies if spec["format"] in ("files", "fomc") else bodies[""])
+        series = PARSERS[spec["id"]](bodies if spec["format"] in ("files", "fomc", "qpc") else bodies[""])
     except FetchError:
         raise
     except Exception as exc:  # a changed file: report it, keep the last good data

@@ -3,6 +3,8 @@
 // their key rows come with the data (config/categories.yaml for Inflation). The table, By month
 // and the chart panel (alternatives-view.js, alternatives.js, CompareTable.astro) read these.
 
+import { cell, mainOf, reason, unitText, unitsOf } from "./labor-format.js";
+
 const INFLATION = {
   id: "inflation",
   files: { history: "pce-alternatives-history.json", csv: "data/pce-alternatives.csv", name: "inflation-measures" },
@@ -12,6 +14,7 @@ const INFLATION = {
   monthRates: { yy: "y/y", mm: "m/m" },
   rate: "yy", // the panel's and By month's first rate
   sortWord: "Fastest",
+  phones: "mm", // the column phones leave out
   // By month: "steps" colors a rate above fixed levels (config/page.yaml, `shade_percent`) and
   // below zero; "history" colors it by its place in the series' own history (see tones.js)
   colors: { kind: "steps" },
@@ -34,4 +37,32 @@ const INFLATION = {
   old: { shut: "expectations.gdp.imports.ppi", closed: "cpi_all_breadth.cpi_breadth.pce_all_breadth.pce_breadth", row: "pce" },
 };
 
-export const COMPARE = { inflation: INFLATION };
+/** Labor market. Its rows have different units, so what a column holds, its format and its missing
+ * values come from labor-format.js. "Main figure" is the number people quote: the monthly change of
+ * jobs, the level of a percentage. */
+const LABOR = {
+  id: "labor",
+  files: { history: "labor-history.json", csv: "data/labor-measures.csv", name: "labor-market-measures" },
+  rates: { lv: "Level", d1: "1 month", d3: "3 months", d12: "12 months" },
+  back: { main: 0, lv: 0, d1: 1, d3: 3, d12: 12 },
+  monthRates: { main: "Main figure", d1: "1 month", d12: "12 months" },
+  rate: "main",
+  sortWord: "Highest",
+  phones: "d3",
+  colors: { kind: "history", since: "2000-01", years: 10 },
+  reference: false,
+  compare: { id: "unemployment_unemployment_rate_u_3", label: "Unemployment rate", when: (r) => r.unit === "percent" },
+  family: "jobs",
+  anchor: ["jobs", "unemployment"],
+  tags: {},
+  levels: {},
+  rateName: ["a measure with this column", "measures with this column"],
+  kinds: {},
+  title: "Labor market measures",
+  mixed: { cell, mainOf, reason, unitText, unitsOf }, // rows of different units
+  subtitle: "Jobs in thousands: the change over 1 month, and the average monthly change over 3 and 12 months. Percentages: the level, and the change in percentage points. Hours: percent changes, the one over 3 months at a yearly rate.",
+  own: false,
+  average: false,
+};
+
+export const COMPARE = { inflation: INFLATION, labor: LABOR };

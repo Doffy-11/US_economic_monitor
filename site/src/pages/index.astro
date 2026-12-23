@@ -1,26 +1,52 @@
 ---
-// The home address. While one monitor is live it opens that monitor's Overview. Links to the
-// one-page site of 2026 ("?breadth-index=cpi#breadth") go to the page that now holds that section.
-import { MONITORS, SITE } from "../lib/topics.js";
-import { noindex } from "../lib/data.js";
+// The home page: what the site is, the latest main figures of each live monitor, the next releases,
+// what is tracked, and the tools. Links to the one-page site of 2026 ("?breadth-index=cpi#breadth")
+// still go to the page that now holds that section.
+import Page from "../layouts/Page.astro";
+import LaborLatest from "../components/LaborLatest.astro";
+import NextReleases from "../components/NextReleases.astro";
+import RatesTable from "../components/RatesTable.astro";
+import { measures as inflation } from "../lib/measures-data.js";
+import { measures as labor } from "../lib/labor-data.js";
+import { MONITORS, SITE, nameOf, pathOf } from "../lib/topics.js";
+
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const first = `${base}${MONITORS[0].path}`;
+const url = (id) => `${base}${pathOf(id)}`;
+const count = (file) => file.groups.reduce((n, g) => n + g.rows.length, 0);
+const tracked = [
+  { id: "inflation", compare: "alternatives", count: count(inflation().file), what: "PCE, CPI, producer and import prices, GDP prices and expected inflation" },
+  { id: "labor", compare: "labor_compare", count: count(labor().file), what: "Jobs, unemployment, participation, openings, hiring, flows and hours" },
+].map((t) => ({ ...t, ...MONITORS.find((m) => m.id === t.id) }));
+const tools = [
+  [nameOf("builder"), url("builder"), "Any series of the site together, over any dates, with a link and a download"],
+  [nameOf("path"), url("path"), "The monthly pace that would bring core inflation to 2%, as arithmetic scenarios"],
+  ["Make your own inflation measure", `${url("alternatives")}#alt-own`, "PCE inflation without the categories you leave out"],
+  [nameOf("methods"), url("methods"), "How every number is calculated"],
+];
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {noindex() && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={first} />
-    <noscript><meta http-equiv="refresh" content={`0; url=${first}`} /></noscript>
-    <title>{SITE}</title>
-    <script>
-      import { MONITORS, redirect } from "../lib/topics.js";
-      const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-      const page = redirect(location.search, location.hash);
-      location.replace(page ? `${base}${page.path}${page.search}` : `${base}${MONITORS[0].path}${location.search}${location.hash}`);
-    </script>
-  </head>
-  <body><p><a href={first}>{SITE}</a></p></body>
-</html>
+<Page topic="home" description="US inflation and labor market data from the BLS, the BEA, the Federal Reserve and other publishers.">
+  <section id="home" class="topic-page">
+    <h2>{SITE}</h2>
+    <p class="tagline">US inflation and labor market data from official publishers, in clear tables and charts, updated after each release.</p>
+    <div class="overview-latest"><h3 class="section-title"><a href={url("overview")}>Inflation</a>: latest rates</h3>
+    <RatesTable />
+    <h3 class="section-title"><a href={url("labor")}>Labor market</a>: latest figures</h3>
+    <LaborLatest /></div>
+    <NextReleases monitors={["inflation", "labor"]} />
+    <div class="site-lists after">
+      <div>
+        <h3>What we track</h3>
+        <ul class="page-links">{tracked.map((t) => <li><a href={url(t.compare)}>{t.label}: {t.count} measures</a><span>{t.what}</span></li>)}</ul>
+      </div>
+      <div>
+        <h3>Tools</h3>
+        <ul class="page-links">{tools.map(([name, href, does]) => <li><a href={href}>{name}</a><span>{does}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <script>
+    import { redirect } from "../lib/topics.js";
+    const page = redirect(location.search, location.hash);
+    if (page) location.replace(`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${page.path}${page.search}`);
+  </script>
+</Page>

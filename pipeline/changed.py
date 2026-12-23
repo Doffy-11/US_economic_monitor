@@ -22,7 +22,7 @@ from pipeline import config
 STAMPS = {"generated", "inputs", "retrieved", "problem"}  # differ on every run
 STATE = {"status", "failing_since"}                       # whether a source could be read
 TABLE = "data/processed/pce_alternatives.json"
-DATED = {"data/processed/release.json", "data/processed/rates.json"}  # the retrieval date shown on every page
+DATED = {"data/processed/release.json", "data/processed/rates.json", "data/processed/labor/release.json"}  # the retrieval date shown on every page
 NOISE = 1e-7  # exports have eight decimals; two computers can differ in the last
 
 
@@ -90,7 +90,7 @@ def own_rows(text: str | None) -> dict:
 
 
 def agencies(numbers: list[str], root: Path = config.ROOT) -> bool:
-    if "data/processed/indexes.csv" in numbers:
+    if {"data/processed/indexes.csv", "data/processed/labor/series.csv"} & set(numbers):
         return True
     return TABLE in numbers and own_rows((root / TABLE).read_text(encoding="utf-8")) != own_rows(committed(TABLE, root))
 

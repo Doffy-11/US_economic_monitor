@@ -1,0 +1,37 @@
+---
+// The latest main figures of the Labor market, on its Overview and on the home page. Each name opens
+// its chart; each row has its own month.
+import { measures } from "../lib/labor-data.js";
+import { cell, mainOf } from "../lib/labor-format.js";
+import { MAIN } from "../lib/labor-view.js";
+import { month, shift, shortMonth } from "../lib/format.js";
+import { pathOf } from "../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const { file, history } = measures();
+const byId = new Map(file.groups.flatMap((g) => g.rows).map((r) => [r.id, r]));
+const rows = MAIN.map(([id, name, page, search]) => {
+  const r = byId.get(id);
+  const key = mainOf(r);
+  const at = (back) => history.rows[id][key][history.months.indexOf(shift(r.as_of, -back))] ?? null;
+  return { name, href: `${base}${pathOf(page)}${search}`, values: [0, 1, 12].map((back) => cell(r, at(back), key)), missing: [1, 12].map((b) => shift(r.as_of, -b)).filter((m) => r.gaps[m]), asOf: r.as_of };
+});
+const missing = [...new Set(rows.flatMap((r) => r.missing))];
+---
+<div class="table-panel">
+  <div class="scroll">
+    <table class="overview-table labor-latest">
+      <thead><tr><th scope="col">Measure</th><th scope="col">Latest</th><th scope="col">Month before</th><th scope="col">Year before</th><th scope="col">Month</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <th scope="row"><a href={r.href}>{r.name}</a></th>
+            {r.values.map((v) => <td>{v}</td>)}
+            <td><span class="long-month">{month(r.asOf)}</span><span class="short-month">{shortMonth(r.asOf)}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="table-note">Jobs added: the change in total nonfarm payroll jobs from the month before. Openings, hires and quits come out a month later than the jobs report.{missing.map((m) => ` ${month(m)} has no household survey, so openings per unemployed person has no value for that month.`)}</p>

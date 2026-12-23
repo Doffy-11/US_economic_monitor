@@ -4,6 +4,7 @@
 import { origin } from "./alternatives-view.js";
 import { shortNames } from "./chart-labels.js";
 import { readJson } from "./data.js";
+import { measures as laborMeasures } from "./labor-data.js";
 import { measures as allMeasures } from "./measures-data.js";
 
 const MONTHLY = ["mm", "3m", "6m", "yy"];
@@ -28,6 +29,34 @@ const TAG = { pce: "PCE", cpi: "CPI", ppi: "PPI" };
 const HEADLINE = { pce: "Headline PCE", cpi: "Headline CPI" };
 /** A name that says which index it belongs to: "Energy (CPI)". */
 const named = (name, section) => (!TAG[section] || name.includes(TAG[section]) || /Fed\)$/.test(name) ? name : `${name} (${TAG[section]})`);
+
+/* Labor market: each series by its unit, in the few ways it has (docs/METHODS.md) */
+const LABOR_UNITS = { jobs: "jobs", change: "jobs", percent: "level", ratio: "ratio", pp: "rule", index: "hours" };
+function addLabor(catalog, files) {
+  const { file, history } = laborMeasures();
+  for (const g of file.groups) for (const r of g.rows) {
+    const quarterly = r.frequency === "quarterly";
+    const from = origin(r, file.publishers);
+    const own = from.text.startsWith("Our calculation") || undefined;
+    // the page's name for a way to be shown, and the column of the history that holds it
+    const ways = r.unit === "jobs" ? { val: ["1-month change", "d1"], a3: ["3-month average", "d3"], a12: ["12-month average", "d12"], lvl: ["Level", "lv"] }
+      : r.unit === "change" ? { val: ["1-month change", "d1"] }
+        : r.unit === "index" ? { yy: ["y/y", "d12"], "3m": [quarterly ? "q/q ann." : "3m ann.", "d3"], ...(quarterly ? {} : { mm: ["m/m", "d1"] }) }
+          : { val: [own ? "Level, our calculation" : "As published", "lv"] };
+    const row = history.rows[r.id];
+    const columns = Object.values(ways).map(([, k]) => row[k]);
+    const keep = history.months.map((_, i) => columns.some((c) => c[i] !== null));
+    const [a, b] = [keep.indexOf(true), keep.lastIndexOf(true)];
+    files[r.id] = { from: history.months[a], ...Object.fromEntries(Object.entries(ways).map(([key, [, k]]) => [key, row[k].slice(a, b + 1)])) };
+    catalog.push({
+      id: r.id, name: r.long, line: r.short ?? undefined, group: `Labor market: ${g.label}`, explain: r.explain, family: r.family, unit: LABOR_UNITS[r.unit], own,
+      digits: r.unit === "percent" ? 1 : 2, labels: Object.fromEntries(Object.entries(ways).map(([key, [label]]) => [key, label])),
+      rates: { ...Object.fromEntries([...MONTHLY, "qq", "idx", "val"].map((k) => [k, "not used for this series"])), ...Object.fromEntries(Object.keys(ways).map((k) => [k, null])) },
+      gaps: Object.keys(r.gaps ?? {}).length ? r.gaps : undefined, published: quarterly ? "quarterly" : undefined, first: history.months[a], last: history.months[b],
+      source: r.source, origin: from.text, anchor: from.anchor, credit: r.credit, retrieved: r.credit ? r.retrieved : undefined, stale: r.status === "stale" || undefined, page: r.page,
+    });
+  }
+}
 
 let cache = null;
 function build() {
@@ -109,6 +138,7 @@ function build() {
       origin: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources",
     }, cpiHistory.rows[r.id], cpiHistory.months, "rate");
   }
+  addLabor(catalog, files);
   const short = shortNames(catalog);
   for (const e of catalog) if (short.get(e.id) !== e.name) e.short = short.get(e.id);
   cache = { catalog, files, alias: extra.alias, goal: tree.goal, pace: tree.reference.mm };

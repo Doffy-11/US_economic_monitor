@@ -32,15 +32,18 @@ export function historyTone(value, cuts) {
 export function colorer(settings, data, history, key) {
   if (settings.colors.kind === "steps") return (row, value) => (row.unit === "rate" ? tone(value, cutsFor(data, key), key) : "");
   const cuts = new Map();
-  return (row, value) => {
+  const cutsOf = (row) => {
     if (!cuts.has(row.id)) cuts.set(row.id, historyCuts(history.months, history.rows[row.id]?.[key] ?? [], settings.colors));
-    return historyTone(value, cuts.get(row.id));
+    return cuts.get(row.id);
   };
+  const color = (row, value) => historyTone(value, cutsOf(row));
+  color.has = (row) => cutsOf(row) !== null; // long enough a history to have colors
+  return color;
 }
 
 /** The key above the table: {shades: [{tone, text}], low, none}. */
 export function key(settings, data, rateKey) {
   if (settings.colors.kind === "steps") return { shades: legend(data, rateKey).shades, low: [{ tone: "falling", text: "Prices falling" }], none: `No color: 0 to ${rate(data.goal, 0)}%, or not a rate in percent` };
   return { shades: [{ tone: "above2", text: "Top tenth" }, { tone: "above", text: "Next 15 percent" }], low: [{ tone: "falling2", text: "Bottom tenth" }, { tone: "falling", text: "Next 15 percent" }],
-    none: "No color: the middle half. Orange is high for this series, blue is low; neither means good or bad" };
+    none: "No color: the middle half", note: "Orange is high for this series, blue is low; neither means good or bad." };
 }

@@ -10,6 +10,8 @@ from pipeline.fetch.common import EASTERN
 
 CALENDAR = config.load("release_calendar")
 HAVE = {"cpi": "2026-11", "ppi": "2026-11", "imports": "2026-11", "gdp": "2026-09", "pce": "2026-11"}
+LABOR = {"jobs": "2026-11", "jolts": "2026-10", "productivity": "2026-09"}
+HAVE |= dict.fromkeys(LABOR, "2099-12")  # the labor market has its own test
 
 
 def at(text):
@@ -30,6 +32,16 @@ def test_gdp_estimates_and_quiet_days():
     done = HAVE | {"gdp": "2026-12", "pce": "2027-01"}
     assert due.pending(CALENDAR, done, at("2027-02-25T09:00")) == ["GDP prices for 2026-12"]  # the second estimate
     assert due.pending(CALENDAR, HAVE, at("2027-01-12T09:00")) == []
+
+
+def test_labor_market_releases():
+    have = HAVE | LABOR
+    assert due.pending(CALENDAR, have, at("2027-01-05T09:00")) == []  # job openings come out at 10:00
+    assert due.pending(CALENDAR, have, at("2027-01-05T10:07")) == ["Job openings for 2026-11"]
+    assert due.pending(CALENDAR, have, at("2027-01-08T08:29")) == []
+    assert due.pending(CALENDAR, have, at("2027-01-08T08:47")) == ["Jobs report for 2026-12"]
+    assert due.pending(CALENDAR, have | {"jobs": "2026-12"}, at("2027-01-08T10:07")) == []
+    assert set(due.published(config.PROCESSED_DIR)) >= set(LABOR)
 
 
 def test_a_late_release_is_named():

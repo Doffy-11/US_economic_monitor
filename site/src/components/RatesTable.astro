@@ -1,0 +1,33 @@
+---
+// The latest rates of headline and core CPI and PCE, on the Inflation overview and the home page.
+// Each index opens in Build a chart.
+import { readJson } from "../lib/data.js";
+import { month, rateOf, shortMonth } from "../lib/format.js";
+import { LABELS, short } from "../lib/labels.js";
+import * as overview from "../lib/overview.js";
+import { nameOf, pathOf } from "../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const SERIES = { pce_core: "core", pce_headline: "pce", cpi_core: "cpi_core", cpi_headline: "cpi" };
+const rows = overview.rows(readJson("rates.json"));
+const keys = overview.columns();
+---
+<div class="table-panel">
+  <div class="scroll">
+    <table class="overview-table">
+      <thead>
+        <tr><th scope="col">Index</th>{keys.map((k) => <th scope="col">{short(k)}</th>)}<th scope="col">Latest</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr class:list={{ core: r.id.endsWith("core") }}>
+            <th scope="row"><a href={`${base}${pathOf("builder")}?chart-series=${SERIES[r.id]}*yy`}>{r.name}</a></th>
+            {r.values.map((v, i) => <td>{rateOf(keys[i], v)}</td>)}
+            <td><span class="long-month">{month(r.asOf)}</span><span class="short-month">{shortMonth(r.asOf)}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens in {nameOf("builder")}.</p>

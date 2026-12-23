@@ -4,7 +4,7 @@
 // published PCE, or PCE excluding food, energy or both when those are left out, then take the
 // other ticked categories out by spending share at the start of each window. Tests check it
 // gives the pipeline's numbers (AGENTS.md rule 9).
-import { shortMonth } from "./format.js";
+import { shift, shortMonth } from "./format.js";
 import { statusOf } from "./status.js";
 
 /* ---- Make your own (Inflation only) ---- */
@@ -94,7 +94,7 @@ const back = (key, by) => {
   return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
 };
 /** A reason that comes with the kind of series rather than with a gap in the data. */
-export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series") || why.startsWith("a level") || why.startsWith("published ") || why.startsWith("not in the");
+export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series") || why.startsWith("a level") || why.startsWith("published ") || why.startsWith("not in the") || why.startsWith("hours: shown");
 
 /** The month, the status and, for a month chosen, the latest month the table names instead. */
 function datedCells(r, chosen) {
@@ -141,7 +141,7 @@ export function decodeOpen(data, text) {
 /** Rows whose name, explanation or publisher holds the text. */
 export function search(data, list, query) {
   const q = query.trim().toLowerCase();
-  return q ? list.filter((r) => [r.name, r.explain, data.publishers?.[r.publisher] ?? ""].some((t) => t.toLowerCase().includes(q))) : list;
+  return q ? list.filter((r) => [r.name, r.long ?? "", r.groupLabel ?? "", r.explain, data.publishers?.[r.publisher] ?? ""].some((t) => t.toLowerCase().includes(q))) : list;
 }
 
 /** The table's lines when grouped: for each main group its heading, its key rows, then, when open,
@@ -186,9 +186,9 @@ export function origin(row, publishers = {}) {
     if (/(breakeven|forward rate) is our calculation/i.test(src)) return { text: "Our calculation, from U.S. Department of the Treasury yields", anchor: "series-from-other-publishers" };
     return { text: `Published by the ${publishers[row.publisher] ?? src.split(";")[0]}`.replace("the the ", "the "), anchor: "series-from-other-publishers" };
   }
-  if (/^Our calculation/i.test(src)) return { text: "Our calculation", anchor: "our-calculations-page-by-page" };
+  if (/^Our calculation/i.test(src)) return { text: "Our calculation", anchor: row.gaps ? "labor-market" : "our-calculations-page-by-page" };
   if (/^BEA|Bureau of Economic Analysis/.test(src)) return { text: "Published by the U.S. Bureau of Economic Analysis", anchor: "data-sources" };
-  if (/Bureau of Labor Statistics/.test(src)) return { text: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources" };
+  if (/^BLS|Bureau of Labor Statistics/.test(src)) return { text: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources" };
   return { text: "Our calculation", anchor: "our-calculations-page-by-page" };
 }
 
@@ -196,16 +196,17 @@ export function origin(row, publishers = {}) {
 
 export function compareView(settings) {
   const RATES = settings.rates;
-  const VIEWS = { rates: "Rates", months: "By month" };
+  const VIEWS = { rates: settings.mixed ? "One month" : "Rates", months: "By month" };
   const MONTH_RATES = settings.monthRates;
   const SORTS = { groups: "By group", release: "Latest release first" };
   /** The controls' settings in the address. */
   const SETTINGS = {
     view: { name: "alt-view", values: Object.keys(VIEWS), fallback: "rates" },
     mrate: { name: "alt-mrate", values: Object.keys(MONTH_RATES), fallback: settings.rate },
-    rate: { name: "alt-rate", values: Object.keys(RATES), fallback: settings.rate },
+    rate: { name: "alt-rate", values: [...new Set([...Object.keys(RATES), settings.rate])], fallback: settings.rate },
     sort: { name: "alt-sort", values: [...Object.keys(SORTS), ...Object.keys(RATES)], fallback: "groups" },
     avg: { name: "alt-avg", values: ["off", "on"], fallback: "off" },
+    color: { name: "alt-color", values: ["on", "off"], fallback: "on" },
     compare: { name: "alt-compare", values: ["none", settings.compare.id], fallback: "none" },
   };
   /** The columns in words: "m/m, 3m ann., 6m ann. and y/y". */
@@ -221,6 +222,9 @@ export function compareView(settings) {
       const key = (r) => `${r.as_of ?? ""}|${released[r.family ?? settings.family] ?? ""}`;
       return list.map((r, i) => [r, i]).sort(([a, i], [b, j]) => (key(b) < key(a) ? -1 : key(b) > key(a) ? 1 : i - j)).map(([r]) => r);
     }
+    // rows of different units: jobs, then percentages, then the others, each from the highest down
+    const place = (r) => ({ jobs: 1, change: 1, percent: 2 }[r.unit] ?? 3);
+    if (settings.mixed) return [...list].sort((a, b) => place(a) - place(b) || ((a.rate[sort] ?? null) === null) - ((b.rate[sort] ?? null) === null) || (b.rate[sort] ?? 0) - (a.rate[sort] ?? 0));
     // inflation rates only (`leftOut` counts the others); those with no value at this rate come last
     const value = (r) => r.rate[sort] ?? null;
     return list.filter((r) => kindOf(r) === null).sort((a, b) => (value(a) === null || value(b) === null ? (value(a) === null) - (value(b) === null) : value(b) - value(a)));
@@ -241,6 +245,8 @@ export function compareView(settings) {
   /** The served history with the page's own copy of the series that are in no file (`held`). */
   const withHeld = (history, held = {}) => ({ ...history, rows: { ...history.rows,
     ...Object.fromEntries(Object.entries(held).map(([id, h]) => [id, Object.fromEntries(Object.keys(RATES).map((k) => [k, history.months.map((m) => (k === "yy" ? (h[m] ?? null) : null))]))])) } });
+  /** The history a page works with: the series in no file put back, and each row's main figure. */
+  const ready = (data, history) => (settings.mixed ? { ...history, rows: Object.fromEntries(rows(data).map((r) => [r.id, { ...history.rows[r.id], main: history.rows[r.id][settings.mixed.mainOf(r)] }])) } : withHeld(history, data.held));
   const inFiles = (r) => r.download !== false;
 
   /** Every measure at one month, from the history file (`history.rows[id][rate][i]`). */
@@ -255,6 +261,7 @@ export function compareView(settings) {
    * `unpublished` is release.json's {family: {month: reason}}; `name(month)` formats a month.
    */
   function reason(row, month, key, unpublished, name, first = null) {
+    if (settings.mixed) return settings.mixed.reason(row, month, key, first);
     if (row.unit === "level" && key !== row.only) return `a level (${row.unit_label}), not a rate: shown in the last column`;
     if (row.only && key !== row.only) return `a share of ${settings.shareOf}, on ${RATES[row.only]} only`;
     // a quarterly or yearly survey has values at its own dates only
@@ -272,7 +279,7 @@ export function compareView(settings) {
     return "not available";
   }
 
-  const unitsOf = (r) => (r.unit === "level" ? r.unit_label : r.unit === "share" ? `percent of ${settings.shareOf}` : "percent");
+  const unitsOf = (r) => (settings.mixed ? settings.mixed.unitsOf(r) : r.unit === "level" ? r.unit_label : r.unit === "share" ? `percent of ${settings.shareOf}` : "percent");
 
   /** "Download this view" for Rates: the rows in the order shown, at all four rates for the month
    * chosen, the 2016-2019 average when shown, with source and release. */
@@ -283,7 +290,7 @@ export function compareView(settings) {
       // third-party rows carry their publisher's credit; they are not under our CC BY license
       columns: ["group", "measure", "explanation", ...Object.values(RATES), ...avg, "month", "status", ...(meta.month ? ["latest month, where the month chosen has no value"] : []), "source", "release", "units", "credit (third-party data, not under our CC BY license)"],
       // each row's own month when showing the latest; the release date of its index where known
-      rows: shown.filter(inFiles).map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), ...(meta.avg ? [r.average] : []),
+      rows: shown.filter(inFiles).map((r) => [r.groupLabel, r.long ?? r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), ...(meta.avg ? [r.average] : []),
         // quarterly rows name their quarter, and say which quarterly rate each column holds
         ...datedCells(r, meta.month ?? null), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? settings.family] ?? meta.release ?? ""),
         r.unit === "rate" && r.frequency === "quarterly" ? `percent; quarterly: the ${RATES["3m"]} column holds q/q ann., the ${RATES["6m"]} column two quarters annualized, no m/m` : unitsOf(r), r.credit ?? ""]),
@@ -300,7 +307,7 @@ export function compareView(settings) {
         const v = values(r.id);
         const state = months.map((m, i) => (v[i] === null || v[i] === undefined ? "" : statusAt(r, m)));
         const i = state.findIndex(Boolean);
-        return [r.groupLabel, r.name, ...v, ...(meta.avg ? [r.average] : []), state[i] ?? "", months[i] ?? null, unitsOf(r), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? settings.family] ?? meta.release ?? ""), r.credit ?? ""];
+        return [r.groupLabel, r.long ?? r.name, ...v, ...(meta.avg ? [r.average] : []), state[i] ?? "", months[i] ?? null, unitsOf(r), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? settings.family] ?? meta.release ?? ""), r.credit ?? ""];
       }),
     };
   }
@@ -322,8 +329,19 @@ export function compareView(settings) {
   return {
     settings,
     COLUMNS, MONTH_RATES, RATES, SETTINGS, SORTS, VIEWS, atMonth, indexOf, lastCoreMonth, leftOut,
-    monthsTable, openFromOld, reason, sorted, table, withHeld, baseFor, custom, dated, decodeOpen,
+    monthsTable, openFromOld, ready, reason, sorted, table, withHeld, baseFor, custom, dated, decodeOpen,
     difference, encodeOpen, everythingOpen, hasMore, layout, leaveOut, monthValues, nothingOpen, origin,
     quarterLabel, rows, search, sections, statusAt, structural,
   };
+}
+
+/** A line's points with the months it lacks, between its first and last, as empty: the line breaks there. */
+export function withGaps(points, quarterly = false) {
+  const has = points.filter((p) => p.value !== null && (!quarterly || /-(03|06|09|12)$/.test(p.month)));
+  const out = [];
+  for (const p of has) {
+    if (out.length) for (let m = shift(out.at(-1).month, quarterly ? 3 : 1); m < p.month; m = shift(m, quarterly ? 3 : 1)) out.push({ month: m, value: null });
+    out.push(p);
+  }
+  return out;
 }

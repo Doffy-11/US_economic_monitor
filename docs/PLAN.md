@@ -6,7 +6,7 @@ Dec 20, 2026, updated Dec 23, 2026 · Zo Andriantomanga
 
 The US Economic Monitor is one public site with three monitors, Inflation, Labor market and Real activity. It turns published data into a few clear measures explained in plain words, and updates itself after each release. Our own numbers are arithmetic on published data, with no statistical models; series of the Federal Reserve Banks and other publishers are shown beside them, as published and credited.
 
-- **Inflation** is live. **Labor market** (232 indicators) and **Real activity** (85) open step by step. Their indicators are listed in `config/labor.yaml` and `config/activity.yaml`: topics only, with every number from its original publisher.
+- **Inflation** is live. **Labor market** opened with 70 of its 233 indicators; wages and **Real activity** (85 indicators) come next, step by step. Their indicators are listed in `config/labor.yaml` and `config/activity.yaml`: topics only, with every number from its original publisher.
 - **Not used:** ADP, CBO, ISM, the Conference Board, consensus forecasts, FRED, and any source whose terms are unclear after a short look. Such a series is left out and reported.
 - **Out of scope:** our own models and driver decompositions, forecasts, other countries.
 - **Text:** no verdicts, active titles, gauges or KPI tiles. Notes explain the calculation.
@@ -52,6 +52,9 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 | Source | What we use | License status | Access |
 | --- | --- | --- | --- |
 | BLS | CPI indexes and relative importance weights, PPI by stage, import prices, ECI, average hourly earnings, new tenant rent research index | Public domain (US government) | BLS API v2, free key |
+| BLS, labor market | Payroll jobs, household survey, JOLTS, labor force flows, hours | Public domain (US government) | BLS API v2, same key |
+| Census Bureau; San Francisco Fed; Federal Reserve Board | Plant capacity survey; weather-adjusted payrolls; longer-run unemployment rate | Public domain; the Bank's terms, with credit; public domain | Each publisher's own files |
+| Department of Labor | Weekly initial claims | Not used: its site refuses automated downloads | |
 | BEA | Detailed PCE price indexes and nominal spending by category | Public domain (US government) | BEA API, free key |
 | US Treasury | Nominal and TIPS yields, used to compute breakevens ourselves | Public domain (US government) | Treasury site |
 | Cleveland Fed median and trimmed-mean CPI, median PCE | Internal check on our own calculation only; never displayed or committed | CC BY-SA 4.0 | CSV downloads |
@@ -64,7 +67,7 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 
 ## Page structure
 
-A top bar on every page: the site's name, the monitors with live pages, Build a chart, Methods and the theme button. The left menu shows the active monitor's pages, in the same groups for each. On phones, one Menu button. Addresses are `/inflation/…`, `/labor/…`, `/activity/…`, with `/chart-builder/` and `/methods/` at the top; every old address redirects and keeps its settings. The home address opens the Inflation overview until step 2 creates the home page.
+A top bar on every page: the site's name, the monitors with live pages, Build a chart, Methods and the theme button. The left menu shows the active monitor's pages, in the same groups for each. On phones, one Menu button. Addresses are `/inflation/…`, `/labor/…`, `/activity/…`, with `/chart-builder/` and `/methods/` at the top; every old address redirects and keeps its settings. The home page holds the latest main figures of each live monitor, the next releases, what is tracked and the tools.
 
 | Monitor | Data | Breakdown | Tools |
 | --- | --- | --- | --- |
@@ -103,6 +106,15 @@ A top bar on every page: the site's name, the monitors with live pages, Build a 
 | Shared | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
 | Tools | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |
 | Shared | Methods and glossary | How each number is built | Live |
+
+**The Labor market monitor, live**
+
+| Group | Page | What it shows |
+| --- | --- | --- |
+| | Overview | Latest main figures, jobs added or the unemployment rate over any dates, what is tracked, next releases |
+| Data | Compare labor market measures | All 70 measures in one table, for a month or a run of months, colored by each one's own history |
+| | Unemployment and participation | One chart with a switch: unemployment rate, U-1 to U-6, groups of people, long-term unemployed, participation, employment ratios, Sahm rule |
+| | Openings, hiring and quits | One chart with a switch: openings, openings per unemployed person, hires, quits and layoffs, labor force flows, openings against unemployment |
 
 **Interactivity for analysts:** every setting saved in the link; CSV of exactly what is shown; numbers computed in the browser are tested against the pipeline. Larger data load on first use. The default view tells the whole story without a click.
 
@@ -159,8 +171,8 @@ Each step is one pull request, checked and live before the next begins. The owne
 | Step | Content | State |
 | --- | --- | --- |
 | 1 · One site | New name and address, top bar and per-monitor menus, Inflation pages under `/inflation/`, monitors run on their own, the Compare table reads its settings | Done, 23 Dec 2026 |
-| 2 · Labor market opens | Its data except wages. Overview, Compare, Unemployment and participation, Openings, hiring and quits (with openings against unemployment as one of the charts). The home page: latest main figures of each live monitor, next releases, what is tracked, the tools | Next |
-| 3 · Wages and labor costs | Data, page, rows in Compare. Indeed's posted wages only if the license with the wage tracker data itself is CC BY 4.0; credit Indeed Hiring Lab | |
+| 2 · Labor market opens | Its data except wages. Overview, Compare, Unemployment and participation, Openings, hiring and quits (with openings against unemployment as one of the charts). The home page: latest main figures of each live monitor, next releases, what is tracked, the tools | Done, 23 Dec 2026, without initial claims |
+| 3 · Wages and labor costs | Data, page, rows in Compare. Indeed's posted wages only if the license with the wage tracker data itself is CC BY 4.0; credit Indeed Hiring Lab | Next |
 | 4 · Labor breakdown | By industry (nested: change, average change, share of jobs), Contributions over time (goods, private services, government), What moved this month (each industry against its prior 12 months), Breadth of hiring (the diffusion indexes BLS publishes) | |
 | 5 · Real activity opens | GDP, consumers, government, trade, nowcasts, and the Chicago Fed index if its terms allow. Overview, Compare, GDP nowcasts, Consumers | |
 | 6 · Housing, and Business and industry | Data, pages, rows in Compare. Mortgage rate: Freddie Mac's content use policy, no download if the terms do not cover one. Shipments and orders: nominal, and price-adjusted where a matching BLS producer price exists, naming it | |
@@ -168,12 +180,15 @@ Each step is one pull request, checked and live before the next begins. The owne
 | 8 · Across the three | Build a chart with every series and ready-made charts mixing topics (wages and services inflation; unemployment and core inflation; jobs and GDP); jobs as first reported against the latest estimate, if BLS's file can be downloaded | |
 | 9 · Cleanup and public launch | GitHub cleanup, search listing on. Only when the owner says so | |
 
-New series join Build a chart in the step that adds them. Our own calculations in step 2 are initial claims per 1,000 payroll jobs, and the Sahm rule on current data, crediting Claudia Sahm and stating how the missing October 2025 is treated.
+**Later project, after step 9:** the inflation nowcast. It needs its own plan first.
+
+New series join Build a chart in the step that adds them. Our own calculations in step 2 are openings per unemployed person, the labor force flow rates, and the Sahm rule on current data, crediting Claudia Sahm and stating how the missing October 2025 is treated. Initial claims per 1,000 payroll jobs wait until the Department of Labor's data can be downloaded.
 
 ## Status, 23 December 2026
 
 **Done.**
 - Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI and PCE).
+- Labor market: four pages, 70 measures, with their own downloads and 4 checks; the home page; the labor series in Build a chart.
 - Live, with search listing off: Overview, Build a chart, Compare inflation measures (with Make your own), Inflation by category (PCE and CPI), Contributions over time, What moved this month, Inflation breadth, Inflation expectations, Path to 2%, Methods and glossary.
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.
 - Browser tests in Chrome, Firefox and WebKit at seven widths, run before launch or on request; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Build a chart on headline PCE.

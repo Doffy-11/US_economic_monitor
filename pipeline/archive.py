@@ -2,8 +2,8 @@
 
 Raw files are not in git. data/raw_manifest.csv records each archived file and its SHA-256, so
 a release asset can be checked against the repository. A release is public: only the files of
-sources whose licence says `raw_archive: true` (BLS, BEA, the Treasury, the Federal Reserve Board)
-go in it, and any other source, a new one included, stays out.
+sources whose licence says `raw_archive: true` (BLS, BEA, the Census Bureau, the Treasury, the Federal
+Reserve Board) go in it, and any other source, a new one included, stays out.
 """
 
 import csv
@@ -34,7 +34,7 @@ def read_manifest(path: Path) -> dict[tuple[str, str], dict]:
 
 def allowed(sources: dict) -> set[str]:
     """The sources whose raw files may be made public: works of the US government."""
-    licences = {"bls": "bls", "bea": "bea"} | {s["id"]: s["licence"] for s in sources.get("external", [])}
+    licences = {"bls": "bls", "bls_labor": "bls", "bea": "bea"} | {s["id"]: s["licence"] for part in ("external", "labor_external") for s in sources.get(part, [])}
     return {source for source, licence in licences.items() if sources["licences"][licence].get("raw_archive") is True}
 
 

@@ -53,6 +53,7 @@ named, ordered and tagged.
 
 - **Top bar** on every page: the site's name, the monitors with live pages, then Build a chart, Methods and
   the theme button. The active one has an accent-colored name on `--accent-soft`. It scrolls away with the page.
+- **Home page:** no left menu. One sentence, then a table of latest figures for each monitor, next releases, what is tracked, tools.
 - **Left menu**, 264 px: the pages of the active monitor only, grouped as Data, Breakdown and Tools
   (`site/src/lib/topics.js`), then the date the data were retrieved. Build a chart and Methods belong to no monitor: no
   left menu, and the page is centered. The active page is bold, accent-colored, with a 3 px
@@ -108,7 +109,10 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
 - Color and line style go together, so every chart also reads in grayscale. Up to five series on
   a page's own chart, eight in Build a chart, where names at the line ends are short and unique
   (`lib/chart-labels.js`) and, beyond three series, the values are in the list of series.
-- Reference lines (0, 2%) are thin, gray, solid and labeled; dashes mean a series.
+- Reference lines (0, 2%, the FOMC longer-run median) are thin, gray, solid and labeled; dashes mean a series. 2% is for
+  inflation only.
+- A level far from zero, such as a participation rate, has its own scale (`scale` in `lib/format.js`); changes always show zero.
+- One series against another (`lib/scatter.js`): a dot a month, joined in order, the latest in orange and named.
 - A month with no neighbor is a dot; a month never published is named on the chart.
 - Panels of the same measure share a scale; different measures have their own. Different units go
   in separate charts, one above the other.
@@ -119,7 +123,7 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
 - To assistive technology a chart is one image with a description and a numbers table. A chart
   whose rows are controls (What moved) is a group of buttons.
 - **Shared monthly chart** (`TimeFigure.astro`, `lib/time-figure.js`, `lib/stack-chart.js`): Contributions
-  over time, Inflation expectations.
+  over time, Inflation expectations, the Labor market pages (`LaborChart.astro`).
 - **Dots at their own dates:** a survey taken every quarter or year has a small dot at each date, joined
   by its line; the readout at rest gives each series its own latest month.
 - **Latest values on one axis** (`.dot-table`, Inflation expectations): a table whose rows share one
@@ -143,7 +147,8 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
   key rows (`key_rows` in `config/categories.yaml`) under its heading, open or closed. A heading with nothing
   more to show has no arrow. "Open all" and "Close all" sit on the title line.
 - **Compare tables** share one component (`CompareTable.astro`). Columns, rates, colors and words of each
-  monitor are in `lib/compare-settings.js`; groups and key rows come with the data.
+  monitor are in `lib/compare-settings.js`; groups and key rows come with the data. Rows of different units
+  (`lib/labor-format.js`) carry their unit beside the level, and beside the name in By month.
 - **Panels** say "Published by …" or "Our calculation", linked to Methods. The breadcrumb is a row
   of buttons.
 - **States:** "Loading …", "No published value in this period", "Could not load …" with Retry, after a
@@ -154,6 +159,8 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
 **Decimals:** m/m has two and every other rate one. Contributions, breakevens and a share of spending
 below 1% have two; an index has the decimals its publisher prints. Numbers are rounded once, from
 eight decimals, half up, and one that rounds to zero has no sign.
+Jobs are in thousands with no decimals, commas, and a sign on changes (+47; 159,209). Labor percentages have one decimal and
+their changes a sign; ratios and the Sahm rule have two.
 
 Rates carry the same short labels everywhere (`lib/labels.js`;
 glossary in METHODS.md): **m/m**, **3m ann.**, **6m ann.**, **y/y** and **q/q ann.** m/m is never

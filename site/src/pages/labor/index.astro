@@ -1,0 +1,40 @@
+---
+import Page from "../../layouts/Page.astro";
+import LaborChart from "../../components/LaborChart.astro";
+import LaborLatest from "../../components/LaborLatest.astro";
+import MyRead from "../../components/MyRead.astro";
+import NextReleases from "../../components/NextReleases.astro";
+import { measures } from "../../lib/labor-data.js";
+import { groups, nameOf, pathOf } from "../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const { file, release } = measures();
+const tracked = file.groups.map((g) => ({ label: g.label, count: g.rows.length, href: `${base}${pathOf("labor_compare")}?alt-open=${g.id}#${g.id}` }));
+const SHOWS = {
+  labor_compare: "Every labor market measure in one table, by month",
+  unemployment: "Unemployment by definition and group, participation, employment ratios and the Sahm rule",
+  openings: "Openings, hires, quits and layoffs, labor force flows, and openings against unemployment",
+};
+---
+<Page topic="labor">
+  <section id="labor" class="topic-page">
+    <h2>{nameOf("labor")}</h2>
+    <p class="tagline">The Labor market monitor tracks US jobs, unemployment, participation, openings and hiring with data from the BLS and other publishers. It is updated after every jobs report and every release of job openings.</p>
+    <MyRead section="labor" release={release} />
+    <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
+    <LaborLatest /></div>
+    <LaborChart page="labor" />
+    <div class="site-lists after">
+      <div>
+        <h3>What we track</h3>
+        <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} {t.count === 1 ? "measure" : "measures"}</span></li>)}</ul>
+      </div>
+      <div>
+        <h3>Pages</h3>
+        <ul class="page-links">{groups("labor").flatMap((g) => g.items).filter((t) => SHOWS[t.id]).map((t) => <li><a href={`${base}${t.path}`}>{nameOf(t.id)}</a><span>{SHOWS[t.id]}</span></li>)}</ul>
+        <NextReleases monitors={["labor"]} />
+      </div>
+    </div>
+    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics: Current Employment Statistics, Current Population Survey, and Job Openings and Labor Turnover Survey. Openings per unemployed person is our calculation. More in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></div></div>
+  </section>
+</Page>

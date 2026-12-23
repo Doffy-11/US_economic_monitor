@@ -62,9 +62,9 @@ export function shortNames(catalog) {
     return true;
   };
   // whole names first, so that a shortened one never takes the name of another series
-  for (const e of catalog) if (!SHORT[e.id]) take(e, e.name);
+  for (const e of catalog) if (!SHORT[e.id] && !e.line) take(e, e.name);
   for (const e of catalog) {
-    if (out.has(e.id) || take(e, SHORT[e.id]) || take(e, patterned(e.name))) continue;
+    if (out.has(e.id) || take(e, SHORT[e.id] ?? e.line) || take(e, patterned(e.name))) continue;
     const [, body, index] = e.name.match(/^(.*?)( \((?:PCE|CPI|PPI)\))?$/);
     const cut = (n) => `${body.slice(0, MOST - (index?.length ?? 0) - 1 - String(n).length).trimEnd()}…${n}${index ?? ""}`;
     if (take(e, middle(e.name, 1)) || take(e, middle(e.name, 2)) || take(e, middle(e.name, 3)) || take(e, cut(""))) continue;

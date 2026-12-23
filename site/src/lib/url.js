@@ -9,7 +9,7 @@ export const NAMES = [
   "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group", "moved-item", "moved-range",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view", "breadth-weight", "breadth-show",
   "breakdown-index", "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-open", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month", "breakdown-with", "breakdown-change-to", "breakdown-change-from", "breakdown-change-order",
-  "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-open", "alt-q",
+  "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-open", "alt-q", "alt-color",
   // what was closed on Compare inflation measures before December 2026: read, no longer written
   "alt-closed", "alt-shut",
   "parts-split", "parts-index", "parts-scope", "parts-rate", "parts-what", "parts-range",
@@ -17,6 +17,7 @@ export const NAMES = [
   "supply-scope", "supply-range",
   "expect-who", "expect-house", "expect-people", "expect-firms", "expect-sector", "expect-survey", "expect-pros", "expect-model", "expect-range",
   "path-pace", "path-target", "path-index", "path-range", "overview-range",
+  "labor-show", "labor-range", "people-show", "people-group", "people-range", "openings-show", "openings-from", "openings-range",
 ];
 
 /** Names used before settings were prefixed, still read so older links keep working.

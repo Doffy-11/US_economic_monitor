@@ -10,6 +10,11 @@ test("every setting belongs to exactly one topic page", async () => {
   for (const name of NAMES) assert.equal(TOPICS.filter((t) => owns(t, name)).length, 1, name);
 });
 
+test("the home page keeps its address, and an old link with settings still leaves it", () => {
+  assert.equal(redirect("?utm=1", ""), null);
+  assert.equal(redirect("?alt-rate=yy", "").path, "inflation/all-measures/");
+});
+
 test("old one-page links go to the right page with that page's settings only", () => {
   assert.equal(redirect("", ""), null);
   assert.equal(redirect("?junk=1", ""), null);
