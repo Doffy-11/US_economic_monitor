@@ -50,7 +50,7 @@ named, ordered and tagged.
 
 ## Layout
 
-- **Sidebar**, 240 px: wordmark, data dates, pages grouped by short topics
+- **Sidebar**, 240 px: wordmark, data dates, pages grouped as Data, Breakdown, Tools and Reference
   (`site/src/lib/topics.js`), theme button. The active page is bold, accent-colored, with a 3 px
   bar. Group headings are plain text, as large as the links and semibold; no label takes more than two
   lines. Page, tab and link names come from the same list (`nameOf`). On phones (under 640 px) it folds into a header bar with a Menu button.

@@ -6,28 +6,41 @@ import ReleaseNote from "../components/ReleaseNote.astro";
 import { readJson } from "../lib/data.js";
 import { day, month, points, rate, rateOf, shortMonth } from "../lib/format.js";
 import { LABELS, short } from "../lib/labels.js";
+import { sections } from "../lib/alternatives-view.js";
+import { measures as allMeasures } from "../lib/measures-data.js";
 import * as overview from "../lib/overview.js";
 import { TOPICS, groups, nameOf } from "../lib/topics.js";
 
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+// What the site tracks: the groups of Compare inflation measures, with the number of measures in each.
+const { file: measures } = allMeasures();
+const url = (id) => `${base}${TOPICS.find((t) => t.id === id).path}`;
+const tracked = sections(measures).map(({ id, label }) => ({ label: label.replace(" (quarterly)", ""),
+  count: measures.groups.filter((g) => g.section === id).reduce((n, g) => n + g.rows.length, 0),
+  // expectations have a page of their own; the other links open the group there and bring it into view
+  href: id === "expectations" ? url("expect") : `${url("alternatives")}?alt-open=${id}#${id}` }));
+const tools = [
+  [nameOf("builder"), url("builder"), "Any measures or categories together on one chart, over any dates"],
+  [nameOf("path"), url("path"), "The monthly pace that would bring core inflation to 2%, as arithmetic scenarios"],
+  ["Make your own inflation measure", `${url("alternatives")}#alt-own`, "PCE inflation without the categories you leave out"],
+];
+
 const breadthAt = readJson("breadth.json").thresholds.map((v) => `${v}%`).join(", ").replace(/, (?=[^,]*$)/, " or ");
 
-// What each page shows, in one line, under the groups of the menu.
+// The pages the lists above do not name, in one line each, under the groups of the menu.
 const SHOWS = {
   alternatives: "Every measure of inflation, from core and median to the Fed's own, in one table by month",
-  builder: "Any measures or categories together on one chart, over any dates",
   breakdown: "PCE or CPI split into categories: each one's inflation, weight and contribution",
   parts: "Core PCE or core CPI split into goods, housing and other services",
   supply: "PCE split by the San Francisco Fed into supply-driven, demand-driven and ambiguous parts",
   moved: "Each item's contribution this month, against its own prior 12 months",
   breadth: `The share of core spending with prices up at least ${breadthAt} over 12 months`,
-  expect: "What households, businesses, forecasters, Fed officials, models and bond markets expect",
-  path: "The monthly pace that would bring core inflation to 2%, as arithmetic scenarios",
   notes: "The author's note on each CPI and PCE release",
   methods: "How each number is built, and what m/m, 3m ann., 6m ann. and y/y mean",
 };
 
 const release = readJson("release.json");
-const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const builder = TOPICS.find((t) => t.id === "builder");
 // each index opens Build a chart with that index
 const SERIES = { pce_core: "core", pce_headline: "pce", cpi_core: "cpi_core", cpi_headline: "cpi" };
@@ -42,7 +55,17 @@ const next = release.next;
 <Page topic="overview">
   <section id="overview" class="topic-page">
     <h2>{nameOf("overview")}</h2>
-    <p class="tagline">US consumer price inflation after every CPI and PCE release, from BLS and BEA data, with surveys, forecasts and other published series on {nameOf("alternatives")}, {nameOf("supply")}, and {nameOf("expect")}.</p>
+    <p class="tagline">This site tracks US inflation with data from the BLS, the BEA, the Federal Reserve and other publishers. It is updated after every CPI and PCE release.</p>
+    <div class="site-lists">
+      <div>
+        <h3>What we track</h3>
+        <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} measures</span></li>)}</ul>
+      </div>
+      <div>
+        <h3>Tools</h3>
+        <ul class="page-links">{tools.map(([name, href, does]) => <li><a href={href}>{name}</a><span>{does}</span></li>)}</ul>
+      </div>
+    </div>
     <h3 class="section-title">Latest rates</h3>
     <div class="table-panel">
       <div class="scroll">
@@ -93,9 +116,9 @@ const next = release.next;
       </div>
     </div>
 
-    <h3 class="section-title">Pages</h3>
+    <h3 class="section-title">More pages</h3>
     <div class="page-groups">
-      {groups().filter((g) => g.group).map((g) => (
+      {groups().map((g) => ({ ...g, items: g.items.filter((t) => SHOWS[t.id]) })).filter((g) => g.items.length).map((g) => (
         <div>
           <h4>{g.group}</h4>
           <ul class="page-links">

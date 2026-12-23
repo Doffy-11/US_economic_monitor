@@ -6,6 +6,12 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**The menu says Data, Breakdown and Tools, and the Overview opens with what is tracked** · 23 Dec 2026
+Two short lists on the Overview: what the site tracks, with the number of measures in each group, and
+its tools. Why: asked for by the owner, so that a reader sees at once what the site covers and can do.
+Replaced the headings Inflation rates, Inflation decomposition, Movers and breadth, and Outlook; the
+Overview's list of pages now holds only those the two lists do not name. Addresses are unchanged.
+
 **A short playbook instead of a list of standards** · 22 Dec 2026
 [PLAYBOOK.md](PLAYBOOK.md) records what worked, what did not and what to reuse. Number formats moved
 to [DESIGN.md](DESIGN.md). Why: asked for by the owner, who wanted a short record for the next pages,

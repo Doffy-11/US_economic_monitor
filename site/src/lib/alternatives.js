@@ -520,3 +520,18 @@ if (state.row) {
   placePanel(panelNode, state.view === "months");
 }
 draw();
+
+/* A link can name a group (#pce) or "Make your own" (#alt-own): it is brought into view once, and
+   the name leaves the address, so that "Copy link" shares the settings only. */
+const named = location.hash.slice(1);
+const own = named === "alt-own";
+const place = own ? byId("alt-own") : [...document.querySelectorAll('#alt-table .head-toggle[data-kind="section"]')].find((b) => b.dataset.id === named)?.closest("tr");
+if (place) {
+  if (own) place.open = true;
+  document.fonts.ready.then(() => {
+    // under the table's headings, which stay at the top of the window
+    const above = own ? 16 : byId("alt-table").tHead.getBoundingClientRect().height + 8;
+    window.scrollTo({ top: window.scrollY + place.getBoundingClientRect().top - above });
+    window.history.replaceState(null, "", location.pathname + location.search);
+  });
+}
