@@ -1,8 +1,7 @@
 # Design system
 
-How the pages look and how their shared parts work. What each page must meet, and the test for
-it, is in [STANDARDS.md](STANDARDS.md); why a choice was made is in [DECISIONS.md](DECISIONS.md).
-A rule is written in one of the three, not repeated here.
+How the pages look and how their shared parts work. Why a choice was made is in
+[DECISIONS.md](DECISIONS.md); what to reuse for a new page is in [PLAYBOOK.md](PLAYBOOK.md).
 
 The pages follow general chart-page conventions. No other site's branding, colors, fonts or
 layout; no gradients, shadows, emoji, decorative icons or KPI tiles.
@@ -145,7 +144,11 @@ Overview, Release notes and Methods have their own order. Methods is `site/conte
 
 ## Numbers and words
 
-Decimals are in STANDARDS.md. Rates carry the same short labels everywhere (`lib/labels.js`;
+**Decimals:** m/m has two and every other rate one. Contributions, breakevens and a share of spending
+below 1% have two; an index has the decimals its publisher prints. Numbers are rounded once, from
+eight decimals, half up, and one that rounds to zero has no sign.
+
+Rates carry the same short labels everywhere (`lib/labels.js`;
 glossary in METHODS.md): **m/m**, **3m ann.**, **6m ann.**, **y/y** and **q/q ann.** m/m is never
 annualized, nor drawn on an annualized scale. True minus sign (−1.0); months as "Nov 2026".
 Generated text gives numbers, months and names only. Judgment appears only in the author's signed

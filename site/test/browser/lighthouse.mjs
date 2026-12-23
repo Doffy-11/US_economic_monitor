@@ -1,4 +1,4 @@
-// docs/STANDARDS.md: a Lighthouse accessibility score of at least 95 on every page. Needs a
+// A Lighthouse accessibility score of at least 95 on every page. Needs a
 // running preview (or BASE), Chrome, and network the first time, as npx fetches Lighthouse:
 //   node test/browser/lighthouse.mjs      LIGHTHOUSE=path/to/lighthouse uses an installed copy
 import { execFile } from "node:child_process";

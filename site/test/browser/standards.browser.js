@@ -1,4 +1,4 @@
-// docs/STANDARDS.md, checked on every page: dates above every time-series chart, settings in two
+// Checked on every page: dates above every time-series chart, settings in two
 // rows, layout at seven widths in three engines, 44 px controls, visible focus, no empty panel or
 // inactive control, no signed zeros or file names in the text, old links, the page-not-found page.
 // Needs a running preview, as builder.browser.js. BROWSERS and BASE work the same way.

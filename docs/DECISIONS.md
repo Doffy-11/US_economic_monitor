@@ -6,6 +6,12 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**A short playbook instead of a list of standards** · 22 Dec 2026
+[PLAYBOOK.md](PLAYBOOK.md) records what worked, what did not and what to reuse. Number formats moved
+to [DESIGN.md](DESIGN.md). Why: asked for by the owner, who wanted a short record for the next pages,
+not a checklist or a long testing process. Replaced a list of standards with a check for each, and
+the release steps that ran every browser test. Those tests now run before launch or on request.
+
 **Inflation expectations is one chart with a switch, "Who"** · 22 Dec 2026
 Overview first (the latest value of each source as a dot, by how far ahead it looks), then households,
 businesses, forecasters and the Fed, models and bond markets. Why: about seventy series from a dozen

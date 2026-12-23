@@ -36,7 +36,7 @@ GitHub Pages · Free hosting on your · own subdomain\
 links to each tool\
 Personal site · Google Site with a · Tools section
 
-- **Repository:** one public GitHub repo, `us-inflation-monitor`, with `pipeline/` (Python), `data/processed/` and a manifest of raw files (the raw files are release assets, not in git), `site/` (front end), `tests/`, and `docs/` (plan, methods, design, standards, decisions), plus AGENTS.md at the root.
+- **Repository:** one public GitHub repo, `us-inflation-monitor`, with `pipeline/` (Python), `data/processed/` and a manifest of raw files (the raw files are release assets, not in git), `site/` (front end), `tests/`, and `docs/` (plan, methods, design, playbook, decisions), plus AGENTS.md at the root.
 - **Pipeline:** Python 3.12 with pandas, numpy and requests; one command (`make update`) runs fetch, transform, compute, validate and export.
 - **Schedule (off until launch; updates are started by hand):** GitHub Actions checks the BLS and BEA release calendars every morning and runs the full pipeline on release days; a manual trigger is kept for revisions.
 - **Front end:** a static site that reads the exported JSON and CSV files and draws the charts in the browser; it rebuilds after each successful pipeline run.
@@ -107,9 +107,9 @@ Our own model-based trends (DFM-SV, UCSV, survey-anchored) and driver decomposit
 
 ## Design standard
 
-The page should read like a central bank note or a Financial Times chart page, not a generated dashboard. What every page must meet is in [STANDARDS.md](STANDARDS.md), the design system in [DESIGN.md](DESIGN.md), and past choices in [DECISIONS.md](DECISIONS.md).
+The page should read like a central bank note or a Financial Times chart page, not a generated dashboard. The design system is in [DESIGN.md](DESIGN.md), what to reuse for a new page in [PLAYBOOK.md](PLAYBOOK.md), and past choices in [DECISIONS.md](DECISIONS.md).
 
-**Review gate:** no page ships until it meets the standards, on a phone and a laptop, and has been compared side by side with the Atlanta Fed dashboard and an FT chart page.
+**Review gate:** no page ships until it has been looked at on a phone and a laptop, and compared side by side with the Atlanta Fed dashboard and an FT chart page.
 
 ## Engineering rules
 
@@ -136,7 +136,7 @@ The order from December 2026. Each step is finished, checked and live before the
 
 | Step | Content | Gate |
 | --- | --- | --- |
-| Done | Foundation; the first pages; Compare inflation measures and the breakdown; Federal Reserve Bank and Treasury series; the design and usability pass; Build a chart and the grouped menu; the CPI breakdown and the three new pages; one set of standards for every page | Passed |
+| Done | Foundation; the first pages; Compare inflation measures and the breakdown; Federal Reserve Bank and Treasury series; the design and usability pass; Build a chart and the grouped menu; the CPI breakdown and the three new pages | Passed |
 | 1 · Launch | Search listing on (`noindex: false`), scheduled updates on, address chosen, first release note | A scheduled run completes in CI; a last review on phone and laptop |
 | 2 · CPI and PCE compared | Weights, scope and the gap between the two, using BEA Tables 9.1U (reconciliation) and 2.4.4U-D | Their terms and timeliness are checked first |
 | 3 · Inflation nowcast | On the same data layer | Its own plan and method note first |
@@ -149,7 +149,7 @@ Every release: update the data, run the checks, write the note by hand, keep the
 - Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI) and October 2026 (PCE).
 - Live, with search listing off: Overview, Build a chart, Compare inflation measures (with Make your own), Inflation by category (PCE and CPI), Inflation by goods, housing and services, What moved this month, Inflation breadth, Inflation by supply and demand, Inflation expectations, Path to 2%, Release notes, Methods and glossary.
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.
-- Standards for every page (`docs/STANDARDS.md`) with a browser test in Chrome, Firefox and WebKit at seven widths; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Build a chart on headline PCE.
+- Browser tests in Chrome, Firefox and WebKit at seven widths, run before launch or on request; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Build a chart on headline PCE.
 - Every view stored in the link, CSV of each view, browser numbers tested against the pipeline.
 - Reuse terms read and recorded in `config/sources.yaml` for every outside series shown.
 

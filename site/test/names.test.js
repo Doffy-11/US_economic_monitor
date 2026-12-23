@@ -53,6 +53,6 @@ test("no old page name is left: in the built pages, the data they load, the scri
       look(f.pathname, [...html.matchAll(/<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join(" "));
     } else if (/\.(js|csv|json)$/.test(f.pathname)) look(f.pathname, readFileSync(f, "utf8"));
   }
-  for (const f of ["README.md", "AGENTS.md", "docs/PLAN.md", "docs/DESIGN.md", "docs/STANDARDS.md", "docs/METHODS.md", "site/content/methods.md"]) look(f, readFileSync(new URL(`../../${f}`, import.meta.url), "utf8").replace(/Survey of Consumer\s+Expectations/g, ""));
+  for (const f of ["README.md", "AGENTS.md", "docs/PLAN.md", "docs/DESIGN.md", "docs/METHODS.md", "site/content/methods.md"]) look(f, readFileSync(new URL(`../../${f}`, import.meta.url), "utf8").replace(/Survey of Consumer\s+Expectations/g, ""));
   assert.deepEqual(found, []);
 });

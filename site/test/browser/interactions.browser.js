@@ -1,4 +1,4 @@
-// What a reader does, not only how a page opens (docs/STANDARDS.md): every ready-made chart at
+// What a reader does, not only how a page opens: every ready-made chart at
 // every frequency, every menu returned to its first option, chart labels that differ, links that
 // name a series the site lacks, a file that fails to load, By month with a row chosen, PCE to CPI
 // while the data load. Needs a running preview, as builder.browser.js; BROWSERS, BASE and ONLY
