@@ -43,7 +43,7 @@ test("a Less: line enters with a negative share", () => {
 });
 
 test("every measure in its section and group; empty sections hidden; a column heading sorts, fastest first", () => {
-  assert.equal(alt.rows(data).length, 166);
+  assert.equal(alt.rows(data).length, 168);
   assert.deepEqual(alt.sections(data).map((x) => x.label), ["PCE", "CPI", "Producer prices (PPI)", "Import prices", "GDP prices (quarterly)", "Inflation expectations"]);
   assert.deepEqual(Object.values(alt.RATES), ["m/m", "3m ann.", "6m ann.", "y/y"]);
   assert.deepEqual(alt.sorted(data, "groups").map((r) => r.id), alt.rows(data).map((r) => r.id));
@@ -183,7 +183,7 @@ const rowIds = (lines) => lines.filter((l) => l.kind === "row").map((l) => l.id)
 
 test("first view: every main group closed, its key rows in view, and the count of all its measures", () => {
   const lines = alt.layout(data, alt.rows(data), alt.nothingOpen());
-  assert.deepEqual(heads(lines), ["PCE closed 46", "CPI closed 29", "Producer prices (PPI) closed 15", "Import prices closed 2", "GDP prices (quarterly) closed 2", "Inflation expectations closed 72"]);
+  assert.deepEqual(heads(lines), ["PCE closed 48", "CPI closed 29", "Producer prices (PPI) closed 15", "Import prices closed 2", "GDP prices (quarterly) closed 2", "Inflation expectations closed 72"]);
   assert.deepEqual(rowIds(lines), ["pce", "core", "cpi", "cpi_core", "ppi_fd", "ppi_fd_core", "import_all", "import_ex_fuels", "gdp_price", "ny_sce_1y", "be5"]);
   // import prices have no measure beyond their key rows, so there is nothing to open
   assert.deepEqual(lines.filter((l) => l.kind === "section" && !l.more).map((l) => l.id), ["imports"]);
@@ -289,7 +289,7 @@ test("an index has no place in a sort by a rate; the Philadelphia Fed survey is 
   const shown = alt.rows(data);
   assert.ok(shown.some((r) => r.id === "spf_cpi_1y"));
   assert.doesNotMatch(JSON.stringify(alt.table(data, shown, { release: "r" })), /Philadelphia|forecasters, /i);
-  assert.equal(alt.monthsTable(data, shown, "yy", ["2026-11"], () => [1]).rows.length, 161);
+  assert.equal(alt.monthsTable(data, shown, "yy", ["2026-11"], () => [1]).rows.length, 163);
 });
 
 test("a survey says how often it is published where a month has no value", () => {

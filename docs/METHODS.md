@@ -316,7 +316,10 @@ Every CPI item BLS publishes for the U.S. city average, nested as in BLS's own d
   at m/m it is larger, as BLS adjusts all items from its adjusted parts. The run stops above 0.03
   point at m/m or 0.005 at y/y over the last 24 months.
 
-## Inflation by goods, housing and services
+## Contributions over time
+
+One chart, split by goods, housing and services (below), by supply and demand, or by cyclical and
+acyclical categories (the San Francisco Fed's series, under "Series from other publishers").
 
 What core goods, housing (shelter in the CPI) and core services excluding housing each add to core
 inflation, every month, at y/y or 3m ann. (`pipeline/measures/core_parts.py`). Written before the
@@ -426,18 +429,20 @@ rates):
 
 ## Series from other publishers
 
-Inflation by supply and demand gives the largest gap, in any month, between the sum of the San
-Francisco Fed's three parts and BEA's y/y, rounded up to 0.1 point (`lib/supply-view.js`; added
-in December 2026 so that the page can say how closely the parts add up).
+Contributions over time gives the gap between the sum of the San Francisco Fed's parts and BEA's
+published y/y, for the latest month and as the largest shown, and in its Method note the largest in any
+month since January 2008, rounded up to 0.1 point (`lib/parts-view.js`). The parts are never rescaled.
+The Bank's own cyclical and acyclical contributions to core PCE were added in December 2026, so that
+this split can be shown as contributions without a calculation of ours.
 
-Shown on Compare inflation measures, Inflation by supply and demand, Inflation expectations and in Build a chart under each publisher's terms (`config/sources.yaml`, `licences`), with the
+Shown on Compare inflation measures, Contributions over time, Inflation expectations and in Build a chart under each publisher's terms (`config/sources.yaml`, `licences`), with the
 credit those terms ask for, and outside this site's CC BY license. Each file is fetched from the
 publisher's own site, never from FRED, kept as received in `data/raw/<source>/<date>/`, and read
 by `pipeline/fetch/external.py`:
 
 - Dallas Fed trimmed mean PCE (6-month annualized and 12-month), beside our own trimmed mean.
-- San Francisco Fed: cyclical and acyclical core PCE (y/y); supply-driven, demand-driven and
-  ambiguous contributions to headline and core PCE y/y (percentage points); the Inflation Shock
+- San Francisco Fed: cyclical and acyclical core PCE (y/y) and their contributions to core PCE y/y;
+  supply-driven, demand-driven and ambiguous contributions to headline and core PCE y/y (percentage points); the Inflation Shock
   Momentum Index.
 - New York Fed: Multivariate Core Trend inflation (the estimate, not its band); the surveys below.
 - Atlanta Fed: sticky, core sticky, flexible and core flexible CPI (3-month annualized and

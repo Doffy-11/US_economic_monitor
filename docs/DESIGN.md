@@ -31,7 +31,7 @@ for everything else; both under the SIL Open Font License and self-hosted.
 | Series 4, dash-dot | `--s4` | #548235 light, #9BCB7A dark |
 | Series 5, thin solid | see `figure.js` | |
 | Series 6 to 8: long dash, dash-dot-dot, thin with round marks | `--s6`, `--s7`, `--s8` | #A02FC0, #8C2F3E, #0A8FBA light; #C07BE8, #EA6078, #35A7BD dark. Build a chart only: hue alone does not separate all eight, so dash, weight and marks always differ too |
-| Parts of a stacked bar | `--part1` to `--part3` | #1F4E79, #C55A11, #0A8FBA light; #3F78C0, #E08A50, #7FD0D8 dark. Checked for color blindness, every pair; a thin gap separates the parts, and a legend above the chart names them. On Inflation by goods, housing and services each part keeps its color as a line |
+| Parts of a stacked bar | `--part1` to `--part3` | #1F4E79, #C55A11, #0A8FBA light; #3F78C0, #E08A50, #7FD0D8 dark. Checked for color blindness, every pair; a thin gap separates the parts, and a legend above the chart names them. On Contributions over time each part keeps its color as a line |
 | By month: above 2%, 3%, 5%; falling | `--warm-soft`, `--warm-mid`, `--warm-strong`, `--cool-soft` | light #FBE2CF, #F5C29C, #ECA06A, #D9E7F4; dark #3F2A1C, #6E4220, #9A5420, #1F3550. Text on them is `--ink`: at least 7.6:1 light and 4.7:1 dark |
 | Surface, text, small text | `--surface`, `--ink`, `--muted` | #FFFFFF, #1D2126, #545B63 light; #191D22, #E8EAED, #A9AFB7 dark. `--muted` is at least 4.5:1 on both surfaces |
 | Borders, gridlines, toggle track | `--line`, `--grid`, `--control` | #DDE1E5, #ECEEF1, #EEF0F3 light; #333941, #262B31, #232830 dark |
@@ -75,7 +75,7 @@ named, ordered and tagged.
 
 A page with several charts has one panel for each, under the date control of the first. A second
 table or chart (category history, pace needed) has its own panel under a section title. The
-Overview, Release notes and Methods have their own order. Methods is `site/content/methods.md`, the readers' version of
+Overview and Methods have their own order. Methods is `site/content/methods.md`, the readers' version of
 [METHODS.md](METHODS.md).
 
 ## Settings and dates
@@ -113,8 +113,8 @@ Overview, Release notes and Methods have their own order. Methods is `site/conte
   to the ends); the readout gives the month, each value and its unit, separated by semicolons.
 - To assistive technology a chart is one image with a description and a numbers table. A chart
   whose rows are controls (What moved) is a group of buttons.
-- **Shared monthly chart** (`TimeFigure.astro`, `lib/time-figure.js`, `lib/stack-chart.js`): Inflation by goods,
-  housing and services, Inflation by supply and demand, Inflation expectations.
+- **Shared monthly chart** (`TimeFigure.astro`, `lib/time-figure.js`, `lib/stack-chart.js`): Contributions
+  over time, Inflation expectations.
 - **Dots at their own dates:** a survey taken every quarter or year has a small dot at each date, joined
   by its line; the readout at rest gives each series its own latest month.
 - **Latest values on one axis** (`.dot-table`, Inflation expectations): a table whose rows share one
@@ -152,5 +152,5 @@ Rates carry the same short labels everywhere (`lib/labels.js`;
 glossary in METHODS.md): **m/m**, **3m ann.**, **6m ann.**, **y/y** and **q/q ann.** m/m is never
 annualized, nor drawn on an annualized scale. True minus sign (−1.0); months as "Nov 2026".
 Generated text gives numbers, months and names only. Judgment appears only in the author's signed
-and dated "My read" and release notes, set in the serif; they are absent, not empty, when there is
+and dated "My read", set in the serif; it is absent, not empty, when there is
 none for the latest release.

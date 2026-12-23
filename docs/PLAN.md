@@ -41,7 +41,6 @@ Personal site · Google Site with a · Tools section
 - **Schedule (off until launch; updates are started by hand):** GitHub Actions checks the BLS and BEA release calendars every morning and runs the full pipeline on release days; a manual trigger is kept for revisions.
 - **Front end:** a static site that reads the exported JSON and CSV files and draws the charts in the browser; it rebuilds after each successful pipeline run.
 - **Hosting:** GitHub Pages, live at doffy-11.github.io/US_inflation_monitor with search listing off; later on a subdomain of zoandriantomanga.com, set with one CNAME record at the domain registrar.
-- **Writing:** each release note is a Markdown file in the repo, so the archive is versioned with the data.
 - **Cost:** zero, apart from the domain you already own.
 
 ## Data sources
@@ -54,7 +53,7 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 | BEA | Detailed PCE price indexes and nominal spending by category | Public domain (US government) | BEA API, free key |
 | US Treasury | Nominal and TIPS yields, used to compute breakevens ourselves | Public domain (US government) | Treasury site |
 | Cleveland Fed median and trimmed-mean CPI, median PCE | Internal check on our own calculation only; never displayed or committed | CC BY-SA 4.0 | CSV downloads |
-| Federal Reserve Banks and Board; University of Michigan; Treasury | Published series on Compare inflation measures, Inflation by supply and demand and Inflation expectations (`docs/METHODS.md`) | Terms or permission recorded in `config/sources.yaml`; credited, outside our CC BY license | Each publisher's own files |
+| Federal Reserve Banks and Board; University of Michigan; Treasury | Published series on Compare inflation measures, Contributions over time and Inflation expectations (`docs/METHODS.md`) | Terms or permission recorded in `config/sources.yaml`; credited, outside our CC BY license | Each publisher's own files |
 | Regional Fed business surveys | Prices paid and received: Richmond, New York and Dallas (used); Kansas City (not used) | Recorded for those used | Each Bank's own files |
 | Surveys, forecasts and models of expected inflation | New York Fed, Michigan, Cleveland Fed, Atlanta Fed, Philadelphia Fed (shown without a download), FOMC projections, Cleveland Fed and Board models | Recorded for each; CBO and the CFO Survey left out | Each publisher's own files |
 | Release calendars | BLS and BEA schedules | Public domain | Web pages |
@@ -63,24 +62,22 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 
 ## Page structure
 
-Each page has one subject and its own address; the menu groups them by short topics. Three pages
-under Breakdown are listed there as "By …". The sidebar lists a page only once it
+Each page has one subject and its own address; the menu groups them by short topics. Inflation by category
+is listed there as "By category". The sidebar lists a page only once it
 exists, and every old address redirects, keeping its settings.
 
 | Group | Page | What it shows | State |
 | --- | --- | --- | --- |
-| | Overview | What the site tracks and its tools; latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved, next releases, links to the other pages, the latest release note | Live |
+| | Overview | What the site tracks and its tools; latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved, next releases, links to the other pages | Live |
 | Data | Compare inflation measures | Every measure in one table, by month or over a run of months; Make your own | Live |
 | | Inflation expectations | One chart with a switch, "Who": Overview of latest values, households, businesses, forecasters and the Fed, models, bond markets | Live |
 | Breakdown | Inflation by category | Every category, nested, with rate, share, contribution, history, By month, and Change between two dates; PCE or CPI | Live |
-| | Inflation by goods, housing and services | What core goods, housing and core services excluding housing each add to core inflation, month by month | Live |
-| | Inflation by supply and demand | The San Francisco Fed's supply-driven, demand-driven and ambiguous contributions, and its cyclical and acyclical core PCE, exactly as published | Live |
+| | Contributions over time | What each part adds to inflation, month by month, split three ways: goods, housing and services (core PCE or CPI, our calculation); supply and demand (headline or core PCE) and cyclical and acyclical (core PCE), both the San Francisco Fed's, exactly as published | Live |
 | | What moved this month | Each component's contribution against its prior 12 months | Live |
 | | Inflation breadth | Share of spending or categories at or above 3%, 5% and 7%, and the share speeding up | Live |
 | Tools | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
 | | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |
-| Reference | Release notes | The author's notes, by hand | Live |
-| | Methods and glossary | How each number is built | Live |
+| Reference | Methods and glossary | How each number is built | Live |
 
 **Interactivity for analysts:** every setting saved in the link; CSV of exactly what is shown; numbers computed in the browser are tested against the pipeline. Larger data load on first use. The default view tells the whole story without a click.
 
@@ -101,7 +98,7 @@ Every measure of our own is arithmetic on published indexes and weights, with a 
 | Simple splits | Core goods, shelter, services ex shelter, from BLS and BEA aggregates | Match published aggregates where they exist |
 | Median and trimmed means | Our own median and trimmed means from BLS and BEA components, following the published Cleveland Fed and Dallas Fed methods with citation | Compared internally with the Cleveland Fed series (not displayed); gaps reported |
 | CPI breakdown | BLS's own item structure; contributions use the relative importance that applies to each window | One-month contributions against the effects BLS publishes; the gap between the sum of the main parts and the total is shown |
-| Inflation by goods, housing and services | Contributions of core's three parts to the core rate | The gap between the sum and the published core rate is stated |
+| Contributions over time, by goods, housing and services | Contributions of core's three parts to the core rate | The gap between the sum and the published core rate is stated |
 
 Our own model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions are deferred. The Federal Reserve Banks' published ones (sticky and flexible, cyclical and acyclical, supply and demand) are shown as published, with credit.
 
@@ -137,17 +134,17 @@ The order from December 2026. Each step is finished, checked and live before the
 | Step | Content | Gate |
 | --- | --- | --- |
 | Done | Foundation; the first pages; Compare inflation measures and the breakdown; Federal Reserve Bank and Treasury series; the design and usability pass; Build a chart and the grouped menu; the CPI breakdown and the three new pages | Passed |
-| 1 · Launch | Search listing on (`noindex: false`), scheduled updates on, address chosen, first release note | A scheduled run completes in CI; a last review on phone and laptop |
+| 1 · Launch | Search listing on (`noindex: false`), scheduled updates on, address chosen | A scheduled run completes in CI; a last review on phone and laptop |
 | 2 · CPI and PCE compared | Weights, scope and the gap between the two, using BEA Tables 9.1U (reconciliation) and 2.4.4U-D | Their terms and timeliness are checked first |
 | 3 · Inflation nowcast | On the same data layer | Its own plan and method note first |
 
-Every release: update the data, run the checks, write the note by hand, keep the revision log.
+Every release: update the data, run the checks, keep the revision log.
 
 ## Status, 22 December 2026
 
 **Done.**
 - Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI) and October 2026 (PCE).
-- Live, with search listing off: Overview, Build a chart, Compare inflation measures (with Make your own), Inflation by category (PCE and CPI), Inflation by goods, housing and services, What moved this month, Inflation breadth, Inflation by supply and demand, Inflation expectations, Path to 2%, Release notes, Methods and glossary.
+- Live, with search listing off: Overview, Build a chart, Compare inflation measures (with Make your own), Inflation by category (PCE and CPI), Contributions over time, What moved this month, Inflation breadth, Inflation expectations, Path to 2%, Methods and glossary.
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.
 - Browser tests in Chrome, Firefox and WebKit at seven widths, run before launch or on request; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Build a chart on headline PCE.
 - Every view stored in the link, CSV of each view, browser numbers tested against the pipeline.
@@ -163,7 +160,6 @@ Every release: update the data, run the checks, write the note by hand, keep the
 - [ ] **Address:** `inflation.zoandriantomanga.com`, `tools.zoandriantomanga.com/inflation`, or a standalone name.
 - [ ] **Name of the tool** (working title: US Inflation Monitor).
 - [x] **Licenses:** terms read, or written permission recorded, for every outside source shown (`config/sources.yaml`). Any other source is read before display; licensed third-party data stays out.
-- [ ] **Release note language:** English only, or English and French.
 - [ ] **Main site fix:** redirect `zoandriantomanga.com` to `www.zoandriantomanga.com` at the registrar (the bare domain currently returns an error).
 
 ## Reference sites

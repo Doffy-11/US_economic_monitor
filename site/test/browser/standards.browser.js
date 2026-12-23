@@ -11,13 +11,13 @@ const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
 const ENGINES = { chrome: () => chromium.launch({ executablePath: CHROME }), firefox: () => firefox.launch(), webkit: () => webkit.launch() };
 const wanted = (process.env.BROWSERS ?? "chrome,firefox,webkit").split(",");
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440, 1920];
-const PAGES = ["", "chart-builder/", "all-measures/", "all-measures/?alt-open=none&alt-view=months", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "breakdown/?breakdown-view=change", "breakdown/?breakdown-view=change&breakdown-with=custom&breakdown-change-from=2025-11&breakdown-row=371", "goods-housing-services/",
-  "what-moved-this-month/", "what-moved-this-month/?moved-item=New%20motor%20vehicles", "how-widespread/", "supply-and-demand/", "expectations/", "expectations/?expect-who=businesses&expect-firms=index", "expectations/?expect-who=forecasters&expect-pros=pce", "path-to-2-percent/", "release-notes/", "methods/", "404.html",
+const PAGES = ["", "chart-builder/", "all-measures/", "all-measures/?alt-open=none&alt-view=months", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "breakdown/?breakdown-view=change", "breakdown/?breakdown-view=change&breakdown-with=custom&breakdown-change-from=2025-11&breakdown-row=371", "contributions-over-time/", "contributions-over-time/?parts-split=cyclical",
+  "what-moved-this-month/", "what-moved-this-month/?moved-item=New%20motor%20vehicles", "how-widespread/", "contributions-over-time/?parts-split=supply", "expectations/", "expectations/?expect-who=businesses&expect-firms=index", "expectations/?expect-who=forecasters&expect-pros=pce", "path-to-2-percent/", "methods/", "404.html",
   // as a reader leaves them: a row chosen in By month, a panel open, ready-made charts
   "breakdown/?breakdown-view=months&breakdown-row=371", "all-measures/?alt-view=months&alt-row=ny_mct", "breakdown/?breakdown-index=cpi&breakdown-row=SA0E",
   "chart-builder/?chart-series=ny_sce_1y*val.ny_sce_3y*val.ny_sce_5y*val.atl_bie*val.be5*val.be10*val.be5y5y*val", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.cpi_median*yy"];
 // each date control, with the chart title that must follow it
-const DATED = [["", "#overview-dates"], ["chart-builder/", "#builder-dates"], ["goods-housing-services/", "#parts-dates"], ["how-widespread/", "#breadth-dates"], ["supply-and-demand/", "#supply-dates"],
+const DATED = [["", "#overview-dates"], ["chart-builder/", "#builder-dates"], ["contributions-over-time/", "#parts-dates"], ["how-widespread/", "#breadth-dates"],
   ["expectations/?expect-who=households", "#expect-dates"], ["path-to-2-percent/", "#path-dates"], ["breakdown/?breakdown-row=374", "#detail-dates"], ["all-measures/?alt-row=core", "#alt-dates"], ["what-moved-this-month/?moved-item=New%20motor%20vehicles", "#moved-dates"]];
 
 for (const name of wanted) {
@@ -257,7 +257,7 @@ for (const name of wanted) {
               long: links.filter((a) => lines(a) > 2).map((a) => a.textContent), current: nav.querySelector('[aria-current="page"]').textContent,
             };
           });
-          assert.equal(got.names.length, 12);
+          assert.equal(got.names.length, 10);
           assert.deepEqual([got.seen, got.smaller, got.clickable, got.long, got.current], [true, 0, 0, [], "By category"], `${width} ${theme}`);
           await done(page);
         }

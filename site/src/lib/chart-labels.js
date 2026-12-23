@@ -8,6 +8,7 @@ const SHORT = {
   services_ex_housing: "Core serv. ex housing (PCE)", core_ex_health: "Core PCE ex health care", core_ex_both: "Core PCE ex housing, health",
   core_ex_housing_used: "Core PCE ex housing, cars", core_ex_housing: "Core PCE ex housing",
   sf_cyclical: "Cyclical core PCE (SF Fed)", sf_acyclical: "Acyclical core PCE (SF Fed)",
+  sf_cyclical_contribution: "Cyclical contrib. (SF Fed)", sf_acyclical_contribution: "Acyclical contrib. (SF Fed)",
   sf_supply_headline: "Supply, PCE (SF Fed)", sf_demand_headline: "Demand, PCE (SF Fed)", sf_ambiguous_headline: "Ambiguous, PCE (SF Fed)",
   sf_supply_core: "Supply, core PCE (SF Fed)", sf_demand_core: "Demand, core PCE (SF Fed)", sf_ambiguous_core: "Ambiguous, core PCE (SF Fed)",
   sf_ismi: "Shock Momentum (SF Fed)", ny_mct: "Core Trend (NY Fed)",

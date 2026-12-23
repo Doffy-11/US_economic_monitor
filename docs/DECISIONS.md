@@ -6,6 +6,19 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**One page, Contributions over time, with a first setting "Split by"** · 23 Dec 2026
+Goods, housing and services; supply and demand; cyclical and acyclical. It opens on core PCE, y/y, and
+a change of split keeps the dates, so the same number is seen split three ways. The San Francisco Fed's
+own cyclical and acyclical contributions are added, from the file already used, and BEA's published rate
+is drawn as a line on every split. Why: asked for by the owner; the two pages were nearly identical.
+Replaced Inflation by goods, housing and services and Inflation by supply and demand, whose addresses
+open the same view here. The Bank's variants (health care, m/m) are left out.
+
+**No Release notes page** · 23 Dec 2026
+The page, its menu entry, the note on the Overview and the steps to write one are gone; its address
+opens the Overview. "My read" and Next releases stay. Why: asked for by the owner; further reason not
+recorded. No note had been published.
+
 **The menu says Data, Breakdown and Tools, and the Overview opens with what is tracked** · 23 Dec 2026
 Two short lists on the Overview: what the site tracks, with the number of measures in each group, and
 its tools. Why: asked for by the owner, so that a reader sees at once what the site covers and can do.

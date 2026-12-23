@@ -116,9 +116,14 @@ def dallas(body: bytes) -> dict:
 
 
 def sf_cyclical(body: bytes) -> dict:
+    """Each group's own rate, and its contribution to core PCE inflation, both y/y, as published."""
     f = _excel(body, "Data")
+    part = _column(f, 0, "Cyclical core PCE contribution (y/y)")
     return _series(f, 1, 0, {("sf_cyclical", "yy"): _column(f, 0, "Cyclical core PCE inflation (y/y)"),
-                             ("sf_acyclical", "yy"): _column(f, 0, "Acyclical core PCE inflation (y/y)")})
+                             ("sf_acyclical", "yy"): _column(f, 0, "Acyclical core PCE inflation (y/y)"),
+                             ("sf_cyclical_contribution", "value"): part,
+                             # the Bank's heading reads "Ayclical", so the next column is found by the rest of it
+                             ("sf_acyclical_contribution", "value"): _column(f, 0, "clical core PCE contribution (y/y)", after=part + 1)})
 
 
 def sf_supply_demand(body: bytes) -> dict:

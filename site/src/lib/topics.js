@@ -8,19 +8,18 @@ const DATA = "Data";
 const PARTS = "Breakdown";
 const TOOLS = "Tools";
 export const TOPICS = [
-  { id: "overview", label: "Overview", path: "", prefix: "overview-" },
+  { id: "overview", label: "Overview", path: "", prefix: "overview-", old: ["release-notes/", "notes/"] },
   // took in Underlying inflation (once "gauges"): its old addresses come here
   { id: "alternatives", label: "Compare inflation measures", path: "all-measures/", section: "gauges", prefix: "alt-", group: DATA, old: ["alternative-measures/", "underlying-inflation/", "gauges/"] },
   { id: "expect", label: "Inflation expectations", path: "expectations/", prefix: "expect-", group: DATA },
   { id: "breakdown", label: "By category", name: "Inflation by category", path: "breakdown/", prefix: "breakdown-", group: PARTS, old: ["pce-breakdown/"] },
-  { id: "parts", label: "By goods, housing and services", name: "Inflation by goods, housing and services", path: "goods-housing-services/", prefix: "parts-", group: PARTS },
-  { id: "supply", label: "By supply and demand", name: "Inflation by supply and demand", path: "supply-and-demand/", prefix: "supply-", group: PARTS },
+  // took in Inflation by goods, housing and services and Inflation by supply and demand, and reads the settings of both
+  { id: "parts", label: "Contributions over time", path: "contributions-over-time/", prefix: "parts-", was: "supply-", group: PARTS, old: ["goods-housing-services/", "supply-and-demand/"] },
   { id: "moved", label: "What moved this month", path: "what-moved-this-month/", section: "moved", prefix: "moved-", group: PARTS, old: ["what-moved/"] },
   { id: "breadth", label: "Inflation breadth", path: "how-widespread/", section: "breadth", prefix: "breadth-", group: PARTS, old: ["breadth/"] },
   // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed
   { id: "builder", label: "Build a chart", path: "chart-builder/", section: "pulse", prefix: "chart-", was: "pulse-", group: TOOLS, old: ["inflation-rates/", "pulse/"] },
   { id: "path", label: "Path to 2%", path: "path-to-2-percent/", section: "path", prefix: "path-", group: TOOLS, old: ["path/"] },
-  { id: "notes", label: "Release notes", path: "release-notes/", section: "release-note", group: "Reference", old: ["notes/"] },
   { id: "methods", label: "Methods and glossary", path: "methods/", group: "Reference" },
 ];
 /** A page's name outside the menu, by its id. */

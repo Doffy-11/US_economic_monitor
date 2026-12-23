@@ -12,7 +12,8 @@ export const NAMES = [
   "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-open", "alt-q",
   // what was closed on Compare inflation measures before December 2026: read, no longer written
   "alt-closed", "alt-shut",
-  "parts-index", "parts-rate", "parts-what", "parts-range",
+  "parts-split", "parts-index", "parts-scope", "parts-rate", "parts-what", "parts-range",
+  // Inflation by supply and demand, now a split of Contributions over time: read, no longer written
   "supply-scope", "supply-range",
   "expect-who", "expect-house", "expect-people", "expect-firms", "expect-sector", "expect-survey", "expect-pros", "expect-model", "expect-range",
   "path-pace", "path-target", "path-index", "path-range", "overview-range",

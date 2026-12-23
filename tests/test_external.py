@@ -100,7 +100,7 @@ def test_our_measures_do_not_change_with_the_outside_series():
     for rid, latest in ours.items():
         assert theirs[rid]["latest"] == latest, rid
     added = [r for r in theirs.values() if r.get("credit")]
-    assert len(added) == 87 and all(r["average"] is None for r in added)
+    assert len(added) == 89 and all(r["average"] is None for r in added)
 
 
 def test_a_month_of_daily_data_is_to_date_until_its_last_weekday():
@@ -177,3 +177,20 @@ def test_the_retrieval_date_is_the_day_in_us_eastern_time(tmp_path):
     # a new outside file records its time beside it
     new = ex.Store(tmp_path, "michigan").save("m.csv", b"1")
     assert retrieved_on(new) and new.with_suffix(".meta").exists()
+
+
+def test_san_francisco_contributions_are_read_as_published(tmp_path):
+    import io
+
+    import pandas as pd
+
+    head = ["time_month", "Cyclical core PCE inflation (y/y)", "Acyclical core PCE inflation (y/y)", "Cyclical core PCE contribution (y/y)",
+            "Ayclical core PCE contribution (y/y)", "Health-care services portion of acyclical contribution (y/y)", "Cyclical core PCE contribution (m/m, ar)"]
+    for heading in ("Ayclical core PCE contribution (y/y)", "Acyclical core PCE contribution (y/y)"):  # as spelled today, and corrected
+        head[4] = heading
+        book = io.BytesIO()
+        with pd.ExcelWriter(book) as writer:
+            pd.DataFrame([head, [" 1988m1", 4.03, 3.83, 1.54, 2.37, 0.9, 2.14]]).to_excel(writer, sheet_name="Data", header=False, index=False)
+        out = ex.sf_cyclical(book.getvalue())
+        assert {k: v["1988-01"] for k, v in out.items()} == {"sf_cyclical": {"yy": 4.03}, "sf_acyclical": {"yy": 3.83},
+                                                            "sf_cyclical_contribution": {"value": 1.54}, "sf_acyclical_contribution": {"value": 2.37}}

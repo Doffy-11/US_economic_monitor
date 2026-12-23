@@ -2,7 +2,6 @@
 import Page from "../layouts/Page.astro";
 import Dates from "../components/Dates.astro";
 import Toolbar from "../components/Toolbar.astro";
-import ReleaseNote from "../components/ReleaseNote.astro";
 import { readJson } from "../lib/data.js";
 import { day, month, points, rate, rateOf, shortMonth } from "../lib/format.js";
 import { LABELS, short } from "../lib/labels.js";
@@ -32,11 +31,9 @@ const breadthAt = readJson("breadth.json").thresholds.map((v) => `${v}%`).join("
 const SHOWS = {
   alternatives: "Every measure of inflation, from core and median to the Fed's own, in one table by month",
   breakdown: "PCE or CPI split into categories: each one's inflation, weight and contribution",
-  parts: "Core PCE or core CPI split into goods, housing and other services",
-  supply: "PCE split by the San Francisco Fed into supply-driven, demand-driven and ambiguous parts",
+  parts: "Inflation split by goods, housing and services, by supply and demand, or by cyclical and acyclical",
   moved: "Each item's contribution this month, against its own prior 12 months",
   breadth: `The share of core spending with prices up at least ${breadthAt} over 12 months`,
-  notes: "The author's note on each CPI and PCE release",
   methods: "How each number is built, and what m/m, 3m ann., 6m ann. and y/y mean",
 };
 
@@ -128,7 +125,6 @@ const next = release.next;
       ))}
     </div>
   </section>
-  <ReleaseNote release={release} />
   <script type="application/json" id="overview-data" set:html={JSON.stringify({ goal: rates.goal, rows: series }).replaceAll("<", "\\u003c")} />
   <script>
     import "../lib/overview-chart.js";
