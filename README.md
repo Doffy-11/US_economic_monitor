@@ -43,10 +43,13 @@ A failed check stops `make update`, and nothing is exported.
 
 ## Data and updates
 
-`.github/workflows/update.yml` runs the pipeline in GitHub Actions with the repository secrets
-`BLS_API_KEY` and `BEA_API_KEY`. It commits the outputs only if the data changed, and attaches
-the raw downloads (API keys removed) and the validation report to a GitHub release;
-`data/raw_manifest.csv` lists every raw file with its SHA-256. `.github/workflows/deploy.yml`
+Updates are automatic. `.github/workflows/update.yml` runs in GitHub Actions with the repository secrets
+`BLS_API_KEY` and `BEA_API_KEY`: on the mornings of CPI, PPI, import price, GDP and PCE releases
+(`config/release_calendar.yaml`), and every weekday evening for every source. It checks and tests the
+new data, then commits and publishes only if a number or a month changed; if anything fails, the site
+keeps its last good data and a GitHub issue says so. When BLS or BEA data change, their raw files and those of
+the Treasury and the Federal Reserve Board go in a GitHub release (API keys removed), with the validation
+report; `data/raw_manifest.csv` lists them with their SHA-256. `.github/workflows/deploy.yml`
 builds `site/` from the committed data and publishes it to GitHub Pages (Settings > Pages >
 Source: "GitHub Actions"). For a custom domain, set `domain` in `config/page.yaml`, add a DNS
 CNAME record pointing to `doffy-11.github.io`, and enter the domain under Settings > Pages. `noindex: true` in `config/page.yaml` asks search engines not to index any page (on for the

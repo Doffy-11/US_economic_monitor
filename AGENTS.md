@@ -51,8 +51,8 @@ docs/
   DECISIONS.md           # each choice: what, why, what it replaced
   permission-requests.md # drafts, not sent
 .github/workflows/
-  update.yml             # started by hand until launch; then a daily calendar check
-  deploy.yml             # builds the site and deploys to GitHub Pages; started by hand until launch
+  update.yml             # automatic: BLS and BEA on release mornings, every source on weekday evenings; or by hand
+  deploy.yml             # builds the site and deploys to GitHub Pages; started by update.yml, or by hand after a page change
 ```
 
 ## Commands
