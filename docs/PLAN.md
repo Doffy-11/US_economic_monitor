@@ -140,10 +140,10 @@ The order from December 2026. Each step is finished, checked and live before the
 
 Every release: update the data, run the checks, keep the revision log.
 
-## Status, 22 December 2026
+## Status, 23 December 2026
 
 **Done.**
-- Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI) and October 2026 (PCE).
+- Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI and PCE).
 - Live, with search listing off: Overview, Build a chart, Compare inflation measures (with Make your own), Inflation by category (PCE and CPI), Contributions over time, What moved this month, Inflation breadth, Inflation expectations, Path to 2%, Methods and glossary.
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.
 - Browser tests in Chrome, Firefox and WebKit at seven widths, run before launch or on request; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Build a chart on headline PCE.
@@ -151,8 +151,6 @@ Every release: update the data, run the checks, keep the revision log.
 - Reuse terms read and recorded in `config/sources.yaml` for every outside series shown.
 
 **Off on purpose until launch:** search listing (`noindex: true` in `config/page.yaml`) and scheduled updates (`update.yml` and `deploy.yml` are started by hand).
-
-**Soon:** refresh with the 23 December 2026 PCE release; recheck the 2027 release calendar.
 
 ## Open decisions
 

@@ -109,14 +109,15 @@ for (const name of wanted) {
         };
         const nov = await row("2026-11");
         assert.deepEqual(nov("cpi"), ["Nov 26", ""]);
-        assert.deepEqual(nov("core"), ["–", "latest Oct 26"]);
+        assert.deepEqual(nov("core"), ["Nov 26", ""]);
+        assert.deepEqual(nov("sf_cyclical"), ["–", "latest Oct 26"]); // until the San Francisco Fed publishes November
         assert.deepEqual(nov("gdp_price"), ["–", "latest Q3 2026"]);
         const sep = await row("2026-09");
         assert.deepEqual(sep("gdp_price"), ["Q3 2026", ""]);
         assert.deepEqual(sep("be5"), ["Sep 26", ""]);
         const dec = await row("2026-12");
         assert.deepEqual(dec("be5"), ["Dec 26", "to date"]);
-        assert.deepEqual(dec("cpi"), ["–", "latest Nov 26"]);
+        for (const id of ["cpi", "core"]) assert.deepEqual(dec(id), ["–", "latest Nov 26"]);
         const gap = await row("2025-10");
         assert.deepEqual(gap("cpi"), ["–", ""]);
         assert.deepEqual(gap("core"), ["Oct 25", ""]);

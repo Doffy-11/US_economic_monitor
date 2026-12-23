@@ -7,6 +7,7 @@ import { catalog } from "../src/lib/builder-data.js";
 import { bankFile } from "../src/lib/contributions-bank.js";
 import { measures } from "../src/lib/measures-data.js";
 import { readJson } from "../src/lib/data.js";
+import { month, shift } from "../src/lib/format.js";
 import * as expect from "../src/lib/expect-view.js";
 import * as parts from "../src/lib/parts-view.js";
 import { segments } from "../src/lib/stack-chart.js";
@@ -134,6 +135,11 @@ test("the San Francisco Fed's splits: the gap the page states covers every month
   const rows = parts.rows(bank, s);
   assert.match(parts.startText(rows, rows, s), /^The line of core PCE starts in Jan 2008/);
   assert.equal(parts.startText(rows.slice(-12), rows, s), "");
+  // bars that end before BEA's latest month say so, and the line stops with them
+  const last = rows.at(-1).month;
+  assert.ok(rows.at(-1).values.every((v) => v !== null) && rows.at(-1).whole !== null);
+  assert.match(parts.endText(rows, s, shift(last, 1)), new RegExp(`end in ${month(last)}; BEA has published core PCE to ${month(shift(last, 1))}`));
+  assert.equal(parts.endText(rows, s, last), "");
 });
 
 test("the links to Build a chart name series that it has, at rates they have", () => {

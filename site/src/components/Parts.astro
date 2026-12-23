@@ -21,7 +21,7 @@ const span = (split) => {
 const from = Object.fromEntries(["supply", "cyclical"].map((k) => [k, bank.rows[view.bankIds(views(k)[0])[0]]]));
 const gap = (split) => view.largestGap(bank, views(split));
 const start = month(bank.months[bank.totals.core.findIndex((v) => v !== null)]);
-const payload = { base, series: file.series, unpublished: readJson("release.json").unpublished,
+const payload = { base, published: file.series.pce.yy.at(-1)[0], series: file.series, unpublished: readJson("release.json").unpublished,
   bounds: { supply: span("supply"), cyclical: span("cyclical") }, credit: { supply: from.supply.credit, cyclical: from.cyclical.credit } };
 const got = (r) => (r.retrieved ? ` Retrieved ${day(r.retrieved)}${r.stale ? "; the latest update could not be read" : ""}.` : "");
 const shown = view.DEFAULTS;

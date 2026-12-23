@@ -112,6 +112,12 @@ export function startText(shown, all, s) {
   return start && shown.some((r) => r.whole === null && r.month < start) ? `The line of ${inText(s)} starts in ${month(start)}, the first month in this site's data.` : "";
 }
 
+/** Where the Bank's parts end before the published rate: the chart stops with its bars. */
+export function endText(all, s, published) {
+  const last = all.at(-1)?.month;
+  return s.split !== "goods" && last < published ? `The San Francisco Fed's series end in ${month(last)}; BEA has published ${inText(s)} to ${month(published)}.` : "";
+}
+
 /** The largest gap, in any month, between a split's parts and the published rate, rounded up to
  * a tenth of a percentage point: "0.1". */
 export const largestGap = (file, views) => (Math.ceil(Math.max(...views.flatMap((s) => rows(file, s).map((r) => Math.abs(r.gap ?? 0)))) * 10) / 10).toFixed(1);

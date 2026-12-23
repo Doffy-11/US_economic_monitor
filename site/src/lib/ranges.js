@@ -99,9 +99,8 @@ export function dates(id, name, draw, bounds) {
   const redraw = () => {
     const { first, last } = bounds();
     const shown = span(value, first, last);
-    // an older link ending at the latest month is rewritten as "latest", so it moves forward; other
-    // months are kept as asked, for a view whose data go further back
-    if (!shown.preset && shown.to === last) value = `${valid(value) && value.includes("_") ? value.slice(0, 7) : shown.from}_latest`;
+    // the address gets the months shown (one that ends at the latest month says "latest", so it moves
+    // forward); the months asked for are kept, for a view whose data start earlier or end later
     url.set(name, shown.id, DEFAULT_RANGE);
     show(shown);
     draw(shown);
