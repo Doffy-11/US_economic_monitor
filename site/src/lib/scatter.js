@@ -9,10 +9,32 @@ export function drawScatter(rows, o) {
   const last = full.at(-1);
   const span = (k) => { const v = full.map((r) => r[k]); const [a, b] = [Math.min(...v), Math.max(...v)]; const pad = (b - a || 1) * 0.08; return [a - pad, b + pad]; };
   const tick = (d) => rate(d, 1);
-  const right = (r) => r.x > (span("x")[0] + span("x")[1]) / 2;
-  const name = (r, dy) => Plot.text([r], { x: "x", y: "y", text: (d) => month(d.month), textAnchor: right(r) ? "end" : "start", dx: right(r) ? -9 : 9, dy, fill: "var(--ink)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4, fontWeight: r === last ? 600 : 400 });
+  const [top, bottom, left, side] = [28, 44, 40, 14];
+  const spot = (r) => { const [x, y] = [span("x"), span("y")]; return [left + ((r.x - x[0]) / (x[1] - x[0])) * (o.width - left - side), 420 - bottom - ((r.y - y[0]) / (y[1] - y[0])) * (420 - top - bottom)]; };
+  // the line and its dots, as points a few pixels apart: a name goes where it covers the fewest
+  const ink = rows.flatMap((r, i) => {
+    const next = rows[i + 1];
+    if (r.x === null || r.y === null) return [];
+    if (!next || next.x === null || next.y === null) return [spot(r)];
+    const [[ax, ay], [bx, by]] = [spot(r), spot(next)];
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 4));
+    return Array.from({ length: n }, (_, k) => [ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]);
+  });
+  const taken = [];
+  const name = (r) => {
+    const [cx, cy] = spot(r);
+    const [w, h] = [month(r.month).length * 7.2, 16];
+    const places = [12, 22, 36].flatMap((gap) => [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]].map(([a, b]) => [cx + a * (gap + w / 2), cy + b * (gap + h / 2)]));
+    const cost = ([x, y]) => ink.filter(([px, py]) => Math.abs(px - x) < w / 2 + 3 && Math.abs(py - y) < h / 2 + 3).length
+      + (x - w / 2 < left || x + w / 2 > o.width - side || y - h / 2 < top - 8 || y + h / 2 > 420 - bottom ? 1e4 : 0)
+      + (taken.some(([a, b, tw]) => Math.abs(a - x) < (tw + w) / 2 + 4 && Math.abs(b - y) < h + 4) ? 1e4 : 0);
+    const [x, y] = places.reduce((best, p) => (cost(p) < cost(best) ? p : best));
+    taken.push([x, y, w]);
+    return Plot.text([r], { x: "x", y: "y", text: (d) => month(d.month), textAnchor: "middle", dx: x - cx, dy: y - cy, fill: "var(--ink)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4, fontWeight: r === last ? 600 : 400 });
+  };
+  const names = [name(last), ...(full.length > 1 ? [name(full[0])] : [])]; // the latest month chooses first
   return Plot.plot({
-    width: o.width, height: 420, marginLeft: 40, marginRight: 14, marginTop: 28, marginBottom: 44, style: fig.chartStyle, ariaLabel: o.label,
+    width: o.width, height: 420, marginLeft: left, marginRight: side, marginTop: top, marginBottom: bottom, style: fig.chartStyle, ariaLabel: o.label,
     x: { domain: span("x"), label: null }, y: { domain: span("y"), label: null },
     marks: [
       Plot.gridY({ ticks: 5, stroke: "var(--grid)", strokeOpacity: 1 }), Plot.gridX({ ticks: 6, stroke: "var(--grid)", strokeOpacity: 1 }),
@@ -23,7 +45,7 @@ export function drawScatter(rows, o) {
       Plot.line(rows, { x: (r) => r.x ?? NaN, y: (r) => r.y ?? NaN, stroke: "var(--s1)", strokeWidth: 1, strokeOpacity: 0.55 }),
       Plot.dot(full, { x: "x", y: "y", r: 3, fill: "var(--s1)", stroke: "var(--surface)", strokeWidth: 0.75 }),
       Plot.dot([last], { x: "x", y: "y", r: 6, fill: "var(--s2)", stroke: "var(--surface)", strokeWidth: 1.5 }),
-      full.length > 1 ? name(full[0], 0) : null, name(last, -10),
+      ...names,
     ],
   });
 }

@@ -5,7 +5,7 @@
 /** The settings of each page: name in the address, choices, default, and when a menu is in view. */
 export const PAGES = {
   labor: {
-    show: { name: "labor-show", label: "Show", options: { jobs: "Jobs added", rate: "Unemployment rate" }, fallback: "jobs" },
+    show: { name: "labor-show", label: "Show", options: { jobs: "Jobs added", rate: "Unemployment rate", wages: "Wage measures" }, fallback: "jobs" },
     range: { name: "labor-range", label: "Dates" },
   },
   unemployment: {
@@ -19,6 +19,21 @@ export const PAGES = {
     range: { name: "openings-range", label: "Dates" },
   },
 };
+PAGES.wages = {
+  show: { name: "wages-show", label: "Show", options: { main: "Main wage measures", hourly: "Average hourly earnings", eci: "Employment cost index", tracker: "Atlanta Fed tracker", posted: "Posted wages", real: "Real earnings", weekly: "Weekly earnings by position", costs: "Labor costs" }, fallback: "main" },
+  who: { name: "wages-who", label: "Workers", fallback: "all", when: (s) => s.show === "hourly",
+    options: { all: "All private, and nonsupervisory", goods_producing: "Goods-producing", mining_and_logging: "Mining and logging", construction: "Construction", manufacturing: "Manufacturing", trade_transportation_and_utilities: "Trade, transportation and utilities", information: "Information", financial_activities: "Financial activities", professional_and_business_services: "Professional and business services", private_education_and_health_services: "Private education and health services", leisure_and_hospitality: "Leisure and hospitality", other_services: "Other services" } },
+  rate: { name: "wages-rate", label: "Rate", options: { yy: "y/y", "6m": "6m ann.", "3m": "3m ann.", mm: "m/m" }, fallback: "yy", when: (s) => s.show === "hourly" },
+  employer: { name: "wages-for", label: "Employers", options: { private_industry: "Private industry", civilian_workers: "Civilian workers", state_and_local_government: "State and local government" }, fallback: "private_industry", when: (s) => s.show === "eci" },
+  cut: { name: "wages-cut", label: "Group", fallback: "job", when: (s) => s.show === "tracker",
+    options: { job: "Job stayers and switchers", age: "Age", education: "Education", sex: "Men and women", race: "Race", occupation: "Occupation", industry: "Industry", division: "Census division", level: "Wage level", hourly: "Paid hourly or not", time: "Full or part time", metro: "Metropolitan or not" } },
+  category: { name: "wages-category", label: "Jobs", fallback: "overall", when: (s) => s.show === "posted",
+    options: { overall: "All jobs", administrative_assistance: "Administrative assistance", childcare: "Childcare", cleaning_sanitation: "Cleaning and sanitation", community_social_service: "Community and social service", construction: "Construction", customer_service: "Customer service", dental: "Dental", education_instruction: "Education and instruction", food_preparation_service: "Food preparation and service", installation_maintenance: "Installation and maintenance", loading_stocking: "Loading and stocking", management: "Management", medical_technician: "Medical technician", nursing: "Nursing", personal_care_home_health: "Personal care and home health", production_manufacturing: "Production and manufacturing", retail: "Retail", security_public_safety: "Security and public safety", therapy: "Therapy" } },
+  range: { name: "wages-range", label: "Dates" },
+};
+/** The lines of a view with more than MOST_LINES: the reader picks which. Kept in the address. */
+export const MOST_LINES = 5;
+export const PICK = "wages-lines";
 export const settingsOf = (page) => Object.entries(PAGES[page]).filter(([k]) => k !== "range");
 export const defaults = (page) => Object.fromEntries(settingsOf(page).map(([k, s]) => [k, s.fallback]));
 
@@ -38,11 +53,71 @@ const FLOWS = {
   stay: { of: "people in each state a month earlier", lines: [val("flow_employed_to_employed", "Still employed"), val("flow_unemployed_to_unemployed", "Still unemployed"), val("flow_not_in_the_labor_force_to_not_in_the_labor_force", "Still not in labor force")] },
 };
 
+/* ---- Wages and labor costs ---- */
+
+const yy = (id, name) => [id, "yy", name];
+/** The Atlanta Fed's cuts: [title, lines]. Job stayers and switchers are 3-month averages, the others 12-month ones. */
+const CUTS = {
+  job: ["job stayers and job switchers", [["job_stayer", "Job stayers"], ["job_switcher", "Job switchers"]]],
+  age: ["age", [["age_16_24", "Ages 16 to 24"], ["age_25_54", "Ages 25 to 54"], ["age_55_and_over", "Ages 55 and over"]]],
+  education: ["education", [["high_school_or_less", "High school or less"], ["associate_s_degree", "Associate’s degree"], ["bachelor_s_degree_or_higher", "Bachelor’s or higher"]]],
+  sex: ["sex", [["male", "Men"], ["female", "Women"]]],
+  race: ["race", [["white", "White"], ["nonwhite", "Nonwhite"]]],
+  occupation: ["occupation", [["professional_and_management_occupations", "Professional, managers"], ["service_occupations", "Services"], ["office_production_transportation_installation_construction_and_sales_occupations_optics", "Office, production, sales"]]],
+  industry: ["industry", [["construction_and_mining", "Construction, mining"], ["education_and_health", "Education, health"], ["finance_and_business_services", "Finance, business"], ["leisure_hospitality_and_other_services", "Leisure, other services"], ["manufacturing", "Manufacturing"], ["public_administration", "Public administration"], ["trade_and_transportation", "Trade, transportation"]]],
+  division: ["census division", ["New England", "Middle Atlantic", "East North Central", "West North Central", "South Atlantic", "East South Central", "West South Central", "Mountain", "Pacific"].map((n) => [n.toLowerCase().replaceAll(" ", "_"), n])],
+  level: ["wage level", [["lowest_quarter_of_wages", "Lowest quarter"], ["second_quarter_of_wages", "Second quarter"], ["third_quarter_of_wages", "Third quarter"], ["highest_quarter_of_wages", "Highest quarter"]]],
+  hourly: ["how people are paid", [["paid_hourly", "Paid hourly"], ["not_paid_hourly", "Not paid hourly"]]],
+  time: ["full-time and part-time work", [["usually_full_time", "Full time"], ["usually_part_time", "Part time"]]],
+  metro: ["place", [["metropolitan_areas", "Metropolitan"], ["outside_metropolitan_areas", "Not metropolitan"]]],
+};
+const TRACKER = "The Atlanta Fed follows the same people from one year to the next, in the household survey.";
+const TRACKER_GAP = "October 2025 and October 2026 have no value: the household survey was not taken in October 2025, and each value compares a month with the one a year before.";
+
+function wages(s) {
+  const base = { kind: "lines", scale: "pct", unit: "Percent change from a year earlier" };
+  if (s.show === "hourly") {
+    const all = s.who === "all";
+    const rate = PAGES.wages.rate.options[s.rate];
+    return { ...base, id: `hourly-earnings-${s.who.replaceAll("_", "-")}-${s.rate}`, scale: s.rate === "mm" ? "mm" : "pct", title: `Average hourly earnings${all ? "" : `, ${PAGES.wages.who.options[s.who].toLowerCase()}`}: ${rate}`,
+      unit: { yy: base.unit, "6m": "Percent change over 6 months, annualized", "3m": "Percent change over 3 months, annualized", mm: "Percent change from the month before, not annualized" }[s.rate],
+      lines: all ? [["ahe_total_private", s.rate, "All private employees"], ["ahe_production_and_nonsupervisory_employees", s.rate, "Nonsupervisory"]] : [[`ahe_${s.who}`, s.rate, PAGES.wages.who.options[s.who]]],
+      note: `Pay per hour of private employees, from the survey of employers. The average changes with the mix of jobs as well as with pay: it rises when low-paid jobs are lost.${all ? " Production and nonsupervisory employees are about four in five private employees, without managers." : ""} The survey was taken in October 2025, so no month is missing.` };
+  }
+  if (s.show === "eci") {
+    const who = PAGES.wages.employer.options[s.employer];
+    return { ...base, id: `employment-cost-index-${s.employer.replaceAll("_", "-")}`, title: `Employment cost index, ${who[0].toLowerCase()}${who.slice(1)}: y/y`,
+      lines: [["total_compensation", "Total compensation"], ["wages_and_salaries", "Wages and salaries"], ["benefits", "Benefits"]].map(([id, n]) => yy(`eci_${id}_${s.employer}`, n)),
+      note: `What employers pay for an hour of work, with the mix of jobs held fixed.${s.employer === "civilian_workers" ? " Civilian workers are those of private industry and of state and local government." : ""} One value a quarter, for March, June, September and December, not seasonally adjusted. No quarter is missing.` };
+  }
+  if (s.show === "tracker") {
+    const [by, list] = CUTS[s.cut];
+    const lines = list.map(([id, n]) => val(`${s.cut === "job" ? "wgt" : "wgt12"}_${id}`, n));
+    return { ...base, id: `atlanta-fed-wage-growth-${s.cut}`, title: `Atlanta Fed Wage Growth Tracker, by ${by}`, unit: `Median percent change in hourly pay from a year earlier, ${s.cut === "job" ? "3-month" : "12-month"} average`, lines, choose: lines.length > MOST_LINES,
+      note: `${TRACKER} ${{ job: "Job switchers changed occupation or industry in the year, or employer or duties in the last three months. ", occupation: "Office, production, sales also holds transportation, installation and construction jobs. ", level: "The quarters are by a person’s average wage over the two months compared. " }[s.cut] ?? ""}${TRACKER_GAP}` };
+  }
+  if (s.show === "posted") {
+    const name = PAGES.wages.category.options[s.category];
+    return { ...base, id: `posted-wages-${s.category.replaceAll("_", "-")}`, title: `Posted wages, ${name.toLowerCase()}`, lines: [val(`indeed_${s.category}_3_month_average`, "3-month average"), val(`indeed_${s.category}_monthly`, "Monthly")],
+      note: "Wages in US job ads on Indeed, for the same job titles a year apart: pay offered to new workers, not pay received. Not seasonally adjusted. It starts in 2019; no month is missing. Data: Indeed Hiring Lab, CC BY 4.0." };
+  }
+  if (s.show === "real") return { ...base, id: "real-earnings", title: "Real average earnings, all private employees: y/y", lines: [yy("real_hourly_all_private_employees", "Hourly"), yy("real_weekly_all_private_employees", "Weekly")],
+    note: "Average earnings of private employees after inflation, by the CPI. Weekly earnings also change with the hours worked. The CPI for October 2025 was never published, so that month and October 2026, which compares with it, have no value." };
+  if (s.show === "weekly") return { ...base, id: "weekly-earnings-by-position", title: "Usual weekly earnings, from the 10th to the 90th percentile: y/y", lines: [["uwe_10th_percentile", "10th"], ["uwe_25th_percentile", "25th"], ["uwe_median_nominal", "50th (median)"], ["uwe_75th_percentile", "75th"], ["uwe_90th_percentile", "90th"]].map(([id, n]) => yy(id, n)),
+    note: "Full-time wage and salary workers, from the household survey. At the 10th percentile, 10 percent earn less. One value a quarter, not seasonally adjusted. The last quarter of 2025 was not produced, as October 2025 was not surveyed; the change over the year to the last quarter of 2026 will be missing too." };
+  if (s.show === "costs") return { ...base, id: "labor-costs", title: "Labor costs, nonfarm business: y/y", lines: [yy("cost_hourly_compensation_nonfarm_business", "Hourly compensation"), yy("cost_real_hourly_compensation_nonfarm_business", "Real compensation"), yy("cost_unit_labor_costs_nonfarm_business", "Unit labor costs")],
+    note: "Hourly compensation is all pay and benefits per hour worked, of employees and the self-employed. Real compensation is after inflation, by the CPI. Unit labor costs are hourly compensation divided by output per hour. One value a quarter; no quarter is missing." };
+  return { ...base, id: "wage-measures", title: "Four measures of wage growth, y/y", lines: [yy("ahe_total_private", "Hourly earnings"), yy("eci_wages_and_salaries_private_industry", "Cost index, wages"), val("wgt_overall", "Atlanta Fed, median"), val("indeed_overall_3_month_average", "Indeed, job ads")],
+    note: `Hourly earnings: private employees; they change with the mix of jobs. Employment cost index: wages in private industry, with the mix of jobs fixed, one value a quarter (dots). Atlanta Fed: the same people a year apart, 3-month average. Indeed: wages in job ads, 3-month average. ${TRACKER_GAP}` };
+}
+
 /** The view chosen: {id, title, unit, kind ("lines", "bars", "scatter"), lines, note, reference}. */
 export function chart(page, s) {
+  if (page === "wages") return wages(s);
+  if (page === "labor" && s.show === "wages") return wages({ show: "main" });
   if (page === "labor" && s.show === "jobs") {
     return { id: "jobs-added", title: "Payroll jobs, total nonfarm: change from the month before", unit: "Thousands of jobs", kind: "bars", scale: "jobs",
-      lines: [["jobs_total_nonfarm", "val", "1-month change"]], line: ["jobs_total_nonfarm", "a3", "3-month average"],
+      lines: [["jobs_total_nonfarm", "val", "Added in the month"]], line: ["jobs_total_nonfarm", "a3", "Average per month, 3 months"],
       note: "The survey of employers. The first two estimates of each month are revised in the two months after." };
   }
   if (page === "openings") {
@@ -77,20 +152,25 @@ export function chart(page, s) {
 /** Every combination of a page's settings, for the tests and the page's sources. */
 export function everyView(page) {
   const { show, ...more } = PAGES[page];
-  const [key, extra] = Object.entries(more).find(([k]) => k !== "range") ?? [];
-  return Object.keys(show.options).flatMap((v) => (extra?.when({ show: v }) ? Object.keys(extra.options).map((x) => ({ show: v, [key]: x })) : [{ ...defaults(page), show: v }]));
+  const extras = Object.entries(more).filter(([, x]) => x.when);
+  return Object.keys(show.options).flatMap((v) => extras.filter(([, x]) => x.when({ show: v }))
+    .reduce((list, [key, x]) => list.flatMap((s) => Object.keys(x.options).map((o) => ({ ...s, [key]: o }))), [{ ...defaults(page), show: v }]));
 }
 /** The series a view reads: [[id, key]]. */
 export const seriesOf = (c) => [...c.lines, ...(c.line ? [c.line] : [])];
 
 /* ---- The tables of the latest figures ---- */
 
-/** [measure, page, the setting that opens its chart] of the figures shown on the Overview and the home page. */
+/** [series, name, how Build a chart shows it] of the figures on the Overview. */
 export const MAIN = [
-  ["jobs_total_nonfarm", "Jobs added, thousands", "labor", ""],
-  [U3, "Unemployment rate, %", "unemployment", ""],
-  ["lfpr_total", "Participation rate, %", "unemployment", "?people-show=participation"],
-  ["jolts_openings_per_unemployed_person", "Openings per unemployed person", "openings", "?openings-show=ratio"],
-  ["jolts_hires_rate", "Hires rate, %", "openings", "?openings-show=moves"],
-  ["jolts_quits_rate", "Quits rate, %", "openings", "?openings-show=moves"],
+  ["jobs_total_nonfarm", "Jobs added, thousands", "val"],
+  [U3, "Unemployment rate, %", "val"],
+  ["ahe_total_private", "Average hourly earnings, y/y, %", "yy"],
+  ["eci_wages_and_salaries_private_industry", "Employment cost index, private wages, y/y, %", "yy"],
+  ["lfpr_total", "Participation rate, %", "val"],
+  ["jolts_openings_per_unemployed_person", "Openings per unemployed person", "val"],
+  ["jolts_hires_rate", "Hires rate, %", "val"],
+  ["jolts_quits_rate", "Quits rate, %", "val"],
 ];
+/** Those of the home page. */
+export const HOME = ["jobs_total_nonfarm", U3, "ahe_total_private", "jolts_openings_per_unemployed_person"];

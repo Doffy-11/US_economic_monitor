@@ -36,8 +36,8 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
       <Toolbar id="alt-settings" selected={s} more={settings.average} controls={[
         { key: "view", label: "View", options: Object.entries(alt.VIEWS) },
         { label: "Search", search: "alt-find", placeholder: "Find a measure" },
-        { key: "sort", label: "Sort", options: [...Object.entries(alt.SORTS), ...Object.entries(alt.RATES).map(([k, l]) => [k, `${settings.sortWord} ${l}`])], kind: "select" },
-        { key: "mrate", label: "Rate", options: Object.entries(alt.MONTH_RATES) },
+        ...(settings.mixed ? [] : [{ key: "sort", label: "Sort", options: [...Object.entries(alt.SORTS), ...Object.entries(alt.RATES).map(([k, l]) => [k, `${settings.sortWord} ${l}`])], kind: "select" }]),
+        { key: "mrate", label: settings.mixed ? "Figure" : "Rate", options: Object.entries(alt.MONTH_RATES) },
         { key: "month", label: "Month", options: [["latest", "Latest for each"], ...monthOptions], kind: "select" },
         { key: "pfrom", label: "From", options: monthOptions, kind: "select" },
         { key: "pto", label: "To", options: monthOptions, kind: "select" },
@@ -49,20 +49,20 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
           </div>}
       </Toolbar>
       <figure class="main-figure">
-        <div class="title-line"><h3 id="alt-title">{settings.title}: {alt.COLUMNS}</h3>
+        <div class="title-line"><h3 id="alt-title">{settings.title}{settings.mixed ? "" : `: ${alt.COLUMNS}`}</h3>
           <p class="table-tools"><button type="button" class="link" id="alt-open-all">Open all</button> · <button type="button" class="link" id="alt-close-all">Close all</button></p>
         </div>
-        <p class="subtitle" id="alt-subtitle">{settings.subtitle ?? `Percent, ${month(file.as_of)}.`} Choose a column heading to sort by it.</p>
+        <p class="subtitle" id="alt-subtitle">{settings.mixed ? "Each measure at its latest month. Choose a column heading to sort its group." : `Percent, ${month(file.as_of)}. Choose a column heading to sort by it.`}</p>
         <p class="legend" id="alt-legend" hidden><span id="alt-shades"></span>{key.low.map((k) => <Fragment><span class="legend-item"><span class={`swatch tone-${k.tone}`}></span> {k.text}</span>{" "}</Fragment>)}<span class="legend-item"><span class="swatch tone-none"></span> {key.none}</span>{key.note && <span class="legend-note">{key.note}</span>}</p>
         <div class="scroll breakdown-scroll">
           <table class={`breakdown-table alt-table${settings.mixed ? " mixed" : ""}`} id="alt-table">
-            <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === settings.phones ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}<th scope="col" class="num when">Month</th></tr></thead>
+            <thead hidden={Boolean(settings.mixed)}><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === settings.phones ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}<th scope="col" class="num when">Month</th></tr></thead>
             <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
           </table>
         </div>
         <p class="table-note" id="alt-marks" hidden></p>
         <p class="table-note" id="alt-missing" hidden></p>
-        <p class="table-count"><span id="alt-count"></span> <button type="button" class="link" id="alt-grouped" hidden>Back to grouped order</button> <span class="actions"><button type="button" class="link" id="alt-copy">Copy link</button> · <button type="button" class="link" data-csv-view="alt-view">Download CSV</button></span></p>
+        <p class="table-count"><span id="alt-count"></span> <button type="button" class="link" id="alt-grouped" hidden>{settings.mixed ? "Back to the first order" : "Back to grouped order"}</button> <span class="actions"><button type="button" class="link" id="alt-copy">Copy link</button> · <button type="button" class="link" data-csv-view="alt-view">Download CSV</button></span></p>
         <p class="table-note" id="alt-nofile"><slot name="nofile" /></p>
 
         <slot name="own" />

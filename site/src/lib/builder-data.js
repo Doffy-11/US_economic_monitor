@@ -31,7 +31,7 @@ const HEADLINE = { pce: "Headline PCE", cpi: "Headline CPI" };
 const named = (name, section) => (!TAG[section] || name.includes(TAG[section]) || /Fed\)$/.test(name) ? name : `${name} (${TAG[section]})`);
 
 /* Labor market: each series by its unit, in the few ways it has (docs/METHODS.md) */
-const LABOR_UNITS = { jobs: "jobs", change: "jobs", percent: "level", ratio: "ratio", pp: "rule", index: "hours" };
+const LABOR_UNITS = { jobs: "jobs", change: "jobs", percent: "level", growth: "pct", ratio: "ratio", pp: "rule", index: "hours", wage: "pct" };
 function addLabor(catalog, files) {
   const { file, history } = laborMeasures();
   for (const g of file.groups) for (const r of g.rows) {
@@ -39,18 +39,20 @@ function addLabor(catalog, files) {
     const from = origin(r, file.publishers);
     const own = from.text.startsWith("Our calculation") || undefined;
     // the page's name for a way to be shown, and the column of the history that holds it
-    const ways = r.unit === "jobs" ? { val: ["1-month change", "d1"], a3: ["3-month average", "d3"], a12: ["12-month average", "d12"], lvl: ["Level", "lv"] }
-      : r.unit === "change" ? { val: ["1-month change", "d1"] }
-        : r.unit === "index" ? { yy: ["y/y", "d12"], "3m": [quarterly ? "q/q ann." : "3m ann.", "d3"], ...(quarterly ? {} : { mm: ["m/m", "d1"] }) }
-          : { val: [own ? "Level, our calculation" : "As published", "lv"] };
     const row = history.rows[r.id];
+    const points = r.unit === "ratio" ? "" : ", points";
+    const all = r.unit === "jobs" ? { val: ["Added in the month", "d1"], a3: ["Average per month, 3 months", "d3"], a12: ["Average per month, 12 months", "d12"], lvl: ["Level", "lv"] }
+      : r.unit === "change" ? { val: ["Added in the month", "d1"] }
+        : r.unit === "index" || r.unit === "wage" ? { yy: ["y/y", "d12"], "6m": ["6m ann.", "d6"], "3m": [quarterly ? "q/q ann." : "3m ann.", "d3"], mm: ["m/m", "d1"] }
+          : { val: [own ? "Level, our calculation" : "As published", "lv"], c1: [`Change in 1 month${points}`, "d1"], c3: [`Change in ${quarterly ? "1 quarter" : "3 months"}${points}`, "d3"], c12: [`Change in 12 months${points}`, "d12"] };
+    const ways = Object.fromEntries(Object.entries(all).filter(([, [, k]]) => row[k])); // only what the series has
     const columns = Object.values(ways).map(([, k]) => row[k]);
     const keep = history.months.map((_, i) => columns.some((c) => c[i] !== null));
     const [a, b] = [keep.indexOf(true), keep.lastIndexOf(true)];
     files[r.id] = { from: history.months[a], ...Object.fromEntries(Object.entries(ways).map(([key, [, k]]) => [key, row[k].slice(a, b + 1)])) };
     catalog.push({
       id: r.id, name: r.long, line: r.short ?? undefined, group: `Labor market: ${g.label}`, explain: r.explain, family: r.family, unit: LABOR_UNITS[r.unit], own,
-      digits: r.unit === "percent" ? 1 : 2, labels: Object.fromEntries(Object.entries(ways).map(([key, [label]]) => [key, label])),
+      digits: r.unit === "percent" || r.unit === "growth" ? 1 : r.unit === "wage" ? undefined : 2, labels: Object.fromEntries(Object.entries(ways).map(([key, [label]]) => [key, label])),
       rates: { ...Object.fromEntries([...MONTHLY, "qq", "idx", "val"].map((k) => [k, "not used for this series"])), ...Object.fromEntries(Object.keys(ways).map((k) => [k, null])) },
       gaps: Object.keys(r.gaps ?? {}).length ? r.gaps : undefined, published: quarterly ? "quarterly" : undefined, first: history.months[a], last: history.months[b],
       source: r.source, origin: from.text, anchor: from.anchor, credit: r.credit, retrieved: r.credit ? r.retrieved : undefined, stale: r.status === "stale" || undefined, page: r.page,

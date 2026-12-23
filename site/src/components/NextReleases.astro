@@ -5,8 +5,8 @@ import { readJson } from "../lib/data.js";
 import { day, month } from "../lib/format.js";
 
 const { monitors } = Astro.props;
-const all = { inflation: [readJson("release.json").next, [["cpi", "CPI"], ["pce", "PCE"]]], labor: [measures().release.next, [["jobs", "Jobs report"], ["jolts", "Job openings (JOLTS)"], ["productivity", "Productivity and hours"]]] };
-const rows = monitors.flatMap((m) => all[m][1].map(([k, name]) => ({ name, next: all[m][0][k], quarterly: k === "productivity" })))
+const all = { inflation: [readJson("release.json").next, [["cpi", "CPI"], ["pce", "PCE"]]], labor: [measures().release.next, [["jobs", "Jobs report"], ["jolts", "Job openings (JOLTS)"], ["productivity", "Productivity and labor costs"], ["eci", "Employment cost index"], ["weekly", "Usual weekly earnings"], ["real_earnings", "Real earnings"]]] };
+const rows = monitors.flatMap((m) => all[m][1].map(([k, name]) => ({ name, next: all[m][0][k], quarterly: ["productivity", "eci", "weekly"].includes(k) })))
   .sort((a, b) => (a.next?.date ?? "9").localeCompare(b.next?.date ?? "9"));
 const period = (r) => (r.quarterly ? `Q${Number(r.next.reference.slice(5)) / 3} ${r.next.reference.slice(0, 4)}` : month(r.next.reference));
 ---

@@ -46,7 +46,7 @@ export function drawStack(rows, o) {
           return g;
         },
       ] : []),
-      ...fig.unpublished(o.gaps ?? {}, (m) => m >= data[0].month && m <= data.at(-1).month, (k) => new Date(`${k}-15T00:00:00Z`), month),
+      ...fig.unpublished(o.gaps ?? {}, (m) => m >= data[0].month && m <= data.at(-1).month, (k) => new Date(`${k}-15T00:00:00Z`), month, [data[0].date, data.at(-1).date]),
     ],
   });
   return { figure, rows: data };

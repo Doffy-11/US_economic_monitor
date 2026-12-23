@@ -8,7 +8,7 @@ import * as builder from "../src/lib/builder-view.js";
 import { COMPARE } from "../src/lib/compare-settings.js";
 import { shift, whole } from "../src/lib/format.js";
 import { measures } from "../src/lib/labor-data.js";
-import { cell, mainOf, reason } from "../src/lib/labor-format.js";
+import { HEADS, cell, figureOf, fileName, headsOf, mainOf, reason } from "../src/lib/labor-format.js";
 import * as view from "../src/lib/labor-view.js";
 import { colorer } from "../src/lib/tones.js";
 
@@ -16,7 +16,9 @@ const { file, history } = measures();
 const alt = compareView(COMPARE.labor);
 const rows = alt.rows(file);
 const entries = new Map(catalog().filter((e) => e.labels).map((e) => [e.id, e]));
-const COLUMNS = { jobs: { val: "d1", a3: "d3", a12: "d12", lvl: "lv" }, change: { val: "d1" }, index: { mm: "d1", "3m": "d3", yy: "d12" } };
+const PERCENT = { mm: "d1", "3m": "d3", "6m": "d6", yy: "d12" };
+const COLUMNS = { jobs: { val: "d1", a3: "d3", a12: "d12", lvl: "lv" }, change: { val: "d1" }, index: PERCENT, wage: PERCENT };
+const RATE = { val: "lv", c1: "d1", c3: "d3", c12: "d12" };
 
 test("Build a chart draws every labor series exactly as the pipeline has it", () => {
   assert.equal(entries.size, rows.length);
@@ -26,12 +28,17 @@ test("Build a chart draws every labor series exactly as the pipeline has it", ()
     for (const { key, why } of builder.options(e, "m")) {
       assert.equal(why, null);
       const got = new Map(builder.points(e, files()[r.id], key, "m").map((p) => [p.month, p.value]));
-      history.rows[r.id][(COLUMNS[r.unit] ?? { val: "lv" })[key]].forEach((v, i) => {
+      history.rows[r.id][(COLUMNS[r.unit] ?? RATE)[key]].forEach((v, i) => {
         assert.equal(got.get(history.months[i]) ?? null, v, `${r.id} ${key} ${history.months[i]}`);
         if (v !== null) compared++;
       });
     }
-    assert.ok(!["pct", "mm"].includes(builder.unitOf(e, builder.firstRate(e))), `${r.id}: never on a chart with the 2% line`);
+    // pay and labor costs share the chart of inflation; nothing else does, and alone they have no 2% line
+    const key = builder.firstRate(e);
+    const unit = builder.unitOf(e, key);
+    assert.equal(unit === "pct", ["wage", "growth"].includes(r.unit), r.id);
+    if (unit === "pct") assert.equal(builder.reference("pct", { goal: 2 }, [{ entry: e, rate: key }]), null);
+    assert.equal(Object.keys(e.labels).length, Object.keys(history.rows[r.id]).length, `${r.id}: only the rates it has`);
   }
   assert.ok(compared > 30000, String(compared));
 });
@@ -40,19 +47,22 @@ test("units: jobs, percentages and ratios are never on one chart", () => {
   const line = (id, rate = "val") => ({ entry: entries.get(id), rate, unit: builder.unitOf(entries.get(id), rate), rateLabel: "" });
   const made = builder.charts([line("jobs_total_nonfarm"), line("jobs_total_nonfarm", "lvl"), line("unemployment_u_6"), line("jolts_openings_per_unemployed_person"), line("own_sahm_rule_on_current_data")]);
   assert.deepEqual(made.map((c) => c.unit), ["jobs", "joblevel", "level", "ratio", "rule"]);
+  const both = builder.charts([line("ahe_total_private", "yy"), { entry: { name: "Core PCE", unit: "pct" }, rate: "yy", unit: "pct", rateLabel: "y/y" }, line("wgt_overall"), line("wgt_overall", "c12")]);
+  assert.deepEqual(both.map((c) => [c.unit, c.lines.length]), [["pct", 3], ["pts", 1]]);
+  assert.equal(builder.reference("pct", { goal: 2 }, both[0].lines).value, 2);
 });
 
 test("changes agree with the levels, and no value uses October 2025's household survey", () => {
-  for (const r of rows.filter((x) => ["jobs", "percent", "ratio", "pp"].includes(x.unit))) {
+  for (const r of rows.filter((x) => ["jobs", "percent", "growth", "ratio", "pp"].includes(x.unit))) {
     const h = history.rows[r.id];
     history.months.forEach((m, i) => {
       for (const [k, back] of [["d1", 1], ["d3", 3], ["d12", 12]]) {
-        if (h[k][i] === null || (r.frequency === "quarterly" && back === 1)) continue;
+        if ((h[k]?.[i] ?? null) === null || (r.frequency === "quarterly" && back === 1)) continue;
         const before = h.lv[history.months.indexOf(shift(m, -back))];
         if (before === undefined) continue; // before the first month shown
         assert.ok(Math.abs(h[k][i] - (h.lv[i] - before) / (r.unit === "jobs" ? back : 1)) < 1e-6, `${r.id} ${k} ${m}`);
       }
-      if (r.gaps[m]) assert.ok(["lv", "d1", "d3", "d12"].every((k) => h[k][i] === null), `${r.id} ${m}`);
+      if (r.gaps[m]) assert.ok(["lv", "d1", "d3", "d12"].every((k) => (h[k]?.[i] ?? null) === null), `${r.id} ${m}`);
     });
   }
   const u = rows.find((r) => r.id === "unemployment_unemployment_rate_u_3");
@@ -82,20 +92,45 @@ test("how numbers are written, and what sorts first", () => {
   assert.equal(cell(by("unemployment_u_6"), 7.5, "main"), "7.5");
   assert.equal(cell(by("unemployment_u_6"), -0.4, "d1"), "−0.4");
   assert.equal(mainOf(by("jolts_quits_rate")), "lv");
-  const sorted = alt.sorted(file, "d1", rows);
-  const units = sorted.map((r) => ({ jobs: 1, change: 1, percent: 2 }[r.unit] ?? 3));
-  assert.deepEqual(units, [...units].sort());
+  assert.equal(mainOf(by("ahe_total_private")), "d12");
+  assert.equal(cell(by("ahe_total_private"), 0.21, "d1"), "0.21");
+  assert.equal(cell(by("wgt_overall"), 3.9, "main"), "3.9");
+});
+
+test("each group has one unit, its own headings and is sorted alone", () => {
+  for (const g of file.groups) {
+    assert.equal(new Set(g.rows.map((r) => headsOf(r))).size, 1, g.label);
+    assert.equal(headsOf(g.rows[0]), HEADS[g.heads], g.label);
+    assert.equal(new Set(g.rows.map((r) => figureOf(r, "main"))).size, 1, g.label);
+    assert.equal(HEADS[g.heads].columns.length, 4, "columns line up");
+  }
+  const jobs = rows.find((r) => r.id === "jobs_total_nonfarm");
+  assert.equal(figureOf(jobs, "main"), "added in the month, thousands");
+  assert.equal(fileName(rows.find((r) => r.id === "unemployment_u_6"), "d12"), "change in 12 months, points");
+  assert.equal(fileName(rows.find((r) => r.id === "eci_benefits_private_industry"), "d3"), "q/q ann., percent");
+  const open = alt.everythingOpen(file);
+  const lines = alt.layout(file, rows, open, false, alt.tree("jobs.d12")).filter((l) => l.kind === "row");
+  assert.equal(lines.length, rows.length);
+  const sorted = lines.filter((l) => l.row.group === "jobs").map((l) => l.row.rate.d12);
+  assert.deepEqual(sorted, [...sorted].sort((a, b) => b - a));
+  const plain = alt.layout(file, rows, open, false, alt.tree("groups")).filter((l) => l.kind === "row");
+  assert.deepEqual(plain.map((l) => l.id), rows.map((r) => r.id)); // the order of the tree
+  assert.deepEqual(plain.slice(0, 6).map((l) => l.level), [1, 2, 3, 3, 3, 4]); // nonfarm, private, mining, construction, manufacturing, durable
+  assert.deepEqual(lines.filter((l) => l.row.group !== "jobs").map((l) => l.id), plain.filter((l) => l.row.group !== "jobs").map((l) => l.id));
+  const got = alt.table(file, plain.map((l) => l.row), {});
+  assert.ok(["level, thousands", "change in 1 month, points", "m/m, percent", "q/q ann., percent", "y/y, percent", "ratio"].every((c) => got.columns.includes(c)), String(got.columns));
 });
 
 test("every view of the pages has its series, and colors need ten years of history", () => {
   for (const page of Object.keys(view.PAGES)) for (const s of view.everyView(page)) {
     const c = view.chart(page, s);
+    assert.ok(c.lines.length <= view.MOST_LINES || c.choose || page !== "wages", c.id);
     assert.ok(c.title && c.note && c.unit, c.id);
     for (const [id, key] of view.seriesOf(c)) assert.equal(entries.get(id)?.rates[key], null, `${c.id}: ${id}`);
     assert.equal(Boolean(c.reference), c.id === "unemployment-rate", c.id);
   }
   const color = colorer(COMPARE.labor, file, alt.ready(file, history), "main");
-  for (const r of rows) assert.ok(color.has(r), r.id);
+  for (const r of rows) assert.equal(color.has(r), r.publisher !== "indeed", r.id); // Indeed starts in 2019
 });
 
 test("the panel's line breaks at a month never published, and a quarterly line does not", () => {

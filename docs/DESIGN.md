@@ -102,9 +102,9 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
 
 ## Charts (`lib/figure.js`)
 
-- Light horizontal gridlines, tick labels, a thin baseline, no vertical axis line. Units are in
+- Light horizontal gridlines, their numbers in the left margin, a thin baseline, no vertical axis line. Units are in
   the subtitle, not on the axis.
-- Lines are named at their ends, never in a legend box; by letter on phones in Build a chart.
+- Lines are named at their ends, never in a legend box; on phones, by letter with a list above, in Build a chart and where names are long.
   Stacked bars, whose parts have no line ends, have a one-line legend above.
 - Color and line style go together, so every chart also reads in grayscale. Up to five series on
   a page's own chart, eight in Build a chart, where names at the line ends are short and unique
@@ -113,7 +113,7 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
   inflation only.
 - A level far from zero, such as a participation rate, has its own scale (`scale` in `lib/format.js`); changes always show zero.
 - One series against another (`lib/scatter.js`): a dot a month, joined in order, the latest in orange and named.
-- A month with no neighbor is a dot; a month never published is named on the chart.
+- A month with no neighbor is a dot; a line breaks at a month never published, which is named on the chart.
 - Panels of the same measure share a scale; different measures have their own. Different units go
   in separate charts, one above the other.
 - Scenarios sit on light shading, labeled "Scenarios". In What moved, a filled dot draws the eye
@@ -147,8 +147,10 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
   key rows (`key_rows` in `config/categories.yaml`) under its heading, open or closed. A heading with nothing
   more to show has no arrow. "Open all" and "Close all" sit on the title line.
 - **Compare tables** share one component (`CompareTable.astro`). Columns, rates, colors and words of each
-  monitor are in `lib/compare-settings.js`; groups and key rows come with the data. Rows of different units
-  (`lib/labor-format.js`) carry their unit beside the level, and beside the name in By month.
+  monitor are in `lib/compare-settings.js`; groups and key rows come with the data. 
+- **A table whose groups have different units gives each group its own column headings**, in its heading row, with the unit once in the
+  heading and not on the rows (`HEADS` in `lib/labor-format.js`). Columns line up down the page, the headings of the group in view stay at the top, phones use
+  short ones, and sorting works inside a group. A table whose rows share one meaning keeps one heading row.
 - **Panels** say "Published by …" or "Our calculation", linked to Methods. The breadcrumb is a row
   of buttons.
 - **States:** "Loading …", "No published value in this period", "Could not load …" with Retry, after a

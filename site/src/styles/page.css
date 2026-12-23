@@ -442,6 +442,7 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .page-links { list-style: none; margin: var(--s-1) 0 0; padding: 0; font-size: var(--t-small); }
 .page-links.not-found { margin-top: var(--s-4); max-width: var(--measure); }
 .page-links li { display: flex; flex-direction: column; padding: var(--s-2) 0; border-bottom: 1px solid var(--grid); }
+#alt-rates { flex-wrap: wrap; height: auto; min-height: var(--control-h); }
 .page-links a { font-weight: 600; }
 .page-links span { color: var(--muted); }
 /* Compare inflation measures: section headings (PCE, CPI, producer and import prices) open and close */
@@ -504,8 +505,28 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .alt-table:not(.months) th.num.wide { width: 3.9rem; }
 .alt-table:not(.months) th.num.avg { width: 4.8rem; white-space: normal; }
 .alt-table:not(.months) th.num.when { width: 5.6rem; }
-.alt-table.mixed:not(.months) th.num { width: 5.4rem; }
-.alt-table.mixed:not(.months) th.num.when { width: 5.6rem; }
+/* indented names need the room of the small chart sign */
+.alt-table.mixed.months .pick svg { display: none; }
+@media (max-width: 640px) { .alt-table.mixed .pick svg { display: none; } }
+/* Rows of different units (Labor market): each group has its own column headings, in line with those of
+   the other groups; the headings of the group in view stay at the top of the window */
+.alt-table.mixed col.value { width: 6.4rem; }
+.alt-table.mixed col.when { width: 5.2rem; }
+.alt-table.mixed:not(.months) th.num, .alt-table.mixed:not(.months) th.num.when { width: auto; }
+.alt-table.mixed tr.own-heads > * { position: sticky; top: 0; z-index: 2; height: 68px; box-sizing: border-box; background: var(--shade); vertical-align: bottom; padding-top: var(--s-1); padding-bottom: 6px; border-top: 0; border-bottom: 1px solid var(--line); }
+.alt-table.mixed tr.own-heads > .num { text-align: right; font-size: var(--t-note); font-weight: 600; line-height: 17px; white-space: normal; color: var(--ink); padding-left: var(--s-2); padding-right: var(--s-2); }
+.alt-table.mixed tr.own-heads .sort { white-space: normal; text-align: right; line-height: 17px; font-size: inherit; }
+.alt-table.mixed tr.own-heads .head-toggle { min-height: 56px; padding-top: 0; padding-bottom: 0; background: none; width: 100%; flex-wrap: nowrap; }
+.alt-table.mixed .head-toggle .head-name { line-height: 20px; }
+.alt-table .head-words { flex: 1; min-width: 0; }
+.alt-table .head-words > span { display: block; }
+.alt-table .head-words .count { margin: 0; line-height: 18px; font-size: var(--t-note); }
+.alt-table.mixed th.cat.level-2 { padding-left: 36px; }
+.alt-table.mixed th.cat.level-3 { padding-left: 52px; }
+.alt-table.mixed th.cat.level-4 { padding-left: 68px; }
+.alt-table.mixed.months th.cat.level-2 { padding-left: 16px; }
+.alt-table.mixed.months th.cat.level-3 { padding-left: 24px; }
+.alt-table.mixed.months th.cat.level-4 { padding-left: 32px; }
 .alt-table td.when .qtag { white-space: normal; }
 .alt-table td.month { position: relative; }
 .alt-table .mark { position: absolute; right: 4px; font-size: var(--t-note); line-height: inherit; color: var(--ink); }
@@ -517,8 +538,15 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
   .alt-table:not(.months) .qtag { white-space: normal; }
   .alt-table:not(.months) th.num.rate-yy { width: 3.4rem; }
   .alt-table:not(.months) th.num.when { width: 4.1rem; }
-  .alt-table.mixed:not(.months) th.num { width: 3.45rem; }
-  .alt-table.mixed:not(.months) th.num.when { width: 3.9rem; }
+  .alt-table.mixed col.value { width: 3.4rem; }
+  .alt-table.mixed col.when { width: 3.75rem; }
+  .alt-table.mixed .pick { max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
+  .alt-table.mixed tr.name-line > * { height: 68px; border-bottom: 0; }
+  .alt-table.mixed tr.head-line > * { top: 68px; height: 40px; }
+  .alt-table.mixed tr.own-heads > .num { padding-left: 0; padding-right: 0; }
+  .alt-table.mixed:not(.months) th.cat.level-2 { padding-left: 18px; }
+  .alt-table.mixed:not(.months) th.cat.level-3 { padding-left: 24px; }
+  .alt-table.mixed:not(.months) th.cat.level-4 { padding-left: 30px; }
 }
 .alt-table .qtag { display: block; font-size: var(--t-note); line-height: 1.2; color: var(--muted); }
 
@@ -770,3 +798,13 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
   .dot-table tbody .num { grid-area: 1 / 3 / 3 / 4; align-self: center; }
   .dot-table thead th:nth-child(2) { display: none; }
 }
+
+/* Wages and labor costs: which lines to draw, where a view has more than five */
+.line-picker { margin: var(--s-3) 0 var(--s-4); padding: 0; border: 0; font-size: var(--t-small); }
+.line-picker legend { padding: 0; color: var(--muted); }
+.line-choices { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
+.line-choices label { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 28px; cursor: pointer; }
+.line-choices label:has(input:disabled) { color: var(--muted); cursor: default; }
+/* The home page's table: a heading row for each monitor */
+.overview-table tr.part-row th { padding-top: var(--s-3); text-align: left; font-weight: 600; }
+@media (max-width: 40rem) { .line-choices label { min-height: 44px; } }

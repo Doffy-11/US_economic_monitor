@@ -80,8 +80,10 @@ and price indexes are drawn in separate charts. For headline and core CPI and PC
 and 12-month changes are checked against those BLS and BEA publish, to their one decimal, for
 each of the last 24 months.
 
-Labor market series keep their own units, in charts of their own: thousands of jobs, percent, a ratio, or
-percentage points. Jobs can be shown as the monthly change, its 3- or 12-month average, or the level.
+Labor market series keep their own units: thousands of jobs, percent, a ratio, or percentage points, each unit in a chart
+of its own. Jobs can be shown as added in the month, as the average per month over 3 or 12 months, or as the level; a percentage
+as the rate or its change in points. Wages and labor costs are percent changes, so they share a chart with inflation;
+the 2% line shows only when an inflation series is there.
 
 Quarterly rates use the average index of the quarter's three months, and only quarters with all
 three months published. CPI has no average for the fourth quarter of 2025, because October 2025
@@ -337,8 +339,8 @@ Arithmetic scenarios, not forecasts.
 
 ## Labor market
 
-Seventy measures, from 2000 or the first month published. All but one are seasonally adjusted by their
-publisher; the share of plants short of labor is not adjusted.
+232 measures, from 2000 or the first month published. They are seasonally adjusted where their publisher
+adjusts them; the exceptions are named below.
 
 **How changes are shown.** It depends on what is measured.
 
@@ -346,13 +348,16 @@ publisher; the share of plants short of labor is not adjusted.
 | --- | --- | --- | --- |
 | Payroll and household employment | Thousands of people or jobs | Change in thousands | Average monthly change in thousands: the change over the period ÷ 3 or 12 |
 | Percentages, such as the unemployment rate | The percentage, as published | Change in percentage points | Change in percentage points over the period |
+| Wages and labor costs, published as a level or an index | Not shown | m/m: percent change | 3m ann. and 6m ann.: percent change at a yearly rate. y/y: percent change. Quarterly: q/q ann. and y/y |
+| Wages, published only as a growth rate (Atlanta Fed, Indeed) | The rate, as published | Change in percentage points | Change in percentage points over the period |
 | Openings per unemployed person; Sahm rule | The ratio; percentage points | Difference | Difference over the period |
 | Hours | Not shown | Percent change | 3 months: percent change at a yearly rate. 12 months: percent change |
 | Weather-adjusted payroll jobs | Not published | Change in thousands, as published | None |
 
 A quarterly series has no 1-month change; its "3 months" is the change from the quarter before.
 For all BLS series, the 1-, 3- and 12-month changes are checked against those BLS publishes, for each of
-the last 24 months. The one exception is the 3-month change of hours, which BLS does not publish at a yearly rate.
+the last 24 months. Changes at a yearly rate are our calculation, except that those
+of labor costs are checked against the ones BLS publishes.
 
 **Payroll jobs** come from the survey of employers (Current Employment Statistics). The main industries
 must add up to total nonfarm; the update stops if they do not. BLS revises the first two
@@ -380,7 +385,30 @@ the three-month averages of the 12 months before. The rule is by the economist C
 **Hours.** Aggregate weekly hours of production and nonsupervisory employees, private sector, monthly; and hours worked in the
 nonfarm business sector, quarterly.
 
+**Average hourly and weekly earnings** come from the survey of employers: total pay ÷ hours, or ÷ jobs. They change when the mix
+of jobs changes, not only when pay does. Series for all employees start in March 2006; those for production and nonsupervisory
+employees are older.
+
+**Employment cost index.** Quarterly; the cost of wages and benefits for a fixed mix of jobs. q/q ann. uses the seasonally
+adjusted index, and y/y the unadjusted one, as BLS does.
+
+**Usual weekly earnings** of full-time wage and salary workers, from the household survey, quarterly. The 10th percentile is the
+amount that 10 percent of them earn less than. The median is seasonally adjusted for q/q ann., and its y/y uses the unadjusted
+series; the other percentiles are not adjusted, so they have y/y only.
+
+**Real earnings** are BLS's own series: earnings divided by the CPI, for all urban consumers (all employees) or for urban
+wage earners and clerical workers (production and nonsupervisory employees).
+
+**Labor costs** come from Productivity and Costs, quarterly. Hourly compensation is wages, benefits and other pay per hour; unit labor
+costs are hourly compensation ÷ output per hour, so they fall when output per hour grows faster than compensation.
+
 **Shown as published, with credit:**
+
+- **Federal Reserve Bank of Atlanta,** Wage Growth Tracker: the median 12-month change in the hourly wage of the same people, a year
+  apart, from the household survey. The Bank publishes 3-month averages, and 12-month averages for the finer groups, such as occupation or
+  division, whose samples are small; Compare keeps the two apart. The "alternative version" is a second set the Bank publishes. It is not under this site's license.
+- **Indeed Hiring Lab,** Indeed Wage Tracker (CC BY 4.0): the yearly growth of wages in job ads on Indeed, for the United
+  States and by job category, from 2019; each month and its 3-month average.
 
 - **Federal Reserve Bank of San Francisco:** the change in payroll jobs without the effect of unusual
   weather. The value is the official change less the weather effect in the Bank's file, for its model in which
@@ -402,11 +430,14 @@ funding, and BLS did not collect it later. The gap is never filled:
 | --- | --- | --- |
 | Unemployment, participation, employment ratios, household employment, openings per unemployed person | October 2025 | 1 month: November 2025. 3 months: January 2026. 12 months: October 2026 |
 | Labor force flows, which compare two months | October and November 2025 | 1 month: December 2025. 3 months: January and February 2026. 12 months: October and November 2026 |
+| Atlanta Fed Wage Growth Tracker, which compares people a year apart | October 2025 and October 2026, as the Bank publishes it | 1 month: November 2025 and 2026. 3 months: January 2026 and 2027. 12 months: October 2026 and 2027 |
+| Real earnings: no CPI for the month | October 2025 | m/m: November 2025. 3m ann.: January 2026. 6m ann.: April 2026. y/y: October 2026 |
+| Usual weekly earnings, quarterly | Fourth quarter of 2025 | q/q ann.: first quarter of 2026. y/y: fourth quarter of 2026 |
 | Sahm rule | October, November and December 2025, whose three-month averages need October | 1 month: January 2026. 3 months: January to March 2026. 12 months: October to December 2026 |
 
 From January to December 2026, the Sahm rule compares with the lowest of the averages that exist: 9 to 11 of
-them, not 12. Payroll jobs, hours, openings, hires, quits and
-layoffs were published for October 2025.
+them, not 12. Payroll jobs, hours, hourly and weekly earnings, the employment cost index, labor costs, openings, hires, quits and
+layoffs were published for October 2025. Indeed's data have no gap.
 
 **Not shown:** initial claims for unemployment insurance per 1,000 payroll jobs. The Department of Labor's
 website refuses automated downloads.

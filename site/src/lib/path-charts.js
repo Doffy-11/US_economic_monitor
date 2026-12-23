@@ -72,21 +72,23 @@ function scenarios(panel, m) {
   const say = (r) => (r.goal === undefined
     ? `${month(r.key)}: y/y ${rate(r.value)}% published`
     : `${month(r.key)}: y/y ${rate(r.value)}% at the latest 3-month average m/m, ${rate(r.goal)}% at the ${state.target}% pace${r.mine === undefined ? "" : `, ${rate(r.mine)}% at your pace`}`);
+  // the number at the goal carries the percent sign
+  const tick = (d) => `${rate(d).replace(/\.0$/, "")}${d === page.goal ? "%" : ""}`;
+  const left = fig.leftMargin(domain, tick);
   const figure = Plot.plot({
-    width: width(panel), height: 380, marginLeft: 0, marginRight: lines.mine ? 250 : 160, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
+    width: width(panel), height: 380, marginLeft: left, marginRight: lines.mine ? 250 : 160, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
     ariaLabel: `${NAMES[state.index]}: y/y and arithmetic scenarios; the numbers are in the CSV file`,
     x: { type: "utc", domain: [history[0].date, end], label: null },
     y: { domain, label: null },
     marks: [
       shade,
-      fig.timeAxis13([history[0].date, end], month, width(panel) - 160),
+      fig.timeAxis13([history[0].date, end], month, width(panel) - left - 160),
       fig.grid((d) => rate(d).replace(/\.0$/, "")), fig.baseline(),
       fig.reference([page.goal]),
       ...items.map((s) => fig.line(s.rows, { x: "date", y: (r) => r.value ?? NaN }, s)),
-      ...fig.unpublished(page.unpublished[state.index.split("_")[0]], (k) => new Date(`${k}-15T00:00:00Z`) >= history[0].date, (k) => new Date(`${k}-15T00:00:00Z`), month),
+      ...fig.unpublished(page.unpublished[state.index.split("_")[0]], (k) => new Date(`${k}-15T00:00:00Z`) >= history[0].date, (k) => new Date(`${k}-15T00:00:00Z`), month, [history[0].date, end]),
       fig.legend(items, points, items.map((s) => [s.rows.at(-1).date, s.rows.at(-1).value]), fig.TEXT, 8, true),
-      // the label on the reference line carries the percent sign
-      fig.gridLabels((d) => `${rate(d).replace(/\.0$/, "")}${d === page.goal ? "%" : ""}`),
+      fig.axisLeft(tick),
     ],
   });
   readout.textContent = say(start);

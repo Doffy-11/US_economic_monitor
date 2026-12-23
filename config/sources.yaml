@@ -72,6 +72,18 @@ licences:
     url: https://www.frbsf.org/site-policies/
     checked: 2026-12-23
     attribution: "Source: Federal Reserve Bank of San Francisco, Weather-Adjusted Employment Change; Daniel J. Wilson, Clearing the Fog, American Economic Review: Insights 1(3), 2019, https://doi.org/10.1257/aeri.20180432"
+  atlanta_fed_wgt:
+    status: confirmed
+    terms: "The Bank's terms of use: permission to reproduce Bank-owned content, not for commercial gain and with attribution. Neither the tracker's page nor its file states other terms. The tracker is the Bank's calculation from the Current Population Survey, whose data are in the public domain."
+    url: https://www.atlantafed.org/en/terms-of-use
+    checked: 2026-12-23
+    attribution: "Source: Federal Reserve Bank of Atlanta, Wage Growth Tracker; Current Population Survey, U.S. Bureau of Labor Statistics"
+  indeed:
+    status: confirmed
+    terms: "Creative Commons Attribution 4.0 International (the LICENSE file and the README of the data's repository): free to use, share and adapt with credit to Indeed Hiring Lab, a link to the license, and a note of any change. Shown as published, as percentages."
+    url: https://github.com/hiring-lab/indeed-wage-tracker/blob/main/LICENSE
+    checked: 2026-12-23
+    attribution: "Source: Indeed Hiring Lab, Indeed Wage Tracker, https://github.com/hiring-lab/indeed-wage-tracker, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
   # Survey, forecast and model series for Inflation expectations, cleared 2026-12-22.
   michigan:
     status: confirmed
@@ -1564,6 +1576,16 @@ series:
 # shared with another entry. `keeps_history`: earlier values stay from our last good data, so only
 # the newest years are read again.
 labor_external:
+  - {id: atlanta_wgt, publisher: "Federal Reserve Bank of Atlanta", licence: atlanta_fed_wgt, url: "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/wage-growth-tracker/wage-growth-data.xlsx", format: xlsx, page: "https://www.atlantafed.org/research-and-data/data/wage-growth-tracker"}
+  - id: indeed
+    publisher: "Indeed Hiring Lab"
+    licence: indeed
+    format: files
+    url: "https://github.com/hiring-lab/indeed-wage-tracker"
+    page: "https://github.com/hiring-lab/indeed-wage-tracker"
+    files:
+      country: {url: "https://raw.githubusercontent.com/hiring-lab/indeed-wage-tracker/HEAD/posted-wage-growth-by-country.csv", format: csv}
+      sector: {url: "https://raw.githubusercontent.com/hiring-lab/indeed-wage-tracker/HEAD/posted-wage-growth-by-sector.csv", format: csv}
   - id: sf_weather
     publisher: "Federal Reserve Bank of San Francisco"
     licence: sf_fed_weather

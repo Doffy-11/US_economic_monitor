@@ -33,6 +33,7 @@ const LABOR = [
   { id: "labor_compare", label: "Compare labor market measures", path: "labor/all-measures/", group: DATA }, // its settings are those of the shared table ("alt-")
   { id: "unemployment", label: "Unemployment and participation", path: "labor/unemployment-and-participation/", prefix: "people-", group: DATA },
   { id: "openings", label: "Openings, hiring and quits", path: "labor/openings-hiring-and-quits/", prefix: "openings-", group: DATA },
+  { id: "wages", label: "Wages and labor costs", path: "labor/wages-and-labor-costs/", prefix: "wages-", group: DATA },
 ];
 const SHARED = [
   // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed

@@ -233,19 +233,20 @@ function block(chart, shown, at) {
   const node = el("section", { class: "builder-chart", "aria-label": view.title(chart) },
     el("h3", { text: view.title(chart) }), el("p", { class: "subtitle", text: view.subtitle(chart, s, shown) }), readout, holder);
   return { node, holder, readout, finish(width) {
-    const made = drawLines(chart, shown, { width, letters: width < 560, reference: view.reference(chart.unit, data), gaps: gapsOf(chart.lines), label: view.title(chart) });
+    const made = drawLines(chart, shown, { width, letters: width < 560, reference: view.reference(chart.unit, data, chart.lines), gaps: gapsOf(chart.lines), label: view.title(chart) });
     if (!made) return;
     const { figure, rows, lines } = made;
     holder.replaceChildren(figure);
     const named = (l) => `${l.entry.name}${!view.told(l) || l.rate === "idx" ? "" : `${l.entry.labels ? "," : ""} ${l.rateLabel}`}`;
     const state = (l, m) => { const s = view.statusAt(l.entry, m); return s && `, ${s}`; };
     const say = (r) => `${periodName(r.month)}: ${lines.map((l, i) => (r.values[i] === undefined ? null : `${named(l)} ${view.text(r.values[i], l.entry, l.rate)}${r.values[i] === null ? "" : state(l, r.month)}`)).filter(Boolean).join("; ")}`;
+    const when = (l, m) => (l.entry.labels && l.entry.published === "quarterly" ? view.gapName([l])(m, true) : periodName(m)); // a quarter by its name
     // at rest, each series at its own latest month: indexes are released on different days
     const ends = lines.map((l) => ({ l, p: l.shown.findLast((p) => p.value !== null) }));
     const same = new Set(ends.map((e) => e.p.month)).size === 1;
-    const rest = `${same ? `${periodName(ends[0].p.month)}: ` : ""}${ends.map(({ l, p }) => `${named(l)} ${view.text(p.value, l.entry, l.rate)}${same ? state(l, p.month) : ` (${periodName(p.month)}${state(l, p.month)})`}`).join("; ")}`;
+    const rest = `${same ? `${periodName(ends[0].p.month)}: ` : ""}${ends.map(({ l, p }) => `${named(l)} ${view.text(p.value, l.entry, l.rate)}${same ? state(l, p.month) : ` (${when(l, p.month)}${state(l, p.month)})`}`).join("; ")}`;
     if (many()) {
-      for (const { l, p } of ends) values.set(l.slot, { text: view.text(p.value, l.entry, l.rate), month: `${periodName(p.month)}${state(l, p.month)}` });
+      for (const { l, p } of ends) values.set(l.slot, { text: view.text(p.value, l.entry, l.rate), month: `${when(l, p.month)}${state(l, p.month)}` });
       // the list above the charts shows the values, so the line here names only the month
       const point = (r) => showValues(r && new Map(lines.map((l, i) => [l.slot, { text: r.values[i] === undefined || r.values[i] === null ? "–" : view.text(r.values[i], l.entry, l.rate), month: `${periodName(r.month)}${(r.values[i] ?? null) === null ? "" : state(l, r.month)}` }])));
       fig.crosshair(figure, rows, (r) => `${periodName(r.month)}: values in the list above.`, readout, undefined, "Latest values are in the list above.", point);
@@ -477,7 +478,7 @@ byId("builder-png").addEventListener("click", async (e) => {
     const blob = await toPng(charts.map((c) => ({
       title: view.title(c), subtitle: view.subtitle(c, { freq: state.freq, base: at }, shown), height: 380,
       draw: (width) => {
-        const { figure } = drawLines(c, shown, { width, reference: view.reference(c.unit, data), gaps: gapsOf(c.lines), label: view.title(c) });
+        const { figure } = drawLines(c, shown, { width, reference: view.reference(c.unit, data, c.lines), gaps: gapsOf(c.lines), label: view.title(c) });
         return figure.tagName.toLowerCase() === "svg" ? figure : figure.querySelector("svg");
       },
     })), [`Sources. ${view.sources(lines.map((l) => l.entry).filter((x, i, all) => all.indexOf(x) === i)).map(view.sourceText).join(" ")}`, `US Economic Monitor, ${location.origin}${base}`]);

@@ -6,6 +6,24 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**In the labor Compare table, each group has its own column headings** · 23 Dec 2026
+With the unit in the group's heading; the headings of the group in view stay at the top. Sorting works inside a group, and there is
+no sort across units. By month offers "Jobs added, rates, y/y", "Change in 1 month or quarter" and "Change in 12 months", and each heading says which figure and unit its rows show.
+Industries are indented under their parent. Downloads and Build a chart use the same names. Why: asked for by the owner; "1 month" meant
+three things. Replaced one general heading row, units on each row and sorting by unit. Inflation keeps its headings: its rows share one meaning.
+
+**Wages and labor costs is one chart with eight choices** · 23 Dec 2026
+A second setting shows only where it is needed; at most five lines, chosen by the reader when a cut has more. Why: asked for by the owner.
+
+**The home page has one short table** · 23 Dec 2026
+Nine figures in sections by monitor, same columns. Why: asked for by the owner. Replaced the two tables of the overviews.
+
+**The numbers of the vertical axis sit in the left margin** · 23 Dec 2026
+On every line chart. Why: asked for by the owner; they touched the lines. Replaced numbers inside the plot.
+
+**On phones, long line names become letters with a list above the chart** · 23 Dec 2026
+On the shared monthly chart, as in Build a chart. Why: names at the line ends left the plot too narrow.
+
 **The site opens on a home page** · 23 Dec 2026
 Latest main figures of Inflation and of the Labor market in two tables, next releases, what is tracked and the tools.
 Old links to the one-page site still go to their section. Why: asked for by the owner. Replaced a redirect to the
@@ -237,13 +255,17 @@ want a pre-pandemic comparison; it is off so that it does not read as a norm.
 
 ## Data and methods
 
-**In the labor table's panel, a line breaks at a month never published** · 23 Dec 2026
-Why: a gap is never filled. The panels of the Inflation pages still join the two neighbors of October 2025 with a line; left as they
-were, because step 2 was not to change those pages.
+**Every line breaks at a month never published** · 23 Dec 2026
+On the Inflation charts too, at October 2025 for the CPI. No number changes. Why: asked for by the owner; a gap is never filled. Replaced a line
+that joined September and November on the Inflation pages.
+
+**Atlanta Fed and Indeed wage series are shown as published** · 23 Dec 2026
+Only their change in points is ours. Indeed: the license file in its data repository is CC BY 4.0, and its file by job category covers the
+United States only, so all 40 series are kept. Why: growth rates cannot be annualized.
 
 **Initial claims are left out** · 23 Dec 2026
 The Department of Labor's website refused our program twice, and its data service needs a key and lists no claims.
-Why: a source that refuses us is not worked around, and no new key was wanted. The labor market has 70 measures live, not 71.
+Why: a source that refuses us is not worked around, and no new key was wanted. Marked `left_out` in `config/labor.yaml`.
 
 **The labor market keeps its own BLS files** · 23 Dec 2026
 In `data/raw/bls_labor/`. Why: one monitor's download or failure never touches the other's numbers.

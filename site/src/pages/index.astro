@@ -3,11 +3,13 @@
 // what is tracked, and the tools. Links to the one-page site of 2026 ("?breadth-index=cpi#breadth")
 // still go to the page that now holds that section.
 import Page from "../layouts/Page.astro";
-import LaborLatest from "../components/LaborLatest.astro";
+import LatestTable from "../components/LatestTable.astro";
 import NextReleases from "../components/NextReleases.astro";
-import RatesTable from "../components/RatesTable.astro";
+import { readJson } from "../lib/data.js";
 import { measures as inflation } from "../lib/measures-data.js";
 import { measures as labor } from "../lib/labor-data.js";
+import { latest, latestRates, missingNote } from "../lib/latest.js";
+import { HOME, MAIN } from "../lib/labor-view.js";
 import { MONITORS, SITE, nameOf, pathOf } from "../lib/topics.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -15,8 +17,13 @@ const url = (id) => `${base}${pathOf(id)}`;
 const count = (file) => file.groups.reduce((n, g) => n + g.rows.length, 0);
 const tracked = [
   { id: "inflation", compare: "alternatives", count: count(inflation().file), what: "PCE, CPI, producer and import prices, GDP prices and expected inflation" },
-  { id: "labor", compare: "labor_compare", count: count(labor().file), what: "Jobs, unemployment, participation, openings, hiring, flows and hours" },
+  { id: "labor", compare: "labor_compare", count: count(labor().file), what: "Jobs, unemployment, participation, openings, hiring, flows, wages, labor costs and hours" },
 ].map((t) => ({ ...t, ...MONITORS.find((m) => m.id === t.id) }));
+// one section a monitor, with the same columns
+const sections = [
+  { title: "Inflation", href: url("overview"), rows: latestRates(inflation().file, readJson("pce_alternatives_history.json"), readJson("release.json").unpublished) },
+  { title: "Labor market", href: url("labor"), rows: latest(labor(), HOME.map((id) => MAIN.find(([x]) => x === id))) },
+];
 const tools = [
   [nameOf("builder"), url("builder"), "Any series of the site together, over any dates, with a link and a download"],
   [nameOf("path"), url("path"), "The monthly pace that would bring core inflation to 2%, as arithmetic scenarios"],
@@ -28,10 +35,9 @@ const tools = [
   <section id="home" class="topic-page">
     <h2>{SITE}</h2>
     <p class="tagline">US inflation and labor market data from official publishers, in clear tables and charts, updated after each release.</p>
-    <div class="overview-latest"><h3 class="section-title"><a href={url("overview")}>Inflation</a>: latest rates</h3>
-    <RatesTable />
-    <h3 class="section-title"><a href={url("labor")}>Labor market</a>: latest figures</h3>
-    <LaborLatest /></div>
+    <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
+    <LatestTable sections={sections} /></div>
+    <p class="table-note">y/y: change from the same month a year earlier. Each measure is at its own latest month and opens in {nameOf("builder")}; each heading opens its monitor.{missingNote(sections.flatMap((s) => s.rows))}</p>
     <NextReleases monitors={["inflation", "labor"]} />
     <div class="site-lists after">
       <div>

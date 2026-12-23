@@ -10,7 +10,7 @@ from pipeline.fetch.common import EASTERN
 
 CALENDAR = config.load("release_calendar")
 HAVE = {"cpi": "2026-11", "ppi": "2026-11", "imports": "2026-11", "gdp": "2026-09", "pce": "2026-11"}
-LABOR = {"jobs": "2026-11", "jolts": "2026-10", "productivity": "2026-09"}
+LABOR = {"jobs": "2026-11", "jolts": "2026-10", "productivity": "2026-09", "eci": "2026-09", "weekly": "2026-09", "real_earnings": "2026-11"}
 HAVE |= dict.fromkeys(LABOR, "2099-12")  # the labor market has its own test
 
 
@@ -41,6 +41,11 @@ def test_labor_market_releases():
     assert due.pending(CALENDAR, have, at("2027-01-08T08:29")) == []
     assert due.pending(CALENDAR, have, at("2027-01-08T08:47")) == ["Jobs report for 2026-12"]
     assert due.pending(CALENDAR, have | {"jobs": "2026-12"}, at("2027-01-08T10:07")) == []
+    assert due.pending(CALENDAR, have, at("2027-01-13T08:47")) == ["CPI for 2026-12", "Real earnings for 2026-12"]  # the same day
+    assert due.pending(CALENDAR, have, at("2027-01-20T09:00")) == []  # weekly earnings come out at 10:00
+    assert due.pending(CALENDAR, have, at("2027-01-20T10:07")) == ["Usual weekly earnings for 2026-12"]
+    assert due.pending(CALENDAR, have, at("2027-01-29T08:47")) == ["Employment cost index for 2026-12"]
+    assert [r["date"] for r in CALENDAR["real_earnings"]] == [r["date"] for r in CALENDAR["cpi"]]
     assert set(due.published(config.PROCESSED_DIR)) >= set(LABOR)
 
 

@@ -1,6 +1,7 @@
 // Inflation by category, PCE and CPI: which rows show, in what order, and the text around the table.
 // Pure functions of pce_breakdown.json or cpi_breakdown.json and the settings. The browser computes no new numbers:
 // every value shown comes from the pipeline (AGENTS.md rule 9).
+import { withGaps } from "./alternatives-view.js";
 import { list, month as monthName, rate, shift, signed } from "./format.js";
 
 /** "By month" shows at most this many months. */
@@ -267,6 +268,7 @@ export function panelBounds(history, rateKey) {
 export function panel(data, row, history, s, shown, other = null, otherHistory = null) {
   const { from, to } = shown;
   const pick = (h) => history.months.map((m, i) => ({ month: m, value: h[s.rate][i] })).filter((p) => p.month >= from && p.month <= to && p.value !== null);
+  const broken = (points) => (s.rate !== "mm" && !s.whole ? withGaps(points) : points);
   return {
     title: `${row.name}: ${RATES[s.rate]}`,
     label: RATES[s.rate],
@@ -274,8 +276,9 @@ export function panel(data, row, history, s, shown, other = null, otherHistory =
     reference: data.reference?.[s.rate] ?? null,
     referenceLabel: data.reference ? referenceLabel(data, s.rate) : "",
     from,
-    points: pick(history),
-    compare: other && otherHistory ? { name: other.name, points: pick(otherHistory) } : null,
+    // a line breaks at a month never published
+    points: broken(pick(history)),
+    compare: other && otherHistory ? { name: other.name, points: broken(pick(otherHistory)) } : null,
   };
 }
 

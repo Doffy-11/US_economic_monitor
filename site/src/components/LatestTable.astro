@@ -1,0 +1,25 @@
+---
+// A short table of latest figures (lib/latest.js). `sections`: [{ title, href, rows }], one heading row
+// each where there are several, so that another monitor is one more section.
+const { sections } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<div class="table-panel">
+  <div class="scroll">
+    <table class="overview-table labor-latest">
+      <thead><tr><th scope="col">Measure</th><th scope="col">Latest</th><th scope="col">Month before</th><th scope="col">Year before</th><th scope="col">Month</th></tr></thead>
+      {sections.map((s) => (
+        <tbody>
+          {s.title && <tr class="part-row"><th scope="rowgroup" colspan="5"><a href={s.href}>{s.title}</a></th></tr>}
+          {s.rows.map((r) => (
+            <tr>
+              <th scope="row"><a href={`${base}${r.href}`}>{r.name}</a></th>
+              {r.values.map((v) => <td>{v}</td>)}
+              <td><span class="long-month">{r.long}</span><span class="short-month">{r.short}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  </div>
+</div>
