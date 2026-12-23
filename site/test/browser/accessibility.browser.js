@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import puppeteer from "puppeteer-core";
+import { closeBrowser } from "./close.js";
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -15,7 +16,7 @@ const PAGES = ["", "chart-builder/", "chart-builder/?chart-series=median*yy.trim
   "breakdown/?breakdown-index=cpi", "breakdown/?breakdown-index=cpi&breakdown-view=months&breakdown-to=2025-12", "goods-housing-services/", "goods-housing-services/?parts-index=cpi&parts-what=rate", "supply-and-demand/", "expectations/", "404.html", "breakdown/?breakdown-view=months&breakdown-row=371", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.be5*val.ny_sce_1y*val", "what-moved-this-month/?moved-item=New%20motor%20vehicles"];
 let browser;
 before(async () => { browser = await puppeteer.launch({ executablePath: CHROME, headless: true }); });
-after(async () => { await browser?.close(); });
+after(() => closeBrowser(browser));
 
 async function open(path, width, theme = "light") {
   const page = await browser.newPage();

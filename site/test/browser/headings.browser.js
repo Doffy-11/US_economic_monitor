@@ -5,12 +5,13 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import puppeteer from "puppeteer-core";
+import { closeBrowser } from "./close.js";
 
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
 let browser;
 before(async () => { browser = await puppeteer.launch({ executablePath: CHROME, headless: true }); });
-after(async () => { await browser?.close(); });
+after(() => closeBrowser(browser));
 
 async function open(query = "", width = 1440) {
   const page = await browser.newPage();
