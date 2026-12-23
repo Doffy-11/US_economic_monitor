@@ -1,18 +1,24 @@
 ---
-// Every page: head, masthead, topic tabs, the page itself, footer.
+// Every page: head, top bar (the monitors and the shared pages), the active monitor's own menu,
+// the page itself, footer.
 import ThemeScript from "../components/ThemeScript.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/page.css";
 import { noindex, readJson } from "../lib/data.js";
 import { day } from "../lib/format.js";
-import { TOPICS, groups, nameOf } from "../lib/topics.js";
+import { MONITORS, SITE, TOPICS, groups, nameOf, shared } from "../lib/topics.js";
 
-const { topic, title = TOPICS.some((t) => t.id === Astro.props.topic) ? nameOf(Astro.props.topic) : null, description = "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
+const { topic, description = "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
+const here = TOPICS.find((t) => t.id === topic);
+const { title = here ? nameOf(topic) : null } = Astro.props;
 const rates = readJson("rates.json");
 const release = readJson("release.json");
-const retrieved = rates.inputs.map((i) => i.retrieved).sort().at(-1);
+const retrieved = `Data retrieved ${day(rates.inputs.map((i) => i.retrieved).sort().at(-1))}.`;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const pages = here?.monitor ? groups(here.monitor) : [];
+const current = (t) => (t.id === topic ? "page" : undefined);
+const active = (m) => (m.id === here?.monitor ? "true" : undefined);
 ---
 <!doctype html>
 <html lang="en">
@@ -23,40 +29,51 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     <meta name="description" content={description} />
     <link rel="icon" href="data:," />
     <ThemeScript />
-    <title>{title ? `${title} · US Inflation Monitor` : "US Inflation Monitor"}</title>
+    <title>{title ? `${title} · ${SITE}` : SITE}</title>
     <slot name="head" />
   </head>
   <body>
-    <div class="shell">
-      <aside class="sidebar" aria-label="Site">
-        <div class="brand">
-          <div>
-            <p class="site"><a href={base}>US Inflation Monitor</a></p>
-          </div>
-          <button type="button" class="menu" id="menu-button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <header class="topbar">
+      <p class="site"><a href={base}>{SITE}</a></p>
+      <button type="button" class="menu" id="menu-button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav id="site-top" class="top-nav" aria-label="Monitors and shared pages">
+        <ul>{MONITORS.map((m) => <li><a href={`${base}${m.path}`} aria-current={active(m)}>{m.label}</a></li>)}</ul>
+        <ul class="shared">{shared().map((t) => <li><a href={`${base}${t.path}`} aria-current={current(t)}>{t.label}</a></li>)}</ul>
+        <ThemeToggle />
+      </nav>
+    </header>
+    <!-- phones and tablets: the same links in one list, the monitors first -->
+    <nav id="menu" class="site-nav phone-nav" aria-label="Menu" hidden>
+      <ul class="monitors">{MONITORS.map((m) => <li><a href={`${base}${m.path}`} aria-current={active(m)}>{m.label}</a></li>)}</ul>
+      {pages.map((g) => (
+        <div class={`nav-group${g.group ? " headed" : ""}`}>
+          {g.group && <p class="nav-heading">{g.group}</p>}
+          <ul>{g.items.map((t) => <li><a href={`${base}${t.path}`} aria-current={current(t)}>{t.label}</a></li>)}</ul>
         </div>
-        <nav id="site-nav" class="site-nav" aria-label="Pages">
-          {groups().map((g) => (
-            <div class={`nav-group${g.group ? " headed" : ""}`}>
-              {g.group && <p class="nav-heading">{g.group}</p>}
-              <ul>
-                {g.items.map((t) => (
-                  <li>{t.external
-                    ? <a href={`${release.repository}/blob/main/${t.external}`}>{t.label}</a>
-                    : <a href={`${base}${t.path}`} aria-current={t.id === topic ? "page" : undefined}>{t.label}</a>}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <div class="nav-foot">
-            <p class="retrieved">Data retrieved {day(retrieved)}.</p>
-            <ThemeToggle />
-          </div>
-        </nav>
-      </aside>
+      ))}
+      <ul class="shared">{shared().map((t) => <li><a href={`${base}${t.path}`} aria-current={current(t)}>{t.label}</a></li>)}</ul>
+      <div class="nav-foot">
+        <p class="retrieved">{retrieved}</p>
+        <ThemeToggle />
+      </div>
+    </nav>
+    <div class:list={["shell", { alone: !pages.length }]}>
+      {pages.length > 0 && (
+        <aside class="sidebar" aria-label={MONITORS.find((m) => m.id === here.monitor).label}>
+          <nav id="site-nav" class="site-nav" aria-label="Pages">
+            {pages.map((g) => (
+              <div class={`nav-group${g.group ? " headed" : ""}`}>
+                {g.group && <p class="nav-heading">{g.group}</p>}
+                <ul>{g.items.map((t) => <li><a href={`${base}${t.path}`} aria-current={current(t)}>{t.label}</a></li>)}</ul>
+              </div>
+            ))}
+            <div class="nav-foot"><p class="retrieved">{retrieved}</p></div>
+          </nav>
+        </aside>
+      )}
       <main class="page">
         <slot />
-        <Footer release={release} />
+        <Footer release={release} retrieved={pages.length ? null : retrieved} />
       </main>
     </div>
     <script>
@@ -64,13 +81,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       import "../lib/page-ui.js";
     </script>
     <script>
-      // Phones: the sidebar folds into a menu button.
       const button = document.getElementById("menu-button");
-      const nav = document.getElementById("site-nav");
+      const menu = document.getElementById("menu");
       button.addEventListener("click", () => {
-        const open = button.getAttribute("aria-expanded") !== "true";
-        button.setAttribute("aria-expanded", String(open));
-        nav.classList.toggle("open", open);
+        menu.hidden = !menu.hidden;
+        button.setAttribute("aria-expanded", String(!menu.hidden));
       });
     </script>
   </body>

@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Zo Andriantomanga
 
-The text and charts of the US Inflation Monitor (`site/` content and `notes/`) are licensed
+The text and charts of the US Economic Monitor (`site/` content and `notes/`) are licensed
 under the Creative Commons Attribution 4.0 International license (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/legalcode
 

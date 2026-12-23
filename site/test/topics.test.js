@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { readJson } from "../src/lib/data.js";
 import * as overview from "../src/lib/overview.js";
-import { TOPICS, owns, redirect } from "../src/lib/topics.js";
+import { TOPICS, moves, owns, redirect } from "../src/lib/topics.js";
 import { NAMES } from "../src/lib/url.js";
 
 test("every setting belongs to exactly one topic page", async () => {
@@ -13,15 +13,15 @@ test("every setting belongs to exactly one topic page", async () => {
 test("old one-page links go to the right page with that page's settings only", () => {
   assert.equal(redirect("", ""), null);
   assert.equal(redirect("?junk=1", ""), null);
-  assert.deepEqual(redirect("", "#breadth"), { path: "how-widespread/", search: "" });
+  assert.deepEqual(redirect("", "#breadth"), { path: "inflation/how-widespread/", search: "" });
   assert.equal(redirect("", "#release-note"), null, "the release notes were on the Overview, and are gone");
-  assert.deepEqual(redirect("?supply-scope=core", ""), { path: "contributions-over-time/", search: "?supply-scope=core" });
-  assert.deepEqual(redirect("?breadth-index=cpi&path-pace=0.25", "#path"), { path: "path-to-2-percent/", search: "?path-pace=0.25" });
-  assert.deepEqual(redirect("?breadth-index=cpi&breadth-range=1y", ""), { path: "how-widespread/", search: "?breadth-index=cpi&breadth-range=1y" });
+  assert.deepEqual(redirect("?supply-scope=core", ""), { path: "inflation/contributions-over-time/", search: "?supply-scope=core" });
+  assert.deepEqual(redirect("?breadth-index=cpi&path-pace=0.25", "#path"), { path: "inflation/path-to-2-percent/", search: "?path-pace=0.25" });
+  assert.deepEqual(redirect("?breadth-index=cpi&breadth-range=1y", ""), { path: "inflation/how-widespread/", search: "?breadth-index=cpi&breadth-range=1y" });
   // names from before the prefixes: range was Pulse's, index What moved's, breadth the breadth range
   assert.deepEqual(redirect("?range=1y", ""), { path: "chart-builder/", search: "?pulse-range=1y" });
-  assert.deepEqual(redirect("?index=pce&basis=yoy", "#moved"), { path: "what-moved-this-month/", search: "?moved-index=pce&moved-basis=yoy" });
-  assert.deepEqual(redirect("?breadth=all&scope=ex", "#breadth"), { path: "how-widespread/", search: "?breadth-range=all&breadth-scope=ex" });
+  assert.deepEqual(redirect("?index=pce&basis=yoy", "#moved"), { path: "inflation/what-moved-this-month/", search: "?moved-index=pce&moved-basis=yoy" });
+  assert.deepEqual(redirect("?breadth=all&scope=ex", "#breadth"), { path: "inflation/how-widespread/", search: "?breadth-range=all&breadth-scope=ex" });
 });
 
 test("the overview table carries the pipeline's latest rates", () => {
@@ -37,13 +37,18 @@ test("the overview table carries the pipeline's latest rates", () => {
   assert.deepEqual(overview.columns(), ["mm", "ann3", "ann6", "yy"]);
 });
 
-test("every old address has a redirect page to the new one", async () => {
-  const { existsSync, readFileSync } = await import("node:fs");
-  for (const t of TOPICS.filter((x) => x.old)) {
-    for (const old of t.old) {
-      const file = new URL(`../src/pages/${old}index.astro`, import.meta.url);
-      assert.ok(existsSync(file), old);
-      assert.match(readFileSync(file, "utf8"), new RegExp(`to="${t.path}"`), old);
-    }
+test("every former address goes to its page, once, and no former address is a page of today", () => {
+  const all = moves();
+  const from = all.map((m) => m.from);
+  assert.equal(new Set(from).size, from.length);
+  for (const m of all) assert.ok(TOPICS.some((t) => t.path === m.to) && !TOPICS.some((t) => t.path === m.from), m.from);
+  // every address the site had before the monitors (December 2026), except those that did not move
+  for (const old of ["all-measures/", "expectations/", "breakdown/", "contributions-over-time/", "what-moved-this-month/", "how-widespread/", "path-to-2-percent/"]) {
+    assert.equal(all.find((m) => m.from === old)?.to, `inflation/${old}`);
   }
+  for (const [old, to] of [["alternative-measures/", "all-measures/"], ["underlying-inflation/", "all-measures/"], ["gauges/", "all-measures/"], ["pce-breakdown/", "breakdown/"],
+    ["goods-housing-services/", "contributions-over-time/"], ["supply-and-demand/", "contributions-over-time/"], ["what-moved/", "what-moved-this-month/"], ["breadth/", "how-widespread/"],
+    ["path/", "path-to-2-percent/"], ["release-notes/", ""], ["notes/", ""]]) assert.equal(all.find((m) => m.from === old)?.to, `inflation/${to}`, old);
+  for (const old of ["inflation-rates/", "pulse/"]) assert.equal(all.find((m) => m.from === old)?.to, "chart-builder/", old);
+  assert.equal(all.find((m) => m.from === "supply-and-demand/").add, "supply-scope=headline");
 });

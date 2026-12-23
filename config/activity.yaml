@@ -1,0 +1,124 @@
+# Real activity monitor: the 85 indicators it will track.
+# One line per indicator. `status`: planned, or live once a page shows it. The step that adds an
+# indicator (docs/PLAN.md) fills in its series ID here, and its source, terms and credit in
+# config/sources.yaml. Topics only: every number comes from the publisher named.
+indicators:
+
+  # Total activity (7)
+  - {id: gdp_real_gdp, name: "Real GDP", group: "Total activity", publisher: "BEA", status: planned}
+  - {id: gdp_final_sales_to_domestic_purchasers, name: "Final sales to domestic purchasers", group: "Total activity", publisher: "BEA", status: planned}
+  - {id: gdp_final_sales_to_private_domestic_purchasers, name: "Final sales to private domestic purchasers", group: "Total activity", publisher: "BEA", status: planned}
+  - {id: gdp_real_gdp_per_capita, name: "Real GDP per capita", group: "Total activity", publisher: "BEA", status: planned}
+  - {id: gdp_real_gross_domestic_income_gdi, name: "Real gross domestic income (GDI)", group: "Total activity", publisher: "BEA", status: planned}
+  - {id: gdp_average_of_gdp_and_gdi, name: "Average of GDP and GDI", group: "Total activity", publisher: "BEA", status: planned}
+  - {id: gdp_final_sales_of_domestic_product, name: "Final sales of domestic product", group: "Total activity", publisher: "BEA", status: planned}
+
+  # GDP nowcasts (2)
+  - {id: nowcast_atlanta_fed_gdpnow, name: "Atlanta Fed GDPNow", group: "GDP nowcasts", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: nowcast_new_york_fed_staff_nowcast, name: "New York Fed Staff Nowcast", group: "GDP nowcasts", publisher: "Federal Reserve Bank of New York", status: planned}
+
+  # Chicago Fed National Activity Index (3)
+  - {id: cfnai_index, name: "Index", group: "Chicago Fed National Activity Index", publisher: "Federal Reserve Bank of Chicago", status: planned}
+  - {id: cfnai_3_month_average, name: "3-month average", group: "Chicago Fed National Activity Index", publisher: "Federal Reserve Bank of Chicago", status: planned}
+  - {id: cfnai_diffusion_index, name: "Diffusion index", group: "Chicago Fed National Activity Index", publisher: "Federal Reserve Bank of Chicago", status: planned}
+
+  # Real consumer spending (13)
+  - {id: pce_total, name: "Total", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_goods, name: "Goods", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_durable_goods, name: "Durable goods", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_nondurable_goods, name: "Nondurable goods", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_services, name: "Services", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_housing_and_utilities, name: "Housing and utilities", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_health_care, name: "Health care", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_transportation_services, name: "Transportation services", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_recreation_services, name: "Recreation services", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_food_services_and_accommodations, name: "Food services and accommodations", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_financial_services_and_insurance, name: "Financial services and insurance", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_other_services, name: "Other services", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_nonprofit_institutions, name: "Nonprofit institutions", group: "Real consumer spending", publisher: "BEA", status: planned}
+
+  # Retail sales (1)
+  - {id: retail_real_retail_and_food_services_sales, name: "Real retail and food services sales", group: "Retail sales", publisher: "Our calculation", status: planned}
+
+  # Income and saving (4)
+  - {id: income_real_personal_income, name: "Real personal income", group: "Income and saving", publisher: "BEA", status: planned}
+  - {id: income_real_disposable_personal_income, name: "Real disposable personal income", group: "Income and saving", publisher: "BEA", status: planned}
+  - {id: income_real_personal_income_excluding_transfers, name: "Real personal income excluding transfers", group: "Income and saving", publisher: "BEA", status: planned}
+  - {id: income_personal_saving_rate, name: "Personal saving rate", group: "Income and saving", publisher: "BEA", status: planned}
+
+  # Housing (8)
+  - {id: housing_real_residential_investment, name: "Real residential investment", group: "Housing", publisher: "BEA", status: planned}
+  - {id: housing_housing_starts, name: "Housing starts", group: "Housing", publisher: "Census Bureau", status: planned}
+  - {id: housing_building_permits, name: "Building permits", group: "Housing", publisher: "Census Bureau", status: planned}
+  - {id: housing_homes_under_construction, name: "Homes under construction", group: "Housing", publisher: "Census Bureau", status: planned}
+  - {id: housing_housing_completions, name: "Housing completions", group: "Housing", publisher: "Census Bureau", status: planned}
+  - {id: housing_new_single_family_home_sales, name: "New single-family home sales", group: "Housing", publisher: "Census Bureau", status: planned}
+  - {id: housing_purchase_only_house_price_index, name: "Purchase-only house price index", group: "Housing", publisher: "Federal Housing Finance Agency", status: planned}
+  - {id: housing_30_year_fixed_mortgage_rate, name: "30-year fixed mortgage rate", group: "Housing", publisher: "Freddie Mac", status: planned}
+
+  # Real business investment (5)
+  - {id: investment_nonresidential_fixed_investment, name: "Nonresidential fixed investment", group: "Real business investment", publisher: "BEA", status: planned}
+  - {id: investment_equipment, name: "Equipment", group: "Real business investment", publisher: "BEA", status: planned}
+  - {id: investment_structures, name: "Structures", group: "Real business investment", publisher: "BEA", status: planned}
+  - {id: investment_data_centers, name: "Data centers", group: "Real business investment", publisher: "BEA", status: planned}
+  - {id: investment_intellectual_property_products, name: "Intellectual property products", group: "Real business investment", publisher: "BEA", status: planned}
+
+  # Manufacturing and trade sales (1)
+  - {id: sales_real_manufacturing_and_trade_sales, name: "Real manufacturing and trade sales", group: "Manufacturing and trade sales", publisher: "BEA", status: planned}
+
+  # Shipments and orders (7)
+  - {id: m3_shipments_total_manufacturing, name: "Shipments, total manufacturing", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
+  - {id: m3_shipments_durable_goods, name: "Shipments, durable goods", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
+  - {id: m3_shipments_nondefense_capital_goods_excluding_aircraft, name: "Shipments, nondefense capital goods excluding aircraft", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
+  - {id: m3_new_orders_total_manufacturing, name: "New orders, total manufacturing", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
+  - {id: m3_new_orders_durable_goods, name: "New orders, durable goods", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
+  - {id: m3_new_orders_durable_goods_excluding_transportation, name: "New orders, durable goods excluding transportation", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
+  - {id: m3_new_orders_nondefense_capital_goods, name: "New orders, nondefense capital goods", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
+
+  # Industrial production (12)
+  - {id: ip_total, name: "Total", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_manufacturing, name: "Manufacturing", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_durable_goods_manufacturing, name: "Durable goods manufacturing", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_motor_vehicles_and_parts, name: "Motor vehicles and parts", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_nondurable_goods_manufacturing, name: "Nondurable goods manufacturing", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_mining, name: "Mining", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_utilities, name: "Utilities", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_consumer_goods, name: "Consumer goods", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_business_equipment, name: "Business equipment", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_defense_and_space_equipment, name: "Defense and space equipment", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_construction_supplies, name: "Construction supplies", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_materials, name: "Materials", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+
+  # Capacity utilization (4)
+  - {id: cu_total_industry, name: "Total industry", group: "Capacity utilization", publisher: "Federal Reserve Board", status: planned}
+  - {id: cu_manufacturing, name: "Manufacturing", group: "Capacity utilization", publisher: "Federal Reserve Board", status: planned}
+  - {id: cu_mining, name: "Mining", group: "Capacity utilization", publisher: "Federal Reserve Board", status: planned}
+  - {id: cu_utilities, name: "Utilities", group: "Capacity utilization", publisher: "Federal Reserve Board", status: planned}
+
+  # Labor productivity (3)
+  - {id: productivity_nonfarm_business, name: "Nonfarm business", group: "Labor productivity", publisher: "BLS", status: planned}
+  - {id: productivity_business, name: "Business", group: "Labor productivity", publisher: "BLS", status: planned}
+  - {id: productivity_manufacturing, name: "Manufacturing", group: "Labor productivity", publisher: "BLS", status: planned}
+
+  # Total factor productivity (2)
+  - {id: tfp_unadjusted, name: "Unadjusted", group: "Total factor productivity", publisher: "Federal Reserve Bank of San Francisco", status: planned}
+  - {id: tfp_utilization_adjusted, name: "Utilization-adjusted", group: "Total factor productivity", publisher: "Federal Reserve Bank of San Francisco", status: planned}
+
+  # Real government purchases (5)
+  - {id: government_total, name: "Total", group: "Real government purchases", publisher: "BEA", status: planned}
+  - {id: government_federal, name: "Federal", group: "Real government purchases", publisher: "BEA", status: planned}
+  - {id: government_defense, name: "Defense", group: "Real government purchases", publisher: "BEA", status: planned}
+  - {id: government_nondefense, name: "Nondefense", group: "Real government purchases", publisher: "BEA", status: planned}
+  - {id: government_state_and_local, name: "State and local", group: "Real government purchases", publisher: "BEA", status: planned}
+
+  # Real trade (6)
+  - {id: trade_exports_total, name: "Exports, total", group: "Real trade", publisher: "BEA", status: planned}
+  - {id: trade_exports_goods, name: "Exports, goods", group: "Real trade", publisher: "BEA", status: planned}
+  - {id: trade_exports_services, name: "Exports, services", group: "Real trade", publisher: "BEA", status: planned}
+  - {id: trade_imports_total, name: "Imports, total", group: "Real trade", publisher: "BEA", status: planned}
+  - {id: trade_imports_goods, name: "Imports, goods", group: "Real trade", publisher: "BEA", status: planned}
+  - {id: trade_imports_services, name: "Imports, services", group: "Real trade", publisher: "BEA", status: planned}
+
+  # Plant capacity survey (2)
+  - {id: plant_insufficient_supply_of_materials, name: "Insufficient supply of materials", group: "Plant capacity survey", publisher: "Census Bureau", status: planned}
+  - {id: plant_insufficient_orders, name: "Insufficient orders", group: "Plant capacity survey", publisher: "Census Bureau", status: planned}

@@ -1,6 +1,6 @@
 # Playbook
 
-What worked on the US Inflation Monitor, what did not, and what to reuse for the next pages, such
+What worked on the US Economic Monitor, what did not, and what to reuse for the next pages, such
 as real activity and the labor market.
 
 ## What worked
@@ -37,18 +37,18 @@ Paths are under `site/src/` unless they start with `pipeline/` or `config/`.
 | Part | File | What must change for another topic |
 | --- | --- | --- |
 | Design: type, colors, spacing | `styles/tokens.css`, `styles/page.css` | Nothing |
-| Menu and page names | `lib/topics.js` | One line for the page: name, address, menu group |
+| Menu and page names | `lib/topics.js` | One line for the page: name, address, menu group; a monitor gets a line in `MONITORS` once it has pages |
 | Page template | `layouts/Page.astro`; `components/Parts.astro` is the shortest page to copy | The introduction, the settings, the chart, the source and the method note |
 | Settings bar | `components/Toolbar.astro`, `lib/toolbar.js` | The list of settings; add their names to `lib/url.js` so that links keep them |
 | Date control | `components/Dates.astro`, `lib/ranges.js` | Nothing for monthly data; the periods offered, if the topic needs others |
 | Line and stacked charts | `components/TimeFigure.astro`, `lib/time-figure.js` | The series, their names, unit and decimals; the 2% line is for inflation only, so choose another reference or none |
-| Tables that open, search and sort | `components/AltMeasures.astro`, `lib/alternatives.js`, `lib/alternatives-view.js` | The most work: groups, columns and main rows are written for inflation |
+| Tables that open, search and sort | `components/CompareTable.astro`, `lib/compare-settings.js` (`AltMeasures.astro` is the example) | A settings entry: columns, rates, colors, words. Groups and key rows come with the data |
 | Build a chart | `lib/builder-data.js`, `lib/builder-view.js` | Add the series, their groups, search words and valid rates; add units such as thousands of jobs |
 | Downloads | `lib/csv.js` | Nothing in the file; line and stacked charts already give theirs, and a new table says which rows it holds |
 | Number formats | `lib/format.js`, `lib/labels.js` | Decimals and labels for new units |
 | Getting the data | `pipeline/fetch/bls.py`, `bea.py`, `external.py` | The series or tables in `config/sources.yaml`; a reader for any new kind of file |
 | Rates | `pipeline/measures/rates.py` | It is written for CPI and PCE: reuse the arithmetic, and add changes in levels, such as jobs added |
-| Checks and export | `pipeline/validate/`, `pipeline/export/processed.py`, `pipeline/run.py` | A check against a published number, and one function that writes the page's file |
+| Checks and export | `pipeline/validate/`, `pipeline/export/processed.py`, `pipeline/monitors/` | A check against a published number, and one function that writes the page's file |
 | Licenses and credits | `config/sources.yaml` | One entry for each new source |
 | Release dates | `config/release_calendar.yaml` | The new releases, such as the jobs report and GDP |
 

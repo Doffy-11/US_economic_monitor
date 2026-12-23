@@ -1,10 +1,10 @@
 # Reference values used on the page. Exported with the data, so no number is written into the
 # site itself. Explained in docs/METHODS.md.
 author: Zo Andriantomanga       # signs the "My read" notes
-repository: https://github.com/Doffy-11/US_inflation_monitor
+repository: https://github.com/Doffy-11/US_economic_monitor
 disclaimer: "Views are my own and do not represent the Bank of Canada."
 # Custom domain for GitHub Pages, for example inflation.example.com. Empty until chosen: the
-# site is then built for https://doffy-11.github.io/US_inflation_monitor/.
+# site is then built for https://doffy-11.github.io/US_economic_monitor/.
 domain:
 # Ask search engines not to index the site (a robots "noindex" tag on every page). On for the
 # quiet launch, while the site is reviewed online; set to false to let it be indexed.

@@ -567,7 +567,7 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
     write(folder / "underlying.csv", to_csv(fields, measures))
     write(folder / "underlying.json", json.dumps({
         **stamp, "as_of": {f: max(r["coverage"]) for f, r in result.items()},
-        "label": "US Inflation Monitor calculations from BLS and BEA data",
+        "label": "US Economic Monitor calculations from BLS and BEA data",
         "method": "docs/METHODS.md", "units": "percent", "attribution": licences}, indent=2) + "\n")
     write_rates(pulse, folder, stamp, licences, page)
     as_of = {f: max(m for m, r in pulse[f"{f}_core"]["months"].items() if r[1] is not None) for f in ("cpi", "pce")}

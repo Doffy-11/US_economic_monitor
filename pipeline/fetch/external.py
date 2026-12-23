@@ -25,7 +25,7 @@ import pandas as pd
 
 from pipeline.fetch.common import FetchError, http, retrieved_on
 
-UA = {"User-Agent": "US-Inflation-Monitor (public, non-commercial; data pipeline)"}
+UA = {"User-Agent": "US-Economic-Monitor (public, non-commercial; data pipeline)"}
 
 
 class Store:

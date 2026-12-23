@@ -13,6 +13,8 @@ data/raw/
 data/archive/
 # One report per run, also release assets. revisions.csv is tracked.
 data/validation/*.json
+# Which monitors the last run updated.
+data/validation/*.txt
 # Internal comparison data: never commit.
 data/internal/
 

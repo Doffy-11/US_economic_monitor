@@ -12,51 +12,52 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--t-bo
 h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
 a { text-underline-offset: 0.18em; }
 
-/* ---- Shell: sidebar beside the content on wide screens, a header bar on phones ---- */
+/* ---- Shell: a top bar, then the monitor's menu beside the content; one Menu button on small screens ---- */
 .page { min-width: 0; margin: 0 auto; }
-.brand { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
-.site { margin: 0; font-family: var(--serif); font-weight: 600; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); border-bottom: 1px solid var(--line); }
+.site { margin: 0; font-family: var(--serif); font-weight: 600; white-space: nowrap; }
 .site a { text-decoration: none; }
-.site-nav { display: none; padding-top: var(--s-3); }
-.site-nav.open { display: block; }
-.site-nav ul { list-style: none; margin: 0; padding: 0; }
-.site-nav li a { display: block; text-decoration: none; }
+:is(.top-nav, .site-nav) ul { list-style: none; margin: 0; padding: 0; }
+:is(.top-nav, .site-nav) li a { display: block; text-decoration: none; }
+.top-nav, .sidebar { display: none; }
 .nav-foot { display: grid; gap: var(--s-3); justify-items: start; }
-.sidebar { border-bottom: 1px solid var(--line); }
 @media (min-width: 64rem) {
-  .shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); }
-  .sidebar { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; border-bottom: 0; border-right: 1px solid var(--line); }
-  .menu { display: none; }
-  .site-nav { display: block; }
-  .page { margin: 0; }
+  .menu, .phone-nav { display: none; }
+  .top-nav { display: flex; flex: 1; align-items: center; gap: var(--s-5); }
+  .top-nav ul { display: flex; align-items: center; gap: var(--s-1); }
+  .top-nav .shared { margin-left: auto; }
+  .shell:not(.alone) { display: grid; grid-template-columns: 264px minmax(0, 1fr); }
+  .sidebar { display: block; border-right: 1px solid var(--line); }
+  .sidebar .site-nav { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
+  .shell:not(.alone) .page { margin: 0; }
 }
 body, button, select, input { font-size: var(--t-body); }
 a { color: var(--accent); text-decoration-color: transparent; }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ---- Sidebar ---- */
-.sidebar { background: var(--bg); border-color: var(--line); padding: var(--s-6) var(--s-5); }
+/* ---- Top bar and menus ---- */
+.topbar { background: var(--surface); padding: var(--s-3) var(--s-5); }
 .site { font-size: var(--t-brand); line-height: 28px; }
 .site a { color: var(--ink); }
+.top-nav { margin-left: var(--s-5); }
+.top-nav li a { padding: var(--s-1) var(--s-3); line-height: 24px; color: var(--ink); border-radius: var(--radius); }
+.top-nav li a:hover { background: var(--control); }
+.top-nav li a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.site-nav { padding: var(--s-5) var(--s-5) var(--s-4); }
+.phone-nav { border-bottom: 1px solid var(--line); }
 .retrieved { margin: 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
-.nav-group { margin-top: var(--s-5); }
 /* section headings: the links' size, semibold, main text color, not clickable; more space above than below */
 .site-nav .nav-heading { margin: 0 0 2px; font-size: var(--t-body); line-height: 24px; font-weight: 600; color: var(--ink); letter-spacing: 0; cursor: default; }
-.site-nav .nav-group.headed { margin-top: var(--s-5); }
-.site-nav .nav-group:not(.headed) { margin-top: var(--s-4); }
+.nav-group.headed, .site-nav > .shared { margin-top: var(--s-4); }
+.phone-nav > .monitors { margin-bottom: var(--s-4); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line); }
+.phone-nav > .shared { padding-top: var(--s-4); border-top: 1px solid var(--line); }
 .site-nav li a { font-size: var(--t-body); line-height: 24px; padding: var(--s-1) var(--s-3); margin-left: calc(-1 * var(--s-3)); border-left: 3px solid transparent; border-radius: 0 var(--radius) var(--radius) 0; color: var(--ink); }
 .site-nav li a:hover { background: var(--control); text-decoration: none; }
 /* links under a heading sit one small step in, in regular weight; Overview stays aligned with the headings */
 .site-nav .nav-group.headed li a { margin-left: 0; padding-left: var(--s-3); font-weight: 400; }
-.site-nav li a[aria-current="page"] { color: var(--accent); border-left-color: var(--accent); font-weight: 600; background: var(--surface); }
-.nav-foot { margin-top: var(--s-6); }
-/* beside the page the menu fits a window 900 px high, theme button included */
-@media (min-width: 64rem) {
-  .sidebar { padding-block: var(--s-5) var(--s-4); }
-  .site-nav .nav-group.headed, .nav-foot { margin-top: var(--s-4); }
-  .nav-foot { gap: var(--s-2); }
-}
+.site-nav li a[aria-current] { color: var(--accent); border-left-color: var(--accent); font-weight: 600; background: var(--surface); }
+.nav-foot { margin-top: var(--s-4); }
 
 /* ---- Buttons: secondary outlined, links in accent ---- */
 .theme, .menu, .change-settings {
@@ -159,7 +160,8 @@ footer p { font-size: var(--t-small); line-height: 20px; color: var(--muted); ma
 /* ---- Phone ---- */
 @media (max-width: 40rem) {
   .page { padding: var(--s-5) var(--s-4) var(--s-7); }
-  .sidebar { padding: var(--s-3) var(--s-4); }
+  .topbar { padding: var(--s-2) var(--s-4); }
+  .phone-nav { padding-inline: var(--s-4); }
   .topic-page > h2 { font-size: var(--t-title-phone); line-height: 36px; }
   .chart-panel { padding: var(--s-4); margin-left: calc(-1 * var(--s-2)); margin-right: calc(-1 * var(--s-2)); }
   .table-panel { padding: var(--s-1) var(--s-4); }
@@ -312,6 +314,7 @@ td.month { text-align: right; padding-right: var(--s-2); }
 .breakdown-table.months thead th.cat { z-index: 3; }
 td.month.tone-above { background: var(--warm-soft); }
 td.month.tone-falling { background: var(--cool-soft); }
+td.month.tone-falling2 { background: var(--cool-mid); }
 td.month.tone-above2 { background: var(--warm-mid); }
 td.month.tone-above3 { background: var(--warm-strong); }
 .swatch.tone-above2 { background: var(--warm-mid); border: 1px solid var(--line); }
@@ -322,6 +325,7 @@ td.month.tone-above3 { background: var(--warm-strong); }
 .swatch:first-child { margin-left: 0; }
 .swatch.tone-above { background: var(--warm-soft); border: 1px solid var(--line); }
 .swatch.tone-falling { background: var(--cool-soft); border: 1px solid var(--line); }
+.swatch.tone-falling2 { background: var(--cool-mid); border: 1px solid var(--line); }
 .swatch.tone-none { background: var(--surface); border: 1px solid var(--line); }
 .table-count { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--muted); }
 .detail { min-width: 0; padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -448,6 +452,7 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .alt-table.months th.month, .alt-table.months td.month { width: 63px; min-width: 63px; max-width: 63px; padding: 6px var(--s-3) 6px 0; box-sizing: border-box; }
 .alt-table.months td.month.tone-above { background: var(--warm-soft); }
 .alt-table.months td.month.tone-falling { background: var(--cool-soft); }
+.alt-table.months td.month.tone-falling2 { background: var(--cool-mid); }
 .alt-table.months td.month.tone-above2 { background: var(--warm-mid); }
 .alt-table.months td.month.tone-above3 { background: var(--warm-strong); }
 .alt-table.months { table-layout: fixed; width: max-content; min-width: 0; }
@@ -522,8 +527,8 @@ input[type="range"].pace.unset::-moz-range-thumb { background: var(--surface); b
 input[type="range"].pace:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 table.paces td.when { color: var(--muted); white-space: nowrap; }
 .site-nav .nav-group.headed li a[aria-current="page"] { font-weight: 600; }
-.site-nav .nav-group:not(.headed) li a { margin-left: calc(-1 * var(--s-3) - 3px); }
-td.month[class*="tone-above"], td.month.tone-falling { color: var(--ink); }
+.site-nav :is(.nav-group:not(.headed), .monitors, .shared) li a { margin-left: calc(-1 * var(--s-3) - 3px); }
+td.month[class*="tone-above"], td.month[class*="tone-falling"] { color: var(--ink); }
 
 /* Settings bar: Reset (only after a change) and the one-line help for the chosen option */
 .toolbar .reset-settings { font-size: var(--t-small); }

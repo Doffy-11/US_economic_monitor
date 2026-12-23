@@ -1,0 +1,8 @@
+---
+import Page from "../../../layouts/Page.astro";
+import Breadth from "../../../components/Breadth.astro";
+import { readJson } from "../../../lib/data.js";
+---
+<Page topic="breadth">
+  <Breadth file={readJson("breadth.json")} release={readJson("release.json")} />
+</Page>

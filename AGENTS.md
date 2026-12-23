@@ -1,4 +1,4 @@
-# AGENTS.md: US Inflation Monitor
+# AGENTS.md: US Economic Monitor
 
 Instructions for coding agents (Codex and others) working in this repository.
 Read this file fully before every task. The full project plan is in `docs/PLAN.md`;
@@ -7,10 +7,10 @@ for a new page is in `docs/PLAYBOOK.md`; past choices and their reasons are in `
 
 ## What this project is
 
-A public, static website that monitors US inflation. It is refreshed after every CPI
-and PCE release. It distills BLS and BEA component data into clear measures,
-using arithmetic on published indexes and weights only, beside Federal Reserve Bank and Treasury
-series shown as published. Its pages are grouped by short topics; `docs/PLAN.md` lists them, their
+A public, static website with three monitors: Inflation (live), Labor market and Real activity (planned;
+one step at a time, in `docs/PLAN.md`). It is updated automatically after each release. It distills
+BLS and BEA data into clear measures, using arithmetic on published indexes and weights only, beside
+Federal Reserve Bank, Treasury and other series shown as published. Its pages are grouped by short topics; `docs/PLAN.md` lists them, their
 state and the order of work (`site/src/lib/topics.js` is the list the site uses). There is no server: a scheduled Python pipeline writes data files, and a
 static front end draws the charts from those files.
 
@@ -24,6 +24,7 @@ AGENTS.md
 Makefile                 # make update, make test, make validate, make site
 pyproject.toml
 config/
+  labor.yaml, activity.yaml  # the indicators of the Labor market and Real activity monitors, one line each
   categories.yaml        # single source of truth for CPI and PCE components, groupings, weights
   sources.yaml           # every series ID, its source, units and frequency
   page.yaml              # reference values, breadth thresholds and marker rules used on the page
@@ -31,6 +32,8 @@ config/
 pipeline/
   fetch/                 # one module per source: bls.py, bea.py, external.py (Fed Banks, Treasury); fed_csv.py is for internal checks only
   transform/             # cleaning, seasonal adjustment checks, rebasing, annualizing
+  run.py                 # runs each monitor on its own
+  monitors/              # one module per monitor: its downloads, checks and export
   measures/              # one module per measure: rates.py, contributions.py, deviation.py, breadth.py ...
   validate/              # checks: sums, published aggregates, tolerances
   export/                # writes data/processed/*.json and *.csv for the site
@@ -89,7 +92,8 @@ docs/
 4. **Revisions are logged, not hidden.** When BLS or BEA revise data or seasonal factors,
    the processed series is replaced and the change is written to `data/validation/revisions.csv`.
 5. **A failed check stops the run.** If any check misses its tolerance, `make update` exits
-   non-zero, nothing is exported, and the site keeps the last good build.
+   non-zero, the monitor it belongs to exports nothing, and that monitor keeps its last good data. The other
+   monitors still update (`docs/DECISIONS.md`).
    Missing months (for example the October 2025 CPI, never published) follow the documented
    gap rule for each measure; never fill a gap silently.
 6. **No hard-coded numbers** in charts, headline sentences or captions. Everything shown comes
@@ -149,7 +153,7 @@ restate its rules here or anywhere else: link to it.
 
 - Our own model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions. Those the
   Federal Reserve Banks publish may be shown as published, under rule 3, and never transformed.
-- Nowcasting or forecasting models (last step of the plan).
+- Nowcasting or forecasting models of our own.
 - Countries other than the United States.
 - Paid, copyrighted or licence-restricted data of any kind, unless written permission is
   recorded in `config/sources.yaml`.

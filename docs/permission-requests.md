@@ -22,8 +22,8 @@ Subject: Request to show the Zillow Observed Rent Index on a non-commercial webs
 
 Dear [name],
 
-I run the US Inflation Monitor, a free, non-commercial website that tracks US inflation from public
-BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_inflation_monitor).
+I run the US Economic Monitor, a free, non-commercial website that tracks US inflation from public
+BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_economic_monitor).
 
 I would like to show the national Zillow Observed Rent Index, as its 12-month change by month,
 beside the rent measures in the Consumer Price Index, with a CSV download of the values shown. It
@@ -43,8 +43,8 @@ Subject: Request to show Survey of Professional Forecasters inflation forecasts 
 
 Dear [name],
 
-I run the US Inflation Monitor, a free, non-commercial website that tracks US inflation from public
-BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_inflation_monitor).
+I run the US Economic Monitor, a free, non-commercial website that tracks US inflation from public
+BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_economic_monitor).
 
 Your site's terms allow use for informational, educational and research purposes. I would like to
 show the median Survey of Professional Forecasters forecasts of CPI inflation over the next year
@@ -68,8 +68,8 @@ Subject: Request to show price and cost expectations from The CFO Survey on a no
 
 Dear CFO Survey team,
 
-I run the US Inflation Monitor, a free, non-commercial website that tracks US inflation from public
-BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_inflation_monitor).
+I run the US Economic Monitor, a free, non-commercial website that tracks US inflation from public
+BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_economic_monitor).
 
 I would like to show the survey's results on firms' expected growth in their own prices and unit
 costs, by quarter, as a chart and a table, with a CSV download of the values shown. They would be
@@ -91,8 +91,8 @@ Subject: Request to show the Price Pressures Measure on a non-commercial website
 
 Dear [name],
 
-I run the US Inflation Monitor, a free, non-commercial website that tracks US inflation from public
-BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_inflation_monitor).
+I run the US Economic Monitor, a free, non-commercial website that tracks US inflation from public
+BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_economic_monitor).
 The site does not use FRED, because it keeps an archive of every file it downloads.
 
 I would like to show the Price Pressures Measure (the probability that PCE inflation over the next
@@ -112,8 +112,8 @@ Subject: Redistribution of WTI and Brent spot prices on a non-commercial website
 
 Dear EIA team,
 
-I run the US Inflation Monitor, a free, non-commercial website that tracks US inflation from public
-BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_inflation_monitor).
+I run the US Economic Monitor, a free, non-commercial website that tracks US inflation from public
+BLS and BEA data ([site address]; source code at https://github.com/Doffy-11/US_economic_monitor).
 
 I would like to show the daily (as monthly averages) WTI and Brent crude oil spot prices that EIA
 publishes, credited "Source: U.S. Energy Information Administration" with the publication date, as
@@ -136,7 +136,7 @@ Subject: Notice of reproduction: Sticky-Price CPI and Business Inflation Expecta
 
 Dear Public Affairs team,
 
-As your terms of use ask, I am writing to let you know that the US Inflation Monitor, a free,
+As your terms of use ask, I am writing to let you know that the US Economic Monitor, a free,
 non-commercial website ([site address]), reproduces the following Federal Reserve Bank of Atlanta
 data, credited "Source: Federal Reserve Bank of Atlanta" with a link to your pages:
 

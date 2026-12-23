@@ -1,27 +1,42 @@
-// The topic pages, in the order of the menu. `label` is the menu's name for a page and `name` the
+// The monitors, in the order of the top bar: only those with live pages.
+// The pages: those of a monitor, in the order of its left menu, and those shared by every monitor
+// (no `monitor`), in the top bar only. `label` is the menu's name for a page and `name` the
 // one used everywhere else (titles, tabs, links in text), where the two differ. `section` is the id
 // the old single page used, so old links with #section can be sent to the right page; `prefix` is
-// the start of the page's settings.
+// the start of the page's settings; `old` lists its former addresses, each one alone or with the
+// settings the old page had without writing them in its address.
 import { normalise } from "./url.js";
+
+export const SITE = "US Economic Monitor";
+export const MONITORS = [
+  { id: "inflation", label: "Inflation", path: "inflation/" },
+];
 
 const DATA = "Data";
 const PARTS = "Breakdown";
 const TOOLS = "Tools";
-export const TOPICS = [
-  { id: "overview", label: "Overview", path: "", prefix: "overview-", old: ["release-notes/", "notes/"] },
+const INFLATION = [
+  { id: "overview", label: "Overview", path: "inflation/", prefix: "overview-", old: ["release-notes/", "notes/"] },
   // took in Underlying inflation (once "gauges"): its old addresses come here
-  { id: "alternatives", label: "Compare inflation measures", path: "all-measures/", section: "gauges", prefix: "alt-", group: DATA, old: ["alternative-measures/", "underlying-inflation/", "gauges/"] },
-  { id: "expect", label: "Inflation expectations", path: "expectations/", prefix: "expect-", group: DATA },
-  { id: "breakdown", label: "By category", name: "Inflation by category", path: "breakdown/", prefix: "breakdown-", group: PARTS, old: ["pce-breakdown/"] },
+  { id: "alternatives", label: "Compare inflation measures", path: "inflation/all-measures/", section: "gauges", prefix: "alt-", group: DATA, old: ["all-measures/", "alternative-measures/", "underlying-inflation/", "gauges/"] },
+  { id: "expect", label: "Inflation expectations", path: "inflation/expectations/", prefix: "expect-", group: DATA, old: ["expectations/"] },
+  { id: "breakdown", label: "By category", name: "Inflation by category", path: "inflation/breakdown/", prefix: "breakdown-", group: PARTS, old: ["breakdown/", "pce-breakdown/"] },
   // took in Inflation by goods, housing and services and Inflation by supply and demand, and reads the settings of both
-  { id: "parts", label: "Contributions over time", path: "contributions-over-time/", prefix: "parts-", was: "supply-", group: PARTS, old: ["goods-housing-services/", "supply-and-demand/"] },
-  { id: "moved", label: "What moved this month", path: "what-moved-this-month/", section: "moved", prefix: "moved-", group: PARTS, old: ["what-moved/"] },
-  { id: "breadth", label: "Inflation breadth", path: "how-widespread/", section: "breadth", prefix: "breadth-", group: PARTS, old: ["breadth/"] },
-  // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed
-  { id: "builder", label: "Build a chart", path: "chart-builder/", section: "pulse", prefix: "chart-", was: "pulse-", group: TOOLS, old: ["inflation-rates/", "pulse/"] },
-  { id: "path", label: "Path to 2%", path: "path-to-2-percent/", section: "path", prefix: "path-", group: TOOLS, old: ["path/"] },
-  { id: "methods", label: "Methods and glossary", path: "methods/", group: "Reference" },
+  { id: "parts", label: "Contributions over time", path: "inflation/contributions-over-time/", prefix: "parts-", was: "supply-", group: PARTS, old: ["contributions-over-time/", "goods-housing-services/", ["supply-and-demand/", "supply-scope=headline"]] },
+  { id: "moved", label: "What moved this month", path: "inflation/what-moved-this-month/", section: "moved", prefix: "moved-", group: PARTS, old: ["what-moved-this-month/", "what-moved/"] },
+  { id: "breadth", label: "Inflation breadth", path: "inflation/how-widespread/", section: "breadth", prefix: "breadth-", group: PARTS, old: ["how-widespread/", "breadth/"] },
+  { id: "path", label: "Path to 2%", path: "inflation/path-to-2-percent/", section: "path", prefix: "path-", group: TOOLS, old: ["path-to-2-percent/", "path/"] },
 ];
+const SHARED = [
+  // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed
+  { id: "builder", label: "Build a chart", path: "chart-builder/", section: "pulse", prefix: "chart-", was: "pulse-", old: ["inflation-rates/", "pulse/"] },
+  { id: "methods", label: "Methods", name: "Methods and glossary", path: "methods/" },
+];
+export const TOPICS = [...INFLATION.map((t) => ({ monitor: "inflation", ...t })), ...SHARED];
+export const shared = () => TOPICS.filter((t) => !t.monitor);
+export const pathOf = (id) => TOPICS.find((t) => t.id === id).path;
+/** Every former address: [{ from, to, add }]. */
+export const moves = () => TOPICS.flatMap((t) => (t.old ?? []).map((o) => ({ from: [o].flat()[0], to: t.path, add: Array.isArray(o) ? o[1] : "" })));
 /** A page's name outside the menu, by its id. */
 export const nameOf = (id) => {
   const t = TOPICS.find((x) => x.id === id);
@@ -30,10 +45,10 @@ export const nameOf = (id) => {
 /** Whether a setting belongs to a page, under its current or its former name. */
 export const owns = (t, name) => Boolean((t.prefix && name.startsWith(t.prefix)) || (t.was && name.startsWith(t.was)));
 
-/** The sidebar: [{ group (null for Overview), items }], in order. */
-export function groups() {
+/** A monitor's left menu: [{ group (null for Overview), items }], in order. */
+export function groups(monitor) {
   const out = [];
-  for (const t of TOPICS) {
+  for (const t of TOPICS.filter((x) => x.monitor === monitor)) {
     const last = out.at(-1);
     if (last && last.group === (t.group ?? null)) last.items.push(t);
     else out.push({ group: t.group ?? null, items: [t] });
@@ -44,7 +59,7 @@ export function groups() {
 /**
  * Where an address of the old one-page site belongs: the page named by its #section, or else
  * the page of its first setting. Only that page's settings are kept, under their current names.
- * Returns { path, search } or null when the address is already right for the overview.
+ * Returns { path, search } or null when the address names no page, or the overview.
  */
 export function redirect(search, hash) {
   const params = normalise(search);

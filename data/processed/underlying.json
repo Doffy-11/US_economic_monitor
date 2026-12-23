@@ -274,7 +274,7 @@
     "cpi": "2026-11",
     "pce": "2026-11"
   },
-  "label": "US Inflation Monitor calculations from BLS and BEA data",
+  "label": "US Economic Monitor calculations from BLS and BEA data",
   "method": "docs/METHODS.md",
   "units": "percent",
   "attribution": {

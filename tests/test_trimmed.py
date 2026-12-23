@@ -7,6 +7,7 @@ import pytest
 import requests
 
 from pipeline import archive, config, run
+from pipeline.monitors import inflation
 from pipeline.export import processed
 from pipeline.fetch import bls, common, fed_csv
 from pipeline.fetch.common import FetchError, RawStore
@@ -190,7 +191,7 @@ def test_comparison_failure_does_not_stop_a_run(monkeypatch):
         raise FetchError("down")
 
     monkeypatch.setattr(fed_csv, "fetch", broken)
-    result = run.compare(config.load("sources"), {}, False, False)
+    result = inflation.compare(config.load("sources"), {}, False, False)
     assert result["status"] == "skipped" and result["problems"] == ["down"]
 
 
@@ -203,7 +204,7 @@ def test_comparison_catches_a_sudden_break(monkeypatch):
     monkeypatch.setattr(fed_csv, "fetch", lambda *_: {"x": theirs})
 
     def status(ours):
-        return run.compare(sources, {"cpi": {"series": {"x": ours}}}, False, False)["status"]
+        return inflation.compare(sources, {"cpi": {"series": {"x": ours}}}, False, False)["status"]
 
     assert status(theirs) == "pass"
     assert status({**theirs, "2025-12": 0.35}) == "fail"

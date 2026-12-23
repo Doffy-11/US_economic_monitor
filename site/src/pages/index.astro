@@ -1,141 +1,26 @@
 ---
-import Page from "../layouts/Page.astro";
-import Dates from "../components/Dates.astro";
-import Toolbar from "../components/Toolbar.astro";
-import { readJson } from "../lib/data.js";
-import { day, month, points, rate, rateOf, shortMonth } from "../lib/format.js";
-import { LABELS, short } from "../lib/labels.js";
-import { sections } from "../lib/alternatives-view.js";
-import { measures as allMeasures } from "../lib/measures-data.js";
-import * as overview from "../lib/overview.js";
-import { TOPICS, groups, nameOf } from "../lib/topics.js";
-
+// The home address. While one monitor is live it opens that monitor's Overview. Links to the
+// one-page site of 2026 ("?breadth-index=cpi#breadth") go to the page that now holds that section.
+import { MONITORS, SITE } from "../lib/topics.js";
+import { noindex } from "../lib/data.js";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-
-// What the site tracks: the groups of Compare inflation measures, with the number of measures in each.
-const { file: measures } = allMeasures();
-const url = (id) => `${base}${TOPICS.find((t) => t.id === id).path}`;
-const tracked = sections(measures).map(({ id, label }) => ({ label: label.replace(" (quarterly)", ""),
-  count: measures.groups.filter((g) => g.section === id).reduce((n, g) => n + g.rows.length, 0),
-  // expectations have a page of their own; the other links open the group there and bring it into view
-  href: id === "expectations" ? url("expect") : `${url("alternatives")}?alt-open=${id}#${id}` }));
-const tools = [
-  [nameOf("builder"), url("builder"), "Any measures or categories together on one chart, over any dates"],
-  [nameOf("path"), url("path"), "The monthly pace that would bring core inflation to 2%, as arithmetic scenarios"],
-  ["Make your own inflation measure", `${url("alternatives")}#alt-own`, "PCE inflation without the categories you leave out"],
-];
-
-const breadthAt = readJson("breadth.json").thresholds.map((v) => `${v}%`).join(", ").replace(/, (?=[^,]*$)/, " or ");
-
-// The pages the lists above do not name, in one line each, under the groups of the menu.
-const SHOWS = {
-  alternatives: "Every measure of inflation, from core and median to the Fed's own, in one table by month",
-  breakdown: "PCE or CPI split into categories: each one's inflation, weight and contribution",
-  parts: "Inflation split by goods, housing and services, by supply and demand, or by cyclical and acyclical",
-  moved: "Each item's contribution this month, against its own prior 12 months",
-  breadth: `The share of core spending with prices up at least ${breadthAt} over 12 months`,
-  methods: "How each number is built, and what m/m, 3m ann., 6m ann. and y/y mean",
-};
-
-const release = readJson("release.json");
-const builder = TOPICS.find((t) => t.id === "builder");
-// each index opens Build a chart with that index
-const SERIES = { pce_core: "core", pce_headline: "pce", cpi_core: "cpi_core", cpi_headline: "cpi" };
-const rows = overview.rows(readJson("rates.json"));
-const keys = overview.columns();
-const rates = readJson("rates.json");
-const moved = overview.topMoved(readJson("contributions.json"));
-const series = overview.pceYears(rates, 200);
-const movedPage = TOPICS.find((t) => t.id === "moved");
-const next = release.next;
+const first = `${base}${MONITORS[0].path}`;
 ---
-<Page topic="overview">
-  <section id="overview" class="topic-page">
-    <h2>{nameOf("overview")}</h2>
-    <p class="tagline">This site tracks US inflation with data from the BLS, the BEA, the Federal Reserve and other publishers. It is updated after every CPI and PCE release.</p>
-    <div class="overview-top">
-    <div class="site-lists">
-      <div>
-        <h3>What we track</h3>
-        <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} measures</span></li>)}</ul>
-      </div>
-      <div>
-        <h3>Tools</h3>
-        <ul class="page-links">{tools.map(([name, href, does]) => <li><a href={href}>{name}</a><span>{does}</span></li>)}</ul>
-      </div>
-    </div>
-    <div class="overview-latest">
-    <h3 class="section-title">Latest rates</h3>
-    <div class="table-panel">
-      <div class="scroll">
-        <table class="overview-table">
-          <thead>
-            <tr><th scope="col">Index</th>{keys.map((k) => <th scope="col">{short(k)}</th>)}<th scope="col">Latest</th></tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr class:list={{ core: r.id.endsWith("core") }}>
-                <th scope="row"><a href={`${base}${builder.path}?chart-series=${SERIES[r.id]}*yy`}>{r.name}</a></th>
-                {r.values.map((v, i) => <td>{rateOf(keys[i], v)}</td>)}
-                <td><span class="long-month">{month(r.asOf)}</span><span class="short-month">{shortMonth(r.asOf)}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens in {nameOf("builder")}.</p>
-    <p class="more"><a href={`${base}${TOPICS.find((t) => t.id === "breakdown").path}?breakdown-view=change`}>What changed over the last 12 months</a></p>
-    </div>
-    </div>
-
-    <div class="overview-grid">
-      <div class="chart-panel overview-chart">
-        <Toolbar id="overview-settings"><Dates id="overview-dates" slot="dates" /></Toolbar>
-        <h3>Core and headline PCE, y/y</h3>
-        <p class="subtitle">Percent, monthly, <span id="overview-span"></span>; the gray line is {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
-        <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
-        <p class="more"><a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in {nameOf("builder")}</a></p>
-      </div>
-
-      <div class="overview-side">
-        <div class="table-panel">
-          <h3 class="panel-title">What moved, {month(moved.as_of)}</h3>
-          <p class="subtitle">Largest contributions to headline PCE m/m ({rateOf("mm", moved.total)}%), percentage points.</p>
-          <ol class="moved-list">
-            {moved.items.map((c) => <li><span>{c.name}</span><span class="num">{points(c.now, true)}</span></li>)}
-          </ol>
-          <p class="more"><a href={`${base}${movedPage.path}`}>All contributions</a></p>
-        </div>
-        <div class="table-panel">
-          <h3 class="panel-title">Next releases</h3>
-          <dl class="next-list">
-            {[["cpi", "CPI"], ["pce", "PCE"]].map(([k, l]) => <><dt>{l}{next[k] ? `, ${month(next[k].reference)}` : ""}</dt><dd>{next[k] ? day(next[k].date) : "not yet scheduled"}</dd></>)}
-          </dl>
-          <p class="subtitle">From the BLS and BEA release schedules.</p>
-        </div>
-      </div>
-    </div>
-
-    <h3 class="section-title">More pages</h3>
-    <div class="page-groups">
-      {groups().map((g) => ({ ...g, items: g.items.filter((t) => SHOWS[t.id]) })).filter((g) => g.items.length).map((g) => (
-        <div>
-          <h4>{g.group}</h4>
-          <ul class="page-links">
-            {g.items.map((t) => <li><a href={`${base}${t.path}`}>{nameOf(t.id)}</a><span>{SHOWS[t.id]}</span></li>)}
-          </ul>
-        </div>
-      ))}
-    </div>
-  </section>
-  <script type="application/json" id="overview-data" set:html={JSON.stringify({ goal: rates.goal, rows: series }).replaceAll("<", "\\u003c")} />
-  <script>
-    import "../lib/overview-chart.js";
-  </script>
-  <script>
-    import { redirect } from "../lib/topics.js";
-    const target = redirect(location.search, location.hash);
-    if (target) location.replace(`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${target.path}${target.search}`);
-  </script>
-</Page>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {noindex() && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={first} />
+    <noscript><meta http-equiv="refresh" content={`0; url=${first}`} /></noscript>
+    <title>{SITE}</title>
+    <script>
+      import { MONITORS, redirect } from "../lib/topics.js";
+      const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+      const page = redirect(location.search, location.hash);
+      location.replace(page ? `${base}${page.path}${page.search}` : `${base}${MONITORS[0].path}${location.search}${location.hash}`);
+    </script>
+  </head>
+  <body><p><a href={first}>{SITE}</a></p></body>
+</html>

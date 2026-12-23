@@ -1,16 +1,16 @@
 ---
 // Shown by GitHub Pages for any address that does not exist.
-import { nameOf } from "../lib/topics.js";
+import { nameOf, pathOf } from "../lib/topics.js";
 import Page from "../layouts/Page.astro";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 <Page topic="none" title="Page not found">
   <section class="topic-page" id="not-found">
     <h2>Page not found</h2>
-    <p class="intro">There is no page at this address. The menu lists every page.</p>
+    <p class="intro">There is no page at this address. The bar at the top leads to every page.</p>
     <ul class="page-links not-found">
-      <li><a href={base}>Overview</a><span>The latest rates, what moved, and the next releases</span></li>
-      <li><a href={`${base}all-measures/`}>{nameOf("alternatives")}</a><span>Every measure of inflation, by month</span></li>
+      <li><a href={`${base}${pathOf("overview")}`}>Overview</a><span>The latest rates, what moved, and the next releases</span></li>
+      <li><a href={`${base}${pathOf("alternatives")}`}>{nameOf("alternatives")}</a><span>Every measure of inflation, by month</span></li>
     </ul>
   </section>
 </Page>

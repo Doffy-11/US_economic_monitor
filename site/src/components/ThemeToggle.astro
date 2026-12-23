@@ -1,13 +1,16 @@
-<button type="button" class="theme" id="theme-toggle" aria-pressed="false">Dark theme</button>
+<button type="button" class="theme" aria-pressed="false">Dark theme</button>
 <script>
-  const button = document.getElementById("theme-toggle");
+  // two on each page: in the top bar, and in the menu of phones
+  const buttons = document.querySelectorAll("button.theme");
   const root = document.documentElement;
   const show = () => {
     const dark = root.dataset.theme === "dark";
-    button.setAttribute("aria-pressed", String(dark));
-    button.textContent = dark ? "Light theme" : "Dark theme";
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(dark));
+      button.textContent = dark ? "Light theme" : "Dark theme";
+    }
   };
-  button.addEventListener("click", () => {
+  for (const button of buttons) button.addEventListener("click", () => {
     const dark = root.dataset.theme !== "dark";
     if (dark) root.dataset.theme = "dark";
     else delete root.dataset.theme;

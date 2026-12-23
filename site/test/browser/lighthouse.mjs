@@ -5,10 +5,10 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
-const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
+const BASE = process.env.BASE ?? "http://localhost:4321/US_economic_monitor/";
 const LEAST = 95;
-const PAGES = ["", "chart-builder/", "all-measures/", "breakdown/", "contributions-over-time/", "what-moved-this-month/", "how-widespread/",
-  "expectations/", "path-to-2-percent/", "methods/"];
+const PAGES = ["inflation/", "chart-builder/", "inflation/all-measures/", "inflation/breakdown/", "inflation/contributions-over-time/", "inflation/what-moved-this-month/", "inflation/how-widespread/",
+  "inflation/expectations/", "inflation/path-to-2-percent/", "methods/"];
 const [command, ...first] = process.env.LIGHTHOUSE ? [process.env.LIGHTHOUSE] : ["npx", "--yes", "lighthouse@13.9.1"];
 
 async function score(path) {

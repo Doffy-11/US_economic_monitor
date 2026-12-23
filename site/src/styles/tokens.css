@@ -39,5 +39,5 @@
 
 /* By month colors: three oranges (above 2%, 3%, 5%) and a blue (prices falling). Text on each
    is --ink: at least 7.6:1 light and 4.7:1 dark. */
-:root { --warm-soft: #fbe2cf; --warm-mid: #f5c29c; --warm-strong: #eca06a; --cool-soft: #d9e7f4; }
-:root[data-theme="dark"] { --warm-soft: #3f2a1c; --warm-mid: #6e4220; --warm-strong: #9a5420; --cool-soft: #1f3550; }
+:root { --warm-soft: #fbe2cf; --warm-mid: #f5c29c; --warm-strong: #eca06a; --cool-soft: #d9e7f4; --cool-mid: #AECBE6; }
+:root[data-theme="dark"] { --warm-soft: #3f2a1c; --warm-mid: #6e4220; --warm-strong: #9a5420; --cool-soft: #1f3550; --cool-mid: #2C5483; }

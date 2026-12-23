@@ -8,7 +8,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright-core";
 
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
+const BASE = process.env.BASE ?? "http://localhost:4321/US_economic_monitor/";
 const ENGINES = { chrome: () => chromium.launch({ executablePath: CHROME }), firefox: () => firefox.launch(), webkit: () => webkit.launch() };
 const wanted = (process.env.BROWSERS ?? "chrome,firefox,webkit").split(",");
 const PERIODS = ["latest", "2026-12", "2026-11", "2026-09", "2025-10", "1960-01"];
@@ -50,7 +50,7 @@ for (const name of wanted) {
     // drawn, and not waiting for the history of the months
     const ready = (page) => page.waitForFunction(() => { const c = document.querySelector("#alt-count")?.textContent; return c && !c.startsWith("Loading"); });
     const table = async (query, width, theme) => {
-      const page = await open(`all-measures/?${query}`, width, theme);
+      const page = await open(`inflation/all-measures/?${query}`, width, theme);
       await ready(page);
       return page;
     };
@@ -211,7 +211,7 @@ for (const name of wanted) {
       });
       await step("other pages: Inflation by category and What moved inflation: the file holds the rows on show", async () => {
         for (const q of ["", "breakdown-month=2026-09", "breakdown-layout=ranked&breakdown-order=rate", "breakdown-view=months", "breakdown-view=change&breakdown-change-order=size", "breakdown-index=cpi&breakdown-month=2025-10", "breakdown-q=rent"]) {
-          const page = await open(`breakdown/?${q}`);
+          const page = await open(`inflation/breakdown/?${q}`);
           await page.waitForSelector("#breakdown-table tbody tr[data-id]");
           const names = await page.$$eval("#breakdown-table tbody tr[data-id] .pick", (x) => x.map((e) => e.textContent.trim()));
           const [columns, ...rows] = await file(page, "breakdown-view");
@@ -243,7 +243,7 @@ for (const name of wanted) {
         assert.match(made.find((r) => r[0] === "2026-12")[i], /: to date/);
         assert.equal(made.find((r) => r[0] === "2026-11")[i], "");
         await done(chart);
-        const expect = await open("expectations/?expect-who=markets");
+        const expect = await open("inflation/expectations/?expect-who=markets");
         await expect.waitForSelector("#expect-chart-plot svg");
         assert.match(await expect.textContent("#expect-chart .chart-readout"), /Dec 2026, to date/);
         const got = await file(expect, "expect-chart");

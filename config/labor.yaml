@@ -1,0 +1,283 @@
+# Labor market monitor: the 232 indicators it will track.
+# One line per indicator. `status`: planned, or live once a page shows it. The step that adds an
+# indicator (docs/PLAN.md) fills in its series ID here, and its source, terms and credit in
+# config/sources.yaml. Topics only: every number comes from the publisher named.
+# The Atlanta Fed's alternative version has 16 series; "Overall, weighted 97" is left out here, to keep the 15
+# of the plan. Some of its cells are formatted as dates in the Bank's file and must be read as numbers.
+indicators:
+
+  # Average hourly earnings (13)
+  - {id: ahe_total_private, name: "Total private", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_production_and_nonsupervisory_employees, name: "Production and nonsupervisory employees", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_goods_producing, name: "Goods-producing", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_mining_and_logging, name: "Mining and logging", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_construction, name: "Construction", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_manufacturing, name: "Manufacturing", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_trade_transportation_and_utilities, name: "Trade, transportation and utilities", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_information, name: "Information", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_financial_activities, name: "Financial activities", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_professional_and_business_services, name: "Professional and business services", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_private_education_and_health_services, name: "Private education and health services", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_leisure_and_hospitality, name: "Leisure and hospitality", group: "Average hourly earnings", publisher: "BLS", status: planned}
+  - {id: ahe_other_services, name: "Other services", group: "Average hourly earnings", publisher: "BLS", status: planned}
+
+  # Average weekly earnings (2)
+  - {id: awe_total_private, name: "Total private", group: "Average weekly earnings", publisher: "BLS", status: planned}
+  - {id: awe_production_and_nonsupervisory_employees, name: "Production and nonsupervisory employees", group: "Average weekly earnings", publisher: "BLS", status: planned}
+
+  # Employment cost index (10)
+  - {id: eci_total_compensation_private_industry, name: "Total compensation, private industry", group: "Employment cost index", publisher: "BLS", status: planned}
+  - {id: eci_wages_and_salaries_private_industry, name: "Wages and salaries, private industry", group: "Employment cost index", publisher: "BLS", status: planned}
+  - {id: eci_benefits_private_industry, name: "Benefits, private industry", group: "Employment cost index", publisher: "BLS", status: planned}
+  - {id: eci_total_compensation_civilian_workers, name: "Total compensation, civilian workers", group: "Employment cost index", publisher: "BLS", status: planned}
+  - {id: eci_wages_and_salaries_civilian_workers, name: "Wages and salaries, civilian workers", group: "Employment cost index", publisher: "BLS", status: planned}
+  - {id: eci_benefits_civilian_workers, name: "Benefits, civilian workers", group: "Employment cost index", publisher: "BLS", status: planned}
+  - {id: eci_total_compensation_state_and_local_government, name: "Total compensation, state and local government", group: "Employment cost index", publisher: "BLS", status: planned}
+  - {id: eci_wages_and_salaries_state_and_local_government, name: "Wages and salaries, state and local government", group: "Employment cost index", publisher: "BLS", status: planned}
+  - {id: eci_benefits_state_and_local_government, name: "Benefits, state and local government", group: "Employment cost index", publisher: "BLS", status: planned}
+  - {id: eci_wages_and_salaries_private_services, name: "Wages and salaries, private services", group: "Employment cost index", publisher: "BLS", status: planned}
+
+  # Usual weekly earnings (6)
+  - {id: uwe_median_nominal, name: "Median, nominal", group: "Usual weekly earnings", publisher: "BLS", status: planned}
+  - {id: uwe_median_real, name: "Median, real", group: "Usual weekly earnings", publisher: "BLS", status: planned}
+  - {id: uwe_10th_percentile, name: "10th percentile", group: "Usual weekly earnings", publisher: "BLS", status: planned}
+  - {id: uwe_25th_percentile, name: "25th percentile", group: "Usual weekly earnings", publisher: "BLS", status: planned}
+  - {id: uwe_75th_percentile, name: "75th percentile", group: "Usual weekly earnings", publisher: "BLS", status: planned}
+  - {id: uwe_90th_percentile, name: "90th percentile", group: "Usual weekly earnings", publisher: "BLS", status: planned}
+
+  # Real earnings (4)
+  - {id: real_hourly_all_private_employees, name: "Hourly, all private employees", group: "Real earnings", publisher: "BLS", status: planned}
+  - {id: real_weekly_all_private_employees, name: "Weekly, all private employees", group: "Real earnings", publisher: "BLS", status: planned}
+  - {id: real_hourly_production_and_nonsupervisory_employees, name: "Hourly, production and nonsupervisory employees", group: "Real earnings", publisher: "BLS", status: planned}
+  - {id: real_weekly_production_and_nonsupervisory_employees, name: "Weekly, production and nonsupervisory employees", group: "Real earnings", publisher: "BLS", status: planned}
+
+  # Atlanta Fed Wage Growth Tracker (20)
+  - {id: wgt_overall, name: "Overall", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_job_stayer, name: "Job stayer", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_job_switcher, name: "Job switcher", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_services, name: "Services", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_full_time, name: "Full-time", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_college_degree, name: "College degree", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_age_25_54, name: "Age 25-54", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_female, name: "Female", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_male, name: "Male", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_paid_hourly, name: "Paid hourly", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_overall_weighted, name: "Overall, weighted", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_overall_weighted_97, name: "Overall, weighted 97", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_overall_weekly_basis, name: "Overall, weekly basis", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_overall_25_20_trimmed_mean, name: "Overall, 25/20 trimmed mean", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_lower_half_of_wages, name: "Lower half of wages", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_upper_half_of_wages, name: "Upper half of wages", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_25th_percentile, name: "25th percentile", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_75th_percentile, name: "75th percentile", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_median, name: "Median", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt_mean, name: "Mean", group: "Atlanta Fed Wage Growth Tracker", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+
+  # Atlanta Fed Wage Growth Tracker, 12-month averages (45)
+  - {id: wgt12_white, name: "White", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_nonwhite, name: "Nonwhite", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_high_school_or_less, name: "High school or less", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_associate_s_degree, name: "Associate's degree", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_bachelor_s_degree_or_higher, name: "Bachelor's degree or higher", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_age_16_24, name: "Age 16-24", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_age_25_54, name: "Age 25-54", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_age_55_and_over, name: "Age 55 and over", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_male, name: "Male", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_female, name: "Female", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_professional_and_management_occupations, name: "Professional and management occupations", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_service_occupations, name: "Service occupations", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_office_production_transportation_installation_construction_and_sales_occupations_optics, name: "Office, production, transportation, installation, construction and sales occupations (OPTICS)", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_construction_and_mining, name: "Construction and mining", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_education_and_health, name: "Education and health", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_finance_and_business_services, name: "Finance and business services", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_leisure_hospitality_and_other_services, name: "Leisure, hospitality and other services", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_manufacturing, name: "Manufacturing", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_public_administration, name: "Public administration", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_trade_and_transportation, name: "Trade and transportation", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_new_england, name: "New England", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_middle_atlantic, name: "Middle Atlantic", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_east_north_central, name: "East North Central", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_west_north_central, name: "West North Central", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_south_atlantic, name: "South Atlantic", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_east_south_central, name: "East South Central", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_west_south_central, name: "West South Central", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_mountain, name: "Mountain", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_pacific, name: "Pacific", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_usually_full_time, name: "Usually full-time", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_usually_part_time, name: "Usually part-time", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_job_stayer, name: "Job stayer", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_job_switcher, name: "Job switcher", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_metropolitan_areas, name: "Metropolitan areas", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_outside_metropolitan_areas, name: "Outside metropolitan areas", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_lowest_quarter_of_wages, name: "Lowest quarter of wages", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_second_quarter_of_wages, name: "Second quarter of wages", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_third_quarter_of_wages, name: "Third quarter of wages", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_highest_quarter_of_wages, name: "Highest quarter of wages", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_lower_half_of_wages, name: "Lower half of wages", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_upper_half_of_wages, name: "Upper half of wages", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_paid_hourly, name: "Paid hourly", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_not_paid_hourly, name: "Not paid hourly", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_overall_weighted, name: "Overall, weighted", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgt12_overall_weighted_97, name: "Overall, weighted 97", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+
+  # Atlanta Fed Wage Growth Tracker, alternative version (15)
+  - {id: wgtalt_overall, name: "Overall", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_job_stayer, name: "Job stayer", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_job_switcher, name: "Job switcher", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_services, name: "Services", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_full_time, name: "Full-time", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_college_degree, name: "College degree", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_age_25_54, name: "Age 25-54", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_female, name: "Female", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_male, name: "Male", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_paid_hourly, name: "Paid hourly", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_overall_weighted, name: "Overall, weighted", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_overall_weekly_basis, name: "Overall, weekly basis", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_overall_25_20_trimmed_mean, name: "Overall, 25/20 trimmed mean", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_lower_half_of_wages, name: "Lower half of wages", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_upper_half_of_wages, name: "Upper half of wages", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+
+  # Indeed posted wages (40)
+  - {id: indeed_overall_monthly, name: "Overall, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_administrative_assistance_monthly, name: "Administrative Assistance, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_childcare_monthly, name: "Childcare, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_cleaning_sanitation_monthly, name: "Cleaning & Sanitation, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_community_social_service_monthly, name: "Community & Social Service, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_construction_monthly, name: "Construction, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_customer_service_monthly, name: "Customer Service, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_dental_monthly, name: "Dental, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_education_instruction_monthly, name: "Education & Instruction, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_food_preparation_service_monthly, name: "Food Preparation & Service, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_installation_maintenance_monthly, name: "Installation & Maintenance, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_loading_stocking_monthly, name: "Loading & Stocking, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_management_monthly, name: "Management, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_medical_technician_monthly, name: "Medical Technician, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_nursing_monthly, name: "Nursing, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_personal_care_home_health_monthly, name: "Personal Care & Home Health, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_production_manufacturing_monthly, name: "Production & Manufacturing, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_retail_monthly, name: "Retail, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_security_public_safety_monthly, name: "Security & Public Safety, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_therapy_monthly, name: "Therapy, monthly", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_overall_3_month_average, name: "Overall, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_administrative_assistance_3_month_average, name: "Administrative Assistance, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_childcare_3_month_average, name: "Childcare, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_cleaning_sanitation_3_month_average, name: "Cleaning & Sanitation, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_community_social_service_3_month_average, name: "Community & Social Service, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_construction_3_month_average, name: "Construction, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_customer_service_3_month_average, name: "Customer Service, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_dental_3_month_average, name: "Dental, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_education_instruction_3_month_average, name: "Education & Instruction, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_food_preparation_service_3_month_average, name: "Food Preparation & Service, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_installation_maintenance_3_month_average, name: "Installation & Maintenance, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_loading_stocking_3_month_average, name: "Loading & Stocking, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_management_3_month_average, name: "Management, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_medical_technician_3_month_average, name: "Medical Technician, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_nursing_3_month_average, name: "Nursing, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_personal_care_home_health_3_month_average, name: "Personal Care & Home Health, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_production_manufacturing_3_month_average, name: "Production & Manufacturing, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_retail_3_month_average, name: "Retail, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_security_public_safety_3_month_average, name: "Security & Public Safety, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+  - {id: indeed_therapy_3_month_average, name: "Therapy, 3-month average", group: "Indeed posted wages", publisher: "Indeed Hiring Lab", status: planned}
+
+  # Labor costs (6)
+  - {id: cost_hourly_compensation_nonfarm_business, name: "Hourly compensation, nonfarm business", group: "Labor costs", publisher: "BLS", status: planned}
+  - {id: cost_real_hourly_compensation_nonfarm_business, name: "Real hourly compensation, nonfarm business", group: "Labor costs", publisher: "BLS", status: planned}
+  - {id: cost_unit_labor_costs_nonfarm_business, name: "Unit labor costs, nonfarm business", group: "Labor costs", publisher: "BLS", status: planned}
+  - {id: cost_hourly_compensation_business, name: "Hourly compensation, business", group: "Labor costs", publisher: "BLS", status: planned}
+  - {id: cost_unit_labor_costs_business, name: "Unit labor costs, business", group: "Labor costs", publisher: "BLS", status: planned}
+  - {id: cost_unit_labor_costs_manufacturing, name: "Unit labor costs, manufacturing", group: "Labor costs", publisher: "BLS", status: planned}
+
+  # Hours (2)
+  - {id: hours_aggregate_weekly_hours_production_and_nonsupervisory_employees, name: "Aggregate weekly hours, production and nonsupervisory employees", group: "Hours", publisher: "BLS", status: planned}
+  - {id: hours_hours_worked_nonfarm_business, name: "Hours worked, nonfarm business", group: "Hours", publisher: "BLS", status: planned}
+
+  # Employment-population ratio (4)
+  - {id: epop_total, name: "Total", group: "Employment-population ratio", publisher: "BLS", status: planned}
+  - {id: epop_ages_25_54, name: "Ages 25-54", group: "Employment-population ratio", publisher: "BLS", status: planned}
+  - {id: epop_men, name: "Men", group: "Employment-population ratio", publisher: "BLS", status: planned}
+  - {id: epop_women, name: "Women", group: "Employment-population ratio", publisher: "BLS", status: planned}
+
+  # Participation rate (4)
+  - {id: lfpr_total, name: "Total", group: "Participation rate", publisher: "BLS", status: planned}
+  - {id: lfpr_ages_25_54, name: "Ages 25-54", group: "Participation rate", publisher: "BLS", status: planned}
+  - {id: lfpr_men, name: "Men", group: "Participation rate", publisher: "BLS", status: planned}
+  - {id: lfpr_women, name: "Women", group: "Participation rate", publisher: "BLS", status: planned}
+
+  # Household employment, monthly change (3)
+  - {id: household_total, name: "Total", group: "Household employment, monthly change", publisher: "BLS", status: planned}
+  - {id: household_full_time, name: "Full-time", group: "Household employment, monthly change", publisher: "BLS", status: planned}
+  - {id: household_part_time, name: "Part-time", group: "Household employment, monthly change", publisher: "BLS", status: planned}
+
+  # Payroll jobs, monthly change (23)
+  - {id: jobs_total_nonfarm, name: "Total nonfarm", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_total_private, name: "Total private", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_manufacturing, name: "Manufacturing", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_durable_goods_manufacturing, name: "Durable goods manufacturing", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_nondurable_goods_manufacturing, name: "Nondurable goods manufacturing", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_construction, name: "Construction", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_trade_transportation_and_utilities, name: "Trade, transportation and utilities", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_wholesale_trade, name: "Wholesale trade", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_retail_trade, name: "Retail trade", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_professional_and_business_services, name: "Professional and business services", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_temporary_help_services, name: "Temporary help services", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_private_education_and_health_services, name: "Private education and health services", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_health_care_and_social_assistance, name: "Health care and social assistance", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_private_educational_services, name: "Private educational services", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_leisure_and_hospitality, name: "Leisure and hospitality", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_mining_and_logging, name: "Mining and logging", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_information, name: "Information", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_financial_activities, name: "Financial activities", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_other_services, name: "Other services", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_government, name: "Government", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_federal_government, name: "Federal government", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_state_government, name: "State government", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_local_government, name: "Local government", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+
+  # Weather-adjusted payrolls (1)
+  - {id: weather_weather_adjusted_change_in_payroll_jobs, name: "Weather-adjusted change in payroll jobs", group: "Weather-adjusted payrolls", publisher: "Federal Reserve Bank of San Francisco", status: planned}
+
+  # Unemployment (14)
+  - {id: unemployment_unemployment_rate_u_3, name: "Unemployment rate (U-3)", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_u_1, name: "U-1", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_u_2, name: "U-2", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_u_4, name: "U-4", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_u_5, name: "U-5", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_u_6, name: "U-6", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_ages_25_54, name: "Ages 25-54", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_men, name: "Men", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_women, name: "Women", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_white, name: "White", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_black_or_african_american, name: "Black or African American", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_hispanic_or_latino, name: "Hispanic or Latino", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_ages_16_19, name: "Ages 16-19", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_long_term_unemployed_share_of_the_unemployed, name: "Long-term unemployed, share of the unemployed", group: "Unemployment", publisher: "BLS", status: planned}
+
+  # Our calculations (2)
+  - {id: own_initial_claims_per_1_000_payroll_jobs, name: "Initial claims per 1,000 payroll jobs", group: "Our calculations", publisher: "Our calculation", status: planned}
+  - {id: own_sahm_rule_on_current_data, name: "Sahm rule on current data", group: "Our calculations", publisher: "Our calculation", status: planned}
+
+  # Job openings (3)
+  - {id: jolts_openings_rate_total_nonfarm, name: "Openings rate, total nonfarm", group: "Job openings", publisher: "BLS", status: planned}
+  - {id: jolts_openings_rate_total_private, name: "Openings rate, total private", group: "Job openings", publisher: "BLS", status: planned}
+  - {id: jolts_openings_per_unemployed_person, name: "Openings per unemployed person", group: "Job openings", publisher: "BLS", status: planned}
+
+  # Hires and separations (5)
+  - {id: jolts_hires_rate, name: "Hires rate", group: "Hires and separations", publisher: "BLS", status: planned}
+  - {id: jolts_total_separations_rate, name: "Total separations rate", group: "Hires and separations", publisher: "BLS", status: planned}
+  - {id: jolts_quits_rate, name: "Quits rate", group: "Hires and separations", publisher: "BLS", status: planned}
+  - {id: jolts_layoffs_and_discharges_rate, name: "Layoffs and discharges rate", group: "Hires and separations", publisher: "BLS", status: planned}
+  - {id: jolts_other_separations_rate, name: "Other separations rate", group: "Hires and separations", publisher: "BLS", status: planned}
+
+  # Labor force flows (9)
+  - {id: flow_employed_to_employed, name: "Employed to employed", group: "Labor force flows", publisher: "BLS", status: planned}
+  - {id: flow_employed_to_unemployed, name: "Employed to unemployed", group: "Labor force flows", publisher: "BLS", status: planned}
+  - {id: flow_employed_to_not_in_the_labor_force, name: "Employed to not in the labor force", group: "Labor force flows", publisher: "BLS", status: planned}
+  - {id: flow_unemployed_to_employed, name: "Unemployed to employed", group: "Labor force flows", publisher: "BLS", status: planned}
+  - {id: flow_unemployed_to_unemployed, name: "Unemployed to unemployed", group: "Labor force flows", publisher: "BLS", status: planned}
+  - {id: flow_unemployed_to_not_in_the_labor_force, name: "Unemployed to not in the labor force", group: "Labor force flows", publisher: "BLS", status: planned}
+  - {id: flow_not_in_the_labor_force_to_employed, name: "Not in the labor force to employed", group: "Labor force flows", publisher: "BLS", status: planned}
+  - {id: flow_not_in_the_labor_force_to_unemployed, name: "Not in the labor force to unemployed", group: "Labor force flows", publisher: "BLS", status: planned}
+  - {id: flow_not_in_the_labor_force_to_not_in_the_labor_force, name: "Not in the labor force to not in the labor force", group: "Labor force flows", publisher: "BLS", status: planned}
+
+  # Plant capacity survey (1)
+  - {id: plant_insufficient_supply_of_labor_all_manufacturing, name: "Insufficient supply of labor, all manufacturing", group: "Plant capacity survey", publisher: "Census Bureau", status: planned}

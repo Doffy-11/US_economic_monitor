@@ -1,0 +1,107 @@
+---
+// A monitor's Compare page: every measure in one table, for any month or as a run of months, with
+// the shared panel. What differs between monitors is in lib/compare-settings.js; the words of a
+// page and "Make your own" come in slots. `file`: the rows; `history`: their months; `extra`: what
+// else the page's script reads.
+import { nameOf } from "../lib/topics.js";
+import MyRead from "./MyRead.astro";
+import Dates from "./Dates.astro";
+import Method from "./Method.astro";
+import Toolbar from "./Toolbar.astro";
+import { compareView } from "../lib/alternatives-view.js";
+import { COMPARE } from "../lib/compare-settings.js";
+import { key as toneKey } from "../lib/tones.js";
+import { month } from "../lib/format.js";
+
+const { monitor, topic, intro, file, history, release, extra = {} } = Astro.props;
+const settings = COMPARE[monitor];
+const alt = compareView(settings);
+const key = toneKey(settings, file, settings.rate);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+// every month that any measure has a value for, newest first in the menus
+const allMonths = history.months.filter((m, i) => Object.values(history.rows).some((r) => Object.keys(settings.monthRates).some((k) => r[k][i] !== null)));
+const monthOptions = [...allMonths].reverse().map((m) => [m, month(m)]);
+const payload = { ...file, ...extra, monitor, released: release.released, unpublished: release.unpublished, all_months: allMonths };
+const s = Object.fromEntries(Object.entries(alt.SETTINGS).map(([k, v]) => [k, v.fallback]));
+Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math.max(0, allMonths.length - 12)] });
+---
+<section id="alternatives" class="topic-page">
+  <h2>{nameOf(topic)}</h2>
+  <p class="intro">{intro}</p>
+  <MyRead section={topic} release={release} />
+
+  <div class="breakdown-layout">
+    <div class="chart-panel">
+      <Toolbar id="alt-settings" selected={s} more={true} controls={[
+        { key: "view", label: "View", options: Object.entries(alt.VIEWS) },
+        { label: "Search", search: "alt-find", placeholder: "Find a measure" },
+        { key: "sort", label: "Sort", options: [...Object.entries(alt.SORTS), ...Object.entries(alt.RATES).map(([k, l]) => [k, `${settings.sortWord} ${l}`])], kind: "select" },
+        { key: "mrate", label: "Rate", options: Object.entries(alt.MONTH_RATES) },
+        { key: "month", label: "Month", options: [["latest", "Latest for each"], ...monthOptions], kind: "select" },
+        { key: "pfrom", label: "From", options: monthOptions, kind: "select" },
+        { key: "pto", label: "To", options: monthOptions, kind: "select" },
+      ]}>
+        {settings.average && <div class="tool toggle" data-setting="avg" role="group" aria-label="2016–2019 average column" slot="more">
+            <button type="button" name="avg" value="off" aria-pressed="true">No average</button>
+            <button type="button" name="avg" value="on" aria-pressed="false">{file.average_years.join("–")} average</button>
+          </div>}
+      </Toolbar>
+      <figure class="main-figure">
+        <div class="title-line"><h3 id="alt-title">{settings.title}: {alt.COLUMNS}</h3>
+          <p class="table-tools"><button type="button" class="link" id="alt-open-all">Open all</button> · <button type="button" class="link" id="alt-close-all">Close all</button></p>
+        </div>
+        <p class="subtitle" id="alt-subtitle">Percent, {month(file.as_of)}. Choose a column heading to sort by it.</p>
+        <p class="legend" id="alt-legend" hidden><span id="alt-shades"></span>{key.low.map((k) => <Fragment><span class="legend-item"><span class={`swatch tone-${k.tone}`}></span> {k.text}</span>{" "}</Fragment>)}<span class="legend-item"><span class="swatch tone-none"></span> {key.none}</span></p>
+        <div class="scroll breakdown-scroll">
+          <table class="breakdown-table alt-table" id="alt-table">
+            <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === "mm" ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}<th scope="col" class="num when">Month</th></tr></thead>
+            <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
+          </table>
+        </div>
+        <p class="table-note" id="alt-marks" hidden></p>
+        <p class="table-note" id="alt-missing" hidden></p>
+        <p class="table-count"><span id="alt-count"></span> <button type="button" class="link" id="alt-grouped" hidden>Back to grouped order</button> <span class="actions"><button type="button" class="link" id="alt-copy">Copy link</button> · <button type="button" class="link" data-csv-view="alt-view">Download CSV</button></span></p>
+        <p class="table-note" id="alt-nofile"><slot name="nofile" /></p>
+
+        <slot name="own" />
+      </figure>
+    </div>
+
+    <aside class="detail" id="alt-detail" aria-labelledby="alt-detail-title" hidden>
+      <div class="detail-head">
+        <h3 id="alt-detail-title"></h3>
+        <p class="origin"><a id="alt-detail-origin" href={`${base}methods/`}></a></p>
+        <button type="button" class="detail-close" id="alt-detail-close" aria-label="Close the measure panel">Close</button>
+      </div>
+      <p class="detail-trail" id="alt-detail-explain"></p>
+      <dl class="detail-facts" id="alt-detail-facts"></dl>
+      <div class="detail-controls">
+        <div class="toggle" id="alt-rates" role="group" aria-label="Rate">
+          {Object.entries(alt.RATES).map(([v, l]) => <button type="button" value={v} aria-pressed="false">{l}</button>)}
+        </div>
+        <label class="tool"><span class="tool-name">Compare with</span><select id="alt-detail-compare"><option value="none">Nothing</option><option value={settings.compare.id}>{settings.compare.label}</option></select></label>
+      </div>
+      <Dates id="alt-dates" folded />
+      <div class="plot" id="alt-detail-chart"></div>
+      <p class="detail-key" id="alt-detail-key"></p>
+      <p class="detail-note" id="alt-detail-note"><slot name="reference" /></p>
+      <p class="detail-add"><a class="secondary" id="alt-detail-add" href={`${base}chart-builder/`}>Add to chart</a></p>
+      <p class="detail-source" id="alt-detail-source"></p>
+    </aside>
+  </div>
+
+  <div class="below">
+    <p class="howto" data-view="rates"><b>How to read this:</b> <slot name="how-rates" /></p>
+    <p class="howto" data-view="months" hidden><b>How to read this:</b> <slot name="how-months" /></p>
+    <div class="fine">
+      <p class="source"><b>Source:</b> <slot name="source" /></p>
+      <p class="csv"><a href={`${base}${settings.files.csv}`} download>All data (CSV)</a><slot name="csv" /></p>
+      <Method><slot name="method" /></Method>
+    </div>
+  </div>
+
+  <script type="application/json" id="alt-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script>
+    import "../lib/alternatives.js";
+  </script>
+</section>

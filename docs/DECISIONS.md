@@ -6,6 +6,19 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**One site, US Economic Monitor, with three monitors** · 23 Dec 2026
+Inflation, Labor market and Real activity share one site, one design and one repository. A top bar holds
+the monitors with live pages, Build a chart and Methods; the left menu holds the pages of the active
+monitor. Inflation pages moved under `/inflation/`, and every earlier address redirects with its
+settings. The repository is US_economic_monitor. Why: asked for by the owner. Replaced US Inflation Monitor,
+its single menu, and the plan steps "CPI and PCE compared" and "Inflation nowcast", which are not in the new
+order.
+
+**By month colors of the new monitors follow each series' own history** · 23 Dec 2026
+Top and bottom tenth, and the next 15 percent on each side, since 2000; no color under 10 years of history.
+Orange is high and blue is low, neither good nor bad. Inflation keeps its steps at 2%, 3% and 5%. Why: 2% is a
+reference for inflation only.
+
 **On phones the Overview opens with Latest rates; a sorted or searched row names its index** · 23 Dec 2026
 The latest rates come before What we track and Tools, and the table fits 360 px with every column. On
 Compare inflation measures, rows sorted or searched show PCE, CPI, PPI and so on beside their name, and
@@ -234,6 +247,11 @@ Replaced a rule that kept all Fed series off the page.
 - 1-year breakeven: the Treasury's real curve starts at 5 years.
 
 ## Working
+
+**Each monitor is downloaded, checked and exported on its own** · 23 Dec 2026
+If a check or download fails in one, it keeps its last good data and the others still update; the command
+ends non-zero and a GitHub issue names it. Why: a problem in one topic should not hold back the others.
+Replaced: any failed check stopped every export.
 
 **Updates run by themselves; the site is published only when a number or a month changed** · 23 Dec 2026
 On a CPI, PPI, import price, GDP or PCE day the update starts at 8:47 US Eastern time and tries again
