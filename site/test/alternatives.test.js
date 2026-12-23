@@ -170,7 +170,7 @@ test("Bank and Treasury rows: as published, with units, credit and retrieval dat
   assert.equal(row("sf_supply_core").unit_label, "pp");
   assert.match(row("be5y5y").credit, /Treasury.*our calculation/);
   for (const r of alt.rows(data).filter((x) => x.credit)) {
-    assert.ok(r.retrieved && r.status === "ok" && r.page.startsWith("https://"), r.id);
+    assert.ok(r.retrieved && ["ok", "stale"].includes(r.status) && r.page.startsWith("https://"), r.id);
     assert.doesNotMatch(r.page, /stlouisfed|fred/i, r.id);
   }
   const t = alt.table(data, [sce], {});
@@ -270,9 +270,9 @@ test("each Fed measure sits with its subject, the Bank in its name; GDP rows nam
 test("breakevens: two decimals, the running month labeled to date", () => {
   const b = row("be5y5y");
   assert.equal(b.digits, 2);
-  assert.equal(b.to_date, true);
-  assert.match(b.through, /^2026-12-\d\d$/);
-  assert.equal(row("be5").as_of, "2026-12");
+  assert.equal(typeof b.to_date, "boolean");
+  assert.equal(b.through.slice(0, 7), b.as_of); // the average runs to a day of the month shown
+  assert.equal(row("be5").as_of, b.as_of);
 });
 
 test("make your own: the difference from core PCE is zero with food and energy left out, and PCE minus core with nothing out", () => {

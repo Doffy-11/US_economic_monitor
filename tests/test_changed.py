@@ -14,6 +14,13 @@ def test_run_stamps_are_ignored_and_data_is_not():
     assert changed.comparable(f, None) is None
 
 
+def test_noise_below_the_published_precision_is_no_change():
+    assert changed.same({"a": [1.23456789, None]}, {"a": [1.23456788, None]})
+    assert not changed.same({"a": [1.2345]}, {"a": [1.2346]}) and not changed.same([1], [None])
+    assert changed.same("x,1.00000001\ny,2\n", "x,1.0\ny,2\n")
+    assert not changed.same("x,1.01\n", "x,1.0\n") and not changed.same("2026-11", "2026-12")
+
+
 def test_only_files_with_changed_data_count(tmp_path):
     import subprocess
 

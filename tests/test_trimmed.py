@@ -149,16 +149,20 @@ def test_log_appends_and_does_not_repeat_earlier_prints(tmp_path):
 def test_archive_lists_new_files_once_and_detects_edits(tmp_path):
     raw, manifest, out = tmp_path / "raw", tmp_path / "manifest.csv", tmp_path / "archive"
     path = RawStore(raw, "bea", date(2026, 12, 20)).save("T1", {}, b"{}")
-    made = archive.build(raw, manifest, out, "raw-1")
-    [(name, row)] = archive.read_manifest(manifest).items()
+    made = archive.build(raw, manifest, out, "raw-1", {"bea"})
+    [((name, _), row)] = archive.read_manifest(manifest).items()
     assert name == path.relative_to(raw).as_posix() and row["source"] == "bea"
     assert row["retrieved"] == "2026-12-20" and row["sha256"] == archive.sha256(path)
     with tarfile.open(made) as tar:
         assert sorted(tar.getnames()) == sorted([name, name.replace(".json", ".meta")])
-    assert archive.build(raw, manifest, out, "raw-2") is None
+    assert archive.build(raw, manifest, out, "raw-2", {"bea"}) is None
+    # another computer downloads the same table the same day: a second row, not an edit
+    other = RawStore(tmp_path / "raw2", "bea", date(2026, 12, 20)).save("T1", {}, b"{ }")
+    assert archive.build(tmp_path / "raw2", manifest, out, "raw-2", {"bea"}) and other.name == path.name
+    assert [r["file"] for r in archive.read_manifest(manifest).values()] == [name, name]
     path.write_bytes(b"edited")
     with pytest.raises(SystemExit, match="changed"):
-        archive.build(raw, manifest, out, "raw-3")
+        archive.build(raw, manifest, out, "raw-3", {"bea"})
 
 
 def test_internal_data_stays_out_of_git_and_archives():

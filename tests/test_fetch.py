@@ -4,7 +4,7 @@ from datetime import date
 import pytest
 import requests
 
-from pipeline.fetch import bea, bls, common, fred
+from pipeline.fetch import bea, bls, common
 from pipeline.fetch.common import FetchError, RawStore
 
 KEY = "SECRET-KEY-123"
@@ -18,7 +18,6 @@ BLS = {
     },
 }
 BEA = {"url": "https://bea.test", "tables": [{"table": "T1", "dataset": "NIPA", "history_start": 2025}]}
-FRED = {"url": "https://fred.test", "storage_permitted": True}
 
 
 class Server:
@@ -206,37 +205,3 @@ def test_bea_needs_a_key(tmp_path):
 
 def test_bea_parse():
     assert bea.parse(bea_payload()) == {"DPCERG": {"2026-10": 1234.5, "2026-09": None}}
-
-
-# --- FRED
-
-
-def fred_reply(notes):
-    def reply(url, _):
-        if url.endswith("observations"):
-            return 200, {"observations": [{"date": "2026-10-01", "value": "1.5"}, {"date": "2026-11-01", "value": "."}]}
-        return 200, {"seriess": [{"id": "X", "notes": notes}]}
-
-    return reply
-
-
-def test_fred_fetch_and_parse(monkeypatch, tmp_path):
-    server = Server(monkeypatch, fred_reply("Public domain"))
-    paths = fred.fetch(FRED, ["X"], store(tmp_path, "fred"), KEY)
-    assert fred.parse(json.loads(paths[1].read_bytes())) == {"2026-10-01": 1.5, "2026-11-01": None}
-    fred.fetch(FRED, ["X"], store(tmp_path, "fred"), KEY)
-    assert len(server.calls) == 2
-
-
-def test_fred_refuses_copyrighted_series(monkeypatch, tmp_path):
-    Server(monkeypatch, fred_reply("Copyright, Some Company"))
-    with pytest.raises(FetchError, match="copyright"):
-        fred.fetch(FRED, ["X"], store(tmp_path, "fred"), KEY)
-    assert not list(tmp_path.rglob("*.json"))
-
-
-def test_fred_refuses_to_store_without_permission(monkeypatch, tmp_path):
-    server = Server(monkeypatch, fred_reply(""))
-    with pytest.raises(FetchError, match="not permitted"):
-        fred.fetch({**FRED, "storage_permitted": False}, ["X"], store(tmp_path, "fred"), KEY)
-    assert not server.calls

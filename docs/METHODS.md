@@ -476,11 +476,13 @@ Added in December 2026. Definitions are those of each publisher's own files and 
 - **Own dates.** A quarterly or yearly series has values at its own dates only (`published` in
   `config/categories.yaml`). Charts mark each with a dot and join them by a line; no month is filled.
 - **Not offered as a file.** A licence with `download: false` (the Philadelphia Fed survey) is shown
-  in charts and tables but left out of every CSV, of the files the site serves and of the raw release
-  archives. Its values are exported to `data/processed/display_only.json`, which only the site's build
+  in charts and tables but left out of every CSV and of the files the site serves. Its values are exported to `data/processed/display_only.json`, which only the site's build
   reads, and are carried inside the pages that draw them.
 - **Update.** `make outside` fetches these sources alone and recomputes from the BLS and BEA files
   already stored; `make outside ONLY="michigan richmond"` fetches those named.
+- **Raw files made public.** Only those of the US government: BLS, BEA, the Treasury and the Federal
+  Reserve Board with the FOMC (`raw_archive: true` in `config/sources.yaml`). The files of Michigan and of
+  every regional Federal Reserve Bank stay out of the data releases and of `data/raw_manifest.csv`.
 - **Left out.** CBO's projections: its site refuses automated requests, so neither its terms nor its
   file could be read. The CFO Survey: it has three owners, none asked yet.
 
@@ -488,7 +490,10 @@ Rates sit in the matching columns (3m ann., 6m ann., y/y); levels (expectations,
 contributions) sit in the last column with their own units. No average or other number is derived
 from these series, and none enters our own calculations; a test checks that our measures are the
 same with or without them. If a source cannot be read or its file has changed, its last good data
-stay, marked with the date they were retrieved, and the BLS and BEA update goes on.
+stay, marked with the date they were retrieved, and the BLS and BEA update goes on. A file that ends
+before the last good data, or lacks a series, counts as a failed read. On GitHub, whose computers start
+with no raw files, the last good data are those of the last export (`external.json`, `display_only.json`),
+with the day the source first failed (`failing_since`).
 
 **Retrieval dates** are in US Eastern time, on the page and in the files (`retrieved_on` in
 `pipeline/fetch/common.py`). They come from the time recorded beside each raw file; the files of

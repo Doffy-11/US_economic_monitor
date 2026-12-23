@@ -5,11 +5,12 @@ import json
 import os
 import sys
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 
 from pipeline import config
 from pipeline.export import processed
-from pipeline.fetch import bea, bls, external, fed_csv, fred
+from pipeline.fetch import bea, bls, external, fed_csv
 from pipeline.fetch.common import FetchError, RawStore, redact_all
 from pipeline.measures import alternatives as alt_measures, breadth, chart_series, contributions, core_parts, cpi_breakdown, pce_breakdown, rates, splits, trimmed
 from pipeline.measures import external as ext_measures
@@ -22,26 +23,30 @@ def fetch_all(sources: dict, refresh: bool) -> None:
         return [s["id"] for s in sources["series"] if s["source"] == source]
 
     api, env = sources["sources"], os.environ.get
-    stores = {name: RawStore(config.RAW_DIR, name) for name in ("bls", "bea", "fred")}
+    stores = {name: RawStore(config.RAW_DIR, name) for name in ("bls", "bea")}
     if not env("BLS_API_KEY"):
         print("BLS_API_KEY is not set: published CPI changes cannot be downloaded", file=sys.stderr)
     paths = bls.fetch(api["bls"], ids("bls"), stores["bls"], env("BLS_API_KEY"), refresh)
     paths += bea.fetch(api["bea"], stores["bea"], env("BEA_API_KEY"), refresh)
-    paths += fred.fetch(api["fred"], ids("fred"), stores["fred"], env("FRED_API_KEY"), refresh)
     print(f"fetch: {len(paths)} raw files in use")
     fetch_outside(sources, refresh)
 
 
 def fetch_outside(sources: dict, refresh: bool, only: list[str] | None = None) -> None:
-    """Outside files: a failure is reported and never stops the BLS and BEA update."""
-    for spec in sources.get("external", []):
-        if only and spec["id"] not in only:
-            continue
+    """Outside files: a failure, of any kind, is reported and never stops the BLS and BEA update."""
+    def one(spec):
         try:
-            got = external.fetch(spec, config.RAW_DIR, refresh)
-            print(f"fetch: {spec['id']}: {len(got)} file{'s' if len(got) > 1 else ''}")
-        except FetchError as exc:
-            print(f"fetch: {spec['id']}: not updated, the last good data stay ({exc})", file=sys.stderr)
+            return len(external.fetch(spec, config.RAW_DIR, refresh)), None
+        except Exception as exc:
+            return 0, redact_all(f"{type(exc).__name__}: {exc}")
+
+    specs = [s for s in sources.get("external", []) if not only or s["id"] in only]
+    with ThreadPoolExecutor(6) as pool:  # a site that does not answer holds up only its own source
+        for spec, (count, problem) in zip(specs, pool.map(one, specs)):
+            if problem:
+                print(f"fetch: {spec['id']}: not updated, the last good data stay ({problem})", file=sys.stderr)
+            else:
+                print(f"fetch: {spec['id']}: {count} file{'s' if count > 1 else ''}")
 
 
 def compare(sources: dict, result: dict, refresh: bool, offline: bool) -> dict:

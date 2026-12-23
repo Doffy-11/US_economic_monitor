@@ -1,11 +1,14 @@
 """`make archive`: packs new raw downloads for a GitHub Release and lists them in the manifest.
 
 Raw files are not in git. data/raw_manifest.csv records each archived file and its SHA-256, so
-a release asset can be checked against the repository.
+a release asset can be checked against the repository. A release is public: only the files of
+sources whose licence says `raw_archive: true` (BLS, BEA, the Treasury, the Federal Reserve Board)
+go in it, and any other source, a new one included, stays out.
 """
 
 import csv
 import hashlib
+import json
 import sys
 import tarfile
 from datetime import UTC, datetime
@@ -21,33 +24,40 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def read_manifest(path: Path) -> dict[str, dict]:
+def read_manifest(path: Path) -> dict[tuple[str, str], dict]:
+    """{(file, sha256): row}. Two computers can each download a file of the same name on one day."""
     if not path.exists():
         return {}
     with path.open(encoding="utf-8", newline="") as handle:
-        return {row["file"]: row for row in csv.DictReader(handle)}
+        return {(row["file"], row["sha256"]): row for row in csv.DictReader(handle)}
 
 
-def kept_back(sources: dict) -> set[str]:
-    """Outside sources whose licence says `download: false`: a release archive is public, so their
-    files stay out of it."""
-    return {s["id"] for s in sources.get("external", []) if not sources["licences"][s["licence"]].get("download", True)}
+def allowed(sources: dict) -> set[str]:
+    """The sources whose raw files may be made public: works of the US government."""
+    licences = {"bls": "bls", "bea": "bea"} | {s["id"]: s["licence"] for s in sources.get("external", [])}
+    return {source for source, licence in licences.items() if sources["licences"][licence].get("raw_archive") is True}
 
 
-def build(raw: Path, manifest: Path, out: Path, name: str, held: frozenset | set = frozenset()) -> Path | None:
+def edited(path: Path, digest: str) -> bool:
+    """Whether a raw file differs from what was downloaded, as recorded beside it."""
+    meta = path.with_suffix(".meta")
+    return meta.exists() and json.loads(meta.read_text(encoding="utf-8")).get("sha256", digest) != digest
+
+
+def build(raw: Path, manifest: Path, out: Path, name: str, sources: set[str]) -> Path | None:
     known, new = read_manifest(manifest), []
-    # BLS and BEA responses (.json, with a .meta sidecar) and the Bank and Treasury files as received
+    # responses as received, each with a .meta sidecar
     for path in sorted(p for p in raw.glob("*/*/*") if p.is_file() and p.suffix != ".meta" and not p.name.startswith(".")):
         relative = path.relative_to(raw).as_posix()
         source, day, _ = relative.split("/")
-        if source in held:
+        if source not in sources:
             continue
         digest = sha256(path)
-        if relative in known:
-            if known[relative]["sha256"] != digest:
-                raise SystemExit(f"{relative} was changed after it was archived")
+        if edited(path, digest):
+            raise SystemExit(f"{relative} was changed after it was downloaded")
+        if (relative, digest) in known:
             continue
-        known[relative] = {"file": relative, "source": source, "retrieved": day, "sha256": digest}
+        known[relative, digest] = {"file": relative, "source": source, "retrieved": day, "sha256": digest}
         new.append(path)
     if not new:
         return None
@@ -64,5 +74,5 @@ def build(raw: Path, manifest: Path, out: Path, name: str, held: frozenset | set
 
 if __name__ == "__main__":
     tag = sys.argv[1] if len(sys.argv) > 1 else f"raw-{datetime.now(UTC):%Y-%m-%dT%H%M%SZ}"
-    made = build(config.RAW_DIR, config.MANIFEST, config.ARCHIVE_DIR, tag, kept_back(config.load("sources")))
+    made = build(config.RAW_DIR, config.MANIFEST, config.ARCHIVE_DIR, tag, allowed(config.load("sources")))
     print(made.relative_to(config.ROOT) if made else "nothing new to archive")

@@ -4,7 +4,7 @@ import test from "node:test";
 import * as breadth from "../src/lib/breadth.js";
 import { readJson } from "../src/lib/data.js";
 import * as moved from "../src/lib/moved.js";
-import { points } from "../src/lib/format.js";
+import { month, points } from "../src/lib/format.js";
 import * as pulse from "../src/lib/pulse.js";
 
 const file = readJson("contributions.json");
@@ -83,7 +83,7 @@ test("what moved: sort, group filter, reading and item history", () => {
   const byName = moved.chartRows(m, { sort: "name", all: true }).filter((r) => !r.rest);
   assert.deepEqual(byName.map((r) => r.name), [...byName.map((r) => r.name)].sort((a, b) => a.localeCompare(b)));
   // the 12-month average m/m, once in the "Latest reading" box, is in the chart subtitle
-  assert.equal(moved.subtitle(m), `Contributions to m/m in core CPI, Nov 2026, in pp. Core CPI m/m ${points(m.total.now)}%; average of the prior 12 months ${points(m.total.usual)}%.`);
+  assert.equal(moved.subtitle(m), `Contributions to m/m in core CPI, ${month(m.as_of)}, in pp. Core CPI m/m ${points(m.total.now)}%; average of the prior 12 months ${points(m.total.usual)}%.`);
   const h = moved.itemHistory(history, "cpi_core", m.components[0].full_name);
   assert.equal(h.at(-1).now, m.components[0].now);
   assert.ok(h.every((r, i) => i === 0 || h[i - 1].month < r.month));

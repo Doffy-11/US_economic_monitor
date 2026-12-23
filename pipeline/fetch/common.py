@@ -26,7 +26,7 @@ class FetchError(RuntimeError):
 
 def redact_all(text: str) -> str:
     """Remove every configured key from text about to be printed."""
-    for name in ("BLS_API_KEY", "BEA_API_KEY", "FRED_API_KEY"):
+    for name in ("BLS_API_KEY", "BEA_API_KEY"):
         text = redact(text.encode(), os.environ.get(name)).decode()
     return text
 

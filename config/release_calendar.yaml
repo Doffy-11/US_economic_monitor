@@ -1,11 +1,17 @@
-# BLS and BEA release dates for 2027 and the last ones of 2026, copied from the official schedules on 2026-12-20;
-# the BEA dates were checked again on 2026-12-23, with no change.
-# Agencies change dates (for example after a lapse in funding): recheck before relying on them.
+# BLS and BEA release dates for 2027 and the last ones of 2026, copied from the official schedules and
+# checked on 2026-12-23. pipeline/due.py reads them to decide when to update. BEA's dates are compared
+# with its own file on every check. BLS does not allow programs on its website: if it moves a date, the
+# weekday run still finds the new month, and the date here is corrected by hand.
+# Each December: add the next year's dates.
 year: 2027
 time: "08:30 America/New_York"
 sources:
   cpi: https://www.bls.gov/schedule/news_release/cpi.htm
+  ppi: https://www.bls.gov/schedule/news_release/ppi.htm
+  imports: https://www.bls.gov/schedule/news_release/ximpim.htm
   pce: https://www.bea.gov/news/schedule/next-year
+  gdp: https://www.bea.gov/news/schedule/next-year
+  bea_file: https://apps.bea.gov/API/signup/release_dates.json
 cpi:
   - {reference: "2026-11", date: 2026-12-10}
   - {reference: "2026-12", date: 2027-01-13}
@@ -35,3 +41,45 @@ pce:   # Personal Income and Outlays
   - {reference: "2027-09", date: 2027-10-28}
   - {reference: "2027-10", date: 2027-11-24}
   - {reference: "2027-11", date: 2027-12-22}
+ppi:
+  - {reference: "2026-11", date: 2026-12-15}
+  - {reference: "2026-12", date: 2027-01-14}
+  - {reference: "2027-01", date: 2027-02-12}
+  - {reference: "2027-02", date: 2027-03-12}
+  - {reference: "2027-03", date: 2027-04-14}
+  - {reference: "2027-04", date: 2027-05-13}
+  - {reference: "2027-05", date: 2027-06-11}
+  - {reference: "2027-06", date: 2027-07-15}
+  - {reference: "2027-07", date: 2027-08-10}
+  - {reference: "2027-08", date: 2027-09-10}
+  - {reference: "2027-09", date: 2027-10-15}
+  - {reference: "2027-10", date: 2027-11-12}
+  - {reference: "2027-11", date: 2027-12-15}
+imports:   # U.S. Import and Export Price Indexes
+  - {reference: "2026-11", date: 2026-12-17}
+  - {reference: "2026-12", date: 2027-01-15}
+  - {reference: "2027-01", date: 2027-02-17}
+  - {reference: "2027-02", date: 2027-03-17}
+  - {reference: "2027-03", date: 2027-04-16}
+  - {reference: "2027-04", date: 2027-05-14}
+  - {reference: "2027-05", date: 2027-06-16}
+  - {reference: "2027-06", date: 2027-07-16}
+  - {reference: "2027-07", date: 2027-08-13}
+  - {reference: "2027-08", date: 2027-09-17}
+  - {reference: "2027-09", date: 2027-10-19}
+  - {reference: "2027-10", date: 2027-11-16}
+  - {reference: "2027-11", date: 2027-12-16}
+gdp:   # reference: the last month of the quarter; revision: a later estimate of the same quarter
+  - {reference: "2026-09", date: 2026-12-23, revision: true}
+  - {reference: "2026-12", date: 2027-01-28}
+  - {reference: "2026-12", date: 2027-02-25, revision: true}
+  - {reference: "2026-12", date: 2027-03-31, revision: true}
+  - {reference: "2027-03", date: 2027-04-29}
+  - {reference: "2027-03", date: 2027-05-27, revision: true}
+  - {reference: "2027-03", date: 2027-06-25, revision: true}
+  - {reference: "2027-06", date: 2027-07-29}
+  - {reference: "2027-06", date: 2027-08-25, revision: true}
+  - {reference: "2027-06", date: 2027-09-30, revision: true}
+  - {reference: "2027-09", date: 2027-10-28}
+  - {reference: "2027-09", date: 2027-11-24, revision: true}
+  - {reference: "2027-09", date: 2027-12-22, revision: true}

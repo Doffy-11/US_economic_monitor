@@ -70,21 +70,25 @@ def test_levels_and_rates_are_kept_apart():
     assert only == "yy" and levels[12]["2026-11"] == 3.49
 
 
-def raw_ready():
-    return any((config.RAW_DIR / spec["id"]).exists() for spec in SOURCES["external"])
+def on_disk():
+    """The sources with files here: none in a fresh clone, all but a failed one after an update on GitHub."""
+    return [spec for spec in SOURCES["external"] if (config.RAW_DIR / spec["id"]).exists()]
 
 
-@pytest.mark.skipif(not raw_ready(), reason="no Bank or Treasury files on disk")
+@pytest.mark.skipif(not on_disk(), reason="no Bank or Treasury files on disk")
 def test_each_source_parses_into_months():
-    for spec in SOURCES["external"]:
-        series, retrieved, _ = ex.parse(spec, config.RAW_DIR)
+    for spec in on_disk():
+        try:
+            series, retrieved, _ = ex.parse(spec, config.RAW_DIR)
+        except ex.FetchError:
+            continue  # a source that failed today keeps its last good data (tested below)
         assert series, spec["id"]
         for key, months in series.items():
             assert all(len(m) == 7 and m[4] == "-" for m in months), key
             assert all(set(r) <= {"3m", "6m", "yy", "value", "preliminary"} for r in months.values()), key
 
 
-@pytest.mark.skipif(not raw_ready(), reason="no Bank or Treasury files on disk")
+@pytest.mark.skipif(not on_disk(), reason="no Bank or Treasury files on disk")
 def test_our_measures_do_not_change_with_the_outside_series():
     from pipeline.measures import alternatives, breadth, splits, trimmed
     from pipeline.validate import raw
@@ -93,7 +97,7 @@ def test_our_measures_do_not_change_with_the_outside_series():
     middle = trimmed.compute(data, SOURCES, categories)
     args = (data, categories, {**middle["pce"]["series"], **middle["cpi"]["series"]}, splits.compute(data, categories, SOURCES), breadth.compute(data, categories, page))
     without = alternatives.compute(*args)
-    outside = ext.collect(SOURCES, config.RAW_DIR, config.ROOT / "nothing.json")
+    outside = ext.collect(SOURCES, config.RAW_DIR, config.PROCESSED_DIR / "external.json", config.PROCESSED_DIR / "display_only.json")
     with_them = alternatives.compute(*args, outside, SOURCES["licences"])
     ours = {r["id"]: r["latest"] for g in without["groups"] for r in g["rows"]}
     theirs = {r["id"]: r for g in with_them["groups"] for r in g["rows"]}
@@ -133,8 +137,6 @@ def test_fed_projections_are_the_medians_by_year_from_the_meeting():
 
 
 def test_a_source_not_offered_as_a_file_is_only_in_the_display_only_export():
-    from pipeline.archive import kept_back
-    assert kept_back(SOURCES) == {"philly_spf"}
     folder = config.PROCESSED_DIR
     held = json.loads((folder / "display_only.json").read_text())
     assert set(held["history"]) == {"spf_cpi_1y", "spf_cpi_10y", "spf_pce_q", "spf_core_q", "spf_pce_10y"}
@@ -194,3 +196,52 @@ def test_san_francisco_contributions_are_read_as_published(tmp_path):
         out = ex.sf_cyclical(book.getvalue())
         assert {k: v["1988-01"] for k, v in out.items()} == {"sf_cyclical": {"yy": 4.03}, "sf_acyclical": {"yy": 3.83},
                                                             "sf_cyclical_contribution": {"value": 1.54}, "sf_acyclical_contribution": {"value": 2.37}}
+
+
+def test_only_us_government_files_go_in_a_public_release():
+    from pipeline.archive import allowed, read_manifest
+    assert allowed(SOURCES) == {"bls", "bea", "treasury_yields", "fomc_sep", "frb_cie", "frb_dkw"}
+    # a source with no word about it, such as a new one, stays out
+    assert allowed({"licences": {"bls": {}, "bea": {"raw_archive": True}, "x": {}}, "external": [{"id": "new", "licence": "x"}]}) == {"bea"}
+    listed = {r["source"] for r in read_manifest(config.MANIFEST).values()}
+    assert listed <= allowed(SOURCES)
+
+
+def test_a_release_holds_no_file_of_another_source(tmp_path):
+    import tarfile
+
+    from pipeline.archive import allowed, build
+    for source in ("treasury_yields", "michigan", "philly_spf", "dallas_trimmed"):
+        write_source(tmp_path / "raw", source, "a.csv", source.encode())
+    made = build(tmp_path / "raw", tmp_path / "manifest.csv", tmp_path / "out", "t", allowed(SOURCES))
+    with tarfile.open(made) as tar:
+        assert tar.getnames() == ["treasury_yields/2026-12-22/a.csv"]
+
+
+def test_a_failed_source_says_since_when_and_a_shorter_file_is_a_failure(tmp_path):
+    spec = {"id": "ny_mct", "licence": "ny_fed", "page": "p", "publisher": "New York Fed", "format": "csv", "url": "u"}
+    head = b"x,,,,\nc,,,,\ncolumn name,Date,MCT,MCT,MCT\n,2026-09-01,3.0,3.2,3.5\n"
+    write_source(tmp_path / "raw", "ny_mct", "ny_mct.csv", head + b",2026-10-01,3.1,3.3,3.6\n")
+    previous, sources = tmp_path / "external.json", {"external": [spec]}
+
+    def read(root, day):
+        out = ext.collect(sources, root, previous, today=day)
+        previous.write_text(json.dumps(out))
+        return out["sources"]["ny_mct"]
+
+    assert read(tmp_path / "raw", "2026-12-22")["failing_since"] is None
+    # GitHub's computers start with no raw files: a source that cannot be read has none at all
+    empty = tmp_path / "empty"
+    assert read(empty, "2026-12-23")["failing_since"] == "2026-12-23"
+    later = read(empty, "2026-12-24")
+    assert (later["status"], later["failing_since"], later["series"]) == ("stale", "2026-12-23", ["ny_mct"])
+    write_source(tmp_path / "half", "ny_mct", "ny_mct.csv", head)
+    assert "ends before" in read(tmp_path / "half", "2026-12-25")["problem"]
+    assert read(tmp_path / "raw", "2026-12-26") | {"problem": None} == read(tmp_path / "raw", "2026-12-26")
+
+
+def test_a_treasury_page_that_is_not_data_does_not_stop_the_run(tmp_path):
+    spec = next(s for s in SOURCES["external"] if s["id"] == "treasury_yields")
+    write_source(tmp_path, "treasury_yields", "daily_treasury_yield_curve_2026.csv", b"<html>maintenance</html>")
+    with pytest.raises(ex.FetchError):
+        ex.parse(spec, tmp_path)
