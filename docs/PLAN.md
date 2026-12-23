@@ -63,21 +63,21 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 
 ## Page structure
 
-Each page has one subject and its own address; the menu groups them by short topics. The three pages
-under Inflation decomposition are listed there as "By …". The sidebar lists a page only once it
+Each page has one subject and its own address; the menu groups them by short topics. Three pages
+under Breakdown are listed there as "By …". The sidebar lists a page only once it
 exists, and every old address redirects, keeping its settings.
 
 | Group | Page | What it shows | State |
 | --- | --- | --- | --- |
-| | Overview | Latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved, next releases, links to the pages, the latest release note | Live |
-| Inflation rates | Compare inflation measures | Every measure in one table, by month or over a run of months; Make your own | Live |
-| | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
-| Inflation decomposition | Inflation by category | Every category, nested, with rate, share, contribution, history, By month, and Change between two dates; PCE or CPI | Live |
+| | Overview | What the site tracks and its tools; latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved, next releases, links to the other pages, the latest release note | Live |
+| Data | Compare inflation measures | Every measure in one table, by month or over a run of months; Make your own | Live |
+| | Inflation expectations | One chart with a switch, "Who": Overview of latest values, households, businesses, forecasters and the Fed, models, bond markets | Live |
+| Breakdown | Inflation by category | Every category, nested, with rate, share, contribution, history, By month, and Change between two dates; PCE or CPI | Live |
 | | Inflation by goods, housing and services | What core goods, housing and core services excluding housing each add to core inflation, month by month | Live |
 | | Inflation by supply and demand | The San Francisco Fed's supply-driven, demand-driven and ambiguous contributions, and its cyclical and acyclical core PCE, exactly as published | Live |
-| Movers and breadth | What moved this month | Each component's contribution against its prior 12 months | Live |
+| | What moved this month | Each component's contribution against its prior 12 months | Live |
 | | Inflation breadth | Share of spending or categories at or above 3%, 5% and 7%, and the share speeding up | Live |
-| Outlook | Inflation expectations | One chart with a switch, "Who": Overview of latest values, households, businesses, forecasters and the Fed, models, bond markets | Live |
+| Tools | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
 | | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |
 | Reference | Release notes | The author's notes, by hand | Live |
 | | Methods and glossary | How each number is built | Live |

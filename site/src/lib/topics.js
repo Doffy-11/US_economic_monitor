@@ -4,22 +4,22 @@
 // the start of the page's settings.
 import { normalise } from "./url.js";
 
-const MEASURES = "Inflation rates";
-const PARTS = "Inflation decomposition";
-const MOVERS = "Movers and breadth";
+const DATA = "Data";
+const PARTS = "Breakdown";
+const TOOLS = "Tools";
 export const TOPICS = [
   { id: "overview", label: "Overview", path: "", prefix: "overview-" },
   // took in Underlying inflation (once "gauges"): its old addresses come here
-  { id: "alternatives", label: "Compare inflation measures", path: "all-measures/", section: "gauges", prefix: "alt-", group: MEASURES, old: ["alternative-measures/", "underlying-inflation/", "gauges/"] },
-  // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed
-  { id: "builder", label: "Build a chart", path: "chart-builder/", section: "pulse", prefix: "chart-", was: "pulse-", group: MEASURES, old: ["inflation-rates/", "pulse/"] },
+  { id: "alternatives", label: "Compare inflation measures", path: "all-measures/", section: "gauges", prefix: "alt-", group: DATA, old: ["alternative-measures/", "underlying-inflation/", "gauges/"] },
+  { id: "expect", label: "Inflation expectations", path: "expectations/", prefix: "expect-", group: DATA },
   { id: "breakdown", label: "By category", name: "Inflation by category", path: "breakdown/", prefix: "breakdown-", group: PARTS, old: ["pce-breakdown/"] },
   { id: "parts", label: "By goods, housing and services", name: "Inflation by goods, housing and services", path: "goods-housing-services/", prefix: "parts-", group: PARTS },
   { id: "supply", label: "By supply and demand", name: "Inflation by supply and demand", path: "supply-and-demand/", prefix: "supply-", group: PARTS },
-  { id: "moved", label: "What moved this month", path: "what-moved-this-month/", section: "moved", prefix: "moved-", group: MOVERS, old: ["what-moved/"] },
-  { id: "breadth", label: "Inflation breadth", path: "how-widespread/", section: "breadth", prefix: "breadth-", group: MOVERS, old: ["breadth/"] },
-  { id: "expect", label: "Inflation expectations", path: "expectations/", prefix: "expect-", group: "Outlook" },
-  { id: "path", label: "Path to 2%", path: "path-to-2-percent/", section: "path", prefix: "path-", group: "Outlook", old: ["path/"] },
+  { id: "moved", label: "What moved this month", path: "what-moved-this-month/", section: "moved", prefix: "moved-", group: PARTS, old: ["what-moved/"] },
+  { id: "breadth", label: "Inflation breadth", path: "how-widespread/", section: "breadth", prefix: "breadth-", group: PARTS, old: ["breadth/"] },
+  // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed
+  { id: "builder", label: "Build a chart", path: "chart-builder/", section: "pulse", prefix: "chart-", was: "pulse-", group: TOOLS, old: ["inflation-rates/", "pulse/"] },
+  { id: "path", label: "Path to 2%", path: "path-to-2-percent/", section: "path", prefix: "path-", group: TOOLS, old: ["path/"] },
   { id: "notes", label: "Release notes", path: "release-notes/", section: "release-note", group: "Reference", old: ["notes/"] },
   { id: "methods", label: "Methods and glossary", path: "methods/", group: "Reference" },
 ];
