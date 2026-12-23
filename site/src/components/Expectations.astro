@@ -35,14 +35,14 @@ const series = Object.fromEntries(ids.map((id) => {
 }));
 const payload = { base, latest, goal: file.goal, series, sources, overview: seen };
 const spot = (v) => `left: ${(((v - seen.low) / (seen.high - seen.low)) * 100).toFixed(2)}%`;
-const controls = Object.entries(view.SETTINGS).map(([key, s]) => ({ key, label: s.label, options: Object.entries(s.options), kind: "select" }));
+const controls = Object.entries(view.SETTINGS).map(([key, s]) => ({ key, label: s.label, options: Object.entries(s.options), kind: "select", hidden: Boolean(s.when && !s.when(view.DEFAULTS)) }));
 ---
 <section id="expect" class="topic-page">
   <h2>{nameOf("expect")}</h2>
   <p class="intro">What households, businesses, forecasters, Federal Reserve officials, models and bond markets expect. The sources ask different people about different things (CPI, PCE, unit costs, firms’ own prices), so gaps between them are not errors.</p>
   <MyRead section="expect" release={release} />
   <div class="chart-panel">
-    <Toolbar id="expect-settings" selected={view.DEFAULTS} controls={controls}><Dates id="expect-dates" slot="dates" /></Toolbar>
+    <Toolbar id="expect-settings" selected={view.DEFAULTS} controls={controls}><Dates id="expect-dates" slot="dates" hidden /></Toolbar>
     <figure class="main-figure" id="expect-overview">
       <h3 class="figure-title">Latest expected inflation, by source and how far ahead</h3>
       <p class="subtitle">Percent a year. Each dot is a source’s latest value; the gray line is {file.goal}%.</p>
