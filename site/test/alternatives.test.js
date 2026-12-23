@@ -295,3 +295,11 @@ test("an index has no place in a sort by a rate; the Philadelphia Fed survey is 
 test("a survey says how often it is published where a month has no value", () => {
   assert.equal(alt.reason(row("sofie_5y"), "2026-09", "yy", {}, (m) => m), "published yearly: none for this month");
 });
+
+test("a row can be read on its own: its index is known, no two rows share a name and an index, and no description needs the row above", () => {
+  const list = alt.rows(data);
+  assert.ok(list.every((r) => alt.indexOf(r)));
+  assert.equal(new Set(list.map((r) => `${r.name} ${alt.indexOf(r)}`)).size, list.length);
+  assert.deepEqual(list.filter((r) => r.name === "Energy").map(alt.indexOf), ["PCE", "CPI"]);
+  for (const r of list) assert.doesNotMatch(r.explain, /^The same|\bboth\b|\babove\b(?! )/, r.id);
+});

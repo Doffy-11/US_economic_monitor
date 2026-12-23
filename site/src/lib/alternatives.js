@@ -211,7 +211,7 @@ function draw() {
       nameWithIcon(months && r.unit === "level" && r.unit_label !== "%" ? `${r.name} (${r.unit_label})` : r.name));
     pick.addEventListener("click", () => choose(r.id));
     const credit = r.publisher ? [el("span", { class: "credit", text: `${data.publishers?.[r.publisher] ?? ""}${r.status === "stale" ? ` · last good data, retrieved ${day(r.retrieved)}` : ""}` })] : [];
-    const name = el("th", { scope: "row", class: `cat level-${line.level}` }, el("div", { class: "measure" }, pick, el("span", { class: "explain", text: r.explain }), ...credit));
+    const name = el("th", { scope: "row", class: `cat level-${line.level}` }, el("div", { class: "measure" }, el("span", {}, pick, ...(grouped && !searching ? [] : [" ", el("span", { class: "row-index", text: alt.indexOf(r) })])), el("span", { class: "explain", text: r.explain }), ...credit));
     const tr = el("tr", { class: state.row === r.id ? "chosen" : "", "data-id": r.id }, name);
     if (months) {
       const values = alt.monthValues(history, r.id, key, period);

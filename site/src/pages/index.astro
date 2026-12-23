@@ -53,6 +53,7 @@ const next = release.next;
   <section id="overview" class="topic-page">
     <h2>{nameOf("overview")}</h2>
     <p class="tagline">This site tracks US inflation with data from the BLS, the BEA, the Federal Reserve and other publishers. It is updated after every CPI and PCE release.</p>
+    <div class="overview-top">
     <div class="site-lists">
       <div>
         <h3>What we track</h3>
@@ -63,6 +64,7 @@ const next = release.next;
         <ul class="page-links">{tools.map(([name, href, does]) => <li><a href={href}>{name}</a><span>{does}</span></li>)}</ul>
       </div>
     </div>
+    <div class="overview-latest">
     <h3 class="section-title">Latest rates</h3>
     <div class="table-panel">
       <div class="scroll">
@@ -84,6 +86,8 @@ const next = release.next;
     </div>
     <p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens in {nameOf("builder")}.</p>
     <p class="more"><a href={`${base}${TOPICS.find((t) => t.id === "breakdown").path}?breakdown-view=change`}>What changed over the last 12 months</a></p>
+    </div>
+    </div>
 
     <div class="overview-grid">
       <div class="chart-panel overview-chart">

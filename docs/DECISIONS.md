@@ -6,6 +6,11 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**On phones the Overview opens with Latest rates; a sorted or searched row names its index** · 23 Dec 2026
+The latest rates come before What we track and Tools, and the table fits 360 px with every column. On
+Compare inflation measures, rows sorted or searched show PCE, CPI, PPI and so on beside their name, and
+no description refers to the row above it. Why: asked for by the owner; two rows are named "Energy".
+
 **One page, Contributions over time, with a first setting "Split by"** · 23 Dec 2026
 Goods, housing and services; supply and demand; cyclical and acyclical. It opens on core PCE, y/y, and
 a change of split keeps the dates, so the same number is seen split three ways. The San Francisco Fed's

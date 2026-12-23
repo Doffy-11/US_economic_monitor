@@ -16,6 +16,10 @@ as real activity and the labor market.
 - A 2% line as the reference.
 - Look at what the best sites cover, match it, then add our own.
 - Check the license before showing a series, and credit the source.
+- The first page says what is tracked and which tools there are.
+- Every setting is kept in the link.
+- Every missing value says why.
+- Each value shows its own month.
 
 ## What did not work
 
@@ -50,10 +54,11 @@ Paths are under `site/src/` unless they start with `pipeline/` or `config/`.
 
 ## Starting a new page
 
-1. Look at what the best sites show on the topic. Choose the few measures that matter most, then
+1. Decide first whether the topic joins this site or gets its own.
+2. Look at what the best sites show on the topic. Choose the few measures that matter most, then
    what we can add.
-2. Check the license of each series, and record it with its credit in `config/sources.yaml`.
-3. Add the data: get it, calculate, compare it with a published number, write the page's file.
-4. Add the page to `lib/topics.js`, copy the shortest page, and draw one main chart with a switch.
-5. Add the dates, the download, the source and a short note on the calculation.
-6. Look at the page on a desktop and a phone. Merge, deploy, and take one look live.
+3. Check the license of each series, and record it with its credit in `config/sources.yaml`.
+4. Add the data: get it, calculate, compare it with a published number, write the page's file.
+5. Add the page to `lib/topics.js`, copy the shortest page, and draw one main chart with a switch.
+6. Add the dates, the download, the source and a short note on the calculation.
+7. Look at the page on a desktop and a phone. Merge, deploy, and take one look live.
