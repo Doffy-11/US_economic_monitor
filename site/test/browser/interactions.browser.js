@@ -36,7 +36,7 @@ for (const name of wanted) {
     const ids = (page) => page.$$eval(".series-tag", (x) => x.map((e) => e.dataset.id));
     const message = (page) => page.textContent("#builder-message");
     try {
-      await step("Chart builder: every ready-made chart, monthly and quarterly: drawn, or a reason; no two labels alike", async () => {
+      await step("Build a chart: every ready-made chart, monthly and quarterly: drawn, or a reason; no two labels alike", async () => {
         const page = await open("chart-builder/");
         const charts = await page.$$eval("#builder-ready option", (x) => x.map((o) => o.value).filter(Boolean));
         assert.ok(charts.length >= 6);
@@ -92,7 +92,7 @@ for (const name of wanted) {
         }
       });
 
-      await step("Chart builder: a file that fails is asked for again; a late failure never covers a newer chart", async () => {
+      await step("Build a chart: a file that fails is asked for again; a late failure never covers a newer chart", async () => {
         let asked = 0;
         const page = await open("chart-builder/", 1440, (p) => p.route(/dallas_trimmed/, (r) => (asked++ ? r.continue() : r.abort()).catch(() => {})));
         await page.selectOption("#builder-ready", "trend");
@@ -111,7 +111,7 @@ for (const name of wanted) {
         await done(late);
       });
 
-      await step("Chart builder: Rate for all grays out what no series has, and says which stayed", async () => {
+      await step("Build a chart: Rate for all grays out what no series has, and says which stayed", async () => {
         const page = await open("chart-builder/?chart-series=core*yy.ny_mct*val.median*yy");
         await page.selectOption(RATE, "3m");
         await settled(page);
@@ -123,7 +123,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await step("Chart builder: Quarterly is off, with its reason, for monthly series; nothing drawn, nothing to download", async () => {
+      await step("Build a chart: Quarterly is off, with its reason, for monthly series; nothing drawn, nothing to download", async () => {
         const page = await open("chart-builder/?chart-series=ny_mct*val");
         assert.ok(await page.isDisabled("#builder-settings button[value=q]"));
         assert.ok(await page.isVisible("#builder-off"));
@@ -141,7 +141,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await step("Chart builder: expectations of households, firms and markets in three charts", async () => {
+      await step("Build a chart: expectations of households, firms and markets in three charts", async () => {
         const page = await open("chart-builder/");
         await page.selectOption("#builder-ready", "expect");
         await settled(page);
@@ -149,7 +149,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await step("Chart builder: with more than three series, one line each, with its latest value", async () => {
+      await step("Build a chart: with more than three series, one line each, with its latest value", async () => {
         const page = await open("chart-builder/");
         await page.selectOption("#builder-ready", "trend");
         await settled(page);
@@ -166,7 +166,7 @@ for (const name of wanted) {
         await done(phone);
       });
 
-      await step("Chart builder: a link with an unknown series or rate opens the rest and says so", async () => {
+      await step("Build a chart: a link with an unknown series or rate opens the rest and says so", async () => {
         const page = await open("chart-builder/?chart-series=core*yy.nothere*yy.ny_mct*mm");
         assert.deepEqual(await ids(page), ["core", "ny_mct"]);
         assert.match(await message(page), /nothere/);
@@ -208,7 +208,7 @@ for (const name of wanted) {
         }
       });
 
-      await step("Breakdown: PCE to CPI while the data load: never one's title over the other's numbers", async () => {
+      await step("Inflation by category: PCE to CPI while the data load: never one's title over the other's numbers", async () => {
         for (const query of ["", "?breakdown-month=2025-06", "?breakdown-view=months"]) {
           let release;
           const held = new Promise((r) => (release = r));
@@ -241,7 +241,7 @@ for (const name of wanted) {
         }
       });
 
-      await step("Breakdown: a link keeps the rows that are open; phones name only the settings in view", async () => {
+      await step("Inflation by category: a link keeps the rows that are open; phones name only the settings in view", async () => {
         const page = await open("breakdown/");
         await page.click("#breakdown-table .twisty[aria-expanded=false]");
         const rows = (p) => p.$$eval("#breakdown-table tbody tr", (x) => x.map((r) => r.dataset.id));
@@ -297,6 +297,91 @@ for (const name of wanted) {
         assert.ok((await page.textContent("#path-pace-value")).replace("−", "-").startsWith(last));
         await page.waitForFunction((v) => location.search.includes(`path-pace=${v}`), last, { timeout: 25000 });
         await done(page);
+      });
+
+      await step("By month: the chosen row shows its left bar, light and dark, also after a scroll sideways", async () => {
+        for (const [path, table, width] of [["breakdown/?breakdown-view=months&breakdown-row=371", "#breakdown-table", 1440], ["all-measures/?alt-view=months&alt-row=core", "#alt-table", 1440], ["breakdown/?breakdown-view=months&breakdown-row=371", "#breakdown-table", 768], ["all-measures/?alt-view=months&alt-row=core", "#alt-table", 768]]) {
+          for (const theme of ["light", "dark"]) {
+            const page = await open(path, width);
+            await page.evaluate((x) => { document.documentElement.dataset.theme = x; }, theme);
+            if (width < 1000) await page.keyboard.press("Escape"); // the panel lies over the page
+            const cell = page.locator(`${table} tr.chosen th.cat`);
+            if (width < 1000 && !(await cell.count())) { await done(page); continue; }
+            await cell.scrollIntoViewIfNeeded();
+            const box = await cell.boundingBox();
+            // the pixels a reader sees, 1 to 2 px inside the row's left edge, against the accent
+            const shot = await page.screenshot({ clip: { x: Math.ceil(box.x), y: Math.round(box.y + box.height / 2), width: 12, height: 1 } });
+            const [bar, beside, accent] = await page.evaluate(async (data) => {
+              const img = new Image();
+              img.src = `data:image/png;base64,${data}`;
+              await img.decode();
+              const c = Object.assign(document.createElement("canvas"), { width: 13, height: 1 });
+              const g = c.getContext("2d");
+              g.drawImage(img, 0, 0);
+              g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+              g.fillRect(12, 0, 1, 1);
+              return [1, 8, 12].map((x) => [...g.getImageData(x, 0, 1, 1).data].slice(0, 3));
+            }, shot.toString("base64"));
+            const far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+            assert.ok(far(bar, accent) < 12, `${path} ${width} ${theme}: ${bar} is not the accent ${accent}`);
+            assert.ok(far(beside, accent) > 60, `${path} ${width} ${theme}: a bar, not a colored cell`);
+            await done(page);
+          }
+        }
+      });
+
+      await step("How to read this: about bars or about colored months, whichever is on show", async () => {
+        for (const [path, root, bars] of [["breakdown/", "#breakdown", /A bar shows/], ["breakdown/?breakdown-index=cpi", "#breakdown", /category of the CPI.*A bar shows/], ["all-measures/", "#alternatives", /a column heading to sort/]]) {
+          const page = await open(path);
+          const words = () => page.$$eval(`${root} .howto`, (x) => x.filter((p) => p.getClientRects().length).map((p) => p.textContent));
+          let now = await words();
+          assert.equal(now.length, 1, path);
+          assert.match(now[0], bars);
+          await page.click(`${root} button[value="months"]`);
+          await settled(page);
+          now = await words();
+          assert.equal(now.length, 1, path);
+          assert.match(now[0], /each column a month.*color/);
+          assert.doesNotMatch(now[0], /\bbar\b/);
+          await done(page);
+        }
+      });
+
+      await step("What moved: a month the page lacks is named, with the month shown", async () => {
+        const page = await open("what-moved-this-month/?moved-index=cpi&moved-month=2025-10");
+        const shown = await page.$eval("#moved-month", (s) => s.selectedOptions[0].textContent);
+        assert.equal(await page.textContent("#moved-message"), `Oct 2025 is not on this page for CPI: ${shown} is shown.`);
+        assert.ok(await page.isVisible("#moved-message"));
+        await page.selectOption("#moved-month", { index: 1 });
+        assert.equal(await page.textContent("#moved-message"), "");
+        await done(page);
+        for (const [path, said] of [["?moved-month=junk", /“junk” is not on this page for PCE/], ["?moved-month=2025-12", /^$/], ["", /^$/]]) {
+          const other = await open(`what-moved-this-month/${path}`);
+          assert.match(await other.textContent("#moved-message"), said);
+          await done(other);
+        }
+      });
+
+      await step("Build a chart: a breakeven reads Level, our calculation, uncut, in its menu and in the CSV", async () => {
+        for (const width of [1280, 390]) {
+          const page = await open("chart-builder/?chart-series=be5*val.be5y5y*val", width);
+          const got = await page.$$eval(".series-tag select", (x) => x.map((s) => {
+            const c = document.createElement("canvas").getContext("2d");
+            c.font = getComputedStyle(s).font;
+            return { text: s.selectedOptions[0].textContent, room: s.clientWidth - 24 - c.measureText(s.selectedOptions[0].textContent).width };
+          }));
+          assert.deepEqual(got.map((g) => g.text), ["Level, our calculation", "Level, our calculation"]);
+          assert.ok(got.every((g) => g.room >= 0), `${width}: ${JSON.stringify(got)}`);
+          assert.doesNotMatch(await page.textContent("#builder"), /5-year breakeven[^.]*as published/i);
+          if (width > 1000) {
+            const [file] = await Promise.all([page.waitForEvent("download"), page.click('[data-csv-view="builder-view"]')]);
+            const stream = await file.createReadStream();
+            let csv = "";
+            for await (const part of stream) csv += part;
+            assert.match(csv.split("\n")[0], /5-year breakeven inflation \(Treasury yields\), level, our calculation, %/);
+          }
+          await done(page);
+        }
       });
 
       await step("Make your own: published PCE when nothing is left out, and the month of the shares", async () => {

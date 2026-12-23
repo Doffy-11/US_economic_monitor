@@ -1,5 +1,5 @@
 // One monthly chart with everything around it: title, unit line, legend, readout, crosshair,
-// numbers table and CSV. Used by Goods, housing and services; Supply and demand; Expectations.
+// numbers table and CSV. Used by Inflation by goods, housing and services; Inflation by supply and demand; Inflation expectations.
 import * as fig from "./figure.js";
 import { drawLines } from "./builder-chart.js";
 import { register } from "./csv.js";

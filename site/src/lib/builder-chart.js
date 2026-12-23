@@ -1,4 +1,4 @@
-// One chart of the Chart builder: up to eight lines of one unit. Each line is named at its end
+// One chart of Build a chart: up to eight lines of one unit. Each line is named at its end
 // (by its letter on narrow screens, where the list above the chart gives the name), and differs
 // from the others by color, dash and weight, so it can be read without color.
 import * as Plot from "@observablehq/plot";

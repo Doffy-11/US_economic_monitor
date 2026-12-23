@@ -1,6 +1,7 @@
 ---
-// All measures: every measure in one table, for any month or as a run of months, with the
+// Compare inflation measures: every measure in one table, for any month or as a run of months, with the
 // shared panel and "Make your own".
+import { nameOf } from "../lib/topics.js";
 import MyRead from "./MyRead.astro";
 import Dates from "./Dates.astro";
 import Toolbar from "./Toolbar.astro";
@@ -24,7 +25,7 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
 import Method from "./Method.astro";
 ---
 <section id="alternatives" class="topic-page">
-  <h2>All measures</h2>
+  <h2>{nameOf("alternatives")}</h2>
   <p class="intro">Every measure of inflation on the site in one table: PCE, CPI, producer, import and GDP prices, and expectations, with measures from the Federal Reserve Banks beside our own. Choose a month or a run of months, open a group, or choose a measure to see its history.</p>
   <MyRead section="alternatives" release={release} />
 
@@ -44,7 +45,7 @@ import Method from "./Method.astro";
         </div>
       </Toolbar>
       <figure class="main-figure">
-        <h3 id="alt-title">All measures: m/m, 3m ann., 6m ann. and y/y</h3>
+        <h3 id="alt-title">Inflation measures: m/m, 3m ann., 6m ann. and y/y</h3>
         <p class="subtitle" id="alt-subtitle">Percent, {month(file.as_of)}. Choose a column heading to sort by it.</p>
         <p class="legend" id="alt-legend" hidden><span id="alt-shades"></span><span class="legend-item"><span class="swatch tone-falling"></span> Prices falling</span> <span class="legend-item"><span class="swatch tone-none"></span> No color: 0 to 2%, or not a rate in percent</span></p>
         <p class="table-tools"><button type="button" class="link" id="alt-open-all">Open all</button> · <button type="button" class="link" id="alt-close-all">Close all</button></p>
@@ -69,7 +70,7 @@ import Method from "./Method.astro";
           <div class="own-tags" id="alt-tags" aria-live="polite"></div>
           <div class="own-shortcuts" id="alt-shortcuts"></div>
           <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="alt-search" placeholder="Category" autocomplete="off" /></label>
-          <p class="subtitle own-shares">In brackets, the share of PCE spending in {month(tree.as_of)}. The Breakdown shows the share at the start of each rate’s window, so the two can differ.</p>
+          <p class="subtitle own-shares">In brackets, the share of PCE spending in {month(tree.as_of)}. Inflation by category shows the share at the start of each rate’s window, so the two can differ.</p>
           <div class="own-list" id="alt-list"></div>
         </details>
       </figure>
@@ -99,11 +100,12 @@ import Method from "./Method.astro";
   </div>
 
   <div class="below">
-    <p class="howto"><b>How to read this:</b> Each row is one way to measure inflation. Choose a month or a run of months, a column heading to sort, or a measure to see its history.</p>
+    <p class="howto" data-view="rates"><b>How to read this:</b> Each row is one way to measure inflation. Choose a month or a run of months, a column heading to sort, or a measure to see its history.</p>
+    <p class="howto" data-view="months" hidden><b>How to read this:</b> Each row is one way to measure inflation, and each column a month. A cell’s color shows how fast prices rose: the darker the orange, the faster; blue means they fell. The key above the table gives the steps. Numbers that are not an inflation rate, such as shares, have no color. Choose a measure to see its history.</p>
     <div class="fine">
       <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis (PCE Tables 2.4.4U, 2.4.5U and 2.8.4; GDP Tables 1.1.4 and 1.6.4) and U.S. Bureau of Labor Statistics (CPI, PPI, import prices); measures that leave lines out, the medians, trimmed means and shares are our calculation. Each measure's series is in its panel.</p>
       <p class="csv"><a href={`${base}data/pce-alternatives.csv`} download>All data (CSV)</a></p>
-      <Method><p>Rates come from published BEA and BLS indexes; m/m and y/y are not annualized, and quarterly GDP price rows show q/q ann. and two quarters annualized in the 3m ann. and 6m ann. columns. Measures that leave lines out, the medians, trimmed means and "how widespread" shares are our calculation; Federal Reserve Bank and Treasury series are shown as their publishers release them, credited in each panel and in the CSV, and are not under this site's CC BY license. How each measure is built, including the breakeven formula and why there is no 1-year breakeven, is in <a href={`${base}methods/#all-measures`}>Methods</a>.</p></Method>
+      <Method><p>Rates come from published BEA and BLS indexes; m/m and y/y are not annualized, and quarterly GDP price rows show q/q ann. and two quarters annualized in the 3m ann. and 6m ann. columns. Measures that leave lines out, the medians, trimmed means and inflation breadth shares are our calculation; Federal Reserve Bank series are shown as the Banks release them, and breakevens are our calculation from Treasury yields; both are credited in each panel and in the CSV, and are not under this site's CC BY license. How each measure is built, including the breakeven formula and why there is no 1-year breakeven, is in <a href={`${base}methods/#compare-inflation-measures`}>Methods</a>.</p></Method>
     </div>
   </div>
 

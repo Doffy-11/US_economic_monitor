@@ -1,6 +1,6 @@
 import { files } from "../../../lib/builder-data.js";
 
-// One file per series of the Chart builder; the page loads a series only when it is chosen.
+// One file per series of Build a chart; the page loads a series only when it is chosen.
 export function getStaticPaths() {
   return Object.keys(files()).map((id) => ({ params: { id } }));
 }

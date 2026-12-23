@@ -10,7 +10,7 @@ export const SERIES = [
   { stroke: "var(--s3)", dash: "1.5 3.5", width: 2.5 },
   { stroke: "var(--s4)", dash: "9 3 2 3", width: 2.25 },
   { stroke: "var(--s5)", dash: null, width: 1.25 },
-  // the Chart builder only, where a reader can show up to eight lines
+  // Build a chart only, where a reader can show up to eight lines
   { stroke: "var(--s6)", dash: "15 4", width: 2.25 },
   { stroke: "var(--s7)", dash: "9 3 2 3 2 3", width: 2.25 },
   { stroke: "var(--s8)", dash: null, width: 1.5, marks: true },

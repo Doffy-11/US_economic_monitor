@@ -6,9 +6,9 @@ import Footer from "../components/Footer.astro";
 import "../styles/page.css";
 import { noindex, readJson } from "../lib/data.js";
 import { day, month } from "../lib/format.js";
-import { groups } from "../lib/topics.js";
+import { TOPICS, groups, nameOf } from "../lib/topics.js";
 
-const { topic, title, description = "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
+const { topic, title = TOPICS.some((t) => t.id === Astro.props.topic) ? nameOf(Astro.props.topic) : null, description = "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
 const rates = readJson("rates.json");
 const release = readJson("release.json");
 const retrieved = rates.inputs.map((i) => i.retrieved).sort().at(-1);

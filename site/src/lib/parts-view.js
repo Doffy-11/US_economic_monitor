@@ -1,4 +1,4 @@
-// Goods, housing and services: what each adds to core inflation. Pure functions of
+// Inflation by goods, housing and services: what each adds to core inflation. Pure functions of
 // core_parts.json and the settings.
 import { month, rate, signed } from "./format.js";
 import { short } from "./labels.js";
@@ -13,7 +13,7 @@ export const NAMES = {
 };
 export const SHORT = { pce: ["Goods", "Housing", "Other services"], cpi: ["Goods", "Shelter", "Other services"] };
 export const CORE = { pce: "Core PCE", cpi: "Core CPI" };
-/** The same series in the Chart builder: core and its three parts. */
+/** The same series in Build a chart: core and its three parts. */
 export const BUILDER = {
   pce: ["core", "core_goods", "housing", "services_ex_housing"],
   cpi: ["cpi_core", "cpi_core_goods", "cpi_shelter", "cpi_services_ex_shelter"],

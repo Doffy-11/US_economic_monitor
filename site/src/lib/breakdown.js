@@ -1,4 +1,4 @@
-// Breakdown, PCE or CPI: draws the nested table and the category panel from the settings.
+// Inflation by category, PCE or CPI: draws the nested table and the category panel from the settings.
 // Every number comes from the pipeline's files; the browser only chooses, sorts and formats.
 import { register } from "./csv.js";
 import { month, rate, rateOf } from "./format.js";
@@ -208,6 +208,7 @@ function draw() {
   byId("legend-falling").textContent = legend.falling;
   byId("legend-between").textContent = legend.between;
   byId("breakdown-month-note").hidden = !months;
+  howto();
   // the bar setting has no meaning in "By month"
   byId("breakdown-settings").querySelector('[data-setting="bar"]').hidden = months;
   byId("breakdown-settings").querySelector('[data-setting="month"]').hidden = months;
@@ -408,6 +409,10 @@ byId("detail-compare").addEventListener("change", (e) => {
 
 /* ---- Settings ---- */
 
+/** "How to read this" is about what is on show: the bars of one index, or the colored months. */
+function howto() {
+  for (const p of document.querySelectorAll("#breakdown .howto")) p.hidden = p.dataset.view !== state.view || (p.dataset.index ?? data.index) !== data.index;
+}
 /** The menus and the words of the index on show. */
 function dress() {
   const root = byId("breakdown-settings");
@@ -417,6 +422,7 @@ function dress() {
   fill("from", ix.starts.map((id) => [id, view.startName(idx, id)]));
   Object.assign(sync.defaults, { index: "pce", from: ix.root, month: data.as_of, pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0] });
   for (const node of document.querySelectorAll("#breakdown [data-index]")) node.hidden = node.dataset.index !== data.index;
+  howto();
   byId("detail-compare").querySelector('[value="core"]').textContent = `Core ${ix.label}`;
 }
 /** Take one index's title and numbers away before the other's are ready. */

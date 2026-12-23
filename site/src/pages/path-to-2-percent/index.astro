@@ -3,6 +3,6 @@ import Page from "../../layouts/Page.astro";
 import Path from "../../components/Path.astro";
 import { readJson } from "../../lib/data.js";
 ---
-<Page topic="path" title="Path to 2%">
+<Page topic="path">
   <Path file={readJson("path.json")} release={readJson("release.json")} />
 </Page>

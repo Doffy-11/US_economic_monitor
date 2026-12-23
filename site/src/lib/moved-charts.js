@@ -116,7 +116,7 @@ const state = {
   basis: url.get("moved-basis", ["core", "headline"], "core"),
   all: url.get("moved-components", ["all"], "") === "all",
   sort: url.get("moved-sort", Object.keys(text.SORTS), "gap"),
-  month: url.get("moved-month", (v) => /^\d{4}-\d{2}$/.test(v ?? ""), null),
+  month: url.get("moved-month", (v) => Boolean(v) && v.length <= 20, null),
   group: url.get("moved-group", (v) => /^[a-z ]+$/.test(v ?? ""), "all"),
   item: url.get("moved-item", (v) => Boolean(v) && v.length < 120, null),
 };
@@ -148,7 +148,12 @@ function measure() {
 function draw() {
   const base = page.measures[KEY()];
   const months = page.months[KEY()];
-  if (state.month && !months.includes(state.month)) state.month = null;
+  if (state.month && !months.includes(state.month)) {
+    // the month asked for, by a link or before a change of index, is not here: say which one is shown
+    const asked = /^\d{4}-(0[1-9]|1[0-2])$/.test(state.month) ? monthName(state.month) : `“${state.month}”`;
+    byId("moved-message").textContent = `${asked} is not on this page for ${state.index.toUpperCase()}: ${monthName(base.as_of)} is shown.`;
+    state.month = null;
+  }
   monthSelect.replaceChildren(...months.map((mk) => option(mk, monthName(mk), mk === (state.month ?? base.as_of))));
   const m = measure();
   if (!m) {
@@ -268,7 +273,10 @@ function drawHistory() {
   byId("moved-history-subtitle").textContent = `Contribution to m/m by month, pp; blue bars are months marked solid in the chart above. Tick: average of the prior 12 months. ${monthName(rows[0].month)} to ${monthName(rows.at(-1).month)}; this history starts in ${monthName(period.months.first)}. ${rows.filter((r) => r.now === null).length ? "Months with no bar have no published change." : ""}`;
 }
 
-const sync = toolbar("moved-settings", state, () => draw(), { group: "all" });
+const sync = toolbar("moved-settings", state, () => {
+  byId("moved-message").textContent = "";
+  draw();
+}, { group: "all" });
 const historySync = toolbar("moved-history-settings", state, () => drawHistory());
 const showDates = dateControl("moved-dates", () => period.months, (value) => {
   period.value = value;
@@ -276,6 +284,7 @@ const showDates = dateControl("moved-dates", () => period.months, (value) => {
 });
 monthSelect.addEventListener("change", () => {
   state.month = monthSelect.value;
+  byId("moved-message").textContent = "";
   draw();
 });
 byId("moved-more").addEventListener("click", () => {

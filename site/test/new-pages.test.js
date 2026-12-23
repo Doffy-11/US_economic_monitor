@@ -1,4 +1,4 @@
-// Goods, housing and services; Supply and demand; Expectations: what the pages draw is the
+// Inflation by goods, housing and services; Inflation by supply and demand; Inflation expectations: what the pages draw is the
 // pipeline's number, and the Banks' series are untouched.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -71,7 +71,21 @@ test("expectations are never mixed: each chart has one kind of series, and firms
   assert.match(expect.CHARTS[2].note, /risk and liquidity premiums/);
 });
 
-test("the links to the Chart builder name series that it has, at rates they have", () => {
+test("supply and demand: the gap the page states covers every month, headline and core", () => {
+  const history = readJson("pce_alternatives_history.json");
+  const stated = Number(supply.largestGap(history));
+  let largest = 0;
+  for (const [scope, total] of [["headline", "pce"], ["core", "core"]]) {
+    history.months.forEach((_, i) => {
+      const parts = supply.ids(scope).map((id) => history.rows[id].yy[i]);
+      const whole = history.rows[total].yy[i];
+      if (whole !== null && !parts.includes(null)) largest = Math.max(largest, Math.abs(parts.reduce((a, b) => a + b, 0) - whole));
+    });
+  }
+  assert.ok(largest > 0 && largest <= stated && stated - largest < 0.1, `${largest} against ${stated}`);
+});
+
+test("the links to Build a chart name series that it has, at rates they have", () => {
   const known = new Map(catalog().map((e) => [e.id, e]));
   for (const s of options) for (const id of parts.BUILDER[s.index]) assert.equal(known.get(id)?.rates[s.rate], null, `${id} ${s.rate}`);
   for (const id of [...supply.ids("headline"), ...supply.ids("core"), ...all()]) assert.equal(known.get(id)?.rates.val, null, id);

@@ -144,7 +144,7 @@ def test_bands_at_or_above_and_below_zero():
     rates = {"A": (-1, 2), "B": (3, 2), "C": (4, 2), "D": (2.9, 2)}
     s = breadth.split(lambda i, m: w[i["name"]], lambda i, m, h: rates[i["name"]][0 if h == 12 else 1],
                       [{"name": k} for k in rates], 100, "2026-11", LIMITS, None, {"at_or_above": [3, 4], "below": [0]})
-    # 3.0 counts as at or above 3, on All measures and How widespread alike
+    # 3.0 counts as at or above 3, on Compare inflation measures and Inflation breadth alike
     assert s["bands"]["ge3"] == {"spending": 50, "count": 50}
     assert s["bands"]["ge4"] == {"spending": 30, "count": 25}
     assert s["bands"]["lt0"] == {"spending": 10, "count": 25}

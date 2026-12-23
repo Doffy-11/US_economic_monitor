@@ -497,7 +497,7 @@ def write_core_parts(parts: dict, folder: Path, stamp: dict, licences: dict) -> 
 
 
 def write_chart_series(chart: dict, folder: Path, stamp: dict) -> None:
-    """chart_series.json: index levels (as published) and quarterly rates for the Chart builder.
+    """chart_series.json: index levels (as published) and quarterly rates for Build a chart.
     Each list starts at `from` (a month) or `q_from` (a quarter) and has one value per period."""
     def dense(values: dict, step) -> tuple[str, list]:
         keys, out = sorted(values), []

@@ -1,4 +1,4 @@
-// Expectations: three charts, never mixed. Each has its own series, unit and source.
+// Inflation expectations: three charts, never mixed. Each has its own series, unit and source.
 export const CHARTS = [
   {
     id: "households", heading: "Households", title: "Households: expected inflation 1, 3 and 5 years ahead", unit: "Percent, median",

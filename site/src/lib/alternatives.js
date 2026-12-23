@@ -195,7 +195,7 @@ function draw() {
     const tr = el("tr", { class: state.row === r.id ? "chosen" : "", "data-id": r.id }, name);
     if (months) {
       const values = alt.monthValues(history, r.id, key, period);
-      // shaded as on Breakdown, inflation rates in percent only
+      // shaded as on Inflation by category, inflation rates in percent only
       const shade = (v) => (r.unit === "rate" && v !== null ? ` tone-${tone(v, cutsFor(data, key), key) || "none"}` : "");
       period.forEach((m, i) => tr.append(cell(r, m, key, values[i], `num month${shade(values[i])}`)));
     } else {
@@ -226,11 +226,12 @@ function draw() {
   const box = byId("alt-missing");
   box.hidden = !missing.size;
   box.textContent = [...missing].map(([why, cells]) => `– ${why}: ${cells.length > 3 ? `${cells.slice(0, 3).join("; ")} and ${cells.length - 3} more` : cells.join("; ")}.`).join(" ");
+  for (const p of document.querySelectorAll("#alternatives .howto")) p.hidden = p.dataset.view !== (months ? "months" : "rates");
   byId("alt-grouped").hidden = grouped;
   const order = grouped ? "" : state.sort === "release" ? ", latest release first, open headings only" : `, fastest ${alt.RATES[state.sort]} first, open headings only`;
   const open = alt.openRows(data, list, state.shut, state.closed).length;
   byId("alt-count").textContent = grouped ? `${list.length} measures, ${open} under open headings.` : `${shown.length} measures${order}.`;
-  byId("alt-title").textContent = months ? `All measures by month: ${alt.MONTH_RATES[key]}` : "All measures: m/m, 3m ann., 6m ann. and y/y";
+  byId("alt-title").textContent = months ? `Inflation measures by month: ${alt.MONTH_RATES[key]}` : "Inflation measures: m/m, 3m ann., 6m ann. and y/y";
   byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}; other units next to the name.`
     : `Percent${state.month === "latest" ? ", each measure at its latest month" : `, ${month(state.month)}`}; other units next to the value. Choose a column heading to sort by it.`;
   register("alt-view", () => (months

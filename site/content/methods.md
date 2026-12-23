@@ -20,6 +20,8 @@ The same short labels are used on every page, in every CSV file and here.
 - **Median and trimmed mean:** each month, items are ranked by their price change. The median is
   the change at which half of spending is below and half above; a trimmed mean cuts a share of
   spending from each end and averages the rest.
+- **Breadth:** how widely price increases are spread. Here it is the share of core spending, or of
+  categories, with y/y at or above a threshold such as 3%.
 - **Breakeven inflation:** the difference between the yield of an ordinary Treasury note and the
   yield of an inflation-protected one (TIPS) of the same maturity.
 - **2% reference:** the Federal Reserve's goal is 2% a year for headline PCE over 12 months. The
@@ -58,7 +60,9 @@ visit.
 
 ## Our calculations, page by page
 
-### Chart builder
+<span id="chart-builder"></span>
+
+### Build a chart
 
 The rates above for every measure and PCE category that has them, from the published indexes. An
 index is the published one divided by its value in the chosen month, times 100; series with no
@@ -72,7 +76,9 @@ Quarterly rates use the average index of the quarter's three months, and only qu
 three months published. CPI has no average for the fourth quarter of 2025, because October 2025
 was never published, so it has no q/q ann. for 2025Q4 or 2026Q1.
 
-### Breakdown
+<span id="breakdown"></span>
+
+### Inflation by category
 
 **PCE.** Every PCE category from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), nested as BEA
 nests them.
@@ -123,7 +129,9 @@ nests them.
   publish every item.
 - **Dashes:** the reason for each one is given under the table, on the cell and in the panel.
 
-### Goods, housing and services
+<span id="goods-housing-and-services"></span>
+
+### Inflation by goods, housing and services
 
 What core goods, housing and all other core services each add to core inflation.
 
@@ -134,21 +142,28 @@ What core goods, housing and all other core services each add to core inflation.
   the gap for the latest month and the largest one shown. For PCE it comes from BEA's chained
   index; for 3m ann., from annualizing and from seasonal adjustment.
 
-### Supply and demand
+<span id="supply-and-demand"></span>
+
+### Inflation by supply and demand
 
 Two sets of San Francisco Fed series, as published. The Bank compares each PCE category's price
 and quantity in a month with what a statistical model expected. If both moved the same way, the
 category is demand-driven that month; if they moved opposite ways, supply-driven; if either moved
 too little to tell, ambiguous. Cyclical core PCE covers the categories whose prices have moved with
-the state of the job market; acyclical covers the others.
+the state of the job market; acyclical covers the others. The page gives the largest gap, in any
+month, between the sum of the three parts and BEA's published y/y.
 
-### Expectations
+<span id="expectations"></span>
+
+### Inflation expectations
 
 Three charts, because the series measure different things: households' expected inflation (New York
 Fed survey), firms' expected growth in their own unit costs, which is not inflation (Atlanta Fed
 survey), and breakeven rates from Treasury yields, which also include risk and liquidity premiums.
 
-### All measures
+<span id="all-measures"></span>
+
+### Compare inflation measures
 
 Each measure is shown at its own latest month by default, as the indexes are released on
 different days. Rates come from each index's seasonally adjusted series for m/m, 3m ann. and
@@ -160,7 +175,7 @@ industries and import prices are published unadjusted only.
   start of each window: (change of total − Σ sᵢ × change of line i) / (1 − Σ sᵢ), on cumulative
   changes, then annualized. Taking lines out of the published total keeps the result as close
   as possible to BEA's chained index, but it does not match a chained index exactly.
-- **Make your own:** the same arithmetic on any PCE lines on Breakdown. It starts from
+- **Make your own:** the same arithmetic on any PCE lines on Inflation by category. It starts from
   published PCE, or from PCE excluding food, excluding energy, or core PCE when food, energy or
   both are left out, so that leaving nothing out gives published PCE and leaving out food and
   energy gives published core PCE exactly. The page shows the result beside core PCE with the
@@ -172,12 +187,12 @@ industries and import prices are published unadjusted only.
   insurance; its 12-month rate differed from ours by up to 0.6 point over the last two years and
   by 1.5 points in 2022, when energy prices moved most.
 - **Median and trimmed means:** described below.
-- **How widespread rows:** the share of spending, or of categories counted once, with y/y at or
-  above a threshold, or below zero (see How widespread).
+- **Inflation breadth rows:** the share of spending, or of categories counted once, with y/y at or
+  above a threshold, or below zero (see Inflation breadth).
 - **GDP prices (quarterly):** each quarter is labeled by quarter. The 3m ann. column holds
   q/q ann., the 6m ann. column two quarters annualized, and y/y four quarters; there is no m/m.
 - **By month:** up to twelve months at y/y or m/m, ending by default at the latest month with CPI
-  or PCE data, colored as on Breakdown.
+  or PCE data, colored as on Inflation by category.
 - **2016–2019 average:** an optional column with each measure's average y/y over those years.
 - A dash means a value cannot be computed; its reason is given: the month was not published,
   the rate needs a month that was not, or the series starts later.
@@ -246,7 +261,9 @@ every common month, in percentage points, on 20 December 2026:
   current year, to rounding (earlier years are not compared, as BLS does not restate them after
   revising seasonal factors); PCE contributions match BEA Table 2.8.8 over 24 months.
 
-### How widespread
+<span id="how-widespread"></span>
+
+### Inflation breadth
 
 The finest published categories of core that do not overlap: BLS item strata for CPI (or the
 expenditure class where no stratum is published), and the lowest lines of BEA Table 2.4.4U for PCE.
@@ -291,7 +308,8 @@ Arithmetic scenarios, not forecasts.
 
 ## Federal Reserve Bank and Treasury series
 
-Shown on All measures, Supply and demand, Expectations and in the Chart builder as each publisher releases them, credited as its terms ask (the full credit
+Shown on Compare inflation measures, Inflation by supply and demand, Inflation expectations and in Build a chart. The Banks' series are shown as they release them; breakevens are our
+calculation from Treasury yields. All are credited as its terms ask (the full credit
 is in each measure's panel and in the CSV), and not covered by this site's license. They are never
 mixed into our calculations. If a source cannot be read, its last good data stay, with the date
 they were retrieved.

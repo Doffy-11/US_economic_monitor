@@ -8,20 +8,20 @@ models, no forecasts. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design: 
 ## Pages
 
 - **Overview:** the latest rates, core and headline PCE, what moved, the next releases and the latest release note.
-- **Chart builder:** up to eight of the site's series in one view, at any rate they have, monthly
+- **Compare inflation measures:** every measure in one table, for any month or a run of months: PCE and CPI,
+  their parts, core with more left out, our median and trimmed means, inflation
+  breadth, producer and import prices, and the GDP price indexes; and "Make your own".
+- **Build a chart:** up to eight of the site's series in one view, at any rate they have, monthly
   or quarterly, with one chart per unit, and CSV and PNG downloads.
-- **Breakdown:** every category of PCE or CPI that BEA or BLS publishes, nested, with its rate, weight
+- **Inflation by category:** every category of PCE or CPI that BEA or BLS publishes, nested, with its rate, weight
   and contribution, by month or as bars, and a history panel for each category.
-- **All measures:** every measure in one table, for any month or a run of months: PCE and CPI,
-  their parts, core with more left out, our median and trimmed means, how widespread inflation
-  is, producer and import prices, and the GDP price indexes; and "Make your own".
-- **Goods, housing and services:** what each adds to core inflation, month by month.
-- **What moved this month:** each component's contribution against its prior 12 months.
-- **How widespread:** the share of core spending, or of categories, above 3%, 5% and 7%, or
-  those categories' contribution, and the share that is speeding up.
-- **Supply and demand:** the San Francisco Fed's supply-driven, demand-driven and ambiguous
+- **Inflation by goods, housing and services:** what each adds to core inflation, month by month.
+- **Inflation by supply and demand:** the San Francisco Fed's supply-driven, demand-driven and ambiguous
   contributions, and its cyclical and acyclical core PCE, as published.
-- **Expectations:** households, firms and bond markets, in three separate charts.
+- **What moved this month:** each component's contribution against its prior 12 months.
+- **Inflation breadth:** the share of core spending, or of categories, at or above 3%, 5% and 7%, or
+  those categories' contribution, and the share that is speeding up.
+- **Inflation expectations:** households, firms and bond markets, in three separate charts.
 - **Path to 2%:** the monthly pace that brings 12-month inflation to a target, as scenarios.
 - **Release notes**, and **Methods and glossary**.
 

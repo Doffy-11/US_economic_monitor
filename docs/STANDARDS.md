@@ -31,11 +31,12 @@ Tests: **S** `site/test/browser/standards.browser.js`, **A** `accessibility.brow
 | Dates: one control (1 year, 5 years, Since 2019, All, From, To) above the first chart, the last line of the settings, five years at first | S |
 | Settings take at most two rows, plus the dates, at 1440 px | S |
 | Settings behind "More options" show when they are not at their default | S |
+| Menu, page title and tab title agree; the three "By …" pages have their full name outside the menu; no old page name is left; no menu label takes more than two lines | P (`names.test.js`), S |
 | No table appears on two pages | by hand |
 | No empty panel; an inactive control has its reason beside it | S, I |
 | While data load, the panel says "Loading …"; a file is asked for twice before "Could not load"; one index's title never stands over another's numbers | S, I |
 | Every menu can go back to its first option; a choice is never undone silently | I |
-| In By month, twelve whole months from 1280 px, also with a row chosen; the chosen row keeps its colors | I |
+| In By month, twelve whole months from 1280 px, also with a row chosen; the chosen row keeps its colors and shows its bar | I |
 | Every dash has a reason, in the cell and in words | P; new tables by hand |
 | A link restores the view; an old address or setting opens the same view; what a link names and the site lacks is said | S, B, I, P |
 

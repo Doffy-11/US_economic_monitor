@@ -54,36 +54,37 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 | BEA | Detailed PCE price indexes and nominal spending by category | Public domain (US government) | BEA API, free key |
 | US Treasury | Nominal and TIPS yields, used to compute breakevens ourselves | Public domain (US government) | Treasury site |
 | Cleveland Fed median and trimmed-mean CPI, median PCE | Internal check on our own calculation only; never displayed or committed | CC BY-SA 4.0 | CSV downloads |
-| Dallas, San Francisco, New York and Atlanta Feds; Treasury | Published series on All measures, Supply and demand and Expectations (`docs/METHODS.md`) | Terms recorded in `config/sources.yaml`; credited, outside our CC BY license | Each publisher's own files |
+| Dallas, San Francisco, New York and Atlanta Feds; Treasury | Published series on Compare inflation measures, Inflation by supply and demand and Inflation expectations (`docs/METHODS.md`) | Terms recorded in `config/sources.yaml`; credited, outside our CC BY license | Each publisher's own files |
 | Regional Fed business surveys (not used yet) | Prices paid and received (Philadelphia, New York, Richmond, Kansas City, Dallas) | Free with attribution; check each bank’s terms | CSV downloads |
-| Expectations surveys | NY Fed Survey of Consumer Expectations and Atlanta Fed Business Inflation Expectations (used); Philadelphia Fed SPF (not used yet) | Recorded for the two used; check terms for SPF | CSV downloads |
+| Surveys of expectations | NY Fed Survey of Consumer Expectations and Atlanta Fed Business Inflation Expectations (used); Philadelphia Fed SPF (not used yet) | Recorded for the two used; check terms for SPF | CSV downloads |
 | Release calendars | BLS and BEA schedules | Public domain | Web pages |
 
 **Not used on the page:** FRED (its terms forbid storing data); Federal Reserve Bank series unless the Bank's terms allow non-commercial reuse with credit (recorded in `config/sources.yaml`); ISM, University of Michigan surveys, Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg and other licensed sources. Public substitutes cover each need: our own median and trimmed-mean CPI and PCE instead of the Fed series, regional Fed prices paid instead of ISM, NY Fed and SPF expectations instead of Michigan, the BLS new tenant rent index instead of private rents, and breakevens computed from Treasury yields.
 
 ## Page structure
 
-Each page answers one question and has its own address. The sidebar lists a page only once it
+Each page has one subject and its own address; the menu groups them by short topics. The three pages
+under Inflation decomposition are listed there as "By …". The sidebar lists a page only once it
 exists, and every old address redirects, keeping its settings.
 
 | Group | Page | What it shows | State |
 | --- | --- | --- | --- |
 | | Overview | Latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved, next releases, links to the pages, the latest release note | Live |
-| How high is inflation? | Chart builder | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
-| | All measures | Every measure in one table, by month or over a run of months; Make your own | Live |
-| What is behind it? | Breakdown | Every category, nested, with rate, share, contribution, history and By month; PCE or CPI | Live |
-| | Goods, housing and services | What core goods, housing and core services excluding housing each add to core inflation, month by month | Live |
-| | What moved this month | Each component's contribution against its prior 12 months | Live |
-| | How widespread | Share of spending or categories at or above 3%, 5% and 7%, and the share speeding up | Live |
-| | Supply and demand | The San Francisco Fed's supply-driven, demand-driven and ambiguous contributions, and its cyclical and acyclical core PCE, exactly as published | Live |
-| What could come next? | Expectations | Three separate charts: households (New York Fed), firms' unit costs (Atlanta Fed), bond markets (Treasury breakevens) | Live |
+| Inflation rates | Compare inflation measures | Every measure in one table, by month or over a run of months; Make your own | Live |
+| | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
+| Inflation decomposition | Inflation by category | Every category, nested, with rate, share, contribution, history and By month; PCE or CPI | Live |
+| | Inflation by goods, housing and services | What core goods, housing and core services excluding housing each add to core inflation, month by month | Live |
+| | Inflation by supply and demand | The San Francisco Fed's supply-driven, demand-driven and ambiguous contributions, and its cyclical and acyclical core PCE, exactly as published | Live |
+| Movers and breadth | What moved this month | Each component's contribution against its prior 12 months | Live |
+| | Inflation breadth | Share of spending or categories at or above 3%, 5% and 7%, and the share speeding up | Live |
+| Outlook | Inflation expectations | Three separate charts: households (New York Fed), firms' unit costs (Atlanta Fed), bond markets (Treasury breakevens) | Live |
 | | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |
 | Reference | Release notes | The author's notes, by hand | Live |
 | | Methods and glossary | How each number is built | Live |
 
 **Interactivity for analysts:** every setting saved in the link; CSV of exactly what is shown; numbers computed in the browser are tested against the pipeline. Larger data load on first use. The default view tells the whole story without a click.
 
-**Chart builder rules:** each rate is offered only where it is valid for the series; units and Fed series follow [DECISIONS.md](DECISIONS.md).
+**Build a chart rules:** each rate is offered only where it is valid for the series; units and Fed series follow [DECISIONS.md](DECISIONS.md).
 
 ## Measures and checks
 
@@ -100,7 +101,7 @@ Every measure of our own is arithmetic on published indexes and weights, with a 
 | Simple splits | Core goods, shelter, services ex shelter, from BLS and BEA aggregates | Match published aggregates where they exist |
 | Median and trimmed means | Our own median and trimmed means from BLS and BEA components, following the published Cleveland Fed and Dallas Fed methods with citation | Compared internally with the Cleveland Fed series (not displayed); gaps reported |
 | CPI breakdown | BLS's own item structure; contributions use the relative importance that applies to each window | One-month contributions against the effects BLS publishes; the gap between the sum of the main parts and the total is shown |
-| Goods, housing and services | Contributions of core's three parts to the core rate | The gap between the sum and the published core rate is stated |
+| Inflation by goods, housing and services | Contributions of core's three parts to the core rate | The gap between the sum and the published core rate is stated |
 
 Our own model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions are deferred. The Federal Reserve Banks' published ones (sticky and flexible, cyclical and acyclical, supply and demand) are shown as published, with credit.
 
@@ -135,7 +136,7 @@ The order from December 2026. Each step is finished, checked and live before the
 
 | Step | Content | Gate |
 | --- | --- | --- |
-| Done | Foundation; the first pages; All measures and the breakdown; Federal Reserve Bank and Treasury series; the design and usability pass; the Chart builder and the pages grouped by question; the CPI breakdown and the three new pages; one set of standards for every page | Passed |
+| Done | Foundation; the first pages; Compare inflation measures and the breakdown; Federal Reserve Bank and Treasury series; the design and usability pass; Build a chart and the grouped menu; the CPI breakdown and the three new pages; one set of standards for every page | Passed |
 | 1 · Launch | Search listing on (`noindex: false`), scheduled updates on, address chosen, first release note | A scheduled run completes in CI; a last review on phone and laptop |
 | 2 · CPI and PCE compared | Weights, scope and the gap between the two, using BEA Tables 9.1U (reconciliation) and 2.4.4U-D | Their terms and timeliness are checked first |
 | 3 · Inflation nowcast | On the same data layer | Its own plan and method note first |
@@ -146,9 +147,9 @@ Every release: update the data, run the checks, write the note by hand, keep the
 
 **Done.**
 - Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI) and October 2026 (PCE).
-- Live, with search listing off: Overview, Chart builder, All measures (with Make your own), Breakdown (PCE and CPI), Goods, housing and services, What moved this month, How widespread, Supply and demand, Expectations, Path to 2%, Release notes, Methods and glossary.
+- Live, with search listing off: Overview, Build a chart, Compare inflation measures (with Make your own), Inflation by category (PCE and CPI), Inflation by goods, housing and services, What moved this month, Inflation breadth, Inflation by supply and demand, Inflation expectations, Path to 2%, Release notes, Methods and glossary.
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.
-- Standards for every page (`docs/STANDARDS.md`) with a browser test in Chrome, Firefox and WebKit at seven widths; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Chart builder on headline PCE.
+- Standards for every page (`docs/STANDARDS.md`) with a browser test in Chrome, Firefox and WebKit at seven widths; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Build a chart on headline PCE.
 - Every view stored in the link, CSV of each view, browser numbers tested against the pipeline.
 - Reuse terms read and recorded in `config/sources.yaml` for every Bank and Treasury series shown.
 

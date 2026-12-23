@@ -1,4 +1,4 @@
-// Breakdown, at build time: what the page needs of one index, in one shape for PCE and CPI. The
+// Inflation by category, at build time: what the page needs of one index, in one shape for PCE and CPI. The
 // monthly history is not in it: it loads when a reader asks for a past month or a category.
 import { readJson } from "./data.js";
 import { INDEXES } from "./breakdown-view.js";

@@ -1,16 +1,17 @@
 ---
 // Methods and glossary: docs/METHODS.md rendered at build time, glossary first, with contents.
 import Page from "../../layouts/Page.astro";
+import { nameOf } from "../../lib/topics.js";
 import { getEntry, render } from "astro:content";
 
 const doc = await getEntry("docs", "methods");
 const { Content, headings } = await render(doc);
 const contents = headings.filter((h) => h.depth === 2);
 ---
-<Page topic="methods" title="Methods and glossary">
+<Page topic="methods">
   <section id="methods" class="topic-page">
-    <h2>Methods and glossary</h2>
-    <p class="intro">How every number on the site is built. Our numbers are arithmetic on indexes and weights published by BLS and BEA; the Federal Reserve Bank and Treasury series on All measures are their publishers' own. It starts with the meaning of each rate label.</p>
+    <h2>{nameOf("methods")}</h2>
+    <p class="intro">How every number on the site is built. Our numbers are arithmetic on indexes and weights published by BLS and BEA; the Federal Reserve Bank series are the Banks' own, and breakevens are our calculation from Treasury yields. It starts with the meaning of each rate label.</p>
     <nav class="contents" aria-label="Contents">
       <p class="nav-heading">Contents</p>
       <ol>{contents.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>

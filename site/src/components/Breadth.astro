@@ -1,5 +1,6 @@
 ---
-// How widespread: one chart, with a View setting for shares above thresholds or accelerating.
+// Inflation breadth: one chart, with a View setting for shares above thresholds or accelerating.
+import { nameOf } from "../lib/topics.js";
 import MyRead from "./MyRead.astro";
 import Toolbar from "./Toolbar.astro";
 import Dates from "./Dates.astro";
@@ -33,8 +34,8 @@ const choices = {
 import Method from "./Method.astro";
 ---
 <section id="breadth" class="topic-page">
-  <h2>How widespread</h2>
-  <p class="intro">This page shows how much of core spending is on goods and services with inflation above {list(file.thresholds.map((t) => `${t}%`))}, how much those categories contribute to inflation, and how much is speeding up. Use it to see whether price increases are spread across many items or limited to a few.</p>
+  <h2>{nameOf("breadth")}</h2>
+  <p class="intro">Inflation breadth is how widely price increases are spread: here, the share of core spending on goods and services whose prices rose at least {list(file.thresholds.map((t) => `${t}%`)).replace(" and ", " or ")} over 12 months. A high share means many items are rising that fast; a low one means few are. The page also shows how much those categories add to inflation, and how much of spending is speeding up.</p>
   <MyRead section="breadth" release={release} />
 
   <div class="chart-panel">

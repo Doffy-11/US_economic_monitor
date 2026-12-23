@@ -31,8 +31,8 @@ for everything else; both under the SIL Open Font License and self-hosted.
 | Series 3, dotted | `--s3` | #7F7F7F light, #A6A6A6 dark |
 | Series 4, dash-dot | `--s4` | #548235 light, #9BCB7A dark |
 | Series 5, thin solid | see `figure.js` | |
-| Series 6 to 8: long dash, dash-dot-dot, thin with round marks | `--s6`, `--s7`, `--s8` | #A02FC0, #8C2F3E, #0A8FBA light; #C07BE8, #EA6078, #35A7BD dark. Chart builder only: hue alone does not separate all eight, so dash, weight and marks always differ too |
-| Parts of a stacked bar | `--part1` to `--part3` | #1F4E79, #C55A11, #0A8FBA light; #3F78C0, #E08A50, #7FD0D8 dark. Checked for color blindness, every pair; a thin gap separates the parts, and a legend above the chart names them. On Goods, housing and services each part keeps its color as a line |
+| Series 6 to 8: long dash, dash-dot-dot, thin with round marks | `--s6`, `--s7`, `--s8` | #A02FC0, #8C2F3E, #0A8FBA light; #C07BE8, #EA6078, #35A7BD dark. Build a chart only: hue alone does not separate all eight, so dash, weight and marks always differ too |
+| Parts of a stacked bar | `--part1` to `--part3` | #1F4E79, #C55A11, #0A8FBA light; #3F78C0, #E08A50, #7FD0D8 dark. Checked for color blindness, every pair; a thin gap separates the parts, and a legend above the chart names them. On Inflation by goods, housing and services each part keeps its color as a line |
 | By month: above 2%, 3%, 5%; falling | `--warm-soft`, `--warm-mid`, `--warm-strong`, `--cool-soft` | light #FBE2CF, #F5C29C, #ECA06A, #D9E7F4; dark #3F2A1C, #6E4220, #9A5420, #1F3550. Text on them is `--ink`: at least 7.6:1 light and 4.7:1 dark |
 | Surface, text, small text | `--surface`, `--ink`, `--muted` | #FFFFFF, #1D2126, #545B63 light; #191D22, #E8EAED, #A9AFB7 dark. `--muted` is at least 4.5:1 on both surfaces |
 | Borders, gridlines, toggle track | `--line`, `--grid`, `--control` | #DDE1E5, #ECEEF1, #EEF0F3 light; #333941, #262B31, #232830 dark |
@@ -51,9 +51,10 @@ named, ordered and tagged.
 
 ## Layout
 
-- **Sidebar**, 240 px: wordmark, data dates, pages grouped by question
+- **Sidebar**, 240 px: wordmark, data dates, pages grouped by short topics
   (`site/src/lib/topics.js`), theme button. The active page is bold, accent-colored, with a 3 px
-  bar. On phones (under 640 px) it folds into a header bar with a Menu button.
+  bar. Group headings are plain text, as large as the links and semibold; no label takes more than two
+  lines. Page, tab and link names come from the same list (`nameOf`). On phones (under 640 px) it folds into a header bar with a Menu button.
 - **Content column** up to 1100 px, left-aligned, 48 px from the sidebar; text at most 70
   characters wide. Within a group 8 or 12 px, between groups 24, between sections 32 or 48.
 - **Addresses:** each page has its own and embeds only its own data; every old address redirects
@@ -97,10 +98,10 @@ Overview, Release notes and Methods have their own order. Methods is `site/conte
 
 - Light horizontal gridlines, tick labels, a thin baseline, no vertical axis line. Units are in
   the subtitle, not on the axis.
-- Lines are named at their ends, never in a legend box; by letter on phones in the Chart builder.
+- Lines are named at their ends, never in a legend box; by letter on phones in Build a chart.
   Stacked bars, whose parts have no line ends, have a one-line legend above.
 - Color and line style go together, so every chart also reads in grayscale. Up to five series on
-  a page's own chart, eight in the Chart builder, where names at the line ends are short and unique
+  a page's own chart, eight in Build a chart, where names at the line ends are short and unique
   (`lib/chart-labels.js`) and, beyond three series, the values are in the list of series.
 - Reference lines (0, 2%) are thin, gray, solid and labeled; dashes mean a series.
 - A month with no neighbor is a dot; a month never published is named on the chart.
@@ -112,8 +113,8 @@ Overview, Release notes and Methods have their own order. Methods is `site/conte
   to the ends); the readout gives the month, each value and its unit, separated by semicolons.
 - To assistive technology a chart is one image with a description and a numbers table. A chart
   whose rows are controls (What moved) is a group of buttons.
-- **Shared monthly chart** (`TimeFigure.astro`, `lib/time-figure.js`, `lib/stack-chart.js`): Goods,
-  housing and services, Supply and demand, Expectations.
+- **Shared monthly chart** (`TimeFigure.astro`, `lib/time-figure.js`, `lib/stack-chart.js`): Inflation by goods,
+  housing and services, Inflation by supply and demand, Inflation expectations.
 
 ## Tables and panels
 
@@ -123,7 +124,7 @@ Overview, Release notes and Methods have their own order. Methods is `site/conte
   one scrolls in its own box (at most 80% of the window high), with its headings and first column
   fixed and a thin accent line on the side where columns are hidden. The box is a labeled region
   in the tab order (`lib/table-ui.js`, `lib/page-ui.js`).
-- **By month:** the name column narrows (to 110 px at least; 176 on the Breakdown, whose names are
+- **By month:** the name column narrows (to 110 px at least; 176 on Inflation by category, whose names are
   indented) before months are dropped, so twelve
   fit at 1280 px. The panel is closed at first and opens below the table; over the page on phones.
 - **Names that open a chart** are underlined links with a small chart icon; the 14 px chevron opens

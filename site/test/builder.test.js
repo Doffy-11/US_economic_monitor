@@ -1,4 +1,4 @@
-// Chart builder: every value equals the pipeline's, for every series and rate; links restore the
+// Build a chart: every value equals the pipeline's, for every series and rate; links restore the
 // chart; units never share an axis; Bank series are never transformed.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -145,7 +145,7 @@ test("a link restores the chart: series, rates, line styles and hidden lines", (
 
 test("the default is headline PCE at y/y; ready-made charts name themselves; old Inflation rates links translate", () => {
   assert.equal(view.DEFAULT, "pce*yy");
-  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Producer and import prices", "Expectations"]);
+  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Producer and import prices", "Inflation expectations"]);
   for (const [id, , series] of view.READY) assert.equal(view.readyFor(series.join(".")), id);
   assert.equal(view.readyFor(view.DEFAULT), "", "headline PCE alone is no ready-made chart");
   assert.equal(view.FORMER_DEFAULT, view.READY[0][2].join("."));
@@ -171,6 +171,22 @@ test("one unit per chart: rates, shares, points, contributions, unit costs and i
   const made = view.charts([line("core", "yy"), line("core", "mm"), line("core", "idx"), line("atl_bie", "val"), line("pce_ge3", "val"), line("sf_supply_core", "val"), line("be5", "val")]);
   assert.deepEqual(made.map((c) => [c.unit, c.lines.length]), [["pct", 2], ["mm", 1], ["idx", 1], ["cost", 1], ["share", 1], ["pp", 1]]);
   for (const e of list) assert.ok(view.UNITS[e.unit], `${e.id}: ${e.unit}`);
+});
+
+test("levels: a breakeven is our calculation, a Bank's series is as published, in menus, reasons, CSV and image", () => {
+  for (const id of ["be5", "be10", "be5y5y"]) {
+    const e = catalog.get(id);
+    const line = { entry: e, rate: "val", unit: view.unitOf(e, "val"), rateLabel: "" };
+    assert.equal(view.rateLabel(e, "val", "m"), "Level, our calculation");
+    assert.equal(view.rateLabel(e, "val", "q"), "Level, our calculation");
+    assert.match(e.origin, /^Our calculation/, id);
+    assert.equal(view.unitLabel(e, "val", "m"), "level, our calculation, %");
+    assert.match(view.subtitle({ key: "markets", unit: "pct", lines: [line] }, { freq: "m" }, { from: "2025-01", to: "2026-01" }), /^Percent a year, our calculation, monthly/);
+    assert.ok(view.options(e, "m").every((o) => !/as published/i.test(`${o.label} ${o.why}`)), id);
+  }
+  assert.equal(view.rateLabel(catalog.get("ny_mct"), "val", "m"), "As published");
+  // every series that we calculate and that is not a rate of change says so
+  for (const e of list.filter((x) => x.rates.val === null)) assert.equal(/as published/i.test(view.levelName(e)), Boolean(e.bank) && !/^Our calculation/.test(e.origin), e.id);
 });
 
 test("chart labels: short, one per series, none alike", () => {

@@ -1,5 +1,6 @@
 ---
-// Expectations: households, firms and bond markets, in three charts that are never mixed.
+// Inflation expectations: households, firms and bond markets, in three charts that are never mixed.
+import { nameOf } from "../lib/topics.js";
 import Method from "./Method.astro";
 import Dates from "./Dates.astro";
 import TimeFigure from "./TimeFigure.astro";
@@ -13,7 +14,7 @@ const data = bankSeries(CHARTS.flatMap((c) => c.ids));
 const payload = { base, months: data.months, rows: data.rows };
 ---
 <section id="expect" class="topic-page">
-  <h2>Expectations</h2>
+  <h2>{nameOf("expect")}</h2>
   <p class="intro">This page shows what households, firms and bond markets expect. The three measure different things, so each has its own chart.</p>
   {CHARTS.map((c, i) => {
     const r = data.rows[c.ids[0]];
@@ -23,7 +24,7 @@ const payload = { base, months: data.months, rows: data.rows };
         <TimeFigure id={`expect-${c.id}`} title={c.title} />
         <p class="figure-note">{i > 0 ? "The dates are those chosen above. " : ""}{c.note}{r.through && r.through.length === 10 ? ` The latest month is an average of the days to ${day(r.through)}.` : ""}</p>
         <p class="figure-note">{r.credit}{/[.]$/.test(r.credit) ? "" : "."}{r.retrieved ? ` Retrieved ${day(r.retrieved)}${r.stale ? "; the latest update could not be read" : ""}.` : ""}</p>
-        <p class="figure-note"><a id={`expect-${c.id}-builder`} href={`${base}chart-builder/`}>Open in the Chart builder</a> · <button type="button" class="link" data-csv-view={`expect-${c.id}`}>Download this view (CSV)</button></p>
+        <p class="figure-note"><a id={`expect-${c.id}-builder`} href={`${base}chart-builder/`}>Open in Build a chart</a> · <button type="button" class="link" data-csv-view={`expect-${c.id}`}>Download this view (CSV)</button></p>
       </div>
     );
   })}

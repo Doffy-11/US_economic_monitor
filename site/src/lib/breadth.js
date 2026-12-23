@@ -122,7 +122,7 @@ export function customShares(file, key, threshold, kind = "measures") {
   return Object.fromEntries(Object.entries(file[kind][key]).map(([m, v]) => [m, v === null ? null : v[i]]));
 }
 
-/* ---- How widespread page: one chart, a View setting ---- */
+/* ---- Inflation breadth page: one chart, a View setting ---- */
 
 export const VIEWS = { above: "Categories at or above thresholds", faster: "Share accelerating" };
 

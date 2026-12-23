@@ -6,6 +6,20 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**Menu grouped by short topics** · 22 Dec 2026
+Inflation rates, Inflation decomposition, Movers and breadth, Outlook, Reference; page addresses stay
+the same. The three "By …" pages carry their full name outside the menu ("Inflation by category").
+Why: headings are short topics that scan faster than questions; the three ways of splitting
+inflation sit together; a chart tool is not an answer to a question. Replaced "Pages grouped by
+question", and these page names: All measures (now Compare inflation measures), Chart builder (Build
+a chart), Breakdown (By category), Goods, housing and services (By goods, housing and services),
+Supply and demand (By supply and demand), How widespread (Inflation breadth) and Expectations
+(Inflation expectations). Older entries keep the old names.
+
+**Breakevens are labeled "Level, our calculation"** · 22 Dec 2026
+In the menus, the downloads and the image of Build a chart. Why: we work them out from Treasury
+yields, so they are not "as published". Replaced "As published".
+
 **By month takes the whole width; a chosen row opens below the table** · 22 Dec 2026
 The side panel is closed at first in By month. Why: beside the table it hid up to six of the twelve
 months. Below, rather than over the page, because an overlay would cover the newest months; phones

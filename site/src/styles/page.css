@@ -249,7 +249,7 @@ figure { margin: 0; }
 }
 .topic-page + #release-note { margin-top: var(--s-5); }
 
-/* ---- Breakdown: the nested table, in-cell bars, the category panel ---- */
+/* ---- Inflation by category: the nested table, in-cell bars, the category panel ---- */
 .breakdown-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-items: start; margin-top: var(--s-5); }
 .breakdown-layout .chart-panel { margin-top: 0; }
 @media (min-width: 88rem) { .breakdown-layout:has(.detail:not([hidden], .under)) { grid-template-columns: minmax(0, 1fr) 340px; } }
@@ -404,10 +404,10 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .page-links li { display: flex; flex-direction: column; padding: var(--s-2) 0; border-bottom: 1px solid var(--grid); }
 .page-links a { font-weight: 600; }
 .page-links span { color: var(--muted); }
-/* All measures: section headings (PCE, CPI, producer and import prices) open and close */
+/* Compare inflation measures: section headings (PCE, CPI, producer and import prices) open and close */
 .alt-table .credit { font-size: var(--t-note); line-height: 18px; color: var(--muted); font-style: italic; }
 
-/* All measures: groups open and close; By month fits whole columns, names and headings fixed */
+/* Compare inflation measures: groups open and close; By month fits whole columns, names and headings fixed */
 .table-tools { margin: var(--s-2) 0 0; font-size: var(--t-small); }
 .alt-table.months .explain, .alt-table.months .credit { display: none; }
 .alt-table.months th.cat { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--grid); width: var(--name, 14rem); min-width: var(--name, 14rem); max-width: var(--name, 14rem); box-sizing: border-box; padding-right: var(--s-2); overflow-wrap: break-word; hyphens: auto; }
@@ -424,7 +424,7 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .alt-table.months th.month.avg .line { display: block; }
 .alt-table.months th.month.avg .line { font-size: var(--t-note); }
 
-/* All measures: two heading levels. The whole line is one button: arrow, name, count on the right. */
+/* Compare inflation measures: two heading levels. The whole line is one button: arrow, name, count on the right. */
 .alt-table tr.section-row th, .alt-table tr.group-row th { padding: 0; text-align: left; }
 .alt-table .head-toggle { display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 36px; margin: 0; padding: 6px var(--s-2) 6px var(--s-1); border: 0; border-radius: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .alt-table .head-toggle .arrow { flex: none; width: 16px; height: 16px; color: var(--ink); transition: transform 0.12s; }
@@ -485,7 +485,9 @@ td.month[class*="tone-above"], td.month.tone-falling { color: var(--ink); }
 .breakdown-table tbody tr[data-id]:hover th, .breakdown-table tbody tr[data-id]:hover td,
 .alt-table tbody tr[data-id]:hover th, .alt-table tbody tr[data-id]:hover td { background: var(--shade); }
 .breakdown-table tbody tr[data-id]:hover td[class*="tone-"]:not(.tone-none), .alt-table tbody tr[data-id]:hover td[class*="tone-"]:not(.tone-none) { filter: brightness(0.97); }
-.breakdown-table tr.chosen th, .alt-table tr.chosen th { box-shadow: inset 3px 0 0 var(--accent); }
+.breakdown-table tr.chosen th { box-shadow: inset 3px 0 0 var(--accent); }
+/* By month the name cell is fixed and has lines of its own: the bar is drawn with them */
+.breakdown-table.months tr.chosen th.cat { box-shadow: inset 3px 0 0 var(--accent), 1px 0 0 var(--grid); }
 
 /* Charts (shared): readout line, text description for screen readers, numbers as a table */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -516,6 +518,7 @@ td.month[class*="tone-above"], td.month.tone-falling { color: var(--ink); }
 .scroll.boxed.more-right { border-right-color: var(--accent); }
 .scroll.boxed.more-left:not(.sticky-col) { border-left-color: var(--accent); }
 .scroll.boxed.more-left.sticky-col th.cat { box-shadow: inset -2px 0 0 var(--accent); }
+.scroll.boxed.more-left.sticky-col tr.chosen th.cat { box-shadow: inset 3px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
 .scroll.boxed:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Names that select a row look clickable: a quiet underline that turns accent on hover */
@@ -574,7 +577,7 @@ td.month[class*="tone-above"], td.month.tone-falling { color: var(--ink); }
 .detail-add { margin: var(--s-4) 0 0; }
 a.secondary { display: inline-flex; align-items: center; text-decoration: none; color: var(--accent); font-weight: 600; }
 
-/* ---- Chart builder ---- */
+/* ---- Build a chart ---- */
 .finder { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
 .finder-box { position: relative; flex: 1 1 16rem; max-width: 30rem; }
 .finder-box input { width: 100%; height: 40px; padding: 0 var(--s-3); font: inherit; font-size: var(--t-body); color: var(--ink); background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); }
@@ -608,6 +611,9 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 .tag-value { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
 .tag-value b { color: var(--ink); font-weight: 600; }
 .series-tag select { flex: none; width: 8rem; height: 28px; padding: 0 var(--s-1); font: 400 var(--t-small)/1 var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+/* "Level, our calculation" needs a wider box; the list then takes one column */
+.series-tag.own select { width: 11.5rem; }
+@media (min-width: 40.01rem) { .series-tags:has(.own) { grid-template-columns: minmax(0, 1fr); } }
 .series-tag .link { flex: none; min-width: 2.4rem; }
 .remove { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: var(--radius); background: none; cursor: pointer; }
 .remove:hover { border-color: var(--line); background: var(--shade); }
@@ -636,12 +642,12 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
   a.secondary { min-height: 44px; }
 }
 
-/* Breakdown: the reasons for dashes, under the table and in the panel */
+/* Inflation by category: the reasons for dashes, under the table and in the panel */
 #breakdown-dashes ul { margin: var(--s-1) 0 0; padding-left: var(--s-4); }
 #breakdown-gap:empty { display: none; }
 .detail-facts .fact-why { grid-column: 1 / -1; text-align: left; font-size: var(--t-note); line-height: 18px; color: var(--muted); font-weight: 400; }
 
-/* Goods, housing and services; Supply and demand; Expectations: monthly charts (TimeFigure) */
+/* Inflation by goods, housing and services; Inflation by supply and demand; Inflation expectations: monthly charts (TimeFigure) */
 .time-figure .figure-legend { margin-bottom: var(--s-2); }
 .time-figure .legend-item { display: inline-block; margin-right: var(--s-4); }
 .swatch-line { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--ink); vertical-align: 4px; }

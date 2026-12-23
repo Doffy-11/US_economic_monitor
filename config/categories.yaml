@@ -308,7 +308,7 @@ cpi:
       SETF: {name: "Motor vehicle fees", nsa: CUUR0000SETF, sa: null}
       SETG: {name: "Public transportation", nsa: CUUR0000SETG, sa: CUSR0000SETG}
 
-    # All items, for All measures: core plus food and energy (the expenditure classes of our
+    # All items, for Compare inflation measures: core plus food and energy (the expenditure classes of our
     # median CPI; core uses finer strata, and none of these overlap them).
     food:
       tag: food
@@ -801,7 +801,7 @@ pce:
         - {name: "U.S. student expenditures", price: DUSSRG, spending: DUSSRC}
         - {name: "Final consumption expenditures of nonprofit institutions serving households (NPISHs)", price: DNPIRG, spending: DNPIRC}
 
-    # All items, for All measures: core plus food and drink at home and energy (the lowest lines
+    # All items, for Compare inflation measures: core plus food and drink at home and energy (the lowest lines
     # of Table 2.4.4U, as for core).
     food:
       tag: food
@@ -1724,7 +1724,7 @@ cpi_breakdown:
 # BEA Table 2.4.4U (prices) and 2.4.5U (spending). "out" rows take lines out of `base` by
 # spending share at the start of each window; "trimmed" rows use our median and trimmed mean.
 pce_alternatives:
-  # All measures. Each row has one source:
+  # Compare inflation measures. Each row has one source:
   #   line: a line of BEA Table 2.4.4U (PCE prices); base + out: that line with others taken out by
   #   spending share; trimmed: our median or trimmed mean; split: an Underlying-gauge series
   #   (pipeline/measures/splits.py); bls: {sa, nsa} BLS series (m/m, 3m and 6m from sa when given,
@@ -1733,7 +1733,7 @@ pce_alternatives:
   # The optional "2016-2019 average" column: the mean y/y over every month of these years.
   average_years: [2016, 2019]
   # main groups, in order; those listed in closed_sections start closed on the page
-  sections: {pce: PCE, cpi: CPI, ppi: Producer prices (PPI), imports: Import prices, gdp: GDP prices (quarterly), expectations: Expectations}
+  sections: {pce: PCE, cpi: CPI, ppi: Producer prices (PPI), imports: Import prices, gdp: GDP prices (quarterly), expectations: Inflation expectations}
   closed_sections: [ppi, imports, gdp, expectations]
   groups:
     - id: published
@@ -1799,7 +1799,7 @@ pce_alternatives:
       closed: true
       section: pce
       family: pce
-      label: "How widespread: core PCE, y/y"
+      label: "Inflation breadth: core PCE, y/y"
       rows:
         - {id: pce_ge3, breadth: {family: pce, band: ge3, weight: spending}, name: "Core PCE spending at or above 3%", explain: "Share of core spending on categories whose y/y is 3% or more."}
         - {id: pce_ge3_count, breadth: {family: pce, band: ge3, weight: count}, name: "Core PCE categories at or above 3%", explain: "Share of core categories, each counted once, whose y/y is 3% or more."}
@@ -1811,7 +1811,7 @@ pce_alternatives:
       closed: true
       section: pce
       family: pce
-      label: "How widespread: all-items PCE, y/y"
+      label: "Inflation breadth: all-items PCE, y/y"
       rows:
         - {id: pce_all_ge3, breadth: {family: pce, scope: all, band: ge3, weight: spending}, name: "All-items PCE spending at or above 3%", explain: "Share of all PCE spending, food and energy included, on categories whose y/y is 3% or more."}
         - {id: pce_all_ge3_count, breadth: {family: pce, scope: all, band: ge3, weight: count}, name: "All-items PCE categories at or above 3%", explain: "Share of all PCE categories, food and energy included, each counted once, whose y/y is 3% or more."}
@@ -1860,7 +1860,7 @@ pce_alternatives:
       closed: true
       section: cpi
       family: cpi
-      label: "How widespread: core CPI, y/y"
+      label: "Inflation breadth: core CPI, y/y"
       rows:
         - {id: cpi_ge3, breadth: {family: cpi, band: ge3, weight: spending}, name: "Core CPI spending at or above 3%", explain: "Share of core spending on categories whose y/y is 3% or more."}
         - {id: cpi_ge3_count, breadth: {family: cpi, band: ge3, weight: count}, name: "Core CPI categories at or above 3%", explain: "Share of core categories, each counted once, whose y/y is 3% or more."}
@@ -1872,7 +1872,7 @@ pce_alternatives:
       closed: true
       section: cpi
       family: cpi
-      label: "How widespread: all-items CPI, y/y"
+      label: "Inflation breadth: all-items CPI, y/y"
       rows:
         - {id: cpi_all_ge3, breadth: {family: cpi, scope: all, band: ge3, weight: spending}, name: "All-items CPI spending at or above 3%", explain: "Share of all CPI spending, food and energy included, on categories whose y/y is 3% or more."}
         - {id: cpi_all_ge3_count, breadth: {family: cpi, scope: all, band: ge3, weight: count}, name: "All-items CPI categories at or above 3%", explain: "Share of all CPI categories, food and energy included, each counted once, whose y/y is 3% or more."}
