@@ -1,15 +1,19 @@
 # Every series the project may use: source, units, frequency, licence and attribution.
+# `raw_archive: true`: works of the US government, whose raw files go in the public data releases.
+# Every other source stays out of them.
 # A series may be displayed only if its licence below is "confirmed".
 
 licences:
   bls:
     status: confirmed
+    raw_archive: true
     terms: "Public domain, except previously copyrighted photographs and illustrations"
     url: https://www.bls.gov/bls/linksite.htm
     checked: 2026-12-20
     attribution: "Source: U.S. Bureau of Labor Statistics"
   bea:
     status: confirmed
+    raw_archive: true
     terms: "May be used or reproduced without specific permission unless stated otherwise"
     url: https://www.bea.gov/help/faq/147
     checked: 2026-12-20
@@ -49,6 +53,7 @@ licences:
     attribution: "Source: Federal Reserve Bank of Atlanta"
   treasury:
     status: confirmed
+    raw_archive: true
     terms: "Works of the US government, in the public domain (17 U.S.C. 105); the site policy page states no other data terms."
     url: https://home.treasury.gov/subfooter/site-policies-and-notices
     checked: 2026-12-22
@@ -81,6 +86,7 @@ licences:
     attribution: "Source: Federal Reserve Bank of Cleveland, Inflation Expectations, https://doi.org/10.26509/frbc-infexp, CC BY-SA 4.0"
   federal_reserve_board:
     status: confirmed
+    raw_archive: true
     terms: "Unless otherwise indicated, information on the Board's website is in the public domain and may be copied and distributed without permission; cite the Board as the source. No other notice beside the projections, the Index of Common Inflation Expectations or the TIPS model."
     url: https://www.federalreserve.gov/disclaimer.htm
     checked: 2026-12-22
@@ -177,11 +183,6 @@ sources:
       - {table: U20405, dataset: NIUnderlyingDetail, history_start: 2007, title: "PCE by type of product, current dollars"}
       - {table: T10104, dataset: NIPA, history_start: 2007, frequency: Q, title: "Price indexes for gross domestic product"}
       - {table: T10604, dataset: NIPA, history_start: 2007, frequency: Q, title: "Price indexes for gross domestic purchases"}
-  fred:
-    url: https://api.stlouisfed.org/fred
-    # https://fred.stlouisfed.org/legal/ forbids storing, caching or archiving FRED content,
-    # and this pipeline archives every download. BLS and BEA are used directly instead.
-    storage_permitted: false
 
 # Months that were never published. Any change that needs one is reported as a gap.
 known_gaps:

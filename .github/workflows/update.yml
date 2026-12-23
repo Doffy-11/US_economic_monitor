@@ -1,65 +1,111 @@
 name: Update data
 
-# Manual only for now. Uses the repository secrets BLS_API_KEY and BEA_API_KEY (both set).
+# Downloads, checks, commits and publishes. Uses the repository secrets BLS_API_KEY and BEA_API_KEY.
+# The calendar is read at every start (pipeline/due.py): a morning start does nothing unless a BLS
+# or BEA release is out and not yet in the data; the weekday evening start downloads every source.
+# Nothing is committed or published unless every check and every test passes.
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # create the release that holds raw data, and commit the outputs
+  contents: read
 
 concurrency:
   group: update-data
   cancel-in-progress: false
 
+env:
+  EVENING: "37 18 * * 1-5"
+
 jobs:
-  update:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    env:
-      TAG: raw-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 10
+    outputs:
+      run: ${{ steps.due.outputs.run }}
+      everything: ${{ steps.due.outputs.everything }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
-      - run: pip install -e ".[dev]"
-      - run: make test
+      - run: pip install -q -e .
+      - id: due
+        run: |
+          # by hand, or in the evening: every source, whatever the calendar says
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ] || [ "$SLOT" = "$EVENING" ]; then all=true; else all=false; fi
+          python -m pipeline.due $([ "$all" = true ] && echo --everything) | tee -a "$GITHUB_OUTPUT"
+          echo "everything=$all" >> "$GITHUB_OUTPUT"
+        env:
+          SLOT: ${{ github.event.schedule }}
+
+  update:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write   # commit the outputs, and create the release that holds raw data
+    outputs:
+      publish: ${{ steps.changed.outputs.publish }}
+    env:
+      TAG: raw-${{ github.run_id }}-${{ github.run_attempt }}
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: pip install -q -e ".[dev]"
       - name: Fetch, compute, validate, export
         run: make update REFRESH=1
         env:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
-      - run: make archive TAG="$TAG"
-      - name: Commit outputs and the raw data manifest
-        id: commit
+      - name: What changed
+        id: changed
+        run: python -m pipeline.changed "$RUNNER_TEMP/files" | tee -a "$GITHUB_OUTPUT"
+      - name: Test the calculations and the site on the new data
+        if: steps.changed.outputs.commit == 'true'
+        run: |
+          make test
+          make site
+      - name: Pack the raw files that may be public
+        if: steps.changed.outputs.agencies == 'true'
+        run: make archive TAG="$TAG"
+      - name: Commit and push (if main moved during the run, rebase and retry once; never force)
+        if: steps.changed.outputs.commit == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # nothing new apart from the run's own stamps (time, retrieval dates): finish
-          # successfully, without a commit, a push or a release
-          if [ "$(python -m pipeline.changed)" = "unchanged" ]; then
-            echo "No changes to commit."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            git add data/processed data/validation/revisions.csv data/raw_manifest.csv
-            git commit -m "Update data ($TAG)"
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+          xargs git add -- < "$RUNNER_TEMP/files"
+          git add data/raw_manifest.csv
+          git commit -q -m "Update data ($TAG)"
+          git restore .
+          if ! git push origin "HEAD:$GITHUB_REF_NAME"; then
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
           fi
-      - name: Push (if main moved during the run, rebase and retry once; never force)
-        if: steps.commit.outputs.changed == 'true'
+      - name: Publish the raw files as a release
+        if: steps.changed.outputs.agencies == 'true' && github.ref == 'refs/heads/main'
         run: |
-          if ! git push origin HEAD:main; then
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
-      - name: Publish raw data as a release asset
-        if: steps.commit.outputs.changed == 'true'
-        run: |
+          if [ ! -f "data/archive/$TAG.tar.gz" ]; then echo "No new raw file."; exit 0; fi
           gh release create "$TAG" "data/archive/$TAG.tar.gz" data/validation/*.json --latest=false \
-            --title "Raw data, $(date -u +%F)" \
-            --notes "BLS and BEA downloads as received, API keys removed. Checksums: data/raw_manifest.csv."
+            --title "Raw data, $(TZ=America/New_York date +%F)" \
+            --notes "US government files only, as received, API keys removed: BLS, BEA, the Treasury and the Federal Reserve Board. Checksums: data/raw_manifest.csv."
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Keep the evidence of a failed run
@@ -67,6 +113,54 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: failed-${{ github.run_id }}
+          # anyone can download this: BLS and BEA files and our own reports only
           path: |
-            data/raw/
+            data/raw/bls/
+            data/raw/bea/
             data/validation/
+
+  publish:
+    needs: update
+    if: needs.update.outputs.publish == 'true' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+  tell:
+    needs: [plan, update, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: A failed run
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || needs.update.result == 'success'
+        run: |
+          : > "$RUNNER_TEMP/failed"
+          if [ "$FAILED" = true ]; then
+            echo "The update did not finish. If a check or a test failed, nothing was published and the site keeps its last good data. If only the publish step failed, start the workflow \"Deploy site\" by hand. The run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/update.yml" > "$RUNNER_TEMP/failed"
+          fi
+          .github/scripts/issue.sh "Automatic update failed" "$RUNNER_TEMP/failed"
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          GH_TOKEN: ${{ github.token }}
+      - name: A late release, a source down for a week, a calendar to correct
+        if: needs.plan.outputs.everything == 'true'
+        run: |
+          pip install -q -e .
+          python -m pipeline.due --after > "$RUNNER_TEMP/news"
+          .github/scripts/issue.sh "Data update: needs attention" "$RUNNER_TEMP/news"
+        env:
+          GH_TOKEN: ${{ github.token }}

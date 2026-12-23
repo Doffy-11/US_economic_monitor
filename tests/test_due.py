@@ -1,0 +1,68 @@
+"""When the update runs, on fixed days: the calendar, not today's date, decides."""
+
+import json
+from datetime import date, datetime
+
+import pytest
+
+from pipeline import changed, config, due
+from pipeline.fetch.common import EASTERN
+
+CALENDAR = config.load("release_calendar")
+HAVE = {"cpi": "2026-11", "ppi": "2026-11", "imports": "2026-11", "gdp": "2026-09", "pce": "2026-11"}
+
+
+def at(text):
+    return datetime.fromisoformat(text).replace(tzinfo=EASTERN)
+
+
+@pytest.mark.parametrize("day, name, month", [("2027-01-13", "CPI", "2026-12"), ("2027-01-14", "PPI", "2026-12"),
+                                              ("2027-01-15", "Import prices", "2026-12"), ("2027-07-14", "CPI", "2027-06")])
+def test_a_release_day_runs_from_830_until_the_month_is_in(day, name, month):
+    assert due.pending(CALENDAR, HAVE, at(f"{day}T08:29")) == []
+    assert due.pending(CALENDAR, HAVE, at(f"{day}T08:47")) == [f"{name} for {month}"]  # winter and summer
+    key = next(k for k, v in due.NAMES.items() if v == name)
+    assert due.pending(CALENDAR, HAVE | {key: month}, at(f"{day}T10:07")) == []
+
+
+def test_gdp_estimates_and_quiet_days():
+    assert due.pending(CALENDAR, HAVE, at("2027-01-28T09:00")) == ["GDP prices for 2026-12", "PCE for 2026-12"]
+    done = HAVE | {"gdp": "2026-12", "pce": "2027-01"}
+    assert due.pending(CALENDAR, done, at("2027-02-25T09:00")) == ["GDP prices for 2026-12"]  # the second estimate
+    assert due.pending(CALENDAR, HAVE, at("2027-01-12T09:00")) == []
+
+
+def test_a_late_release_is_named():
+    assert due.late(CALENDAR, HAVE, date(2027, 1, 12)) == []
+    assert due.late(CALENDAR, HAVE, date(2027, 1, 13)) == ["CPI for 2026-12, due 2027-01-13, is not in the data yet."]
+
+
+def test_a_date_bea_moves_is_named():
+    dates = {t: {"release_dates": [f"{r['date']}T13:30:00+00:00" for r in CALENDAR[n]]} for n, t in due.BEA_NAMES.items()}
+    assert due.moved(CALENDAR, dates, date(2027, 1, 5)) == []
+    pce = dates["Personal Income and Outlays"]["release_dates"]
+    pce[pce.index("2027-01-28T13:30:00+00:00")] = "2027-01-29T13:30:00+00:00"
+    found = due.moved(CALENDAR, dates, date(2027, 1, 5))
+    assert len(found) == 2 and "no longer lists 2027-01-28" in found[0] and "lists 2027-01-29" in found[1]
+
+
+def test_the_calendar_says_when_it_ends():
+    assert due.ending(CALENDAR, date(2027, 6, 1)) == []
+    assert any(line.startswith("CPI") for line in due.ending(CALENDAR, date(2027, 12, 1)))
+
+
+def test_a_source_is_named_after_a_week(tmp_path):
+    entry = {"publisher": "Bank", "failing_since": "2027-01-04", "retrieved": "2027-01-03"}
+    (tmp_path / "external.json").write_text(json.dumps({"sources": {"x": entry, "ok": {"publisher": "B"}}}))
+    (tmp_path / "display_only.json").write_text(json.dumps({"sources": {}}))
+    assert due.failing(tmp_path, date(2027, 1, 10)) == []
+    assert "Bank (x) could not be read since 2027-01-04" in due.failing(tmp_path, date(2027, 1, 11))[0]
+
+
+def test_a_source_going_down_is_saved_but_does_not_publish():
+    f = "data/processed/external.json"
+    def text(status, since, value):
+        return json.dumps({"sources": {"x": {"status": status, "failing_since": since, "retrieved": "a", "problem": since}}, "series": {"x": value}})
+    ok, down, new = text("ok", None, 1), text("stale", "2027-01-04", 1), text("ok", None, 2)
+    assert changed.comparable(f, ok) != changed.comparable(f, down)
+    assert changed.comparable(f, ok, True) == changed.comparable(f, down, True) != changed.comparable(f, new, True)

@@ -510,7 +510,13 @@ def parse(spec: dict, root: Path) -> tuple[dict, str, str | None]:
             dates.append(retrieved_on(path))
         if not bodies:
             raise FetchError(f"{spec['id']}: no file on disk")
-        return treasury(bodies), max(dates), through(bodies)
+        try:
+            series, last_day = treasury(bodies), through(bodies)
+        except Exception as exc:  # as below: a changed file never stops the run
+            raise FetchError(f"{spec['id']}: the file has changed ({type(exc).__name__}: {exc})") from None
+        if not all(series.values()):
+            raise FetchError(f"{spec['id']}: no values found")
+        return series, max(dates), last_day
     if spec["format"] == "files":
         found = {name: store.latest(f"{spec['id']}_{name}.{file['format']}") for name, file in spec["files"].items()}
     elif spec["format"] == "fomc":

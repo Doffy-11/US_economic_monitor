@@ -1,9 +1,10 @@
 name: Deploy site
 
-# Manual only for now. Publishes site/dist to GitHub Pages from the committed files in
-# data/processed. Settings > Pages > Source must be "GitHub Actions".
+# Started by the update when a number or a month changed, or by hand after a page change.
+# Publishes site/dist to GitHub Pages from the committed files in data/processed. Settings > Pages > Source must be "GitHub Actions".
 on:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -20,6 +21,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # the newest commit, with the data just committed
       - uses: actions/setup-node@v4
         with:
           node-version: "24"

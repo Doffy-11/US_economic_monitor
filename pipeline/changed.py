@@ -1,30 +1,44 @@
-"""`python -m pipeline.changed`: did this run change any data, apart from its own stamps?
+"""`python -m pipeline.changed`: what did this run change, apart from its own stamps?
 
-Every export writes the time it ran ("generated") and the retrieval date of each input
-("inputs"), so the files differ from the last commit on every run. This compares the files
-in data/processed and the revision log with the last commit, ignoring those two stamps.
-Exit 0 and print "changed" if any data changed; exit 0 and print "unchanged" otherwise.
+Every export writes the time it ran and the retrieval date of each input, so the files differ
+from the last commit on every run. This compares data/processed and the revision log with the
+last commit and prints lines for GitHub Actions:
+
+    commit=true|false    something changed: data, or a source that stopped or started being readable
+    publish=true|false   a number or a month changed, so the site is built again
+    agencies=true|false  BLS or BEA data changed, so their raw files are archived
+
+and writes the names of the changed files, one a line, to the file named as argument.
 """
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 from pipeline import config
 
-STAMPS = ("generated", "inputs")
+STAMPS = {"generated", "inputs", "retrieved", "problem"}  # differ on every run
+STATE = {"status", "failing_since"}                       # whether a source could be read
+TABLE = "data/processed/pce_alternatives.json"
+RELEASE = "data/processed/release.json"  # holds the retrieval dates shown on every page
 
 
-def comparable(path: str, text: str | None):
-    """The content that counts: JSON without its run stamps, any other file as text."""
-    if text is None or not path.endswith(".json"):
-        return text
-    data = json.loads(text)
+def strip(data, ignored: set):
     if isinstance(data, dict):
-        for key in STAMPS:
-            data.pop(key, None)
-    return data
+        return {k: strip(v, ignored) for k, v in data.items() if k not in ignored}
+    return [strip(v, ignored) for v in data] if isinstance(data, list) else data
+
+
+def comparable(path: str, text: str | None, numbers_only: bool = False):
+    """The content that counts: JSON without its run stamps (and, for `numbers_only`, without the
+    state of the sources), any other file as text without retrieval dates."""
+    if text is None:
+        return None
+    if path.endswith(".json"):
+        return strip(json.loads(text), STAMPS | STATE if numbers_only else STAMPS)
+    return re.sub(r"retrieved \d{4}-\d\d-\d\d", "retrieved", text)
 
 
 def committed(path: str, root: Path = config.ROOT) -> str | None:
@@ -38,20 +52,37 @@ def git_files(*args: str, root: Path) -> list[str]:
     return [p for p in listed.split("\0") if p]
 
 
-def changed_files(root: Path = config.ROOT) -> list[str]:
+def changed_files(root: Path = config.ROOT, numbers_only: bool = False) -> list[str]:
     """Files git would commit with a change in their data: tracked files, new or deleted, and
     new files that are not ignored."""
     paths = sorted(set(git_files(root=root)) | set(git_files("--others", "--exclude-standard", root=root)))
     out = []
     for path in paths:
         now = (root / path).read_text(encoding="utf-8") if (root / path).exists() else None
-        if comparable(path, now) != comparable(path, committed(path, root)):
+        if comparable(path, now, numbers_only) != comparable(path, committed(path, root), numbers_only):
             out.append(path)
     return out
 
 
+def own_rows(text: str | None) -> dict:
+    """The comparison table's rows from BLS and BEA data (PPI, import and GDP prices among them);
+    a row of an outside source carries its publisher's credit."""
+    groups = json.loads(text)["groups"] if text else []
+    return {r["id"]: r["latest"] | {"as_of": r["as_of"]} for g in groups for r in g["rows"] if not r.get("credit")}
+
+
+def agencies(numbers: list[str], root: Path = config.ROOT) -> bool:
+    if "data/processed/indexes.csv" in numbers:
+        return True
+    return TABLE in numbers and own_rows((root / TABLE).read_text(encoding="utf-8")) != own_rows(committed(TABLE, root))
+
+
 if __name__ == "__main__":
-    files = changed_files()
-    print("changed" if files else "unchanged")
+    files, numbers = changed_files(), changed_files(numbers_only=True)
+    for name, value in {"commit": bool(files), "publish": bool(numbers), "agencies": agencies(numbers)}.items():
+        print(f"{name}={str(value).lower()}")
+    if len(sys.argv) > 1:
+        names = sorted({*files, RELEASE}) if files else []
+        Path(sys.argv[1]).write_text("".join(f"{f}\n" for f in names), encoding="utf-8")
     for f in files:
         print(f"  {f}", file=sys.stderr)

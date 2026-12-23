@@ -3,18 +3,29 @@ fails (docs/METHODS.md, "Federal Reserve Bank and Treasury series").
 
 collect() parses each source's latest files. A source that cannot be read keeps the series of
 the last export (data/processed/external.json, display_only.json), marked "stale" with the date it was retrieved
-and the problem; one never read before is "missing". Nothing here enters our own calculations.
+the problem and the day it first failed; one never read before is "missing". A file that ends before the
+last good data, or lacks a series, is a failed read too (half a download, for example). Nothing here enters our own calculations.
 """
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 from pipeline.fetch import external as ex
-from pipeline.fetch.common import FetchError
+from pipeline.fetch.common import EASTERN, FetchError
 
 
-def collect(sources: dict, root: Path, *previous: Path) -> dict:
-    """{"sources": {id: {licence, page, retrieved, status, problem, series}},
+def shorter(series: dict, old: dict | None, before: dict) -> str | None:
+    """The first series that is missing or ends earlier than in the last good data."""
+    for key in (old or {}).get("series", []):
+        last = max(before.get(key, {}).get("months", {}), default=None)
+        if last and max(series.get(key, {}), default="") < last:
+            return key
+    return None
+
+
+def collect(sources: dict, root: Path, *previous: Path, today: str | None = None) -> dict:
+    """{"sources": {id: {licence, page, retrieved, status, problem, failing_since, series}},
         "series": {series id: {"source": id, "months": {month: {key: value}}}}}"""
     before: dict = {"sources": {}, "series": {}}
     for path in previous:  # the exported series, and those shown but never offered as a file
@@ -24,18 +35,21 @@ def collect(sources: dict, root: Path, *previous: Path) -> dict:
             before["series"].update(last["series"])
     out: dict = {"sources": {}, "series": {}}
     for spec in sources.get("external", []):
+        old = before["sources"].get(spec["id"])
         base = {"licence": spec["licence"], "page": spec["page"], "publisher": spec["publisher"]}
         try:
             series, retrieved, last_day = ex.parse(spec, root)
+            if lost := shorter(series, old, before["series"]):
+                raise FetchError(f"{spec['id']}: {lost} is missing or ends before the last good data")
             status, problem = "ok", None
         except FetchError as exc:
-            old = before["sources"].get(spec["id"])
             if not old or old.get("status") == "missing":
                 out["sources"][spec["id"]] = {**base, "retrieved": None, "status": "missing", "problem": str(exc), "series": []}
                 continue
             series = {k: before["series"][k]["months"] for k in old["series"] if k in before["series"]}
             retrieved, status, problem, last_day = old["retrieved"], "stale", str(exc), old.get("through")
         out["sources"][spec["id"]] = {**base, "retrieved": retrieved, "status": status, "problem": problem, "series": sorted(series),
+                                      "failing_since": None if status == "ok" else old.get("failing_since") or today or datetime.now(EASTERN).date().isoformat(),
                                       "through": last_day, "to_date": to_date(last_day)}
         for key, months in series.items():
             out["series"][key] = {"source": spec["id"], "months": months}
