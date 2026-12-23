@@ -19,7 +19,7 @@ const payload = payloadOf("pce");
 const allMonths = payload.all_months;
 const monthOptions = [...allMonths].reverse().map((m) => [m, month(m)]);
 const s = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, v]) => [k, v.fallback]));
-Object.assign(s, { month: file.as_of, pto: file.as_of, pfrom: view.monthRange(allMonths, null, file.as_of)[0] });
+Object.assign(s, { month: file.as_of, pto: file.as_of, pfrom: view.monthRange(allMonths, null, file.as_of)[0], vto: file.as_of, vfrom: view.changeDates({ vto: file.as_of, versus: "12" }).from });
 const idx = view.index(payload.rows);
 const opts = (o) => Object.entries(o);
 const only = { pce: { "data-index": "pce" }, cpi: { "data-index": "cpi", hidden: true } };
@@ -28,17 +28,20 @@ import Method from "./Method.astro";
 ---
 <section id="breakdown" class="topic-page">
   <h2>{nameOf("breakdown")}</h2>
-  <p class="intro">This page splits PCE or CPI inflation, all items, into food, energy and core, whose contributions add up to the total apart from the gap stated under the bars, and then into ever finer categories. It covers one index at a time, PCE or CPI. Each category has its inflation, weight and contribution: open a row to see what it is made of, or choose one to see its history.</p>
+  <p class="intro">Food, energy and core add up to PCE or CPI inflation, apart from the gap stated under the table, and open into finer categories. Bars shows what makes up inflation in one month, By month how each category’s inflation moved, and Change what changed between two dates. Open a row to see its parts, or choose one to see its history.</p>
   <MyRead section="breakdown" release={release} />
 
   <div class="breakdown-layout">
     <div class="chart-panel breakdown-panel">
       <Toolbar id="breakdown-settings" selected={s} more={true} controls={[
         { key: "index", label: "Index", options: Object.entries(view.INDEXES).map(([k, v]) => [k, v.label]) },
-        { key: "view", label: "Show", options: [["bars", "Bars"], ["months", "By month"]] },
+        { key: "view", label: "Show", options: opts(view.VIEWS), kind: "toggle" },
         { label: "Search", search: "breakdown-search", placeholder: "Find a category" },
         { key: "rate", label: "Rate", options: opts(view.RATES) },
         { key: "month", label: "Month", options: monthOptions, kind: "select" },
+        { key: "versus", label: "Compare with", options: Object.entries(view.WITH).sort(([a], [b]) => (Number(a) || 99) - (Number(b) || 99)), kind: "select" },
+        { key: "vfrom", label: "From", options: monthOptions, kind: "select" },
+        { key: "vto", label: "To", options: monthOptions, kind: "select" },
         { key: "pfrom", label: "From", options: monthOptions, kind: "select" },
         { key: "pto", label: "To", options: monthOptions, kind: "select" },
       ]}>
@@ -50,6 +53,7 @@ import Method from "./Method.astro";
           <span class="tool-name">Order</span>
           <select name="order">{opts(view.ORDERS).map(([v, l]) => <option value={v}>{l}</option>)}</select>
         </label>
+        <label class="tool" data-setting="corder" slot="more"><span class="tool-name">Order</span><select name="corder">{opts(view.CHANGE_ORDERS).map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
         <div class="tool toggle" data-setting="layout" role="group" aria-label="List" slot="more">
           <button type="button" name="layout" value="nested" aria-pressed="true">Nested</button>
           <button type="button" name="layout" value="ranked" aria-pressed="false">Ranked</button>
@@ -60,9 +64,11 @@ import Method from "./Method.astro";
         </div>
       </Toolbar>
 
+      <p class="finder-note" id="breakdown-said" role="status"></p>
       <figure class="main-figure">
         <h3 id="breakdown-title">{view.startName(idx, s.from)}: {view.RATES[s.rate]}, share of spending and {view.BARS[s.bar].toLowerCase()}</h3>
         <p class="subtitle"><span id="breakdown-subtitle">Percent; contributions in percentage points of PCE. {month(file.as_of)}.</span></p>
+        <p class="change-line" id="breakdown-summary" aria-live="polite" hidden></p>
         <p class="legend" id="breakdown-legend" hidden><span id="breakdown-shades">{view.shades(file, s.rate).map((x) => <><span class="legend-item"><span class={`swatch tone-${x.tone}`}></span> {x.text}</span> </>)}</span><span class="legend-item"><span class="swatch tone-falling"></span> <span id="legend-falling">{view.legend(file, s.rate).falling}</span></span> <span class="legend-item"><span class="swatch tone-none"></span> <span id="legend-between">{view.legend(file, s.rate).between}</span></span><span id="legend-above" hidden></span></p>
         <div class="scroll breakdown-scroll">
           <table class="breakdown-table" id="breakdown-table">
@@ -72,6 +78,7 @@ import Method from "./Method.astro";
         </div>
         <p class="table-count"><span id="breakdown-count"></span> <span class="actions"><button type="button" class="link" id="breakdown-copy">Copy link</button> · <button type="button" class="link" data-csv-view="breakdown-view">Download CSV</button></span></p>
         <p class="table-note" id="breakdown-gap"></p>
+        <p class="table-note" id="breakdown-change-note" hidden>A contribution can change because the category’s inflation changed or because its weight did. Choose a row to see its weight at both dates.</p>
         <div class="table-note" id="breakdown-dashes" hidden></div>
         <p class="table-note" id="breakdown-month-note" hidden>Orange marks rates above {file.goal}%. The Fed’s {file.goal}% target is for total PCE inflation, not for each category.</p>
       </figure>
@@ -106,6 +113,7 @@ import Method from "./Method.astro";
     <p class="howto" data-view="bars" {...only.pce}><b>How to read this:</b> Each row is a category of consumer spending, and its parts add up to it. A bar shows how much the category adds to PCE inflation. Choose a row to see its history.</p>
     <p class="howto" data-view="bars" {...only.cpi}><b>How to read this:</b> Each row is a category of the CPI, made up of the rows inside it. A bar shows how much the category adds to CPI inflation. The lowest rows are published without a weight, so they have a rate but no contribution. Choose a row to see its history.</p>
     <p class="howto" data-view="months" hidden><b>How to read this:</b> Each row is a category, and each column a month. A cell’s color shows how fast the category’s prices rose: the darker the orange, the faster; blue means they fell. The key above the table gives the steps. Choose a row to see its history.</p>
+    <p class="howto" data-view="change" hidden><b>How to read this:</b> Each row is a category, with its inflation and its contribution at the two dates. The bar is the later contribution minus the earlier one, in percentage points: to the right of the line, the category adds more than before; to the left, less. Changes are worked out before rounding, so they can differ from the numbers shown by one in the last digit. Choose a row to see its history.</p>
     <div class="fine">
       <p class="source" {...only.pce}><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and {file.tables.spending}; contributions are our calculation.</p>
       <p class="source" {...only.cpi}><b>Source:</b> U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers, indexes and relative importance; contributions are our calculation.</p>

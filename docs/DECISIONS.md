@@ -6,6 +6,15 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**Change is a view of Inflation by category, not a page** · 22 Dec 2026
+Show has three choices: Bars, By month and Change, which compares two dates. Why: it has the same rows
+as the other two, so a page would repeat the table, and the menu stays clear. The panel opens below
+the table in Change, which needs the whole width, as in By month. A row the reader chose stays chosen when the
+view changes. Replaced: the change from last month was the only comparison, a bar setting that stays.
+
+**The edge of a table that scrolls sideways is gray** · 22 Dec 2026
+Why: a thick blue line looked like the bar of the chosen row. Replaced the blue edge.
+
 **Menu grouped by short topics** · 22 Dec 2026
 Inflation rates, Inflation decomposition, Movers and breadth, Outlook, Reference; page addresses stay
 the same. The three "By …" pages carry their full name outside the menu ("Inflation by category").

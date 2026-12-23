@@ -98,6 +98,16 @@ nests them.
   (change of core services − s × change of housing) / (1 − s), times its share, so that the
   parts of core add up. For this row only, share times rate differs slightly from the
   contribution.
+- **Change between two dates:** For each row, at the rate chosen:
+  change = contribution at To − contribution at From, with the contributions of this page, each with
+  its own window. The parts of a row add up to its change as closely as their contributions
+  add up at the two dates; the page states the gap of food, energy and core, and the largest among the
+  other open rows. A contribution can change because the row's inflation changed or because its weight
+  did; the panel shows both weights. All is worked out before rounding. A date without a published
+  value gives a dash with its reason; no month is filled in.
+  Worked example, y/y, PCE, November 2025 to October 2026, from BEA's Tables 2.4.4U and 2.4.5U: energy
+  was 3.59% of spending in November 2024 with a rate of 4.08%, a contribution of 0.147; and 3.59% in
+  October 2025 with a rate of 22.45%, a contribution of 0.806. Its change is +0.659 point.
 - **By month colors:** three shades of orange for rates above 2%, 3% and 5% (on m/m, above the
   monthly paces that add up to 2%, 3% and 5% a year), blue when prices fell, no color from 0 to
   2%. Each cell is compared as displayed.

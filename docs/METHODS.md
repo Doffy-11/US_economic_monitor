@@ -219,6 +219,16 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   PCE. This is the default bar.
 - **Change from last month.** This month's contribution minus last month's, at the same rate
   (each with its own start-of-window share).
+- **Change between two dates** (the Change view). For each row, at the rate chosen:
+  change = contribution at To − contribution at From, with the contributions defined above, each with
+  its own window. The parts of a row add up to its change as closely as their contributions
+  add up at the two dates; the page states the gap of food, energy and core, and the largest among the
+  other open rows. A contribution can change because the row's inflation changed or because its weight
+  did; the panel shows both weights. All is worked out before rounding. A date without a published
+  value gives a dash with its reason; no month is filled in.
+  Worked example, y/y, PCE, November 2025 to October 2026, from BEA's Tables 2.4.4U and 2.4.5U: energy
+  was 3.59% of spending in November 2024 with a rate of 4.08%, a contribution of 0.147; and 3.59% in
+  October 2025 with a rate of 22.45%, a contribution of 0.806. Its change is +0.659 point.
 - **2% reference.** A thin line at 2% (`goal_percent` in `config/page.yaml`) on the panel's
   time series and on Compare inflation measures. On m/m it is drawn at the monthly pace
   that compounds to 2% a year, (1.02)^(1/12) − 1, about 0.17%, and labeled "2% a year". The

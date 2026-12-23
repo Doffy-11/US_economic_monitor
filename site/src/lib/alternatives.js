@@ -6,7 +6,7 @@ import { month, rate, rateOf, shortMonth, signed } from "./format.js";
 import { chevron, nameWithIcon } from "./icons.js";
 import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
-import { fitBox, fitMonths, panelByView, placePanel, showFailed, showLoading, watchBox, wide } from "./table-ui.js";
+import { fitBox, fitMonths, panelByView, placePanel, refitPanel, showFailed, showLoading, watchBox, wide } from "./table-ui.js";
 import { getData } from "./load.js";
 import * as url from "./url.js";
 import * as alt from "./alternatives-view.js";
@@ -258,6 +258,7 @@ watchBox(byId("alt-table").closest(".breakdown-scroll"), () => {
   fitMonths(byId("alt-table"), state.view === "months");
   fitBox(box);
   box.scrollLeft = state.view === "months" ? box.scrollWidth : 0;
+  refitPanel(panelNode, state.view === "months", () => (state.row ? drawPanel() : null));
 });
 
 /* ---- Make your own: the result at four rates above a checklist of the PCE tree ---- */

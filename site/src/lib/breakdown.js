@@ -2,7 +2,7 @@
 // Every number comes from the pipeline's files; the browser only chooses, sorts and formats.
 import { register } from "./csv.js";
 import { month, rate, rateOf } from "./format.js";
-import { fitBox, fitMonths, panelByView, placePanel, showFailed, showLoading, watchBox, wide } from "./table-ui.js";
+import { fitBox, fitMonths, placePanel, refitPanel, showFailed, showLoading, watchBox, wide } from "./table-ui.js";
 import { chevron, nameWithIcon } from "./icons.js";
 import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
@@ -56,8 +56,10 @@ state.query = url.get("breakdown-q", (v) => typeof v === "string" && v.length <=
 // wide screens start with the panel of total PCE open; elsewhere it opens when a row is chosen.
 // The address says "none" when a reader has closed it
 const OPENS = window.matchMedia("(min-width: 88rem)").matches;
-const startRow = () => (OPENS && state.view !== "months" ? ix.root : null); // By month needs the whole width
+const full = () => state.view !== "bars"; // By month and Change need the whole width
+const startRow = () => (OPENS && !full() ? ix.root : null);
 state.row = url.get("breakdown-row", (v) => v === "none" || idx.byId.has(v), startRow());
+let picked = url.get("breakdown-row", (v) => idx.byId.has(v), null) !== null; // chosen, not the one open at first
 if (state.row === "none") state.row = null;
 state.range = url.get("breakdown-range", valid, DEFAULT_RANGE);
 // the month of the bars, and the period of "By month" (at most twelve months); latest by default
@@ -65,6 +67,16 @@ const isMonth = (v) => data.all_months.includes(v);
 state.month = url.get("breakdown-month", isMonth, data.as_of);
 state.pto = url.get("breakdown-to", isMonth, data.as_of);
 state.pfrom = url.get("breakdown-from-month", isMonth, view.monthRange(data.all_months, null, state.pto)[0]);
+// the two dates of Change: To, and From when "Compare with" is Custom
+state.vto = url.get("breakdown-change-to", isMonth, data.as_of);
+state.vfrom = url.get("breakdown-change-from", isMonth, view.changeDates({ vto: state.vto, versus: "12" }).from);
+let said = "";
+if (state.versus === "custom" && state.vfrom >= state.vto) {
+  const [a, b] = [state.vfrom, state.vto];
+  const fixed_ = a > b ? { from: b, to: a } : view.orderDates(data.all_months, a, b, "vto");
+  [state.vfrom, state.vto] = [fixed_.from, fixed_.to];
+  said = a > b ? "This link had From after To: the two dates are swapped." : `This link had ${month(a)} twice: From is now ${month(state.vfrom)}.`;
+}
 let open = view.defaultOpen(idx, state.from);
 // the rows the reader opened or closed are part of the link
 const openText = () => view.openText(idx, state.from, open);
@@ -81,8 +93,9 @@ const load = (path) => {
 };
 let recent = null;
 const history = new Map();
-let full = null; // every month of every row, loaded the first time a past month is chosen
-let shownMonth = data.as_of;
+let every = null; // every month of every row, loaded the first time a past month is chosen
+const numbers = new Map(); // one month's numbers, by index and month, for Change
+let compared = { key: "", rows: null };
 /** Load a file of the index on show; dropped if the reader has switched meanwhile. */
 function loadFor(file, keep, failed) {
   const asked = data.index;
@@ -92,14 +105,54 @@ function loadFor(file, keep, failed) {
     draw();
   }, () => (asked === data.index ? failed() : null));
 }
+/** Change: the rows with the numbers of both dates; false while a date is loading. */
+function rowsForChange() {
+  const dates = view.changeDates(state);
+  const want = [dates.from, dates.to].filter((m) => isMonth(m));
+  const missing = want.filter((m) => !numbers.has(`${data.index}-${m}`));
+  if (missing.length) {
+    const asked = data.index;
+    Promise.all(missing.map((m) => load(`months/${asked}-${m}.json`).then((d) => numbers.set(`${asked}-${m}`, d))))
+      .then(() => { if (asked === data.index && state.view === "change") draw(); }, () => {
+        if (asked !== data.index || state.view !== "change") return;
+        showFailed(byId("breakdown-count"), draw, "the two dates");
+        if (state.row) showFailed(byId("detail-chart"), draw, "the two dates");
+      });
+    return false;
+  }
+  const key = `${data.index} ${dates.from} ${dates.to}`;
+  if (compared.key !== key) {
+    const none = Object.fromEntries(Object.keys(view.RATES).map((k) => [k, null]));
+    const at = (m) => numbers.get(`${data.index}-${m}`) ?? Object.fromEntries(data.rows.map((r) => [r.id, { rate: none, share_start: none, contribution: none }]));
+    compared = { key, rows: view.between(data.rows, at(dates.from), at(dates.to)) };
+  }
+  return compared.rows;
+}
+/** The menus of Change: a date or a step that cannot be used is gray, with its reason. */
+function dressDates() {
+  const set = (name, reason) => {
+    for (const o of byId("breakdown-settings").querySelectorAll(`select[name="${name}"] option`)) {
+      const r = reason(o.value);
+      o.disabled = Boolean(r);
+      o.textContent = `${name === "versus" ? view.WITH[o.value] : month(o.value)}${r ? ` (${r})` : ""}`;
+    }
+  };
+  const bad = (m) => view.cannot(data, state.rate, m);
+  const custom = state.versus === "custom";
+  const from = (m) => view.changeDates({ vto: m, versus: state.versus, vfrom: state.vfrom }).from;
+  const compare = (m) => (bad(m) ? `${month(m)}: ${bad(m)}` : "");
+  set("vto", (m) => bad(m) || (custom ? (m === state.vfrom ? "same month as From" : "") : compare(from(m))));
+  set("vfrom", (m) => bad(m) || (m === state.vto ? "same month as To" : ""));
+  set("versus", (n) => (n === "custom" ? "" : compare(view.changeDates({ vto: state.vto, versus: n }).from)));
+}
 /** Rows for the chosen month; false while the history is loading. */
 function rowsForMonth() {
   if (state.month === data.as_of) return data.rows;
-  if (!full) {
-    loadFor("breakdown-history.json", (h) => { full = h; }, () => showFailed(byId("breakdown-count"), draw, "the month"));
+  if (!every) {
+    loadFor("breakdown-history.json", (h) => { every = h; }, () => showFailed(byId("breakdown-count"), draw, "the month"));
     return false;
   }
-  return view.atMonth(data.rows, full, state.month);
+  return view.atMonth(data.rows, every, state.month);
 }
 
 const fmtRate = (v) => rateOf(state.rate, v);
@@ -113,11 +166,18 @@ const shown = () => view.monthRange(data.all_months, state.pfrom, state.pto);
 function monthValues(id) {
   const want = shown();
   if (recent && want.every((m) => recent.months.includes(m))) return want.map((m) => recent.rows[id]?.[state.rate][recent.months.indexOf(m)] ?? null);
-  if (full) return want.map((m) => full.rows[id]?.[state.rate][full.months.indexOf(m)] ?? null);
+  if (every) return want.map((m) => every.rows[id]?.[state.rate][every.months.indexOf(m)] ?? null);
   return null;
 }
 
 function head(months) {
+  if (state.view === "change") {
+    const { from, to } = view.changeDates(state);
+    const r = view.RATES[state.rate];
+    return byId("breakdown-table").tHead.replaceChildren(el("tr", {}, el("th", { scope: "col", class: "cat", text: "Category" }),
+      ...[`${r}, ${month(from)}`, `${r}, ${month(to)}`, `Contribution, ${month(from)}`, `Contribution, ${month(to)}`].map((text) => el("th", { scope: "col", class: "wide", text })),
+      el("th", { scope: "col", class: "barcol", text: "Change in contribution" })));
+  }
   // By month: no separate rate column, the newest month shows it
   // By month: no Share column (it could only be half in view) and no separate rate column
   const cells = [el("th", { scope: "col", class: "cat", text: "Category" })];
@@ -159,10 +219,10 @@ function bar(value, scale) {
     return td;
   }
   const box = view.barBox(value, scale);
-  const tone = state.bar === "contribution" ? "plain" : value >= 0 ? "up" : "down";
+  const tone = state.view === "change" || state.bar === "contribution" ? "plain" : value >= 0 ? "up" : "down";
   // the zero line shows only when some bars are negative
-  const track = el("span", { class: "bar-track", "aria-hidden": "true", style: scale.zero > 0 ? `--zero: ${scale.zero * 100}%` : "" });
-  if (scale.zero > 0) track.classList.add("has-negative");
+  const track = el("span", { class: "bar-track", "aria-hidden": "true", style: scale.zero > 0 || state.view === "change" ? `--zero: ${scale.zero * 100}%` : "" });
+  if (scale.zero > 0 || state.view === "change") track.classList.add("has-negative");
   track.append(el("span", { class: `bar-fill ${tone}`, style: `left: ${box.left}%; width: ${box.width}%` }));
   cell.append(track, el("span", { class: "bar-num", text: view.points(value, view.digitsFor(state)) }));
   return td;
@@ -176,6 +236,8 @@ function saveSettings() {
   url.set("breakdown-from", state.from, ix.root);
   url.set("breakdown-range", state.range, DEFAULT_RANGE);
   url.set("breakdown-month", state.month, data.as_of);
+  url.set("breakdown-change-to", state.vto, data.as_of);
+  url.set("breakdown-change-from", state.versus === "custom" ? state.vfrom : "", "");
   url.set("breakdown-to", state.pto, data.as_of);
   url.set("breakdown-from-month", state.pfrom, view.monthRange(data.all_months, null, state.pto)[0]);
 }
@@ -185,22 +247,37 @@ function draw() {
   // keep the period within twelve months, whichever end was moved
   const clamped = shown();
   [state.pfrom, state.pto] = [clamped[0], clamped.at(-1)];
-  const monthRows = rowsForMonth();
+  const change = state.view === "change";
+  if (state.versus !== "custom") state.vfrom = view.changeDates(state).from;
+  const months = state.view === "months";
+  dressDates();
+  const only = (name, on) => { byId("breakdown-settings").querySelector(`[data-setting="${name}"]`).hidden = !on; };
+  // each view has its own settings
+  for (const k of ["bar", "month", "order"]) only(k, !full() || (k === "order" && months));
+  for (const k of ["pfrom", "pto"]) only(k, months);
+  for (const k of ["versus", "vto", "corder"]) only(k, change);
+  only("vfrom", change && state.versus === "custom");
+  byId("breakdown-said").textContent = change ? said : "";
+  const monthRows = change ? rowsForChange() : rowsForMonth();
+  if (monthRows === false && change) {
+    saveSettings();
+    sync();
+    howto();
+    return clear("the two dates");
+  }
   if (monthRows === false) {
     showLoading(byId("breakdown-count"), "the month");
     if (state.row) waitPanel();
     return;
   }
-  if (shownMonth !== state.month || monthRows !== idx.rows) {
+  if (monthRows !== idx.rows) {
     idx = view.index(monthRows);
     idx.rows = monthRows;
-    shownMonth = state.month;
   }
   saveSettings();
   const rows = view.visible(data, idx, state, open, state.query);
   // one scale for every visible row, the start row included
   const scale = view.barScale(rows.map((r) => view.barValue(r.row, state)));
-  const months = state.view === "months";
   const legend = view.legend(data, state.rate);
   byId("breakdown-legend").hidden = !months;
   byId("legend-above").textContent = legend.above;
@@ -209,22 +286,25 @@ function draw() {
   byId("legend-between").textContent = legend.between;
   byId("breakdown-month-note").hidden = !months;
   howto();
-  // the bar setting has no meaning in "By month"
-  byId("breakdown-settings").querySelector('[data-setting="bar"]').hidden = months;
-  byId("breakdown-settings").querySelector('[data-setting="month"]').hidden = months;
-  for (const k of ["pfrom", "pto"]) byId("breakdown-settings").querySelector(`[data-setting="${k}"]`).hidden = !months;
   sync(); // after the settings in view are known: the phone summary names only those
   const period = shown();
-  byId("breakdown-title").textContent = months
+  const dates = view.changeDates(state);
+  byId("breakdown-summary").hidden = !change;
+  byId("breakdown-summary").textContent = change ? view.changeLine(idx, state, dates) : "";
+  byId("breakdown-change-note").hidden = !change;
+  byId("breakdown-title").textContent = change
+    ? `${view.startName(idx, state.from)}: change in contributions to ${view.RATES[state.rate]}`
+    : months
     ? `${view.startName(idx, state.from)}: ${view.RATES[state.rate]} by month`
     : `${view.startName(idx, state.from)}: ${view.RATES[state.rate]}, ${ix.shareOf} and ${view.BARS[state.bar].toLowerCase()}`;
-  byId("breakdown-subtitle").textContent = `Percent${months ? "" : `; contributions in percentage points of ${ix.label}`}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${months ? `${month(period[0])} to ${month(period.at(-1))}` : month(state.month)}.`;
+  byId("breakdown-subtitle").textContent = `Percent${months ? "" : `; contributions in percentage points of ${ix.label}`}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${change ? `${month(dates.from)} to ${month(dates.to)}` : months ? `${month(period[0])} to ${month(period.at(-1))}` : month(state.month)}.`;
   head(months);
   byId("breakdown-table").classList.toggle("months", months);
+  byId("breakdown-table").classList.toggle("change", change);
   const failed = () => showFailed(byId("breakdown-count"), draw, "the months");
-  const monthsMissing = months && (!recent || (!full && !period.every((m) => recent.months.includes(m))));
+  const monthsMissing = months && (!recent || (!every && !period.every((m) => recent.months.includes(m))));
   if (months && !recent) loadFor("breakdown-recent.json", (d) => { recent = d; }, failed);
-  if (months && recent && !full && !period.every((m) => recent.months.includes(m))) loadFor("breakdown-history.json", (h) => { full = h; }, failed);
+  if (months && recent && !every && !period.every((m) => recent.months.includes(m))) loadFor("breakdown-history.json", (h) => { every = h; }, failed);
   const body = rows.map(({ row, level, hasKids, open: isOpen }) => {
     const th = el("th", { scope: "row", class: "cat" });
     const name = el("div", { class: "cat-inner", style: `--level: ${level}` });
@@ -243,6 +323,18 @@ function draw() {
     pick.addEventListener("click", () => choose(row.id));
     name.append(pick);
     const tr = el("tr", { "data-id": row.id, class: `${state.row === row.id ? "chosen " : ""}level-${state.layout === "ranked" ? "flat" : Math.min(level, 3)}` }, th);
+    if (change) {
+      const cell = (v, what, m, text) => {
+        const td = el("td", { class: "wide", text: v === null ? "–" : text(v) });
+        return v === null ? explain(td, row, state.rate, m, what) : td;
+      };
+      const pp = (v) => view.points(v, view.digitsFor(state));
+      const k = state.rate;
+      const last = bar(row.diff[k], scale);
+      if (row.diff[k] === null) explain(last, row, k, row.was.contribution[k] === null ? dates.from : dates.to, "contribution");
+      tr.append(cell(row.was.rate[k], "rate", dates.from, fmtRate), cell(row.rate[k], "rate", dates.to, fmtRate), cell(row.was.contribution[k], "contribution", dates.from, pp), cell(row.contribution[k], "contribution", dates.to, pp), last);
+      return tr;
+    }
     if (!months) {
       const share = el("td", { class: "wide", text: fmtShare(view.shareValue(row, state)) });
       tr.append(view.shareValue(row, state) === null ? explain(share, row, state.rate, state.month, "share") : share);
@@ -265,14 +357,14 @@ function draw() {
   });
   byId("breakdown-table").tBodies[0].replaceChildren(...body);
   drawDashes();
-  byId("breakdown-gap").textContent = months || state.bar !== "contribution" ? "" : [view.mainGapText(idx, state), data.index === "cpi" ? view.WEIGHTS_CHANGE : ""].filter(Boolean).join(" ");
+  byId("breakdown-gap").textContent = change ? view.changeGapText(idx, state, rows) : months || state.bar !== "contribution" ? "" : [view.mainGapText(idx, state), data.index === "cpi" ? view.WEIGHTS_CHANGE : ""].filter(Boolean).join(" ");
   // by month opens at the newest month, on the right
   const scroller = document.querySelector(".breakdown-scroll");
   fitBox(scroller);
   fitMonths(byId("breakdown-table"), months);
   if (monthsMissing) showLoading(byId("breakdown-count"), "the months");
   else byId("breakdown-count").textContent = `${rows.length} ${rows.length === 1 ? "row" : "rows"} shown${state.query ? ` for “${state.query}”` : ""}.`;
-  register("breakdown-view", () => (months
+  register("breakdown-view", () => (change ? view.changeTable(data, rows, state, dates, { release: data.release }) : months
     ? view.monthsTable(data, rows, state, period, (id) => monthValues(id) ?? period.map(() => null), { release: data.release })
     : view.table(data, rows, state, { release: data.release, month: state.month })));
   if (state.row) drawPanel();
@@ -302,17 +394,19 @@ function reveal(id) {
 
 function choose(id, fromPanel = false) {
   state.row = id;
+  picked = true;
   if (fromPanel) reveal(id);
   draw();
   panelNode.hidden = false;
-  placePanel(panelNode, state.view === "months");
-  if ((!wide() || state.view === "months") && !fromPanel) byId("detail-close").focus();
-  if (fromPanel && wide() && state.view !== "months") document.querySelector(`tr[data-id="${id}"]`)?.scrollIntoView({ block: "nearest" });
+  placePanel(panelNode, full());
+  if ((!wide() || full()) && !fromPanel) byId("detail-close").focus();
+  if (fromPanel && wide() && !full()) document.querySelector(`tr[data-id="${id}"]`)?.scrollIntoView({ block: "nearest" });
 }
 
 byId("detail-close").addEventListener("click", () => {
   const last = state.row;
   state.row = null;
+  picked = false;
   panelNode.hidden = true;
   draw();
   document.querySelector(`tr[data-id="${last}"] .pick`)?.focus();
@@ -337,6 +431,7 @@ function waitPanel() {
 }
 
 function drawPanel() {
+  if (state.view === "change" && idx.rows !== compared.rows) return; // its two dates are still loading
   const row = idx.byId.get(state.row);
   const other = view.compareWith(idx, row.id, state.compare);
   panelNode.hidden = false;
@@ -358,7 +453,17 @@ function drawPanel() {
     const reason = v === null || v === undefined ? view.why(data, row, state.rate, state.month, what) : "";
     return v === null || v === undefined ? ["–", reason] : [show(v), ""];
   };
-  const facts = [
+  // Change: the same facts at both dates, the weight included, then the change
+  const twice = (label, was, now, show, what) => Object.entries({ [dates.from]: was, [dates.to]: now }).map(([m, v]) => [`${label}, ${month(m)}`, v === null ? "–" : show(v), v === null ? view.why(data, row, state.rate, m, what) : ""]);
+  const dates = view.changeDates(state);
+  const k = state.rate;
+  const inPoints = (v) => `${view.points(v, view.digitsFor(state))} ${unit()}`;
+  const facts = state.view === "change" ? [
+    ...twice(view.RATES[k], row.was.rate[k], row.rate[k], (v) => `${fmtRate(v)}%`, "rate"),
+    ...twice(`${ix.shareFact}, start of ${view.RATES[k]} window`, row.was.share_start[k], row.share_start[k], (v) => `${fmtShare(v)}%`, "share"),
+    ...twice("Contribution", row.was.contribution[k], row.contribution[k], inPoints, "contribution"),
+    ["Change in contribution", row.diff[k] === null ? "–" : inPoints(row.diff[k]), ""],
+  ] : [
     [view.RATES[state.rate], ...fact(view.rateValue(row, state), (v) => `${fmtRate(v)}%`, "rate")],
     [`${ix.shareFact}, start of ${view.RATES[state.rate]} window`, ...fact(view.shareValue(row, state), (v) => `${fmtShare(v)}%`, "share")],
     [view.BARS[state.bar], ...fact(view.barValue(row, state), (v) => `${view.points(v, view.digitsFor(state))} ${unit()}`, state.bar)],
@@ -368,7 +473,7 @@ function drawPanel() {
   // parts, by the table's bar setting
   const parts = view.parts(idx, row.id, state);
   byId("detail-parts-block").hidden = !parts.length;
-  byId("detail-parts-title").textContent = `Largest parts, ${view.BARS[state.bar].toLowerCase()} (${view.RATES[state.rate]})`;
+  byId("detail-parts-title").textContent = `Largest parts, ${state.view === "change" ? "change in contribution" : view.BARS[state.bar].toLowerCase()} (${view.RATES[state.rate]})`;
   byId("detail-parts").replaceChildren(...parts.map((p) => {
     const button = el("button", { type: "button", class: "pick", text: p.name });
     button.addEventListener("click", () => choose(p.id, true));
@@ -418,16 +523,16 @@ function dress() {
   const root = byId("breakdown-settings");
   const fill = (name, pairs) => root.querySelector(`select[name="${name}"]`).replaceChildren(...pairs.map(([v, text]) => el("option", { value: v, text })));
   const months = data.all_months.toReversed().map((m) => [m, month(m)]);
-  for (const name of ["month", "pfrom", "pto"]) fill(name, months);
+  for (const name of ["month", "pfrom", "pto", "vfrom", "vto"]) fill(name, months);
   fill("from", ix.starts.map((id) => [id, view.startName(idx, id)]));
-  Object.assign(sync.defaults, { index: "pce", from: ix.root, month: data.as_of, pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0] });
+  Object.assign(sync.defaults, { index: "pce", from: ix.root, month: data.as_of, pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0], vto: data.as_of, vfrom: view.changeDates({ vto: data.as_of, versus: "12" }).from });
   for (const node of document.querySelectorAll("#breakdown [data-index]")) node.hidden = node.dataset.index !== data.index;
   howto();
   byId("detail-compare").querySelector('[value="core"]').textContent = `Core ${ix.label}`;
 }
 /** Take one index's title and numbers away before the other's are ready. */
 function clear(what) {
-  for (const id of ["breakdown-title", "breakdown-subtitle", "breakdown-gap", "detail-title", "detail-trail", "detail-facts", "detail-source", "detail-key"]) byId(id).replaceChildren();
+  for (const id of ["breakdown-title", "breakdown-subtitle", "breakdown-gap", "breakdown-summary", "detail-title", "detail-trail", "detail-facts", "detail-source", "detail-key"]) byId(id).replaceChildren();
   byId("breakdown-table").tHead.replaceChildren();
   byId("breakdown-table").tBodies[0].replaceChildren();
   for (const id of ["breakdown-dashes", "breakdown-legend", "detail-bea", "detail-parts-block"]) byId(id).hidden = true;
@@ -449,13 +554,14 @@ async function change() {
     return showFailed(byId("breakdown-count"), () => { state.index = wanted; change(); }, "the CPI table");
   }
   if (state.index !== wanted) return; // switched back while loading
-  const [latest, panelOpen] = [state.month === data.as_of, state.row !== null];
+  const [latest, panelOpen, newest] = [state.month === data.as_of, state.row !== null, state.vto === data.as_of];
   use(next);
-  recent = full = null;
+  recent = every = null;
   history.clear();
   Object.assign(state, { from: ix.root, row: panelOpen ? ix.root : null, pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0],
+    vto: newest || !isMonth(state.vto) ? data.as_of : state.vto,
     month: latest || !isMonth(state.month) ? data.as_of : state.month });
-  shownMonth = data.as_of;
+  if (state.versus === "custom") Object.assign(state, datesInOrder("vto"));
   shownFrom = state.from;
   open = view.defaultOpen(idx, state.from);
   dress();
@@ -464,10 +570,29 @@ async function change() {
 
 let shownFrom = state.from;
 const ends = view.monthEnds(state);
-const views = panelByView(panelNode, state, startRow);
+/** From and To of Custom, in order and different: the end just chosen stands. */
+function datesInOrder(chosen) {
+  const { from, to } = view.orderDates(data.all_months, isMonth(state.vfrom) ? state.vfrom : data.all_months[0], state.vto, chosen);
+  return { vfrom: from, vto: to };
+}
+let [lastView, kept, lastFrom] = [state.view, undefined, state.vfrom];
+/** After a change of view: a row the reader chose stays chosen. The panel open at first closes in
+ * the views that need the whole width, and comes back in Bars. */
+function views() {
+  if (state.view === lastView) return;
+  const wasFull = lastView !== "bars";
+  lastView = state.view;
+  if (full() && !wasFull && !picked) [kept, state.row] = [state.row, null];
+  if (!full()) [state.row, kept] = [state.row ?? (kept === undefined ? startRow() : kept), undefined];
+  panelNode.hidden = state.row === null;
+  placePanel(panelNode, full(), false);
+}
 const sync = toolbar("breakdown-settings", state, () => {
   views();
   ends(data.all_months);
+  said = "";
+  if (state.versus === "custom") Object.assign(state, datesInOrder(state.vfrom !== lastFrom ? "vfrom" : "vto"));
+  lastFrom = state.vfrom;
   if (state.index !== data.index) return change();
   if (state.from !== shownFrom) open = view.defaultOpen(idx, (shownFrom = state.from));
   draw();
@@ -496,7 +621,10 @@ byId("breakdown-copy").addEventListener("click", async (e) => {
   setTimeout(() => (e.target.textContent = "Copy link"), 2000);
 });
 dress();
-if (state.row) placePanel(panelNode, state.view === "months");
+if (state.row) placePanel(panelNode, full());
 draw();
 
-watchBox(document.querySelector(".breakdown-scroll"), () => fitMonths(byId("breakdown-table"), state.view === "months"));
+watchBox(document.querySelector(".breakdown-scroll"), () => {
+  fitMonths(byId("breakdown-table"), state.view === "months");
+  refitPanel(panelNode, full(), () => (state.row ? drawPanel() : null));
+});

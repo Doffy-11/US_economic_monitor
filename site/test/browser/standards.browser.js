@@ -11,7 +11,7 @@ const BASE = process.env.BASE ?? "http://localhost:4321/US_inflation_monitor/";
 const ENGINES = { chrome: () => chromium.launch({ executablePath: CHROME }), firefox: () => firefox.launch(), webkit: () => webkit.launch() };
 const wanted = (process.env.BROWSERS ?? "chrome,firefox,webkit").split(",");
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440, 1920];
-const PAGES = ["", "chart-builder/", "all-measures/", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "goods-housing-services/",
+const PAGES = ["", "chart-builder/", "all-measures/", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "breakdown/?breakdown-view=change", "breakdown/?breakdown-view=change&breakdown-with=custom&breakdown-change-from=2025-11&breakdown-row=371", "goods-housing-services/",
   "what-moved-this-month/", "what-moved-this-month/?moved-item=New%20motor%20vehicles", "how-widespread/", "supply-and-demand/", "expectations/", "path-to-2-percent/", "release-notes/", "methods/", "404.html",
   // as a reader leaves them: a row chosen in By month, a panel open, ready-made charts
   "breakdown/?breakdown-view=months&breakdown-row=371", "all-measures/?alt-view=months&alt-row=ny_mct", "breakdown/?breakdown-index=cpi&breakdown-row=SA0E",

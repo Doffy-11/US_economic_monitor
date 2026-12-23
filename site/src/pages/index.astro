@@ -63,6 +63,7 @@ const next = release.next;
       </div>
     </div>
     <p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens in {nameOf("builder")}.</p>
+    <p class="more"><a href={`${base}${TOPICS.find((t) => t.id === "breakdown").path}?breakdown-view=change`}>What changed over the last 12 months</a></p>
 
     <div class="overview-grid">
       <div class="chart-panel overview-chart">
