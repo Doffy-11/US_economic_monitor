@@ -1,8 +1,10 @@
 """Federal Reserve Bank and Treasury series: parsed as published, kept when a source fails, never
 mixed into our own calculations."""
 
+import io
 import json
 
+import pandas as pd
 import pytest
 
 from pipeline import config
@@ -245,3 +247,29 @@ def test_a_treasury_page_that_is_not_data_does_not_stop_the_run(tmp_path):
     write_source(tmp_path, "treasury_yields", "daily_treasury_yield_curve_2026.csv", b"<html>maintenance</html>")
     with pytest.raises(ex.FetchError):
         ex.parse(spec, tmp_path)
+
+
+def test_atlanta_wage_growth_reads_cells_formatted_as_dates_and_leaves_gaps_empty():
+    from datetime import datetime as dt
+    from datetime import time
+
+    assert ex.excel_number(dt(1900, 1, 5, 2, 24)) == 5.1  # days since 1899-12-31
+    assert ex.excel_number(time(12)) == 0.5 and ex.excel_number(4.2) == 4.2 and ex.excel_number(".") is None
+    book = io.BytesIO()
+    with pd.ExcelWriter(book) as out:
+        for sheet, columns in ex.WGT.items():
+            rows = [["", *columns], ["2025-09-01", *[4.1] * len(columns)], ["2025-10-01", *["."] * len(columns)], ["2025-11-01", *[dt(1900, 1, 5, 2, 24)] * len(columns)]]
+            pd.DataFrame(rows).to_excel(out, sheet_name=sheet, header=False, index=False)
+    got = ex.atlanta_wgt(book.getvalue())
+    assert len(got) == 81 and got["wgt_overall"] == {"2025-09": {"value": 4.1}, "2025-11": {"value": 5.1}}
+    planned = {r["id"] for r in config.load("labor")["indicators"] if r["id"].startswith("wgt")}
+    assert set(got) == planned
+
+
+def test_indeed_is_the_united_states_only_and_in_percent():
+    country = b"jobcountry,month,posted_wage_growth_yoy,posted_wage_growth_yoy_3moavg\nUS,Jan-19,0.035,\nGB,Jan-19,0.05,0.05\nUS,Mar-19,0.04,0.038\n"
+    sector = b"jobcountry,sector,month,posted_wage_growth_yoy,posted_wage_growth_yoy_3moavg\nUS,Cleaning & Sanitation,Mar-19,0.041,0.04\n"
+    got = ex.indeed({"country": country, "sector": sector})
+    assert got["indeed_overall_monthly"] == {"2019-01": {"value": 3.5}, "2019-03": {"value": 4.0}}
+    assert got["indeed_overall_3_month_average"] == {"2019-03": {"value": 3.8}}
+    assert got["indeed_cleaning_sanitation_monthly"] == {"2019-03": {"value": 4.1}}

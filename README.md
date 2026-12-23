@@ -12,8 +12,8 @@ https://doffy-11.github.io/US_economic_monitor/. Plan: `docs/PLAN.md`. Methods: 
 The home page has the latest figures of each monitor. Labor market (`/labor/`):
 
 - **Overview:** the latest figures, jobs added and the unemployment rate, and the next releases.
-- **Compare labor market measures:** 70 measures in one table, for any month or a run of months.
-- **Unemployment and participation**, and **Openings, hiring and quits:** one chart each, with a switch.
+- **Compare labor market measures:** 232 measures in one table, for any month or a run of months.
+- **Unemployment and participation**, **Openings, hiring and quits**, and **Wages and labor costs:** one chart each, with a switch.
 
 Inflation (`/inflation/`), and Build a chart and Methods, which every monitor shares:
 
@@ -54,7 +54,7 @@ A failed check stops `make update`, and nothing is exported.
 ## Data and updates
 
 Updates are automatic. `.github/workflows/update.yml` runs in GitHub Actions with the repository secrets
-`BLS_API_KEY` and `BEA_API_KEY`: on the mornings of CPI, PPI, import price, GDP, PCE, jobs, job openings and productivity releases
+`BLS_API_KEY` and `BEA_API_KEY`: on the mornings of CPI, PPI, import price, GDP, PCE, jobs, job openings, employment cost, weekly earnings and productivity releases
 (`config/release_calendar.yaml`), and every weekday evening for every source. It checks and tests the
 new data, then commits and publishes only if a number or a month changed; if anything fails, the site
 keeps its last good data and a GitHub issue says so (each monitor is checked on its own). When BLS or BEA data change, their raw files and those of
@@ -66,7 +66,7 @@ CNAME record pointing to `doffy-11.github.io`, and enter the domain under Settin
 quiet launch); set it to `false` to allow indexing.
 
 Data come from BLS, BEA and the Census Bureau (public domain) and, under their publishers' own terms and with credit, from Federal
-Reserve Banks, the Federal Reserve Board, the University of Michigan and the Treasury
+Reserve Banks, the Federal Reserve Board, the University of Michigan, Indeed Hiring Lab and the Treasury
 (`config/sources.yaml`). The median and trimmed-mean series are our own calculation, not Federal
 Reserve series.
 

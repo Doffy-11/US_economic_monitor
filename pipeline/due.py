@@ -19,11 +19,12 @@ from pipeline import config
 from pipeline.fetch.common import EASTERN, http, parse_json
 
 NAMES = {"cpi": "CPI", "ppi": "PPI", "imports": "Import prices", "gdp": "GDP prices", "pce": "PCE",
-         "jobs": "Jobs report", "jolts": "Job openings", "productivity": "Productivity"}
+         "jobs": "Jobs report", "jolts": "Job openings", "productivity": "Productivity",
+         "eci": "Employment cost index", "weekly": "Usual weekly earnings", "real_earnings": "Real earnings"}
 ROWS = {"ppi": "ppi_fd", "imports": "import_all", "gdp": "gdp_price"}  # rows of the comparison table
 BEA_NAMES = {"gdp": "Gross Domestic Product", "pce": "Personal Income and Outlays"}
 RELEASED = time(8, 30)
-LATER = {"jolts": time(10)}  # released at another hour
+LATER = {"jolts": time(10), "weekly": time(10)}  # released at another hour
 WEEK = timedelta(days=7)
 
 

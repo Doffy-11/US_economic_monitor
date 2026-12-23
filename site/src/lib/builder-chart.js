@@ -67,11 +67,12 @@ export function drawLines(chart, span, o) {
   const fifth = (l, end) => (end ? l.shown.slice(-Math.ceil(l.shown.length / 4)) : l.shown.slice(0, Math.ceil(l.shown.length / 4)));
   const atLeft = o.reference?.free && near(lines.flatMap((l) => fifth(l, true))) < near(lines.flatMap((l) => fifth(l, false)));
   const right = o.letters ? 34 : Math.max(o.reference ? 74 : 40, 26 + longest * 7.1);
+  const left = fig.leftMargin(domain, tick);
   const figure = Plot.plot({
-    width: o.width, height: o.height ?? 380, marginLeft: 0, marginRight: right, marginTop: 20, marginBottom: 28, style: fig.chartStyle, ariaLabel: o.label,
+    width: o.width, height: o.height ?? 380, marginLeft: left, marginRight: right, marginTop: 20, marginBottom: 28, style: fig.chartStyle, ariaLabel: o.label,
     x: { type: "utc", domain: dates, label: null }, y: { domain, label: null },
     marks: [
-      fig.timeAxis13(dates, month, o.width - right), fig.grid(tick), fig.baseline(),
+      fig.timeAxis13(dates, month, o.width - left - right), fig.grid(tick), fig.baseline(),
       domain[0] < 0 && domain[1] > 0 && chart.unit !== "idx" ? fig.reference([0]) : null,
       ...(o.reference ? [fig.reference([o.reference.value])] : []),
       ...lines.flatMap((l) => [
@@ -82,10 +83,10 @@ export function drawLines(chart, span, o) {
         lookOf(l).marks ? Plot.dot(l.shown.filter((p, i) => p.value !== null && i % keep === 0), { x: "date", y: "value", r: 3, fill: "var(--surface)", stroke: lookOf(l).stroke, strokeWidth: 1.75 }) : null,
       ]),
       // the reference is named on the plot, over the line, where the names at the right leave it room
-      ...(o.reference ? [Plot.text([o.reference.value], { y: (d) => d, frameAnchor: atLeft ? "left" : "right", textAnchor: atLeft ? "start" : "end", dx: atLeft ? 44 : -4, dy: -8, text: () => o.reference.label, fill: "var(--muted)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4 })] : []),
-      ...fig.unpublished(o.gaps ?? {}, inside, (k) => new Date(`${k}-15T00:00:00Z`), month),
+      ...(o.reference ? [Plot.text([o.reference.value], { y: (d) => d, frameAnchor: atLeft ? "left" : "right", textAnchor: atLeft ? "start" : "end", dx: 4 * (atLeft ? 1 : -1), dy: -8, text: () => o.reference.label, fill: "var(--muted)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4 })] : []),
+      ...fig.unpublished(o.gaps ?? {}, inside, (k) => new Date(`${k}-15T00:00:00Z`), view.gapName(chart.lines), dates),
       ends(lines, names),
-      fig.gridLabels(tick),
+      fig.axisLeft(tick),
     ],
   });
   const months = [...new Set(lines.flatMap((l) => l.shown.map((p) => p.month)))].sort();
@@ -94,8 +95,7 @@ export function drawLines(chart, span, o) {
 }
 
 /** The sample of a line for the list of series: color, dash, weight and marks. */
-export function sample(slot, width = 30) {
-  const look = fig.SERIES[slot];
+export function sample(slot, width = 30, look = fig.SERIES[slot]) {
   const svg = el("svg", { width, height: 12, viewBox: `0 0 ${width} 12`, class: "line-sample", "aria-hidden": "true" });
   svg.append(el("line", { x1: 0, x2: width, y1: 6, y2: 6, stroke: look.stroke, "stroke-width": look.width, "stroke-dasharray": look.dash ?? "none" }));
   if (look.marks) svg.append(el("circle", { cx: width / 2, cy: 6, r: 3, fill: "var(--surface)", stroke: look.stroke, "stroke-width": 1.75 }));

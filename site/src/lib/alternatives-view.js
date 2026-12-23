@@ -94,7 +94,7 @@ const back = (key, by) => {
   return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
 };
 /** A reason that comes with the kind of series rather than with a gap in the data. */
-export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series") || why.startsWith("a level") || why.startsWith("published ") || why.startsWith("not in the") || why.startsWith("hours: shown");
+export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series") || why.startsWith("a level") || why.startsWith("published ") || why.startsWith("not in the") || why.startsWith("not seasonally adjusted: y/y");
 
 /** The month, the status and, for a month chosen, the latest month the table names instead. */
 function datedCells(r, chosen) {
@@ -147,9 +147,11 @@ export function search(data, list, query) {
 /** The table's lines when grouped: for each main group its heading, its key rows, then, when open,
  * a heading for each subheading (unless there is only one) and its other rows. A main group's count
  * is all its measures; a subheading's, the rows listed under it. With `searching`, `list` holds the
- * matches, every heading with a match is open, and `found` counts them.
+ * matches, every heading with a match is open, and `found` counts them. `tree` (rows of a group in the
+ * order of a tree, each `depth` steps in) is {group, compare}: an open group keeps that order, and the
+ * group being sorted, if any, has its rows by `compare`, without steps.
  * [{kind: "section"|"group"|"row", id, label, count, found, open, more, level, row}] */
-export function layout(data, list, open, searching = false) {
+export function layout(data, list, open, searching = false, tree = null) {
   const byId = new Map(list.map((r) => [r.id, r]));
   const subs = subheadings(data);
   const out = [];
@@ -160,6 +162,12 @@ export function layout(data, list, open, searching = false) {
     const more = hasMore(data, id);
     const isOpen = searching || (more && open.sections.has(id));
     out.push({ kind: "section", id, label, count, found: mine.length, open: isOpen, more, level: 0 });
+    if (tree) {
+      const sorted = tree.group === id;
+      const rows = isOpen || sorted ? mine : mine.filter((r) => data.key_rows[id]?.includes(r.id));
+      for (const r of sorted ? [...rows].sort(tree.compare) : rows) out.push({ kind: "row", id: r.id, row: r, level: 1 + (sorted || searching ? 0 : r.depth ?? 0) });
+      continue;
+    }
     for (const k of data.key_rows[id] ?? []) if (byId.has(k)) out.push({ kind: "row", id: k, row: byId.get(k), level: 1 });
     if (!isOpen) continue;
     const single = isSingle(data, id);
@@ -184,7 +192,7 @@ export function origin(row, publishers = {}) {
   const src = row.source ?? "";
   if (row.publisher) {
     if (/(breakeven|forward rate) is our calculation/i.test(src)) return { text: "Our calculation, from U.S. Department of the Treasury yields", anchor: "series-from-other-publishers" };
-    return { text: `Published by the ${publishers[row.publisher] ?? src.split(";")[0]}`.replace("the the ", "the "), anchor: "series-from-other-publishers" };
+    return { text: `Published by the ${publishers[row.publisher] ?? src.split(";")[0]}`.replace("the the ", "the ").replace("the Indeed", "Indeed"), anchor: "series-from-other-publishers" };
   }
   if (/^Our calculation/i.test(src)) return { text: "Our calculation", anchor: row.gaps ? "labor-market" : "our-calculations-page-by-page" };
   if (/^BEA|Bureau of Economic Analysis/.test(src)) return { text: "Published by the U.S. Bureau of Economic Analysis", anchor: "data-sources" };
@@ -204,7 +212,8 @@ export function compareView(settings) {
     view: { name: "alt-view", values: Object.keys(VIEWS), fallback: "rates" },
     mrate: { name: "alt-mrate", values: Object.keys(MONTH_RATES), fallback: settings.rate },
     rate: { name: "alt-rate", values: [...new Set([...Object.keys(RATES), settings.rate])], fallback: settings.rate },
-    sort: { name: "alt-sort", values: [...Object.keys(SORTS), ...Object.keys(RATES)], fallback: "groups" },
+    // rows of different units are sorted inside one group: "jobs.d12"
+    sort: { name: "alt-sort", values: settings.mixed ? (v) => v === "groups" || /^[a-z0-9_]+\.(lv|d1|d3|d6|d12)$/.test(v ?? "") : [...Object.keys(SORTS), ...Object.keys(RATES)], fallback: "groups" },
     avg: { name: "alt-avg", values: ["off", "on"], fallback: "off" },
     color: { name: "alt-color", values: ["on", "off"], fallback: "on" },
     compare: { name: "alt-compare", values: ["none", settings.compare.id], fallback: "none" },
@@ -222,9 +231,6 @@ export function compareView(settings) {
       const key = (r) => `${r.as_of ?? ""}|${released[r.family ?? settings.family] ?? ""}`;
       return list.map((r, i) => [r, i]).sort(([a, i], [b, j]) => (key(b) < key(a) ? -1 : key(b) > key(a) ? 1 : i - j)).map(([r]) => r);
     }
-    // rows of different units: jobs, then percentages, then the others, each from the highest down
-    const place = (r) => ({ jobs: 1, change: 1, percent: 2 }[r.unit] ?? 3);
-    if (settings.mixed) return [...list].sort((a, b) => place(a) - place(b) || ((a.rate[sort] ?? null) === null) - ((b.rate[sort] ?? null) === null) || (b.rate[sort] ?? 0) - (a.rate[sort] ?? 0));
     // inflation rates only (`leftOut` counts the others); those with no value at this rate come last
     const value = (r) => r.rate[sort] ?? null;
     return list.filter((r) => kindOf(r) === null).sort((a, b) => (value(a) === null || value(b) === null ? (value(a) === null) - (value(b) === null) : value(b) - value(a)));
@@ -246,7 +252,14 @@ export function compareView(settings) {
   const withHeld = (history, held = {}) => ({ ...history, rows: { ...history.rows,
     ...Object.fromEntries(Object.entries(held).map(([id, h]) => [id, Object.fromEntries(Object.keys(RATES).map((k) => [k, history.months.map((m) => (k === "yy" ? (h[m] ?? null) : null))]))])) } });
   /** The history a page works with: the series in no file put back, and each row's main figure. */
-  const ready = (data, history) => (settings.mixed ? { ...history, rows: Object.fromEntries(rows(data).map((r) => [r.id, { ...history.rows[r.id], main: history.rows[r.id][settings.mixed.mainOf(r)] }])) } : withHeld(history, data.held));
+  const ready = (data, history) => {
+    if (!settings.mixed) return withHeld(history, data.held);
+    const none = history.months.map(() => null); // a figure the row does not have
+    return { ...history, rows: Object.fromEntries(rows(data).map((r) => {
+      const has = { ...Object.fromEntries(Object.keys(RATES).map((k) => [k, none])), ...history.rows[r.id] };
+      return [r.id, { ...has, ...Object.fromEntries(Object.entries(settings.mixed.FIGURES).map(([id, key]) => [id, has[key(r)]])) }];
+    })) };
+  };
   const inFiles = (r) => r.download !== false;
 
   /** Every measure at one month, from the history file (`history.rows[id][rate][i]`). */
@@ -279,11 +292,19 @@ export function compareView(settings) {
     return "not available";
   }
 
-  const unitsOf = (r) => (settings.mixed ? settings.mixed.unitsOf(r) : r.unit === "level" ? r.unit_label : r.unit === "share" ? `percent of ${settings.shareOf}` : "percent");
+  /** A mixed table, grouped or with one group sorted ("jobs.d12"), highest first, rows without a value last. */
+  const tree = (sort) => {
+    const [group, key] = sort === "groups" ? [null] : sort.split(".");
+    const v = (r) => r.rate[key] ?? null;
+    return { group, compare: (a, b) => (v(a) === null) - (v(b) === null) || v(b) - v(a) };
+  };
+
+  const unitsOf = (r) => (r.unit === "level" ? r.unit_label : r.unit === "share" ? `percent of ${settings.shareOf}` : "percent");
 
   /** "Download this view" for Rates: the rows in the order shown, at all four rates for the month
    * chosen, the 2016-2019 average when shown, with source and release. */
   function table(data, shown, meta = {}) {
+    if (settings.mixed) return mixedTable(shown.filter(inFiles), meta);
     const avg = meta.avg ? [`average y/y ${data.average_years.join("-")}`] : [];
     return {
       name: `${settings.files.name}-${meta.month ?? "latest"}`,
@@ -297,17 +318,31 @@ export function compareView(settings) {
     };
   }
 
+  /** The same for rows of different units: a column for each kind of figure on show, named with its unit. */
+  function mixedTable(shown, meta) {
+    const name = settings.mixed.fileName;
+    const columns = [...new Set(shown.flatMap((r) => settings.mixed.columnsOf(r).map(([k]) => name(r, k))))];
+    return {
+      name: `${settings.files.name}-${meta.month ?? "latest"}`,
+      columns: ["group", "measure", "explanation", ...columns, "month", "status", ...(meta.month ? ["latest month, where the month chosen has no value"] : []), "source", "release", "credit (third-party data, not under our CC BY license)"],
+      rows: shown.map((r) => {
+        const own = new Map(settings.mixed.columnsOf(r).map(([k]) => [name(r, k), r.rate[k]]));
+        return [r.groupLabel, r.long ?? r.name, r.explain, ...columns.map((c) => own.get(c) ?? null), ...datedCells(r, meta.month ?? null), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family] ?? ""), r.credit ?? ""];
+      }),
+    };
+  }
+
   /** "Download this view" for By month: one row per measure, one column per month, the average when
    * shown; `status` is about the one month named beside it (a row's latest). */
   function monthsTable(data, shown, key, months, values, meta = {}) {
     return {
       name: `${settings.files.name}-${key}-${months[0]}-to-${months.at(-1)}`,
-      columns: ["group", "measure", ...months.map((m) => `${MONTH_RATES[key]} ${m}`), ...(meta.avg ? [`average y/y ${data.average_years.join("-")}`] : []), "status", "month of the status", "units", "source", "release", "credit (third-party data, not under our CC BY license)"],
+      columns: ["group", "measure", ...(settings.mixed ? ["figure"] : []), ...months.map((m) => (settings.mixed ? m : `${MONTH_RATES[key]} ${m}`)), ...(meta.avg ? [`average y/y ${data.average_years.join("-")}`] : []), "status", "month of the status", ...(settings.mixed ? [] : ["units"]), "source", "release", "credit (third-party data, not under our CC BY license)"],
       rows: shown.filter(inFiles).map((r) => {
         const v = values(r.id);
         const state = months.map((m, i) => (v[i] === null || v[i] === undefined ? "" : statusAt(r, m)));
         const i = state.findIndex(Boolean);
-        return [r.groupLabel, r.long ?? r.name, ...v, ...(meta.avg ? [r.average] : []), state[i] ?? "", months[i] ?? null, unitsOf(r), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? settings.family] ?? meta.release ?? ""), r.credit ?? ""];
+        return [r.groupLabel, r.long ?? r.name, ...(settings.mixed ? [settings.mixed.figureOf(r, key)] : []), ...v, ...(meta.avg ? [r.average] : []), state[i] ?? "", months[i] ?? null, ...(settings.mixed ? [] : [unitsOf(r)]), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? settings.family] ?? meta.release ?? ""), r.credit ?? ""];
       }),
     };
   }
@@ -329,7 +364,7 @@ export function compareView(settings) {
   return {
     settings,
     COLUMNS, MONTH_RATES, RATES, SETTINGS, SORTS, VIEWS, atMonth, indexOf, lastCoreMonth, leftOut,
-    monthsTable, openFromOld, ready, reason, sorted, table, withHeld, baseFor, custom, dated, decodeOpen,
+    monthsTable, openFromOld, ready, reason, sorted, table, tree, withHeld, baseFor, custom, dated, decodeOpen,
     difference, encodeOpen, everythingOpen, hasMore, layout, leaveOut, monthValues, nothingOpen, origin,
     quarterLabel, rows, search, sections, statusAt, structural,
   };

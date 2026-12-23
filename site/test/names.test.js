@@ -14,7 +14,7 @@ const MENU = [
 ];
 const LABOR = [
   [null, ["Overview"]],
-  ["Data", ["Compare labor market measures", "Unemployment and participation", "Openings, hiring and quits"]],
+  ["Data", ["Compare labor market measures", "Unemployment and participation", "Openings, hiring and quits", "Wages and labor costs"]],
 ];
 const TOP = [["Inflation", "Labor market"], ["Build a chart", "Methods"]]; // the monitors with live pages, and the pages they share
 const FULL = { "By category": "Inflation by category", Methods: "Methods and glossary" };

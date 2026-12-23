@@ -5,7 +5,7 @@ import test from "node:test";
 import { ALIASES, NAMES, normalise, read, write } from "../src/lib/url.js";
 
 test("every name belongs to a section and is unique", () => {
-  const sections = ["chart", "pulse", "moved", "breadth", "path", "breakdown", "alt", "parts", "supply", "expect", "overview", "labor", "people", "openings"];
+  const sections = ["chart", "pulse", "moved", "breadth", "path", "breakdown", "alt", "parts", "supply", "expect", "overview", "labor", "people", "openings", "wages"];
   assert.equal(new Set(NAMES).size, NAMES.length);
   for (const name of NAMES) assert.ok(sections.includes(name.split("-")[0]), name);
   for (const target of Object.values(ALIASES)) assert.ok(NAMES.includes(target), target);
@@ -22,6 +22,7 @@ test("every setting the page uses is registered", () => {
     // settings declared as data, read through url.get(setting.name, ...)
     for (const m of text.matchAll(/name: "([a-z]+-[a-z-]+)", (?:values|label):/g)) used.add(m[1]);
   }
+  for (const m of readFileSync(new URL("labor-view.js", folder), "utf8").matchAll(/PICK = "([a-z-]+)"/g)) used.add(m[1]);
   assert.ok(used.size >= NAMES.length - 0, `found ${[...used]}`);
   for (const name of used) assert.ok(NAMES.includes(name), name);
 });

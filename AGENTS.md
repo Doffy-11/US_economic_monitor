@@ -120,7 +120,7 @@ All our own measures are arithmetic on published indexes and weights. No models 
 | Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
 | Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate; labelled on the page as arithmetic scenarios, not forecasts |
 | Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist; CPI services ex shelter is derived (docs/METHODS.md) |
-| Labor market: changes in jobs, percentages and hours, flow rates, openings per unemployed person, Sahm rule | measures/labor.py | Changes match those BLS publishes; industries add up to total nonfarm; rates and ratios match the published ones |
+| Labor market: changes in jobs, percentages, hours, wages and labor costs, flow rates, openings per unemployed person, Sahm rule | measures/labor.py | Changes match those BLS publishes; industries add up to total nonfarm; rates and ratios match the published ones |
 | Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/trimmed.py | Compared internally with the Cleveland Fed series, which is never displayed; gaps reported |
 
 Tolerances are defined in `config/sources.yaml`. Do not loosen a tolerance to make a test pass;

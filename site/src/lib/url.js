@@ -18,6 +18,7 @@ export const NAMES = [
   "expect-who", "expect-house", "expect-people", "expect-firms", "expect-sector", "expect-survey", "expect-pros", "expect-model", "expect-range",
   "path-pace", "path-target", "path-index", "path-range", "overview-range",
   "labor-show", "labor-range", "people-show", "people-group", "people-range", "openings-show", "openings-from", "openings-range",
+  "wages-show", "wages-who", "wages-rate", "wages-for", "wages-cut", "wages-category", "wages-lines", "wages-range",
 ];
 
 /** Names used before settings were prefixed, still read so older links keep working.

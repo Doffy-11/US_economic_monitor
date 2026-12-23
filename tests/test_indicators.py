@@ -10,4 +10,4 @@ def test_every_indicator_has_its_fields_and_the_count_is_the_planned_one(name, c
     rows = config.load(name)["indicators"]
     assert len(rows) == count == len({r["id"] for r in rows}) == len({(r["group"], r["name"]) for r in rows})
     for r in rows:
-        assert r["name"] and r["group"] and r["publisher"] and r["status"] in ("planned", "live"), r
+        assert r["name"] and r["group"] and r["publisher"] and r["status"] in ("planned", "live") or (r["status"] == "left_out" and r["why"]), r

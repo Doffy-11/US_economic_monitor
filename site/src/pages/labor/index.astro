@@ -13,13 +13,14 @@ const tracked = file.groups.map((g) => ({ label: g.label, count: g.rows.length, 
 const SHOWS = {
   labor_compare: "Every labor market measure in one table, by month",
   unemployment: "Unemployment by definition and group, participation, employment ratios and the Sahm rule",
+  wages: "Hourly earnings, the employment cost index, the Atlanta Fed tracker, posted wages, real earnings and labor costs",
   openings: "Openings, hires, quits and layoffs, labor force flows, and openings against unemployment",
 };
 ---
 <Page topic="labor">
   <section id="labor" class="topic-page">
     <h2>{nameOf("labor")}</h2>
-    <p class="tagline">The Labor market monitor tracks US jobs, unemployment, participation, openings and hiring with data from the BLS and other publishers. It is updated after every jobs report and every release of job openings.</p>
+    <p class="tagline">The Labor market monitor tracks US jobs, unemployment, participation, openings, hiring and wages with data from the BLS and other publishers. It is updated after every release of jobs, job openings, wages and labor costs.</p>
     <MyRead section="labor" release={release} />
     <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
     <LaborLatest /></div>
@@ -35,6 +36,6 @@ const SHOWS = {
         <NextReleases monitors={["labor"]} />
       </div>
     </div>
-    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics: Current Employment Statistics, Current Population Survey, and Job Openings and Labor Turnover Survey. Openings per unemployed person is our calculation. More in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></div></div>
+    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics: Current Employment Statistics, Current Population Survey, Job Openings and Labor Turnover Survey, Employment Cost Index, and Productivity and Costs; Federal Reserve Bank of Atlanta, Wage Growth Tracker; Indeed Hiring Lab, Indeed Wage Tracker (CC BY 4.0). Openings per unemployed person is our calculation. More in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></div></div>
   </section>
 </Page>

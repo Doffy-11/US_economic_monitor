@@ -510,22 +510,26 @@ The readers' version, with every formula and the months lost to October 2025, is
 
 - **Settings:** `config/labor.yaml`, one line per indicator: series (`series`, or `from` for our calculations and outside
   files), `unit`, `release`, `survey`. Units: `jobs`, `change` (a published monthly change), `percent`, `pp`, `ratio`,
-  `index` (hours). `status: planned` is not downloaded. `known_gaps` lists the only months that may be missing.
+  `index` (hours), `wage` (pay and labor costs), `growth` (a growth rate shown as published). `series_yy`: the unadjusted series BLS bases y/y on.
+  `depth`: indent in Compare. `status: planned` is not downloaded; `left_out` says `why`. `known_gaps` lists the only months that may be missing.
 - **Data:** BLS files are kept in `data/raw/bls_labor/`, apart from Inflation's, so that neither monitor reads the
   other's. BLS is asked from 1998, so that 12-month changes and the Sahm rule start in 2000. Quarterly values are dated to the quarter's
   last month. Outside files: `labor_external` in `config/sources.yaml`.
 - **Measures** (`pipeline/measures/labor.py`): with L the level, jobs: L(t) − L(t−1), (L(t) − L(t−3)) ÷ 3, (L(t) − L(t−12)) ÷ 12.
   Percentages, ratios and the Sahm rule: L(t) − L(t−h). Hours: 100 × (L(t) ÷ L(t−1) − 1), 100 × ((L(t) ÷ L(t−3))^4 − 1),
-  100 × (L(t) ÷ L(t−12) − 1). Flows: 100 × flow ÷ sum of the three flows from the same state. Openings per unemployed person:
+  100 × (L(t) ÷ L(t−12) − 1). Wages and labor costs: the same, and 100 × ((L(t) ÷ L(t−6))^2 − 1); y/y from `series_yy` where given. Growth rates: L(t) − L(t−h). Flows: 100 × flow ÷ sum of the three flows from the same state. Openings per unemployed person:
   JTS000000000000000JOL ÷ LNS13000000. Sahm rule: mean of LNS14000000 over t−2 to t, less the minimum of the same mean over t−12 to
   t−1; a mean with a missing month does not exist, and is not in the minimum.
 - **Checks** (`pipeline/validate/labor.py`; tolerances in `config/sources.yaml`, `checks.labor`): licenses; every series present and
-  no unknown missing month; changes against BLS's own (`net_changes`, `pct_changes`, and PRS85006032 and PRS85006031
-  for hours), 24 months; the eleven main industries against total nonfarm, durable and nondurable against manufacturing, federal, state
+  no unknown missing month; changes against BLS's own (`net_changes`, `pct_changes`, and the change series of `check_changes`
+  for hours, labor costs and the ECI), 24 months; the eleven main industries against total nonfarm, durable and nondurable against manufacturing, federal, state
   and local against government, private and government against the total; quits, layoffs and other against total separations; unemployed ÷ (employed + unemployed) against the
   unemployment rate; the openings ratio against JTS000000000000000UOR; flow rates against 100.
 - **San Francisco Fed:** the Bank's long file gives the official change and the weather effect; its file of recent months gives the
   adjusted change. The two must agree over the last six months; older months of the recent file hold earlier estimates.
+- **Atlanta Fed Wage Growth Tracker:** the Bank's Excel file; `WGT` in `pipeline/fetch/external.py` names each column. Cells formatted as
+  dates are read back as the numbers they hold (`excel_number`).
+- **Indeed:** two CSV files of the wage tracker on GitHub, by country (United States kept) and by job category (United States only); shares × 100.
 - **Census plant capacity:** quarterly Excel tables, one file a quarter, reasons for running below capacity from 2013. Earlier quarters
   stay from our last good data (`keeps_history`), and a run reads this year's files and last year's again.
 - **Revisions** of the BLS levels go to `data/validation/revisions.csv` with the Inflation ones.

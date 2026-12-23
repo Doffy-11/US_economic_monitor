@@ -19,6 +19,7 @@ import re
 from html import unescape
 from html.parser import HTMLParser
 from datetime import UTC, date, datetime
+from datetime import time as clock
 from pathlib import Path
 
 import pandas as pd
@@ -521,6 +522,79 @@ def census_qpc(bodies: dict) -> dict:
     return {"census_qpc": out}
 
 
+# The Atlanta Fed's Wage Growth Tracker: {sheet: {column heading: indicator of config/labor.yaml}}.
+_WGT = {"Overall": "overall", "Services": "services", "Full-time": "full_time", "College degree": "college_degree", "Age 25-54": "age_25_54",
+        "Female": "female", "Male": "male", "Job Stayer": "job_stayer", "Job Switcher": "job_switcher", "Paid Hourly": "paid_hourly",
+        "Overall: Weighted": "overall_weighted", "Overall: Weighted 97": "overall_weighted_97", "Overall: Weekly Basis": "overall_weekly_basis",
+        "Overall: 25/20 trimmed mean": "overall_25_20_trimmed_mean", "Lower 1/2 of wage distn": "lower_half_of_wages", "Upper 1/2 of wage distn": "upper_half_of_wages"}
+WGT = {
+    "data_overall": {h: f"wgt_{k}" for h, k in _WGT.items()},
+    "data_chart2": {"Overall: 25th percentile": "wgt_25th_percentile", "Overall: 75th percentile": "wgt_75th_percentile", "Overall: Median": "wgt_median", "Overall: Mean": "wgt_mean"},
+    "Alternative WGT": {h: f"wgtalt_{k}" for h, k in _WGT.items()},
+    **{sheet: {h: f"wgt12_{k}" for h, k in cols.items()} for sheet, cols in {
+        "Race": {"White": "white", "Non-white": "nonwhite"},
+        "Education": {"High school of less": "high_school_or_less", "Associates degree": "associate_s_degree", "Bachelors degree or higher": "bachelor_s_degree_or_higher"},
+        "Age": {"16-24": "age_16_24", "25-54": "age_25_54", "55+": "age_55_and_over"},
+        "Sex": {"Male": "male", "Female": "female"},
+        "Occupation": {"Professional and management": "professional_and_management_occupations", "Service": "service_occupations",
+                       "OPTICS": "office_production_transportation_installation_construction_and_sales_occupations_optics"},
+        "Industry": {"Construction and mining": "construction_and_mining", "Education and health": "education_and_health", "Finance and business services": "finance_and_business_services",
+                     "Leisure and hospitality and other services": "leisure_hospitality_and_other_services", "Manufacturing": "manufacturing", "Public administration": "public_administration",
+                     "Trade and transportation": "trade_and_transportation"},
+        "Census Divisions": {n: n.lower().replace(" ", "_") for n in ("New England", "Middle Atlantic", "East North Central", "West North Central", "South Atlantic",
+                                                                      "East South Central", "West South Central", "Mountain", "Pacific")},
+        "Full-Time or Part-Time": {"Usually Full-time": "usually_full_time", "Usually Part-time": "usually_part_time"},
+        "Job Switcher": {"Job Stayer": "job_stayer", "Job Switcher": "job_switcher"},
+        "MSA or non-MSA": {"MSA": "metropolitan_areas", "non-MSA": "outside_metropolitan_areas"},
+        "Average Wage Quartile": {"Lowest quartile of wage distribution": "lowest_quarter_of_wages", "2nd quartile of wage distribution": "second_quarter_of_wages",
+                                  "3rd quartile of wage distribution": "third_quarter_of_wages", "Highest quartile of wage distribution": "highest_quarter_of_wages",
+                                  "Lowest half of wage distribution": "lower_half_of_wages", "Upper half of wage distribution": "upper_half_of_wages"},
+        "Paid Hourly": {"Paid Hourly": "paid_hourly", "Not Paid Hourly": "not_paid_hourly"},
+        "Overall 12ma": {"Overall: Weighted": "overall_weighted", "Overall: Weighted 97": "overall_weighted_97"}}.items()},
+}
+
+
+def excel_number(value) -> float | None:
+    """A number, also from a cell the file formats as a date: Excel counts days from 1899-12-31, so
+    5.1 shows as 5 January 1900, 02:24."""
+    if isinstance(value, (datetime, pd.Timestamp)):
+        return round((value - datetime(1899, 12, 31)).total_seconds() / 86400, 6)
+    if isinstance(value, clock):  # below one day: a time
+        return round((value.hour * 3600 + value.minute * 60 + value.second) / 86400, 6)
+    return _number(value)
+
+
+def atlanta_wgt(body: bytes) -> dict:
+    """Every cut of the tracker, by indicator. "." is a month without a value."""
+    out = {}
+    for sheet, f in pd.read_excel(io.BytesIO(body), sheet_name=list(WGT), header=None).items():
+        head = next(i for i in range(6) if str(f.iloc[i, 1]).strip() not in ("", "nan"))
+        names = [str(x).strip() for x in f.iloc[head]]
+        for heading, series in WGT[sheet].items():
+            if heading not in names:
+                raise FetchError(f"atlanta_wgt: {sheet}: column not found: {heading}")
+            column = names.index(heading)
+            out[series] = {m: {"value": v} for row in f.iloc[head + 1:].itertuples(index=False)
+                           if (m := _month(row[0])) and (v := excel_number(row[column])) is not None}
+            if any(abs(x["value"]) > 50 for x in out[series].values()):
+                raise FetchError(f"atlanta_wgt: {sheet}: {heading}: not a growth rate")
+    return out
+
+
+def indeed(bodies: dict) -> dict:
+    """Posted wage growth in the United States, monthly and as a 3-month average, in percent: the
+    total from the file by country, the job categories from the file by sector."""
+    out: dict = {}
+    for name, body in bodies.items():
+        f = pd.read_csv(io.BytesIO(body))
+        for row in f[f["jobcountry"] == "US"].to_dict("records"):
+            key = "overall" if name == "country" else re.sub(r"[^a-z]+", "_", row["sector"].lower())
+            for column, kind in (("posted_wage_growth_yoy", "monthly"), ("posted_wage_growth_yoy_3moavg", "3_month_average")):
+                if (v := _number(row[column])) is not None:
+                    out.setdefault(f"indeed_{key}_{kind}", {})[_month(row["month"])] = {"value": round(100 * v, 8)}
+    return out
+
+
 def frb_cie(body: bytes) -> dict:
     return _csv_columns(body, {"cie_spf": "CIE_spf", "cie_mich": "CIE_mich"})
 
@@ -542,7 +616,7 @@ PARSERS = {"dallas_trimmed": dallas, "sf_cyclical": sf_cyclical, "sf_supply_dema
            "ny_mct": ny_mct, "ny_sce": ny_sce, "atlanta_sticky": atlanta_sticky, "atlanta_bie": atlanta_bie,
            "michigan": michigan, "richmond": richmond, "cleveland_sofie": cleveland_sofie, "cleveland_infexp": cleveland_infexp,
            "ny_empire": ny_empire, "ny_leaders": ny_leaders, "dallas_tmos": dallas_tmos, "dallas_tssos": dallas_tssos,
-           "philly_spf": philly_spf, "fomc_sep": fomc_sep, "fomc_unemployment": fomc_unemployment, "sf_weather": sf_weather, "census_qpc": census_qpc, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
+           "philly_spf": philly_spf, "fomc_sep": fomc_sep, "fomc_unemployment": fomc_unemployment, "sf_weather": sf_weather, "census_qpc": census_qpc, "atlanta_wgt": atlanta_wgt, "indeed": indeed, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
 KINDS = {"daily_treasury_yield_curve": "nominal", "daily_treasury_real_yield_curve": "real"}
 
 

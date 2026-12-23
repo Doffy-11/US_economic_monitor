@@ -42,13 +42,13 @@ Paths are under `site/src/` unless they start with `pipeline/` or `config/`.
 | Settings bar | `components/Toolbar.astro`, `lib/toolbar.js` | The list of settings; add their names to `lib/url.js` so that links keep them |
 | Date control | `components/Dates.astro`, `lib/ranges.js` | Nothing for monthly data; the periods offered, if the topic needs others |
 | Line and stacked charts | `components/TimeFigure.astro`, `lib/time-figure.js` | The series, their names, unit and decimals; the 2% line is for inflation only, so choose another reference or none |
-| Tables that open, search and sort | `components/CompareTable.astro`, `lib/compare-settings.js` (`AltMeasures.astro` is the example) | A settings entry: columns, rates, colors, words. Groups and key rows come with the data |
+| Tables that open, search and sort | `components/CompareTable.astro`, `lib/compare-settings.js` (`AltMeasures.astro` is the example) | A settings entry: columns, rates, colors, words; groups with their own units get headings in `HEADS`. Groups and key rows come with the data |
 | One chart with a switch | `components/LaborChart.astro`, `lib/labor-view.js` | One entry per choice: series, title, unit, note |
 | Build a chart | `lib/builder-data.js`, `lib/builder-view.js` | Add the series, their groups, search words and valid rates (`addLabor` is the example for other units) |
 | Downloads | `lib/csv.js` | Nothing in the file; line and stacked charts already give theirs, and a new table says which rows it holds |
 | Number formats | `lib/format.js`, `lib/labels.js` | Decimals and labels for new units |
 | Getting the data | `pipeline/fetch/bls.py`, `bea.py`, `external.py` | The series or tables in `config/sources.yaml`; a reader for any new kind of file |
-| Rates | `pipeline/measures/rates.py` | It is written for CPI and PCE: reuse the arithmetic, or `measures/labor.py` for jobs, percentages and ratios |
+| Rates | `pipeline/measures/rates.py` | It is written for CPI and PCE: reuse the arithmetic, or `measures/labor.py` for jobs, percentages, ratios and pay |
 | Checks and export | `pipeline/validate/`, `pipeline/export/processed.py`, `pipeline/monitors/` | A check against a published number, and one function that writes the page's file |
 | Licenses and credits | `config/sources.yaml` | One entry for each new source |
 | Release dates | `config/release_calendar.yaml` | The new releases, such as the jobs report and GDP |

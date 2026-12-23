@@ -6,6 +6,7 @@ import { register } from "./csv.js";
 import { month, shift, whole } from "./format.js";
 import { getData } from "./load.js";
 import { dates, within } from "./ranges.js";
+import { quarterLabel } from "./alternatives-view.js";
 import { drawScatter, pointAt } from "./scatter.js";
 import { onWidth } from "./svg.js";
 import { showFailed, showLoading } from "./table-ui.js";
@@ -24,10 +25,45 @@ const load = (id) => {
   if (!pending.has(id)) pending.set(id, getData(`series/${id}.json`).then((f) => files.set(id, f)).catch((e) => { pending.delete(id); throw e; }));
   return pending.get(id);
 };
-const now = () => view.chart(data.page, state);
+/* A view with more lines than fit: five places, each with its color; a line keeps its place */
+const PLACES = view.MOST_LINES;
+const picker = byId("labor-lines");
+let picked = url.get(view.PICK, (v) => /^[a-z0-9_.]+$/.test(v ?? ""), "").split(".");
+function now() {
+  const c = view.chart(data.page, state);
+  if (!c.choose) return c;
+  const known = c.lines.map(([id]) => id);
+  picked = Array.from({ length: PLACES }, (_, i) => (known.includes(picked[i]) && picked.indexOf(picked[i]) === i ? picked[i] : ""));
+  if (!picked.some(Boolean)) picked = known.slice(0, PLACES);
+  const on = picked.map((id, i) => [id, i]).filter(([id]) => id);
+  return { ...c, all: c.lines, lines: on.map(([id]) => c.lines.find(([x]) => x === id)), looks: on.map(([, i]) => fig.SERIES[i]) };
+}
+function choices(c) {
+  if (!picker) return;
+  picker.hidden = !c.choose;
+  url.set(view.PICK, c.choose && picked.join(".") !== c.all.slice(0, PLACES).map(([id]) => id).join(".") ? picked.join(".") : "", "");
+  if (!c.choose) return;
+  const full = picked.every(Boolean);
+  const focus = document.activeElement?.value;
+  picker.querySelector(".line-choices").replaceChildren(...c.all.map(([id, , name]) => {
+    const box = Object.assign(document.createElement("input"), { type: "checkbox", value: id, checked: picked.includes(id) });
+    box.disabled = !box.checked && full;
+    box.addEventListener("change", () => {
+      picked = box.checked ? picked.map((x, i) => (x || i !== picked.indexOf("") ? x : id)) : picked.map((x) => (x === id ? "" : x));
+      redraw();
+    });
+    const label = document.createElement("label");
+    label.append(box, ` ${name}`);
+    return label;
+  }));
+  if (focus) picker.querySelector(`input[value="${focus}"]`)?.focus();
+}
 const bounds = () => {
-  const on = view.seriesOf(now()).map(([id]) => data.series[id]);
-  return { first: on.map((s) => s.first).sort()[0], last: on.map((s) => s.last).sort().at(-1) };
+  const c = now();
+  const on = view.seriesOf(c).map(([id]) => data.series[id]);
+  const [first, last] = [on.map((s) => s.first).sort(), on.map((s) => s.last).sort()];
+  // one series against another: the months that have both
+  return c.kind === "scatter" ? { first: first.at(-1), last: last[0] } : { first: first[0], last: last.at(-1) };
 };
 
 let turn = 0;
@@ -39,6 +75,7 @@ function draw(span) {
     byId("labor-settings").querySelector(`[data-setting="${k}"]`).hidden = !on;
     url.set(s.name, on ? state[k] : s.fallback, s.fallback);
   }
+  choices(c);
   sync([`${month(span.from)} to ${month(span.to)}`]);
   const all = view.seriesOf(c);
   byId("labor-builder").href = `${data.base}chart-builder/?chart-series=${all.map(([id, k]) => `${id}*${k}`).join(".")}&chart-range=${span.id}`;
@@ -73,8 +110,18 @@ function draw(span) {
     kind: c.kind === "bars" ? "stack" : "lines", title: c.title, unit: c.unit, names: c.lines.map(([, , n]) => n), line: c.line?.[2] ?? null, lineUnit: csv.unit,
     scale: c.scale, write, cell, tick: c.kind === "bars" ? (v) => whole(v) : undefined, gaps: Object.assign({}, ...c.lines.map((l, i) => entry(i).gaps ?? {})),
     reference: goal ? { value: goal.value, label: `FOMC longer run: ${number(goal.value, entry(0), "val")}%`, free: true } : null,
+    ...quarters(c, entry), looks: c.looks,
     rows: months.map((m) => ({ month: m, values: c.lines.map((l) => at(l, m)), line: c.line ? at(c.line, m) : null })), csv,
   });
+}
+
+/** What a chart with quarterly series needs: a dot at each quarter, and each series at its own latest date. */
+function quarters(c, entry) {
+  const published = c.lines.map((_, i) => entry(i).published ?? null);
+  if (!published.some(Boolean)) return {};
+  const every = published.every(Boolean);
+  return { own: true, breaks: true, published, gapsOf: c.lines.map((_, i) => entry(i).gaps), rhythm: every ? "quarterly" : "monthly and quarterly",
+    nameOf: (m, i) => (every || (i !== undefined && published[i]) ? quarterLabel(m) : month(m)) };
 }
 
 function scatter(c, all, csv) {

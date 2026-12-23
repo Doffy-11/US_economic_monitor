@@ -249,19 +249,20 @@ function drawHistory() {
   const say = (r) => `${monthName(r.month)}: ${r.now === null ? "no value" : `${points(r.now)} pp`}${r.usual === null ? "" : `, average of the prior 12 months ${points(r.usual)} pp`}`;
   const latest = rows.findLast((r) => r.now !== null) ?? rows.at(-1);
   const width = Math.max(280, Math.floor(holder.clientWidth));
+  const tick = (d) => String(Number(d.toFixed(3))).replace("-", "−");
   const figure = Plot.plot({
-    width, height: 220, marginLeft: 0, marginRight: 12, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
+    width, height: 220, marginLeft: fig.leftMargin(domain, tick, 4), marginRight: 12, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
     ariaLabel: `${state.item}: contribution to m/m by month`,
     x: { type: "band", domain: rows.map((r) => r.month), label: null, padding: 0.25 },
     y: { domain, label: null },
     marks: [
       Plot.axisX({ tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT, tickFormat: (k, i) => (rows.length > 24 ? (k.endsWith("-01") ? k.slice(0, 4) : "") : i % Math.ceil(rows.length / 5) ? "" : monthName(k)) }),
-      fig.grid((d) => String(Number(d.toFixed(3))).replace("-", "−"), 4),
+      fig.grid(tick, 4),
       Plot.ruleY([0], { stroke: "var(--axis-line)" }),
       Plot.barY(rows, { x: "month", y: (r) => r.now ?? NaN, fill: (r) => (r.marked ? "var(--s1)" : "var(--band)") }),
       Plot.tickY(rows, { x: "month", y: (r) => r.usual ?? NaN, stroke: "var(--ink)", strokeWidth: 2 }),
       ...fig.unpublished(page.unpublished[state.index], (k) => rows.some((r) => r.month === k), (k) => k, monthName),
-      fig.gridLabels((d) => String(Number(d.toFixed(3))).replace("-", "−"), 4),
+      fig.axisLeft(tick, 4),
     ],
   });
   const readout = byId("moved-history-readout");

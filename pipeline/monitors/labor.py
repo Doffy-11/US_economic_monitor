@@ -53,7 +53,7 @@ def validate(export: bool = False) -> bool:
             if src["status"] != "ok":
                 print(f"external: {sid} {src['status']} (data of {src['retrieved']}): {src['problem']}", file=sys.stderr)
         found = measures.compute(cfg, data, outside)
-        done += checks.run(cfg, sources, data, found)
+        done += checks.run(cfg, sources, data, found, outside)
     good, now = all(c["status"] == "pass" for c in done), datetime.now(UTC)
     config.VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
     path = config.VALIDATION_DIR / f"{now:%Y-%m-%dT%H%M%S}Z-labor.json"

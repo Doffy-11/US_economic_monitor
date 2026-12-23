@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23T19:09:25+00:00",
+  "generated": "2026-12-23T20:29:06+00:00",
   "inputs": [
     {
       "file": "bls_labor/2026-12-23/timeseries_29bdad274f.json",
@@ -16,17 +16,55 @@
     {
       "file": "bls_labor/2026-12-23/timeseries_92a0dbca54.json",
       "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_c684c968eb.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_bdea56a578.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_9f9ddb3e08.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_d6c4954113.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_57863539a8.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_af06887d32.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_25b41a58af.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_labor/2026-12-23/timeseries_10f2c2c617.json",
+      "retrieved": "2026-12-23"
     }
   ],
   "as_of": {
     "jobs": "2026-11",
     "jolts": "2026-10",
-    "productivity": "2026-09"
+    "productivity": "2026-09",
+    "eci": "2026-09",
+    "weekly": "2026-09",
+    "real_earnings": "2026-11"
   },
   "released": {
     "jobs": "2026-12-04",
     "jolts": null,
     "productivity": null,
+    "eci": null,
+    "weekly": null,
+    "real_earnings": "2026-12-10",
     "latest": "2026-12-04"
   },
   "author": "Zo Andriantomanga",
@@ -45,6 +83,21 @@
       "reference": "2026-12",
       "date": "2027-02-04",
       "revision": false
+    },
+    "eci": {
+      "reference": "2026-12",
+      "date": "2027-01-29",
+      "revision": false
+    },
+    "weekly": {
+      "reference": "2026-12",
+      "date": "2027-01-20",
+      "revision": false
+    },
+    "real_earnings": {
+      "reference": "2026-12",
+      "date": "2027-01-13",
+      "revision": false
     }
   },
   "unpublished": {
@@ -54,6 +107,16 @@
     "flows": {
       "2025-10": "no household survey: 2025 lapse in appropriations",
       "2025-11": "needs the October 2025 household survey"
+    },
+    "wgt": {
+      "2025-10": "no household survey: 2025 lapse in appropriations",
+      "2026-10": "compares with October 2025, when there was no household survey"
+    },
+    "weekly": {
+      "2025-12": "not produced: no household survey in October 2025"
+    },
+    "cpi": {
+      "2025-10": "no CPI: 2025 lapse in appropriations"
     }
   }
 }

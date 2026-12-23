@@ -30,7 +30,7 @@ export function line(data, options, series) {
 /** Solid medium-gray reference lines (0, the 2% goal, 100). */
 export const reference = (values) => Plot.ruleY(values, { stroke: "var(--ref)", strokeWidth: 1 });
 
-/* ---- Chart style (docs/DESIGN.md): gridlines, tick labels inside the plot, 13 px chart text ---- */
+/* ---- Chart style (docs/DESIGN.md): gridlines, axis numbers in the left margin, 13 px chart text ---- */
 
 /** A size token from tokens.css, in pixels (charts need numbers; CSS variables do not work in SVG
  * attributes). */
@@ -40,20 +40,29 @@ export const TEXT = tokenPx("--t-chart") || 13;
 
 export const chartStyle = { background: "none", color: "var(--muted)", fontSize: `${TEXT}px`, fontFamily: "var(--sans)" };
 
-/** Light horizontal gridlines with their labels sitting on the line at the plot's left edge. */
+/** Light horizontal gridlines. */
 export const grid = (tickFormat, ticks = 5) => Plot.gridY({ ticks, stroke: "var(--grid)", strokeOpacity: 1, strokeWidth: 1 });
 
-/** Their labels, drawn after the data with a halo in the surface color so lines never cover them. */
-export const gridLabels = (tickFormat, ticks = 5) =>
-  Plot.axisY({ ticks, tickSize: 0, tickFormat, anchor: "left", textAnchor: "start", dx: 2, dy: -8, label: null, fill: "var(--muted)", fontSize: TEXT, tickPadding: 0,
-    textStroke: "var(--surface)", textStrokeWidth: 4, textStrokeOpacity: 1 });
+/** The numbers of the vertical axis, in the left margin, clear of the lines. */
+export const axisLeft = (tickFormat, ticks = 5) =>
+  Plot.axisY({ ticks, tickSize: 0, tickPadding: 6, tickFormat, label: null, fill: "var(--muted)", fontSize: TEXT });
+/** The left margin those numbers need: the longest of them, at the steps Plot chooses. */
+export function leftMargin([low, high], tickFormat, ticks = 5) {
+  const raw = (high - low || 1) / ticks;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = power * ([[Math.sqrt(50), 10], [Math.sqrt(10), 5], [Math.SQRT2, 2]].find(([least]) => raw / power >= least)?.[1] ?? 1);
+  let most = 1;
+  for (let n = Math.ceil(low / step); n * step <= high; n++) most = Math.max(most, String(tickFormat(Number((n * step).toFixed(6)))).length);
+  return Math.ceil(most * TEXT * 0.58) + 9;
+}
 
 /**
  * Months an agency never published, inside the chart: a dotted line at the month and a short
  * label at the top, "Oct 2025 not published". `months` is {"2025-10": reason} (release.json);
- * `inside(key)` says whether a month is in the chart; `x(key)` gives its position.
+ * `inside(key)` says whether a month is in the chart; `x(key)` gives its position. Several labels are
+ * one under the other. `dates`: the ends of a time axis, where a label turns inward.
  */
-export function unpublished(months, inside, x, name) {
+export function unpublished(months, inside, x, name, dates = null) {
   const keys = Object.keys(months ?? {}).filter(inside);
   if (!keys.length) return [];
   // months in a row share one label
@@ -61,8 +70,12 @@ export function unpublished(months, inside, x, name) {
   const runs = keys.sort().reduce((out, k) => (out.length && nth(k) === nth(out.at(-1).at(-1)) + 1 ? out.at(-1).push(k) : out.push([k]), out), []);
   return [
     Plot.ruleX(keys, { x, stroke: "var(--axis-line)", strokeDasharray: "2 3" }),
-    Plot.text(runs, { x: (r) => (r.length > 1 ? new Date((+x(r[0]) + +x(r.at(-1))) / 2) : x(r[0])), text: (r) => (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))}: no value` : `${name(r[0])} not published`), frameAnchor: "top", dy: 2, fontSize: TEXT, fill: "var(--muted)",
-      textAnchor: "middle", stroke: "var(--surface)", strokeWidth: 4, paintOrder: "stroke" }),
+    ...runs.map((r, i) => {
+      const middle = r.length > 1 ? new Date((+x(r[0]) + +x(r.at(-1))) / 2) : x(r[0]);
+      const place = dates ? (middle - dates[0]) / (dates[1] - dates[0]) : 0.5;
+      return Plot.text([r], { x: () => middle, text: () => (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))}: no value` : `${name(r[0])} not published`), frameAnchor: "top", dy: 2 + 17 * i, fontSize: TEXT, fill: "var(--muted)",
+        textAnchor: place > 0.8 ? "end" : place < 0.2 ? "start" : "middle", stroke: "var(--surface)", strokeWidth: 4, paintOrder: "stroke" });
+    }),
   ];
 }
 

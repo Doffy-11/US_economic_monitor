@@ -39,6 +39,21 @@ def test_hours_are_percent_changes_and_a_quarter_is_at_a_yearly_rate():
     assert out["d3"]["2026-03"] == pytest.approx(100 * (1.01**4 - 1)) and out["d12"]["2026-12"] == pytest.approx(3)
 
 
+def test_pay_has_a_six_month_rate_and_two_kinds_of_series():
+    level = run("2025-01", [100 * 1.002**i for i in range(24)])
+    out = labor.changes(level, "wage")
+    assert out["d1"]["2026-12"] == pytest.approx(0.2)
+    assert all(out[k]["2026-12"] == pytest.approx(100 * (1.002**12 - 1)) for k in ("d3", "d6", "d12"))
+    assert labor.changes(level, "growth")["d6"] == {} and labor.changes(level, "growth")["d12"]["2026-12"] == pytest.approx(level["2026-12"] - level["2025-12"])
+    row = {"id": "x", "name": "x", "status": "live", "unit": "wage", "release": "eci", "series_yy": "CIUx"}
+    quarters = {m: {"value": v} for m, v in {"2025-09": 100, "2026-06": 104, "2026-09": 110}.items()}
+    cfg = {"first_month": "2000-01", "indicators": [row | {"series": "CISx"}, row | {"id": "y"}]}
+    found = labor.compute(cfg, {"CIUx": quarters, "CISx": {m: {"value": 200 + i} for i, m in enumerate(quarters)}}, {"series": {}})
+    # the change over a year is that of the unadjusted series; without an adjusted one there is no other rate
+    assert found["x"]["d12"]["2026-09"] == found["y"]["d12"]["2026-09"] == pytest.approx(10)
+    assert found["x"]["d3"]["2026-09"] == pytest.approx(100 * ((202 / 201) ** 4 - 1), abs=1e-4) and found["y"]["d3"] == {}
+
+
 def test_sahm_rule_with_and_without_a_missing_month():
     rate = run("2024-01", [4.0] * 20 + [4.3] * 10)
     whole = labor.sahm(rate)

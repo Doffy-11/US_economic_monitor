@@ -1,7 +1,7 @@
 // One monthly chart with everything around it: title, unit line, legend, readout, crosshair,
 // numbers table and CSV. Used by Contributions over time and Inflation expectations.
 import * as fig from "./figure.js";
-import { drawLines } from "./builder-chart.js";
+import { LETTERS, drawLines, sample } from "./builder-chart.js";
 import { register } from "./csv.js";
 import { month, rate, signed } from "./format.js";
 import { drawStack, PARTS } from "./stack-chart.js";
@@ -19,6 +19,8 @@ const node = (tag, props = {}, ...kids) => {
  *  - rows: [{month, values, line}] in the period shown, oldest first; line: the name of the total
  *  - own: series with values at their own dates (`published`, one per line: "quarterly" or null).
  *    Months with no value at all are left out, and the readout at rest gives each its own latest
+ *    `breaks`: quarterly lines stop at a quarter without a value; rhythm: the words for the dates;
+ *    nameOf(month, i): a month's name, for series i or for them all
  *  - reference: a level to mark (2, for the 2% goal); csv: null when the view is not offered as a file
  *  - status: (i, month) => "to date", "preliminary" or "" for a value of series i
  *  - write: a value with its unit, where it is not a percentage; lineUnit: the unit of `line`; scale: the
@@ -31,7 +33,7 @@ export function show(id, spec) {
   const width = Math.max(260, Math.floor(root.clientWidth));
   const { names } = spec;
   const has = (v) => v !== null && v !== undefined;
-  const rows = spec.own ? spec.rows.filter((r) => r.values.some(has)) : spec.rows;
+  const rows = spec.own ? spec.rows.filter((r) => r.values.some(has) || (spec.breaks && /-(03|06|09|12)$/.test(r.month))) : spec.rows;
   // series start and end in different months: a period can hold none of this one's values
   const some = rows.some((r) => r.values.some((v) => v !== null && v !== undefined));
   for (const b of document.querySelectorAll(`[data-csv-view="${id}"]`)) {
@@ -52,8 +54,9 @@ export function show(id, spec) {
   const val = (v, i) => (v === null || v === undefined ? "no value" : spec.write ? spec.write(v, i) : `${spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits)}${spec.suffix}`);
   const state = (v, i, m) => { const s = has(v) && spec.status?.(i, m); return s ? `, ${s}` : ""; };
   const total = (v) => (v === null || v === undefined ? "no value" : spec.write ? spec.write(v) : `${rate(v, spec.digits)}%`);
-  const say = (r) => `${month(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => (spec.own && !has(r.values[i]) ? null : `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i], i)}${state(r.values[i], i, r.month)}`)).filter(Boolean)].join("; ")}${spec.also ? spec.also(r) : ""}`;
-  const rhythm = spec.published?.every(Boolean) ? "at the dates of the source" : spec.published?.some(Boolean) ? "monthly or at the dates of the source" : "monthly";
+  const named = (m, i) => (spec.nameOf ? spec.nameOf(m, i) : month(m));
+  const say = (r) => `${named(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => (spec.own && !has(r.values[i]) ? null : `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i], i)}${state(r.values[i], i, r.month)}`)).filter(Boolean)].join("; ") || "no value"}${spec.also ? spec.also(r) : ""}`;
+  const rhythm = spec.rhythm ? spec.rhythm : spec.published?.every(Boolean) ? "at the dates of the source" : spec.published?.some(Boolean) ? "monthly or at the dates of the source" : "monthly";
   root.querySelector(".figure-title").textContent = spec.title;
   root.querySelector(".figure-unit").textContent = `${spec.unit}, ${rhythm}, ${month(first)} to ${month(last)}.`;
   const legend = root.querySelector(".figure-legend");
@@ -67,21 +70,25 @@ export function show(id, spec) {
     }), ...(spec.line ? [node("span", { className: "legend-item" }, node("span", { className: "swatch-line" }), ` ${spec.line}`)] : []));
     drawn = drawStack(rows, { width, parts: names, line: spec.line, label: spec.title, gaps: spec.gaps, tick: spec.tick });
   } else {
-    const lines = names.map((n, i) => ({ entry: { name: spec.short?.[i] ?? n, published: spec.published?.[i] }, rate: "val", rateLabel: "", slot: i, look: spec.looks?.[i], points: rows.map((r) => ({ month: r.month, value: r.values[i] ?? null })).filter((p) => !spec.published?.[i] || p.value !== null) }));
-    drawn = drawLines({ unit: spec.scale ?? "pct", lines }, { from: first, to: last }, { width, most: 30, label: spec.title, gaps: spec.gaps, ...(spec.reference ? { reference: spec.reference.label ? spec.reference : { value: spec.reference, label: `${spec.reference}%` } } : {}) });
+    const lines = names.map((n, i) => ({ entry: { name: spec.short?.[i] ?? n, published: spec.published?.[i], gaps: spec.gapsOf?.[i] }, rate: "val", rateLabel: "", slot: i, look: spec.looks?.[i], points: rows.map((r) => ({ month: r.month, value: r.values[i] ?? null })).filter((p) => !spec.published?.[i] || p.value !== null || (spec.breaks && /-(03|06|09|12)$/.test(p.month))) }));
+    // on a phone, long names at the line ends would leave the lines no room: letters there, names above
+    const letters = width < 480 && names.length > 1 && Math.max(...lines.map((l) => l.entry.name.length)) > 10;
+    legend.hidden = !letters;
+    if (letters) legend.replaceChildren(...lines.map((l, i) => node("span", { className: "legend-item" }, node("b", { textContent: LETTERS[i] }), " ", sample(i, 26, l.look), ` ${l.entry.name}`)));
+    drawn = drawLines({ unit: spec.scale ?? "pct", lines }, { from: first, to: last }, { width, letters, label: spec.title, gaps: spec.gaps, ...(spec.reference ? { reference: spec.reference.label ? spec.reference : { value: spec.reference, label: `${spec.reference}%` } } : {}) });
     drawn.rows = drawn.rows.map((r) => ({ ...rows.find((x) => x.month === r.month), date: r.date }));
   }
   plot.replaceChildren(drawn.figure);
   const readout = root.querySelector(".chart-readout");
   // months at the end with no value yet (series end in different months) are not the latest
   const latest = drawn.rows.findLast((r) => r.values.some((v) => v !== null && v !== undefined));
-  const eachLatest = () => names.map((n, i) => { const r = rows.findLast((x) => has(x.values[i])); return r ? `${n} ${val(r.values[i], i)} (${month(r.month)}${state(r.values[i], i, r.month)})` : null; }).filter(Boolean).join("; ");
+  const eachLatest = () => names.map((n, i) => { const r = rows.findLast((x) => has(x.values[i])); return r ? `${n} ${val(r.values[i], i)} (${named(r.month, i)}${state(r.values[i], i, r.month)})` : null; }).filter(Boolean).join("; ");
   const rest = spec.own ? `Latest: ${eachLatest()}` : say(latest);
   fig.crosshair(drawn.figure, drawn.rows, say, readout, (r) => r.month, rest);
   const cell = (v) => (v === null || v === undefined ? "–" : spec.cell ? spec.cell(v) : spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits));
   fig.describe(plot, drawn.figure, `${spec.kind === "stack" ? "Stacked bar" : "Line"} chart: ${spec.title}, ${rhythm}, from ${month(first)} to ${month(last)}. ${spec.own ? rest : `Latest, ${say(latest)}`}.`,
     ["Month", ...(spec.line ? [`${spec.line}, ${spec.lineUnit ?? "%"}`] : []), ...names, ...(spec.extra ? [spec.extra.name] : [])],
-    rows.map((r) => [month(r.month), ...(spec.line ? [r.line === null ? "–" : spec.cell ? spec.cell(r.line) : rate(r.line, spec.digits)] : []), ...names.map((_, i) => `${cell(r.values[i])}${state(r.values[i], i, r.month)}`), ...(spec.extra ? [cell(spec.extra.of(r))] : [])]));
+    rows.map((r) => [named(r.month), ...(spec.line ? [r.line === null ? "–" : spec.cell ? spec.cell(r.line) : rate(r.line, spec.digits)] : []), ...names.map((_, i) => `${cell(r.values[i])}${state(r.values[i], i, r.month)}`), ...(spec.extra ? [cell(spec.extra.of(r))] : [])]));
   // in the file, a column names the series whose value is not final, when one is shown
   const notFinal = rows.map((r) => names.map((n, i) => (state(r.values[i], i, r.month) ? `${n}: ${spec.status(i, r.month)}` : "")).filter(Boolean).join("; "));
   const status = notFinal.some(Boolean);
