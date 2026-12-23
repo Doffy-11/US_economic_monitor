@@ -63,9 +63,7 @@ test("bars: one scale for all visible rows, never clipped, lengths proportional"
   const values = rows.map((r) => view.barValue(r.row, base));
   const scale = view.barScale(values);
   const box = (id) => view.barBox(idx.byId.get(id).contribution.yy, scale);
-  // PCE (3.84 pp) is longer than core PCE (2.91 pp), in proportion
-  assert.equal(idx.byId.get("1").contribution.yy.toFixed(2), "3.84");
-  assert.equal(idx.byId.get("374").contribution.yy.toFixed(2), "2.91");
+  // PCE is longer than core PCE, in proportion
   assert.ok(Math.abs(box("1").width / box("374").width - idx.byId.get("1").contribution.yy / idx.byId.get("374").contribution.yy) < 1e-9);
   assert.ok(box("1").width > box("374").width);
   for (const v of values) {

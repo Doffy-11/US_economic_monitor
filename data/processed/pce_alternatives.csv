@@ -1,27 +1,27 @@
 group,id,measure,month,status,m/m,3m ann.,6m ann.,y/y,average y/y 2016-2019,source,"credit (third-party data, not under our CC BY license)"
-Published by BEA,pce,PCE,2026-10,,0.31750112,4.70953852,3.13270424,3.84458878,1.55951038,"BEA Table 2.4.4U, line 1",
-Published by BEA,core,Core PCE,2026-10,,0.29252496,3.62574593,2.98496893,3.26111745,1.68576192,"BEA Table 2.4.4U, line 374",
-Published by BEA,ex_food,PCE excluding food,2026-10,,0.31077975,4.93821658,3.2712819,3.99407356,1.68077231,"BEA Table 2.4.4U, line 372",
-Published by BEA,ex_energy,PCE excluding energy,2026-10,,0.30135878,3.48468072,2.86221516,3.16070308,1.55868409,"BEA Table 2.4.4U, line 373",
-Published by BEA,market,Market-based PCE,2026-10,,0.29979706,4.65582135,3.0108863,3.86804544,1.30841695,"BEA Table 2.4.4U, line 377",
-Published by BEA,market_core,Market-based core PCE,2026-10,,0.26757784,3.36799368,2.81866565,3.18142044,1.41596739,"BEA Table 2.4.4U, line 402",
-Parts,goods,Goods,2026-10,,0.39840307,6.40224062,2.55595792,4.44534441,-0.2227709,"BEA Table 2.4.4U, line 2",
-Parts,core_goods,Core goods,2026-10,,0.34814973,2.40281459,1.49664132,2.34663761,-0.62333105,"BEA Table 2.4.4U, line 375",
-Parts,durables,Durable goods,2026-10,,0.06068786,1.70161454,1.64214109,2.89397453,-1.69692562,"BEA Table 2.4.4U, line 3",
-Parts,nondurables,Nondurable goods,2026-10,,0.57896608,9.01020852,3.04739891,5.28587374,0.53768034,"BEA Table 2.4.4U, line 72",
-Parts,services,Services,2026-10,,0.28121852,3.95141727,3.39578296,3.57530524,2.40093503,"BEA Table 2.4.4U, line 150",
-Parts,core_services,Core services,2026-10,,0.27441016,4.02204864,3.47014971,3.55820126,2.44986076,"BEA Table 2.4.4U, line 376",
-Parts,services_ex_housing,Core services excluding housing,2026-10,,0.26972304,4.26683096,3.54969881,3.63793288,2.16949997,BEA Table 2.8.4 (PCE services excluding energy and housing),
-Parts,housing,Housing,2026-10,,0.28692341,3.21783194,3.20653229,3.29818374,3.39882174,"BEA Table 2.4.4U, line 153",
-Parts,health,Health care,2026-10,,0.09350276,1.16127764,2.26537521,2.64548964,1.56926081,"BEA Table 2.4.4U, line 172",
-Parts,food,Food and drink at home,2026-10,,0.41166277,1.72149143,1.32125306,1.91790712,0.09980133,"BEA Table 2.4.4U, line 73",
-Parts,energy,Energy,2026-10,,0.71713678,38.97017637,9.77628056,22.45476571,1.94578902,"BEA Table 2.4.4U, line 371",
-Core excluding more items,core_ex_housing,Core PCE excluding housing,2026-10,,0.29371557,3.71329583,2.93724399,3.25307742,1.3275624,"Our calculation: Table 2.4.4U line 374 without line 153, by spending share",
-Core excluding more items,core_ex_health,Core PCE excluding health care,2026-10,,0.33966959,4.22554018,3.15742269,3.40873792,1.71325148,"Our calculation: Table 2.4.4U line 374 without line 172, by spending share",
-Core excluding more items,core_ex_both,Core PCE excluding housing and health care,2026-10,,0.35427176,4.50927636,3.14359554,3.44009953,1.25477027,"Our calculation: Table 2.4.4U line 374 without lines 153 and 172, by spending share",
-Core excluding more items,core_ex_housing_used,Core PCE excluding housing and used vehicles,2026-10,,0.31534506,3.78112687,2.97635567,3.34885961,1.37018017,"Our calculation: Table 2.4.4U line 374 without lines 153 and 12, by spending share",
-Median and trimmed mean,median,"Median PCE, all items",2026-10,,0.30126594,2.99461815,2.89236052,2.81443438,2.24085016,Our calculation from BEA PCE components (see Methods),
-Median and trimmed mean,trimmed,"Trimmed-mean PCE, all items",2026-10,,0.23285618,2.58843974,2.38594228,2.37100799,1.82545891,Our calculation from BEA PCE components (see Methods),
+Published by BEA,pce,PCE,2026-11,,0.05573422,3.73408839,2.46238041,3.75024405,1.55951038,"BEA Table 2.4.4U, line 1",
+Published by BEA,core,Core PCE,2026-11,,0.24583863,3.70984329,2.97098852,3.41307915,1.68576192,"BEA Table 2.4.4U, line 374",
+Published by BEA,ex_food,PCE excluding food,2026-11,,0.03013546,3.77404539,2.49657594,3.85951189,1.68077231,"BEA Table 2.4.4U, line 372",
+Published by BEA,ex_energy,PCE excluding energy,2026-11,,0.25695997,3.67650281,2.90064611,3.3332811,1.55868409,"BEA Table 2.4.4U, line 373",
+Published by BEA,market,Market-based PCE,2026-11,,0.05363944,3.61475582,2.33463663,3.74881807,1.30841695,"BEA Table 2.4.4U, line 377",
+Published by BEA,market_core,Market-based core PCE,2026-11,,0.27770647,3.5683183,2.91538937,3.3495815,1.41596739,"BEA Table 2.4.4U, line 402",
+Parts,goods,Goods,2026-11,,-0.5567194,2.65407768,0.54128903,3.76965514,-0.2227709,"BEA Table 2.4.4U, line 2",
+Parts,core_goods,Core goods,2026-11,,-0.03459348,2.12177036,1.59106778,2.40150469,-0.62333105,"BEA Table 2.4.4U, line 375",
+Parts,durables,Durable goods,2026-11,,-0.2234364,0.41449215,1.15221172,2.76910749,-1.69692562,"BEA Table 2.4.4U, line 3",
+Parts,nondurables,Nondurable goods,2026-11,,-0.73344641,3.88238577,0.21869521,4.31245049,0.53768034,"BEA Table 2.4.4U, line 72",
+Parts,services,Services,2026-11,,0.334424,4.22293896,3.34263543,3.74314777,2.40093503,"BEA Table 2.4.4U, line 150",
+Parts,core_services,Core services,2026-11,,0.337151,4.23306966,3.42252674,3.74329551,2.44986076,"BEA Table 2.4.4U, line 376",
+Parts,services_ex_housing,Core services excluding housing,2026-11,,0.36228683,4.4547119,3.52265344,3.84457143,2.16949997,BEA Table 2.8.4 (PCE services excluding energy and housing),
+Parts,housing,Housing,2026-11,,0.25332705,3.49628236,3.09549274,3.41033948,3.39882174,"BEA Table 2.4.4U, line 153",
+Parts,health,Health care,2026-11,,0.08462533,1.14400238,1.87005576,2.48017657,1.56926081,"BEA Table 2.4.4U, line 172",
+Parts,food,Food and drink at home,2026-11,,0.39866158,3.23758851,2.01303227,2.34067724,0.09980133,"BEA Table 2.4.4U, line 73",
+Parts,energy,Energy,2026-11,,-4.64815661,4.86688454,-7.59064051,14.82012409,1.94578902,"BEA Table 2.4.4U, line 371",
+Core excluding more items,core_ex_housing,Core PCE excluding housing,2026-11,,0.24424509,3.75532029,2.9442851,3.41367267,1.3275624,"Our calculation: Table 2.4.4U line 374 without line 153, by spending share",
+Core excluding more items,core_ex_health,Core PCE excluding health care,2026-11,,0.28409223,4.3292389,3.23674132,3.63723535,1.71325148,"Our calculation: Table 2.4.4U line 374 without line 172, by spending share",
+Core excluding more items,core_ex_both,Core PCE excluding housing and health care,2026-11,,0.29262332,4.56135986,3.27640209,3.70154801,1.25477027,"Our calculation: Table 2.4.4U line 374 without lines 153 and 172, by spending share",
+Core excluding more items,core_ex_housing_used,Core PCE excluding housing and used vehicles,2026-11,,0.27016785,3.93675327,3.03616654,3.53737543,1.37018017,"Our calculation: Table 2.4.4U line 374 without lines 153 and 12, by spending share",
+Median and trimmed mean,median,"Median PCE, all items",2026-11,,0.23936445,3.23125928,2.80706933,2.90579682,2.24085016,Our calculation from BEA PCE components (see Methods),
+Median and trimmed mean,trimmed,"Trimmed-mean PCE, all items",2026-11,,0.19389028,2.69654627,2.26215276,2.41897976,1.82545891,Our calculation from BEA PCE components (see Methods),
 Median and trimmed mean,dallas_trimmed,Trimmed-mean PCE (Dallas Fed),2026-10,,,,2.39,2.37,,Federal Reserve Bank of Dallas; shown as published,"Source: Federal Reserve Bank of Dallas, Trimmed Mean PCE Inflation Rate"
 Federal Reserve Banks,sf_cyclical,Cyclical core PCE (San Francisco Fed),2026-10,,,,,3.54,,Federal Reserve Bank of San Francisco; shown as published,Source: Federal Reserve Bank of San Francisco
 Federal Reserve Banks,sf_acyclical,Acyclical core PCE (San Francisco Fed),2026-10,,,,,3.18,,Federal Reserve Bank of San Francisco; shown as published,Source: Federal Reserve Bank of San Francisco
@@ -35,18 +35,18 @@ Federal Reserve Banks,sf_demand_core,Demand-driven core PCE inflation (San Franc
 Federal Reserve Banks,sf_ambiguous_core,Ambiguous core PCE inflation (San Francisco Fed),2026-10,,,,,0.91000003,,Federal Reserve Bank of San Francisco; shown as published,Source: Federal Reserve Bank of San Francisco
 Federal Reserve Banks,sf_ismi,Inflation Shock Momentum Index (San Francisco Fed),2026-10,,,,,-0.08473486,,Federal Reserve Bank of San Francisco; shown as published,Source: Federal Reserve Bank of San Francisco
 Federal Reserve Banks,ny_mct,Multivariate Core Trend inflation (New York Fed),2026-10,,,,,3.34,,Federal Reserve Bank of New York; shown as published,© 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.
-"Inflation breadth: core PCE, y/y",pce_ge3,Core PCE spending at or above 3%,2026-10,,,,,55.05724967,34.29198212,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: core PCE, y/y",pce_ge3_count,Core PCE categories at or above 3%,2026-10,,,,,51.07526882,24.97759857,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: core PCE, y/y",pce_ge4,Core PCE spending at or above 4%,2026-10,,,,,25.83201266,9.02316995,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: core PCE, y/y",pce_ge4_count,Core PCE categories at or above 4%,2026-10,,,,,31.72043011,12.86962366,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: core PCE, y/y",pce_lt0,Core PCE spending below 0%,2026-10,,,,,10.16681979,17.25534744,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: core PCE, y/y",pce_lt0_count,Core PCE categories below 0%,2026-10,,,,,16.12903226,28.51702509,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: all-items PCE, y/y",pce_all_ge3,All-items PCE spending at or above 3%,2026-10,,,,,55.1837163,32.05985457,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: all-items PCE, y/y",pce_all_ge3_count,All-items PCE categories at or above 3%,2026-10,,,,,50.46728972,23.4326324,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: all-items PCE, y/y",pce_all_ge4,All-items PCE spending at or above 4%,2026-10,,,,,28.65155736,9.42141813,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: all-items PCE, y/y",pce_all_ge4_count,All-items PCE categories at or above 4%,2026-10,,,,,32.71028037,12.46105919,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: all-items PCE, y/y",pce_all_lt0,All-items PCE spending below 0%,2026-10,,,,,10.30731751,19.72502848,Our calculation from BEA components (Inflation breadth page),
-"Inflation breadth: all-items PCE, y/y",pce_all_lt0_count,All-items PCE categories below 0%,2026-10,,,,,17.28971963,30.63668224,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: core PCE, y/y",pce_ge3,Core PCE spending at or above 3%,2026-11,,,,,59.6665907,34.29198212,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: core PCE, y/y",pce_ge3_count,Core PCE categories at or above 3%,2026-11,,,,,56.4516129,24.97759857,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: core PCE, y/y",pce_ge4,Core PCE spending at or above 4%,2026-11,,,,,31.0519332,9.02316995,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: core PCE, y/y",pce_ge4_count,Core PCE categories at or above 4%,2026-11,,,,,33.87096774,12.86962366,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: core PCE, y/y",pce_lt0,Core PCE spending below 0%,2026-11,,,,,10.05724948,17.25534744,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: core PCE, y/y",pce_lt0_count,Core PCE categories below 0%,2026-11,,,,,16.12903226,28.51702509,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: all-items PCE, y/y",pce_all_ge3,All-items PCE spending at or above 3%,2026-11,,,,,60.50906482,32.05985457,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: all-items PCE, y/y",pce_all_ge3_count,All-items PCE categories at or above 3%,2026-11,,,,,56.07476636,23.4326324,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: all-items PCE, y/y",pce_all_ge4,All-items PCE spending at or above 4%,2026-11,,,,,31.91051487,9.42141813,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: all-items PCE, y/y",pce_all_ge4_count,All-items PCE categories at or above 4%,2026-11,,,,,34.57943925,12.46105919,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: all-items PCE, y/y",pce_all_lt0,All-items PCE spending below 0%,2026-11,,,,,10.08104274,19.72502848,Our calculation from BEA components (Inflation breadth page),
+"Inflation breadth: all-items PCE, y/y",pce_all_lt0_count,All-items PCE categories below 0%,2026-11,,,,,16.35514019,30.63668224,Our calculation from BEA components (Inflation breadth page),
 Published by BLS,cpi,CPI,2026-11,,-0.08296886,3.72001591,1.93574663,3.67701051,1.91199513,"U.S. Bureau of Labor Statistics, series CUSR0000SA0 (m/m, 3m, 6m) and CUUR0000SA0 (y/y)",
 Published by BLS,cpi_core,Core CPI,2026-11,,0.24477788,3.56025472,2.76247392,2.88809866,2.09688,"U.S. Bureau of Labor Statistics, series CUSR0000SA0L1E (m/m, 3m, 6m) and CUUR0000SA0L1E (y/y)",
 Published by BLS,cpi_ex_shelter,CPI excluding shelter,2026-11,,-0.35067732,3.29247292,1.20025732,3.68084865,1.20187124,"U.S. Bureau of Labor Statistics, series CUSR0000SA0L2 (m/m, 3m, 6m) and CUUR0000SA0L2 (y/y)",
@@ -93,8 +93,8 @@ Producer prices (PPI),ppi_transport,Transportation and warehousing,2026-11,,0.28
 Producer prices (PPI),ppi_other_services,Other selected services,2026-11,,0.27570265,2.15857863,3.07680991,4.60876664,2.83170649,"U.S. Bureau of Labor Statistics, series PCUASTDSVASTDSV",
 Import prices,import_all,Import prices,2026-11,,0.7807417,11.91950575,5.65166141,9.70254958,0.37724052,"U.S. Bureau of Labor Statistics, series EIUIR",
 Import prices,import_ex_fuels,Import prices excluding fuels,2026-11,,0.8683068,8.13767722,6.30952173,6.81992337,-0.0526908,"U.S. Bureau of Labor Statistics, series EIUIREXFUELS",
-Broad price indexes (quarterly),gdp_price,GDP price index,Q3 2026,,,1.93570295,3.99636655,3.64777832,1.68148819,"U.S. Bureau of Economic Analysis, Table 1.1.4, line 1; quarterly: 3m ann. column is q/q ann., 6m ann. column two quarters annualized",
-Broad price indexes (quarterly),domestic_purchases,Gross domestic purchases price index,Q3 2026,,,2.68377436,4.11398761,3.70838369,1.52604698,"U.S. Bureau of Economic Analysis, Table 1.6.4, line 1; quarterly: 3m ann. column is q/q ann., 6m ann. column two quarters annualized",
+Broad price indexes (quarterly),gdp_price,GDP price index,Q3 2026,,,2.10613723,4.08327008,3.69107539,1.68148819,"U.S. Bureau of Economic Analysis, Table 1.1.4, line 1; quarterly: 3m ann. column is q/q ann., 6m ann. column two quarters annualized",
+Broad price indexes (quarterly),domestic_purchases,Gross domestic purchases price index,Q3 2026,,,2.83305678,4.18964096,3.74605616,1.52604698,"U.S. Bureau of Economic Analysis, Table 1.6.4, line 1; quarterly: 3m ann. column is q/q ann., 6m ann. column two quarters annualized",
 Households,ny_sce_1y,Expected inflation one year ahead (New York Fed),2026-11,,,,,3.48958707,,"Federal Reserve Bank of New York, Survey of Consumer Expectations; shown as published","Source: Survey of Consumer Expectations, © 2013-2026 Federal Reserve Bank of New York (FRBNY). The SCE data are available without charge at http://www.newyorkfed.org/microeconomics/sce and may be used subject to license terms posted there. FRBNY disclaims any responsibility or legal liability for this analysis and interpretation of Survey of Consumer Expectations data."
 Households,ny_sce_3y,Expected inflation three years ahead (New York Fed),2026-11,,,,,3.18780899,,"Federal Reserve Bank of New York, Survey of Consumer Expectations; shown as published","Source: Survey of Consumer Expectations, © 2013-2026 Federal Reserve Bank of New York (FRBNY). The SCE data are available without charge at http://www.newyorkfed.org/microeconomics/sce and may be used subject to license terms posted there. FRBNY disclaims any responsibility or legal liability for this analysis and interpretation of Survey of Consumer Expectations data."
 Households,ny_sce_5y,Expected inflation five years ahead (New York Fed),2026-11,,,,,3.0,,"Federal Reserve Bank of New York, Survey of Consumer Expectations; shown as published","Source: Survey of Consumer Expectations, © 2013-2026 Federal Reserve Bank of New York (FRBNY). The SCE data are available without charge at http://www.newyorkfed.org/microeconomics/sce and may be used subject to license terms posted there. FRBNY disclaims any responsibility or legal liability for this analysis and interpretation of Survey of Consumer Expectations data."
@@ -159,6 +159,6 @@ Models,dkw_5y,"Expected inflation, next 5 years (Fed Board TIPS model)",2026-11,
 Models,dkw_10y,"Expected inflation, next 10 years (Fed Board TIPS model)",2026-11,,,,,2.82909989,,"Federal Reserve Board, TIPS model (D'Amico, Kim and Wei); shown as published",Source: Board of Governors of the Federal Reserve System
 Models,cie_spf,"Common Inflation Expectations, forecasters’ scale (Fed Board)",2026-09,,,,,2.22,,"Federal Reserve Board, Index of Common Inflation Expectations; shown as published",Source: Board of Governors of the Federal Reserve System
 Models,cie_mich,"Common Inflation Expectations, households’ scale (Fed Board)",2026-09,,,,,3.13,,"Federal Reserve Board, Index of Common Inflation Expectations; shown as published",Source: Board of Governors of the Federal Reserve System
-Bond markets (Treasury yields),be5,5-year breakeven inflation (Treasury yields),2026-12,to date,,,,2.12066667,,U.S. Department of the Treasury; breakeven is our calculation,"Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation"
-Bond markets (Treasury yields),be10,10-year breakeven inflation (Treasury yields),2026-12,to date,,,,2.12133333,,U.S. Department of the Treasury; breakeven is our calculation,"Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation"
-Bond markets (Treasury yields),be5y5y,"5-year, 5-year forward breakeven (Treasury yields)",2026-12,to date,,,,2.12200385,,U.S. Department of the Treasury; forward rate is our calculation,"Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation"
+Bond markets (Treasury yields),be5,5-year breakeven inflation (Treasury yields),2026-12,to date,,,,2.123125,,U.S. Department of the Treasury; breakeven is our calculation,"Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation"
+Bond markets (Treasury yields),be10,10-year breakeven inflation (Treasury yields),2026-12,to date,,,,2.12375,,U.S. Department of the Treasury; breakeven is our calculation,"Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation"
+Bond markets (Treasury yields),be5y5y,"5-year, 5-year forward breakeven (Treasury yields)",2026-12,to date,,,,2.12437861,,U.S. Department of the Treasury; forward rate is our calculation,"Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation"

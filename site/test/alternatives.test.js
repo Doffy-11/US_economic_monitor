@@ -4,7 +4,7 @@ import test from "node:test";
 import { measures } from "../src/lib/measures-data.js";
 import { readJson } from "../src/lib/data.js";
 import * as alt from "../src/lib/alternatives-view.js";
-import { rateOf } from "../src/lib/format.js";
+import { rateOf, shift } from "../src/lib/format.js";
 
 const { file: data, held } = measures();
 const customData = readJson("pce_custom.json");
@@ -133,7 +133,7 @@ test("shares, quarterly series and unreleased months say why a value is missing"
   assert.equal(gdp.frequency, "quarterly");
   assert.equal(alt.reason(gdp, "2026-09", "mm", {}, name), "quarterly series: no m/m");
   assert.equal(alt.reason(gdp, "2026-08", "yy", {}, name), "quarterly series: values at quarter ends");
-  assert.equal(alt.reason(row("core"), "2026-11", "yy", {}, name), "not yet released");
+  assert.equal(alt.reason(row("core"), shift(row("core").as_of, 1), "yy", {}, name), "not yet released");
   // CPI y/y for Oct 2026 needs Oct 2025, never published
   assert.equal(alt.reason(row("cpi"), "2026-10", "yy", { cpi: { "2025-10": "x" } }, (m) => ({ "2025-10": "Oct 2025" })[m] ?? m), "needs Oct 2025, not published");
   const i = altHistory.months.indexOf("2026-10");

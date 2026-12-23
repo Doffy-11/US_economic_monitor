@@ -68,7 +68,7 @@ function draw(span) {
     extra: own || !line ? null : { name: `Sum of the parts minus ${state.scope}`, of: (r) => r.gap },
     csv: { name: `${file_}-${span.from}-to-${span.to}`, unit: own ? `${label}, %` : `contribution to ${label}, pp`, source },
   });
-  const note = [view.gapText(shown, state), view.startText(shown, all, state)].filter(Boolean).join(" ");
+  const note = [view.gapText(shown, state), view.startText(shown, all, state), view.endText(all, state, page.published)].filter(Boolean).join(" ");
   byId("parts-gap").hidden = !note;
   byId("parts-gap").textContent = note;
 }

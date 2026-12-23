@@ -5,6 +5,7 @@ import test from "node:test";
 
 import * as alt from "../src/lib/alternatives-view.js";
 import { readJson } from "../src/lib/data.js";
+import { shift, shortMonth } from "../src/lib/format.js";
 import { measures } from "../src/lib/measures-data.js";
 
 const { file: data, held } = measures();
@@ -18,7 +19,9 @@ test("a value names its month, or its quarter; no value is a dash, with the row'
   assert.deepEqual(alt.dated(at("cpi", "2026-11"), "2026-11"), { month: "2026-11", text: "Nov 26", status: "", latest: "" });
   assert.deepEqual(alt.dated(at("gdp_price", "2026-09"), "2026-09"), { month: "Q3 2026", text: "Q3 2026", status: "", latest: "" });
   assert.deepEqual(alt.dated(at("gdp_price", "2026-11"), "2026-11"), { month: null, text: "–", status: "", latest: "latest Q3 2026" });
-  assert.deepEqual(alt.dated(at("core", "2026-11"), "2026-11"), { month: null, text: "–", status: "", latest: "latest Oct 26" });
+  // the month after the latest PCE: a dash that names the latest
+  const pce = latest("core").as_of;
+  assert.deepEqual(alt.dated(at("core", shift(pce, 1)), shift(pce, 1)), { month: null, text: "–", status: "", latest: `latest ${shortMonth(pce)}` });
   // a month never published, or before the series starts, is no reason to name a later one
   for (const [id, m] of [["cpi", "2025-10"], ["core", "1950-01"], ["gdp_price", "2026-08"]]) assert.deepEqual(alt.dated(at(id, m), m), { month: null, text: "–", status: "", latest: "" }, id);
   assert.equal(alt.dated(latest("gdp_price")).text, "Q3 2026");
@@ -53,8 +56,10 @@ test("Rates as a file: no quarter where there is no quarterly value, a status, a
   const line = (name) => t.rows.find((r) => r[1] === latest(name).name);
   assert.equal(line("gdp_price")[col(t, "month")], null);
   assert.equal(line("gdp_price")[col(t, "latest month")], "Q3 2026");
-  assert.equal(line("core")[col(t, "month")], null);
-  assert.equal(line("core")[col(t, "latest month")], "2026-10");
+  const pce = latest("core").as_of;
+  assert.deepEqual([line("core")[col(t, "month")], line("core")[col(t, "latest month")]], pce < "2026-11" ? [null, pce] : ["2026-11", null]);
+  const ahead = alt.table(data, alt.atMonth(data, history, shift(pce, 1)), { month: shift(pce, 1) }).rows.find((r) => r[1] === latest("core").name);
+  assert.deepEqual([ahead[col(t, "month")], ahead[col(t, "latest month")]], [null, pce]);
   assert.equal(line("cpi")[col(t, "month")], "2026-11");
   assert.equal(line("cpi")[col(t, "latest month")], null);
   const now = alt.table(data, all, {});

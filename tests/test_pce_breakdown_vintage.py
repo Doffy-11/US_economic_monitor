@@ -69,3 +69,15 @@ def test_adding_the_parts_back(rows):
         share = rows[parent]["contribution"]["yy"] / rows[parent]["latest"]["yy"]
         readded = sum(rows[p]["contribution"]["yy"] for p in parts) / share
         assert readded == pytest.approx(rows[parent]["latest"]["yy"], abs=gap), parent
+
+
+def test_a_change_worked_out_by_hand(rows):
+    # November 2025 to October 2026, y/y contributions, from BEA's raw tables (docs/METHODS.md)
+    hand = {73: -0.002, 371: 0.659, 375: 0.218, 153: 0, "xh": 0.269, 1: 1.134}
+
+    def contribution(row, month, start):
+        return row["share_history"][start] * row["history"]["yy"][month] / 100
+
+    for node, value in hand.items():
+        moved = contribution(rows[node], "2026-10", "2025-10") - contribution(rows[node], "2025-11", "2024-11")
+        assert moved == pytest.approx(value, abs=0.0006), node

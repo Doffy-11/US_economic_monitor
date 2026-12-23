@@ -3,6 +3,7 @@ import test from "node:test";
 
 import * as breadth from "../src/lib/breadth.js";
 import { readJson } from "../src/lib/data.js";
+import { longMonth } from "../src/lib/format.js";
 import * as path from "../src/lib/path.js";
 
 test("breadth facts and counts", () => {
@@ -10,7 +11,7 @@ test("breadth facts and counts", () => {
   // core and core excluding shelter for the Inflation breadth page, all items for Compare inflation measures
   assert.equal(Object.keys(file.measures).length, 6);
   assert.equal(breadth.name(file.measures.pce_all), "All-items PCE");
-  assert.match(breadth.facts(file), /^Core CPI, November 2026, share of core spending with 12-month change \(y\/y\) at or above 3%, \d+%; at or above 5%, \d+%; at or above 7%, \d+%\. Core PCE, October 2026, share of core spending with y\/y at or above/);
+  assert.match(breadth.facts(file), new RegExp(`^Core CPI, ${longMonth(file.measures.cpi_core.as_of)}, share of core spending with 12-month change \\(y/y\\) at or above 3%, \\d+%; at or above 5%, \\d+%; at or above 7%, \\d+%\\. Core PCE, ${longMonth(file.measures.pce_core.as_of)}, share of core spending with y/y at or above`));
   assert.equal(breadth.titles(file.thresholds).above, "Share of core spending with y/y inflation at or above 3%, 5% and 7%");
   for (const m of Object.values(file.measures)) {
     assert.match(breadth.counts(m, "buckets"), new RegExp(`^${breadth.name(m)}: ${m.listed} categories; ${m.with_year} used in`));
@@ -41,7 +42,7 @@ test("breadth facts and counts", () => {
 
 test("path facts and the negative-pace note", () => {
   const file = readJson("path.json");
-  assert.match(path.facts(file), /^Core CPI, November 2026: 12-month change \(y\/y\) 2\.9%; average change from the previous month, seasonally adjusted, not annualized \(m\/m\) over the latest 3 months 0\.29%; constant m\/m pace for a y\/y of 2% 3 months ahead −0\.05%, 6 months ahead 0\.10% and 9 months ahead 0\.12%\. Core PCE, October 2026: y\/y /);
+  assert.match(path.facts(file), new RegExp(`^Core CPI, ${longMonth(file.measures.cpi_core.as_of)}: 12-month change \\(y/y\\) \\d\\.\\d%; average change from the previous month, seasonally adjusted, not annualized \\(m/m\\) over the latest 3 months −?\\d\\.\\d\\d%; constant m/m pace for a y/y of 2% 3 months ahead −?\\d\\.\\d\\d%, 6 months ahead −?\\d\\.\\d\\d% and 9 months ahead −?\\d\\.\\d\\d%\\. Core PCE, ${longMonth(file.measures.pce_core.as_of)}: y/y `));
   assert.equal(path.negativeNote(file), "A negative pace means prices would have to fall every month until the target month.");
   assert.equal(path.negativeNote({ measures: { x: { required: [["2027-02", 3, 0.1, 1.2]] } } }), "");
   assert.equal(file.label, "Arithmetic scenarios, not forecasts");

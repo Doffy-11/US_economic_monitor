@@ -6,7 +6,7 @@ import test from "node:test";
 import { payload } from "../src/lib/breakdown-data.js";
 import * as view from "../src/lib/breakdown-view.js";
 import { readJson } from "../src/lib/data.js";
-import { shift } from "../src/lib/format.js";
+import { month, rate, shift, signed } from "../src/lib/format.js";
 
 const RATES = Object.keys(view.RATES);
 const sets = Object.fromEntries(["pce", "cpi"].map((index) => {
@@ -46,12 +46,16 @@ test("Change from the previous month is the pipeline's own change from last mont
 
 test("the line above the table and the gap come from unrounded values", () => {
   const { pce } = sets;
-  const idx = compare(pce, "2025-11", "2026-10");
-  assert.equal(view.changeLine(idx, base, { from: "2025-11", to: "2026-10" }), "PCE y/y: 2.7% in Nov 2025, 3.8% in Oct 2026.");
-  // worked out by hand from BEA's raw tables, not with this code (docs/METHODS.md)
-  const hand = { 73: -0.002, 371: 0.659, 375: 0.218, 153: 0, xh: 0.269, 1: 1.134 };
-  for (const [id, v] of Object.entries(hand)) assert.ok(Math.abs(idx.byId.get(id).diff.yy - v) < 0.0006, `${id}: ${idx.byId.get(id).diff.yy}`);
-  assert.match(view.changeGapText(idx, base, view.visible(pce.data, idx, base, view.defaultOpen(idx, "1"))), /add up to \+1\.14 pp, against \+1\.13 for PCE: a gap of \+0\.01 pp\./);
+  const to = pce.data.as_of;
+  const from = shift(to, -11);
+  const idx = compare(pce, from, to);
+  const [was, now] = [from, to].map((m) => pce.history.rows["1"].yy[pce.history.months.indexOf(m)]);
+  assert.equal(view.changeLine(idx, base, { from, to }), `PCE y/y: ${rate(was, 1)}% in ${month(from)}, ${rate(now, 1)}% in ${month(to)}.`);
+  // a change worked out by hand from BEA's raw tables is in tests/test_pce_breakdown_vintage.py
+  const sum = ["73", "371", "374"].reduce((a, id) => a + idx.byId.get(id).diff.yy, 0);
+  const total = idx.byId.get("1").diff.yy;
+  const text = view.changeGapText(idx, base, view.visible(pce.data, idx, base, view.defaultOpen(idx, "1")));
+  assert.ok(text.includes(`add up to ${signed(sum, 2)} pp, against ${signed(total, 2)} for PCE: a gap of ${Math.abs(sum - total) < 0.005 ? "less than 0.01" : signed(sum - total, 2)} pp.`), text);
 });
 
 test("every level adds up within the gap stated, at every rate, for both indexes", () => {
