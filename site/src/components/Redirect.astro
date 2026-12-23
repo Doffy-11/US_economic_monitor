@@ -1,6 +1,8 @@
 ---
 // A page that moved: old links keep their settings and anchor.
-const { to, label } = Astro.props;
+import { TOPICS, nameOf } from "../lib/topics.js";
+const { to } = Astro.props;
+const label = nameOf(TOPICS.find((t) => t.path === to).id);
 const target = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${to}`;
 ---
 <!doctype html>

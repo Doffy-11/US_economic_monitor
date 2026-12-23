@@ -10,7 +10,7 @@ domain:
 # quiet launch, while the site is reviewed online; set to false to let it be indexed.
 noindex: true
 goal_percent: 2                 # Federal Reserve goal, defined for headline PCE inflation
-# By month colors (PCE breakdown, All measures): three shades of orange for rates above each of
+# By month colors (PCE breakdown, Compare inflation measures): three shades of orange for rates above each of
 # these yearly rates; for m/m, above the monthly pace that compounds to each
 shade_percent: [2, 3, 5]
 moved:
@@ -19,7 +19,7 @@ moved:
 breadth:
   above_percent: [3, 5, 7]      # share of core spending with 12-month inflation above each of these
   custom_percent: [1, 10, 0.5]   # a reader's own threshold: from, to and step, precomputed
-  # Shown on All measures: share of core categories with y/y at or above these, or below zero
+  # Shown on Compare inflation measures: share of core categories with y/y at or above these, or below zero
   measures: {at_or_above: [3, 4], below: [0]}
   move_note_points: 10          # a move larger than this, month to month, gets a note naming its cause
 path:

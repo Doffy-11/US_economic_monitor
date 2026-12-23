@@ -1,4 +1,4 @@
-"""Chart builder: the exported indexes are the published ones, and reproduce every exported rate."""
+"""Build a chart: the exported indexes are the published ones, and reproduce every exported rate."""
 
 import json
 

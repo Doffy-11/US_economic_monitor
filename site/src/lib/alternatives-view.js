@@ -127,7 +127,7 @@ export function reason(row, month, key, unpublished, name, first = null) {
 export function table(data, shown, meta = {}) {
   const avg = meta.avg ? [`average y/y ${data.average_years.join("-")}`] : [];
   return {
-    name: `all-measures-${meta.month ?? "latest"}`,
+    name: `inflation-measures-${meta.month ?? "latest"}`,
     // third-party rows carry their publisher's credit; they are not under our CC BY license
     columns: ["group", "measure", "explanation", ...Object.values(RATES), ...avg, "month", "source", "release", "units", "credit (third-party data, not under our CC BY license)"],
     // each row's own month when showing the latest; the release date of its index where known
@@ -142,7 +142,7 @@ export function table(data, shown, meta = {}) {
 /** "Download this view" for By month: one row per measure, one column per month. */
 export function monthsTable(shown, key, months, values, meta = {}) {
   return {
-    name: `all-measures-${key}-${months[0]}-to-${months.at(-1)}`,
+    name: `inflation-measures-${key}-${months[0]}-to-${months.at(-1)}`,
     columns: ["group", "measure", ...months.map((m) => `${MONTH_RATES[key]} ${m}`), "source", "release", "credit (third-party data, not under our CC BY license)"],
     rows: shown.map((r) => [r.groupLabel, r.name, ...values(r.id), r.source, meta.release ?? "", r.credit ?? ""]),
   };
@@ -220,7 +220,7 @@ export const lastCoreMonth = (data) => rows(data).filter((r) => ["pce", "cpi"].i
 export function origin(row, publishers = {}) {
   const src = row.source ?? "";
   if (row.publisher) {
-    if (/breakeven is our calculation/i.test(src)) return { text: "Our calculation, from U.S. Department of the Treasury yields", anchor: "federal-reserve-bank-and-treasury-series" };
+    if (/(breakeven|forward rate) is our calculation/i.test(src)) return { text: "Our calculation, from U.S. Department of the Treasury yields", anchor: "federal-reserve-bank-and-treasury-series" };
     return { text: `Published by the ${publishers[row.publisher] ?? src.split(";")[0]}`.replace("the the ", "the "), anchor: "federal-reserve-bank-and-treasury-series" };
   }
   if (/^Our calculation/i.test(src)) return { text: "Our calculation", anchor: "our-calculations-page-by-page" };

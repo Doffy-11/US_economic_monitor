@@ -47,15 +47,15 @@ has no q/q ann. for 2025Q4 or 2026Q1.
 The 2015–2019 average once shown beside each measure was removed in December 2026: the page
 compares rates with the 2% reference line only, so that no past period reads as a norm.
 
-## Chart builder
+## Build a chart
 
 `pipeline/measures/chart_series.py` exports, for each series with a published price index, the
 index as published, its quarterly averages, q/q ann. and quarterly y/y (`chart_series.json`).
-Monthly rates are those already exported for All measures and the Breakdown. In the browser,
+Monthly rates are those already exported for Compare inflation measures and Inflation by category. In the browser,
 an index is the published one divided by its value in the chosen month, times 100. Medians,
 trimmed means and measures that leave items out have no published index, so none is offered.
 Federal Reserve Bank series are never averaged, annualized or indexed. Added in December 2026,
-when the Chart builder replaced Inflation rates; no existing rate changed.
+when Build a chart replaced Inflation rates; no existing rate changed.
 
 ## Contributions and what is unusual
 
@@ -194,7 +194,7 @@ Arithmetic scenarios, not forecasts.
   last 24 months and by 1.5 points in 2022, when energy prices moved most. The check allows 0.75
   points over the last 24 months.
 
-## Breakdown: PCE
+## Inflation by category: PCE
 
 Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), 334 rows,
 222 at the lowest level (`pce_breakdown` in `config/categories.yaml`).
@@ -220,7 +220,7 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
 - **Change from last month.** This month's contribution minus last month's, at the same rate
   (each with its own start-of-window share).
 - **2% reference.** A thin line at 2% (`goal_percent` in `config/page.yaml`) on the panel's
-  time series and on All measures. On m/m it is drawn at the monthly pace
+  time series and on Compare inflation measures. On m/m it is drawn at the monthly pace
   that compounds to 2% a year, (1.02)^(1/12) − 1, about 0.17%, and labeled "2% a year". The
   Fed's 2% target is for total PCE over 12 months, not for each category: the page says the
   line is a reference.
@@ -228,7 +228,7 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   (`shade_percent` in `config/page.yaml`; on m/m, the monthly paces that compound to each,
   exported as `shades`); light blue when prices fell (rate below zero); no color from 0 to 2%.
   Each cell is compared as displayed. Changed in December 2026 from one shade (above 2%), so
-  that faster rates stand out; the same on All measures.
+  that faster rates stand out; the same on Compare inflation measures.
 - **Category panel.** Every month of the row at the table's rate, with the 2% reference.
 - **Any month.** The table can show any past month. The page rebuilds it from the history file
   (each row's rates and share of PCE spending by month, six decimals): rate, share at the start
@@ -241,7 +241,7 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   it. Reason: a single 2% reference is simpler to read and does not suggest that each category
   has its own target.
 - **Core services excluding housing.** The rate shown is BEA's published index for PCE
-  services excluding energy and housing (Table 2.8.4), as on All measures. Its contribution is
+  services excluding energy and housing (Table 2.8.4), as on Compare inflation measures. Its contribution is
   our calculation: core services' change (line 376) with housing (153) taken out by spending
   share at the start of the window, (change of 376 − s × change of 153) / (1 − s), times its
   share, so that the parts of core still add up. For this row only, share times the rate shown
@@ -306,18 +306,18 @@ Every CPI item BLS publishes for the U.S. city average, nested as in BLS's own d
   at m/m it is larger, as BLS adjusts all items from its adjusted parts. The run stops above 0.03
   point at m/m or 0.005 at y/y over the last 24 months.
 
-## Goods, housing and services
+## Inflation by goods, housing and services
 
 What core goods, housing (shelter in the CPI) and core services excluding housing each add to core
 inflation, every month, at y/y or 3m ann. (`pipeline/measures/core_parts.py`). Written before the
 code, December 2026.
 
 - **PCE.** The part's share of core PCE spending at the start of the window times its rate, the
-  arithmetic of the PCE table on Breakdown with core instead of total PCE as the whole. Core services
+  arithmetic of the PCE table on Inflation by category with core instead of total PCE as the whole. Core services
   excluding housing uses our own rate for its contribution and BEA's published rate as its rate.
 - **CPI.** The arithmetic of the CPI breakdown with core CPI as the whole: each month's change at
   that month's weight in core. Core services excluding shelter is core services minus shelter;
-  its own rate is our derived one, as on All measures.
+  its own rate is our derived one, as on Compare inflation measures.
 - **The gap.** The sum of the three contributions minus the published core rate, given on the page
   for the latest month and as the largest over the months shown. It comes from BEA's chained
   indexes for PCE, and at 3m ann. from adding up annualized rates; for the CPI, from BLS
@@ -325,7 +325,7 @@ code, December 2026.
   `config/sources.yaml` (`core_parts`).
 - A month whose window starts or ends in a month never published has no bar.
 
-## All measures
+## Compare inflation measures
 
 The table shows any month (from the measures' monthly history) or a run of up to twelve months
 at y/y or m/m. By month ends by default at the latest month with CPI or PCE data; a market series
@@ -349,11 +349,11 @@ expectations), each from its original source and listed with it in `config/categ
   food, energy, shelter, rent, owners' equivalent rent; core services excluding shelter
   (derived, see Underlying gauges); our median and 16% trimmed mean (Cleveland Fed method).
   m/m, 3m ann. and 6m ann. use the seasonally adjusted index, y/y the unadjusted one.
-- **How widespread:** for core and for all items, PCE and CPI, the share of spending (or of
+- **Inflation breadth:** for core and for all items, PCE and CPI, the share of spending (or of
   categories, each counted once) with y/y at or above 3% and 4%, and below 0%. All items adds food
   and energy to the core categories: for PCE the lowest lines of Table 2.4.4U for food and drink
   at home and energy; for CPI the food and energy expenditure classes of our median CPI (`breadth.measures` in
-  `config/page.yaml`; "at or above" includes the threshold, on this page and on How widespread
+  `config/page.yaml`; "at or above" includes the threshold, on this page and on Inflation breadth
   alike). Shares have no m/m, 3m or 6m.
 - **Producer and import prices:** BLS PPI final demand and final demand less foods, energy and
   trade services (seasonally adjusted for the short rates); the PPI industry indexes for selected
@@ -385,7 +385,7 @@ rates):
   cuts are the Dallas Fed's published method. Our own calculation, not the Dallas Fed's series,
   which is shown beside it, credited to the Bank. Monthly values, compounded over 3, 6 and 12
   months.
-- **Make your own** (in the page): the same arithmetic on every line of the PCE table on Breakdown. It
+- **Make your own** (in the page): the same arithmetic on every line of the PCE table on Inflation by category. It
   starts from published PCE, or from PCE excluding food, excluding energy or core PCE when food,
   energy or both are left out, so that leaving nothing out gives published PCE and leaving out
   food and energy gives published core PCE exactly. "Less:" lines enter with a negative share.
@@ -394,7 +394,7 @@ rates):
   The page's tests compare it with the pipeline for core excluding housing, health care and
   both, and for the published starting points.
 
-## All measures: how the table is built
+## Compare inflation measures: how the table is built
 
 - Rates come from BEA's and BLS's price indexes; m/m and y/y are not annualized. Each index's m/m,
   3m ann. and 6m ann. use its seasonally adjusted index where one exists, and y/y the unadjusted
@@ -404,8 +404,8 @@ rates):
   quarters; they have no m/m. The cells and the CSV say so.
 - Measures that leave lines out take them out of the published total by their share of its
   spending at the start of each window, so they do not match a chained index exactly.
-- "How widespread" rows are shares, in percent, of spending or of categories with y/y at or above
-  a threshold, or below zero (see "How widespread").
+- "Inflation breadth" rows are shares, in percent, of spending or of categories with y/y at or above
+  a threshold, or below zero (see "Inflation breadth").
 - CPI services excluding shelter is derived, as BLS publishes no such index. The median and 16%
   trimmed-mean CPI follow the Cleveland Fed's method; the PCE median and trimmed mean cover all of
   PCE and follow the Dallas Fed's method (above). All four are our calculation.
@@ -417,7 +417,11 @@ rates):
 
 ## Federal Reserve Bank and Treasury series
 
-Shown on All measures, Supply and demand, Expectations and in the Chart builder under each publisher's terms (`config/sources.yaml`, `licences`), with the
+Inflation by supply and demand gives the largest gap, in any month, between the sum of the San
+Francisco Fed's three parts and BEA's y/y, rounded up to 0.1 point (`lib/supply-view.js`; added
+in December 2026 so that the page can say how closely the parts add up).
+
+Shown on Compare inflation measures, Inflation by supply and demand, Inflation expectations and in Build a chart under each publisher's terms (`config/sources.yaml`, `licences`), with the
 credit those terms ask for, and outside this site's CC BY license. Each file is fetched from the
 publisher's own site, never from FRED, kept as received in `data/raw/<source>/<date>/`, and read
 by `pipeline/fetch/external.py`:

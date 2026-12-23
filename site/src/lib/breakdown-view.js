@@ -1,4 +1,4 @@
-// Breakdown page, PCE and CPI: which rows show, in what order, and the text around the table.
+// Inflation by category, PCE and CPI: which rows show, in what order, and the text around the table.
 // Pure functions of pce_breakdown.json or cpi_breakdown.json and the settings. The browser computes no new numbers:
 // every value shown comes from the pipeline (AGENTS.md rule 9).
 import { list, month as monthName, rate, shift, signed } from "./format.js";
@@ -221,7 +221,7 @@ export function table(data, rows, s, meta = {}) {
   const ix = INDEXES[data.index ?? "pce"];
   const source = ix.source(data);
   return {
-    name: `${ix.label}-breakdown-${s.from}-${s.rate}-${s.bar}-${s.layout}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    name: `${ix.label}-by-category-${s.from}-${s.rate}-${s.bar}-${s.layout}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     columns: ["row", ix.agency === "BEA" ? "BEA line" : "BLS item", "category", "level", `${ix.agency === "BEA" ? "share of PCE" : "relative importance"} at start of ${RATES[s.rate]} window, %`, `${RATES[s.rate]}`, `${BARS[s.bar]}, pp`, "month", "source", "release"],
     rows: rows.map(({ row, level }) => [row.id, row.line ?? (ix.agency === "BLS" ? row.id : ""), row.name, level, shareValue(row, s), rateValue(row, s), barValue(row, s),
       meta.month ?? data.as_of, source, meta.release ?? ""]),
@@ -338,7 +338,7 @@ export function monthsTable(data, rows, s, shown, values, meta = {}) {
   const ix = INDEXES[data.index ?? "pce"];
   const source = ix.source(data);
   return {
-    name: `${ix.label}-breakdown-${s.from}-${s.rate}-${shown[0]}-to-${shown.at(-1)}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    name: `${ix.label}-by-category-${s.from}-${s.rate}-${shown[0]}-to-${shown.at(-1)}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     columns: ["row", ix.agency === "BEA" ? "BEA line" : "BLS item", "category", "level", ...shown.map((m) => `${RATES[s.rate]} ${m}`), "source", "release"],
     rows: rows.map(({ row, level }) => [row.id, row.line ?? (ix.agency === "BLS" ? row.id : ""), row.name, level, ...values(row.id), source, meta.release ?? ""]),
   };

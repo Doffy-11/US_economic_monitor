@@ -7,21 +7,21 @@ import { readJson } from "../lib/data.js";
 import { day, month, points, rate, rateOf, shortMonth } from "../lib/format.js";
 import { LABELS, short } from "../lib/labels.js";
 import * as overview from "../lib/overview.js";
-import { TOPICS, groups } from "../lib/topics.js";
+import { TOPICS, groups, nameOf } from "../lib/topics.js";
 
 const breadthAt = readJson("breadth.json").thresholds.map((v) => `${v}%`).join(", ").replace(/, (?=[^,]*$)/, " or ");
 
-// What a reader can find out on each page, under the questions of the menu.
-const ANSWERS = {
-  builder: "How any measures or categories compare, on one chart, over any dates",
-  alternatives: "What every measure of inflation shows, from core and median to the Fed's own, by month",
-  breakdown: "How fast each category's prices rise, its weight, and what it adds to inflation",
-  parts: "How much of core inflation comes from goods, from housing and from other services",
-  moved: "Which items made this month's change larger or smaller than usual",
-  breadth: `How much of spending has prices rising at least ${breadthAt} a year`,
-  supply: "How much of PCE inflation the San Francisco Fed links to supply and to demand",
-  expect: "What households, firms and bond markets expect inflation to be",
-  path: "Which monthly pace would bring core inflation to 2%, and where other paces lead",
+// What each page shows, in one line, under the groups of the menu.
+const SHOWS = {
+  alternatives: "Every measure of inflation, from core and median to the Fed's own, in one table by month",
+  builder: "Any measures or categories together on one chart, over any dates",
+  breakdown: "PCE or CPI split into categories: each one's inflation, weight and contribution",
+  parts: "Core PCE or core CPI split into goods, housing and other services",
+  supply: "PCE split by the San Francisco Fed into supply-driven, demand-driven and ambiguous parts",
+  moved: "Each item's contribution this month, against its own prior 12 months",
+  breadth: `The share of core spending with prices up at least ${breadthAt} over 12 months`,
+  expect: "What households, firms and bond markets expect, in three charts",
+  path: "The monthly pace that would bring core inflation to 2%, as arithmetic scenarios",
   notes: "The author's note on each CPI and PCE release",
   methods: "How each number is built, and what m/m, 3m ann., 6m ann. and y/y mean",
 };
@@ -29,7 +29,7 @@ const ANSWERS = {
 const release = readJson("release.json");
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const builder = TOPICS.find((t) => t.id === "builder");
-// each index opens the Chart builder with that index
+// each index opens Build a chart with that index
 const SERIES = { pce_core: "core", pce_headline: "pce", cpi_core: "cpi_core", cpi_headline: "cpi" };
 const rows = overview.rows(readJson("rates.json"));
 const keys = overview.columns();
@@ -39,10 +39,10 @@ const series = overview.pceYears(rates, 200);
 const movedPage = TOPICS.find((t) => t.id === "moved");
 const next = release.next;
 ---
-<Page topic="overview" title="Overview">
+<Page topic="overview">
   <section id="overview" class="topic-page">
-    <h2>Overview</h2>
-    <p class="tagline">US consumer price inflation after every CPI and PCE release, from BLS and BEA data, with Federal Reserve Bank and Treasury series on All measures, Supply and demand, and Expectations.</p>
+    <h2>{nameOf("overview")}</h2>
+    <p class="tagline">US consumer price inflation after every CPI and PCE release, from BLS and BEA data, with Federal Reserve Bank and Treasury series on {nameOf("alternatives")}, {nameOf("supply")}, and {nameOf("expect")}.</p>
     <h3 class="section-title">Latest rates</h3>
     <div class="table-panel">
       <div class="scroll">
@@ -62,7 +62,7 @@ const next = release.next;
         </table>
       </div>
     </div>
-    <p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens the Chart builder.</p>
+    <p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens in {nameOf("builder")}.</p>
 
     <div class="overview-grid">
       <div class="chart-panel overview-chart">
@@ -70,7 +70,7 @@ const next = release.next;
         <h3>Core and headline PCE, y/y</h3>
         <p class="subtitle">Percent, monthly, <span id="overview-span"></span>; the gray line is {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
         <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
-        <p class="more"><a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in the Chart builder</a></p>
+        <p class="more"><a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in {nameOf("builder")}</a></p>
       </div>
 
       <div class="overview-side">
@@ -98,7 +98,7 @@ const next = release.next;
         <div>
           <h4>{g.group}</h4>
           <ul class="page-links">
-            {g.items.map((t) => <li><a href={`${base}${t.path}`}>{t.label}</a><span>{ANSWERS[t.id]}</span></li>)}
+            {g.items.map((t) => <li><a href={`${base}${t.path}`}>{nameOf(t.id)}</a><span>{SHOWS[t.id]}</span></li>)}
           </ul>
         </div>
       ))}

@@ -1,4 +1,4 @@
-// Breakdown, CPI: the numbers on the page are the pipeline's, and every dash has a reason.
+// Inflation by category, CPI: the numbers on the page are the pipeline's, and every dash has a reason.
 import assert from "node:assert/strict";
 import test from "node:test";
 

@@ -1,4 +1,4 @@
-"""Bank and Treasury series for All measures, with the last good data kept for any source that
+"""Bank and Treasury series for Compare inflation measures, with the last good data kept for any source that
 fails (docs/METHODS.md, "Federal Reserve Bank and Treasury series").
 
 collect() parses each source's latest files. A source that cannot be read keeps the series of

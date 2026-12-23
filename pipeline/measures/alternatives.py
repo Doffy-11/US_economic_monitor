@@ -1,4 +1,4 @@
-"""All measures of inflation (docs/METHODS.md, "All measures").
+"""All measures of inflation (docs/METHODS.md, "Compare inflation measures").
 
 Each measure is a BEA line, a line with others taken out by spending share, or our median and
 trimmed mean. For each: m/m, 3m ann., 6m ann. and y/y every month.
@@ -152,9 +152,10 @@ def _source(row: dict) -> str:
     if "bea_q" in row:
         return f"U.S. Bureau of Economic Analysis, Table {row['bea_q']['table'][1]}.{int(row['bea_q']['table'][2:4])}.{int(row['bea_q']['table'][4:])}, line {row['bea_q']['line']}"
     if "external" in row:
-        return f"{row.get('publisher_name', 'Published by its source')}; shown as published"
+        name = row.get("publisher_name", "Published by its source")
+        return name if name.endswith("is our calculation") else f"{name}; shown as published"
     if "breadth" in row:
-        return f"Our calculation from {'BLS' if row['breadth']['family'] == 'cpi' else 'BEA'} components (How widespread page)"
+        return f"Our calculation from {'BLS' if row['breadth']['family'] == 'cpi' else 'BEA'} components (Inflation breadth page)"
     agency = "BLS CPI" if row.get("trimmed", "").startswith("cpi") else "BEA PCE"
     return f"Our calculation from {agency} components (see Methods)"
 

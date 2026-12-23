@@ -1,4 +1,4 @@
-// All measures, in a real browser: the two heading levels open and close by mouse and keyboard,
+// Compare inflation measures, in a real browser: the two heading levels open and close by mouse and keyboard,
 // keep focus, keep a closed main group's subheadings, and travel in the address ("Copy link").
 // Needs a running preview (npx astro preview) and Chrome; run with `npm run test:browser`.
 // CHROME sets Chrome's path; BASE the preview address.

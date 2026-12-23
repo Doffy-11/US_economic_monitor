@@ -1,5 +1,6 @@
 ---
 // What moved this month: one chart of contributions; month, sort and group in the settings toolbar.
+import { nameOf } from "../lib/topics.js";
 import { points } from "../lib/format.js";
 import * as text from "../lib/moved.js";
 import { readJson } from "../lib/data.js";
@@ -19,7 +20,7 @@ import Method from "./Method.astro";
 import { catalogIds } from "../lib/builder-data.js";
 ---
 <section id="moved" class="topic-page">
-  <h2>What moved this month</h2>
+  <h2>{nameOf("moved")}</h2>
   <p class="intro">This page splits the monthly change in prices into the contributions of each group and component, and sets each one against its own range over the prior 12 months. Use it to see which items drove the month’s change and which were out of line with their recent past.</p>
   <MyRead section="moved" release={release} />
 
@@ -32,6 +33,7 @@ import { catalogIds } from "../lib/builder-data.js";
       <label class="tool"><span class="tool-name">Month</span><select id="moved-month"></select></label>
       <label class="tool" data-setting="group" slot="more"><span class="tool-name">Group</span><select id="moved-group" name="group"></select></label>
     </Toolbar>
+    <p class="finder-note" id="moved-message" role="status"></p>
     <figure class="main-figure">
       <h3 id="moved-title">{text.componentTitle(start)}</h3>
       <p class="subtitle"><span id="moved-subtitle">{text.subtitle(start)}</span><span class="readout" id="moved-readout" data-rest={rest}>{rest}</span></p>

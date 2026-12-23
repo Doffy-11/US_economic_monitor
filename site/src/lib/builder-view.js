@@ -1,4 +1,4 @@
-// Chart builder: the rules, as pure functions of the catalog, the series files and the settings.
+// Build a chart: the rules, as pure functions of the catalog, the series files and the settings.
 // Which rates a series can show, what goes in which chart, the address, the search and the CSV.
 import { day, digitsOf, month, rate, shift } from "./format.js";
 import { quarterEnd, quarterName } from "./pulse.js";
@@ -17,13 +17,19 @@ export const READY = [
   ["trend", "Trend measures", ["median*yy", "trimmed*yy", "dallas_trimmed*yy", "ny_mct*val", "cpi_median*yy", "cpi_trimmed*yy", "atl_core_sticky*yy"]],
   ["goods", "Goods and services", ["goods*yy", "services*yy"]],
   ["producer", "Producer and import prices", ["ppi_fd*yy", "ppi_fd_core*yy", "import_all*yy", "import_ex_fuels*yy"]],
-  ["expect", "Expectations", ["ny_sce_1y*val", "ny_sce_3y*val", "ny_sce_5y*val", "atl_bie*val", "be5*val", "be10*val", "be5y5y*val"]],
+  ["expect", "Inflation expectations", ["ny_sce_1y*val", "ny_sce_3y*val", "ny_sce_5y*val", "atl_bie*val", "be5*val", "be10*val", "be5y5y*val"]],
 ];
 /** The page opens on the measure the Fed's 2% target refers to, alone (docs/DECISIONS.md). */
 export const DEFAULT = "pce*yy";
 /** What an address with other settings but no series meant before December 2026's change. */
 export const FORMER_DEFAULT = "core*yy.pce*yy";
 export const readyFor = (series) => READY.find(([, , list]) => list.join(".") === series)?.[0] ?? "";
+
+/** What the numbers of a series that is not a price change are: a level its publisher prints, or one
+ * we calculate, such as a breakeven. */
+export const levelName = (entry) => (entry.unit === "share" ? "Share" : entry.own ? "Level, our calculation" : RATES.val);
+/** The same within a sentence: "as published", "at y/y". */
+export const shownAs = (entry, key) => (key !== "val" ? `at ${RATES[key]}` : entry.unit === "share" ? "as a share" : entry.own ? "as a level, our calculation" : "as published");
 
 /** One chart per unit, in this order. Never two units on one axis. Expected inflation has the
  * unit of a rate, but households' and markets' are never drawn together. */
@@ -73,7 +79,7 @@ export function leftOut(left) {
   const out = [];
   if (left.unknown.length) out.push(`Left out of this link: ${left.unknown.join(", ")}, which this site does not have.`);
   if (left.over) out.push(`Left out of this link: ${left.over} series beyond the limit of ${MOST}.`);
-  for (const r of left.rates) out.push(`${r.entry.name} has no rate “${r.asked}”: shown ${r.used === "val" ? "as published" : `at ${RATES[r.used]}`}.`);
+  for (const r of left.rates) out.push(`${r.entry.name} has no rate “${r.asked}”: shown ${shownAs(r.entry, r.used)}.`);
   return out.join(" ");
 }
 const free = (used) => [...Array(MOST).keys()].find((n) => !used.has(n));
@@ -95,12 +101,12 @@ export function options(entry, freq) {
     if (freq === "q" && !why && entry.rates.qq) why = entry.rates.qq;
     return { key, label: entry.quarterly && freq !== "q" && QUARTER_RATES[key] ? QUARTER_RATES[key] : RATES[key], why };
   });
-  if (entry.rates.val === null) out.unshift({ key: "val", label: entry.unit === "share" ? "Share" : RATES.val, why: freq === "q" ? "monthly series, not averaged" : null });
+  if (entry.rates.val === null) out.unshift({ key: "val", label: levelName(entry), why: freq === "q" ? "monthly series, not averaged" : null });
   return out;
 }
 /** Whether a series has a line in this view: Bank series and shares have no quarterly values. */
 export const drawable = (entry, key, freq) => options(entry, freq).some((o) => o.key === key && !o.why);
-export const rateLabel = (entry, key, freq) => options(entry, freq).find((o) => o.key === key)?.label ?? RATES[key];
+export const rateLabel = (entry, key, freq) => options(entry, freq).find((o) => o.key === key)?.label ?? (key === "val" ? levelName(entry) : RATES[key]);
 
 /** Add a series: {items, added, why}. */
 export function add(items, entry, key) {
@@ -116,7 +122,7 @@ export function rateForAll(items, key, catalog, freq) {
 }
 /** The series that cannot take a rate, with the reason: [{name, rate, why}]. */
 export const without = (items, key, catalog, freq) => items.filter((x) => !drawable(catalog.get(x.id), key, freq))
-  .map((x) => ({ name: catalog.get(x.id).name, rate: x.rate, why: options(catalog.get(x.id), freq).find((o) => o.key === key)?.why ?? "not available" }));
+  .map((x) => ({ name: catalog.get(x.id).name, rate: x.rate, shown: shownAs(catalog.get(x.id), x.rate), why: options(catalog.get(x.id), freq).find((o) => o.key === key)?.why ?? "not available" }));
 /** Whether any of the series has quarterly values. */
 export const hasQuarters = (items, catalog) => items.some((x) => catalog.get(x.id).rates.qq === null);
 const unique = (items) => items.filter((x, i) => items.findIndex((y) => y.id === x.id && y.rate === x.rate) === i);
@@ -206,7 +212,7 @@ export function title(chart) {
 }
 
 export function subtitle(chart, s, span) {
-  const unit = chart.unit === "idx" ? `Index, ${s.freq === "q" ? quarterName(quarterOf(s.base)) : month(s.base)} = 100` : UNITS[chart.unit].unit;
+  const unit = chart.unit === "idx" ? `Index, ${s.freq === "q" ? quarterName(quarterOf(s.base)) : month(s.base)} = 100` : `${UNITS[chart.unit].unit}${chart.lines.every((l) => l.rate === "val" && l.entry.own && l.unit !== "share") ? ", our calculation" : ""}`;
   return `${unit}, ${s.freq === "q" ? "quarterly" : "monthly"}, ${month(span.from)} to ${month(span.to)}.`;
 }
 
@@ -247,6 +253,7 @@ export function table(lines, freq, span) {
 export const unitLabel = (entry, key, freq, base) => {
   const unit = unitOf(entry, key);
   if (unit === "idx") return `index, ${freq === "q" ? quarterName(quarterOf(base)) : month(base)} = 100`;
+  if (key === "val" && entry.own && unit !== "share") return "level, our calculation, %";
   return key === "val" ? { pct: "%", cost: "unit costs, %", share: "share, %", pp: "pp", points: "index" }[unit] : `${rateLabel(entry, key, freq)}, %`;
 };
 

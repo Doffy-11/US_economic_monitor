@@ -1,4 +1,4 @@
-// Chart builder: the search, the list of series, the charts and the downloads. The rules and
+// Build a chart: the search, the list of series, the charts and the downloads. The rules and
 // every value are in lib/builder-view.js; a series' numbers load when it is chosen.
 import { register } from "./csv.js";
 import * as fig from "./figure.js";
@@ -119,7 +119,7 @@ function drawTags(notes) {
         return option;
       }));
     // a rate this view cannot show stays selected, with its reason beside it
-    if (![...rates.options].some((o) => o.selected && o.value === item.rate)) rates.prepend(Object.assign(el("option", { value: item.rate, text: view.RATES[item.rate] }), { selected: true, disabled: true }));
+    if (![...rates.options].some((o) => o.selected && o.value === item.rate)) rates.prepend(Object.assign(el("option", { value: item.rate, text: view.rateLabel(entry, item.rate, state.freq) }), { selected: true, disabled: true }));
     rates.addEventListener("change", () => {
       if (state.items.some((x) => x !== item && x.id === item.id && x.rate === rates.value)) message = `${entry.name} is already in the chart at ${view.RATES[rates.value]}.`;
       else {
@@ -148,7 +148,7 @@ function drawTags(notes) {
       drawTags(notes);
       showValues();
     });
-    return el("li", { class: `series-tag${item.hidden ? " off" : ""}${openTags.has(id) ? " open" : ""}`, "data-id": item.id, "data-slot": String(item.slot) },
+    return el("li", { class: `series-tag${item.hidden ? " off" : ""}${openTags.has(id) ? " open" : ""}${entry.own ? " own" : ""}`, "data-id": item.id, "data-slot": String(item.slot) },
       el("span", { class: "tag-letter", "aria-hidden": "true", text: LETTERS[item.slot] }), sample(item.slot),
       el("span", { class: "tag-name" }, el("span", { text: entry.name }), el("span", { class: "visually-hidden", text: `, ${STYLES[item.slot]} line` }),
         ...(note ? [el("span", { class: "tag-note", text: note })] : [])),
@@ -420,7 +420,7 @@ const sync = toolbar("builder-settings", state, () => {
     const stay = view.without(state.items, state.rate, catalog, state.freq);
     const before = state.items.length;
     state.items = view.rateForAll(state.items, state.rate, catalog, state.freq);
-    said = [stay.length ? `${view.RATES[state.rate]} for the series that have it. ${stay.map((x) => `${x.name} stayed ${x.rate === "val" ? "as published" : `at ${view.RATES[x.rate]} (${x.why})`}`).join("; ")}.` : "",
+    said = [stay.length ? `${view.RATES[state.rate]} for the series that have it. ${stay.map((x) => `${x.name} stayed ${x.shown}${x.rate === "val" ? "" : ` (${x.why})`}`).join("; ")}.` : "",
       state.items.length < before ? "A series now twice at the same rate is shown once." : ""].filter(Boolean).join(" ");
   }
   lastFreq = state.freq;

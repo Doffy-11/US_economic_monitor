@@ -1,7 +1,7 @@
-"""Chart builder: the price index behind each series, and its quarterly rates.
+"""Build a chart: the price index behind each series, and its quarterly rates.
 
-The monthly rates of every series are already exported (All measures and the PCE breakdown).
-This adds what only the Chart builder needs (docs/METHODS.md, "Chart builder"):
+The monthly rates of every series are already exported (Compare inflation measures and the PCE breakdown).
+This adds what only Build a chart needs (docs/METHODS.md, "Build a chart"):
 
 - level: the published price index, as published, for "index = 100 at a chosen month". Only series
   with a published index have one; medians, trimmed means, measures that leave lines out and

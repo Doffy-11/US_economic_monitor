@@ -3,6 +3,6 @@ import Page from "../../layouts/Page.astro";
 import ChartBuilder from "../../components/ChartBuilder.astro";
 import { readJson } from "../../lib/data.js";
 ---
-<Page topic="builder" title="Chart builder">
+<Page topic="builder">
   <ChartBuilder release={readJson("release.json")} />
 </Page>

@@ -1166,7 +1166,7 @@ series:
   - {id: IA001260, source: bea, table: T20804, name: "PCE price index: PCE services excluding energy and housing", units: "Index 2017=100, SA", frequency: monthly, licence: bea}
   - {id: CUUR0000SASL2RS, source: bls, name: "CPI-U: Services less rent of shelter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
   - {id: CUSR0000SASL2RS, source: bls, name: "CPI-U: Services less rent of shelter", units: "Index, base varies, SA", frequency: monthly, licence: bls}
-  # All measures: CPI less shelter, producer prices and import prices (series IDs checked against the BLS catalog, 2026-12-22)
+  # Compare inflation measures: CPI less shelter, producer prices and import prices (series IDs checked against the BLS catalog, 2026-12-22)
   - {id: "CUUR0000SA0L2", source: bls, name: "CPI-U: All items less shelter", units: "Index, base varies, NSA", frequency: monthly, licence: bls}
   - {id: "CUSR0000SA0L2", source: bls, name: "CPI-U: All items less shelter", units: "Index, base varies, SA", frequency: monthly, licence: bls}
   - {id: "WPUFD4", source: bls, name: "PPI: Final demand", units: "Index, base varies, NSA", frequency: monthly, licence: bls}

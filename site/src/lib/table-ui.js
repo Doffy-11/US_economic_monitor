@@ -56,7 +56,7 @@ export function watchBox(scroller, after = () => {}) {
  * on a column edge, scrolls a column at a time, and opens at the newest month. */
 // the name column narrows (names wrap) before months are dropped: 12 months fit at 1280 px
 const NAME_MIN = 110;
-const NAME_MIN_NESTED = 176; // the Breakdown: names are indented by level
+const NAME_MIN_NESTED = 176; // Inflation by category: names are indented by level
 export function fitMonths(table, months) {
   const scroller = table.closest(".breakdown-scroll");
   scroller.style.scrollPaddingLeft = "";

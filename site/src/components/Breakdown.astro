@@ -1,6 +1,7 @@
 ---
-// Breakdown: every published category of PCE or CPI in one nested table, with a panel for the
+// Inflation by category: every published category of PCE or CPI in one nested table, with a panel for the
 // chosen row. The page carries the PCE table; the CPI one loads when it is chosen.
+import { nameOf } from "../lib/topics.js";
 import MyRead from "./MyRead.astro";
 import Dates from "./Dates.astro";
 import Toolbar from "./Toolbar.astro";
@@ -26,8 +27,8 @@ const starts = view.STARTS.map((id) => [id, view.startName(idx, id)]);
 import Method from "./Method.astro";
 ---
 <section id="breakdown" class="topic-page">
-  <h2>Breakdown</h2>
-  <p class="intro">This page shows every category of PCE that BEA publishes, or of CPI that BLS publishes, from the total down to the finest items, with each one’s inflation, its weight and its contribution. Open a row to see what it is made of, or choose one to see its history and where it sits.</p>
+  <h2>{nameOf("breakdown")}</h2>
+  <p class="intro">This page splits PCE or CPI inflation, all items, into food, energy and core, whose contributions add up to the total apart from the gap stated under the bars, and then into ever finer categories. It covers one index at a time, PCE or CPI. Each category has its inflation, weight and contribution: open a row to see what it is made of, or choose one to see its history.</p>
   <MyRead section="breakdown" release={release} />
 
   <div class="breakdown-layout">
@@ -102,13 +103,14 @@ import Method from "./Method.astro";
   </div>
 
   <div class="below">
-    <p class="howto" {...only.pce}><b>How to read this:</b> Each row is a category of consumer spending, and its parts add up to it. A bar shows how much the category adds to PCE inflation. Choose a row to see its history.</p>
-    <p class="howto" {...only.cpi}><b>How to read this:</b> Each row is a category of the CPI, made up of the rows inside it. A bar shows how much the category adds to CPI inflation. The lowest rows are published without a weight, so they have a rate but no contribution. Choose a row to see its history.</p>
+    <p class="howto" data-view="bars" {...only.pce}><b>How to read this:</b> Each row is a category of consumer spending, and its parts add up to it. A bar shows how much the category adds to PCE inflation. Choose a row to see its history.</p>
+    <p class="howto" data-view="bars" {...only.cpi}><b>How to read this:</b> Each row is a category of the CPI, made up of the rows inside it. A bar shows how much the category adds to CPI inflation. The lowest rows are published without a weight, so they have a rate but no contribution. Choose a row to see its history.</p>
+    <p class="howto" data-view="months" hidden><b>How to read this:</b> Each row is a category, and each column a month. A cell’s color shows how fast the category’s prices rose: the darker the orange, the faster; blue means they fell. The key above the table gives the steps. Choose a row to see its history.</p>
     <div class="fine">
       <p class="source" {...only.pce}><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and {file.tables.spending}; contributions are our calculation.</p>
       <p class="source" {...only.cpi}><b>Source:</b> U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers, indexes and relative importance; contributions are our calculation.</p>
       <p class="csv"><a href={`${base}data/pce-breakdown.csv`} download>All PCE data (CSV)</a> · <a href={`${base}data/cpi-breakdown.csv`} download>All CPI data (CSV)</a></p>
-      <Method><p {...only.pce}>Rates come from each category’s own BEA price index; m/m and y/y are not annualized. On m/m, the {file.goal}% reference is drawn at the monthly pace that compounds to {file.goal}% a year. A contribution is the category’s share of PCE spending at the start of the window times its rate; the share column shows that share, so share times rate gives the contribution up to rounding; lines BEA labels “Less:” enter with a negative share. Core services excluding housing shows BEA's published rate (Table 2.8.4, PCE services excluding energy and housing); its contribution is our calculation, from core services with housing taken out by spending share, so for that row share times rate differs slightly from the contribution. BEA’s totals are chained indexes, so adding the parts’ contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p><p {...only.cpi}>{cpiRows} items in BLS’s own structure. m/m, 3m ann. and 6m ann. use the seasonally adjusted index where BLS publishes one; y/y uses the unadjusted index. The weight is BLS’s relative importance at the start of the window. A contribution adds up each month’s price change times that month’s own weight, so a window that crosses January uses the old weights before it and the new ones after; for that reason weight times rate is close to the contribution, not equal to it. A month BLS never published is stepped over and never filled in. One-month contributions of the current year and all 12-month contributions are checked against the effects BLS publishes; one that differs is not shown. Where BLS keeps an item unpublished, a row’s parts can add up to less than the row. More in <a href={`${base}methods/#breakdown`}>Methods</a>.</p></Method>
+      <Method><p {...only.pce}>Rates come from each category’s own BEA price index; m/m and y/y are not annualized. On m/m, the {file.goal}% reference is drawn at the monthly pace that compounds to {file.goal}% a year. A contribution is the category’s share of PCE spending at the start of the window times its rate; the share column shows that share, so share times rate gives the contribution up to rounding; lines BEA labels “Less:” enter with a negative share. Core services excluding housing shows BEA's published rate (Table 2.8.4, PCE services excluding energy and housing); its contribution is our calculation, from core services with housing taken out by spending share, so for that row share times rate differs slightly from the contribution. BEA’s totals are chained indexes, so adding the parts’ contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p><p {...only.cpi}>{cpiRows} items in BLS’s own structure. m/m, 3m ann. and 6m ann. use the seasonally adjusted index where BLS publishes one; y/y uses the unadjusted index. The weight is BLS’s relative importance at the start of the window. A contribution adds up each month’s price change times that month’s own weight, so a window that crosses January uses the old weights before it and the new ones after; for that reason weight times rate is close to the contribution, not equal to it. A month BLS never published is stepped over and never filled in. One-month contributions of the current year and all 12-month contributions are checked against the effects BLS publishes; one that differs is not shown. Where BLS keeps an item unpublished, a row’s parts can add up to less than the row. More in <a href={`${base}methods/#inflation-by-category`}>Methods</a>.</p></Method>
     </div>
   </div>
 

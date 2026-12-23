@@ -1,4 +1,4 @@
-// Chart builder and the clickable names, in Chrome, Firefox and WebKit (Safari's engine): keyboard,
+// Build a chart and the clickable names, in Chrome, Firefox and WebKit (Safari's engine): keyboard,
 // links that restore the chart, limits, downloads, phone width. Needs a running preview
 // (npx astro preview), Chrome, and Playwright's Firefox and WebKit (npx playwright-core install
 // firefox webkit). BROWSERS=chrome,firefox runs some of them; BASE is the preview address.
@@ -240,7 +240,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await step("new pages: settings by keyboard, links, arrow keys on the chart, CSV, Chart builder link, 390 px in both themes", async () => {
+      await step("new pages: settings by keyboard, links, arrow keys on the chart, CSV, Build a chart link, 390 px in both themes", async () => {
         const page = await open("goods-housing-services/");
         await page.waitForSelector("#parts-chart svg");
         const file = JSON.parse(readFileSync(new URL("../../../data/processed/core_parts.json", import.meta.url)));

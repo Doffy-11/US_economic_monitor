@@ -1,4 +1,4 @@
-// Goods, housing and services: stacked contributions with core as a line, or each part's own rate.
+// Inflation by goods, housing and services: stacked contributions with core as a line, or each part's own rate.
 import * as view from "./parts-view.js";
 import { month } from "./format.js";
 import { dates, within } from "./ranges.js";

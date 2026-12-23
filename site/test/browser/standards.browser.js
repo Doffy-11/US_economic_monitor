@@ -208,7 +208,7 @@ for (const name of wanted) {
         assert.deepEqual([...new Set(found)], []);
       });
 
-      await step("Chart builder: with two series, the chart starts in the first screen at 1280 x 800", async () => {
+      await step("Build a chart: with two series, the chart starts in the first screen at 1280 x 800", async () => {
         const page = await open("chart-builder/?chart-series=core*yy.pce*yy", 1280, 800);
         const top = await page.$eval("#builder-charts .plot svg", (s) => s.getBoundingClientRect().top);
         assert.ok(top < 800 - 100, `the plot starts at ${Math.round(top)} px`);
@@ -223,7 +223,7 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await step("Breakdown: settings set under More options are in view", async () => {
+      await step("Inflation by category: settings set under More options are in view", async () => {
         const page = await open("breakdown/?breakdown-bar=change");
         assert.ok(await page.isVisible('#breakdown-settings-more button[value="change"]'));
         assert.match(await page.textContent("#breakdown-settings .more-options"), /1 set/);
@@ -235,11 +235,34 @@ for (const name of wanted) {
         await done(page);
       });
 
+      await step("menu: headings as large as links and not clickable, no label over two lines, laptop and phone, light and dark", async () => {
+        for (const [width, theme] of [[1280, "light"], [1440, "dark"], [390, "light"], [360, "dark"]]) {
+          const page = await open("breakdown/", width);
+          await page.evaluate((x) => { document.documentElement.dataset.theme = x; }, theme);
+          if (width < 640) await page.click("#menu-button");
+          const got = await page.$eval("#site-nav", (nav) => {
+            const size = (e) => parseFloat(getComputedStyle(e).fontSize);
+            const links = [...nav.querySelectorAll("li a")];
+            const heads = [...nav.querySelectorAll(".nav-heading")];
+            const lines = (a) => { const r = document.createRange(); r.selectNodeContents(a); return new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size; };
+            return {
+              names: links.map((a) => a.textContent), seen: [...links, ...heads].every((e) => e.getClientRects().length > 0),
+              smaller: heads.filter((h) => size(h) < Math.max(...links.map(size))).length,
+              clickable: heads.filter((h) => h.closest("a, button") || h.querySelector("a, button") || h.tabIndex >= 0 || getComputedStyle(h).cursor === "pointer" || getComputedStyle(h).textDecorationLine !== "none").length,
+              long: links.filter((a) => lines(a) > 2).map((a) => a.textContent), current: nav.querySelector('[aria-current="page"]').textContent,
+            };
+          });
+          assert.equal(got.names.length, 12);
+          assert.deepEqual([got.seen, got.smaller, got.clickable, got.long, got.current], [true, 0, 0, [], "By category"], `${width} ${theme}`);
+          await done(page);
+        }
+      });
+
       await step("Page not found: our own page, with the menu and the two links", async () => {
         const page = await open("no-such-page/");
         assert.match(await page.textContent("main h2"), /Page not found/);
         assert.ok((await page.$$("#site-nav a")).length > 10);
-        await page.click('main a:has-text("All measures")');
+        await page.click('main a:has-text("Compare inflation measures")');
         await page.waitForURL(/all-measures\/$/);
         await done(page);
       });

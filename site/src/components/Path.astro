@@ -1,5 +1,6 @@
 ---
 // Path to 2%: one index at a time, the reader's pace and target in the settings toolbar.
+import { nameOf } from "../lib/topics.js";
 import MyRead from "./MyRead.astro";
 import Toolbar from "./Toolbar.astro";
 import Dates from "./Dates.astro";
@@ -20,7 +21,7 @@ const gaps = text.historyGaps(file);
 import Method from "./Method.astro";
 ---
 <section id="path" class="topic-page">
-  <h2>Path to 2%</h2>
+  <h2>{nameOf("path")}</h2>
   <p class="intro">This page shows what the 12-month rate of core inflation would be if prices rose at one steady monthly pace from now on, and which monthly pace would bring it to 2%. These are arithmetic scenarios, not forecasts: use them to see how far recent monthly changes are from that pace.</p>
   <MyRead section="path" release={release} />
 

@@ -10,7 +10,7 @@ method details and references are in `docs/METHODS.md`; what every page must mee
 A public, static website that monitors US inflation. It is refreshed after every CPI
 and PCE release. It distills BLS and BEA component data into clear measures,
 using arithmetic on published indexes and weights only, beside Federal Reserve Bank and Treasury
-series shown as published. Its pages are grouped by question; `docs/PLAN.md` lists them, their
+series shown as published. Its pages are grouped by short topics; `docs/PLAN.md` lists them, their
 state and the order of work (`site/src/lib/topics.js` is the list the site uses). There is no server: a scheduled Python pipeline writes data files, and a
 static front end draws the charts from those files.
 
@@ -112,7 +112,7 @@ All our own measures are arithmetic on published indexes and weights. No models 
 | Annualized rates (1, 3, 6, 12 months) | measures/rates.py | Matches published 1 and 12-month changes |
 | Contributions to CPI and PCE | measures/contributions.py | Components add up to the aggregate within tolerance; residual shown as "other" |
 | CPI breakdown: weights, rates and contributions of every item | measures/cpi_breakdown.py | Contributions match the effects BLS publishes; a number further off than the tolerance is not shown |
-| Goods, housing and services: contributions to core | measures/core_parts.py | The gap between the sum and published core stays within tolerance and is stated on the page |
+| Inflation by goods, housing and services: contributions to core | measures/core_parts.py | The gap between the sum and published core stays within tolerance and is stated on the page |
 | Deviation from own trend | measures/deviation.py | Component deviations add up to the aggregate's deviation |
 | Breadth above thresholds (share of core spending with 12-month inflation above 3%, 5% and 7%; thresholds in config/page.yaml) | measures/breadth.py | Shares stay between 0 and 100% and fall as the threshold rises |
 | Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
@@ -136,7 +136,7 @@ restate their rules here or anywhere else: link to them.
   optional dated "My read" line per page, stored as Markdown in `notes/` and shown only if dated
   for the latest release.
 - Interactivity is optional for the reader: the default view must tell the whole story without a
-  click. The Chart builder is the only page where readers choose their own series. Larger data for
+  click. Build a chart is the only page where readers choose their own series. Larger data for
   a control is loaded the first time it is used, never with the default view.
 
 ## How to work on a task

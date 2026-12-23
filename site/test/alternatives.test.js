@@ -43,7 +43,7 @@ test("a Less: line enters with a negative share", () => {
 
 test("every measure in its section and group; empty sections hidden; a column heading sorts, fastest first", () => {
   assert.equal(alt.rows(data).length, 101);
-  assert.deepEqual(alt.sections(data).map((x) => x.label), ["PCE", "CPI", "Producer prices (PPI)", "Import prices", "GDP prices (quarterly)", "Expectations"]);
+  assert.deepEqual(alt.sections(data).map((x) => x.label), ["PCE", "CPI", "Producer prices (PPI)", "Import prices", "GDP prices (quarterly)", "Inflation expectations"]);
   assert.deepEqual(Object.values(alt.RATES), ["m/m", "3m ann.", "6m ann.", "y/y"]);
   assert.deepEqual(alt.sorted(data, "groups").map((r) => r.id), alt.rows(data).map((r) => r.id));
   for (const key of Object.keys(alt.RATES)) {
@@ -113,7 +113,7 @@ test("a missing value says why", () => {
 test("the CSV holds the month chosen, the average when shown, and By month's months", () => {
   const shown = alt.atMonth(data, altHistory, "2024-06");
   const t = alt.table(data, shown, { release: "r", month: "2024-06", avg: true });
-  assert.equal(t.name, "all-measures-2024-06");
+  assert.equal(t.name, "inflation-measures-2024-06");
   assert.deepEqual(t.columns.slice(3, 9), ["m/m", "3m ann.", "6m ann.", "y/y", "average y/y 2016-2019", "month"]);
   assert.equal(t.rows[0][7], row(shown[0].id).average);
   assert.equal(t.rows[0][8], "2024-06");
@@ -183,7 +183,7 @@ test("first view: PCE and CPI open with headline measures, parts, underlying and
   assert.deepEqual(closed, ["cpi_all_breadth", "cpi_breadth", "pce_all_breadth", "pce_breadth"]);
   const lines = alt.layout(data, alt.rows(data), new Set(shut), new Set(closed));
   const heads = lines.filter((l) => l.kind !== "row").map((l) => `${l.kind === "section" ? "" : "  "}${l.label} ${l.open ? "open" : "closed"} ${l.count}`);
-  assert.deepEqual(heads.filter((h) => !h.startsWith(" ")), ["PCE open 46", "CPI open 29", "Producer prices (PPI) closed 15", "Import prices closed 2", "GDP prices (quarterly) closed 2", "Expectations closed 7"]);
+  assert.deepEqual(heads.filter((h) => !h.startsWith(" ")), ["PCE open 46", "CPI open 29", "Producer prices (PPI) closed 15", "Import prices closed 2", "GDP prices (quarterly) closed 2", "Inflation expectations closed 7"]);
   assert.ok(heads.includes("  Median and trimmed mean open 3"));
   assert.ok(heads.includes("  Core excluding more items open 4"));
   const shown = lines.filter((l) => l.kind === "row").map((l) => l.row.group);

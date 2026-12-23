@@ -1,4 +1,4 @@
-// Supply and demand: two charts of San Francisco Fed series, as published.
+// Inflation by supply and demand: two charts of San Francisco Fed series, as published.
 import * as view from "./supply-view.js";
 import { monthly } from "./bank-series.js";
 import { month } from "./format.js";

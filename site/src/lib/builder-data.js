@@ -1,4 +1,4 @@
-// Chart builder, at build time: the catalog of every series (names, groups, valid rates, sources)
+// Build a chart, at build time: the catalog of every series (names, groups, valid rates, sources)
 // and one small data file per series, which the page loads only when the series is chosen.
 // Every number comes from data/processed; nothing is computed here.
 import { origin } from "./alternatives-view.js";
@@ -8,6 +8,8 @@ import { readJson } from "./data.js";
 const MONTHLY = ["mm", "3m", "6m", "yy"];
 const WHY = {
   level: "not a price change: shown as published",
+  own: "not a price change: a level, our calculation",
+  share: "not a price change: a share, our calculation",
   bank: "not published by the source",
   quarterly: "a quarterly series",
   index: "no published price index",
@@ -45,7 +47,7 @@ function build() {
     const file = {};
     const rates = {};
     if (kind === "level") {
-      for (const k of [...MONTHLY, "qq", "idx"]) rates[k] = WHY.level;
+      for (const k of [...MONTHLY, "qq", "idx"]) rates[k] = entry.unit === "share" ? WHY.share : entry.own ? WHY.own : WHY.level;
       rates.val = null;
     } else {
       for (const k of MONTHLY) rates[k] = has(history[k]) ? null : entry.bank ? WHY.bank : entry.quarterly && k === "mm" ? WHY.quarterly : "not available";
@@ -75,7 +77,7 @@ function build() {
         // what the values are, so that only like is drawn with like
         unit: r.unit === "share" ? "share" : r.publisher === "atlanta_bie" ? "cost" : r.unit === "level" ? UNITS[r.unit_label] : "pct",
         expects: r.unit === "level" ? EXPECTS[r.publisher] : undefined,
-        digits: r.unit === "level" ? r.digits : undefined, bank: r.publisher ? true : undefined,
+        own: (kind === "level" && from.text.startsWith("Our calculation")) || undefined, digits: r.unit === "level" ? r.digits : undefined, bank: r.publisher ? true : undefined,
         source: r.source, origin: from.text, anchor: from.anchor, credit: r.credit, retrieved: r.credit ? r.retrieved : undefined,
         stale: r.status === "stale" || undefined, to_date: r.to_date ? r.through : undefined,
       }, measuresHistory.rows[r.id], measuresHistory.months, kind);

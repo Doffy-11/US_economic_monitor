@@ -1,5 +1,6 @@
 ---
-// Chart builder: any series of the site, up to eight at once, in one chart per unit.
+// Build a chart: any series of the site, up to eight at once, in one chart per unit.
+import { nameOf } from "../lib/topics.js";
 import Dates from "./Dates.astro";
 import Toolbar from "./Toolbar.astro";
 import Method from "./Method.astro";
@@ -14,7 +15,7 @@ const payload = { ...settings(), unpublished: release.unpublished, most: view.MO
 const count = list.length;
 ---
 <section id="builder" class="topic-page">
-  <h2>Chart builder</h2>
+  <h2>{nameOf("builder")}</h2>
   <p class="intro">Draw any series on this site: {count} measures and PCE and CPI categories, up to {view.MOST} at once, at any rate they have and over any period. Search for a series to compare, or start from a ready-made chart.</p>
   <MyRead section="builder" release={release} />
 
@@ -53,7 +54,7 @@ const count = list.length;
     <div class="fine">
       <div class="source"><b>Sources:</b><ul class="source-list" id="builder-sources"></ul></div>
       <p class="csv">Headline and core CPI and PCE, every month: <a href={`${base}data/rates.csv`} download>monthly (CSV)</a> · <a href={`${base}data/rates-quarterly.csv`} download>quarterly (CSV)</a></p>
-      <Method><p>m/m and y/y are plain changes; 3m ann., 6m ann. and q/q ann. are compounded to a yearly rate. CPI and producer prices use the seasonally adjusted index where BLS publishes one, and the unadjusted index for y/y. An index is the published price index divided by its value in the chosen month, times 100. Quarterly rates use the average index of the quarter’s three months, when all three were published. A rate that a series does not have is grayed out with the reason. Household surveys and breakevens are never drawn in one chart. Federal Reserve Bank series are shown only as the Banks publish them: they are never averaged, annualized or turned into an index. More in <a href={`${base}methods/#chart-builder`}>Methods</a>.</p></Method>
+      <Method><p>m/m and y/y are plain changes; 3m ann., 6m ann. and q/q ann. are compounded to a yearly rate. CPI and producer prices use the seasonally adjusted index where BLS publishes one, and the unadjusted index for y/y. An index is the published price index divided by its value in the chosen month, times 100. Quarterly rates use the average index of the quarter’s three months, when all three were published. A rate that a series does not have is grayed out with the reason. Household surveys and breakevens are never drawn in one chart. Federal Reserve Bank series are shown only as the Banks publish them: they are never averaged, annualized or turned into an index. More in <a href={`${base}methods/#build-a-chart`}>Methods</a>.</p></Method>
     </div>
   </div>
 

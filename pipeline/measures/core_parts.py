@@ -1,4 +1,4 @@
-"""Goods, housing and services: what each adds to core inflation (docs/METHODS.md).
+"""Inflation by goods, housing and services: what each adds to core inflation (docs/METHODS.md).
 
 The arithmetic of the two breakdowns with core as the whole. {family: {key: {month: {...}}}}."""
 

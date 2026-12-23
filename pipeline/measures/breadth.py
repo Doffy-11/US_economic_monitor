@@ -14,7 +14,7 @@ from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
 
 SCOPES = {"core": ("core_goods", "shelter", "services_ex_shelter"), "core_ex_shelter": ("core_goods", "services_ex_shelter"),
-          # all items, for All measures: core plus food and energy
+          # all items, for Compare inflation measures: core plus food and energy
           "all": ("core_goods", "shelter", "services_ex_shelter", "food", "energy")}
 
 
@@ -113,7 +113,7 @@ def stand_ins(weight, rate, items: list[dict], parents: dict, month: str) -> tup
 
 
 def bands(rows: list, covered: float, cuts: dict) -> dict:
-    """Shares for All measures: y/y at or above each `at_or_above` value, and below each `below`
+    """Shares for Compare inflation measures: y/y at or above each `at_or_above` value, and below each `below`
     value, by spending (percent of the spending covered) and counting categories equally.
     {"ge3": {"spending": s, "count": c}, "lt0": {...}}"""
     tests = {**{f"ge{t:g}": (lambda y, t=t: y >= t) for t in cuts.get("at_or_above", [])},
