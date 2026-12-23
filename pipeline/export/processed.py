@@ -409,8 +409,8 @@ def write_alternatives(alt: dict, custom: dict, outside: dict, folder: Path, sta
             source = f"{r['source']}; quarterly: 3m ann. column is q/q ann., 6m ann. column two quarters annualized" if r.get("frequency") == "quarterly" else r["source"]
             csv_rows.append([g["label"], r["id"], r["name"], period, *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r4(r["average"]), source,
                              r.get("credit", "")])
-        groups.append({"id": g["id"], "label": g["label"], "section": g["section"], "closed": g["closed"], "rows": rows})
-    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"], "average_years": cfg_years, "sections": alt["sections"], "closed_sections": alt["closed_sections"],
+        groups.append({"id": g["id"], "label": g["label"], "section": g["section"], "rows": rows})
+    write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"], "average_years": cfg_years, "sections": alt["sections"], "key_rows": alt["key_rows"],
         "publishers": {k: v["publisher"] for k, v in outside["sources"].items()},
         "reference": {k: r4(v) for k, v in pce_breakdown.reference(page["goal_percent"]).items()},
         "shades": {"percent": page["shade_percent"], **{k: [r4(pce_breakdown.reference(p)[k]) for p in page["shade_percent"]] for k in pce_breakdown.reference(page["goal_percent"])}},

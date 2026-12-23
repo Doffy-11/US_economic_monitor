@@ -174,10 +174,14 @@ for (const name of wanted) {
         await done(page);
       });
 
-      await step("names look like links with a chart icon on every row; the panel is open on wide screens only", async () => {
+      await step("names look like links with a chart icon on every row; the panel is open on wide screens only, and closed on Compare inflation measures", async () => {
         for (const [path, table, panel] of [["breakdown/", "#breakdown-table", "#breakdown-detail"], ["all-measures/", "#alt-table", "#alt-detail"]]) {
           const wide = await open(path);
-          assert.ok(await wide.isVisible(panel), `${path} open`);
+          if (path === "breakdown/") assert.ok(await wide.isVisible(panel), `${path} open`);
+          else {
+            assert.ok(!(await wide.isVisible(panel)), `${path} closed at first`);
+            await wide.click(`${table} tr[data-id="pce"] .pick`);
+          }
           assert.match(await wide.textContent(panel), /PCE/);
           const rows = await wide.$$eval(`${table} tbody tr[data-id]`, (x) => x.map((r) => [Boolean(r.querySelector(".pick .chart-icon")?.getBoundingClientRect().width), getComputedStyle(r.querySelector(".pick-name")).textDecorationLine]));
           assert.ok(rows.length > 5 && rows.every(([icon, line]) => icon && line === "underline"), path);

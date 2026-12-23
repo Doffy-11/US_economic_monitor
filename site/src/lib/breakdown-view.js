@@ -405,13 +405,13 @@ export function orderDates(months, from, to, chosen) {
   const end = to > first ? to : months[1];
   return { from: shift(end, -12) < first ? first : shift(end, -12), to: end };
 }
-/** "PCE y/y: 2.7% in Nov 2025, 3.8% in Oct 2026, a change of +1.1 points." From unrounded values. */
+/** "PCE y/y: 2.7% in Nov 2025, 3.8% in Oct 2026." The change is in the table's first row. */
 export function changeLine(idx, s, { from, to }) {
   const root = idx.byId.get(indexOf(idx).root);
   const d = monthDigits(s.rate);
   const [a, b] = [root.was.rate[s.rate], root.rate[s.rate]];
   const at = (v, m) => (v === null ? `no value in ${monthName(m)}` : `${rate(v, d)}% in ${monthName(m)}`);
-  return `${indexOf(idx).label} ${RATES[s.rate]}: ${at(a, from)}, ${at(b, to)}${a === null || b === null ? "" : `, a change of ${signed(b - a, d)} points`}.`;
+  return `${indexOf(idx).label} ${RATES[s.rate]}: ${at(a, from)}, ${at(b, to)}.`;
 }
 /** A row's parts against the row, in the change shown: null when a part has no number. */
 function partsGap(idx, id, key) {

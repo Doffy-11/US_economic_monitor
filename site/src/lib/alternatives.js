@@ -34,12 +34,14 @@ const cats = new Map(data.categories.map((c) => [c.id, c]));
 const kids = new Map();
 for (const c of data.categories) if (c.parent && c.parent !== "1") kids.set(c.parent, [...(kids.get(c.parent) ?? []), c.id]);
 const state = Object.fromEntries(Object.entries(alt.SETTINGS).map(([k, v]) => [k, url.get(v.name, v.values, v.fallback)]));
-// wide screens start with the panel of PCE open; elsewhere it opens when a measure is chosen.
-// The address says "none" when a reader has closed it
-const OPENS = window.matchMedia("(min-width: 88rem)").matches;
-const startRow = () => (OPENS && state.view !== "months" ? "pce" : null); // By month needs the whole width
-state.row = url.get("alt-row", (v) => v === "none" || alt.rows(data).some((r) => r.id === v), startRow());
+// An address written before December 2026 names no open group: it opens the view it had then, with PCE
+// and CPI open and, on wide screens, the panel of PCE. New addresses always say what is open.
+const OLD = url.any("alt-") && url.get("alt-open", (v) => v !== null, null) === null;
+const wideThen = OLD && state.view !== "months" && window.matchMedia("(min-width: 88rem)").matches;
+// the panel is closed at first, so that the table has the full width
+state.row = url.get("alt-row", (v) => v === "none" || alt.rows(data).some((r) => r.id === v), wideThen ? "pce" : null);
 if (state.row === "none") state.row = null;
+state.query = url.get("alt-q", (v) => typeof v === "string" && v.length <= 40, "");
 state.range = url.get("alt-range", valid, DEFAULT_RANGE);
 state.outs = new Set((url.get("alt-out", (v) => /^[0-9.]+$/.test(v ?? ""), "") || "").split(".").filter((id) => cats.has(id)));
 
@@ -55,9 +57,13 @@ let history = null;
 
 function save() {
   for (const [key, setting] of Object.entries(alt.SETTINGS)) url.set(setting.name, state[key], setting.fallback);
-  url.set("alt-row", state.row ?? (startRow() ? "none" : ""), startRow() ?? "");
+  url.set("alt-row", state.row ?? "", "");
+  url.set("alt-q", state.query, "");
   url.set("alt-range", state.range, DEFAULT_RANGE);
   url.set("alt-out", [...state.outs].join("."), "");
+  saveMonths();
+  // written beside any other setting, so that the address is not taken for an old one
+  url.set("alt-open", alt.encodeOpen(data, state.open), url.any("alt-", "alt-open") ? "" : "none");
 }
 
 /* ---- The table: Rates for one month, or By month; grouped, by latest release, or by a column ---- */
@@ -65,14 +71,11 @@ function save() {
 const isMonth = (v) => data.all_months.includes(v);
 // "latest": each measure at its own latest month (CPI, PCE, PPI and GDP are released apart)
 state.month = url.get("alt-month", (v) => v === "latest" || isMonth(v), "latest");
-// main groups (alt-shut) and subheadings (alt-closed) open and close; they start as set in config
-// (PCE and CPI open with their headline measures, parts and underlying measures), and the
-// address keeps the reader's choice, so "Copy link" shares it
-const OPENNESS = alt.defaultOpenness(data);
-const DEFAULT_SHUT = alt.encodeSet(OPENNESS.shut);
-const DEFAULT_CLOSED = alt.encodeSet(OPENNESS.closed);
-state.shut = alt.decodeSet(url.get("alt-shut", (v) => /^[a-z0-9_.]+$/.test(v ?? ""), DEFAULT_SHUT), OPENNESS.shut);
-state.closed = alt.decodeSet(url.get("alt-closed", (v) => /^[a-z0-9_.]+$/.test(v ?? ""), DEFAULT_CLOSED), OPENNESS.closed);
+// main groups and subheadings open and close, all closed at first; the address keeps the reader's
+// choice, so "Copy link" shares it
+const idsOnly = (v) => /^[a-z0-9_.]+$/.test(v ?? "");
+state.open = OLD ? alt.openFromOld(data, url.get("alt-shut", idsOnly, null), url.get("alt-closed", idsOnly, null)) : alt.decodeOpen(data, url.get("alt-open", idsOnly, "none"));
+for (const name of ["alt-shut", "alt-closed"]) url.set(name, "", "");
 // By month ends by default at the latest month with CPI or PCE data (a market series can run a
 // month ahead); later months stay selectable
 const LAST_CORE = alt.lastCoreMonth(data);
@@ -80,8 +83,6 @@ state.pto = url.get("alt-to", isMonth, LAST_CORE);
 state.pfrom = url.get("alt-from", isMonth, monthRange(data.all_months, null, state.pto)[0]);
 const saveMonths = () => {
   url.set("alt-month", state.month, "latest");
-  url.set("alt-shut", alt.encodeSet(state.shut), DEFAULT_SHUT);
-  url.set("alt-closed", alt.encodeSet(state.closed), DEFAULT_CLOSED);
   url.set("alt-to", state.pto, LAST_CORE);
   url.set("alt-from", state.pfrom, monthRange(data.all_months, null, state.pto)[0]);
 };
@@ -130,7 +131,6 @@ function draw() {
   const period = monthRange(data.all_months, state.pfrom, state.pto);
   [state.pfrom, state.pto] = [period[0], period.at(-1)];
   save();
-  saveMonths();
   const settings = byId("alt-settings");
   settings.querySelector('[data-setting="month"]').hidden = months;
   for (const k of ["pfrom", "pto", "mrate"]) settings.querySelector(`[data-setting="${k}"]`).hidden = !months;
@@ -148,8 +148,10 @@ function draw() {
   }
   const grouped = state.sort === "groups";
   const list = past && !months ? alt.atMonth(data, history, state.month) : alt.rows(data);
-  // sorting leaves out the groups that are closed
-  const shown = alt.sorted(data, state.sort, grouped ? list : alt.openRows(data, list, state.shut, state.closed), data.released);
+  const searching = state.query.trim() !== "";
+  // sorting covers every measure, open or not; a search keeps the matches
+  const found = alt.search(data, list, state.query);
+  const shown = alt.sorted(data, state.sort, found, data.released);
   const key = months ? state.mrate : null;
   const missing = new Map(); // reason -> cells
   const note = (r, m, k) => {
@@ -167,16 +169,19 @@ function draw() {
   head(months, period);
   const body = [];
   const span = (months ? period.length + 1 : KEYS.length + 1 + (state.month === "latest" ? 1 : 0)) + (state.avg === "on" ? 1 : 0);
-  const lines = grouped ? alt.layout(data, shown, state.shut, state.closed) : shown.map((r) => ({ kind: "row", id: r.id, row: r, level: 0 }));
+  const lines = grouped ? alt.layout(data, shown, state.open, searching) : shown.map((r) => ({ kind: "row", id: r.id, row: r, level: 0 }));
   for (const line of lines) {
     if (line.kind !== "row") {
-      // the whole heading line is one button: arrow, name, and the number of measures
-      const set = line.kind === "section" ? state.shut : state.closed;
-      const toggle = el("button", { type: "button", class: "head-toggle", "aria-expanded": String(line.open), "data-kind": line.kind, "data-id": line.id },
-        chevron(),
-        el("span", { class: "head-name", text: line.label }),
-        el("span", { class: "count", text: `${line.count} ${line.count === 1 ? "measure" : "measures"}` }));
-      toggle.addEventListener("click", () => {
+      // the whole heading line is one button: arrow, name, and the number of measures. It is plain
+      // text when there is nothing to open: no measure beyond the key rows, or a search, which
+      // opens every heading that holds a match
+      const words = [el("span", { class: "head-name", text: line.label }),
+        el("span", { class: "count", text: `${searching ? `${line.found} of ` : ""}${line.count} ${line.count === 1 ? "measure" : "measures"}` })];
+      const fixed = searching || !line.more;
+      const toggle = fixed ? el("div", { class: "head-toggle fixed", "data-kind": line.kind, "data-id": line.id }, ...words)
+        : el("button", { type: "button", class: "head-toggle", "aria-expanded": String(line.open), "data-kind": line.kind, "data-id": line.id }, chevron(), ...words);
+      const set = line.kind === "section" ? state.open.sections : state.open.groups;
+      if (!fixed) toggle.addEventListener("click", () => {
         if (set.has(line.id)) set.delete(line.id);
         else set.add(line.id);
         draw();
@@ -212,7 +217,9 @@ function draw() {
     if (state.avg === "on") tr.append(el("td", { class: `num muted${months ? " month" : " wide"}`, text: fmt(r.average) }));
     body.push(tr);
   }
+  if (!shown.length) body.push(el("tr", {}, el("td", { colspan: String(span), class: "state-empty", text: `No measure matches “${state.query.trim()}”.` })));
   byId("alt-table").tBodies[0].replaceChildren(...body);
+  byId("alt-table").closest(".main-figure").querySelector(".table-tools").hidden = !grouped || searching; // nothing to open or close
   byId("alt-table").classList.toggle("months", months);
   byId("alt-legend").hidden = !months;
   const legend = toneLegend(data, key ?? "yy");
@@ -228,9 +235,10 @@ function draw() {
   box.textContent = [...missing].map(([why, cells]) => `– ${why}: ${cells.length > 3 ? `${cells.slice(0, 3).join("; ")} and ${cells.length - 3} more` : cells.join("; ")}.`).join(" ");
   for (const p of document.querySelectorAll("#alternatives .howto")) p.hidden = p.dataset.view !== (months ? "months" : "rates");
   byId("alt-grouped").hidden = grouped;
-  const order = grouped ? "" : state.sort === "release" ? ", latest release first, open headings only" : `, fastest ${alt.RATES[state.sort]} first, open headings only`;
-  const open = alt.openRows(data, list, state.shut, state.closed).length;
-  byId("alt-count").textContent = grouped ? `${list.length} measures, ${open} under open headings.` : `${shown.length} measures${order}.`;
+  const order = grouped ? "" : state.sort === "release" ? ", latest release first" : `, fastest ${alt.RATES[state.sort]} first`;
+  const visible = lines.filter((l) => l.kind === "row").length;
+  byId("alt-count").textContent = searching ? `${shown.length} of ${list.length} measures match “${state.query.trim()}”${order}.`
+    : grouped ? `${list.length} measures, ${visible === list.length ? "all" : visible} shown.` : `${shown.length} measures${order}.`;
   byId("alt-title").textContent = months ? `Inflation measures by month: ${alt.MONTH_RATES[key]}` : "Inflation measures: m/m, 3m ann., 6m ann. and y/y";
   byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}; other units next to the name.`
     : `Percent${state.month === "latest" ? ", each measure at its latest month" : `, ${month(state.month)}`}; other units next to the value. Choose a column heading to sort by it.`;
@@ -245,12 +253,11 @@ byId("alt-grouped").addEventListener("click", () => {
   draw();
 });
 byId("alt-open-all").addEventListener("click", () => {
-  state.shut = new Set();
-  state.closed = new Set();
+  state.open = alt.everythingOpen(data);
   draw();
 });
 byId("alt-close-all").addEventListener("click", () => {
-  state.shut = new Set(Object.keys(data.sections));
+  state.open = alt.nothingOpen();
   draw();
 });
 watchBox(byId("alt-table").closest(".breakdown-scroll"), () => {
@@ -461,12 +468,17 @@ byId("alt-copy").addEventListener("click", async (e) => {
   setTimeout(() => (e.target.textContent = "Copy link"), 2000);
 });
 const ends = monthEnds(state);
-const views = panelByView(panelNode, state, startRow);
+const views = panelByView(panelNode, state, () => null);
 const sync = toolbar("alt-settings", state, () => {
   views();
   ends(data.all_months);
   draw();
 }, { pto: LAST_CORE, pfrom: monthRange(data.all_months, null, LAST_CORE)[0] });
+byId("alt-find").value = state.query;
+byId("alt-find").addEventListener("input", (e) => {
+  state.query = e.target.value;
+  draw();
+});
 if (state.row) {
   panelNode.hidden = false;
   placePanel(panelNode, state.view === "months");

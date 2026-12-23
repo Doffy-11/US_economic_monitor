@@ -26,13 +26,14 @@ import Method from "./Method.astro";
 ---
 <section id="alternatives" class="topic-page">
   <h2>{nameOf("alternatives")}</h2>
-  <p class="intro">Every measure of inflation on the site in one table: PCE, CPI, producer, import and GDP prices, and expectations, with measures from the Federal Reserve Banks beside our own. Choose a month or a run of months, open a group, or choose a measure to see its history.</p>
+  <p class="intro">Every measure of inflation on the site in one table, with those of the Federal Reserve Banks beside our own. The main figures of each index show first. Open a group for the rest, or choose a measure to see its history.</p>
   <MyRead section="alternatives" release={release} />
 
   <div class="breakdown-layout">
     <div class="chart-panel">
       <Toolbar id="alt-settings" selected={s} more={true} controls={[
         { key: "view", label: "View", options: Object.entries(alt.VIEWS) },
+        { label: "Search", search: "alt-find", placeholder: "Find a measure" },
         { key: "sort", label: "Sort", options: [...Object.entries(alt.SORTS), ...Object.entries(alt.RATES).map(([k, l]) => [k, `Fastest ${l}`])], kind: "select" },
         { key: "mrate", label: "Rate", options: Object.entries(alt.MONTH_RATES) },
         { key: "month", label: "Month", options: [["latest", "Latest for each"], ...monthOptions], kind: "select" },
@@ -45,10 +46,11 @@ import Method from "./Method.astro";
         </div>
       </Toolbar>
       <figure class="main-figure">
-        <h3 id="alt-title">Inflation measures: m/m, 3m ann., 6m ann. and y/y</h3>
+        <div class="title-line"><h3 id="alt-title">Inflation measures: m/m, 3m ann., 6m ann. and y/y</h3>
+          <p class="table-tools"><button type="button" class="link" id="alt-open-all">Open all</button> · <button type="button" class="link" id="alt-close-all">Close all</button></p>
+        </div>
         <p class="subtitle" id="alt-subtitle">Percent, {month(file.as_of)}. Choose a column heading to sort by it.</p>
         <p class="legend" id="alt-legend" hidden><span id="alt-shades"></span><span class="legend-item"><span class="swatch tone-falling"></span> Prices falling</span> <span class="legend-item"><span class="swatch tone-none"></span> No color: 0 to 2%, or not a rate in percent</span></p>
-        <p class="table-tools"><button type="button" class="link" id="alt-open-all">Open all</button> · <button type="button" class="link" id="alt-close-all">Close all</button></p>
         <div class="scroll breakdown-scroll">
           <table class="breakdown-table alt-table" id="alt-table">
             <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === "mm" ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}</tr></thead>
@@ -100,7 +102,7 @@ import Method from "./Method.astro";
   </div>
 
   <div class="below">
-    <p class="howto" data-view="rates"><b>How to read this:</b> Each row is one way to measure inflation. Choose a month or a run of months, a column heading to sort, or a measure to see its history.</p>
+    <p class="howto" data-view="rates"><b>How to read this:</b> Each row is one way to measure inflation. Under a closed heading only its main figures show; open it for the rest. Choose a month or a run of months, a column heading to sort, or a measure to see its history.</p>
     <p class="howto" data-view="months" hidden><b>How to read this:</b> Each row is one way to measure inflation, and each column a month. A cell’s color shows how fast prices rose: the darker the orange, the faster; blue means they fell. The key above the table gives the steps. Numbers that are not an inflation rate, such as shares, have no color. Choose a measure to see its history.</p>
     <div class="fine">
       <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis (PCE Tables 2.4.4U, 2.4.5U and 2.8.4; GDP Tables 1.1.4 and 1.6.4) and U.S. Bureau of Labor Statistics (CPI, PPI, import prices); measures that leave lines out, the medians, trimmed means and shares are our calculation. Each measure's series is in its panel.</p>
