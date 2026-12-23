@@ -1,10 +1,11 @@
 ---
 import Page from "../../layouts/Page.astro";
 import Dates from "../../components/Dates.astro";
+import NextReleases from "../../components/NextReleases.astro";
+import RatesTable from "../../components/RatesTable.astro";
 import Toolbar from "../../components/Toolbar.astro";
 import { readJson } from "../../lib/data.js";
-import { day, month, points, rate, rateOf, shortMonth } from "../../lib/format.js";
-import { LABELS, short } from "../../lib/labels.js";
+import { month, points, rateOf } from "../../lib/format.js";
 import { sections } from "../../lib/alternatives-view.js";
 import { measures as allMeasures } from "../../lib/measures-data.js";
 import * as overview from "../../lib/overview.js";
@@ -36,17 +37,11 @@ const SHOWS = {
   breadth: `The share of core spending with prices up at least ${breadthAt} over 12 months`,
 };
 
-const release = readJson("release.json");
 const builder = TOPICS.find((t) => t.id === "builder");
-// each index opens Build a chart with that index
-const SERIES = { pce_core: "core", pce_headline: "pce", cpi_core: "cpi_core", cpi_headline: "cpi" };
-const rows = overview.rows(readJson("rates.json"));
-const keys = overview.columns();
 const rates = readJson("rates.json");
 const moved = overview.topMoved(readJson("contributions.json"));
 const series = overview.pceYears(rates, 200);
 const movedPage = TOPICS.find((t) => t.id === "moved");
-const next = release.next;
 ---
 <Page topic="overview">
   <section id="overview" class="topic-page">
@@ -65,25 +60,7 @@ const next = release.next;
     </div>
     <div class="overview-latest">
     <h3 class="section-title">Latest rates</h3>
-    <div class="table-panel">
-      <div class="scroll">
-        <table class="overview-table">
-          <thead>
-            <tr><th scope="col">Index</th>{keys.map((k) => <th scope="col">{short(k)}</th>)}<th scope="col">Latest</th></tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr class:list={{ core: r.id.endsWith("core") }}>
-                <th scope="row"><a href={`${base}${builder.path}?chart-series=${SERIES[r.id]}*yy`}>{r.name}</a></th>
-                {r.values.map((v, i) => <td>{rateOf(keys[i], v)}</td>)}
-                <td><span class="long-month">{month(r.asOf)}</span><span class="short-month">{shortMonth(r.asOf)}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <p class="table-note">Percent. {keys.map((k) => `${LABELS[k].short}: ${LABELS[k].long}`).join("; ")}. Each index opens in {nameOf("builder")}.</p>
+    <RatesTable />
     <p class="more"><a href={`${base}${TOPICS.find((t) => t.id === "breakdown").path}?breakdown-view=change`}>What changed over the last 12 months</a></p>
     </div>
     </div>
@@ -106,13 +83,7 @@ const next = release.next;
           </ol>
           <p class="more"><a href={`${base}${movedPage.path}`}>All contributions</a></p>
         </div>
-        <div class="table-panel">
-          <h3 class="panel-title">Next releases</h3>
-          <dl class="next-list">
-            {[["cpi", "CPI"], ["pce", "PCE"]].map(([k, l]) => <><dt>{l}{next[k] ? `, ${month(next[k].reference)}` : ""}</dt><dd>{next[k] ? day(next[k].date) : "not yet scheduled"}</dd></>)}
-          </dl>
-          <p class="subtitle">From the BLS and BEA release schedules.</p>
-        </div>
+        <NextReleases monitors={["inflation"]} />
       </div>
     </div>
 

@@ -1,0 +1,19 @@
+---
+// The next releases of one monitor or more, from each one's release.json.
+import { measures } from "../lib/labor-data.js";
+import { readJson } from "../lib/data.js";
+import { day, month } from "../lib/format.js";
+
+const { monitors } = Astro.props;
+const all = { inflation: [readJson("release.json").next, [["cpi", "CPI"], ["pce", "PCE"]]], labor: [measures().release.next, [["jobs", "Jobs report"], ["jolts", "Job openings (JOLTS)"], ["productivity", "Productivity and hours"]]] };
+const rows = monitors.flatMap((m) => all[m][1].map(([k, name]) => ({ name, next: all[m][0][k], quarterly: k === "productivity" })))
+  .sort((a, b) => (a.next?.date ?? "9").localeCompare(b.next?.date ?? "9"));
+const period = (r) => (r.quarterly ? `Q${Number(r.next.reference.slice(5)) / 3} ${r.next.reference.slice(0, 4)}` : month(r.next.reference));
+---
+<div class="table-panel">
+  <h3 class="panel-title">Next releases</h3>
+  <dl class="next-list">
+    {rows.map((r) => <><dt>{r.name}{r.next ? `, ${period(r)}` : ""}</dt><dd>{r.next ? day(r.next.date) : "not yet scheduled"}</dd></>)}
+  </dl>
+  <p class="subtitle">From the {monitors.includes("inflation") ? "BLS and BEA" : "BLS"} release schedules.</p>
+</div>

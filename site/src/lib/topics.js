@@ -10,6 +10,7 @@ import { normalise } from "./url.js";
 export const SITE = "US Economic Monitor";
 export const MONITORS = [
   { id: "inflation", label: "Inflation", path: "inflation/" },
+  { id: "labor", label: "Labor market", path: "labor/" },
 ];
 
 const DATA = "Data";
@@ -27,12 +28,18 @@ const INFLATION = [
   { id: "breadth", label: "Inflation breadth", path: "inflation/how-widespread/", section: "breadth", prefix: "breadth-", group: PARTS, old: ["how-widespread/", "breadth/"] },
   { id: "path", label: "Path to 2%", path: "inflation/path-to-2-percent/", section: "path", prefix: "path-", group: TOOLS, old: ["path-to-2-percent/", "path/"] },
 ];
+const LABOR = [
+  { id: "labor", label: "Overview", name: "Labor market overview", path: "labor/", prefix: "labor-" },
+  { id: "labor_compare", label: "Compare labor market measures", path: "labor/all-measures/", group: DATA }, // its settings are those of the shared table ("alt-")
+  { id: "unemployment", label: "Unemployment and participation", path: "labor/unemployment-and-participation/", prefix: "people-", group: DATA },
+  { id: "openings", label: "Openings, hiring and quits", path: "labor/openings-hiring-and-quits/", prefix: "openings-", group: DATA },
+];
 const SHARED = [
   // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed
   { id: "builder", label: "Build a chart", path: "chart-builder/", section: "pulse", prefix: "chart-", was: "pulse-", old: ["inflation-rates/", "pulse/"] },
   { id: "methods", label: "Methods", name: "Methods and glossary", path: "methods/" },
 ];
-export const TOPICS = [...INFLATION.map((t) => ({ monitor: "inflation", ...t })), ...SHARED];
+export const TOPICS = [...INFLATION.map((t) => ({ monitor: "inflation", ...t })), ...LABOR.map((t) => ({ monitor: "labor", ...t })), ...SHARED];
 export const shared = () => TOPICS.filter((t) => !t.monitor);
 export const pathOf = (id) => TOPICS.find((t) => t.id === id).path;
 /** Every former address: [{ from, to, add }]. */

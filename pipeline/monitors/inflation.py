@@ -31,6 +31,10 @@ def fetch_all(sources: dict, refresh: bool) -> None:
 
 
 def fetch_outside(sources: dict, refresh: bool, only: list[str] | None = None) -> None:
+    download_outside([s for s in sources.get("external", []) if not only or s["id"] in only], refresh)
+
+
+def download_outside(specs: list[dict], refresh: bool) -> None:
     """Outside files: a failure, of any kind, is reported and never stops the BLS and BEA update."""
     def one(spec):
         try:
@@ -38,7 +42,6 @@ def fetch_outside(sources: dict, refresh: bool, only: list[str] | None = None) -
         except Exception as exc:
             return 0, redact_all(f"{type(exc).__name__}: {exc}")
 
-    specs = [s for s in sources.get("external", []) if not only or s["id"] in only]
     with ThreadPoolExecutor(6) as pool:  # a site that does not answer holds up only its own source
         for spec, (count, problem) in zip(specs, pool.map(one, specs)):
             if problem:
@@ -167,8 +170,5 @@ def check() -> bool:
 def outside(only: list[str], refresh: bool = False) -> bool:
     """The outside sources alone: no BLS or BEA download, and their stored files are used again."""
     sources, categories = config.load("sources"), config.load("categories")
-    unknown = set(only) - {s["id"] for s in sources["external"]}
-    if unknown:
-        raise ValueError(f"not in config/sources.yaml: {', '.join(sorted(unknown))}")
     fetch_outside(sources, refresh, only)
     return validate(sources, categories, True, offline=True)

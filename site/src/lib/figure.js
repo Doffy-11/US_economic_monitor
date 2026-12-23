@@ -56,9 +56,12 @@ export const gridLabels = (tickFormat, ticks = 5) =>
 export function unpublished(months, inside, x, name) {
   const keys = Object.keys(months ?? {}).filter(inside);
   if (!keys.length) return [];
+  // months in a row share one label
+  const nth = (k) => Number(k.slice(0, 4)) * 12 + Number(k.slice(5, 7));
+  const runs = keys.sort().reduce((out, k) => (out.length && nth(k) === nth(out.at(-1).at(-1)) + 1 ? out.at(-1).push(k) : out.push([k]), out), []);
   return [
     Plot.ruleX(keys, { x, stroke: "var(--axis-line)", strokeDasharray: "2 3" }),
-    Plot.text(keys, { x, text: (k) => `${name(k)} not published`, frameAnchor: "top", dy: 2, fontSize: TEXT, fill: "var(--muted)",
+    Plot.text(runs, { x: (r) => (r.length > 1 ? new Date((+x(r[0]) + +x(r.at(-1))) / 2) : x(r[0])), text: (r) => (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))}: no value` : `${name(r[0])} not published`), frameAnchor: "top", dy: 2, fontSize: TEXT, fill: "var(--muted)",
       textAnchor: "middle", stroke: "var(--surface)", strokeWidth: 4, paintOrder: "stroke" }),
   ];
 }

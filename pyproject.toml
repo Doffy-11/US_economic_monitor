@@ -14,6 +14,7 @@ dependencies = [
   "pandas==3.1.2",
   "pyyaml==6.0.5",
   "requests==2.34.2",
+  "xlrd==2.0.2",  # Census Bureau files of 2013 to 2016 (old Excel format)
 ]
 
 [project.optional-dependencies]

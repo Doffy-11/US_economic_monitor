@@ -31,6 +31,11 @@ def main() -> int:
     parser.add_argument("only", nargs="*", help="outside: the sources to download (all when none is named)")
     parser.add_argument("--refresh", action="store_true", help="ignore today's cached downloads")
     args = parser.parse_args()
+    if args.only:
+        sources = config.load("sources")
+        unknown = set(args.only) - {s["id"] for part in ("external", "labor_external") for s in sources[part]}
+        if unknown:
+            parser.error(f"not in config/sources.yaml: {', '.join(sorted(unknown))}")
     done = {}
     for name, monitor in MONITORS.items():
         if args.command == "outside" and not hasattr(monitor, "outside"):

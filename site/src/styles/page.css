@@ -425,10 +425,14 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
   .overview-latest .overview-table :is(th, td) { padding-left: 6px; }
   .overview-latest .overview-table tbody :is(th, td) { vertical-align: middle; }
   .overview-latest .overview-table th:first-child { padding-left: 0; }
+  .overview-latest .labor-latest :is(th, th[scope="row"], th[scope="row"] a) { white-space: normal; }
 }
 /* What we track, and Tools: two short lists side by side, one above the other on phones */
 .site-lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4) var(--s-6); margin-top: var(--s-4); }
 @media (min-width: 48rem) { .site-lists { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } }
+.site-lists.after { margin-top: var(--s-6); }
+.page-links.tracked span { white-space: nowrap; }
+.legend-note { display: block; }
 .site-lists h3 { margin: 0; font: 600 var(--t-body)/24px var(--sans); }
 .site-lists a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .page-links.tracked li { flex-direction: row; justify-content: space-between; align-items: baseline; gap: var(--s-3); padding: 5px 0; font-variant-numeric: tabular-nums; }
@@ -500,6 +504,8 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .alt-table:not(.months) th.num.wide { width: 3.9rem; }
 .alt-table:not(.months) th.num.avg { width: 4.8rem; white-space: normal; }
 .alt-table:not(.months) th.num.when { width: 5.6rem; }
+.alt-table.mixed:not(.months) th.num { width: 5.4rem; }
+.alt-table.mixed:not(.months) th.num.when { width: 5.6rem; }
 .alt-table td.when .qtag { white-space: normal; }
 .alt-table td.month { position: relative; }
 .alt-table .mark { position: absolute; right: 4px; font-size: var(--t-note); line-height: inherit; color: var(--ink); }
@@ -511,6 +517,8 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
   .alt-table:not(.months) .qtag { white-space: normal; }
   .alt-table:not(.months) th.num.rate-yy { width: 3.4rem; }
   .alt-table:not(.months) th.num.when { width: 4.1rem; }
+  .alt-table.mixed:not(.months) th.num { width: 3.45rem; }
+  .alt-table.mixed:not(.months) th.num.when { width: 3.9rem; }
 }
 .alt-table .qtag { display: block; font-size: var(--t-note); line-height: 1.2; color: var(--muted); }
 

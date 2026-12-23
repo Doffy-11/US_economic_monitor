@@ -5,7 +5,7 @@
 // the readout gives month, value and unit; the legend shows only when comparing.
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
-import { month, rate } from "./format.js";
+import { month, rate, scale, whole } from "./format.js";
 
 // m/m (drawn as columns) with two decimals, the other rates with one
 let fmtRate = (v) => rate(v);
@@ -21,19 +21,20 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 export function drawSeries(holder, keyNode, model) {
-  fmtRate = (v) => rate(v, model.digits ?? (model.kind === "columns" ? 2 : 1));
+  fmtRate = model.write ?? ((v) => rate(v, model.digits ?? (model.kind === "columns" ? 2 : 1)));
   const unit_ = model.unit ?? "%"; // a level can be an index or percentage points
   const width = Math.max(240, Math.floor(holder.clientWidth));
   const toDate = (m) => new Date(`${m}-01T00:00:00Z`);
   const pts = model.points.map((p) => ({ ...p, date: toDate(p.month) }));
   const cmp = model.compare ? model.compare.points.map((p) => ({ ...p, date: toDate(p.month) })) : [];
   const values = [...pts, ...cmp].map((p) => p.value).concat(model.reference ?? []).filter((v) => v !== null);
-  const domain = [Math.min(0, ...values), Math.max(0, ...values)];
+  // a level far from zero, such as a participation rate, has its own scale
+  const domain = model.level ? scale(values) : [Math.min(0, ...values), Math.max(0, ...values)];
   const pad = (domain[1] - domain[0]) * 0.05;
   domain[0] -= domain[0] < 0 ? pad : 0;
   domain[1] += pad;
   const dates = [toDate(model.from), toDate(pts.at(-1)?.month ?? model.from)];
-  const tick = (d) => String(Number(d.toFixed(model.kind === "columns" ? 2 : 1))).replace("-", "−");
+  const tick = (d) => (Math.abs(d) >= 1000 ? whole(d) : String(Number(d.toFixed(model.kind === "columns" ? 2 : 1))).replace("-", "−"));
   const byMonth = new Map(cmp.map((p) => [p.month, p.value]));
   const state = (p) => { const s = p.value !== null && model.status?.(p.month); return s ? `, ${s}` : ""; }; // "to date", "preliminary"
   const say = (p) => `${month(p.month)}: ${model.label} ${p.value === null ? "no value" : `${fmtRate(p.value)}${unit_}${state(p)}`}${model.compare ? `; ${model.compare.name} ${byMonth.get(p.month) == null ? "no value" : `${fmtRate(byMonth.get(p.month))}%`}` : ""}`;
@@ -45,7 +46,7 @@ export function drawSeries(holder, keyNode, model) {
     Plot.gridY({ ticks: 4, stroke: "var(--grid)", strokeOpacity: 1 }), fig.baseline(),
     Plot.axisY({ ticks: 4, tickSize: 0, tickFormat: tick, fill: "var(--muted)", fontSize: fig.TEXT, label: null }),
     xAxis,
-    Plot.ruleY([0], { stroke: "var(--line)" }),
+    domain[0] <= 0 ? Plot.ruleY([0], { stroke: "var(--line)" }) : null,
     model.kind === "columns"
       ? Plot.rectY(pts, { x1: (p) => p.date, x2: (p) => new Date(Date.UTC(p.date.getUTCFullYear(), p.date.getUTCMonth(), 26)), y: "value", fill: "var(--s1)" })
       : Plot.lineY(pts, { x: "date", y: "value", stroke: "var(--s1)", strokeWidth: model.dots ? 1.25 : 2 }),
@@ -58,7 +59,7 @@ export function drawSeries(holder, keyNode, model) {
     ]),
   ];
   const right = model.referenceLabel ? 12 + 7.5 * model.referenceLabel.length : 8;
-  const chart = Plot.plot({ width, height: 220, marginLeft: 36, marginRight: right, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
+  const chart = Plot.plot({ width, height: 220, marginLeft: Math.max(...values.map(Math.abs)) >= 1000 ? 56 : 36, marginRight: right, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
     ariaLabel: `${model.kind === "columns" ? "Column" : "Line"} chart: ${model.title}`, x: { type: "utc", domain: dates, label: null }, y: { domain, label: null }, marks });
   holder.replaceChildren(pts.length ? chart : el("p", { class: "state-empty", text: "No published value in this period." }));
   // the readout line above the chart: month, value and unit under the pointer or the arrow keys
@@ -70,7 +71,7 @@ export function drawSeries(holder, keyNode, model) {
   readout.textContent = pts.length ? say(pts.at(-1)) : "";
   if (pts.length) {
     fig.crosshair(chart, pts, say, readout);
-    const unit = model.kind === "columns" ? "m/m" : model.label;
+    const unit = model.kind === "columns" && !model.write ? "m/m" : model.label;
     fig.describe(holder, chart,
       `${model.kind === "columns" ? "Column" : "Line"} chart of ${model.title.endsWith(unit) ? model.title : `${model.title}, ${unit}`}, ${model.dots ? "at its own dates" : "monthly"}, from ${month(pts[0].month)} to ${month(pts.at(-1).month)}${model.reference === null || model.reference === undefined ? "" : `, with a gray line at ${model.referenceLabel}`}${model.compare ? `, compared with ${model.compare.name}` : ""}. In ${month(pts.at(-1).month)}, ${fmtRate(pts.at(-1).value)}${unit_}.`,
       ["Month", `${model.label}, ${unit_.trim()}`, ...(model.compare ? [`${model.compare.name}, %`] : [])],

@@ -1,9 +1,42 @@
-# Labor market monitor: the 232 indicators it will track.
+# Labor market monitor: the 233 indicators it will track.
 # One line per indicator. `status`: planned, or live once a page shows it. The step that adds an
 # indicator (docs/PLAN.md) fills in its series ID here, and its source, terms and credit in
 # config/sources.yaml. Topics only: every number comes from the publisher named.
-# The Atlanta Fed's alternative version has 16 series; "Overall, weighted 97" is left out here, to keep the 15
-# of the plan. Some of its cells are formatted as dates in the Bank's file and must be read as numbers.
+# Some cells of the Atlanta Fed's alternative version are formatted as dates in the Bank's file and
+# must be read as numbers.
+#
+# A live indicator also has:
+#   series    the BLS series, or `from`: the series our calculation or an outside file uses
+#   unit      jobs (a level in thousands, shown as changes), change (published only as a monthly change
+#             in thousands), percent, pp, ratio, or index (hours, shown as percent changes)
+#   release   jobs, jolts, productivity, weather or plant (config/release_calendar.yaml has the dates)
+#   survey    household or flows: the BLS household survey, with its missing months (known_gaps)
+#   long      its name where the group heading is not beside it; `short` at the end of a line
+#   explain   one line under its name
+bls: {history_start: 1998}   # two years before the first month shown, for 12-month changes and the Sahm rule
+first_month: "2000-01"
+# Series read only for the checks.
+check_series: [LNS12000000, LNS13000000, JTS000000000000000UOR, PRS85006032, PRS85006031]
+# Months never published. Anything that needs one is left empty, with this reason.
+known_gaps:
+  household: {2025-10: "no household survey: 2025 lapse in appropriations"}
+  flows: {2025-10: "no household survey: 2025 lapse in appropriations", 2025-11: "needs the October 2025 household survey"}
+
+# The Compare table: its groups, in order, and the rows shown while a group is closed.
+table:
+  - {group: "Payroll jobs, monthly change", id: jobs, key: [jobs_total_nonfarm, jobs_total_private]}
+  - {group: "Unemployment", id: unemployment, key: [unemployment_unemployment_rate_u_3, unemployment_u_6]}
+  - {group: "Participation rate", id: participation, key: [lfpr_total, lfpr_ages_25_54]}
+  - {group: "Employment-population ratio", id: employment_ratio, key: [epop_total, epop_ages_25_54]}
+  - {group: "Job openings", id: openings, key: [jolts_openings_rate_total_nonfarm, jolts_openings_per_unemployed_person]}
+  - {group: "Hires and separations", id: turnover, key: [jolts_hires_rate, jolts_quits_rate]}
+  - {group: "Labor force flows", id: flows, key: [flow_unemployed_to_employed, flow_employed_to_unemployed]}
+  - {group: "Household employment, monthly change", id: household, key: [household_total]}
+  - {group: "Hours", id: hours, key: [hours_aggregate_weekly_hours_production_and_nonsupervisory_employees, hours_hours_worked_nonfarm_business]}
+  - {group: "Weather-adjusted payrolls", id: weather, key: [weather_weather_adjusted_change_in_payroll_jobs]}
+  - {group: "Our calculations", id: own, key: [own_sahm_rule_on_current_data]}
+  - {group: "Plant capacity survey", id: plant, key: [plant_insufficient_supply_of_labor_all_manufacturing]}
+
 indicators:
 
   # Average hourly earnings (13)
@@ -120,7 +153,7 @@ indicators:
   - {id: wgt12_overall_weighted, name: "Overall, weighted", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
   - {id: wgt12_overall_weighted_97, name: "Overall, weighted 97", group: "Atlanta Fed Wage Growth Tracker, 12-month averages", publisher: "Federal Reserve Bank of Atlanta", status: planned}
 
-  # Atlanta Fed Wage Growth Tracker, alternative version (15)
+  # Atlanta Fed Wage Growth Tracker, alternative version (16)
   - {id: wgtalt_overall, name: "Overall", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
   - {id: wgtalt_job_stayer, name: "Job stayer", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
   - {id: wgtalt_job_switcher, name: "Job switcher", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
@@ -132,6 +165,7 @@ indicators:
   - {id: wgtalt_male, name: "Male", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
   - {id: wgtalt_paid_hourly, name: "Paid hourly", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
   - {id: wgtalt_overall_weighted, name: "Overall, weighted", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
+  - {id: wgtalt_overall_weighted_97, name: "Overall, weighted 97", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
   - {id: wgtalt_overall_weekly_basis, name: "Overall, weekly basis", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
   - {id: wgtalt_overall_25_20_trimmed_mean, name: "Overall, 25/20 trimmed mean", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
   - {id: wgtalt_lower_half_of_wages, name: "Lower half of wages", group: "Atlanta Fed Wage Growth Tracker, alternative version", publisher: "Federal Reserve Bank of Atlanta", status: planned}
@@ -188,96 +222,97 @@ indicators:
   - {id: cost_unit_labor_costs_manufacturing, name: "Unit labor costs, manufacturing", group: "Labor costs", publisher: "BLS", status: planned}
 
   # Hours (2)
-  - {id: hours_aggregate_weekly_hours_production_and_nonsupervisory_employees, name: "Aggregate weekly hours, production and nonsupervisory employees", group: "Hours", publisher: "BLS", status: planned}
-  - {id: hours_hours_worked_nonfarm_business, name: "Hours worked, nonfarm business", group: "Hours", publisher: "BLS", status: planned}
+  - {id: hours_aggregate_weekly_hours_production_and_nonsupervisory_employees, name: "Aggregate weekly hours, production and nonsupervisory employees", group: "Hours", publisher: "BLS", status: live, series: CES0500000081, unit: index, release: jobs, long: "Aggregate weekly hours", explain: "All hours paid in a week, private sector, production and nonsupervisory employees"}
+  - {id: hours_hours_worked_nonfarm_business, name: "Hours worked, nonfarm business", group: "Hours", publisher: "BLS", status: live, series: PRS85006033, unit: index, release: productivity, long: "Hours worked, nonfarm business", short: "Hours, nonfarm business", explain: "All hours worked in the nonfarm business sector, by quarter"}
 
   # Employment-population ratio (4)
-  - {id: epop_total, name: "Total", group: "Employment-population ratio", publisher: "BLS", status: planned}
-  - {id: epop_ages_25_54, name: "Ages 25-54", group: "Employment-population ratio", publisher: "BLS", status: planned}
-  - {id: epop_men, name: "Men", group: "Employment-population ratio", publisher: "BLS", status: planned}
-  - {id: epop_women, name: "Women", group: "Employment-population ratio", publisher: "BLS", status: planned}
+  - {id: epop_total, name: "Total", group: "Employment-population ratio", publisher: "BLS", status: live, series: LNS12300000, unit: percent, release: jobs, long: "Employment-population ratio", short: "Employment ratio", explain: "Share of people 16 and over with a job", survey: household}
+  - {id: epop_ages_25_54, name: "Ages 25-54", group: "Employment-population ratio", publisher: "BLS", status: live, series: LNS12300060, unit: percent, release: jobs, long: "Employment-population ratio, ages 25-54", short: "Employment ratio, ages 25-54", explain: "Share of people 25 to 54 with a job", survey: household}
+  - {id: epop_men, name: "Men", group: "Employment-population ratio", publisher: "BLS", status: live, series: LNS12300001, unit: percent, release: jobs, long: "Employment-population ratio, men", short: "Employment ratio, men", explain: "Share of men 16 and over with a job", survey: household}
+  - {id: epop_women, name: "Women", group: "Employment-population ratio", publisher: "BLS", status: live, series: LNS12300002, unit: percent, release: jobs, long: "Employment-population ratio, women", short: "Employment ratio, women", explain: "Share of women 16 and over with a job", survey: household}
 
   # Participation rate (4)
-  - {id: lfpr_total, name: "Total", group: "Participation rate", publisher: "BLS", status: planned}
-  - {id: lfpr_ages_25_54, name: "Ages 25-54", group: "Participation rate", publisher: "BLS", status: planned}
-  - {id: lfpr_men, name: "Men", group: "Participation rate", publisher: "BLS", status: planned}
-  - {id: lfpr_women, name: "Women", group: "Participation rate", publisher: "BLS", status: planned}
+  - {id: lfpr_total, name: "Total", group: "Participation rate", publisher: "BLS", status: live, series: LNS11300000, unit: percent, release: jobs, long: "Participation rate", short: "Participation rate", explain: "Share of people 16 and over in the labor force: working or looking for work", survey: household}
+  - {id: lfpr_ages_25_54, name: "Ages 25-54", group: "Participation rate", publisher: "BLS", status: live, series: LNS11300060, unit: percent, release: jobs, long: "Participation rate, ages 25-54", short: "Participation rate, ages 25-54", explain: "Share of people 25 to 54 in the labor force: working or looking for work", survey: household}
+  - {id: lfpr_men, name: "Men", group: "Participation rate", publisher: "BLS", status: live, series: LNS11300001, unit: percent, release: jobs, long: "Participation rate, men", short: "Participation rate, men", explain: "Share of men 16 and over in the labor force: working or looking for work", survey: household}
+  - {id: lfpr_women, name: "Women", group: "Participation rate", publisher: "BLS", status: live, series: LNS11300002, unit: percent, release: jobs, long: "Participation rate, women", short: "Participation rate, women", explain: "Share of women 16 and over in the labor force: working or looking for work", survey: household}
 
   # Household employment, monthly change (3)
-  - {id: household_total, name: "Total", group: "Household employment, monthly change", publisher: "BLS", status: planned}
-  - {id: household_full_time, name: "Full-time", group: "Household employment, monthly change", publisher: "BLS", status: planned}
-  - {id: household_part_time, name: "Part-time", group: "Household employment, monthly change", publisher: "BLS", status: planned}
+  - {id: household_total, name: "Total", group: "Household employment, monthly change", publisher: "BLS", status: live, series: LNS12000000, unit: jobs, release: jobs, long: "Household employment", explain: "People with a job, from the household survey", survey: household}
+  - {id: household_full_time, name: "Full-time", group: "Household employment, monthly change", publisher: "BLS", status: live, series: LNS12500000, unit: jobs, release: jobs, long: "Full-time employment", explain: "People who usually work 35 hours or more a week", survey: household}
+  - {id: household_part_time, name: "Part-time", group: "Household employment, monthly change", publisher: "BLS", status: live, series: LNS12600000, unit: jobs, release: jobs, long: "Part-time employment", explain: "People who usually work less than 35 hours a week", survey: household}
 
   # Payroll jobs, monthly change (23)
-  - {id: jobs_total_nonfarm, name: "Total nonfarm", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_total_private, name: "Total private", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_manufacturing, name: "Manufacturing", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_durable_goods_manufacturing, name: "Durable goods manufacturing", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_nondurable_goods_manufacturing, name: "Nondurable goods manufacturing", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_construction, name: "Construction", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_trade_transportation_and_utilities, name: "Trade, transportation and utilities", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_wholesale_trade, name: "Wholesale trade", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_retail_trade, name: "Retail trade", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_professional_and_business_services, name: "Professional and business services", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_temporary_help_services, name: "Temporary help services", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_private_education_and_health_services, name: "Private education and health services", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_health_care_and_social_assistance, name: "Health care and social assistance", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_private_educational_services, name: "Private educational services", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_leisure_and_hospitality, name: "Leisure and hospitality", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_mining_and_logging, name: "Mining and logging", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_information, name: "Information", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_financial_activities, name: "Financial activities", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_other_services, name: "Other services", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_government, name: "Government", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_federal_government, name: "Federal government", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_state_government, name: "State government", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
-  - {id: jobs_local_government, name: "Local government", group: "Payroll jobs, monthly change", publisher: "BLS", status: planned}
+  - {id: jobs_total_nonfarm, name: "Total nonfarm", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES0000000001, unit: jobs, release: jobs, long: "Payroll jobs, total nonfarm", short: "Total nonfarm", explain: "All jobs outside farms, from the survey of employers"}
+  - {id: jobs_total_private, name: "Total private", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES0500000001, unit: jobs, release: jobs, long: "Payroll jobs, total private", short: "Total private", explain: "All payroll jobs outside government"}
+  - {id: jobs_manufacturing, name: "Manufacturing", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES3000000001, unit: jobs, release: jobs, long: "Manufacturing jobs", explain: "Durable and nondurable goods"}
+  - {id: jobs_durable_goods_manufacturing, name: "Durable goods manufacturing", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES3100000001, unit: jobs, release: jobs, long: "Durable goods jobs", explain: "Part of manufacturing"}
+  - {id: jobs_nondurable_goods_manufacturing, name: "Nondurable goods manufacturing", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES3200000001, unit: jobs, release: jobs, long: "Nondurable goods jobs", explain: "Part of manufacturing"}
+  - {id: jobs_construction, name: "Construction", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES2000000001, unit: jobs, release: jobs, long: "Construction jobs", explain: "Goods-producing"}
+  - {id: jobs_trade_transportation_and_utilities, name: "Trade, transportation and utilities", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES4000000001, unit: jobs, release: jobs, long: "Trade, transportation and utilities jobs", short: "Trade, transp., utilities", explain: "Wholesale and retail trade, transportation, warehousing and utilities"}
+  - {id: jobs_wholesale_trade, name: "Wholesale trade", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES4142000001, unit: jobs, release: jobs, long: "Wholesale trade jobs", explain: "Part of trade, transportation and utilities"}
+  - {id: jobs_retail_trade, name: "Retail trade", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES4200000001, unit: jobs, release: jobs, long: "Retail trade jobs", explain: "Part of trade, transportation and utilities"}
+  - {id: jobs_professional_and_business_services, name: "Professional and business services", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES6000000001, unit: jobs, release: jobs, long: "Professional and business services jobs", short: "Prof. and business services", explain: "Services provided to other firms, temporary help among them"}
+  - {id: jobs_temporary_help_services, name: "Temporary help services", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES6056132001, unit: jobs, release: jobs, long: "Temporary help jobs", explain: "Part of professional and business services"}
+  - {id: jobs_private_education_and_health_services, name: "Private education and health services", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES6500000001, unit: jobs, release: jobs, long: "Private education and health services jobs", short: "Education and health", explain: "Private schools, health care and social assistance"}
+  - {id: jobs_health_care_and_social_assistance, name: "Health care and social assistance", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES6562000001, unit: jobs, release: jobs, long: "Health care and social assistance jobs", short: "Health care, social assist.", explain: "Part of private education and health services"}
+  - {id: jobs_private_educational_services, name: "Private educational services", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES6561000001, unit: jobs, release: jobs, long: "Private educational services jobs", short: "Private education", explain: "Part of private education and health services"}
+  - {id: jobs_leisure_and_hospitality, name: "Leisure and hospitality", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES7000000001, unit: jobs, release: jobs, long: "Leisure and hospitality jobs", explain: "Arts, recreation, hotels and restaurants"}
+  - {id: jobs_mining_and_logging, name: "Mining and logging", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES1000000001, unit: jobs, release: jobs, long: "Mining and logging jobs", explain: "Goods-producing"}
+  - {id: jobs_information, name: "Information", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES5000000001, unit: jobs, release: jobs, long: "Information jobs", explain: "Publishing, film, broadcasting, telecommunications and data"}
+  - {id: jobs_financial_activities, name: "Financial activities", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES5500000001, unit: jobs, release: jobs, long: "Financial activities jobs", explain: "Finance, insurance and real estate"}
+  - {id: jobs_other_services, name: "Other services", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES8000000001, unit: jobs, release: jobs, long: "Other services jobs", explain: "Repair, personal services, associations"}
+  - {id: jobs_government, name: "Government", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES9000000001, unit: jobs, release: jobs, long: "Government jobs", explain: "Federal, state and local"}
+  - {id: jobs_federal_government, name: "Federal government", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES9091000001, unit: jobs, release: jobs, long: "Federal government jobs", explain: "Part of government"}
+  - {id: jobs_state_government, name: "State government", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES9092000001, unit: jobs, release: jobs, long: "State government jobs", explain: "Part of government"}
+  - {id: jobs_local_government, name: "Local government", group: "Payroll jobs, monthly change", publisher: "BLS", status: live, series: CES9093000001, unit: jobs, release: jobs, long: "Local government jobs", explain: "Part of government"}
 
   # Weather-adjusted payrolls (1)
-  - {id: weather_weather_adjusted_change_in_payroll_jobs, name: "Weather-adjusted change in payroll jobs", group: "Weather-adjusted payrolls", publisher: "Federal Reserve Bank of San Francisco", status: planned}
+  - {id: weather_weather_adjusted_change_in_payroll_jobs, name: "Weather-adjusted change in payroll jobs", group: "Weather-adjusted payrolls", publisher: "Federal Reserve Bank of San Francisco", status: live, unit: change, release: weather, long: "Weather-adjusted change in payroll jobs", short: "Weather-adjusted jobs", explain: "Total nonfarm jobs without the effect of unusual weather, estimated by the Bank", from: [sf_weather]}
 
   # Unemployment (14)
-  - {id: unemployment_unemployment_rate_u_3, name: "Unemployment rate (U-3)", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_u_1, name: "U-1", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_u_2, name: "U-2", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_u_4, name: "U-4", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_u_5, name: "U-5", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_u_6, name: "U-6", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_ages_25_54, name: "Ages 25-54", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_men, name: "Men", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_women, name: "Women", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_white, name: "White", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_black_or_african_american, name: "Black or African American", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_hispanic_or_latino, name: "Hispanic or Latino", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_ages_16_19, name: "Ages 16-19", group: "Unemployment", publisher: "BLS", status: planned}
-  - {id: unemployment_long_term_unemployed_share_of_the_unemployed, name: "Long-term unemployed, share of the unemployed", group: "Unemployment", publisher: "BLS", status: planned}
+  - {id: unemployment_unemployment_rate_u_3, name: "Unemployment rate (U-3)", group: "Unemployment", publisher: "BLS", status: live, series: LNS14000000, unit: percent, release: jobs, long: "Unemployment rate", explain: "People without a job who looked for one in the last four weeks, share of the labor force", survey: household}
+  - {id: unemployment_u_1, name: "U-1", group: "Unemployment", publisher: "BLS", status: live, series: LNS13025670, unit: percent, release: jobs, long: "U-1 unemployment rate", short: "U-1", explain: "Unemployed 15 weeks or longer, share of the labor force", survey: household}
+  - {id: unemployment_u_2, name: "U-2", group: "Unemployment", publisher: "BLS", status: live, series: LNS14023621, unit: percent, release: jobs, long: "U-2 unemployment rate", short: "U-2", explain: "Job losers and people who finished temporary jobs, share of the labor force", survey: household}
+  - {id: unemployment_u_4, name: "U-4", group: "Unemployment", publisher: "BLS", status: live, series: LNS13327707, unit: percent, release: jobs, long: "U-4 unemployment rate", short: "U-4", explain: "Unemployed plus discouraged workers", survey: household}
+  - {id: unemployment_u_5, name: "U-5", group: "Unemployment", publisher: "BLS", status: live, series: LNS13327708, unit: percent, release: jobs, long: "U-5 unemployment rate", short: "U-5", explain: "U-4 plus all others who want a job and looked in the last year", survey: household}
+  - {id: unemployment_u_6, name: "U-6", group: "Unemployment", publisher: "BLS", status: live, series: LNS13327709, unit: percent, release: jobs, long: "U-6 unemployment rate", short: "U-6", explain: "U-5 plus people working part time who want full-time work", survey: household}
+  - {id: unemployment_ages_25_54, name: "Ages 25-54", group: "Unemployment", publisher: "BLS", status: live, series: LNS14000060, unit: percent, release: jobs, long: "Unemployment rate, ages 25-54", short: "Unemployment, ages 25-54", explain: "Share of the labor force aged 25 to 54", survey: household}
+  - {id: unemployment_men, name: "Men", group: "Unemployment", publisher: "BLS", status: live, series: LNS14000001, unit: percent, release: jobs, long: "Unemployment rate, men", short: "Unemployment, men", explain: "Share of men in the labor force", survey: household}
+  - {id: unemployment_women, name: "Women", group: "Unemployment", publisher: "BLS", status: live, series: LNS14000002, unit: percent, release: jobs, long: "Unemployment rate, women", short: "Unemployment, women", explain: "Share of women in the labor force", survey: household}
+  - {id: unemployment_white, name: "White", group: "Unemployment", publisher: "BLS", status: live, series: LNS14000003, unit: percent, release: jobs, long: "Unemployment rate, White", short: "Unemployment, White", explain: "Share of the White labor force", survey: household}
+  - {id: unemployment_black_or_african_american, name: "Black or African American", group: "Unemployment", publisher: "BLS", status: live, series: LNS14000006, unit: percent, release: jobs, long: "Unemployment rate, Black or African American", short: "Unemployment, Black", explain: "Share of the Black or African American labor force", survey: household}
+  - {id: unemployment_hispanic_or_latino, name: "Hispanic or Latino", group: "Unemployment", publisher: "BLS", status: live, series: LNS14000009, unit: percent, release: jobs, long: "Unemployment rate, Hispanic or Latino", short: "Unemployment, Hispanic", explain: "Share of the Hispanic or Latino labor force, of any race", survey: household}
+  - {id: unemployment_ages_16_19, name: "Ages 16-19", group: "Unemployment", publisher: "BLS", status: live, series: LNS14000012, unit: percent, release: jobs, long: "Unemployment rate, ages 16-19", short: "Unemployment, ages 16-19", explain: "Share of the labor force aged 16 to 19", survey: household}
+  - {id: unemployment_long_term_unemployed_share_of_the_unemployed, name: "Long-term unemployed, share of the unemployed", group: "Unemployment", publisher: "BLS", status: live, series: LNS13025703, unit: percent, release: jobs, long: "Long-term unemployed, share of the unemployed", short: "Long-term unemployed share", explain: "Without a job for 27 weeks or longer", survey: household}
 
-  # Our calculations (2)
+  # Our calculations (2). Initial claims stay planned: the Labor Department's site refuses our program
+  # (config/sources.yaml, terms_checked)
   - {id: own_initial_claims_per_1_000_payroll_jobs, name: "Initial claims per 1,000 payroll jobs", group: "Our calculations", publisher: "Our calculation", status: planned}
-  - {id: own_sahm_rule_on_current_data, name: "Sahm rule on current data", group: "Our calculations", publisher: "Our calculation", status: planned}
+  - {id: own_sahm_rule_on_current_data, name: "Sahm rule on current data", group: "Our calculations", publisher: "Our calculation", status: live, unit: pp, release: jobs, long: "Sahm rule on current data", short: "Sahm rule", explain: "Three-month average unemployment rate less its lowest three-month average of the 12 months before; the rule, by Claudia Sahm, marks 0.50", survey: household, from: [LNS14000000]}
 
   # Job openings (3)
-  - {id: jolts_openings_rate_total_nonfarm, name: "Openings rate, total nonfarm", group: "Job openings", publisher: "BLS", status: planned}
-  - {id: jolts_openings_rate_total_private, name: "Openings rate, total private", group: "Job openings", publisher: "BLS", status: planned}
-  - {id: jolts_openings_per_unemployed_person, name: "Openings per unemployed person", group: "Job openings", publisher: "BLS", status: planned}
+  - {id: jolts_openings_rate_total_nonfarm, name: "Openings rate, total nonfarm", group: "Job openings", publisher: "BLS", status: live, series: JTS000000000000000JOR, unit: percent, release: jolts, long: "Job openings rate", explain: "Open jobs, share of all jobs, filled and open"}
+  - {id: jolts_openings_rate_total_private, name: "Openings rate, total private", group: "Job openings", publisher: "BLS", status: live, series: JTS100000000000000JOR, unit: percent, release: jolts, long: "Job openings rate, private", explain: "Open jobs in the private sector, share of its jobs, filled and open"}
+  - {id: jolts_openings_per_unemployed_person, name: "Openings per unemployed person", group: "Job openings", publisher: "BLS", status: live, unit: ratio, release: jolts, long: "Openings per unemployed person", short: "Openings per unemployed", explain: "Open jobs divided by unemployed people, our calculation", survey: household, from: [JTS000000000000000JOL, LNS13000000]}
 
   # Hires and separations (5)
-  - {id: jolts_hires_rate, name: "Hires rate", group: "Hires and separations", publisher: "BLS", status: planned}
-  - {id: jolts_total_separations_rate, name: "Total separations rate", group: "Hires and separations", publisher: "BLS", status: planned}
-  - {id: jolts_quits_rate, name: "Quits rate", group: "Hires and separations", publisher: "BLS", status: planned}
-  - {id: jolts_layoffs_and_discharges_rate, name: "Layoffs and discharges rate", group: "Hires and separations", publisher: "BLS", status: planned}
-  - {id: jolts_other_separations_rate, name: "Other separations rate", group: "Hires and separations", publisher: "BLS", status: planned}
+  - {id: jolts_hires_rate, name: "Hires rate", group: "Hires and separations", publisher: "BLS", status: live, series: JTS000000000000000HIR, unit: percent, release: jolts, long: "Hires rate", explain: "Hires in the month, share of employment"}
+  - {id: jolts_total_separations_rate, name: "Total separations rate", group: "Hires and separations", publisher: "BLS", status: live, series: JTS000000000000000TSR, unit: percent, release: jolts, long: "Total separations rate", explain: "Quits, layoffs and other separations in the month, share of employment"}
+  - {id: jolts_quits_rate, name: "Quits rate", group: "Hires and separations", publisher: "BLS", status: live, series: JTS000000000000000QUR, unit: percent, release: jolts, long: "Quits rate", explain: "Workers who quit in the month, share of employment"}
+  - {id: jolts_layoffs_and_discharges_rate, name: "Layoffs and discharges rate", group: "Hires and separations", publisher: "BLS", status: live, series: JTS000000000000000LDR, unit: percent, release: jolts, long: "Layoffs and discharges rate", explain: "Workers laid off or discharged in the month, share of employment"}
+  - {id: jolts_other_separations_rate, name: "Other separations rate", group: "Hires and separations", publisher: "BLS", status: live, series: JTS000000000000000OSR, unit: percent, release: jolts, long: "Other separations rate", explain: "Retirements, transfers, deaths and disability in the month, share of employment"}
 
   # Labor force flows (9)
-  - {id: flow_employed_to_employed, name: "Employed to employed", group: "Labor force flows", publisher: "BLS", status: planned}
-  - {id: flow_employed_to_unemployed, name: "Employed to unemployed", group: "Labor force flows", publisher: "BLS", status: planned}
-  - {id: flow_employed_to_not_in_the_labor_force, name: "Employed to not in the labor force", group: "Labor force flows", publisher: "BLS", status: planned}
-  - {id: flow_unemployed_to_employed, name: "Unemployed to employed", group: "Labor force flows", publisher: "BLS", status: planned}
-  - {id: flow_unemployed_to_unemployed, name: "Unemployed to unemployed", group: "Labor force flows", publisher: "BLS", status: planned}
-  - {id: flow_unemployed_to_not_in_the_labor_force, name: "Unemployed to not in the labor force", group: "Labor force flows", publisher: "BLS", status: planned}
-  - {id: flow_not_in_the_labor_force_to_employed, name: "Not in the labor force to employed", group: "Labor force flows", publisher: "BLS", status: planned}
-  - {id: flow_not_in_the_labor_force_to_unemployed, name: "Not in the labor force to unemployed", group: "Labor force flows", publisher: "BLS", status: planned}
-  - {id: flow_not_in_the_labor_force_to_not_in_the_labor_force, name: "Not in the labor force to not in the labor force", group: "Labor force flows", publisher: "BLS", status: planned}
+  - {id: flow_employed_to_employed, name: "Employed to employed", group: "Labor force flows", publisher: "BLS", status: live, unit: percent, release: jobs, long: "Employed to employed", short: "Employed to employed", explain: "Share of people employed a month earlier who are still employed", survey: flows, from: [LNS17000000, LNS17400000, LNS17800000]}
+  - {id: flow_employed_to_unemployed, name: "Employed to unemployed", group: "Labor force flows", publisher: "BLS", status: live, unit: percent, release: jobs, long: "Employed to unemployed", short: "Employed to unemployed", explain: "Share of people employed a month earlier who are now unemployed", survey: flows, from: [LNS17400000, LNS17000000, LNS17800000]}
+  - {id: flow_employed_to_not_in_the_labor_force, name: "Employed to not in the labor force", group: "Labor force flows", publisher: "BLS", status: live, unit: percent, release: jobs, long: "Employed to not in the labor force", short: "Employed to out of labor force", explain: "Share of people employed a month earlier who are now not in the labor force", survey: flows, from: [LNS17800000, LNS17000000, LNS17400000]}
+  - {id: flow_unemployed_to_employed, name: "Unemployed to employed", group: "Labor force flows", publisher: "BLS", status: live, unit: percent, release: jobs, long: "Unemployed to employed", short: "Unemployed to employed", explain: "Share of people unemployed a month earlier who are now employed", survey: flows, from: [LNS17100000, LNS17500000, LNS17900000]}
+  - {id: flow_unemployed_to_unemployed, name: "Unemployed to unemployed", group: "Labor force flows", publisher: "BLS", status: live, unit: percent, release: jobs, long: "Unemployed to unemployed", short: "Unemployed to unemployed", explain: "Share of people unemployed a month earlier who are still unemployed", survey: flows, from: [LNS17500000, LNS17100000, LNS17900000]}
+  - {id: flow_unemployed_to_not_in_the_labor_force, name: "Unemployed to not in the labor force", group: "Labor force flows", publisher: "BLS", status: live, unit: percent, release: jobs, long: "Unemployed to not in the labor force", short: "Unemployed to out of labor force", explain: "Share of people unemployed a month earlier who are now not in the labor force", survey: flows, from: [LNS17900000, LNS17100000, LNS17500000]}
+  - {id: flow_not_in_the_labor_force_to_employed, name: "Not in the labor force to employed", group: "Labor force flows", publisher: "BLS", status: live, unit: percent, release: jobs, long: "Not in the labor force to employed", short: "Out of labor force to employed", explain: "Share of people not in the labor force a month earlier who are now employed", survey: flows, from: [LNS17200000, LNS17600000, LNS18000000]}
+  - {id: flow_not_in_the_labor_force_to_unemployed, name: "Not in the labor force to unemployed", group: "Labor force flows", publisher: "BLS", status: live, unit: percent, release: jobs, long: "Not in the labor force to unemployed", short: "Out of labor force to unemployed", explain: "Share of people not in the labor force a month earlier who are now unemployed", survey: flows, from: [LNS17600000, LNS17200000, LNS18000000]}
+  - {id: flow_not_in_the_labor_force_to_not_in_the_labor_force, name: "Not in the labor force to not in the labor force", group: "Labor force flows", publisher: "BLS", status: live, unit: percent, release: jobs, long: "Not in the labor force to not in the labor force", short: "Out of labor force to out of labor force", explain: "Share of people not in the labor force a month earlier who are still not in the labor force", survey: flows, from: [LNS18000000, LNS17200000, LNS17600000]}
 
   # Plant capacity survey (1)
-  - {id: plant_insufficient_supply_of_labor_all_manufacturing, name: "Insufficient supply of labor, all manufacturing", group: "Plant capacity survey", publisher: "Census Bureau", status: planned}
+  - {id: plant_insufficient_supply_of_labor_all_manufacturing, name: "Insufficient supply of labor, all manufacturing", group: "Plant capacity survey", publisher: "Census Bureau", status: live, unit: percent, release: plant, long: "Plants short of labor, manufacturing", short: "Plants short of labor", explain: "Share of plants running below full capacity that name insufficient supply of labor as a reason", from: [census_qpc]}

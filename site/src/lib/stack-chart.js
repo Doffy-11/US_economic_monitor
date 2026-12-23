@@ -27,11 +27,11 @@ export function drawStack(rows, o) {
   const boxes = o.parts.flatMap((_, i) => data.filter((r) => r.seg).map((r) => ({ x1: r.start, x2: r.end, y1: r.seg[i][0], y2: r.seg[i][1], i })));
   const right = o.line ? 14 + o.line.length * 7.2 : 8;
   const figure = Plot.plot({
-    width: o.width, height: 380, marginLeft: 34, marginRight: right, marginTop: 20, marginBottom: 28, style: fig.chartStyle, ariaLabel: o.label,
+    width: o.width, height: 380, marginLeft: o.tick ? 52 : 34, marginRight: right, marginTop: 20, marginBottom: 28, style: fig.chartStyle, ariaLabel: o.label,
     x: { type: "utc", domain: dates, label: null }, y: { domain: [low < 0 ? low - pad : 0, high + pad], label: null },
     marks: [
-      fig.timeAxis13(dates, month, o.width - right - 34), fig.grid(), fig.baseline(),
-      Plot.axisY({ ticks: 5, tickSize: 0, tickPadding: 6, fill: "var(--muted)", fontSize: fig.TEXT, label: null, tickFormat: (d) => rate(d, 1).replace(/\.0$/, "") }),
+      fig.timeAxis13(dates, month, o.width - right - (o.tick ? 52 : 34)), fig.grid(), fig.baseline(),
+      Plot.axisY({ ticks: 5, tickSize: 0, tickPadding: 6, fill: "var(--muted)", fontSize: fig.TEXT, label: null, tickFormat: o.tick ?? ((d) => rate(d, 1).replace(/\.0$/, "")) }),
       Plot.rect(boxes, { x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: (d) => PARTS[d.i], insetLeft: gap, insetRight: gap }),
       // a hairline of the background between parts, so that they also read without color
       o.width / data.length > 4 ? Plot.ruleY(boxes.filter((b) => b.y1 !== 0 && b.y2 !== 0), { x1: "x1", x2: "x2", y: (b) => (Math.abs(b.y1) < Math.abs(b.y2) ? b.y1 : b.y2), stroke: "var(--surface)", strokeWidth: 1.5 }) : null,

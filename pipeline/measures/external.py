@@ -39,6 +39,8 @@ def collect(sources: dict, root: Path, *previous: Path, today: str | None = None
         base = {"licence": spec["licence"], "page": spec["page"], "publisher": spec["publisher"]}
         try:
             series, retrieved, last_day = ex.parse(spec, root)
+            if spec.get("keeps_history"):  # only the newest years are read again
+                series = {k: {**before["series"].get(k, {}).get("months", {}), **months} for k, months in series.items()}
             if lost := shorter(series, old, before["series"]):
                 raise FetchError(f"{spec['id']}: {lost} is missing or ends before the last good data")
             status, problem = "ok", None

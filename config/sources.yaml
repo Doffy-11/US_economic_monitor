@@ -59,6 +59,19 @@ licences:
     checked: 2026-12-22
     attribution: "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation"
 
+  census:
+    status: confirmed
+    raw_archive: true
+    terms: "Works of the US government, in the public domain (17 U.S.C. 105); the Bureau asks users to cite it as the source of the data."
+    url: https://www.census.gov/about/policies/citation.html
+    checked: 2026-12-23
+    attribution: "Source: U.S. Census Bureau, Quarterly Survey of Plant Capacity Utilization"
+  sf_fed_weather:
+    status: confirmed
+    terms: "Reproduction may be made without limitation as to number, provided it is not distributed for the purpose of private gain and is appropriately credited to the Federal Reserve Bank of San Francisco. The file asks users to cite the paper behind it."
+    url: https://www.frbsf.org/site-policies/
+    checked: 2026-12-23
+    attribution: "Source: Federal Reserve Bank of San Francisco, Weather-Adjusted Employment Change; Daniel J. Wilson, Clearing the Fog, American Economic Review: Insights 1(3), 2019, https://doi.org/10.1257/aeri.20180432"
   # Survey, forecast and model series for Inflation expectations, cleared 2026-12-22.
   michigan:
     status: confirmed
@@ -121,6 +134,12 @@ licences:
 # Not fetched: the terms of each source, read on 2026-12-22. A series is shown only after its
 # entry moves to `licences` with status "confirmed" (written permission where the terms need it).
 terms_checked:
+  labor_department_claims:
+    series: ["Weekly initial claims for unemployment insurance"]
+    url: https://oui.doleta.gov/unemploy/claims.asp
+    checked: 2026-12-23
+    terms: "Works of the US government. The site refuses our program (HTTP 403 when it gives its name), and the Department's API needs a key."
+    status: left out
   cbo:
     series: ["CPI and PCE price index projections"]
     url: https://www.cbo.gov/about/copyright
@@ -203,6 +222,19 @@ known_item_gaps:
       2025-02, 2025-03]
 
 checks:
+  labor:
+    window_months: 24
+    # Our changes against those BLS publishes, which it computes from the same rounded numbers.
+    change: 0.001
+    # Published percent changes have one decimal: rounding only.
+    percent: 0.051
+    # Sums of published levels, in thousands of jobs: half a thousand for each part and for the sum.
+    jobs_sum: {total: 6, manufacturing: 1.5, government: 2, private_and_government: 1.5}
+    # Rates with one decimal: quits, layoffs and other separations against total separations.
+    separations: 0.201
+    unemployment_rate: 0.051   # unemployed over labor force, against the published rate
+    unemployed_per_opening: 0.051   # our ratio, turned over, against the one BLS publishes
+    flows_sum: 0.000001
   published_changes:
     window_months: 24
     # Published changes have one decimal (up to 0.05 of rounding); indexes have three,
@@ -1528,6 +1560,36 @@ series:
 # A source that is late, missing or changed keeps its last good data, with its date; it never
 # stops the BLS and BEA update. These series are shown as published and never enter our own
 # calculations.
+# Outside files of the Labor market monitor (config/labor.yaml names the BLS series). `folder`: files
+# shared with another entry. `keeps_history`: earlier values stay from our last good data, so only
+# the newest years are read again.
+labor_external:
+  - id: sf_weather
+    publisher: "Federal Reserve Bank of San Francisco"
+    licence: sf_fed_weather
+    format: files
+    url: "https://www.frbsf.org/research-and-insights/data-and-indicators/weather-adjusted-employment-change/"
+    page: "https://www.frbsf.org/research-and-insights/data-and-indicators/weather-adjusted-employment-change/"
+    files:
+      all: {url: "https://www.frbsf.org/wp-content/uploads/weather-adjustment-time-series.xlsx", format: xlsx}
+      recent: {url: "https://www.frbsf.org/wp-content/uploads/weather-adjusted-employment-chart2.csv", format: csv}
+  - id: census_qpc
+    publisher: "U.S. Census Bureau"
+    licence: census
+    format: qpc
+    first_year: 2013   # the first year whose tables give the reasons for running below capacity
+    keeps_history: true
+    url: "https://www.census.gov/data/tables/{year}/econ/qpc/qpc-quarterly-tables.html"
+    page: "https://www.census.gov/programs-surveys/qpc/data/tables.html"
+  - id: fomc_unemployment
+    folder: fomc_sep
+    publisher: "Federal Reserve Board, FOMC Summary of Economic Projections"
+    licence: federal_reserve_board
+    format: fomc
+    url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    page: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    earlier: [20150917, 20151216, 20160316, 20160615, 20160921, 20161214, 20170315, 20170614, 20170920, 20171213, 20180321, 20180613, 20180926, 20181219, 20190320, 20190619, 20190918, 20191211, 20200610, 20200916, 20201216]
+
 external:
   - {id: dallas_trimmed, publisher: "Federal Reserve Bank of Dallas", licence: dallas_fed, url: "https://www.dallasfed.org/~/media/documents/research/pce/pcehist", format: xlsx, page: "https://www.dallasfed.org/research/pce"}
   - {id: sf_cyclical, publisher: "Federal Reserve Bank of San Francisco", licence: sf_fed, url: "https://www.frbsf.org/wp-content/uploads/cyclical-acyclical-core-pce-data.xlsx", format: xlsx, page: "https://www.frbsf.org/research-and-insights/data-and-indicators/cyclical-and-acyclical-core-pce-inflation/"}

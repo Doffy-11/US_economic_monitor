@@ -21,6 +21,8 @@ const node = (tag, props = {}, ...kids) => {
  *    Months with no value at all are left out, and the readout at rest gives each its own latest
  *  - reference: a level to mark (2, for the 2% goal); csv: null when the view is not offered as a file
  *  - status: (i, month) => "to date", "preliminary" or "" for a value of series i
+ *  - write: a value with its unit, where it is not a percentage; lineUnit: the unit of `line`; scale: the
+ *    unit of lib/builder-view.js whose axis the lines have ("pct"). reference can be {value, label}
  *  - digits; signedValues; suffix ("%", " pp"); looks: a style per line; gaps: months never published
  */
 export function show(id, spec) {
@@ -47,10 +49,10 @@ export function show(id, spec) {
     return;
   }
   const [first, last] = [rows[0].month, rows.at(-1).month];
-  const val = (v) => (v === null || v === undefined ? "no value" : `${spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits)}${spec.suffix}`);
+  const val = (v, i) => (v === null || v === undefined ? "no value" : spec.write ? spec.write(v, i) : `${spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits)}${spec.suffix}`);
   const state = (v, i, m) => { const s = has(v) && spec.status?.(i, m); return s ? `, ${s}` : ""; };
-  const total = (v) => (v === null || v === undefined ? "no value" : `${rate(v, spec.digits)}%`);
-  const say = (r) => `${month(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => (spec.own && !has(r.values[i]) ? null : `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i])}${state(r.values[i], i, r.month)}`)).filter(Boolean)].join("; ")}${spec.also ? spec.also(r) : ""}`;
+  const total = (v) => (v === null || v === undefined ? "no value" : spec.write ? spec.write(v) : `${rate(v, spec.digits)}%`);
+  const say = (r) => `${month(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => (spec.own && !has(r.values[i]) ? null : `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i], i)}${state(r.values[i], i, r.month)}`)).filter(Boolean)].join("; ")}${spec.also ? spec.also(r) : ""}`;
   const rhythm = spec.published?.every(Boolean) ? "at the dates of the source" : spec.published?.some(Boolean) ? "monthly or at the dates of the source" : "monthly";
   root.querySelector(".figure-title").textContent = spec.title;
   root.querySelector(".figure-unit").textContent = `${spec.unit}, ${rhythm}, ${month(first)} to ${month(last)}.`;
@@ -63,28 +65,28 @@ export function show(id, spec) {
       box.style.background = PARTS[i];
       return node("span", { className: "legend-item" }, box, ` ${n}`);
     }), ...(spec.line ? [node("span", { className: "legend-item" }, node("span", { className: "swatch-line" }), ` ${spec.line}`)] : []));
-    drawn = drawStack(rows, { width, parts: names, line: spec.line, label: spec.title, gaps: spec.gaps });
+    drawn = drawStack(rows, { width, parts: names, line: spec.line, label: spec.title, gaps: spec.gaps, tick: spec.tick });
   } else {
     const lines = names.map((n, i) => ({ entry: { name: spec.short?.[i] ?? n, published: spec.published?.[i] }, rate: "val", rateLabel: "", slot: i, look: spec.looks?.[i], points: rows.map((r) => ({ month: r.month, value: r.values[i] ?? null })).filter((p) => !spec.published?.[i] || p.value !== null) }));
-    drawn = drawLines({ unit: "pct", lines }, { from: first, to: last }, { width, most: 30, label: spec.title, gaps: spec.gaps, ...(spec.reference ? { reference: { value: spec.reference, label: `${spec.reference}%` } } : {}) });
+    drawn = drawLines({ unit: spec.scale ?? "pct", lines }, { from: first, to: last }, { width, most: 30, label: spec.title, gaps: spec.gaps, ...(spec.reference ? { reference: spec.reference.label ? spec.reference : { value: spec.reference, label: `${spec.reference}%` } } : {}) });
     drawn.rows = drawn.rows.map((r) => ({ ...rows.find((x) => x.month === r.month), date: r.date }));
   }
   plot.replaceChildren(drawn.figure);
   const readout = root.querySelector(".chart-readout");
   // months at the end with no value yet (series end in different months) are not the latest
   const latest = drawn.rows.findLast((r) => r.values.some((v) => v !== null && v !== undefined));
-  const eachLatest = () => names.map((n, i) => { const r = rows.findLast((x) => has(x.values[i])); return r ? `${n} ${val(r.values[i])} (${month(r.month)}${state(r.values[i], i, r.month)})` : null; }).filter(Boolean).join("; ");
+  const eachLatest = () => names.map((n, i) => { const r = rows.findLast((x) => has(x.values[i])); return r ? `${n} ${val(r.values[i], i)} (${month(r.month)}${state(r.values[i], i, r.month)})` : null; }).filter(Boolean).join("; ");
   const rest = spec.own ? `Latest: ${eachLatest()}` : say(latest);
   fig.crosshair(drawn.figure, drawn.rows, say, readout, (r) => r.month, rest);
-  const cell = (v) => (v === null || v === undefined ? "–" : spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits));
+  const cell = (v) => (v === null || v === undefined ? "–" : spec.cell ? spec.cell(v) : spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits));
   fig.describe(plot, drawn.figure, `${spec.kind === "stack" ? "Stacked bar" : "Line"} chart: ${spec.title}, ${rhythm}, from ${month(first)} to ${month(last)}. ${spec.own ? rest : `Latest, ${say(latest)}`}.`,
-    ["Month", ...(spec.line ? [`${spec.line}, %`] : []), ...names, ...(spec.extra ? [spec.extra.name] : [])],
-    rows.map((r) => [month(r.month), ...(spec.line ? [r.line === null ? "–" : rate(r.line, spec.digits)] : []), ...names.map((_, i) => `${cell(r.values[i])}${state(r.values[i], i, r.month)}`), ...(spec.extra ? [cell(spec.extra.of(r))] : [])]));
+    ["Month", ...(spec.line ? [`${spec.line}, ${spec.lineUnit ?? "%"}`] : []), ...names, ...(spec.extra ? [spec.extra.name] : [])],
+    rows.map((r) => [month(r.month), ...(spec.line ? [r.line === null ? "–" : spec.cell ? spec.cell(r.line) : rate(r.line, spec.digits)] : []), ...names.map((_, i) => `${cell(r.values[i])}${state(r.values[i], i, r.month)}`), ...(spec.extra ? [cell(spec.extra.of(r))] : [])]));
   // in the file, a column names the series whose value is not final, when one is shown
   const notFinal = rows.map((r) => names.map((n, i) => (state(r.values[i], i, r.month) ? `${n}: ${spec.status(i, r.month)}` : "")).filter(Boolean).join("; "));
   const status = notFinal.some(Boolean);
   if (spec.csv) register(id, () => ({
-    name: spec.csv.name, columns: ["month", ...(spec.line ? [`${spec.line}, %`] : []), ...names.map((n) => `${n}, ${spec.csv.unit}`), ...(spec.extra ? [`${spec.extra.name}, ${spec.csv.unit}`] : []), ...(status ? ["status"] : []), "source"],
+    name: spec.csv.name, columns: ["month", ...(spec.line ? [`${spec.line}, ${spec.lineUnit ?? "%"}`] : []), ...names.map((n) => `${n}, ${spec.csv.unit}`), ...(spec.extra ? [`${spec.extra.name}, ${spec.csv.unit}`] : []), ...(status ? ["status"] : []), "source"],
     rows: rows.map((r, n) => [r.month, ...(spec.line ? [r.line] : []), ...r.values, ...(spec.extra ? [spec.extra.of(r)] : []), ...(status ? [notFinal[n]] : []), spec.csv.source]),
   }));
 }

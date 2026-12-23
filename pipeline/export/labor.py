@@ -1,0 +1,104 @@
+"""Writes data/processed/labor/: the Labor market monitor's files for the site."""
+
+import json
+from pathlib import Path
+
+from pipeline.export.processed import append_log, read, revisions, to_csv, write
+from pipeline.measures.labor import levels, live, shift
+
+RELEASES = {"jobs": "jobs_total_nonfarm", "jolts": "jolts_openings_rate_total_nonfarm", "productivity": "hours_hours_worked_nonfarm_business"}
+KEYS = ("lv", "d1", "d3", "d12")
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+QUARTERLY = ("productivity", "plant")
+
+
+def series_rows(cfg: dict, bls: dict) -> list[list]:
+    """The published levels we use, for the file and the revision log."""
+    ids = sorted({s for r in live(cfg) for s in [r.get("series"), *r.get("from", [])] if s in bls})
+    return [[s, m, f"{v:g}" if abs(v) < 1e5 else f"{v:.10g}"] for s in ids for m, v in levels(bls, s).items() if m >= cfg["first_month"]]
+
+
+def gaps_of(r: dict, cfg: dict) -> dict[str, str]:
+    """The months without a value because of a survey that did not take place, with the reason."""
+    known = cfg["known_gaps"].get(r.get("survey"), {})
+    if r["id"].startswith("own_sahm"):  # an average of three months needs each of them
+        return {shift(m, i): why if i == 0 else f"its three-month average needs {MONTHS[int(m[5:7]) - 1]} {m[:4]}" for m, why in known.items() for i in range(3)}
+    return dict(known)
+
+
+def source_of(r: dict, licence: dict) -> str:
+    if r.get("series"):
+        return f"BLS series {r['series']}"
+    if r["from"][0][:3] in ("LNS", "JTS"):
+        return f"Our calculation from BLS series {', '.join(r['from'])}"
+    return licence["attribution"].removeprefix("Source: ")
+
+
+def export(cfg: dict, sources: dict, page: dict, bls: dict, inputs: list, measures: dict, outside: dict, calendar: dict, folder: Path, log: Path, now) -> int:
+    stamp = {"generated": now.isoformat(timespec="seconds"), "inputs": inputs}
+    levels_ = series_rows(cfg, bls)
+    count = append_log(log, revisions(read(folder / "series.csv"), levels_, now.date().isoformat()))
+    write(folder / "series.csv", to_csv(["series", "month", "value"], levels_))
+
+    by_group = {t["group"]: t for t in cfg["table"]}
+    groups = {t["group"]: {"id": t["id"], "label": t["group"], "section": t["id"], "rows": []} for t in cfg["table"]}
+    months, m = [], cfg["first_month"]
+    last = max(max(v) for r in measures.values() for v in r.values() if v)
+    while m <= last:
+        months.append(m)
+        m = shift(m, 1)
+    history, csv_rows = {}, []
+    specs = {s["id"]: s for s in sources["labor_external"]}
+    for r in live(cfg):
+        if r["id"] not in measures:
+            continue
+        values = measures[r["id"]]
+        full = values["lv"]
+        if r["unit"] == "index":  # hours: percent changes only
+            values = {**values, "lv": {}}
+        dated = values["d1"] if r["unit"] == "change" else full
+        as_of = max(dated)
+        spec = specs.get(r.get("from", [None])[0])
+        licence = sources["licences"][spec["licence"] if spec else "bls"]
+        row = {
+            "id": r["id"], "name": r["name"], "long": r["long"], "short": r.get("short"), "explain": r["explain"], "unit": r["unit"],
+            "family": r["release"], "frequency": "quarterly" if r["release"] in QUARTERLY else "monthly", "survey": r.get("survey"),
+            "as_of": as_of, "first": min(dated), "rate": {k: values[k].get(as_of) for k in KEYS},
+            "source": source_of(r, licence), "gaps": gaps_of(r, cfg),
+        }
+        if spec:
+            state = outside["sources"][spec["id"]]
+            row |= {"credit": licence["attribution"], "publisher": spec["id"], "page": spec["page"], "retrieved": state["retrieved"], "status": state["status"]}
+        groups[r["group"]]["rows"].append(row)
+        history[r["id"]] = {k: [values[k].get(x) for x in months] for k in KEYS}
+        csv_rows += [[r["id"], r["long"], r["unit"], x, *("" if (v := values[k].get(x)) is None else v for k in KEYS)] for x in months if any(x in values[k] for k in KEYS)]
+    # the order of the groups' rows is that of the configuration; an indicator still planned is not here
+    groups = {k: g for k, g in groups.items() if g["rows"]}
+    long_run = outside["series"].get("fomc_unemployment_long", {}).get("months", {})
+    write(folder / "compare.json", json.dumps({
+        **stamp, "as_of": measures[RELEASES["jobs"]]["d1"] and max(measures[RELEASES["jobs"]]["d1"]),
+        "sections": {g["id"]: g["label"] for g in groups.values()}, "groups": list(groups.values()),
+        "key_rows": {t["id"]: [k for k in t["key"] if k in measures] for g, t in by_group.items() if g in groups},
+        "publishers": {s["id"]: s["publisher"] for s in sources["labor_external"]},
+        "units": "jobs: thousands, change over 1 month and average monthly change over 3 and 12; percent, pp and ratio: level, and difference over 1, 3 and 12 months; index: percent change over 1 month, over 3 months at a yearly rate, and over 12 months",
+        "longer_run_unemployment": {"month": max(long_run), "value": long_run[max(long_run)]["value"], "credit": sources["licences"]["federal_reserve_board"]["attribution"]} if long_run else None,
+    }, separators=(",", ":")) + "\n")
+    write(folder / "history.json", json.dumps({**stamp, "months": months, "rows": history}, separators=(",", ":")) + "\n")
+    write(folder / "measures.csv", to_csv(["id", "measure", "unit", "month", "level", "1 month", "3 months", "12 months"], csv_rows))
+    write(folder / "external.json", json.dumps({**stamp, **outside}, separators=(",", ":")) + "\n")
+    as_of = {name: max(measures[row]["lv"]) for name, row in RELEASES.items()}
+    released = {n: next((r["date"].isoformat() for r in calendar[n] if r["reference"] == m), None) for n, m in as_of.items()}
+    write(folder / "release.json", json.dumps({
+        **stamp, "as_of": as_of, "released": {**released, "latest": released["jobs"]}, "author": page["author"],
+        "next": {n: following(calendar[n], m, now.date(), 3 if n == "productivity" else 1) for n, m in as_of.items()},
+        "unpublished": cfg["known_gaps"],
+    }, indent=2) + "\n")
+    return count
+
+
+def following(dates: list[dict], as_of: str, today, step: int) -> dict | None:
+    """The next scheduled date: of the month after the one shown, or a later estimate of the same
+    quarter; None when our calendar does not have it."""
+    wanted = {shift(as_of, step)}
+    found = sorted((r for r in dates if r["reference"] in wanted or (r.get("revision") and r["reference"] == as_of and r["date"] > today)), key=lambda r: r["date"])
+    return {"reference": found[0]["reference"], "date": found[0]["date"].isoformat(), "revision": bool(found[0].get("revision"))} if found else None

@@ -13,9 +13,10 @@ import { COMPARE } from "../lib/compare-settings.js";
 import { key as toneKey } from "../lib/tones.js";
 import { month } from "../lib/format.js";
 
-const { monitor, topic, intro, file, history, release, extra = {} } = Astro.props;
+const { monitor, topic, intro, file, release, extra = {} } = Astro.props;
 const settings = COMPARE[monitor];
 const alt = compareView(settings);
+const history = settings.mixed ? alt.ready(file, Astro.props.history) : Astro.props.history;
 const key = toneKey(settings, file, settings.rate);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 // every month that any measure has a value for, newest first in the menus
@@ -32,7 +33,7 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
 
   <div class="breakdown-layout">
     <div class="chart-panel">
-      <Toolbar id="alt-settings" selected={s} more={true} controls={[
+      <Toolbar id="alt-settings" selected={s} more={settings.average} controls={[
         { key: "view", label: "View", options: Object.entries(alt.VIEWS) },
         { label: "Search", search: "alt-find", placeholder: "Find a measure" },
         { key: "sort", label: "Sort", options: [...Object.entries(alt.SORTS), ...Object.entries(alt.RATES).map(([k, l]) => [k, `${settings.sortWord} ${l}`])], kind: "select" },
@@ -40,6 +41,7 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
         { key: "month", label: "Month", options: [["latest", "Latest for each"], ...monthOptions], kind: "select" },
         { key: "pfrom", label: "From", options: monthOptions, kind: "select" },
         { key: "pto", label: "To", options: monthOptions, kind: "select" },
+        ...(settings.colors.kind === "history" ? [{ key: "color", label: "Colors", options: [["on", "Colors"], ["off", "No colors"]], hidden: true }] : []),
       ]}>
         {settings.average && <div class="tool toggle" data-setting="avg" role="group" aria-label="2016–2019 average column" slot="more">
             <button type="button" name="avg" value="off" aria-pressed="true">No average</button>
@@ -50,11 +52,11 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
         <div class="title-line"><h3 id="alt-title">{settings.title}: {alt.COLUMNS}</h3>
           <p class="table-tools"><button type="button" class="link" id="alt-open-all">Open all</button> · <button type="button" class="link" id="alt-close-all">Close all</button></p>
         </div>
-        <p class="subtitle" id="alt-subtitle">Percent, {month(file.as_of)}. Choose a column heading to sort by it.</p>
-        <p class="legend" id="alt-legend" hidden><span id="alt-shades"></span>{key.low.map((k) => <Fragment><span class="legend-item"><span class={`swatch tone-${k.tone}`}></span> {k.text}</span>{" "}</Fragment>)}<span class="legend-item"><span class="swatch tone-none"></span> {key.none}</span></p>
+        <p class="subtitle" id="alt-subtitle">{settings.subtitle ?? `Percent, ${month(file.as_of)}.`} Choose a column heading to sort by it.</p>
+        <p class="legend" id="alt-legend" hidden><span id="alt-shades"></span>{key.low.map((k) => <Fragment><span class="legend-item"><span class={`swatch tone-${k.tone}`}></span> {k.text}</span>{" "}</Fragment>)}<span class="legend-item"><span class="swatch tone-none"></span> {key.none}</span>{key.note && <span class="legend-note">{key.note}</span>}</p>
         <div class="scroll breakdown-scroll">
-          <table class="breakdown-table alt-table" id="alt-table">
-            <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === "mm" ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}<th scope="col" class="num when">Month</th></tr></thead>
+          <table class={`breakdown-table alt-table${settings.mixed ? " mixed" : ""}`} id="alt-table">
+            <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === settings.phones ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}<th scope="col" class="num when">Month</th></tr></thead>
             <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
           </table>
         </div>

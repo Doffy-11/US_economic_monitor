@@ -24,17 +24,20 @@ const extra = readJson("chart_series.json");
 const published = (id) => (id.startsWith("pce-") && tree.rows[id.slice(4)] ? [tree.months, tree.rows[id.slice(4)]] : id.startsWith("cpi-") ? [items.months, items.rows[id.slice(4)]] : [measures.months, measures.rows[id]]);
 const close = (a, b, tolerance, label) => assert.ok(Math.abs(a - b) <= tolerance, `${label}: ${a} and ${b}`);
 
+const labor = readJson("labor/compare.json").groups.flatMap((g) => g.rows);
+const inflation = list.filter((e) => !e.labels); // the labor market has its own test, in labor.test.js
+
 test("the catalog holds every measure and every PCE and CPI category once", () => {
   const rows = measuresFile.groups.flatMap((g) => g.rows.map((r) => r.id));
   const categories = readJson("pce_breakdown.json").rows.map((r) => extra.alias[r.id] ?? `pce-${r.id}`);
   categories.push(...readJson("cpi_breakdown.json").rows.map((r) => extra.alias[r.id] ?? `cpi-${r.id}`));
-  assert.deepEqual([...catalog.keys()].sort(), [...new Set([...rows, ...categories])].sort());
+  assert.deepEqual([...catalog.keys()].sort(), [...new Set([...rows, ...categories, ...labor.map((r) => r.id)])].sort());
   assert.equal(new Set(list.map((e) => e.name)).size, list.length, "names are unique");
 });
 
 test("every monthly rate of every series is the pipeline's value, month by month", () => {
   let compared = 0;
-  for (const e of list) {
+  for (const e of inflation) {
     const [months, rows] = published(e.id);
     for (const key of ["mm", "3m", "6m", "yy", "val"]) {
       if (e.rates[key] !== null) continue;
@@ -51,7 +54,7 @@ test("every monthly rate of every series is the pipeline's value, month by month
 });
 
 test("a rate is offered if and only if the pipeline has it, and every other has a reason", () => {
-  for (const e of list) {
+  for (const e of inflation) {
     const [, rows] = published(e.id);
     for (const key of ["mm", "3m", "6m", "yy"]) {
       const has = rows[key]?.some((v) => v !== null) ?? false;
@@ -151,7 +154,7 @@ test("a link restores the chart: series, rates, line styles and hidden lines", (
 
 test("the default is headline PCE at y/y; ready-made charts name themselves; old Inflation rates links translate", () => {
   assert.equal(view.DEFAULT, "pce*yy");
-  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Cyclical and acyclical core PCE", "Producer and import prices", "Inflation expectations"]);
+  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Cyclical and acyclical core PCE", "Producer and import prices", "Inflation expectations", "Payroll jobs", "Unemployment rate and U-6", "Openings, hires and quits"]);
   for (const [id, , series] of view.READY) assert.equal(view.readyFor(series.join(".")), id);
   assert.equal(view.readyFor(view.DEFAULT), "", "headline PCE alone is no ready-made chart");
   assert.equal(view.FORMER_DEFAULT, view.READY[0][2].join("."));
@@ -192,7 +195,7 @@ test("levels: a breakeven is our calculation, a Bank's series is as published, i
   }
   assert.equal(view.rateLabel(catalog.get("ny_mct"), "val", "m"), "As published");
   // every series that we calculate and that is not a rate of change says so
-  for (const e of list.filter((x) => x.rates.val === null)) assert.equal(/as published/i.test(view.levelName(e)), Boolean(e.bank) && !/^Our calculation/.test(e.origin), e.id);
+  for (const e of inflation.filter((x) => x.rates.val === null)) assert.equal(/as published/i.test(view.levelName(e)), Boolean(e.bank) && !/^Our calculation/.test(e.origin), e.id);
 });
 
 test("chart labels: short, one per series, none alike", () => {

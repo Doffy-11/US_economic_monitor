@@ -6,6 +6,26 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**The site opens on a home page** · 23 Dec 2026
+Latest main figures of Inflation and of the Labor market in two tables, next releases, what is tracked and the tools.
+Old links to the one-page site still go to their section. Why: asked for by the owner. Replaced a redirect to the
+Inflation overview.
+
+**The labor pages have one chart each, with a switch** · 23 Dec 2026
+Unemployment and participation has seven choices, Openings, hiring and quits five. The flows show, for one starting
+state, the two moves out of it, and "No change" shows the three shares that stay. Why: asked for by the owner, and a share of
+96 percent beside one of 1 percent hides the small one.
+
+**One Compare table, rows in their own units** · 23 Dec 2026
+Columns are the level and the 1-, 3- and 12-month changes; By month opens on each row's main figure (the monthly change of
+jobs, the level of a percentage). Sorting puts jobs first, then percentages, then the rest. Why: thousands and
+percentages cannot be ranked together.
+
+**Labor charts have no 2% line, and levels far from zero have their own scale** · 23 Dec 2026
+Only the unemployment rate has a reference, the FOMC longer-run median. A level whose values stay in the upper half
+of their range from zero, such as participation, is drawn around its values. Why: 2% is for inflation only; from
+zero, a participation rate is a flat line.
+
 **One site, US Economic Monitor, with three monitors** · 23 Dec 2026
 Inflation, Labor market and Real activity share one site, one design and one repository. A top bar holds
 the monitors with live pages, Build a chart and Methods; the left menu holds the pages of the active
@@ -216,6 +236,24 @@ optional column, off at first (`90fb949`); why it was kept: some readers
 want a pre-pandemic comparison; it is off so that it does not read as a norm.
 
 ## Data and methods
+
+**In the labor table's panel, a line breaks at a month never published** · 23 Dec 2026
+Why: a gap is never filled. The panels of the Inflation pages still join the two neighbors of October 2025 with a line; left as they
+were, because step 2 was not to change those pages.
+
+**Initial claims are left out** · 23 Dec 2026
+The Department of Labor's website refused our program twice, and its data service needs a key and lists no claims.
+Why: a source that refuses us is not worked around, and no new key was wanted. The labor market has 70 measures live, not 71.
+
+**The labor market keeps its own BLS files** · 23 Dec 2026
+In `data/raw/bls_labor/`. Why: one monitor's download or failure never touches the other's numbers.
+
+**The Sahm rule skips the averages it cannot have** · 23 Dec 2026
+October to December 2025 have no value; later months take the lowest of the averages that exist. Why: the household
+survey of October 2025 was never taken, and gaps are never filled.
+
+**Weather-adjusted jobs use the Bank's model with one effect for all regions** · 23 Dec 2026
+Why: it agrees everywhere in the Bank's own files; the table on its page for the regional model does not.
 
 **CPI breakdown: our contributions, checked against BLS, some values hidden** · 22 Dec 2026 (`9ca437a`, `6aa65c0`)
 Each month's change counts with that month's own weight. Why: that is how a fixed-weight index

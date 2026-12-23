@@ -1,0 +1,106 @@
+// The main chart of a Labor market page: its switch, its dates and its downloads. What each choice
+// shows is in labor-view.js. The page carries the series it opens on; the others load when chosen.
+import * as fig from "./figure.js";
+import { number, text } from "./builder-view.js";
+import { register } from "./csv.js";
+import { month, shift, whole } from "./format.js";
+import { getData } from "./load.js";
+import { dates, within } from "./ranges.js";
+import { drawScatter, pointAt } from "./scatter.js";
+import { onWidth } from "./svg.js";
+import { showFailed, showLoading } from "./table-ui.js";
+import { show } from "./time-figure.js";
+import { toolbar } from "./toolbar.js";
+import * as url from "./url.js";
+import * as view from "./labor-view.js";
+
+const data = JSON.parse(document.getElementById("labor-data").textContent);
+const byId = (id) => document.getElementById(id);
+const settings = view.settingsOf(data.page);
+const state = Object.fromEntries(settings.map(([k, s]) => [k, url.get(s.name, Object.keys(s.options), s.fallback)]));
+const files = new Map(Object.entries(data.files));
+const pending = new Map();
+const load = (id) => {
+  if (!pending.has(id)) pending.set(id, getData(`series/${id}.json`).then((f) => files.set(id, f)).catch((e) => { pending.delete(id); throw e; }));
+  return pending.get(id);
+};
+const now = () => view.chart(data.page, state);
+const bounds = () => {
+  const on = view.seriesOf(now()).map(([id]) => data.series[id]);
+  return { first: on.map((s) => s.first).sort()[0], last: on.map((s) => s.last).sort().at(-1) };
+};
+
+let turn = 0;
+function draw(span) {
+  const c = now();
+  const mine = ++turn;
+  for (const [k, s] of settings) {
+    const on = !s.when || s.when(state);
+    byId("labor-settings").querySelector(`[data-setting="${k}"]`).hidden = !on;
+    url.set(s.name, on ? state[k] : s.fallback, s.fallback);
+  }
+  sync([`${month(span.from)} to ${month(span.to)}`]);
+  const all = view.seriesOf(c);
+  byId("labor-builder").href = `${data.base}chart-builder/?chart-series=${all.map(([id, k]) => `${id}*${k}`).join(".")}&chart-range=${span.id}`;
+  const root = byId("labor-chart");
+  const missing = [...new Set(all.map(([id]) => id))].filter((id) => !files.has(id));
+  if (missing.length) {
+    root.querySelector(".figure-title").textContent = c.title;
+    byId("labor-note").textContent = "";
+    byId("labor-csv").disabled = true;
+    root.classList.add("waiting");
+    showLoading(byId("labor-chart-plot"), "the series");
+    Promise.all(missing.map(load)).then(() => (mine === turn ? redraw() : null), () => (mine === turn ? showFailed(byId("labor-chart-plot"), redraw, "a series") : null));
+    return;
+  }
+  root.classList.remove("waiting");
+  byId("labor-csv").disabled = false;
+  const at = ([id, key], m) => {
+    const f = files.get(id);
+    return f[key][(m.slice(0, 4) - f.from.slice(0, 4)) * 12 + (m.slice(5, 7) - f.from.slice(5, 7))] ?? null;
+  };
+  const { first, last } = bounds();
+  const months = [];
+  for (let m = first; m <= last; m = shift(m, 1)) if (within(span)(m)) months.push(m);
+  const entry = (i) => data.series[c.lines[i][0]];
+  const [write, cell] = [(v, i = 0) => text(v, entry(i), c.lines[i][1]), (v) => number(v, entry(0), c.lines[0][1])];
+  const goal = c.reference && data.reference;
+  byId("labor-note").textContent = `${c.note}${goal ? ` The gray line is ${number(goal.value, entry(0), "val")}%, the median of the Federal Reserve’s projections of the rate in the longer run (${month(goal.month)}).` : ""}`;
+  const source = [...new Set(all.map(([id]) => data.series[id].source))].join("; ") + (goal ? `. ${goal.credit}` : "");
+  const csv = { name: `${c.id}-${span.from}-to-${span.to}`, unit: c.kind === "bars" ? "thousands" : { ratio: "ratio", rule: "pp" }[c.scale] ?? "%", source };
+  if (c.kind === "scatter") return scatter(c, months.map((m) => ({ month: m, x: at(c.lines[0], m), y: at(c.lines[1], m) })), csv);
+  show("labor-chart", {
+    kind: c.kind === "bars" ? "stack" : "lines", title: c.title, unit: c.unit, names: c.lines.map(([, , n]) => n), line: c.line?.[2] ?? null, lineUnit: csv.unit,
+    scale: c.scale, write, cell, tick: c.kind === "bars" ? (v) => whole(v) : undefined, gaps: Object.assign({}, ...c.lines.map((l, i) => entry(i).gaps ?? {})),
+    reference: goal ? { value: goal.value, label: `FOMC longer run: ${number(goal.value, entry(0), "val")}%`, free: true } : null,
+    rows: months.map((m) => ({ month: m, values: c.lines.map((l) => at(l, m)), line: c.line ? at(c.line, m) : null })), csv,
+  });
+}
+
+function scatter(c, all, csv) {
+  const root = byId("labor-chart");
+  // months at either end without both values are not on the chart
+  const has = (r) => r.x !== null && r.y !== null;
+  const rows = all.slice(Math.max(0, all.findIndex(has)), all.findLastIndex(has) + 1);
+  const plot = root.querySelector(".plot");
+  const [x, y] = c.lines.map(([, , n]) => n);
+  const write = (v) => `${number(v, data.series[c.lines[0][0]], "val")}%`;
+  root.querySelector(".figure-title").textContent = c.title;
+  root.querySelector(".figure-legend").hidden = true;
+  byId("labor-csv").disabled = !rows.some(has);
+  if (!rows.some(has)) return void plot.replaceChildren(Object.assign(document.createElement("p"), { className: "state-empty", textContent: "No value published in this period. Choose other dates above." }));
+  root.querySelector(".figure-unit").textContent = `${c.unit}, monthly, ${month(rows[0].month)} to ${month(rows.at(-1).month)}.`;
+  const figure = drawScatter(rows, { width: Math.max(260, Math.floor(root.clientWidth)), label: c.title, xName: x, yName: y });
+  plot.replaceChildren(figure);
+  const say = (r) => `${month(r.month)}: ${x.toLowerCase()} ${write(r.x)}; ${y.toLowerCase()} ${write(r.y)}`;
+  pointAt(figure, rows, say, root.querySelector(".chart-readout"));
+  const cell = (v) => (v === null ? "–" : number(v, data.series[c.lines[0][0]], "val"));
+  fig.describe(plot, figure, `Dot chart: ${c.title}, one dot a month, joined in order, from ${month(rows[0].month)} to ${month(rows.at(-1).month)}. Latest, ${say(rows.at(-1))}.`,
+    ["Month", `${x}, %`, `${y}, %`], rows.map((r) => [month(r.month), cell(r.x), cell(r.y)]));
+  register("labor-chart", () => ({ name: csv.name, columns: ["month", `${x}, %`, `${y}, %`, "source"], rows: rows.map((r) => [r.month, r.x, r.y, csv.source]) }));
+}
+
+const sync = toolbar("labor-settings", state, () => redraw());
+const redraw = dates("labor-dates", data.range, draw, bounds);
+redraw();
+onWidth(byId("labor-chart"), redraw);

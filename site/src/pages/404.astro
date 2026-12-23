@@ -9,7 +9,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     <h2>Page not found</h2>
     <p class="intro">There is no page at this address. The bar at the top leads to every page.</p>
     <ul class="page-links not-found">
-      <li><a href={`${base}${pathOf("overview")}`}>Overview</a><span>The latest rates, what moved, and the next releases</span></li>
+      <li><a href={base}>Home</a><span>The latest figures of each monitor, and the next releases</span></li>
+      <li><a href={`${base}${pathOf("overview")}`}>Inflation</a><span>The latest rates, what moved, and the next releases</span></li>
+      <li><a href={`${base}${pathOf("labor")}`}>{nameOf("labor")}</a><span>The latest jobs, unemployment, openings and hiring figures</span></li>
       <li><a href={`${base}${pathOf("alternatives")}`}>{nameOf("alternatives")}</a><span>Every measure of inflation, by month</span></li>
     </ul>
   </section>

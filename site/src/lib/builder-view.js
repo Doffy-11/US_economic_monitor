@@ -1,11 +1,11 @@
 // Build a chart: the rules, as pure functions of the catalog, the series files and the settings.
 // Which rates a series can show, what goes in which chart, the address, the search and the CSV.
 import { statusOf } from "./status.js";
-import { day, digitsOf, month, rate, shift } from "./format.js";
+import { day, digitsOf, month, rate, shift, whole } from "./format.js";
 import { quarterEnd, quarterName } from "./pulse.js";
 
 export const MOST = 8;
-export const RATES = { yy: "y/y", "6m": "6m ann.", "3m": "3m ann.", mm: "m/m", qq: "q/q ann.", idx: "Index", val: "As published" };
+export const RATES = { yy: "y/y", "6m": "6m ann.", "3m": "3m ann.", mm: "m/m", qq: "q/q ann.", idx: "Index", val: "As published", a3: "3-month average", a12: "12-month average", lvl: "Level" };
 const MONTHLY_KEYS = ["yy", "6m", "3m", "mm", "idx"];
 const QUARTERLY_KEYS = ["yy", "qq", "idx"];
 /** What the 3-, 6- and 12-month columns hold for a quarterly series. */
@@ -20,6 +20,9 @@ export const READY = [
   ["cyclical", "Cyclical and acyclical core PCE", ["sf_cyclical*yy", "sf_acyclical*yy"]],
   ["producer", "Producer and import prices", ["ppi_fd*yy", "ppi_fd_core*yy", "import_all*yy", "import_ex_fuels*yy"]],
   ["expect", "Inflation expectations", ["ny_sce_1y*val", "ny_sce_3y*val", "ny_sce_5y*val", "atl_bie*val", "be5*val", "be10*val", "be5y5y*val"]],
+  ["jobs", "Payroll jobs", ["jobs_total_nonfarm*val", "jobs_total_nonfarm*a3"]],
+  ["unemployment", "Unemployment rate and U-6", ["unemployment_unemployment_rate_u_3*val", "unemployment_u_6*val"]],
+  ["jolts", "Openings, hires and quits", ["jolts_openings_rate_total_nonfarm*val", "jolts_hires_rate*val", "jolts_quits_rate*val"]],
 ];
 /** The page opens on the measure the Fed's 2% target refers to, alone (docs/DECISIONS.md). */
 export const DEFAULT = "pce*yy";
@@ -29,9 +32,12 @@ export const readyFor = (series) => READY.find(([, , list]) => list.join(".") ==
 
 /** What the numbers of a series that is not a price change are: a level its publisher prints, or one
  * we calculate, such as a breakeven. */
-export const levelName = (entry) => (entry.unit === "share" ? "Share" : entry.own ? "Level, our calculation" : RATES.val);
+export const levelName = (entry) => (entry.labels ? entry.labels.val : entry.unit === "share" ? "Share" : entry.own ? "Level, our calculation" : RATES.val);
 /** The same within a sentence: "as published", "at y/y". */
-export const shownAs = (entry, key) => (key !== "val" ? `at ${RATES[key]}` : entry.unit === "share" ? "as a share" : entry.own ? "as a level, our calculation" : "as published");
+export const shownAs = (entry, key) => (entry.labels && told({ entry, rate: key }) ? `as ${entry.labels[key]}` : key !== "val" ? `at ${RATES[key]}` : entry.unit === "share" ? "as a share" : entry.own ? "as a level, our calculation" : "as published");
+
+/** Whether a line's rate is worth naming: always, but for a series with one way to be shown. */
+export const told = (l) => l.rate !== "val" || Object.keys(l.entry.labels ?? {}).length > 1;
 
 /** One chart per unit, in this order. Never two units on one axis. Expected inflation has the
  * unit of a rate, but households' and markets' are never drawn together. */
@@ -47,8 +53,16 @@ export const UNITS = {
   pp: { title: "Contributions", unit: "Percentage points", suffix: " pp" },
   points: { title: "Indexes of shocks", unit: "Index value", suffix: "" },
   diffusion: { title: "Prices paid and received, index", unit: "Index: percent of firms reporting a rise less percent reporting a fall", suffix: "" },
+  // Labor market (docs/METHODS.md)
+  jobs: { title: "Changes in jobs", unit: "Thousands of jobs", suffix: " thousand" },
+  joblevel: { title: "Number of jobs", unit: "Thousands of jobs", suffix: " thousand" },
+  level: { title: "Labor market rates", unit: "Percent", suffix: "%" },
+  ratio: { title: "Ratios", unit: "Ratio", suffix: "" },
+  rule: { title: "Sahm rule", unit: "Percentage points", suffix: " pp" },
+  hours: { title: "Hours worked", unit: "Percent a year", suffix: "%" },
+  hoursmm: { title: "Hours worked, monthly changes", unit: "Percent, m/m, not annualized", suffix: "%" },
 };
-export const unitOf = (entry, key) => (key === "mm" || key === "idx" ? key : entry.unit);
+export const unitOf = (entry, key) => (entry.unit === "jobs" ? (key === "lvl" ? "joblevel" : "jobs") : entry.unit === "hours" ? (key === "mm" ? "hoursmm" : "hours") : key === "mm" || key === "idx" ? key : entry.unit);
 
 /* ---- The series list in the address: "core*yy.pce*yy*2.cpi*idx*h" ---- */
 
@@ -99,6 +113,8 @@ export const firstRate = (entry, wanted = "yy") => (entry.rates[wanted] === null
  * out, or null when it can be chosen.
  */
 export function options(entry, freq) {
+  // a labor market series has its own few ways to be shown, always at its own dates
+  if (entry.labels) return Object.entries(entry.labels).map(([key, label]) => ({ key, label, why: freq !== "q" ? null : "shown at its own dates, under Monthly" }));
   const keys = freq === "q" ? QUARTERLY_KEYS : MONTHLY_KEYS;
   const out = keys.map((key) => {
     let why = entry.rates[key] ?? null;
@@ -133,7 +149,7 @@ const unique = (items) => items.filter((x, i) => items.findIndex((y) => y.id ===
 
 /** The rate every series shares, or "" when they differ (series shown as published aside). */
 export function commonRate(items) {
-  const keys = [...new Set(items.map((x) => x.rate).filter((k) => k !== "val"))];
+  const keys = [...new Set(items.map((x) => x.rate).filter((k) => MONTHLY_KEYS.includes(k) || QUARTERLY_KEYS.includes(k)))];
   return keys.length === 1 ? keys[0] : "";
 }
 
@@ -193,7 +209,7 @@ export function text(value, entry, key) {
   const unit = unitOf(entry, key);
   return `${number(value, entry, key)}${UNITS[unit].suffix}`;
 }
-export const number = (value, entry, key) => (value === null || value === undefined ? "–" : rate(value, key === "val" ? entry.digits ?? 1 : digitsOf(key)));
+export const number = (value, entry, key) => (value === null || value === undefined ? "–" : entry.unit === "jobs" ? whole(value, key !== "lvl") : rate(value, key === "val" ? entry.digits ?? 1 : digitsOf(key)));
 
 /** The lines on show, by chart: [{unit, lines}], in the order of UNITS. */
 export function charts(lines) {
@@ -204,15 +220,15 @@ export function charts(lines) {
 
 /** Short names at the ends of the lines, no two alike; the rate is added where a chart mixes rates. */
 export function labels(lines) {
-  const mixed = new Set(lines.filter((l) => l.rate !== "val").map((l) => l.rateLabel)).size > 1;
-  return lines.map((l) => `${l.entry.short ?? l.entry.name}${mixed && l.rate !== "val" ? `, ${l.rateLabel}` : ""}`);
+  const mixed = new Set(lines.filter(told).map((l) => l.rateLabel)).size > 1;
+  return lines.map((l) => `${l.entry.short ?? l.entry.name}${mixed && told(l) ? `, ${l.rateLabel}` : ""}`);
 }
 
 /** A chart's title says what is in it: names for up to three lines, the unit beyond. */
 export function title(chart) {
   if (chart.key !== chart.unit && UNITS[chart.key]) return UNITS[chart.key].title;
   const names = [...new Set(chart.lines.map((l) => l.entry.name))];
-  const rates = [...new Set(chart.lines.filter((l) => l.rate !== "val").map((l) => l.rateLabel))];
+  const rates = [...new Set(chart.lines.filter(told).map((l) => l.rateLabel))];
   const what = names.length <= 3 ? (names.length < 2 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`) : `${UNITS[chart.unit].title}, ${names.length} series`;
   return chart.unit === "idx" || !rates.length ? what : `${what}: ${rates.length < 2 ? rates[0] : `${rates.slice(0, -1).join(", ")} and ${rates.at(-1)}`}`;
 }
@@ -269,6 +285,7 @@ export function table(all, freq, span) {
 export const unitLabel = (entry, key, freq, base) => {
   const unit = unitOf(entry, key);
   if (unit === "idx") return `index, ${freq === "q" ? quarterName(quarterOf(base)) : month(base)} = 100`;
+  if (entry.labels) return [told({ entry, rate: key }) ? rateLabel(entry, key, freq) : "", { jobs: "thousands", joblevel: "thousands", ratio: "ratio", rule: "pp" }[unit] ?? "%"].filter(Boolean).join(", ");
   if (key === "val" && entry.own && unit !== "share") return "level, our calculation, %";
   return key === "val" ? { pct: "%", cost: "unit costs, %", own: "own prices, %", diffusion: "index", share: "share, %", pp: "pp", points: "index" }[unit] : `${rateLabel(entry, key, freq)}, %`;
 };
@@ -284,6 +301,7 @@ export const WORDS = {
   doctor: ["physician"], doctors: ["physician"], hospital: ["hospital"], medicine: ["drugs", "pharmaceutical", "prescription"], drugs: ["pharmaceutical", "prescription"], medical: ["health"],
   airfare: ["air passenger", "air transportation"], airfares: ["air passenger", "air transportation"], flights: ["airfare", "air passenger"],
   restaurants: ["meals", "food away"], restaurant: ["meals", "food away"], phone: ["telephone", "cellular", "telecommunication"],
+  payrolls: ["jobs"], payroll: ["jobs"], employment: ["jobs", "employment"], jobless: ["unemploy"], joblessness: ["unemploy"], unemployed: ["unemploy"], vacancies: ["openings"], vacancy: ["openings"], jolts: ["openings", "hires", "quits", "separations"], layoffs: ["layoffs"], recession: ["sahm"], hiring: ["hires"],
   tips: ["breakeven"], bond: ["breakeven"], bonds: ["breakeven"], markets: ["breakeven", "market"], households: ["expected inflation"], survey: ["expected"], forecasters: ["forecasters"], fomc: ["fed officials"], ceo: ["ceos"], ceos: ["ceos"], tuition: ["college"],
   school: ["education"], college: ["higher education"], power: ["electricity"], clothes: ["clothing"], booze: ["alcoholic"], wholesale: ["ppi"], deflator: ["gdp price", "domestic purchases"],
   widespread: ["at or above"], breadth: ["at or above"], tariff: ["import"], tariffs: ["import"],

@@ -7,7 +7,7 @@ for a new page is in `docs/PLAYBOOK.md`; past choices and their reasons are in `
 
 ## What this project is
 
-A public, static website with three monitors: Inflation (live), Labor market and Real activity (planned;
+A public, static website with three monitors: Inflation and Labor market (live), and Real activity (planned;
 one step at a time, in `docs/PLAN.md`). It is updated automatically after each release. It distills
 BLS and BEA data into clear measures, using arithmetic on published indexes and weights only, beside
 Federal Reserve Bank, Treasury and other series shown as published. Its pages are grouped by short topics; `docs/PLAN.md` lists them, their
@@ -41,7 +41,7 @@ data/
   raw/<source>/<YYYY-MM-DD>/   # files as downloaded, never edited; git-ignored; those of the US government are release assets
   raw_manifest.csv             # every raw file in a public release: source, retrieval date, SHA-256
   internal/                    # Cleveland Fed comparison data; git-ignored, never displayed
-  processed/                   # outputs read by the site, each with an as_of field
+  processed/                   # outputs read by the site, each with an as_of field; labor/ holds the Labor market's
   validation/                  # revisions.csv; one report per run (git-ignored, kept as release assets)
 notes/                   # dated "My read" notes, by hand
 site/                    # static front end (Astro + Observable Plot)
@@ -120,6 +120,7 @@ All our own measures are arithmetic on published indexes and weights. No models 
 | Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
 | Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate; labelled on the page as arithmetic scenarios, not forecasts |
 | Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist; CPI services ex shelter is derived (docs/METHODS.md) |
+| Labor market: changes in jobs, percentages and hours, flow rates, openings per unemployed person, Sahm rule | measures/labor.py | Changes match those BLS publishes; industries add up to total nonfarm; rates and ratios match the published ones |
 | Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/trimmed.py | Compared internally with the Cleveland Fed series, which is never displayed; gaps reported |
 
 Tolerances are defined in `config/sources.yaml`. Do not loosen a tolerance to make a test pass;

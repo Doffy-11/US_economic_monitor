@@ -1,0 +1,19 @@
+---
+import Page from "../../../layouts/Page.astro";
+import CompareTable from "../../../components/CompareTable.astro";
+import { measures } from "../../../lib/labor-data.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const { file, history, release } = measures();
+const rows = file.groups.flatMap((g) => g.rows);
+const sf = rows.find((r) => r.publisher === "sf_weather");
+---
+<Page topic="labor_compare">
+  <CompareTable monitor="labor" topic="labor_compare" file={file} history={history} release={release}
+    intro={`All ${rows.length} labor market measures in one table: jobs, unemployment, participation, openings, hiring, flows and hours. The main figures of each group show first. Open a group for the rest, or choose a measure to see its history.`}>
+    <Fragment slot="how-rates">Each row is one measure, in its own unit. For jobs, the columns are the change over one month and the average monthly change over 3 and 12 months. For percentages, they are the level and its change in percentage points. Choose a month, a column heading to sort, or a measure to see its history. Household employment in January includes new population estimates, so its January change is not only a change in jobs.</Fragment>
+    <Fragment slot="how-months">Each row is one measure, and each column a month. A color compares a value with that measure’s own history at the same rate, since 2000 or its first month: orange is high for this series, blue is low, neither means good or bad. Household employment in January includes new population estimates, so its January change is not only a change in jobs. Choose a measure to see its history.</Fragment>
+    <Fragment slot="source">U.S. Bureau of Labor Statistics (Current Employment Statistics, Current Population Survey, Job Openings and Labor Turnover Survey, Productivity and Costs); U.S. Census Bureau (Quarterly Survey of Plant Capacity Utilization); Federal Reserve Bank of San Francisco. Openings per unemployed person, the flow rates and the Sahm rule are our calculation. Each measure’s series is in its panel.</Fragment>
+    <Fragment slot="method"><p>All series are seasonally adjusted by their publisher, except the share of plants short of labor. The household survey was not taken in October 2025: that month has no unemployment, participation or employment numbers, and no change that needs it can be computed. The labor force flows also miss November 2025. Weather-adjusted jobs are the San Francisco Fed’s, <a href={sf?.page}>as published</a>, and are not under this site’s CC BY license. How each number is calculated is in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></Fragment>
+  </CompareTable>
+</Page>

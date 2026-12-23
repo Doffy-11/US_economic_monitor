@@ -200,7 +200,7 @@ def test_san_francisco_contributions_are_read_as_published(tmp_path):
 
 def test_only_us_government_files_go_in_a_public_release():
     from pipeline.archive import allowed, read_manifest
-    assert allowed(SOURCES) == {"bls", "bea", "treasury_yields", "fomc_sep", "frb_cie", "frb_dkw"}
+    assert allowed(SOURCES) == {"bls", "bls_labor", "bea", "treasury_yields", "fomc_sep", "fomc_unemployment", "census_qpc", "frb_cie", "frb_dkw"}
     # a source with no word about it, such as a new one, stays out
     assert allowed({"licences": {"bls": {}, "bea": {"raw_archive": True}, "x": {}}, "external": [{"id": "new", "licence": "x"}]}) == {"bea"}
     listed = {r["source"] for r in read_manifest(config.MANIFEST).values()}
