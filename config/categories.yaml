@@ -1777,7 +1777,7 @@ pce_alternatives:
       rows:
         - {id: core_ex_housing, base: 374, out: [153], name: Core PCE excluding housing, explain: "Core without rents, which move slowly."}
         - {id: core_ex_health, base: 374, out: [172], name: Core PCE excluding health care, explain: "Core without health care, whose prices are partly set by government programs."}
-        - {id: core_ex_both, base: 374, out: [153, 172], name: Core PCE excluding housing and health care, explain: "Core without both."}
+        - {id: core_ex_both, base: 374, out: [153, 172], name: Core PCE excluding housing and health care, explain: "Core without housing and health care."}
         - {id: core_ex_housing_used, base: 374, out: [153, 12], name: Core PCE excluding housing and used vehicles, explain: "Core without rents and used cars and trucks."}
     - id: middle
       section: pce
@@ -1860,9 +1860,9 @@ pce_alternatives:
       label: Federal Reserve Bank of Atlanta
       rows:
         - {id: atl_sticky, external: atl_sticky, publisher_name: "Federal Reserve Bank of Atlanta", name: "Sticky-price CPI (Atlanta Fed)", explain: "CPI items whose prices change slowly: 3-month annualized and 12-month rates."}
-        - {id: atl_core_sticky, external: atl_core_sticky, publisher_name: "Federal Reserve Bank of Atlanta", name: "Core sticky-price CPI (Atlanta Fed)", explain: "The same, without food and energy."}
+        - {id: atl_core_sticky, external: atl_core_sticky, publisher_name: "Federal Reserve Bank of Atlanta", name: "Core sticky-price CPI (Atlanta Fed)", explain: "CPI items whose prices change slowly, without food and energy: 3-month annualized and 12-month rates."}
         - {id: atl_flexible, external: atl_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: "Flexible-price CPI (Atlanta Fed)", explain: "CPI items whose prices change often: 3-month annualized and 12-month rates."}
-        - {id: atl_core_flexible, external: atl_core_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: "Core flexible-price CPI (Atlanta Fed)", explain: "The same, without food and energy."}
+        - {id: atl_core_flexible, external: atl_core_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: "Core flexible-price CPI (Atlanta Fed)", explain: "CPI items whose prices change often, without food and energy: 3-month annualized and 12-month rates."}
     - id: cpi_breadth
       section: cpi
       family: cpi
@@ -1900,7 +1900,7 @@ pce_alternatives:
         - {id: ppi_labs, bls: {nsa: "PCU6215--6215--"}, name: Medical and diagnostic laboratories, explain: "Prices received by medical and diagnostic laboratories."}
         - {id: ppi_home_health, bls: {nsa: PCU621610621610}, name: Home health care, explain: "Prices received for home health care services."}
         - {id: ppi_air, bls: {nsa: PCU481111481111}, name: Scheduled air passenger transportation, explain: "Prices received by airlines for scheduled passenger flights."}
-        - {id: ppi_air_domestic, bls: {nsa: PCU4811114811111}, name: "Scheduled air passenger transportation, domestic", explain: "The same, for flights within the United States."}
+        - {id: ppi_air_domestic, bls: {nsa: PCU4811114811111}, name: "Scheduled air passenger transportation, domestic", explain: "Prices received by airlines for scheduled passenger flights within the United States."}
         - {id: ppi_manufacturing, bls: {nsa: "PCUOMFG--OMFG--"}, name: Manufacturing, explain: "Prices received by all manufacturing industries."}
         - {id: ppi_trade, bls: {nsa: PCUATRADEATRADE}, name: Trade, explain: "Margins received by wholesalers and retailers."}
         - {id: ppi_transport, bls: {nsa: PCUATRNWRATRNWR}, name: Transportation and warehousing, explain: "Prices received by transportation and warehousing industries."}
@@ -2032,7 +2032,7 @@ pce_alternatives:
         - {id: dkw_5y, external: dkw_5y, publisher_name: "Federal Reserve Board, TIPS model (D'Amico, Kim and Wei)", name: "Expected inflation, next 5 years (Fed Board TIPS model)", explain: "Model estimate from Treasury yields, TIPS yields and surveys, last day of the month, in percent."}
         - {id: dkw_10y, external: dkw_10y, publisher_name: "Federal Reserve Board, TIPS model (D'Amico, Kim and Wei)", name: "Expected inflation, next 10 years (Fed Board TIPS model)", explain: "Model estimate from Treasury yields, TIPS yields and surveys, last day of the month, in percent."}
         - {id: cie_spf, external: cie_spf, published: quarterly, publisher_name: "Federal Reserve Board, Index of Common Inflation Expectations", name: "Common Inflation Expectations, forecasters’ scale (Fed Board)", explain: "What many measures of expectations share, on the scale of 10-year PCE forecasts, in percent."}
-        - {id: cie_mich, external: cie_mich, published: quarterly, publisher_name: "Federal Reserve Board, Index of Common Inflation Expectations", name: "Common Inflation Expectations, households’ scale (Fed Board)", explain: "What many measures share, on the scale of Michigan’s 5- to 10-year expectations, in percent."}
+        - {id: cie_mich, external: cie_mich, published: quarterly, publisher_name: "Federal Reserve Board, Index of Common Inflation Expectations", name: "Common Inflation Expectations, households’ scale (Fed Board)", explain: "What many measures of expectations share, on the scale of Michigan’s 5- to 10-year expectations, in percent."}
     - id: expect_markets
       section: expectations
       family: treasury

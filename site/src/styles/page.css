@@ -371,6 +371,7 @@ td.month.tone-above3 { background: var(--warm-strong); }
 
 /* ---- Alternative measures ---- */
 .alt-table .measure { display: flex; flex-direction: column; gap: 2px; }
+.alt-table .row-index { font-size: var(--t-note); line-height: 18px; color: var(--muted); font-weight: 400; white-space: nowrap; }
 .alt-table .explain { font-size: var(--t-note); line-height: 18px; color: var(--muted); font-weight: 400; }
 .alt-table th.cat { min-width: 12rem; white-space: normal; }
 /* group headings line up with the measure names */
@@ -409,6 +410,18 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .next-list { display: grid; grid-template-columns: 1fr auto; gap: var(--s-1) var(--s-3); margin: var(--s-3) 0 var(--s-2); font-size: var(--t-small); }
 .next-list dt { color: var(--muted); }
 .next-list dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+/* The Overview's first two blocks: what is tracked and the tools, then the latest rates; on phones the rates come first */
+.overview-top { display: flex; flex-direction: column; }
+@media (max-width: 40rem) {
+  .overview-latest { order: -1; }
+  .site-lists { margin-top: var(--s-6); }
+  /* six columns in 360 px: narrow gaps, and headings that wrap */
+  .overview-latest .table-panel { padding-inline: var(--s-3); }
+  .overview-latest .overview-table { font-size: var(--t-small); }
+  .overview-latest .overview-table :is(th, td) { padding-left: 6px; }
+  .overview-latest .overview-table tbody :is(th, td) { vertical-align: middle; }
+  .overview-latest .overview-table th:first-child { padding-left: 0; }
+}
 /* What we track, and Tools: two short lists side by side, one above the other on phones */
 .site-lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4) var(--s-6); margin-top: var(--s-4); }
 @media (min-width: 48rem) { .site-lists { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } }

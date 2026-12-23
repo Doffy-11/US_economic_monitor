@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T14:04:14+00:00",
+ "generated": "2026-12-23T14:11:42+00:00",
  "inputs": [
   {
    "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
@@ -761,7 +761,7 @@
     {
      "id": "core_ex_both",
      "name": "Core PCE excluding housing and health care",
-     "explain": "Core without both.",
+     "explain": "Core without housing and health care.",
      "source": "Our calculation: Table 2.4.4U line 374 without lines 153 and 172, by spending share",
      "family": "pce",
      "as_of": "2026-11",
@@ -1717,7 +1717,7 @@
     {
      "id": "atl_core_sticky",
      "name": "Core sticky-price CPI (Atlanta Fed)",
-     "explain": "The same, without food and energy.",
+     "explain": "CPI items whose prices change slowly, without food and energy: 3-month annualized and 12-month rates.",
      "source": "Federal Reserve Bank of Atlanta; shown as published",
      "family": "atlanta_fed",
      "as_of": "2026-11",
@@ -1771,7 +1771,7 @@
     {
      "id": "atl_core_flexible",
      "name": "Core flexible-price CPI (Atlanta Fed)",
-     "explain": "The same, without food and energy.",
+     "explain": "CPI items whose prices change often, without food and energy: 3-month annualized and 12-month rates.",
      "source": "Federal Reserve Bank of Atlanta; shown as published",
      "family": "atlanta_fed",
      "as_of": "2026-11",
@@ -2215,7 +2215,7 @@
     {
      "id": "ppi_air_domestic",
      "name": "Scheduled air passenger transportation, domestic",
-     "explain": "The same, for flights within the United States.",
+     "explain": "Prices received by airlines for scheduled passenger flights within the United States.",
      "source": "U.S. Bureau of Labor Statistics, series PCU4811114811111",
      "family": "ppi",
      "as_of": "2026-11",
@@ -4183,7 +4183,7 @@
     {
      "id": "cie_mich",
      "name": "Common Inflation Expectations, households\u2019 scale (Fed Board)",
-     "explain": "What many measures share, on the scale of Michigan\u2019s 5- to 10-year expectations, in percent.",
+     "explain": "What many measures of expectations share, on the scale of Michigan\u2019s 5- to 10-year expectations, in percent.",
      "source": "Federal Reserve Board, Index of Common Inflation Expectations; shown as published",
      "family": "expectations",
      "as_of": "2026-09",

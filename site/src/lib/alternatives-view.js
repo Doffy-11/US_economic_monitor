@@ -248,6 +248,9 @@ export function openFromOld(data, shut, closed) {
 }
 
 /** Rows whose name, explanation or publisher holds the text. */
+/** The index of a row, beside its name where the group headings are gone or far: two rows are "Energy". */
+const INDEX_OF = { pce: "PCE", cpi: "CPI", ppi: "PPI", imports: "Import prices", gdp: "GDP prices", expectations: "Inflation expectations" };
+export const indexOf = (row) => INDEX_OF[row.section];
 export function search(data, list, query) {
   const q = query.trim().toLowerCase();
   return q ? list.filter((r) => [r.name, r.explain, data.publishers?.[r.publisher] ?? ""].some((t) => t.toLowerCase().includes(q))) : list;
