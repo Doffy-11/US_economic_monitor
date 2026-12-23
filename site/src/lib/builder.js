@@ -238,20 +238,21 @@ function block(chart, shown, at) {
     const { figure, rows, lines } = made;
     holder.replaceChildren(figure);
     const named = (l) => `${l.entry.name}${l.rate === "val" || l.rate === "idx" ? "" : ` ${l.rateLabel}`}`;
-    const say = (r) => `${periodName(r.month)}: ${lines.map((l, i) => (r.values[i] === undefined ? null : `${named(l)} ${view.text(r.values[i], l.entry, l.rate)}`)).filter(Boolean).join("; ")}`;
+    const state = (l, m) => { const s = view.statusAt(l.entry, m); return s && `, ${s}`; };
+    const say = (r) => `${periodName(r.month)}: ${lines.map((l, i) => (r.values[i] === undefined ? null : `${named(l)} ${view.text(r.values[i], l.entry, l.rate)}${r.values[i] === null ? "" : state(l, r.month)}`)).filter(Boolean).join("; ")}`;
     // at rest, each series at its own latest month: indexes are released on different days
     const ends = lines.map((l) => ({ l, p: l.shown.findLast((p) => p.value !== null) }));
     const same = new Set(ends.map((e) => e.p.month)).size === 1;
-    const rest = `${same ? `${periodName(ends[0].p.month)}: ` : ""}${ends.map(({ l, p }) => `${named(l)} ${view.text(p.value, l.entry, l.rate)}${same ? "" : ` (${periodName(p.month)})`}`).join("; ")}`;
+    const rest = `${same ? `${periodName(ends[0].p.month)}: ` : ""}${ends.map(({ l, p }) => `${named(l)} ${view.text(p.value, l.entry, l.rate)}${same ? state(l, p.month) : ` (${periodName(p.month)}${state(l, p.month)})`}`).join("; ")}`;
     if (many()) {
-      for (const { l, p } of ends) values.set(l.slot, { text: view.text(p.value, l.entry, l.rate), month: periodName(p.month) });
+      for (const { l, p } of ends) values.set(l.slot, { text: view.text(p.value, l.entry, l.rate), month: `${periodName(p.month)}${state(l, p.month)}` });
       // the list above the charts shows the values, so the line here names only the month
-      const point = (r) => showValues(r && new Map(lines.map((l, i) => [l.slot, { text: r.values[i] === undefined || r.values[i] === null ? "–" : view.text(r.values[i], l.entry, l.rate), month: periodName(r.month) }])));
+      const point = (r) => showValues(r && new Map(lines.map((l, i) => [l.slot, { text: r.values[i] === undefined || r.values[i] === null ? "–" : view.text(r.values[i], l.entry, l.rate), month: `${periodName(r.month)}${(r.values[i] ?? null) === null ? "" : state(l, r.month)}` }])));
       fig.crosshair(figure, rows, (r) => `${periodName(r.month)}: values in the list above.`, readout, undefined, "Latest values are in the list above.", point);
     } else fig.crosshair(figure, rows, say, readout, undefined, rest);
     fig.describe(holder, figure, `Line chart: ${view.title(chart)}. ${view.subtitle(chart, s, shown)} Latest, ${rest}.`,
       [state.freq === "q" ? "Quarter" : "Month", ...lines.map((l) => `${l.entry.name}, ${l.unitLabel}`)],
-      rows.map((r) => [periodName(r.month), ...r.values.map((v, i) => (v === undefined ? "" : view.number(v, lines[i].entry, lines[i].rate)))]));
+      rows.map((r) => [periodName(r.month), ...r.values.map((v, i) => (v === undefined ? "" : `${view.number(v, lines[i].entry, lines[i].rate)}${v === null ? "" : state(lines[i], r.month)}`))]));
     const table = byId(`${id}-numbers`);
     table.open = open.has(chart.key);
     table.addEventListener("toggle", () => (table.open ? open.add(chart.key) : open.delete(chart.key)));

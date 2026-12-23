@@ -53,10 +53,11 @@ import Method from "./Method.astro";
         <p class="legend" id="alt-legend" hidden><span id="alt-shades"></span><span class="legend-item"><span class="swatch tone-falling"></span> Prices falling</span> <span class="legend-item"><span class="swatch tone-none"></span> No color: 0 to 2%, or not a rate in percent</span></p>
         <div class="scroll breakdown-scroll">
           <table class="breakdown-table alt-table" id="alt-table">
-            <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === "mm" ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}</tr></thead>
+            <thead><tr><th scope="col" class="cat">Measure</th>{Object.entries(alt.RATES).map(([k, l]) => <th scope="col" class={`num${k === "mm" ? " wide" : ""}`} aria-sort="none"><button type="button" class="sort" value={k}>{l}</button></th>)}<th scope="col" class="num when">Month</th></tr></thead>
             <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
           </table>
         </div>
+        <p class="table-note" id="alt-marks" hidden></p>
         <p class="table-note" id="alt-missing" hidden></p>
         <p class="table-count"><span id="alt-count"></span> <button type="button" class="link" id="alt-grouped" hidden>Back to grouped order</button> <span class="actions"><button type="button" class="link" id="alt-copy">Copy link</button> · <button type="button" class="link" data-csv-view="alt-view">Download CSV</button></span></p>
         <p class="table-note" id="alt-nofile">Not in the CSV files: the <a href={file.pages.philly_spf}>Philadelphia Fed survey</a>, which is shown here but not offered as a download.</p>

@@ -148,3 +148,32 @@ def test_a_quarterly_survey_is_never_spread_over_months():
     import pandas as pd
     frame = pd.DataFrame([["Date", "Mean"], ["2026.3", "3.3"], ["2026.4", "3.5"], ["note", "x"]])
     assert ex._quarters(frame, 1, 0, 1, 1) == {"2026-07": {"value": 3.3}, "2026-10": {"value": 3.5}}
+
+
+def test_the_retrieval_date_is_the_day_in_us_eastern_time(tmp_path):
+    from datetime import UTC, datetime
+    from os import utime
+
+    from pipeline.fetch.common import RawStore, retrieved_on
+
+    def stamp(path, *when):
+        moment = datetime(*when, tzinfo=UTC).timestamp()
+        utime(path, (moment, moment))
+        return path
+
+    # 02:29 UTC on 23 December is the evening of the 22nd in the East
+    folder = tmp_path / "richmond" / "2026-12-23"
+    folder.mkdir(parents=True)
+    late = folder / "richmond_mfg.xlsx"
+    late.write_bytes(b"x")
+    assert retrieved_on(stamp(late, 2026, 12, 23, 2, 29)) == "2026-12-22"
+    assert retrieved_on(stamp(late, 2026, 12, 23, 15, 0)) == "2026-12-23"
+    # a copy whose own time was lost keeps the date of its folder
+    assert retrieved_on(stamp(late, 2027, 3, 1, 12, 0)) == "2026-12-23"
+    # the recorded time comes first, in summer time too (03:30 UTC is 23:30 the day before)
+    path = RawStore(tmp_path, "bls").save("a", {}, b"{}")
+    path.with_suffix(".meta").write_text(json.dumps({"retrieved_at": "2026-07-02T03:30:00+00:00"}))
+    assert retrieved_on(path) == "2026-07-01"
+    # a new outside file records its time beside it
+    new = ex.Store(tmp_path, "michigan").save("m.csv", b"1")
+    assert retrieved_on(new) and new.with_suffix(".meta").exists()

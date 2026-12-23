@@ -12,6 +12,7 @@ import re
 import time
 from datetime import UTC, date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -65,6 +66,21 @@ def parse_json(body: bytes, label: str) -> dict:
 
 def retrieved_at(path: Path) -> str:
     return json.loads(path.with_suffix(".meta").read_text(encoding="utf-8"))["retrieved_at"]
+
+
+EASTERN = ZoneInfo("America/New_York")
+
+
+def retrieved_on(path: Path) -> str:
+    """The day a raw file was downloaded, in US Eastern time, as shown on the site. Folders are
+    named by the UTC day, which is a day ahead in the evening. The time is the one recorded beside
+    the file; for a file with none, the file's own time, when it fits the folder's day. A copy
+    whose time was lost keeps the date of its folder."""
+    folder = date.fromisoformat(path.parent.name)
+    if path.with_suffix(".meta").exists():
+        return datetime.fromisoformat(retrieved_at(path)).astimezone(EASTERN).date().isoformat()
+    saved = datetime.fromtimestamp(path.stat().st_mtime, UTC)
+    return (saved.astimezone(EASTERN).date() if saved.date() == folder else folder).isoformat()
 
 
 class RawStore:

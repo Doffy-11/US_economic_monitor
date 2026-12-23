@@ -485,6 +485,14 @@ from these series, and none enters our own calculations; a test checks that our 
 same with or without them. If a source cannot be read or its file has changed, its last good data
 stay, marked with the date they were retrieved, and the BLS and BEA update goes on.
 
+**Retrieval dates** are in US Eastern time, on the page and in the files (`retrieved_on` in
+`pipeline/fetch/common.py`). They come from the time recorded beside each raw file; the files of
+22 December 2026 that have none use the file's own time. Raw folders and `data/raw_manifest.csv` keep the UTC day.
+
+**A sort by a rate** on Compare inflation measures ranks rates in percent, the Banks' own included
+(also when shown as a level, such as the New York Fed's core trend). Shares, indexes,
+contributions and expectations are left out and counted (`leftOut` in `alternatives-view.js`).
+
 ## Words on the page
 
 Rates show one decimal, except m/m, which shows two (monthly changes are small). Every number is

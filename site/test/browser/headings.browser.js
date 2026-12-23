@@ -125,7 +125,7 @@ test("search opens the groups with a match; sorting covers every measure", async
   await page.$eval("#alt-find", (e) => { e.value = ""; e.dispatchEvent(new Event("input", { bubbles: true })); });
   assert.deepEqual(await shownRows(page), KEY_ROWS);
   await page.click('#alt-table .sort[value="yy"]');
-  assert.equal((await shownRows(page)).length, 149); // the 17 index measures are not rates;
+  assert.equal((await shownRows(page)).length, 63); // the inflation rates only
   await page.close();
 });
 

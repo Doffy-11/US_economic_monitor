@@ -415,7 +415,8 @@ def write_alternatives(alt: dict, custom: dict, outside: dict, folder: Path, sta
             # quarterly rows name their quarter, and say what the 3m and 6m columns hold
             period = f"Q{(int(r['as_of'][5:7]) + 2) // 3} {r['as_of'][:4]}" if r.get("frequency") == "quarterly" and r.get("as_of") else r["as_of"]
             source = f"{r['source']}; quarterly: 3m ann. column is q/q ann., 6m ann. column two quarters annualized" if r.get("frequency") == "quarterly" else r["source"]
-            csv_rows.append([g["label"], r["id"], r["name"], period, *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r4(r["average"]), source,
+            status = "to date" if r.get("to_date") else "preliminary" if r.get("preliminary") else ""
+            csv_rows.append([g["label"], r["id"], r["name"], period, status, *(r4(r["latest"][k]) for k in ("mm", "3m", "6m", "yy")), r4(r["average"]), source,
                              r.get("credit", "")])
         groups.append({"id": g["id"], "label": g["label"], "section": g["section"], "rows": rows})
     write(folder / "pce_alternatives.json", json.dumps({**stamp, "as_of": alt["as_of"], "attribution": licences["bea"], "goal": page["goal_percent"], "average_years": cfg_years, "sections": alt["sections"], "key_rows": alt["key_rows"],
@@ -428,7 +429,7 @@ def write_alternatives(alt: dict, custom: dict, outside: dict, folder: Path, sta
     write(folder / "pce_alternatives_history.json", json.dumps({"as_of": alt["as_of"], "months": every, "rows": history}, separators=(",", ":")) + "\n")
     items = {k: [[s, None if c is None else round(c, 9)] for s, c in v] for k, v in custom["items"].items()}
     write(folder / "pce_custom.json", json.dumps({**custom, "items": items}, separators=(",", ":")) + "\n")
-    write(folder / "pce_alternatives.csv", to_csv(["group", "id", "measure", "month", "m/m", "3m ann.", "6m ann.", "y/y", f"average y/y {cfg_years[0]}-{cfg_years[1]}", "source", "credit (third-party data, not under our CC BY license)"], csv_rows))
+    write(folder / "pce_alternatives.csv", to_csv(["group", "id", "measure", "month", "status", "m/m", "3m ann.", "6m ann.", "y/y", f"average y/y {cfg_years[0]}-{cfg_years[1]}", "source", "credit (third-party data, not under our CC BY license)"], csv_rows))
     # the Bank and Treasury series as read, with each source's status and retrieval date: the
     # last good copy that a failed source falls back on
     free = {k: licences_of[v["licence"]].get("download", True) for k, v in outside["sources"].items()}

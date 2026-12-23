@@ -12,7 +12,9 @@ as "YYYY-MM"; "preliminary": 1 marks a value its publisher will replace. A quart
 source has values only at the months of its own surveys: nothing is filled in between.
 """
 
+import hashlib
 import io
+import json
 import re
 from html import unescape
 from html.parser import HTMLParser
@@ -21,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipeline.fetch.common import FetchError, http
+from pipeline.fetch.common import FetchError, http, retrieved_on
 
 UA = {"User-Agent": "US-Inflation-Monitor (public, non-commercial; data pipeline)"}
 
@@ -50,6 +52,8 @@ class Store:
         if path.exists():
             return path  # write-once: the copy of the day stands
         path.write_bytes(body)
+        meta = {"retrieved_at": datetime.now(UTC).isoformat(timespec="microseconds"), "sha256": hashlib.sha256(body).hexdigest()}
+        path.with_suffix(".meta").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         return path
 
 
@@ -498,7 +502,7 @@ def parse(spec: dict, root: Path) -> tuple[dict, str, str | None]:
         for path in sorted(store.dir.glob("*/*.csv")):
             type_, year = path.stem.rsplit("_", 1)
             bodies[(KINDS[type_], year)] = path.read_bytes()  # later dates replace earlier ones
-            dates.append(path.parent.name)
+            dates.append(retrieved_on(path))
         if not bodies:
             raise FetchError(f"{spec['id']}: no file on disk")
         return treasury(bodies), max(dates), through(bodies)
@@ -510,7 +514,6 @@ def parse(spec: dict, root: Path) -> tuple[dict, str, str | None]:
         found = {"": store.latest(f"{spec['id']}.{spec['format']}")}
     if not found or None in found.values():
         raise FetchError(f"{spec['id']}: no file on disk")
-    last = max(found.values(), key=lambda p: p.parent.name)
     try:
         bodies = {name: path.read_bytes() for name, path in found.items()}
         series = PARSERS[spec["id"]](bodies if spec["format"] in ("files", "fomc") else bodies[""])
@@ -520,4 +523,4 @@ def parse(spec: dict, root: Path) -> tuple[dict, str, str | None]:
         raise FetchError(f"{spec['id']}: the file has changed ({type(exc).__name__}: {exc})") from None
     if not series or not any(series.values()):
         raise FetchError(f"{spec['id']}: no values found")
-    return series, last.parent.name, None
+    return series, max(retrieved_on(p) for p in found.values()), None

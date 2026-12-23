@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from pipeline.fetch import bea, bls
-from pipeline.fetch.common import RawStore
+from pipeline.fetch.common import RawStore, retrieved_on
 
 
 @dataclass
@@ -28,6 +28,6 @@ def load(raw_dir: Path) -> RawData:
                 data.bea[path.name.split("_")[0]] = bea.parse(payload)
                 data.bea_lines[path.name.split("_")[0]] = bea.lines(payload)
             data.inputs.append(
-                {"file": str(path.relative_to(raw_dir)), "retrieved": path.parent.name}
+                {"file": str(path.relative_to(raw_dir)), "retrieved": retrieved_on(path)}
             )
     return data
