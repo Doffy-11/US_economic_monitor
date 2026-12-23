@@ -80,6 +80,11 @@ h3, h3.plain, figure > h3 { font: 600 var(--t-section)/28px var(--sans); margin:
 .chart-panel .toolbar { margin: 0 0 var(--s-5); padding: 0 0 var(--s-4); border-top: 0; border-bottom: 1px solid var(--line); }
 .toolbar-body { gap: var(--s-3) var(--s-5); }
 .breakdown-panel .toolbar-body { column-gap: var(--s-3); }
+/* beside the panel the table is narrow: three views, the search and the menus still take two rows */
+@media (min-width: 88rem) {
+  .breakdown-layout:has(.detail:not([hidden], .under)) .breakdown-panel :is(.toggle button) { padding-inline: var(--s-2); }
+  .breakdown-layout:has(.detail:not([hidden], .under)) .breakdown-panel .tool-search input { width: 8rem; }
+}
 .tool { gap: var(--s-2); font-size: var(--t-small); }
 .tool-name { font-size: var(--t-small); color: var(--muted); }
 .toggle {
@@ -287,6 +292,16 @@ th.barcol { text-align: left; }
 .bar-fill.plain { background: var(--muted); }
 .bar-num { width: 3.5rem; text-align: right; }
 td.month { text-align: right; padding-right: var(--s-2); }
+/* Change: two dates and a bar from a zero line. The menus name a gray date's reason, but the box
+   is as wide as a month */
+.change-line { margin: var(--s-2) 0 var(--s-1); }
+.breakdown-table.change .barcol { width: 30%; }
+.breakdown-table.change .bar-track.has-negative { background-image: linear-gradient(var(--muted), var(--muted)); }
+@media (min-width: 64rem) { .breakdown-table.change th.cat { min-width: 20.5rem; } }
+.breakdown-table.change thead th { white-space: normal; vertical-align: bottom; line-height: 18px; }
+.breakdown-table.change thead th.wide { width: 6.25rem; }
+.tool[data-setting="vfrom"] select, .tool[data-setting="vto"] select { width: 7.1rem; }
+.tool[data-setting="versus"] select { width: 10.5rem; }
 /* By month: twelve months of one width, and the names take the rest (lib/table-ui.js) */
 @media (min-width: 40.01rem) {
   #breakdown-table.months { table-layout: fixed; width: max-content; }
@@ -312,7 +327,7 @@ td.month.tone-above3 { background: var(--warm-strong); }
 .swatch.tone-falling { background: var(--cool-soft); border: 1px solid var(--line); }
 .swatch.tone-none { background: var(--surface); border: 1px solid var(--line); }
 .table-count { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--muted); }
-.detail { padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.detail { min-width: 0; padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 @media (min-width: 88rem) { .detail:not(.under) { position: sticky; top: var(--s-5); } }
 .detail.under .detail-facts { max-width: 28rem; }
 .detail-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--s-1) var(--s-3); }
@@ -515,10 +530,11 @@ td.month[class*="tone-above"], td.month.tone-falling { color: var(--ink); }
 /* Scroll box cue: a thin accent line on the side where columns are hidden (left of a fixed name
    column, the line sits at that column's edge) */
 .scroll.boxed, .breakdown-scroll { border-left: 2px solid transparent; border-right: 2px solid transparent; }
-.scroll.boxed.more-right { border-right-color: var(--accent); }
-.scroll.boxed.more-left:not(.sticky-col) { border-left-color: var(--accent); }
-.scroll.boxed.more-left.sticky-col th.cat { box-shadow: inset -2px 0 0 var(--accent); }
-.scroll.boxed.more-left.sticky-col tr.chosen th.cat { box-shadow: inset 3px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
+/* gray: blue marks the chosen row */
+.scroll.boxed.more-right { border-right-color: var(--ref); }
+.scroll.boxed.more-left:not(.sticky-col) { border-left-color: var(--ref); }
+.scroll.boxed.more-left.sticky-col th.cat { box-shadow: inset -2px 0 0 var(--ref); }
+.scroll.boxed.more-left.sticky-col tr.chosen th.cat { box-shadow: inset 3px 0 0 var(--accent), inset -2px 0 0 var(--ref); }
 .scroll.boxed:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Names that select a row look clickable: a quiet underline that turns accent on hover */

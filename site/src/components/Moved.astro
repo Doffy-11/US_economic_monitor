@@ -21,7 +21,8 @@ import { catalogIds } from "../lib/builder-data.js";
 ---
 <section id="moved" class="topic-page">
   <h2>{nameOf("moved")}</h2>
-  <p class="intro">This page splits the monthly change in prices into the contributions of each group and component, and sets each one against its own range over the prior 12 months. Use it to see which items drove the month’s change and which were out of line with their recent past.</p>
+  <p class="intro">This page splits the monthly change in prices into the contributions of each group and component, and sets each one against its own range over the prior 12 months. Use it to see which items contributed most to the month’s change and which were out of line with their recent past.</p>
+  <p class="page-note">This page covers this month’s price changes. For what changed between two dates, see <a href={`${base}breakdown/?breakdown-view=change`}>{nameOf("breakdown")}</a>.</p>
   <MyRead section="moved" release={release} />
 
   <div class="chart-panel">

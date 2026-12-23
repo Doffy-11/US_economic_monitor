@@ -8,7 +8,7 @@ export const NAMES = [
   "pulse-range", "pulse-freq", "pulse-index", "pulse-measure", "pulse-rate",
   "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group", "moved-item", "moved-range",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view", "breadth-weight", "breadth-show",
-  "breakdown-index", "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-open", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month",
+  "breakdown-index", "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-open", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month", "breakdown-with", "breakdown-change-to", "breakdown-change-from", "breakdown-change-order",
   "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-closed", "alt-shut",
   "parts-index", "parts-rate", "parts-what", "parts-range",
   "supply-scope", "supply-range", "expect-range",

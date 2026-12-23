@@ -14,7 +14,7 @@ models, no forecasts. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design: 
 - **Build a chart:** up to eight of the site's series in one view, at any rate they have, monthly
   or quarterly, with one chart per unit, and CSV and PNG downloads.
 - **Inflation by category:** every category of PCE or CPI that BEA or BLS publishes, nested, with its rate, weight
-  and contribution, by month or as bars, and a history panel for each category.
+  and contribution, as bars, by month or as the change between two dates, and a history panel for each category.
 - **Inflation by goods, housing and services:** what each adds to core inflation, month by month.
 - **Inflation by supply and demand:** the San Francisco Fed's supply-driven, demand-driven and ambiguous
   contributions, and its cyclical and acyclical core PCE, as published.

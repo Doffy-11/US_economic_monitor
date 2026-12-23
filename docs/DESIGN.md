@@ -122,7 +122,7 @@ Overview, Release notes and Methods have their own order. Methods is `site/conte
   chosen one has a 3 px accent bar and a bold name, and its cells keep their colors. Phones use short months ("Nov 26").
 - A table that fits scrolls with the page, its headings stuck to the top of the window. A wider
   one scrolls in its own box (at most 80% of the window high), with its headings and first column
-  fixed and a thin accent line on the side where columns are hidden. The box is a labeled region
+  fixed and a gray line on the side where columns are hidden. The box is a labeled region
   in the tab order (`lib/table-ui.js`, `lib/page-ui.js`).
 - **By month:** the name column narrows (to 110 px at least; 176 on Inflation by category, whose names are
   indented) before months are dropped, so twelve

@@ -72,7 +72,7 @@ for (const name of wanted) {
         assert.deepEqual(await ids(builder), ["pce"], "Choose a chart: headline PCE");
         assert.equal(new URL(builder.url()).search, "", "y/y, five years");
         await done(builder);
-        for (const path of ["chart-builder/", "all-measures/", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "what-moved-this-month/", "how-widespread/", "goods-housing-services/", "supply-and-demand/", "expectations/", "path-to-2-percent/"]) {
+        for (const path of ["chart-builder/", "all-measures/", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "breakdown/?breakdown-view=change", "what-moved-this-month/", "how-widespread/", "goods-housing-services/", "supply-and-demand/", "expectations/", "path-to-2-percent/"]) {
           const page = await open(path);
           const count = (await page.$$("main select")).length;
           for (let i = 0; i < count; i++) {
@@ -330,6 +330,110 @@ for (const name of wanted) {
         }
       });
 
+      await step("Change: two dates, their line, order and link; unusable dates are gray with a reason; the view keeps rows and choice", async () => {
+        const page = await open("breakdown/");
+        const set = (key, value) => page.selectOption(`#breakdown-settings select[name="${key}"]`, value);
+        const query = () => new URL(page.url()).searchParams;
+        await page.click('#breakdown-table .twisty[aria-label="Open Housing"]');
+        await page.click('tr[data-id="371"] .pick');
+        const rows = () => page.$$eval("#breakdown-table tbody tr", (x) => x.map((r) => r.dataset.id));
+        const before = await rows();
+        await page.click('#breakdown-settings button[value="change"]');
+        await settled(page);
+        await page.waitForSelector("#breakdown-table.change tbody tr");
+        assert.deepEqual(await rows(), before);
+        assert.equal(await page.textContent("tr.chosen .pick-name"), "Energy");
+        assert.equal(await page.isVisible("#breakdown-detail"), true);
+        assert.equal((await page.$$eval("#detail-facts dt", (x) => x.filter((e) => /^Share of PCE spending/.test(e.textContent)).length)), 2);
+        assert.match(await page.textContent("#breakdown-summary"), /^PCE y\/y: [\d.]+% in \w+ \d{4}, [\d.]+% in \w+ \d{4}, a change of [+−][\d.]+ points\.$/);
+        assert.match(await page.textContent("#breakdown .howto:not([hidden])"), /later contribution minus the earlier one/);
+        assert.match(await page.textContent("#breakdown-gap"), /a gap of/);
+        // Custom: the same month is gray, and From after To moves the other end
+        assert.equal(await page.isVisible('[data-setting="vfrom"]'), false);
+        await set("versus", "custom");
+        await set("vfrom", "2025-11");
+        await settled(page);
+        assert.equal(query().get("breakdown-change-from"), "2025-11");
+        assert.equal(await page.$eval('select[name="vto"] option[value="2025-11"]', (o) => o.disabled && /same month as From/.test(o.textContent)), true);
+        await set("vto", "2024-06");
+        await settled(page);
+        assert.equal(query().get("breakdown-change-to"), "2024-06");
+        assert.equal(query().get("breakdown-change-from"), "2023-06");
+        assert.match(await page.textContent("#breakdown-summary"), /in Jun 2023.*in Jun 2024/);
+        // the link opens the same table
+        const [url, shown] = [page.url(), await page.textContent("#breakdown-table tbody")];
+        const again = await open(url.slice(url.indexOf("breakdown/")));
+        assert.equal(await again.textContent("#breakdown-table tbody"), shown);
+        await done(again);
+        for (const [link, said] of [["2026-05&breakdown-change-to=2025-05", /swapped/], ["2025-05&breakdown-change-to=2025-05", /twice/]]) {
+          const odd = await open(`breakdown/?breakdown-view=change&breakdown-with=custom&breakdown-change-from=${link}`);
+          assert.match(await odd.textContent("#breakdown-said"), said);
+          assert.ok((await odd.$$("#breakdown-table tbody tr")).length > 5);
+          await done(odd);
+        }
+        // CPI: October 2025 is gray; nothing is filled in when a link asks for it
+        const cpi = await open("breakdown/?breakdown-index=cpi&breakdown-view=change&breakdown-with=custom&breakdown-change-from=2025-10");
+        assert.equal(await cpi.$eval('select[name="vfrom"] option[value="2025-10"]', (o) => o.disabled && /never published/.test(o.textContent)), true);
+        assert.ok((await cpi.$$eval("#breakdown-table .barcol .bar-num", (x) => x.map((e) => e.textContent))).every((v) => v === "–"));
+        assert.match(await cpi.textContent("#breakdown-dashes"), /published no all-items index for Oct 2025/);
+        await done(cpi);
+        await page.click('#breakdown-settings button[value="bars"]');
+        await settled(page);
+        assert.deepEqual(await rows(), before);
+        assert.equal(await page.textContent("tr.chosen .pick-name"), "Energy");
+        await done(page);
+      });
+      await step("Change: while the dates load the page says so; a failed load can be retried; the panel is never drawn from other dates", async () => {
+        let block = true;
+        const page = await open("breakdown/?breakdown-row=371");
+        await page.route(/data\/months\//, async (r) => { await new Promise((ok) => setTimeout(ok, 300)); return block ? r.abort() : r.continue(); });
+        await page.click('#breakdown-settings button[value="change"]');
+        assert.match(await page.textContent("#breakdown-count"), /Loading/);
+        await page.selectOption("#detail-compare", "core");
+        await page.waitForSelector("#breakdown-count .state-failed", { timeout: 15000 });
+        assert.equal(await page.isVisible("#detail-chart .state-failed"), true);
+        block = false;
+        await page.click("#breakdown-count .state-failed button");
+        await page.waitForSelector("#breakdown-table.change tbody tr");
+        await settled(page);
+        assert.equal((await page.$$("#detail-chart svg")).length, 1);
+        assert.equal((await page.$$("#detail-facts dt")).length, 7);
+        await done(page);
+      });
+      await step("Change: a phone shows name, bar and change; at 1440 x 900 the settings, the line and the main rows need no scrolling", async () => {
+        const phone = await open("breakdown/?breakdown-view=change", 390);
+        assert.equal(await phone.$$eval("#breakdown-table thead th", (x) => x.filter((e) => e.getClientRects().length).length), 2);
+        await done(phone);
+        for (const index of ["pce", "cpi"]) {
+          const page = await open(`breakdown/?breakdown-view=change&breakdown-index=${index}`);
+          for (const id of ["#breakdown-settings", "#breakdown-summary", "#breakdown-table tbody tr:last-child"]) {
+            assert.ok(await page.$eval(id, (e) => e.getBoundingClientRect().bottom <= 900 && e.getClientRects().length > 0), `${index} ${id}`);
+          }
+          await done(page);
+        }
+      });
+      await step("An open row: narrowing the window or turning a phone or tablet never leaves the page scrolling sideways", async () => {
+        for (const path of ["breakdown/?breakdown-view=months&breakdown-row=371", "breakdown/?breakdown-view=change&breakdown-row=371", "breakdown/?breakdown-row=371", "all-measures/?alt-view=months&alt-row=core"]) {
+          const page = await open(path);
+          for (const [width, height] of [[390, 844], [844, 390], [390, 844], [1024, 768], [768, 1024], [1440, 900], [390, 844]]) {
+            await page.setViewportSize({ width, height });
+            await page.waitForTimeout(450);
+            const over = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll(".detail")].map((d) => d.scrollWidth - d.clientWidth)]);
+            assert.ok(over.every((x) => x <= 0), `${path} at ${width} x ${height}: ${over}`);
+          }
+          await done(page);
+        }
+      });
+      await step("The edge of a table that scrolls sideways is gray: blue marks the chosen row only", async () => {
+        const page = await open("breakdown/?breakdown-view=months", 1024);
+        const [edge, accent] = await page.evaluate(() => {
+          const box = document.querySelector(".breakdown-scroll");
+          const probe = document.body.appendChild(Object.assign(document.createElement("i"), { style: "color: var(--accent)" }));
+          return [box.classList.contains("more-left") ? getComputedStyle(box.querySelector("tbody th.cat")).boxShadow : "", getComputedStyle(probe).color];
+        });
+        assert.ok(edge && edge !== "none" && !edge.includes(accent), `${edge} ${accent}`);
+        await done(page);
+      });
       await step("How to read this: about bars or about colored months, whichever is on show", async () => {
         for (const [path, root, bars] of [["breakdown/", "#breakdown", /A bar shows/], ["breakdown/?breakdown-index=cpi", "#breakdown", /category of the CPI.*A bar shows/], ["all-measures/", "#alternatives", /a column heading to sort/]]) {
           const page = await open(path);

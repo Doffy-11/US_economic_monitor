@@ -23,6 +23,10 @@ export const indexOf = (idx) => (idx.byId.has("SA0") ? INDEXES.cpi : INDEXES.pce
 export const STARTS = INDEXES.pce.starts;
 export const startName = (idx, id) => (id === indexOf(idx).root ? indexOf(idx).all : idx.byId.get(id).name);
 export const ORDERS = { bea: "Published order", bar: "Largest bar", rate: "Fastest rate", change: "Largest change from last month" };
+export const VIEWS = { bars: "Bars", months: "By month", change: "Change" };
+/** Change compares a month with the one this many months earlier, or with any other ("custom"). */
+export const WITH = { 1: "Previous month", 3: "3 months earlier", 6: "6 months earlier", 12: "12 months earlier", custom: "Custom" };
+export const CHANGE_ORDERS = { bea: "Published order", size: "Largest change" };
 export const COMPARES = { none: "Nothing", core: "Core", parent: "The group above" };
 export const SETTINGS = {
   index: { name: "breakdown-index", values: Object.keys(INDEXES), fallback: "pce" },
@@ -31,8 +35,10 @@ export const SETTINGS = {
   from: { name: "breakdown-from", values: [...INDEXES.pce.starts, ...INDEXES.cpi.starts], fallback: "1" },
   order: { name: "breakdown-order", values: Object.keys(ORDERS), fallback: "bea" },
   layout: { name: "breakdown-layout", values: ["nested", "ranked"], fallback: "nested" },
-  view: { name: "breakdown-view", values: ["bars", "months"], fallback: "bars" },
+  view: { name: "breakdown-view", values: Object.keys(VIEWS), fallback: "bars" },
   compare: { name: "breakdown-compare", values: Object.keys(COMPARES), fallback: "none" },
+  versus: { name: "breakdown-with", values: Object.keys(WITH), fallback: "12" },
+  corder: { name: "breakdown-change-order", values: Object.keys(CHANGE_ORDERS), fallback: "bea" },
 };
 
 
@@ -47,7 +53,8 @@ export function index(rows) {
 /** Why a CPI contribution is not the weight shown times the rate shown. */
 export const WEIGHTS_CHANGE = "Weight times rate can differ from the contribution: BLS changes the weights every January, and each month counts with its own weight.";
 
-export const barValue = (row, s) => row[s.bar][s.rate];
+/** What the bar shows: the setting's value, or in Change the change in contribution between two dates. */
+export const barValue = (row, s) => (s.view === "change" ? row.diff[s.rate] : row[s.bar][s.rate]);
 export const rateValue = (row, s) => row.rate[s.rate];
 /** The share a contribution uses: at the start of the window of the chosen rate. */
 export const shareValue = (row, s) => row.share_start[s.rate];
@@ -90,6 +97,8 @@ export const official = (row) => row.bea ?? row.official ?? null;
 const matches = (row, query) => !query || row.name.toLowerCase().includes(query) || (official(row) ?? "").toLowerCase().includes(query) || String(row.line ?? row.id).toLowerCase() === query;
 
 function sorter(s) {
+  const size = (r) => Math.abs(barValue(r, s) ?? 0);
+  if (s.view === "change") return s.corder === "size" ? (a, b) => size(b) - size(a) : null;
   if (s.order === "bar") return (a, b) => Math.abs(barValue(b, s) ?? 0) - Math.abs(barValue(a, s) ?? 0);
   if (s.order === "rate") return (a, b) => (rateValue(b, s) ?? -Infinity) - (rateValue(a, s) ?? -Infinity);
   if (s.order === "change") return (a, b) => Math.abs(b.change[s.rate] ?? 0) - Math.abs(a.change[s.rate] ?? 0);
@@ -355,6 +364,93 @@ export function drawShades(holder, list) {
     label.append(sw, ` ${text}`);
     return [label, " "];
   }));
+}
+
+/* ---- Change: two dates side by side ---- */
+
+/** The numbers of one month, as the page loads them: {id: {rate, share_start, contribution}}. */
+export function monthNumbers(rows, history, month) {
+  const tidy = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === null ? null : Number(v.toFixed(10))]));
+  return Object.fromEntries(atMonth(rows, history, month).map((r) => [r.id, { rate: tidy(r.rate), share_start: tidy(r.share_start), contribution: tidy(r.contribution) }]));
+}
+/** The rows with the numbers of `to`, those of `from` in `was`, and `diff`: the contribution at
+ * `to` minus the contribution at `from`, for every rate; null when either is missing. */
+export function between(rows, from, to) {
+  return rows.map((r) => {
+    const [was, now] = [from[r.id], to[r.id]];
+    const diff = Object.fromEntries(Object.keys(RATES).map((k) => [k, now.contribution[k] === null || was.contribution[k] === null ? null : now.contribution[k] - was.contribution[k]]));
+    return { ...r, ...now, was, diff };
+  });
+}
+/** Why a month has no contributions at a rate, in the few words of a menu; "" when it has them. */
+export function cannot(data, key, m) {
+  if (!data.all_months.includes(m)) return m > data.as_of ? "not published yet" : "before the first month";
+  if (!data.without[key].includes(m)) return "";
+  const never = data.unpublished ?? {};
+  const start = shift(m, -SPAN[key]);
+  if (never[m]) return "never published";
+  if (never[start]) return `needs ${monthName(start)}, never published`;
+  return `no ${RATES[key]} contributions yet`;
+}
+/** The two dates: {from, to}. A preset counts back from `vto`. */
+export const changeDates = (s) => ({ from: s.versus === "custom" ? s.vfrom : shift(s.vto, -Number(s.versus)), to: s.vto });
+/**
+ * Two different dates in order, for Custom: the end just chosen stands and the other moves twelve
+ * months away, or to the end of the data. `chosen` is "vfrom" or "vto".
+ */
+export function orderDates(months, from, to, chosen) {
+  if (from < to) return { from, to };
+  const [first, last] = [months[0], months.at(-1)];
+  if (chosen === "vfrom" && from < last) return { from, to: shift(from, 12) > last ? last : shift(from, 12) };
+  const end = to > first ? to : months[1];
+  return { from: shift(end, -12) < first ? first : shift(end, -12), to: end };
+}
+/** "PCE y/y: 2.7% in Nov 2025, 3.8% in Oct 2026, a change of +1.1 points." From unrounded values. */
+export function changeLine(idx, s, { from, to }) {
+  const root = idx.byId.get(indexOf(idx).root);
+  const d = monthDigits(s.rate);
+  const [a, b] = [root.was.rate[s.rate], root.rate[s.rate]];
+  const at = (v, m) => (v === null ? `no value in ${monthName(m)}` : `${rate(v, d)}% in ${monthName(m)}`);
+  return `${indexOf(idx).label} ${RATES[s.rate]}: ${at(a, from)}, ${at(b, to)}${a === null || b === null ? "" : `, a change of ${signed(b - a, d)} points`}.`;
+}
+/** A row's parts against the row, in the change shown: null when a part has no number. */
+function partsGap(idx, id, key) {
+  const kids = idx.kids.get(id).map((k) => idx.byId.get(k).diff[key]);
+  const whole = idx.byId.get(id).diff[key];
+  return whole === null || kids.includes(null) ? null : kids.reduce((a, b) => a + b, 0) - whole;
+}
+/** Food, energy and core against the change in the total, and the largest gap among the other rows
+ * that are open in the table (`shown`, as `visible` returns them). */
+export function changeGapText(idx, s, shown) {
+  const d = digitsFor(s);
+  const small = 10 ** -d;
+  const { root, label } = indexOf(idx);
+  const kids = idx.kids.get(root).map((id) => idx.byId.get(id));
+  const gap = partsGap(idx, root, s.rate);
+  if (gap === null) return "";
+  const total = idx.byId.get(root).diff[s.rate];
+  const names = kids.map((r, i) => (i ? r.name[0].toLowerCase() + r.name.slice(1) : r.name)).map((n) => n.replace(/^core (PCE|CPI)$/, "core"));
+  const out = [`The changes of ${list(names.map((n, i) => (i ? n : n[0].toLowerCase() + n.slice(1))))} add up to ${points(total + gap, d)} pp, against ${points(total, d)} for ${label}: a gap of ${Math.abs(gap) < small / 2 ? `less than ${small} pp` : `${points(gap, d)} pp`}.`];
+  const others = shown.filter((r) => r.open && r.row.id !== root).map((r) => ({ name: r.row.name, gap: partsGap(idx, r.row.id, s.rate) }));
+  const known = others.filter((x) => x.gap !== null).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+  if (known.length) {
+    const most = Math.abs(known[0].gap);
+    out.push(most < small / 2 ? `The parts of the other open rows add up to their row within ${small} pp.` : `In the other open rows, the largest gap between a row and its parts is ${rate(most, d)} pp (${known[0].name}).`);
+  }
+  if (known.length < others.length) out.push("An open row with a dash among its parts is not checked.");
+  return out.join(" ");
+}
+/** "Download this view" for Change. */
+export function changeTable(data, rows, s, { from, to }, meta = {}) {
+  const ix = INDEXES[data.index ?? "pce"];
+  const [r, share] = [RATES[s.rate], ix.agency === "BEA" ? "share of PCE" : "relative importance"];
+  return {
+    name: `${ix.label}-by-category-change-${s.from}-${s.rate}-${from}-to-${to}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    columns: ["row", ix.agency === "BEA" ? "BEA line" : "BLS item", "category", "level", `${r} ${from}, %`, `${r} ${to}, %`, `${share} at start of ${r} window ${from}, %`, `${share} at start of ${r} window ${to}, %`,
+      `contribution ${from}, pp`, `contribution ${to}, pp`, "change in contribution, pp", "source", "release"],
+    rows: rows.map(({ row, level }) => [row.id, row.line ?? (ix.agency === "BLS" ? row.id : ""), row.name, level, row.was.rate[s.rate], row.rate[s.rate], row.was.share_start[s.rate], row.share_start[s.rate],
+      row.was.contribution[s.rate], row.contribution[s.rate], row.diff[s.rate], ix.source(data), meta.release ?? ""]),
+  };
 }
 
 /* ---- How far the main parts are from the total, and why a number is a dash ---- */

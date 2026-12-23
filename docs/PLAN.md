@@ -72,7 +72,7 @@ exists, and every old address redirects, keeping its settings.
 | | Overview | Latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved, next releases, links to the pages, the latest release note | Live |
 | Inflation rates | Compare inflation measures | Every measure in one table, by month or over a run of months; Make your own | Live |
 | | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
-| Inflation decomposition | Inflation by category | Every category, nested, with rate, share, contribution, history and By month; PCE or CPI | Live |
+| Inflation decomposition | Inflation by category | Every category, nested, with rate, share, contribution, history, By month, and Change between two dates; PCE or CPI | Live |
 | | Inflation by goods, housing and services | What core goods, housing and core services excluding housing each add to core inflation, month by month | Live |
 | | Inflation by supply and demand | The San Francisco Fed's supply-driven, demand-driven and ambiguous contributions, and its cyclical and acyclical core PCE, exactly as published | Live |
 | Movers and breadth | What moved this month | Each component's contribution against its prior 12 months | Live |

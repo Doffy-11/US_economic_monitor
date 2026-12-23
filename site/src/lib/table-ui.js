@@ -83,11 +83,18 @@ export function fitMonths(table, months) {
 
 export const wide = () => window.matchMedia("(min-width: 88rem)").matches;
 const phone = () => !window.matchMedia("(min-width: 40.01rem)").matches;
-export function placePanel(panel, months) {
+export function placePanel(panel, months, scroll = true) {
   const below = months && !phone();
   panel.classList.toggle("under", below);
   panel.classList.toggle("overlay", !below && !wide());
-  if (below && !panel.hidden) panel.scrollIntoView({ block: "nearest" });
+  if (scroll && below && !panel.hidden) panel.scrollIntoView({ block: "nearest" });
+}
+/** After the window changes width (a phone or tablet turned, a window narrowed): an open panel goes
+ * where that width puts it, and its chart is drawn again to fit. */
+export function refitPanel(panel, months, redraw) {
+  if (panel.hidden) return;
+  if (panel.classList.contains("under") || panel.classList.contains("overlay")) placePanel(panel, months, false);
+  redraw();
 }
 /** Call on each change of a setting: By month closes the panel, and leaving it brings it back. */
 export function panelByView(panel, state, startRow) {
