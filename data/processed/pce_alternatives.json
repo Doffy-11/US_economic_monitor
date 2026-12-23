@@ -1,182 +1,6 @@
 {
- "generated": "2026-12-23T14:43:50+00:00",
+ "generated": "2026-12-23T16:41:42+00:00",
  "inputs": [
-  {
-   "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_1d71d4fe17.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_52161f432a.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_7bf56e4b6f.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_53705f8094.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_eabfb4631d.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_219dfff62d.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_1c3d823fda.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_ad953a2db4_r2.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_f045251525_r2.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_a237b6da00_r2.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_4329ff4145.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_39538995ee.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_15b4741ebc.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_c3eba1a5f6.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_ad709ab433.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_4da783ad0e.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_a916bd1cb6.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_e7f28178d7.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_fe8aa1f0af.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_0f7f66a795.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_a8ec3f6559.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_770b1909b3.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_9e51d2eba4.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_721d318584.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_12db10a782.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_924d2885ce.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-20/timeseries_1d18a3c9ff.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_aa16520083.json",
-   "retrieved": "2026-12-21"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_e52b97c0c5.json",
-   "retrieved": "2026-12-21"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_a0f5854789.json",
-   "retrieved": "2026-12-21"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_d2d27ef75b.json",
-   "retrieved": "2026-12-21"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_6bc32679a0.json",
-   "retrieved": "2026-12-21"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_8d169792af.json",
-   "retrieved": "2026-12-21"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_91a6146ed9.json",
-   "retrieved": "2026-12-21"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_822f9f0d1d.json",
-   "retrieved": "2026-12-22"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_651e0d82bd.json",
-   "retrieved": "2026-12-22"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_65084c8907.json",
-   "retrieved": "2026-12-22"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_e9c907dc91.json",
-   "retrieved": "2026-12-22"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_b160b0039a.json",
-   "retrieved": "2026-12-22"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_82f21b8523.json",
-   "retrieved": "2026-12-22"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_0444f22326.json",
-   "retrieved": "2026-12-22"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_4341a64b00.json",
-   "retrieved": "2026-12-22"
-  },
-  {
-   "file": "bls/2026-12-22/timeseries_c5810ffdc5.json",
-   "retrieved": "2026-12-22"
-  },
   {
    "file": "bls/2026-12-23/timeseries_a1cd10e190.json",
    "retrieved": "2026-12-23"
@@ -228,14 +52,6 @@
   {
    "file": "bls/2026-12-23/timeseries_6e639f3d7b.json",
    "retrieved": "2026-12-23"
-  },
-  {
-   "file": "bea/2026-12-20/U20404_bd55279e43.json",
-   "retrieved": "2026-12-20"
-  },
-  {
-   "file": "bea/2026-12-20/U20405_e131700d63.json",
-   "retrieved": "2026-12-20"
   },
   {
    "file": "bea/2026-12-23/T20804_fe07bc5178.json",
@@ -2488,7 +2304,7 @@
      "unit": "level",
      "credit": "Source: University of Michigan, Surveys of Consumers",
      "page": "https://www.sca.isr.umich.edu/",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -2515,7 +2331,7 @@
      "unit": "level",
      "credit": "Source: University of Michigan, Surveys of Consumers",
      "page": "https://www.sca.isr.umich.edu/",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -2968,7 +2784,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Cleveland, Survey of Firms' Inflation Expectations (SoFIE), https://doi.org/10.26509/frbc-sofie",
      "page": "https://www.clevelandfed.org/indicators-and-data/survey-of-firms-inflation-expectations",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -2996,7 +2812,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Cleveland, Survey of Firms' Inflation Expectations (SoFIE), https://doi.org/10.26509/frbc-sofie",
      "page": "https://www.clevelandfed.org/indicators-and-data/survey-of-firms-inflation-expectations",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3025,7 +2841,7 @@
      "credit": "Source: Federal Reserve Bank of Atlanta",
      "page": "https://www.atlantafed.org/research/inflationproject/bie",
      "retrieved": "2026-12-23",
-     "status": "ok",
+     "status": "stale",
      "unit_label": "%",
      "digits": 1,
      "publisher": "atlanta_bie",
@@ -3052,7 +2868,7 @@
      "credit": "Source: Federal Reserve Bank of Atlanta",
      "page": "https://www.atlantafed.org/research/inflationproject/bie",
      "retrieved": "2026-12-23",
-     "status": "ok",
+     "status": "stale",
      "unit_label": "%",
      "digits": 1,
      "publisher": "atlanta_bie",
@@ -3086,7 +2902,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)",
      "page": "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3113,7 +2929,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)",
      "page": "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3140,7 +2956,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)",
      "page": "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3167,7 +2983,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)",
      "page": "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3194,7 +3010,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)",
      "page": "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3221,7 +3037,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)",
      "page": "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3248,7 +3064,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)",
      "page": "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3275,7 +3091,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)",
      "page": "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3309,7 +3125,7 @@
      "unit": "level",
      "credit": "Source: Empire State Manufacturing Survey and Business Leaders Survey. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
      "page": "https://www.newyorkfed.org/survey/empire/empiresurvey_overview",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3337,7 +3153,7 @@
      "unit": "level",
      "credit": "Source: Empire State Manufacturing Survey and Business Leaders Survey. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
      "page": "https://www.newyorkfed.org/survey/empire/empiresurvey_overview",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3365,7 +3181,7 @@
      "unit": "level",
      "credit": "Source: Empire State Manufacturing Survey and Business Leaders Survey. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
      "page": "https://www.newyorkfed.org/survey/empire/empiresurvey_overview",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3393,7 +3209,7 @@
      "unit": "level",
      "credit": "Source: Empire State Manufacturing Survey and Business Leaders Survey. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
      "page": "https://www.newyorkfed.org/survey/empire/empiresurvey_overview",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3421,7 +3237,7 @@
      "unit": "level",
      "credit": "Source: Empire State Manufacturing Survey and Business Leaders Survey. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
      "page": "https://www.newyorkfed.org/survey/business_leaders/bls_overview",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3449,7 +3265,7 @@
      "unit": "level",
      "credit": "Source: Empire State Manufacturing Survey and Business Leaders Survey. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
      "page": "https://www.newyorkfed.org/survey/business_leaders/bls_overview",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3477,7 +3293,7 @@
      "unit": "level",
      "credit": "Source: Empire State Manufacturing Survey and Business Leaders Survey. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
      "page": "https://www.newyorkfed.org/survey/business_leaders/bls_overview",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3505,7 +3321,7 @@
      "unit": "level",
      "credit": "Source: Empire State Manufacturing Survey and Business Leaders Survey. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
      "page": "https://www.newyorkfed.org/survey/business_leaders/bls_overview",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3533,7 +3349,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey",
      "page": "https://www.dallasfed.org/research/surveys/tmos",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3561,7 +3377,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey",
      "page": "https://www.dallasfed.org/research/surveys/tmos",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3589,7 +3405,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey",
      "page": "https://www.dallasfed.org/research/surveys/tmos",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3617,7 +3433,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey",
      "page": "https://www.dallasfed.org/research/surveys/tmos",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3645,7 +3461,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey",
      "page": "https://www.dallasfed.org/research/surveys/tssos",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3673,7 +3489,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey",
      "page": "https://www.dallasfed.org/research/surveys/tssos",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3701,7 +3517,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey",
      "page": "https://www.dallasfed.org/research/surveys/tssos",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3729,7 +3545,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey",
      "page": "https://www.dallasfed.org/research/surveys/tssos",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "index",
      "digits": 1,
@@ -3770,7 +3586,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3798,7 +3614,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3826,7 +3642,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3854,7 +3670,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3882,7 +3698,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3910,7 +3726,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3938,7 +3754,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3966,7 +3782,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -3994,7 +3810,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -4029,7 +3845,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Cleveland, Inflation Expectations, https://doi.org/10.26509/frbc-infexp, CC BY-SA 4.0",
      "page": "https://www.clevelandfed.org/indicators-and-data/inflation-expectations",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -4056,7 +3872,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Cleveland, Inflation Expectations, https://doi.org/10.26509/frbc-infexp, CC BY-SA 4.0",
      "page": "https://www.clevelandfed.org/indicators-and-data/inflation-expectations",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -4083,7 +3899,7 @@
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Cleveland, Inflation Expectations, https://doi.org/10.26509/frbc-infexp, CC BY-SA 4.0",
      "page": "https://www.clevelandfed.org/indicators-and-data/inflation-expectations",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -4110,7 +3926,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/econres/notes/feds-notes/tips-from-tips-update-and-discussions-20190521.html",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -4137,7 +3953,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/econres/notes/feds-notes/tips-from-tips-update-and-discussions-20190521.html",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -4164,7 +3980,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/econres/notes/feds-notes/research-data-series-index-of-common-inflation-expectations-20210305.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
@@ -4192,7 +4008,7 @@
      "unit": "level",
      "credit": "Source: Board of Governors of the Federal Reserve System",
      "page": "https://www.federalreserve.gov/econres/notes/feds-notes/research-data-series-index-of-common-inflation-expectations-20210305.htm",
-     "retrieved": "2026-12-22",
+     "retrieved": "2026-12-23",
      "status": "ok",
      "unit_label": "%",
      "digits": 1,
