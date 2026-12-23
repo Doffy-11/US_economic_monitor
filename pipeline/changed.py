@@ -22,7 +22,8 @@ from pipeline import config
 STAMPS = {"generated", "inputs", "retrieved", "problem"}  # differ on every run
 STATE = {"status", "failing_since"}                       # whether a source could be read
 TABLE = "data/processed/pce_alternatives.json"
-RELEASE = "data/processed/release.json"  # holds the retrieval dates shown on every page
+DATED = {"data/processed/release.json", "data/processed/rates.json"}  # the retrieval date shown on every page
+NOISE = 1e-7  # exports have eight decimals; two computers can differ in the last
 
 
 def strip(data, ignored: set):
@@ -39,6 +40,23 @@ def comparable(path: str, text: str | None, numbers_only: bool = False):
     if path.endswith(".json"):
         return strip(json.loads(text), STAMPS | STATE if numbers_only else STAMPS)
     return re.sub(r"retrieved \d{4}-\d\d-\d\d", "retrieved", text)
+
+
+def same(a, b) -> bool:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(v, b[k]) for k, v in a.items())
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(same, a, b))
+    if isinstance(a, str) and isinstance(b, str) and a != b:  # a CSV, or a number written in one
+        for mark in ("\n", ","):
+            if mark in a or mark in b:
+                return same(a.split(mark), b.split(mark))
+        try:
+            return abs(float(a) - float(b)) < NOISE
+        except ValueError:
+            return False
+    numbers = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (a, b))
+    return abs(a - b) < NOISE if numbers else a == b
 
 
 def committed(path: str, root: Path = config.ROOT) -> str | None:
@@ -59,7 +77,7 @@ def changed_files(root: Path = config.ROOT, numbers_only: bool = False) -> list[
     out = []
     for path in paths:
         now = (root / path).read_text(encoding="utf-8") if (root / path).exists() else None
-        if comparable(path, now, numbers_only) != comparable(path, committed(path, root), numbers_only):
+        if not same(comparable(path, now, numbers_only), comparable(path, committed(path, root), numbers_only)):
             out.append(path)
     return out
 
@@ -82,7 +100,7 @@ if __name__ == "__main__":
     for name, value in {"commit": bool(files), "publish": bool(numbers), "agencies": agencies(numbers)}.items():
         print(f"{name}={str(value).lower()}")
     if len(sys.argv) > 1:
-        names = sorted({*files, RELEASE}) if files else []
+        names = sorted({*files, *DATED}) if files else []
         Path(sys.argv[1]).write_text("".join(f"{f}\n" for f in names), encoding="utf-8")
     for f in files:
         print(f"  {f}", file=sys.stderr)

@@ -103,8 +103,8 @@ licences:
     url: https://www.dallasfed.org/fed/disclaimer
     checked: 2026-12-22
     attribution: "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey"
-  # Shown in charts and tables, never offered as a file: left out of every CSV, of the site's data
-  # files and of the raw release archives (`download: false`).
+  # Shown in charts and tables, never offered as a file: left out of every CSV and of the site's data
+  # files (`download: false`).
   philadelphia_fed:
     status: confirmed
     download: false

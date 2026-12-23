@@ -27,7 +27,7 @@ config/
   categories.yaml        # single source of truth for CPI and PCE components, groupings, weights
   sources.yaml           # every series ID, its source, units and frequency
   page.yaml              # reference values, breadth thresholds and marker rules used on the page
-  release_calendar.yaml  # BLS and BEA release dates for the current year
+  release_calendar.yaml  # BLS and BEA release dates; read by pipeline/due.py; add the next year's each December
 pipeline/
   fetch/                 # one module per source: bls.py, bea.py, external.py (Fed Banks, Treasury); fed_csv.py is for internal checks only
   transform/             # cleaning, seasonal adjustment checks, rebasing, annualizing
@@ -35,8 +35,8 @@ pipeline/
   validate/              # checks: sums, published aggregates, tolerances
   export/                # writes data/processed/*.json and *.csv for the site
 data/
-  raw/<source>/<YYYY-MM-DD>/   # files as downloaded, never edited; git-ignored, kept as release assets
-  raw_manifest.csv             # every archived raw file: source, retrieval date, SHA-256
+  raw/<source>/<YYYY-MM-DD>/   # files as downloaded, never edited; git-ignored; those of the US government are release assets
+  raw_manifest.csv             # every raw file in a public release: source, retrieval date, SHA-256
   internal/                    # Cleveland Fed comparison data; git-ignored, never displayed
   processed/                   # outputs read by the site, each with an as_of field
   validation/                  # revisions.csv; one report per run (git-ignored, kept as release assets)

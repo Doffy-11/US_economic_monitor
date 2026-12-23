@@ -40,7 +40,7 @@ test("three contributions and the stated gap add up to core; October 2025 CPI is
   for (const s of options) {
     const rows = parts.rows(file, s);
     for (const r of rows) if (r.gap !== null) near(r.values.reduce((a, b) => a + b, 0) - r.gap, r.whole, 1e-6, r.month);
-    assert.match(parts.gapText(rows, s), /^\w{3} 2026: the three parts add up to .* a gap of .* pp\. Largest gap in the months shown: .* pp \(\w{3} \d{4}\)\.$/);
+    assert.match(parts.gapText(rows, s), /^\w{3} \d{4}: the three parts add up to .* a gap of .* pp\. Largest gap in the months shown: .* pp \(\w{3} \d{4}\)\.$/);
     if (s.index === "cpi") assert.deepEqual(rows.find((r) => r.month === "2025-10").values, [null, null, null]);
   }
 });

@@ -222,7 +222,7 @@ def write_breadth(spread: dict, folder: Path, stamp: dict, licences: dict, page:
             "without_year": [i["name"] for i in latest["missing"]],
             "without_short": [i["name"] for i in latest["unpaired"]],
             "parents": [i["name"] for i in latest["parents"]],
-            "moves": measure["moves"],
+            "moves": [[round(v, PRECISION) if isinstance(v, float) else v for v in row] for row in measure["moves"]],
             # owners' equivalent rent, all regions together, as a share of the spending covered
             "rent_share": round(sum(c["share"] for c in latest["components"] if c["item"].get("region")), PRECISION) or None,
             "components": [

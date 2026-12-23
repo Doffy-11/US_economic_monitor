@@ -235,6 +235,22 @@ Replaced a rule that kept all Fed series off the page.
 
 ## Working
 
+**Updates run by themselves; the site is published only when a number or a month changed** · 23 Dec 2026
+On a CPI, PPI, import price, GDP or PCE day the update starts at 8:47 US Eastern time and tries again
+until 12:17 if the month is not there; every weekday at 18:37 it downloads every source. All checks and
+tests run on the new data before anything is committed. A failed run, a late release, a date BEA moved
+and a source down for a week each open one GitHub issue, which GitHub emails. BLS does not allow
+programs on its website, so its dates are typed in once a year. Why: asked for by the owner. Replaced
+updates started by hand.
+
+**Public raw data releases hold US government files only** · 23 Dec 2026
+BLS, BEA, Treasury, Federal Reserve Board and FOMC. A source stays out unless its licence says
+`raw_archive: true`. Why: asked for by the owner. Replaced the rule that left out only the Philadelphia
+Fed; the release `raw-2026-12-23`, which held Michigan's and the regional Banks' files, was replaced.
+
+**The unused FRED code is gone** · 23 Dec 2026
+The rule stays: FRED is not a source. Why: asked for by the owner; the code had never been used.
+
 **Working outside iCloud** · 22 Dec 2026
 The project moved to a folder that iCloud does not sync; the old copy is left untouched. Why:
 syncing froze builds and created duplicate files ("name 2.py"), which git and the tests had to
