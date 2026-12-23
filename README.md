@@ -21,11 +21,12 @@ models, no forecasts. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design: 
 - **What moved this month:** each component's contribution against its prior 12 months.
 - **Inflation breadth:** the share of core spending, or of categories, at or above 3%, 5% and 7%, or
   those categories' contribution, and the share that is speeding up.
-- **Inflation expectations:** households, firms and bond markets, in three separate charts.
+- **Inflation expectations:** households, businesses, forecasters, Fed officials, models and bond markets: the
+  latest value of each, then the history.
 - **Path to 2%:** the monthly pace that brings 12-month inflation to a target, as scenarios.
 - **Release notes**, and **Methods and glossary**.
 
-Every view is stored in the link and can be downloaded as CSV. Numbers computed in the browser
+Every view is stored in the link and can be downloaded as CSV (except the Philadelphia Fed survey). Numbers computed in the browser
 are tested against the pipeline.
 
 ## Run it

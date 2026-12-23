@@ -12,13 +12,13 @@ const ENGINES = { chrome: () => chromium.launch({ executablePath: CHROME }), fir
 const wanted = (process.env.BROWSERS ?? "chrome,firefox,webkit").split(",");
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440, 1920];
 const PAGES = ["", "chart-builder/", "all-measures/", "all-measures/?alt-open=none&alt-view=months", "all-measures/?alt-view=months", "breakdown/", "breakdown/?breakdown-view=months", "breakdown/?breakdown-view=change", "breakdown/?breakdown-view=change&breakdown-with=custom&breakdown-change-from=2025-11&breakdown-row=371", "goods-housing-services/",
-  "what-moved-this-month/", "what-moved-this-month/?moved-item=New%20motor%20vehicles", "how-widespread/", "supply-and-demand/", "expectations/", "path-to-2-percent/", "release-notes/", "methods/", "404.html",
+  "what-moved-this-month/", "what-moved-this-month/?moved-item=New%20motor%20vehicles", "how-widespread/", "supply-and-demand/", "expectations/", "expectations/?expect-who=businesses&expect-firms=index", "expectations/?expect-who=forecasters&expect-pros=pce", "path-to-2-percent/", "release-notes/", "methods/", "404.html",
   // as a reader leaves them: a row chosen in By month, a panel open, ready-made charts
   "breakdown/?breakdown-view=months&breakdown-row=371", "all-measures/?alt-view=months&alt-row=ny_mct", "breakdown/?breakdown-index=cpi&breakdown-row=SA0E",
   "chart-builder/?chart-series=ny_sce_1y*val.ny_sce_3y*val.ny_sce_5y*val.atl_bie*val.be5*val.be10*val.be5y5y*val", "chart-builder/?chart-series=median*yy.trimmed*yy.dallas_trimmed*yy.ny_mct*val.cpi_median*yy"];
 // each date control, with the chart title that must follow it
 const DATED = [["", "#overview-dates"], ["chart-builder/", "#builder-dates"], ["goods-housing-services/", "#parts-dates"], ["how-widespread/", "#breadth-dates"], ["supply-and-demand/", "#supply-dates"],
-  ["expectations/", "#expect-dates"], ["path-to-2-percent/", "#path-dates"], ["breakdown/?breakdown-row=374", "#detail-dates"], ["all-measures/?alt-row=core", "#alt-dates"], ["what-moved-this-month/?moved-item=New%20motor%20vehicles", "#moved-dates"]];
+  ["expectations/?expect-who=households", "#expect-dates"], ["path-to-2-percent/", "#path-dates"], ["breakdown/?breakdown-row=374", "#detail-dates"], ["all-measures/?alt-row=core", "#alt-dates"], ["what-moved-this-month/?moved-item=New%20motor%20vehicles", "#moved-dates"]];
 
 for (const name of wanted) {
   test(name, async (t) => {
@@ -35,7 +35,8 @@ for (const name of wanted) {
       // drawn. A page that stays empty is not an error here; the tests below report it
       await page.waitForFunction(() => {
         const seen = (e) => e.getClientRects().length > 0;
-        return [...document.querySelectorAll(".plot")].filter(seen).every((p) => p.querySelector("svg")) && [...document.querySelectorAll(".dates select")].filter(seen).every((s) => s.value);
+        // toolbar() adds a Reset button to every settings bar once the page's script has run
+        return [...document.querySelectorAll(".toolbar-body")].every((b) => b.querySelector(".reset-settings")) && [...document.querySelectorAll(".plot")].filter(seen).every((p) => p.querySelector("svg")) && [...document.querySelectorAll(".dates select")].filter(seen).every((s) => s.value);
       }, null, { timeout: 15000 }).catch(() => {});
       return page;
     };
@@ -86,7 +87,11 @@ for (const name of wanted) {
       await step("settings take two rows at most, plus the dates, at 1440 px", async () => {
         await Promise.all(PAGES.map(async (path) => {
           const page = await open(path);
-          const rows = await page.$$eval(".toolbar-body", (x) => x.filter((b) => b.getClientRects().length).map((b) => new Set([...b.children].filter((e) => e.getClientRects().length && e.offsetHeight).map((e) => Math.round((e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) / 20))).size));
+          const rows = await page.$$eval(".toolbar-body", (x) => x.filter((b) => b.getClientRects().length).map((b) => {
+            // a new row starts where the middles of two controls are more than 10 px apart
+            const middles = [...b.children].filter((e) => e.getClientRects().length && e.offsetHeight).map((e) => (e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) / 2).sort((m, n) => m - n);
+            return middles.filter((m, i) => i === 0 || m - middles[i - 1] > 10).length;
+          }));
           assert.ok(rows.every((n) => n <= 2), `${path}: ${rows}`);
           await done(page);
         }));

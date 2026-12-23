@@ -54,12 +54,12 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 | BEA | Detailed PCE price indexes and nominal spending by category | Public domain (US government) | BEA API, free key |
 | US Treasury | Nominal and TIPS yields, used to compute breakevens ourselves | Public domain (US government) | Treasury site |
 | Cleveland Fed median and trimmed-mean CPI, median PCE | Internal check on our own calculation only; never displayed or committed | CC BY-SA 4.0 | CSV downloads |
-| Dallas, San Francisco, New York and Atlanta Feds; Treasury | Published series on Compare inflation measures, Inflation by supply and demand and Inflation expectations (`docs/METHODS.md`) | Terms recorded in `config/sources.yaml`; credited, outside our CC BY license | Each publisher's own files |
-| Regional Fed business surveys (not used yet) | Prices paid and received (Philadelphia, New York, Richmond, Kansas City, Dallas) | Free with attribution; check each bank’s terms | CSV downloads |
-| Surveys of expectations | NY Fed Survey of Consumer Expectations and Atlanta Fed Business Inflation Expectations (used); Philadelphia Fed SPF (not used yet) | Recorded for the two used; check terms for SPF | CSV downloads |
+| Federal Reserve Banks and Board; University of Michigan; Treasury | Published series on Compare inflation measures, Inflation by supply and demand and Inflation expectations (`docs/METHODS.md`) | Terms or permission recorded in `config/sources.yaml`; credited, outside our CC BY license | Each publisher's own files |
+| Regional Fed business surveys | Prices paid and received: Richmond, New York and Dallas (used); Kansas City (not used) | Recorded for those used | Each Bank's own files |
+| Surveys, forecasts and models of expected inflation | New York Fed, Michigan, Cleveland Fed, Atlanta Fed, Philadelphia Fed (shown without a download), FOMC projections, Cleveland Fed and Board models | Recorded for each; CBO and the CFO Survey left out | Each publisher's own files |
 | Release calendars | BLS and BEA schedules | Public domain | Web pages |
 
-**Not used on the page:** FRED (its terms forbid storing data); Federal Reserve Bank series unless the Bank's terms allow non-commercial reuse with credit (recorded in `config/sources.yaml`); ISM, University of Michigan surveys, Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg and other licensed sources. Public substitutes cover each need: our own median and trimmed-mean CPI and PCE instead of the Fed series, regional Fed prices paid instead of ISM, NY Fed and SPF expectations instead of Michigan, the BLS new tenant rent index instead of private rents, and breakevens computed from Treasury yields.
+**Not used on the page:** FRED (its terms forbid storing data); Federal Reserve Bank series unless the Bank's terms allow non-commercial reuse with credit (recorded in `config/sources.yaml`); ISM, Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi, Bloomberg and other licensed sources. Public substitutes cover each need: our own median and trimmed-mean CPI and PCE instead of the Fed series, regional Fed prices paid instead of ISM, the BLS new tenant rent index instead of private rents, and breakevens computed from Treasury yields.
 
 ## Page structure
 
@@ -77,7 +77,7 @@ exists, and every old address redirects, keeping its settings.
 | | Inflation by supply and demand | The San Francisco Fed's supply-driven, demand-driven and ambiguous contributions, and its cyclical and acyclical core PCE, exactly as published | Live |
 | Movers and breadth | What moved this month | Each component's contribution against its prior 12 months | Live |
 | | Inflation breadth | Share of spending or categories at or above 3%, 5% and 7%, and the share speeding up | Live |
-| Outlook | Inflation expectations | Three separate charts: households (New York Fed), firms' unit costs (Atlanta Fed), bond markets (Treasury breakevens) | Live |
+| Outlook | Inflation expectations | One chart with a switch, "Who": Overview of latest values, households, businesses, forecasters and the Fed, models, bond markets | Live |
 | | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |
 | Reference | Release notes | The author's notes, by hand | Live |
 | | Methods and glossary | How each number is built | Live |
@@ -151,7 +151,7 @@ Every release: update the data, run the checks, write the note by hand, keep the
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.
 - Standards for every page (`docs/STANDARDS.md`) with a browser test in Chrome, Firefox and WebKit at seven widths; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Build a chart on headline PCE.
 - Every view stored in the link, CSV of each view, browser numbers tested against the pipeline.
-- Reuse terms read and recorded in `config/sources.yaml` for every Bank and Treasury series shown.
+- Reuse terms read and recorded in `config/sources.yaml` for every outside series shown.
 
 **Off on purpose until launch:** search listing (`noindex: true` in `config/page.yaml`) and scheduled updates (`update.yml` and `deploy.yml` are started by hand).
 
@@ -162,7 +162,7 @@ Every release: update the data, run the checks, write the note by hand, keep the
 - [x] **Front end:** Astro with Observable Plot.
 - [ ] **Address:** `inflation.zoandriantomanga.com`, `tools.zoandriantomanga.com/inflation`, or a standalone name.
 - [ ] **Name of the tool** (working title: US Inflation Monitor).
-- [x] **Licenses:** terms read for the San Francisco, New York, Dallas and Atlanta Feds and the Treasury (`config/sources.yaml`). Any other source is read before display; licensed third-party data stays out.
+- [x] **Licenses:** terms read, or written permission recorded, for every outside source shown (`config/sources.yaml`). Any other source is read before display; licensed third-party data stays out.
 - [ ] **Release note language:** English only, or English and French.
 - [ ] **Main site fix:** redirect `zoandriantomanga.com` to `www.zoandriantomanga.com` at the registrar (the bare domain currently returns an error).
 

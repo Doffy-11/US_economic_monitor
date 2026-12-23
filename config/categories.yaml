@@ -1919,22 +1919,122 @@ pce_alternatives:
         - {id: domestic_purchases, bea_q: {table: T10604, line: 1}, name: Gross domestic purchases price index, explain: "Prices of everything bought by US residents, imports included."}
     - id: expect_households
       section: expectations
-      family: ny_fed_sce
-      label: Households (New York Fed)
+      family: expectations
+      label: "Households"
       rows:
         - {id: ny_sce_1y, external: ny_sce_1y, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "Expected inflation one year ahead (New York Fed)", explain: "Median expected inflation rate over the next 12 months, in percent."}
         - {id: ny_sce_3y, external: ny_sce_3y, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "Expected inflation three years ahead (New York Fed)", explain: "Median expected inflation rate over the 12 months starting two years ahead, in percent."}
         - {id: ny_sce_5y, external: ny_sce_5y, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "Expected inflation five years ahead (New York Fed)", explain: "Median expected inflation rate over the 12 months starting four years ahead, in percent."}
+        - {id: mich_1y, external: mich_1y, publisher_name: "University of Michigan, Surveys of Consumers", name: "Expected inflation one year ahead (Michigan)", explain: "Median expected change in prices over the next 12 months, in percent."}
+        - {id: mich_5y, external: mich_5y, publisher_name: "University of Michigan, Surveys of Consumers", name: "Expected inflation 5 to 10 years ahead (Michigan)", explain: "Median expected change in prices per year over the next 5 to 10 years, in percent."}
+    - id: expect_items
+      section: expectations
+      family: expectations
+      label: "Households, by item (New York Fed)"
+      rows:
+        - {id: ny_sce_gas, external: ny_sce_gas, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "Expected change in the price of gas (New York Fed)", explain: "Median expected change in the price of gasoline over the next 12 months, in percent."}
+        - {id: ny_sce_food, external: ny_sce_food, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "Expected change in the price of food (New York Fed)", explain: "Median expected change in the price of food over the next 12 months, in percent."}
+        - {id: ny_sce_rent, external: ny_sce_rent, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "Expected change in rent (New York Fed)", explain: "Median expected change in rent over the next 12 months, in percent."}
+        - {id: ny_sce_medical, external: ny_sce_medical, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "Expected change in the price of medical care (New York Fed)", explain: "Median expected change in the price of medical care over the next 12 months, in percent."}
+        - {id: ny_sce_college, external: ny_sce_college, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "Expected change in the price of college education (New York Fed)", explain: "Median expected change in the price of a college education over the next 12 months, in percent."}
+        - {id: ny_sce_home, external: ny_sce_home, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "Expected change in home prices (New York Fed)", explain: "Median expected change in home prices nationwide over the next 12 months, in percent."}
+    - id: expect_people
+      section: expectations
+      family: expectations
+      label: "Households, by group of people (New York Fed)"
+      rows:
+        - {id: ny_sce_age_u40, external: ny_sce_age_u40, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "One year ahead, ages under 40 (New York Fed)", explain: "Median expected inflation over the next 12 months, ages under 40, in percent."}
+        - {id: ny_sce_age_40_60, external: ny_sce_age_40_60, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "One year ahead, ages 40 to 60 (New York Fed)", explain: "Median expected inflation over the next 12 months, ages 40 to 60, in percent."}
+        - {id: ny_sce_age_o60, external: ny_sce_age_o60, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "One year ahead, ages over 60 (New York Fed)", explain: "Median expected inflation over the next 12 months, ages over 60, in percent."}
+        - {id: ny_sce_edu_hs, external: ny_sce_edu_hs, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "One year ahead, high school or less (New York Fed)", explain: "Median expected inflation over the next 12 months, high school or less, in percent."}
+        - {id: ny_sce_edu_some, external: ny_sce_edu_some, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "One year ahead, some college (New York Fed)", explain: "Median expected inflation over the next 12 months, some college, in percent."}
+        - {id: ny_sce_edu_ba, external: ny_sce_edu_ba, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "One year ahead, bachelor’s degree or more (New York Fed)", explain: "Median expected inflation over the next 12 months, bachelor’s degree or more, in percent."}
+        - {id: ny_sce_inc_u50, external: ny_sce_inc_u50, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "One year ahead, income under $50,000 (New York Fed)", explain: "Median expected inflation over the next 12 months, income under $50,000, in percent."}
+        - {id: ny_sce_inc_50_100, external: ny_sce_inc_50_100, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "One year ahead, income $50,000 to $100,000 (New York Fed)", explain: "Median expected inflation over the next 12 months, income $50,000 to $100,000, in percent."}
+        - {id: ny_sce_inc_o100, external: ny_sce_inc_o100, publisher_name: "Federal Reserve Bank of New York, Survey of Consumer Expectations", name: "One year ahead, income over $100,000 (New York Fed)", explain: "Median expected inflation over the next 12 months, income over $100,000, in percent."}
     - id: expect_firms
       section: expectations
-      family: atlanta_fed
-      label: Firms (Atlanta Fed)
+      family: expectations
+      label: "Businesses: expected inflation and costs"
       rows:
+        - {id: sofie_1y, external: sofie_1y, published: quarterly, publisher_name: "Federal Reserve Bank of Cleveland, Survey of Firms' Inflation Expectations", name: "CEOs’ expected CPI inflation, next 12 months (Cleveland Fed)", explain: "Mean of what chief executives of US firms expect CPI inflation to be over the next 12 months."}
+        - {id: sofie_5y, external: sofie_5y, published: yearly, publisher_name: "Federal Reserve Bank of Cleveland, Survey of Firms' Inflation Expectations", name: "CEOs’ expected CPI inflation, next 5 years (Cleveland Fed)", explain: "Mean of what chief executives expect CPI inflation to average over the next 5 years."}
         - {id: atl_bie, external: atl_bie, publisher_name: "Federal Reserve Bank of Atlanta, Business Inflation Expectations", name: "Firms' expected unit cost growth (Atlanta Fed)", explain: "Firms' mean expected change in their unit costs over the next 12 months, in percent."}
+        - {id: atl_bie_long, external: atl_bie_long, published: quarterly, publisher_name: "Federal Reserve Bank of Atlanta, Business Inflation Expectations", name: "Firms' expected unit cost growth, 5 to 10 years (Atlanta Fed)", explain: "Firms' mean expected change in their unit costs per year over the next 5 to 10 years, in percent."}
+    - id: expect_prices
+      section: expectations
+      family: expectations
+      label: "Businesses: prices paid and received, percent (Richmond Fed)"
+      rows:
+        - {id: ric_mfg_paid_next, external: ric_mfg_paid_next, publisher_name: "Federal Reserve Bank of Richmond, Fifth District business surveys", name: "Prices paid, manufacturers, next 12 months (Richmond Fed)", explain: "Average expected change over the next 12 months in prices paid by manufacturers in the Fifth District."}
+        - {id: ric_mfg_paid_past, external: ric_mfg_paid_past, publisher_name: "Federal Reserve Bank of Richmond, Fifth District business surveys", name: "Prices paid, manufacturers, last 12 months (Richmond Fed)", explain: "Average change over the last 12 months in prices paid by manufacturers in the Fifth District."}
+        - {id: ric_mfg_received_next, external: ric_mfg_received_next, publisher_name: "Federal Reserve Bank of Richmond, Fifth District business surveys", name: "Prices received, manufacturers, next 12 months (Richmond Fed)", explain: "Average expected change over the next 12 months in prices received by manufacturers in the Fifth District."}
+        - {id: ric_mfg_received_past, external: ric_mfg_received_past, publisher_name: "Federal Reserve Bank of Richmond, Fifth District business surveys", name: "Prices received, manufacturers, last 12 months (Richmond Fed)", explain: "Average change over the last 12 months in prices received by manufacturers in the Fifth District."}
+        - {id: ric_svc_paid_next, external: ric_svc_paid_next, publisher_name: "Federal Reserve Bank of Richmond, Fifth District business surveys", name: "Prices paid, non-manufacturers, next 12 months (Richmond Fed)", explain: "Average expected change over the next 12 months in prices paid by non-manufacturers in the Fifth District."}
+        - {id: ric_svc_paid_past, external: ric_svc_paid_past, publisher_name: "Federal Reserve Bank of Richmond, Fifth District business surveys", name: "Prices paid, non-manufacturers, last 12 months (Richmond Fed)", explain: "Average change over the last 12 months in prices paid by non-manufacturers in the Fifth District."}
+        - {id: ric_svc_received_next, external: ric_svc_received_next, publisher_name: "Federal Reserve Bank of Richmond, Fifth District business surveys", name: "Prices received, non-manufacturers, next 12 months (Richmond Fed)", explain: "Average expected change over the next 12 months in prices received by non-manufacturers in the Fifth District."}
+        - {id: ric_svc_received_past, external: ric_svc_received_past, publisher_name: "Federal Reserve Bank of Richmond, Fifth District business surveys", name: "Prices received, non-manufacturers, last 12 months (Richmond Fed)", explain: "Average change over the last 12 months in prices received by non-manufacturers in the Fifth District."}
+    - id: expect_index
+      section: expectations
+      family: expectations
+      label: "Businesses: prices paid and received, index (New York and Dallas Feds)"
+      rows:
+        - {id: esms_paid_now, external: esms_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices paid, New York manufacturers (New York Fed)", explain: "Prices paid of manufacturers in New York State this month, share up less share down."}
+        - {id: esms_paid_next, external: esms_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices paid, six months ahead, New York manufacturers (New York Fed)", explain: "Prices paid of manufacturers in New York State in six months, share up less share down."}
+        - {id: esms_received_now, external: esms_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices received, New York manufacturers (New York Fed)", explain: "Prices received of manufacturers in New York State this month, share up less share down."}
+        - {id: esms_received_next, external: esms_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices received, six months ahead, New York manufacturers (New York Fed)", explain: "Prices received of manufacturers in New York State in six months, share up less share down."}
+        - {id: bls_paid_now, external: bls_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices paid, New York area services (New York Fed)", explain: "Prices paid of service firms in the New York region this month, share up less share down."}
+        - {id: bls_paid_next, external: bls_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices paid, six months ahead, New York area services (New York Fed)", explain: "Prices paid of service firms in the New York region in six months, share up less share down."}
+        - {id: bls_received_now, external: bls_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices received, New York area services (New York Fed)", explain: "Prices received of service firms in the New York region this month, share up less share down."}
+        - {id: bls_received_next, external: bls_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices received, six months ahead, New York area services (New York Fed)", explain: "Prices received of service firms in the New York region in six months, share up less share down."}
+        - {id: tmos_paid_now, external: tmos_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices paid, Texas manufacturers (Dallas Fed)", explain: "Prices paid of manufacturers in Texas this month, share up less share down."}
+        - {id: tmos_paid_next, external: tmos_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices paid, six months ahead, Texas manufacturers (Dallas Fed)", explain: "Prices paid of manufacturers in Texas in six months, share up less share down."}
+        - {id: tmos_received_now, external: tmos_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices received, Texas manufacturers (Dallas Fed)", explain: "Prices received of manufacturers in Texas this month, share up less share down."}
+        - {id: tmos_received_next, external: tmos_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices received, six months ahead, Texas manufacturers (Dallas Fed)", explain: "Prices received of manufacturers in Texas in six months, share up less share down."}
+        - {id: tssos_paid_now, external: tssos_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Prices paid, Texas services (Dallas Fed)", explain: "Prices paid of service firms in Texas this month, share up less share down."}
+        - {id: tssos_paid_next, external: tssos_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Prices paid, six months ahead, Texas services (Dallas Fed)", explain: "Prices paid of service firms in Texas in six months, share up less share down."}
+        - {id: tssos_received_now, external: tssos_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Selling prices, Texas services (Dallas Fed)", explain: "Selling prices of service firms in Texas this month, share up less share down."}
+        - {id: tssos_received_next, external: tssos_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Selling prices, six months ahead, Texas services (Dallas Fed)", explain: "Selling prices of service firms in Texas in six months, share up less share down."}
+    - id: expect_spf
+      section: expectations
+      family: expectations
+      label: "Professional forecasters (Philadelphia Fed)"
+      rows:
+        - {id: spf_cpi_1y, external: spf_cpi_1y, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "CPI over the next year (Philadelphia Fed forecasters)", explain: "Median forecast of CPI inflation over the four quarters after the survey quarter, in percent."}
+        - {id: spf_cpi_10y, external: spf_cpi_10y, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "CPI over the next 10 years (Philadelphia Fed forecasters)", explain: "Median forecast of average CPI inflation over the next 10 years, in percent a year."}
+        - {id: spf_pce_q, external: spf_pce_q, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "PCE next quarter (Philadelphia Fed forecasters)", explain: "Median forecast of PCE inflation in the quarter after the survey, annualized, in percent."}
+        - {id: spf_core_q, external: spf_core_q, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "Core PCE next quarter (Philadelphia Fed forecasters)", explain: "Median forecast of core PCE inflation in the quarter after the survey, annualized, in percent."}
+        - {id: spf_pce_10y, external: spf_pce_10y, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "PCE over the next 10 years (Philadelphia Fed forecasters)", explain: "Median forecast of average PCE inflation over the next 10 years, in percent a year."}
+    - id: expect_fomc
+      section: expectations
+      family: expectations
+      label: "Fed officials (FOMC projections)"
+      rows:
+        - {id: fomc_pce_y0, external: fomc_pce_y0, published: "four times a year", publisher_name: "Federal Reserve Board, FOMC Summary of Economic Projections", name: "PCE this year (Fed officials)", explain: "Median projection of PCE inflation in the year of the meeting, fourth quarter to fourth quarter."}
+        - {id: fomc_pce_y1, external: fomc_pce_y1, published: "four times a year", publisher_name: "Federal Reserve Board, FOMC Summary of Economic Projections", name: "PCE next year (Fed officials)", explain: "Median projection of PCE inflation in the year after the meeting, fourth quarter to fourth quarter."}
+        - {id: fomc_pce_y2, external: fomc_pce_y2, published: "four times a year", publisher_name: "Federal Reserve Board, FOMC Summary of Economic Projections", name: "PCE in two years (Fed officials)", explain: "Median projection of PCE inflation in the second year after the meeting, fourth quarter to fourth quarter."}
+        - {id: fomc_pce_y3, external: fomc_pce_y3, published: "four times a year", publisher_name: "Federal Reserve Board, FOMC Summary of Economic Projections", name: "PCE in three years (Fed officials)", explain: "Median projection of PCE inflation in the third year after the meeting, fourth quarter to fourth quarter."}
+        - {id: fomc_pce_long, external: fomc_pce_long, published: "four times a year", publisher_name: "Federal Reserve Board, FOMC Summary of Economic Projections", name: "PCE in the longer run (Fed officials)", explain: "Median projection of PCE inflation in the longer run, in percent."}
+        - {id: fomc_core_y0, external: fomc_core_y0, published: "four times a year", publisher_name: "Federal Reserve Board, FOMC Summary of Economic Projections", name: "Core PCE this year (Fed officials)", explain: "Median projection of Core PCE inflation in the year of the meeting, fourth quarter to fourth quarter."}
+        - {id: fomc_core_y1, external: fomc_core_y1, published: "four times a year", publisher_name: "Federal Reserve Board, FOMC Summary of Economic Projections", name: "Core PCE next year (Fed officials)", explain: "Median projection of Core PCE inflation in the year after the meeting, fourth quarter to fourth quarter."}
+        - {id: fomc_core_y2, external: fomc_core_y2, published: "four times a year", publisher_name: "Federal Reserve Board, FOMC Summary of Economic Projections", name: "Core PCE in two years (Fed officials)", explain: "Median projection of Core PCE inflation in the second year after the meeting, fourth quarter to fourth quarter."}
+        - {id: fomc_core_y3, external: fomc_core_y3, published: "four times a year", publisher_name: "Federal Reserve Board, FOMC Summary of Economic Projections", name: "Core PCE in three years (Fed officials)", explain: "Median projection of Core PCE inflation in the third year after the meeting, fourth quarter to fourth quarter."}
+    - id: expect_models
+      section: expectations
+      family: expectations
+      label: "Models"
+      rows:
+        - {id: cle_1y, external: cle_1y, publisher_name: "Federal Reserve Bank of Cleveland", name: "Expected inflation, next 12 months (Cleveland Fed model)", explain: "Model estimate of average CPI inflation over the next 12 months, in percent."}
+        - {id: cle_5y, external: cle_5y, publisher_name: "Federal Reserve Bank of Cleveland", name: "Expected inflation, next 5 years (Cleveland Fed model)", explain: "Model estimate of average CPI inflation over the next 5 years, in percent."}
+        - {id: cle_10y, external: cle_10y, publisher_name: "Federal Reserve Bank of Cleveland", name: "Expected inflation, next 10 years (Cleveland Fed model)", explain: "Model estimate of average CPI inflation over the next 10 years, in percent."}
+        - {id: dkw_5y, external: dkw_5y, publisher_name: "Federal Reserve Board, TIPS model (D'Amico, Kim and Wei)", name: "Expected inflation, next 5 years (Fed Board TIPS model)", explain: "Model estimate from Treasury yields, TIPS yields and surveys, last day of the month, in percent."}
+        - {id: dkw_10y, external: dkw_10y, publisher_name: "Federal Reserve Board, TIPS model (D'Amico, Kim and Wei)", name: "Expected inflation, next 10 years (Fed Board TIPS model)", explain: "Model estimate from Treasury yields, TIPS yields and surveys, last day of the month, in percent."}
+        - {id: cie_spf, external: cie_spf, published: quarterly, publisher_name: "Federal Reserve Board, Index of Common Inflation Expectations", name: "Common Inflation Expectations, forecasters’ scale (Fed Board)", explain: "What many measures of expectations share, on the scale of 10-year PCE forecasts, in percent."}
+        - {id: cie_mich, external: cie_mich, published: quarterly, publisher_name: "Federal Reserve Board, Index of Common Inflation Expectations", name: "Common Inflation Expectations, households’ scale (Fed Board)", explain: "What many measures share, on the scale of Michigan’s 5- to 10-year expectations, in percent."}
     - id: expect_markets
       section: expectations
       family: treasury
-      label: Markets (Treasury yields)
+      label: Bond markets (Treasury yields)
       rows:
         - {id: be5, external: treasury_be5, digits: 2, publisher_name: "U.S. Department of the Treasury; breakeven is our calculation", name: "5-year breakeven inflation (Treasury yields)", explain: "5-year nominal Treasury yield less the 5-year TIPS yield, monthly average, in percent."}
         - {id: be10, external: treasury_be10, digits: 2, publisher_name: "U.S. Department of the Treasury; breakeven is our calculation", name: "10-year breakeven inflation (Treasury yields)", explain: "10-year nominal Treasury yield less the 10-year TIPS yield, monthly average, in percent."}

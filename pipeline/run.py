@@ -1,4 +1,4 @@
-"""Command line entry point: `python -m pipeline.run update|validate`."""
+"""Command line entry point: `python -m pipeline.run update|validate|outside`."""
 
 import argparse
 import json
@@ -29,8 +29,14 @@ def fetch_all(sources: dict, refresh: bool) -> None:
     paths += bea.fetch(api["bea"], stores["bea"], env("BEA_API_KEY"), refresh)
     paths += fred.fetch(api["fred"], ids("fred"), stores["fred"], env("FRED_API_KEY"), refresh)
     print(f"fetch: {len(paths)} raw files in use")
-    # Bank and Treasury files: a failure is reported and never stops the BLS and BEA update
+    fetch_outside(sources, refresh)
+
+
+def fetch_outside(sources: dict, refresh: bool, only: list[str] | None = None) -> None:
+    """Outside files: a failure is reported and never stops the BLS and BEA update."""
     for spec in sources.get("external", []):
+        if only and spec["id"] not in only:
+            continue
         try:
             got = external.fetch(spec, config.RAW_DIR, refresh)
             print(f"fetch: {spec['id']}: {len(got)} file{'s' if len(got) > 1 else ''}")
@@ -68,7 +74,7 @@ def compare(sources: dict, result: dict, refresh: bool, offline: bool) -> dict:
     return {"check": "comparison", "status": status, "problems": problems, "gaps_pp": sizes}
 
 
-def validate(sources: dict, categories: dict, update: bool = False, refresh: bool = False) -> bool:
+def validate(sources: dict, categories: dict, update: bool = False, refresh: bool = False, offline: bool = False) -> bool:
     data = raw.load(config.RAW_DIR)
     checks = [
         structure.licences(sources, categories),
@@ -99,7 +105,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
             parts = core_parts.compute(data, breakdown, cpi, gauges)
             checks.append(core_parts.check(parts, sources))
             # Bank and Treasury series: each source on its own, last good data kept on failure
-            outside = ext_measures.collect(sources, config.RAW_DIR, config.PROCESSED_DIR / "external.json")
+            outside = ext_measures.collect(sources, config.RAW_DIR, config.PROCESSED_DIR / "external.json", config.PROCESSED_DIR / "display_only.json")
             for sid, src in outside["sources"].items():
                 if src["status"] != "ok":
                     print(f"external: {sid} {src['status']} (data of {src['retrieved']}): {src['problem']}", file=sys.stderr)
@@ -107,7 +113,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
                                        outside, sources["licences"])
             chart = chart_series.compute(data, categories)
             alternatives = (alt, alt_measures.custom_inputs(data, categories, alt["as_of"]), outside)
-        checks.append(compare(sources, result, refresh, offline=not update))
+        checks.append(compare(sources, result, refresh, offline=offline or not update))
     good = all(c["status"] in ("pass", "skipped") for c in checks)
     now = datetime.now(UTC)
     report = {
@@ -145,7 +151,8 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("update", "validate"))
+    parser.add_argument("command", choices=("update", "validate", "outside"))
+    parser.add_argument("only", nargs="*", help="outside: the sources to download (all when none is named)")
     parser.add_argument("--refresh", action="store_true", help="ignore today's cached downloads")
     args = parser.parse_args()
     sources, categories = config.load("sources"), config.load("categories")
@@ -155,6 +162,13 @@ def main() -> int:
         except FetchError as exc:
             print(f"fetch failed: {redact_all(str(exc))}", file=sys.stderr)
             return 1
+    if args.command == "outside":
+        # the outside sources alone: no BLS or BEA download, and their stored files are used again
+        unknown = set(args.only) - {s["id"] for s in sources["external"]}
+        if unknown:
+            parser.error(f"not in config/sources.yaml: {', '.join(sorted(unknown))}")
+        fetch_outside(sources, args.refresh, args.only)
+        return 0 if validate(sources, categories, True, offline=True) else 1
     updating = args.command == "update"
     return 0 if validate(sources, categories, updating, args.refresh) else 1
 

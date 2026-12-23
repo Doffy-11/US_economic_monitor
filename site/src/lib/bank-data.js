@@ -1,10 +1,11 @@
 // Series of the Federal Reserve Banks and the Treasury, at build time, exactly as in
 // pce_alternatives.json: nothing is computed here.
 import { readJson } from "./data.js";
+import { measures } from "./measures-data.js";
 
 /** {months, rows: {id: {name, credit, source, through, values}}}, cut to the months with a value. */
 export function bankSeries(ids) {
-  const file = readJson("pce_alternatives.json");
+  const { file } = measures();
   const history = readJson("pce_alternatives_history.json");
   const found = new Map(file.groups.flatMap((g) => g.rows).map((r) => [r.id, r]));
   const has = history.months.map((_, i) => ids.some((id) => (history.rows[id].yy[i] ?? null) !== null));

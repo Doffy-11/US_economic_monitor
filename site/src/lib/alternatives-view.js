@@ -78,8 +78,17 @@ export function sorted(data, sort, list = rows(data), released = {}) {
     const key = (r) => `${r.as_of ?? ""}|${released[r.family ?? "pce"] ?? ""}`;
     return list.map((r, i) => [r, i]).sort(([a, i], [b, j]) => (key(b) < key(a) ? -1 : key(b) > key(a) ? 1 : i - j)).map(([r]) => r);
   }
-  return [...list].sort((a, b) => (b.rate[sort] ?? -Infinity) - (a.rate[sort] ?? -Infinity));
+  // an index is not a rate: it has no place in the order (`notRanked` counts those left out)
+  return list.filter((r) => !isIndex(r)).sort((a, b) => (b.rate[sort] ?? -Infinity) - (a.rate[sort] ?? -Infinity));
 }
+const isIndex = (r) => r.unit === "level" && r.unit_label === "index";
+/** How many of the rows a sort by a rate leaves out, because they are index values. */
+export const notRanked = (sort, list) => (Object.hasOwn(RATES, sort) ? list.filter(isIndex).length : 0);
+
+/** The served history with the page's own copy of the series that are in no file (`held`). */
+export const withHeld = (history, held = {}) => ({ ...history, rows: { ...history.rows,
+  ...Object.fromEntries(Object.entries(held).map(([id, h]) => [id, Object.fromEntries(Object.keys(RATES).map((k) => [k, history.months.map((m) => (k === "yy" ? (h[m] ?? null) : null))]))])) } });
+const inFiles = (r) => r.download !== false;
 
 /** Every measure at one month, from the history file (`history.rows[id][rate][i]`). */
 export function atMonth(data, history, month) {
@@ -99,7 +108,7 @@ const back = (key, by) => {
   return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
 };
 /** A reason that comes with the kind of series rather than with a gap in the data. */
-export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series") || why.startsWith("a level") || why.startsWith("not in the");
+export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series") || why.startsWith("a level") || why.startsWith("published ") || why.startsWith("not in the");
 
 /**
  * Why a value is missing, in a few words: the month was never published, or the rate needs a
@@ -109,6 +118,8 @@ export const structural = (why) => why.startsWith("a share of") || why.startsWit
 export function reason(row, month, key, unpublished, name, first = null) {
   if (row.unit === "level" && key !== row.only) return `a level (${row.unit_label}), not a rate: shown in the last column`;
   if (row.only && key !== row.only) return `a share of spending or categories, on ${RATES[row.only]} only`;
+  // a quarterly or yearly survey has values at its own dates only
+  if (row.published && month <= (row.as_of ?? month)) return `published ${row.published}: none for this month`;
   // a Bank's series: the columns it does not publish stay empty
   if (row.credit && month <= (row.as_of ?? month)) return "not in the source's data";
   if (row.frequency === "quarterly" && key === "mm") return "quarterly series: no m/m";
@@ -131,7 +142,7 @@ export function table(data, shown, meta = {}) {
     // third-party rows carry their publisher's credit; they are not under our CC BY license
     columns: ["group", "measure", "explanation", ...Object.values(RATES), ...avg, "month", "source", "release", "units", "credit (third-party data, not under our CC BY license)"],
     // each row's own month when showing the latest; the release date of its index where known
-    rows: shown.map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), ...(meta.avg ? [r.average] : []),
+    rows: shown.filter(inFiles).map((r) => [r.groupLabel, r.name, r.explain, ...Object.keys(RATES).map((k) => r.rate[k]), ...(meta.avg ? [r.average] : []),
       // quarterly rows name their quarter, and say which quarterly rate each column holds
       r.frequency === "quarterly" ? quarterLabel(meta.month ?? r.as_of ?? data.as_of) : (meta.month ?? r.as_of ?? data.as_of), r.source, r.credit ? `retrieved ${r.retrieved}` : (meta.released?.[r.family ?? "pce"] ?? meta.release ?? ""),
       r.unit === "level" ? r.unit_label : r.unit === "share" ? "percent of spending or categories"
@@ -144,7 +155,7 @@ export function monthsTable(shown, key, months, values, meta = {}) {
   return {
     name: `inflation-measures-${key}-${months[0]}-to-${months.at(-1)}`,
     columns: ["group", "measure", ...months.map((m) => `${MONTH_RATES[key]} ${m}`), "source", "release", "credit (third-party data, not under our CC BY license)"],
-    rows: shown.map((r) => [r.groupLabel, r.name, ...values(r.id), r.source, meta.release ?? "", r.credit ?? ""]),
+    rows: shown.filter(inFiles).map((r) => [r.groupLabel, r.name, ...values(r.id), r.source, meta.release ?? "", r.credit ?? ""]),
   };
 }
 
@@ -242,8 +253,8 @@ export const lastCoreMonth = (data) => rows(data).filter((r) => ["pce", "cpi"].i
 export function origin(row, publishers = {}) {
   const src = row.source ?? "";
   if (row.publisher) {
-    if (/(breakeven|forward rate) is our calculation/i.test(src)) return { text: "Our calculation, from U.S. Department of the Treasury yields", anchor: "federal-reserve-bank-and-treasury-series" };
-    return { text: `Published by the ${publishers[row.publisher] ?? src.split(";")[0]}`.replace("the the ", "the "), anchor: "federal-reserve-bank-and-treasury-series" };
+    if (/(breakeven|forward rate) is our calculation/i.test(src)) return { text: "Our calculation, from U.S. Department of the Treasury yields", anchor: "series-from-other-publishers" };
+    return { text: `Published by the ${publishers[row.publisher] ?? src.split(";")[0]}`.replace("the the ", "the "), anchor: "series-from-other-publishers" };
   }
   if (/^Our calculation/i.test(src)) return { text: "Our calculation", anchor: "our-calculations-page-by-page" };
   if (/^BEA|Bureau of Economic Analysis/.test(src)) return { text: "Published by the U.S. Bureau of Economic Analysis", anchor: "data-sources" };

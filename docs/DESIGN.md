@@ -116,6 +116,10 @@ Overview, Release notes and Methods have their own order. Methods is `site/conte
   whose rows are controls (What moved) is a group of buttons.
 - **Shared monthly chart** (`TimeFigure.astro`, `lib/time-figure.js`, `lib/stack-chart.js`): Inflation by goods,
   housing and services, Inflation by supply and demand, Inflation expectations.
+- **Dots at their own dates:** a survey taken every quarter or year has a small dot at each date, joined
+  by its line; the readout at rest gives each series its own latest month.
+- **Latest values on one axis** (`.dot-table`, Inflation expectations): a table whose rows share one
+  axis, a dot per row with the number beside it; on phones the date moves under the description.
 
 ## Tables and panels
 

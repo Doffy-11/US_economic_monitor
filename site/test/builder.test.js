@@ -5,13 +5,17 @@ import test from "node:test";
 
 import { catalog as build, files as buildFiles, settings } from "../src/lib/builder-data.js";
 import * as view from "../src/lib/builder-view.js";
-import { readJson } from "../src/lib/data.js";
+import { withHeld } from "../src/lib/alternatives-view.js";
+import { measures as allMeasures } from "../src/lib/measures-data.js";
+import { readJson, readText } from "../src/lib/data.js";
 import { shift } from "../src/lib/format.js";
 
 const list = build();
 const catalog = new Map(list.map((e) => [e.id, e]));
-const files = buildFiles();
-const measures = readJson("pce_alternatives_history.json");
+// a series that is in no file comes with the page (`data`)
+const files = { ...buildFiles(), ...Object.fromEntries(list.filter((e) => e.data).map((e) => [e.id, e.data])) };
+const { file: measuresFile, held } = allMeasures();
+const measures = withHeld(readJson("pce_alternatives_history.json"), held);
 const tree = readJson("pce_breakdown_history.json");
 const items = readJson("cpi_breakdown_history.json");
 const extra = readJson("chart_series.json");
@@ -19,7 +23,7 @@ const published = (id) => (id.startsWith("pce-") && tree.rows[id.slice(4)] ? [tr
 const close = (a, b, tolerance, label) => assert.ok(Math.abs(a - b) <= tolerance, `${label}: ${a} and ${b}`);
 
 test("the catalog holds every measure and every PCE and CPI category once", () => {
-  const rows = readJson("pce_alternatives.json").groups.flatMap((g) => g.rows.map((r) => r.id));
+  const rows = measuresFile.groups.flatMap((g) => g.rows.map((r) => r.id));
   const categories = readJson("pce_breakdown.json").rows.map((r) => extra.alias[r.id] ?? `pce-${r.id}`);
   categories.push(...readJson("cpi_breakdown.json").rows.map((r) => extra.alias[r.id] ?? `cpi-${r.id}`));
   assert.deepEqual([...catalog.keys()].sort(), [...new Set([...rows, ...categories])].sort());
@@ -251,4 +255,27 @@ test("search: names, everyday words and sources, grouped, best first", () => {
 test("settings come from the pipeline", () => {
   assert.equal(settings().goal, readJson("pce_breakdown.json").goal);
   assert.equal(settings().pace, readJson("pce_breakdown.json").reference.mm);
+});
+
+test("the Philadelphia Fed survey is drawn but in no file, and the CSV leaves it out", () => {
+  const spf = list.filter((e) => e.download === false);
+  assert.deepEqual(spf.map((e) => e.id).sort(), ["spf_core_q", "spf_cpi_10y", "spf_cpi_1y", "spf_pce_10y", "spf_pce_q"]);
+  const served = JSON.stringify(buildFiles()) + readText("pce_alternatives_history.json") + readText("pce_alternatives.csv") + readText("external.json");
+  for (const e of spf) {
+    assert.ok(e.data.val.some((v) => v !== null) && e.page.includes("philadelphiafed.org"), e.id);
+    assert.ok(!served.includes(e.id), e.id);
+  }
+  const span = { from: "2025-01", to: "2026-12" };
+  const line = (id) => { const e = catalog.get(id); return { entry: e, rate: "val", unit: view.unitOf(e, "val"), points: view.points(e, files[id], "val", "m") }; };
+  const text = JSON.stringify(view.table([line("be5"), line("spf_cpi_1y")], "m", span));
+  assert.match(text, /breakeven/i);
+  assert.doesNotMatch(text, /forecasters|Philadelphia/i);
+});
+
+test("surveys keep their own dates, and price indexes never share a chart with percents", () => {
+  const e = catalog.get("sofie_5y");
+  const got = view.points(e, files.sofie_5y, "val", "m");
+  assert.ok(got.length > 5 && got.every((p) => p.value !== null && p.month.endsWith("-10")));
+  const line = (id) => ({ entry: catalog.get(id), rate: "val", unit: view.unitOf(catalog.get(id), "val"), rateLabel: "" });
+  assert.deepEqual(view.charts(["esms_paid_now", "ric_mfg_paid_next", "atl_bie", "sf_ismi", "sofie_1y"].map(line)).map((c) => c.unit).sort(), ["cost", "diffusion", "own", "pct", "points"]);
 });

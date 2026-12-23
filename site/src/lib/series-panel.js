@@ -21,7 +21,8 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 export function drawSeries(holder, keyNode, model) {
-  fmtRate = (v) => rate(v, model.kind === "columns" ? 2 : 1);
+  fmtRate = (v) => rate(v, model.digits ?? (model.kind === "columns" ? 2 : 1));
+  const unit_ = model.unit ?? "%"; // a level can be an index or percentage points
   const width = Math.max(240, Math.floor(holder.clientWidth));
   const toDate = (m) => new Date(`${m}-01T00:00:00Z`);
   const pts = model.points.map((p) => ({ ...p, date: toDate(p.month) }));
@@ -34,7 +35,7 @@ export function drawSeries(holder, keyNode, model) {
   const dates = [toDate(model.from), toDate(pts.at(-1)?.month ?? model.from)];
   const tick = (d) => String(Number(d.toFixed(model.kind === "columns" ? 2 : 1))).replace("-", "−");
   const byMonth = new Map(cmp.map((p) => [p.month, p.value]));
-  const say = (p) => `${month(p.month)}: ${model.label} ${p.value === null ? "no value" : `${fmtRate(p.value)}%`}${model.compare ? `; ${model.compare.name} ${byMonth.get(p.month) == null ? "no value" : `${fmtRate(byMonth.get(p.month))}%`}` : ""}`;
+  const say = (p) => `${month(p.month)}: ${model.label} ${p.value === null ? "no value" : `${fmtRate(p.value)}${unit_}`}${model.compare ? `; ${model.compare.name} ${byMonth.get(p.month) == null ? "no value" : `${fmtRate(byMonth.get(p.month))}%`}` : ""}`;
   // the panel is narrow: tick labels sit left of the plot, and dates are short
   const years = (dates[1] - dates[0]) / 31557600000;
   const xAxis = Plot.axisX({ ticks: years < 3 ? "6 months" : years < 9 ? "1 year" : "5 years", tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT,
@@ -46,7 +47,8 @@ export function drawSeries(holder, keyNode, model) {
     Plot.ruleY([0], { stroke: "var(--line)" }),
     model.kind === "columns"
       ? Plot.rectY(pts, { x1: (p) => p.date, x2: (p) => new Date(Date.UTC(p.date.getUTCFullYear(), p.date.getUTCMonth(), 26)), y: "value", fill: "var(--s1)" })
-      : Plot.lineY(pts, { x: "date", y: "value", stroke: "var(--s1)", strokeWidth: 2 }),
+      : Plot.lineY(pts, { x: "date", y: "value", stroke: "var(--s1)", strokeWidth: model.dots ? 1.25 : 2 }),
+    model.dots ? Plot.dot(pts, { x: "date", y: "value", r: 2.5, fill: "var(--s1)" }) : null,
     model.compare ? Plot.lineY(cmp, { x: "date", y: "value", stroke: "var(--s3)", strokeWidth: 1.25, strokeDasharray: "1.5 3" }) : null,
     ...(model.reference === null || model.reference === undefined ? [] : [
       Plot.ruleY([model.reference], { stroke: "var(--ref)", strokeWidth: 1 }),
@@ -56,7 +58,7 @@ export function drawSeries(holder, keyNode, model) {
   ];
   const right = model.referenceLabel ? 12 + 7.5 * model.referenceLabel.length : 8;
   const chart = Plot.plot({ width, height: 220, marginLeft: 36, marginRight: right, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
-    ariaLabel: `${model.kind === "columns" ? "Column" : "Line"} chart: ${model.title}, monthly`, x: { type: "utc", domain: dates, label: null }, y: { domain, label: null }, marks });
+    ariaLabel: `${model.kind === "columns" ? "Column" : "Line"} chart: ${model.title}`, x: { type: "utc", domain: dates, label: null }, y: { domain, label: null }, marks });
   holder.replaceChildren(pts.length ? chart : el("p", { class: "state-empty", text: "No published value in this period." }));
   // the readout line above the chart: month, value and unit under the pointer or the arrow keys
   let readout = holder.parentElement.querySelector(".chart-readout");
@@ -69,8 +71,8 @@ export function drawSeries(holder, keyNode, model) {
     fig.crosshair(chart, pts, say, readout);
     const unit = model.kind === "columns" ? "m/m" : model.label;
     fig.describe(holder, chart,
-      `${model.kind === "columns" ? "Column" : "Line"} chart of ${model.title.endsWith(unit) ? model.title : `${model.title}, ${unit}`}, monthly from ${month(pts[0].month)} to ${month(pts.at(-1).month)}${model.reference === null || model.reference === undefined ? "" : `, with a gray line at ${model.referenceLabel}`}${model.compare ? `, compared with ${model.compare.name}` : ""}. In ${month(pts.at(-1).month)}, ${fmtRate(pts.at(-1).value)}%.`,
-      ["Month", `${model.label}, %`, ...(model.compare ? [`${model.compare.name}, %`] : [])],
+      `${model.kind === "columns" ? "Column" : "Line"} chart of ${model.title.endsWith(unit) ? model.title : `${model.title}, ${unit}`}, ${model.dots ? "at its own dates" : "monthly"}, from ${month(pts[0].month)} to ${month(pts.at(-1).month)}${model.reference === null || model.reference === undefined ? "" : `, with a gray line at ${model.referenceLabel}`}${model.compare ? `, compared with ${model.compare.name}` : ""}. In ${month(pts.at(-1).month)}, ${fmtRate(pts.at(-1).value)}${unit_}.`,
+      ["Month", `${model.label}, ${unit_.trim()}`, ...(model.compare ? [`${model.compare.name}, %`] : [])],
       pts.map((p) => [month(p.month), p.value === null ? "–" : fmtRate(p.value), ...(model.compare ? [byMonth.get(p.month) == null ? "–" : fmtRate(byMonth.get(p.month))] : [])]));
   }
   keyNode.replaceChildren(...(model.compare ? [

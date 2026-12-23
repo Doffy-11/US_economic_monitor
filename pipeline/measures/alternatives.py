@@ -103,7 +103,8 @@ def compute(data: RawData, categories: dict, middle: dict, gauges: dict | None =
                 rates, only = ext.rates(found["months"])
                 extra = {"credit": licences[src["licence"]]["attribution"], "page": src["page"], "retrieved": src["retrieved"],
                          "status": src["status"], "unit_label": row.get("unit", "%"), "digits": row.get("digits", 1),
-                         "publisher": found["source"], "through": src.get("through"), "to_date": src.get("to_date", False)}
+                         "publisher": found["source"], "download": licences[src["licence"]].get("download", True),
+                         "published": row.get("published"), "index": bool(row.get("index")), "through": src.get("through"), "to_date": src.get("to_date", False)}
             elif "line" in row:
                 rates = {h: {m: pb.as_rate(pb.cumulative(prices[row["line"]], m, h), h) for m in months} for h in HORIZONS}
             elif "base" in row:
@@ -133,6 +134,8 @@ def compute(data: RawData, categories: dict, middle: dict, gauges: dict | None =
                            "unit": "level" if extra and only else "share" if only else "rate"}
                         | _summary(rates, cfg["average_years"], quarterly) | extra
                         | ({"average": None} if extra else {}))
+            if extra:
+                rows[-1]["preliminary"] = bool(found["months"].get(rows[-1]["as_of"], {}).get("preliminary"))
         out["groups"].append({"id": group["id"], "label": group["label"], "section": group.get("section", "pce"),
                               "rows": rows})
     return out

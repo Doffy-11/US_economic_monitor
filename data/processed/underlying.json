@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-22T21:36:28+00:00",
+  "generated": "2026-12-23T02:30:06+00:00",
   "inputs": [
     {
       "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
@@ -285,6 +285,14 @@
     "ny_fed": "\u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
     "ny_fed_sce": "Source: Survey of Consumer Expectations, \u00a9 2013-2026 Federal Reserve Bank of New York (FRBNY). The SCE data are available without charge at http://www.newyorkfed.org/microeconomics/sce and may be used subject to license terms posted there. FRBNY disclaims any responsibility or legal liability for this analysis and interpretation of Survey of Consumer Expectations data.",
     "atlanta_fed": "Source: Federal Reserve Bank of Atlanta",
-    "treasury": "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation"
+    "treasury": "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation",
+    "michigan": "Source: University of Michigan, Surveys of Consumers",
+    "richmond_fed": "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)",
+    "cleveland_fed_sofie": "Source: Federal Reserve Bank of Cleveland, Survey of Firms' Inflation Expectations (SoFIE), https://doi.org/10.26509/frbc-sofie",
+    "cleveland_fed_infexp": "Source: Federal Reserve Bank of Cleveland, Inflation Expectations, https://doi.org/10.26509/frbc-infexp, CC BY-SA 4.0",
+    "federal_reserve_board": "Source: Board of Governors of the Federal Reserve System",
+    "ny_fed_surveys": "Source: Empire State Manufacturing Survey and Business Leaders Survey. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
+    "dallas_fed_surveys": "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey",
+    "philadelphia_fed": "Source: Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters"
   }
 }

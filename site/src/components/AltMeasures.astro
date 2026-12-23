@@ -9,11 +9,11 @@ import * as alt from "../lib/alternatives-view.js";
 import { month } from "../lib/format.js";
 import { readJson } from "../lib/data.js";
 
-const { file, tree, release } = Astro.props;
+const { file, held, tree, release } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 // the category list for "Make your own": plain and official names, nesting, latest share
 const categories = tree.rows.filter((r) => r.id !== "1").map((r) => ({ id: r.id, parent: r.parent, depth: r.depth, name: r.name, bea: r.bea, share: r.share }));
-const payload = { ...file, release: release.released.pce, released: release.released, unpublished: release.unpublished, categories };
+const payload = { ...file, held, release: release.released.pce, released: release.released, unpublished: release.unpublished, categories };
 // every month of the history, for the month menus (newest first)
 const history = readJson("pce_alternatives_history.json");
 // every month that any measure has a value for
@@ -26,7 +26,7 @@ import Method from "./Method.astro";
 ---
 <section id="alternatives" class="topic-page">
   <h2>{nameOf("alternatives")}</h2>
-  <p class="intro">Every measure of inflation on the site in one table, with those of the Federal Reserve Banks beside our own. The main figures of each index show first. Open a group for the rest, or choose a measure to see its history.</p>
+  <p class="intro">Every measure of inflation on the site in one table, with those of the Federal Reserve Banks and other publishers beside our own. The main figures of each index show first. Open a group for the rest, or choose a measure to see its history.</p>
   <MyRead section="alternatives" release={release} />
 
   <div class="breakdown-layout">
@@ -59,6 +59,7 @@ import Method from "./Method.astro";
         </div>
         <p class="table-note" id="alt-missing" hidden></p>
         <p class="table-count"><span id="alt-count"></span> <button type="button" class="link" id="alt-grouped" hidden>Back to grouped order</button> <span class="actions"><button type="button" class="link" id="alt-copy">Copy link</button> · <button type="button" class="link" data-csv-view="alt-view">Download CSV</button></span></p>
+        <p class="table-note" id="alt-nofile">Not in the CSV files: the <a href={file.pages.philly_spf}>Philadelphia Fed survey</a>, which is shown here but not offered as a download.</p>
 
         <details class="make-own" id="alt-own">
           <summary>Make your own: choose what to leave out</summary>
@@ -106,8 +107,8 @@ import Method from "./Method.astro";
     <p class="howto" data-view="months" hidden><b>How to read this:</b> Each row is one way to measure inflation, and each column a month. A cell’s color shows how fast prices rose: the darker the orange, the faster; blue means they fell. The key above the table gives the steps. Numbers that are not an inflation rate, such as shares, have no color. Choose a measure to see its history.</p>
     <div class="fine">
       <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis (PCE Tables 2.4.4U, 2.4.5U and 2.8.4; GDP Tables 1.1.4 and 1.6.4) and U.S. Bureau of Labor Statistics (CPI, PPI, import prices); measures that leave lines out, the medians, trimmed means and shares are our calculation. Each measure's series is in its panel.</p>
-      <p class="csv"><a href={`${base}data/pce-alternatives.csv`} download>All data (CSV)</a></p>
-      <Method><p>Rates come from published BEA and BLS indexes; m/m and y/y are not annualized, and quarterly GDP price rows show q/q ann. and two quarters annualized in the 3m ann. and 6m ann. columns. Measures that leave lines out, the medians, trimmed means and inflation breadth shares are our calculation; Federal Reserve Bank series are shown as the Banks release them, and breakevens are our calculation from Treasury yields; both are credited in each panel and in the CSV, and are not under this site's CC BY license. How each measure is built, including the breakeven formula and why there is no 1-year breakeven, is in <a href={`${base}methods/#compare-inflation-measures`}>Methods</a>.</p></Method>
+      <p class="csv"><a href={`${base}data/pce-alternatives.csv`} download>All data (CSV)</a>, without the Philadelphia Fed survey</p>
+      <Method><p>Rates come from published BEA and BLS indexes; m/m and y/y are not annualized, and quarterly GDP price rows show q/q ann. and two quarters annualized in the 3m ann. and 6m ann. columns. Measures that leave lines out, the medians, trimmed means and inflation breadth shares are our calculation; Surveys, forecasts, models and other series of the Federal Reserve Banks, the Federal Reserve Board and the University of Michigan are shown as published, and breakevens are our calculation from Treasury yields; both are credited in each panel and in the CSV, and are not under this site's CC BY license. How each measure is built, including the breakeven formula and why there is no 1-year breakeven, is in <a href={`${base}methods/#compare-inflation-measures`}>Methods</a>.</p></Method>
     </div>
   </div>
 

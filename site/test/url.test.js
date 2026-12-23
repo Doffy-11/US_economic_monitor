@@ -19,7 +19,7 @@ test("every setting the page uses is registered", () => {
     for (const m of text.matchAll(/url\.(?:get|set)\("([a-z-]+)"/g)) used.add(m[1]);
     for (const m of text.matchAll(/(?:dates|dateChoice)\("[a-z-]+", "([a-z-]+)"/g)) used.add(m[1]);
     // settings declared as data, read through url.get(setting.name, ...)
-    for (const m of text.matchAll(/name: "([a-z]+-[a-z-]+)", values:/g)) used.add(m[1]);
+    for (const m of text.matchAll(/name: "([a-z]+-[a-z-]+)", (?:values|label):/g)) used.add(m[1]);
   }
   assert.ok(used.size >= NAMES.length - 0, `found ${[...used]}`);
   for (const name of used) assert.ok(NAMES.includes(name), name);

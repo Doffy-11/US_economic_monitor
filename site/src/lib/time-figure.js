@@ -17,13 +17,18 @@ const node = (tag, props = {}, ...kids) => {
  *  - kind: "stack" or "lines"; title; unit ("Percent"); csv: {name, columns, source}
  *  - names: one per value (as in the readout and the CSV); short: the names at the line ends
  *  - rows: [{month, values, line}] in the period shown, oldest first; line: the name of the total
+ *  - own: series with values at their own dates (`published`, one per line: "quarterly" or null).
+ *    Months with no value at all are left out, and the readout at rest gives each its own latest
+ *  - reference: a level to mark (2, for the 2% goal); csv: null when the view is not offered as a file
  *  - digits; signedValues; suffix ("%", " pp"); looks: a style per line; gaps: months never published
  */
 export function show(id, spec) {
   const root = document.getElementById(id);
   const plot = root.querySelector(".plot");
   const width = Math.max(260, Math.floor(root.clientWidth));
-  const { rows, names } = spec;
+  const { names } = spec;
+  const has = (v) => v !== null && v !== undefined;
+  const rows = spec.own ? spec.rows.filter((r) => r.values.some(has)) : spec.rows;
   // series start and end in different months: a period can hold none of this one's values
   const some = rows.some((r) => r.values.some((v) => v !== null && v !== undefined));
   for (const b of document.querySelectorAll(`[data-csv-view="${id}"]`)) {
@@ -43,9 +48,10 @@ export function show(id, spec) {
   const [first, last] = [rows[0].month, rows.at(-1).month];
   const val = (v) => (v === null || v === undefined ? "no value" : `${spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits)}${spec.suffix}`);
   const total = (v) => (v === null || v === undefined ? "no value" : `${rate(v, spec.digits)}%`);
-  const say = (r) => `${month(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i])}`)].join("; ")}${spec.also ? spec.also(r) : ""}`;
+  const say = (r) => `${month(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => (spec.own && !has(r.values[i]) ? null : `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i])}`)).filter(Boolean)].join("; ")}${spec.also ? spec.also(r) : ""}`;
+  const rhythm = spec.published?.every(Boolean) ? "at the dates of the source" : spec.published?.some(Boolean) ? "monthly or at the dates of the source" : "monthly";
   root.querySelector(".figure-title").textContent = spec.title;
-  root.querySelector(".figure-unit").textContent = `${spec.unit}, monthly, ${month(first)} to ${month(last)}.`;
+  root.querySelector(".figure-unit").textContent = `${spec.unit}, ${rhythm}, ${month(first)} to ${month(last)}.`;
   const legend = root.querySelector(".figure-legend");
   legend.hidden = spec.kind !== "stack";
   let drawn;
@@ -57,20 +63,22 @@ export function show(id, spec) {
     }), ...(spec.line ? [node("span", { className: "legend-item" }, node("span", { className: "swatch-line" }), ` ${spec.line}`)] : []));
     drawn = drawStack(rows, { width, parts: names, line: spec.line, label: spec.title, gaps: spec.gaps });
   } else {
-    const lines = names.map((n, i) => ({ entry: { name: spec.short?.[i] ?? n }, rate: "val", rateLabel: "", slot: i, look: spec.looks?.[i], points: rows.map((r) => ({ month: r.month, value: r.values[i] ?? null })) }));
-    drawn = drawLines({ unit: "pct", lines }, { from: first, to: last }, { width, most: 30, label: spec.title, gaps: spec.gaps });
-    drawn.rows = drawn.rows.map((r, i) => ({ ...rows[i], date: r.date }));
+    const lines = names.map((n, i) => ({ entry: { name: spec.short?.[i] ?? n, published: spec.published?.[i] }, rate: "val", rateLabel: "", slot: i, look: spec.looks?.[i], points: rows.map((r) => ({ month: r.month, value: r.values[i] ?? null })).filter((p) => !spec.published?.[i] || p.value !== null) }));
+    drawn = drawLines({ unit: "pct", lines }, { from: first, to: last }, { width, most: 30, label: spec.title, gaps: spec.gaps, ...(spec.reference ? { reference: { value: spec.reference, label: `${spec.reference}%` } } : {}) });
+    drawn.rows = drawn.rows.map((r) => ({ ...rows.find((x) => x.month === r.month), date: r.date }));
   }
   plot.replaceChildren(drawn.figure);
   const readout = root.querySelector(".chart-readout");
   // months at the end with no value yet (series end in different months) are not the latest
   const latest = drawn.rows.findLast((r) => r.values.some((v) => v !== null && v !== undefined));
-  fig.crosshair(drawn.figure, drawn.rows, say, readout, (r) => r.month, say(latest));
+  const eachLatest = () => names.map((n, i) => { const r = rows.findLast((x) => has(x.values[i])); return r ? `${n} ${val(r.values[i])} (${month(r.month)})` : null; }).filter(Boolean).join("; ");
+  const rest = spec.own ? `Latest: ${eachLatest()}` : say(latest);
+  fig.crosshair(drawn.figure, drawn.rows, say, readout, (r) => r.month, rest);
   const cell = (v) => (v === null || v === undefined ? "–" : spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits));
-  fig.describe(plot, drawn.figure, `${spec.kind === "stack" ? "Stacked bar" : "Line"} chart: ${spec.title}, monthly from ${month(first)} to ${month(last)}. Latest, ${say(latest)}.`,
+  fig.describe(plot, drawn.figure, `${spec.kind === "stack" ? "Stacked bar" : "Line"} chart: ${spec.title}, ${rhythm}, from ${month(first)} to ${month(last)}. ${spec.own ? rest : `Latest, ${say(latest)}`}.`,
     ["Month", ...(spec.line ? [`${spec.line}, %`] : []), ...names, ...(spec.extra ? [spec.extra.name] : [])],
     rows.map((r) => [month(r.month), ...(spec.line ? [r.line === null ? "–" : rate(r.line, spec.digits)] : []), ...names.map((_, i) => cell(r.values[i])), ...(spec.extra ? [cell(spec.extra.of(r))] : [])]));
-  register(id, () => ({
+  if (spec.csv) register(id, () => ({
     name: spec.csv.name, columns: ["month", ...(spec.line ? [`${spec.line}, %`] : []), ...names.map((n) => `${n}, ${spec.csv.unit}`), ...(spec.extra ? [`${spec.extra.name}, ${spec.csv.unit}`] : []), "source"],
     rows: rows.map((r) => [r.month, ...(spec.line ? [r.line] : []), ...r.values, ...(spec.extra ? [spec.extra.of(r)] : []), spec.csv.source]),
   }));

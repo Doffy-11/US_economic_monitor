@@ -1,37 +1,82 @@
 ---
-// Inflation expectations: households, firms and bond markets, in three charts that are never mixed.
+// Inflation expectations: one chart at a time, chosen under "Who". The Overview is the latest value
+// of every source; the other views are histories, loaded when first chosen.
 import { nameOf } from "../lib/topics.js";
 import Method from "./Method.astro";
+import MyRead from "./MyRead.astro";
 import Dates from "./Dates.astro";
 import TimeFigure from "./TimeFigure.astro";
 import Toolbar from "./Toolbar.astro";
-import { CHARTS } from "../lib/expect-view.js";
-import { bankSeries } from "../lib/bank-data.js";
-import { day } from "../lib/format.js";
+import * as view from "../lib/expect-view.js";
+import { catalog } from "../lib/builder-data.js";
+import { measures } from "../lib/measures-data.js";
+import { readJson } from "../lib/data.js";
+import { day, rate } from "../lib/format.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const data = bankSeries(CHARTS.flatMap((c) => c.ids));
-const payload = { base, months: data.months, rows: data.rows };
+const { file } = measures();
+const release = readJson("release.json");
+const byId = Object.fromEntries(file.groups.flatMap((g) => g.rows).map((r) => [r.id, r]));
+const latest = byId.fomc_pce_y1.as_of;
+const seen = view.overview(byId);
+const ids = [...new Set([...view.everyView().filter((s) => s.who !== "overview").flatMap((s) => view.chart(s, latest).lines.map(([id]) => id)), ...seen.groups.flatMap((g) => g.rows.map((r) => r.id))])];
+const listed = new Map(catalog().map((e) => [e.id, e]));
+const sources = [];
+const at = new Map();
+const series = Object.fromEntries(ids.map((id) => {
+  const e = listed.get(id);
+  const key = `${e.credit}|${e.page}`;
+  if (!at.has(key)) {
+    at.set(key, sources.length);
+    // the publisher's credit, a link to its own page, and the date the file was read
+    sources.push({ credit: `${e.credit.replace(/^Source: /, "").replace(/\.$/, "")}.`, name: e.source.split(";")[0], page: e.page, retrieved: day(e.retrieved), stale: Boolean(e.stale) });
+  }
+  return [id, { first: e.first, last: e.last, published: e.published, preliminary: e.preliminary, through: e.to_date ? day(e.to_date) : undefined, download: e.download, data: e.data, source: at.get(key) }];
+}));
+const payload = { base, latest, goal: file.goal, series, sources, overview: seen };
+const spot = (v) => `left: ${(((v - seen.low) / (seen.high - seen.low)) * 100).toFixed(2)}%`;
+const controls = Object.entries(view.SETTINGS).map(([key, s]) => ({ key, label: s.label, options: Object.entries(s.options), kind: "select" }));
 ---
 <section id="expect" class="topic-page">
   <h2>{nameOf("expect")}</h2>
-  <p class="intro">This page shows what households, firms and bond markets expect. The three measure different things, so each has its own chart.</p>
-  {CHARTS.map((c, i) => {
-    const r = data.rows[c.ids[0]];
-    return (
-      <div class="chart-panel">
-        {i === 0 && <Toolbar id="expect-settings"><Dates id="expect-dates" slot="dates" /></Toolbar>}
-        <TimeFigure id={`expect-${c.id}`} title={c.title} />
-        <p class="figure-note">{i > 0 ? "The dates are those chosen above. " : ""}{c.note}{r.through && r.through.length === 10 ? ` The latest month is an average of the days to ${day(r.through)}.` : ""}</p>
-        <p class="figure-note">{r.credit}{/[.]$/.test(r.credit) ? "" : "."}{r.retrieved ? ` Retrieved ${day(r.retrieved)}${r.stale ? "; the latest update could not be read" : ""}.` : ""}</p>
-        <p class="figure-note"><a id={`expect-${c.id}-builder`} href={`${base}chart-builder/`}>Open in Build a chart</a> · <button type="button" class="link" data-csv-view={`expect-${c.id}`}>Download this view (CSV)</button></p>
-      </div>
-    );
-  })}
+  <p class="intro">What households, businesses, forecasters, Federal Reserve officials, models and bond markets expect. The sources ask different people about different things (CPI, PCE, unit costs, firms’ own prices), so gaps between them are not errors.</p>
+  <MyRead section="expect" release={release} />
+  <div class="chart-panel">
+    <Toolbar id="expect-settings" selected={view.DEFAULTS} controls={controls}><Dates id="expect-dates" slot="dates" /></Toolbar>
+    <figure class="main-figure" id="expect-overview">
+      <h3 class="figure-title">Latest expected inflation, by source and how far ahead</h3>
+      <p class="subtitle">Percent a year. Each dot is a source’s latest value; the gray line is {file.goal}%.</p>
+      <table class="dot-table">
+        <thead><tr><th scope="col">Who was asked</th><th scope="col">About</th><th scope="col" class="dots"><span class="visually-hidden">Position, percent</span><span class="track" aria-hidden="true">{seen.ticks.map((t) => <i style={spot(t)}>{t}</i>)}</span></th><th scope="col" class="num">%</th><th scope="col" class="when">Date</th></tr></thead>
+        {seen.groups.map((g) => (
+          <tbody>
+            <tr class="section-row"><th scope="rowgroup" colspan="5">{g.label}</th></tr>
+            {g.rows.map((r) => (
+              <tr data-id={r.id}>
+                <th scope="row"><span>{r.who}</span> <span class="credit">{r.publisher}</span></th>
+                <td class="about">{r.about}<span class="phone-date">{view.dated(r)}</span></td>
+                <td class="dots"><span class="track" aria-hidden="true">{seen.ticks.map((t) => <i class={t === file.goal ? "goal" : ""} style={spot(t)} />)}<b style={spot(r.value)} /></span></td>
+                <td class="num">{rate(r.value, r.digits)}</td>
+                <td class="when">{view.dated(r)}</td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+      <p class="figure-note">Expected inflation only: past price changes, single items and indexes are in the other views. Southeast is the Atlanta Fed’s district; Mid-Atlantic, the Richmond Fed’s, from Maryland to South Carolina. “During” a year: fourth quarter to fourth quarter.</p>
+    </figure>
+    <div id="expect-history" hidden>
+      <TimeFigure id="expect-chart" title="Expected inflation" />
+      <p class="figure-note" id="expect-note"></p>
+    </div>
+    <p class="figure-note"><span id="expect-open" hidden><a id="expect-builder" href={`${base}chart-builder/`}>Open in Build a chart</a><span id="expect-dot"> · </span></span><button type="button" class="link" data-csv-view="expect-chart" id="expect-csv">Download this view (CSV)</button></p>
+    <p class="figure-note" id="expect-nofile">Not in the CSV: the <a href={byId.spf_cpi_1y.page}>Philadelphia Fed survey</a>, which is shown here but not offered as a download.</p>
+  </div>
   <div class="below">
-    <p class="howto"><b>How to read this:</b> Each line is what that group expected in that month, not what happened later. The charts share the dates chosen above the first one, but not their scales. A chart starts later if its series does.</p>
+    <p class="howto"><b>How to read this:</b> Choose who was asked. The Overview compares the latest answers, grouped by how far ahead they look; the other views show how they changed. A value is what that group expected at that date, not what happened later.</p>
     <div class="fine">
-      <Method><p>The survey numbers are the Banks’, as published. A breakeven is the nominal Treasury yield less the inflation-protected yield of the same maturity; the 5-year forward, starting in 5 years, is worked out from the 5- and 10-year breakevens; both are our calculation, averaged over the days of the month. These series are not covered by this site’s license. More in <a href={`${base}methods/#data-sources`}>Methods</a>.</p></Method>
+      <div class="source"><b>Sources:</b><ul class="source-list" id="expect-sources">{sources.map((s) => <li><a href={s.page}>{s.name}</a>. {s.credit} Retrieved {s.retrieved}{s.stale ? "; the latest update could not be read, so these are the last good data" : ""}.</li>)}</ul></div>
+      <Method><p>Surveys, forecasts, projections and models are shown as published, at their own dates; months without a survey stay empty. Only the breakevens are our calculation: the nominal Treasury yield less the inflation-protected yield of the same maturity, averaged over the days of the month, and from those the 5-year rate that starts in 5 years. These series never enter this site’s own measures and are not covered by its license. More in <a href={`${base}methods/#series-from-other-publishers`}>Methods</a>.</p></Method>
     </div>
   </div>
   <script type="application/json" id="expect-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />

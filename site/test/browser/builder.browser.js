@@ -273,10 +273,11 @@ for (const name of wanted) {
         assert.equal((await supply.$$("#supply .plot svg")).length, 2);
         await done(supply);
         for (const theme of ["light", "dark"]) {
-          for (const path of ["breakdown/?breakdown-index=cpi", "goods-housing-services/", "supply-and-demand/", "expectations/"]) {
+          for (const path of ["breakdown/?breakdown-index=cpi", "goods-housing-services/", "supply-and-demand/", "expectations/", "expectations/?expect-who=households"]) {
             const phone = await open(path, { width: 390, theme });
             assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, path);
-            if (path === "expectations/") assert.equal((await phone.$$("#expect .plot svg")).length, 3);
+            if (path === "expectations/") assert.ok((await phone.$$("#expect-overview tr[data-id]")).length > 20);
+            if (path.includes("expect-who")) assert.equal((await phone.$$("#expect .plot svg")).length, 1);
             await done(phone);
           }
         }

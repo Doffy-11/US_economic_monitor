@@ -13,7 +13,8 @@ export const NAMES = [
   // what was closed on Compare inflation measures before December 2026: read, no longer written
   "alt-closed", "alt-shut",
   "parts-index", "parts-rate", "parts-what", "parts-range",
-  "supply-scope", "supply-range", "expect-range",
+  "supply-scope", "supply-range",
+  "expect-who", "expect-house", "expect-people", "expect-firms", "expect-sector", "expect-survey", "expect-pros", "expect-model", "expect-range",
   "path-pace", "path-target", "path-index", "path-range", "overview-range",
 ];
 

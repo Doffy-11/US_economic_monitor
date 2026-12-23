@@ -33,6 +33,11 @@ def licences(sources: dict, categories: dict) -> dict:
         licence = sources["licences"].get(series["licence"]) or {}
         if licence.get("status") != "confirmed" or not licence.get("attribution"):
             problems.append(f"{series['id']}: licence not confirmed or no attribution text")
+    # outside sources: a confirmed licence, its terms and the date they were read
+    for spec in sources.get("external", []):
+        licence = sources["licences"].get(spec["licence"]) or {}
+        if licence.get("status") != "confirmed" or not all(licence.get(k) for k in ("attribution", "url", "checked")):
+            problems.append(f"{spec['id']}: licence not confirmed, or no attribution, terms or date")
     unknown = category_series(categories, include_underlying=True) - {s["id"] for s in sources["series"]}
     problems += [f"{s}: in categories.yaml but not in sources.yaml" for s in sorted(unknown)]
     # The PCE breakdown shows every line of two BEA tables: each table must be a listed BEA
