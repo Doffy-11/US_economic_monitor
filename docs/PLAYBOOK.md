@@ -1,0 +1,59 @@
+# Playbook
+
+What worked on the US Inflation Monitor, what did not, and what to reuse for the next pages, such
+as real activity and the labor market.
+
+## What worked
+
+- One topic per page, with the menu on the left and menu labels that say what is there.
+- One main chart at a time with a switch, not many charts to scroll.
+- Main figures first; details open with a click.
+- Settings and dates above the chart, the same on every page.
+- Names that open a chart look clickable.
+- Titles describe the chart. No verdicts: the analysis is the author's to write.
+- Notes explain the calculation, not the numbers.
+- Short rate names: m/m, 3m ann., 6m ann., y/y, q/q ann.
+- A 2% line as the reference.
+- Look at what the best sites cover, match it, then add our own.
+- Check the license before showing a series, and credit the source.
+
+## What did not work
+
+- Titles with a message, and text that sounds machine-written.
+- Too many lines or charts on one page.
+- The 2016–2019 "normal" average as the main reference.
+- The same table on two pages.
+- Vague page names such as "All measures".
+- Long checks for small fixes.
+
+## What to reuse
+
+Paths are under `site/src/` unless they start with `pipeline/` or `config/`.
+
+| Part | File | What must change for another topic |
+| --- | --- | --- |
+| Design: type, colors, spacing | `styles/tokens.css`, `styles/page.css` | Nothing |
+| Menu and page names | `lib/topics.js` | One line for the page: name, address, menu group |
+| Page template | `layouts/Page.astro`; `components/Supply.astro` is the shortest page to copy | The introduction, the settings, the chart, the source and the method note |
+| Settings bar | `components/Toolbar.astro`, `lib/toolbar.js` | The list of settings; add their names to `lib/url.js` so that links keep them |
+| Date control | `components/Dates.astro`, `lib/ranges.js` | Nothing for monthly data; the periods offered, if the topic needs others |
+| Line and stacked charts | `components/TimeFigure.astro`, `lib/time-figure.js` | The series, their names, unit and decimals; the 2% line is for inflation only, so choose another reference or none |
+| Tables that open, search and sort | `components/AltMeasures.astro`, `lib/alternatives.js`, `lib/alternatives-view.js` | The most work: groups, columns and main rows are written for inflation |
+| Build a chart | `lib/builder-data.js`, `lib/builder-view.js` | Add the series, their groups, search words and valid rates; add units such as thousands of jobs |
+| Downloads | `lib/csv.js` | Nothing in the file; line and stacked charts already give theirs, and a new table says which rows it holds |
+| Number formats | `lib/format.js`, `lib/labels.js` | Decimals and labels for new units |
+| Getting the data | `pipeline/fetch/bls.py`, `bea.py`, `external.py` | The series or tables in `config/sources.yaml`; a reader for any new kind of file |
+| Rates | `pipeline/measures/rates.py` | It is written for CPI and PCE: reuse the arithmetic, and add changes in levels, such as jobs added |
+| Checks and export | `pipeline/validate/`, `pipeline/export/processed.py`, `pipeline/run.py` | A check against a published number, and one function that writes the page's file |
+| Licenses and credits | `config/sources.yaml` | One entry for each new source |
+| Release dates | `config/release_calendar.yaml` | The new releases, such as the jobs report and GDP |
+
+## Starting a new page
+
+1. Look at what the best sites show on the topic. Choose the few measures that matter most, then
+   what we can add.
+2. Check the license of each series, and record it with its credit in `config/sources.yaml`.
+3. Add the data: get it, calculate, compare it with a published number, write the page's file.
+4. Add the page to `lib/topics.js`, copy the shortest page, and draw one main chart with a switch.
+5. Add the dates, the download, the source and a short note on the calculation.
+6. Look at the page on a desktop and a phone. Merge, deploy, and take one look live.

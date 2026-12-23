@@ -2,8 +2,8 @@
 
 Instructions for coding agents (Codex and others) working in this repository.
 Read this file fully before every task. The full project plan is in `docs/PLAN.md`;
-method details and references are in `docs/METHODS.md`; what every page must meet is in
-`docs/STANDARDS.md`; past choices and their reasons are in `docs/DECISIONS.md`.
+method details and references are in `docs/METHODS.md`; what worked, what did not and what to reuse
+for a new page is in `docs/PLAYBOOK.md`; past choices and their reasons are in `docs/DECISIONS.md`.
 
 ## What this project is
 
@@ -47,7 +47,7 @@ docs/
   PLAN.md
   METHODS.md              # developer reference; site/content/methods.md is the readers' version: keep both in step
   DESIGN.md              # design system: type, colours, layout, shared parts
-  STANDARDS.md           # what every page must meet, with the test for each line
+  PLAYBOOK.md            # what worked, what did not, what to reuse for a new page
   DECISIONS.md           # each choice: what, why, what it replaced
   permission-requests.md # drafts, not sent
 .github/workflows/
@@ -62,9 +62,6 @@ docs/
 - `make test`: unit tests (pytest)
 - `make validate`: run only the checks (sums, published aggregates, licences)
 - `make site`: build the static site locally into `site/dist/`
-
-Run `make test` and `make validate` before you finish any task that touches the pipeline.
-Run `make site` and check the affected page before you finish any task that touches the front end.
 
 ## Stack
 
@@ -126,9 +123,8 @@ report the gap instead.
 
 ## Page rules
 
-**Read `docs/STANDARDS.md` before any page work.** It lists what every page must meet and the test
-for each line. `docs/DESIGN.md` holds the look, the page template and the shared parts. Do not
-restate their rules here or anywhere else: link to them.
+`docs/DESIGN.md` holds the look, the page template, the shared parts and the number formats. Do not
+restate its rules here or anywhere else: link to it.
 
 - **Add an entry to `docs/DECISIONS.md` whenever a choice changes:** what, why, what it replaced.
   If the reason is not known, write "reason not recorded"; never invent one.
@@ -140,24 +136,14 @@ restate their rules here or anywhere else: link to them.
   click. Build a chart is the only page where readers choose their own series. Larger data for
   a control is loaded the first time it is used, never with the default view.
 
-## How to work on a task
+## Working steps
 
-1. Read the task, this file, the relevant section of `docs/PLAN.md` and, for page work,
-   `docs/STANDARDS.md`.
-2. Keep each change small and focused on one measure, one fetcher or one page section.
-3. Write or update tests for what you change.
-4. Run the relevant `make` commands and include their results in your summary.
-5. In your summary, state: what changed, what you tested, any validation gaps, and anything
-   you were unsure about. Do not claim a measure matches its published counterpart unless the
-   checks show it.
-
-## Definition of done
-
-- Tests pass and every check for the affected measures is within tolerance.
-- Every displayed series has a confirmed licence and attribution in `config/sources.yaml`.
-- `docs/METHODS.md` is updated if a method changed.
-- Front-end changes meet `docs/STANDARDS.md`, and `docs/DECISIONS.md` has an entry for any choice that changed.
-- No secrets, no hard-coded figures, no edits to `data/raw/`.
+- Page change: `make site`, look at the changed page on desktop and phone, merge, deploy, one look
+  live.
+- Data or calculation change: also `make test` and `make validate`.
+- The browser tests and Lighthouse stay in the repo, but run only before launch or when the owner
+  asks.
+- Do not add new processes, documents or checklists unless the owner asks.
 
 ## Out of scope unless a task says otherwise
 
