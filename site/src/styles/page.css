@@ -39,7 +39,6 @@ a:hover { text-decoration-color: currentColor; }
 .sidebar { background: var(--bg); border-color: var(--line); padding: var(--s-6) var(--s-5); }
 .site { font-size: var(--t-brand); line-height: 28px; }
 .site a { color: var(--ink); }
-.site-date { margin: var(--s-1) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 .retrieved { margin: 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 .nav-group { margin-top: var(--s-5); }
 /* section headings: the links' size, semibold, main text color, not clickable; more space above than below */
@@ -161,7 +160,6 @@ footer p { font-size: var(--t-small); line-height: 20px; color: var(--muted); ma
 @media (max-width: 40rem) {
   .page { padding: var(--s-5) var(--s-4) var(--s-7); }
   .sidebar { padding: var(--s-3) var(--s-4); }
-  .site-date { font-size: var(--t-note); }
   .topic-page > h2 { font-size: var(--t-title-phone); line-height: 36px; }
   .chart-panel { padding: var(--s-4); margin-left: calc(-1 * var(--s-2)); margin-right: calc(-1 * var(--s-2)); }
   .table-panel { padding: var(--s-1) var(--s-4); }
@@ -390,6 +388,7 @@ td.month.tone-above3 { background: var(--warm-strong); }
 th[aria-sort="descending"] .sort { color: var(--accent); text-decoration: none; }
 th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-note); }
 .table-count #alt-grouped { margin-left: var(--s-2); }
+.table-count #alt-grouped[hidden] { display: none; }
 .make-own { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); }
 .make-own summary { font-size: var(--t-body); font-weight: 600; }
 .make-own .subtitle { margin-top: var(--s-2); }
