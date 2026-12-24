@@ -1,272 +1,88 @@
 {
-  "generated": "2026-12-23T14:43:50+00:00",
+  "generated": "2026-12-24T00:26:55+00:00",
   "inputs": [
     {
-      "file": "bls/2026-12-20/timeseries_fc6be72b13.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_1d71d4fe17.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_52161f432a.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_7bf56e4b6f.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_53705f8094.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_eabfb4631d.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_219dfff62d.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_1c3d823fda.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_ad953a2db4_r2.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_f045251525_r2.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_a237b6da00_r2.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_4329ff4145.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_39538995ee.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_15b4741ebc.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_c3eba1a5f6.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_ad709ab433.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_4da783ad0e.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_a916bd1cb6.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_e7f28178d7.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_fe8aa1f0af.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_0f7f66a795.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_a8ec3f6559.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_770b1909b3.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_9e51d2eba4.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_721d318584.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_12db10a782.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_924d2885ce.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-20/timeseries_1d18a3c9ff.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_aa16520083.json",
-      "retrieved": "2026-12-21"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_e52b97c0c5.json",
-      "retrieved": "2026-12-21"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_a0f5854789.json",
-      "retrieved": "2026-12-21"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_d2d27ef75b.json",
-      "retrieved": "2026-12-21"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_6bc32679a0.json",
-      "retrieved": "2026-12-21"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_8d169792af.json",
-      "retrieved": "2026-12-21"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_91a6146ed9.json",
-      "retrieved": "2026-12-21"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_822f9f0d1d.json",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_651e0d82bd.json",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_65084c8907.json",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_e9c907dc91.json",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_b160b0039a.json",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_82f21b8523.json",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_0444f22326.json",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_4341a64b00.json",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "file": "bls/2026-12-22/timeseries_c5810ffdc5.json",
-      "retrieved": "2026-12-22"
-    },
-    {
-      "file": "bls/2026-12-23/timeseries_a1cd10e190.json",
+      "file": "bls/2026-12-24/timeseries_a1cd10e190.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_2d28e5ddb6.json",
+      "file": "bls/2026-12-24/timeseries_2d28e5ddb6.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_edd7447702.json",
+      "file": "bls/2026-12-24/timeseries_edd7447702.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_77821b4c04.json",
+      "file": "bls/2026-12-24/timeseries_77821b4c04.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_96454b5cc9.json",
+      "file": "bls/2026-12-24/timeseries_96454b5cc9.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_4790119f7d.json",
+      "file": "bls/2026-12-24/timeseries_4790119f7d.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_b054ea9cc2.json",
+      "file": "bls/2026-12-24/timeseries_b054ea9cc2.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_48974ed437.json",
+      "file": "bls/2026-12-24/timeseries_48974ed437.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_801d6b807f.json",
+      "file": "bls/2026-12-24/timeseries_801d6b807f.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_2fa0925cbb.json",
+      "file": "bls/2026-12-24/timeseries_2fa0925cbb.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_883a139f0d.json",
+      "file": "bls/2026-12-24/timeseries_883a139f0d.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_5829d0478a.json",
+      "file": "bls/2026-12-24/timeseries_5829d0478a.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls/2026-12-23/timeseries_6e639f3d7b.json",
+      "file": "bls/2026-12-24/timeseries_6e639f3d7b.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea/2026-12-20/U20404_bd55279e43.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bea/2026-12-20/U20405_e131700d63.json",
-      "retrieved": "2026-12-20"
-    },
-    {
-      "file": "bea/2026-12-23/T20804_fe07bc5178.json",
+      "file": "bea/2026-12-24/T20804_fe07bc5178.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea/2026-12-23/T20807_34bdd3c204.json",
+      "file": "bea/2026-12-24/T20807_34bdd3c204.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea/2026-12-23/T20811_a8521387a6.json",
+      "file": "bea/2026-12-24/T20811_a8521387a6.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea/2026-12-23/T20808_5149a8b7a6.json",
+      "file": "bea/2026-12-24/T20808_5149a8b7a6.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea/2026-12-23/U20404_52065f9b1a.json",
+      "file": "bea/2026-12-24/U20404_52065f9b1a.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea/2026-12-23/U20405_62080b32eb.json",
+      "file": "bea/2026-12-24/U20405_62080b32eb.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea/2026-12-23/T10104_9bb84bb8e7.json",
+      "file": "bea/2026-12-24/T10104_9bb84bb8e7.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea/2026-12-23/T10604_0ad37a6ae3.json",
+      "file": "bea/2026-12-24/T10604_0ad37a6ae3.json",
       "retrieved": "2026-12-23"
     }
   ],
@@ -286,6 +102,11 @@
     "ny_fed_sce": "Source: Survey of Consumer Expectations, \u00a9 2013-2026 Federal Reserve Bank of New York (FRBNY). The SCE data are available without charge at http://www.newyorkfed.org/microeconomics/sce and may be used subject to license terms posted there. FRBNY disclaims any responsibility or legal liability for this analysis and interpretation of Survey of Consumer Expectations data.",
     "atlanta_fed": "Source: Federal Reserve Bank of Atlanta",
     "treasury": "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation",
+    "census": "Source: U.S. Census Bureau, Quarterly Survey of Plant Capacity Utilization",
+    "census_retail": "Source: U.S. Census Bureau, Advance Monthly Retail Trade Survey",
+    "sf_fed_weather": "Source: Federal Reserve Bank of San Francisco, Weather-Adjusted Employment Change; Daniel J. Wilson, Clearing the Fog, American Economic Review: Insights 1(3), 2019, https://doi.org/10.1257/aeri.20180432",
+    "atlanta_fed_wgt": "Source: Federal Reserve Bank of Atlanta, Wage Growth Tracker; Current Population Survey, U.S. Bureau of Labor Statistics",
+    "indeed": "Source: Indeed Hiring Lab, Indeed Wage Tracker, https://github.com/hiring-lab/indeed-wage-tracker, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
     "michigan": "Source: University of Michigan, Surveys of Consumers",
     "richmond_fed": "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)",
     "cleveland_fed_sofie": "Source: Federal Reserve Bank of Cleveland, Survey of Firms' Inflation Expectations (SoFIE), https://doi.org/10.26509/frbc-sofie",
@@ -293,6 +114,8 @@
     "federal_reserve_board": "Source: Board of Governors of the Federal Reserve System",
     "ny_fed_surveys": "Source: Empire State Manufacturing Survey and Business Leaders Survey. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
     "dallas_fed_surveys": "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey",
+    "atlanta_fed_gdpnow": "Source: Federal Reserve Bank of Atlanta, GDPNow",
+    "ny_fed_nowcast": "Source: Federal Reserve Bank of New York, New York Fed Staff Nowcast, https://www.newyorkfed.org/research/policy/nowcast. \u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
     "philadelphia_fed": "Source: Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters"
   }
 }

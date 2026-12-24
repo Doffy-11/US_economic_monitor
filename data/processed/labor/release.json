@@ -1,108 +1,60 @@
 {
-  "generated": "2026-12-24T00:06:45+00:00",
+  "generated": "2026-12-24T00:27:19+00:00",
   "inputs": [
     {
-      "file": "bls_labor/2026-12-23/timeseries_29bdad274f.json",
+      "file": "bls_labor/2026-12-24/timeseries_75448cbd7d.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_e235d39580.json",
+      "file": "bls_labor/2026-12-24/timeseries_2b86857132.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_458a7d4c0e.json",
+      "file": "bls_labor/2026-12-24/timeseries_c899427303.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_92a0dbca54.json",
+      "file": "bls_labor/2026-12-24/timeseries_81a3e377ec.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_c684c968eb.json",
+      "file": "bls_labor/2026-12-24/timeseries_ab0daacaba.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_bdea56a578.json",
+      "file": "bls_labor/2026-12-24/timeseries_4108ca182d.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_9f9ddb3e08.json",
+      "file": "bls_labor/2026-12-24/timeseries_6642e1c412.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_d6c4954113.json",
+      "file": "bls_labor/2026-12-24/timeseries_4e45921d75.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_57863539a8.json",
+      "file": "bls_labor/2026-12-24/timeseries_da52b8dbcd.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_af06887d32.json",
+      "file": "bls_labor/2026-12-24/timeseries_e61c867cc5.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_25b41a58af.json",
+      "file": "bls_labor/2026-12-24/timeseries_b855e68fb4.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_10f2c2c617.json",
+      "file": "bls_labor/2026-12-24/timeseries_e86726b6a0.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_75448cbd7d.json",
+      "file": "bls_labor/2026-12-24/timeseries_f408aa7fd3.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_labor/2026-12-23/timeseries_2b86857132.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_c899427303.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_81a3e377ec.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_ab0daacaba.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_4108ca182d.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_6642e1c412.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_4e45921d75.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_da52b8dbcd.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_e61c867cc5.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_b855e68fb4.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_e86726b6a0.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_f408aa7fd3.json",
-      "retrieved": "2026-12-23"
-    },
-    {
-      "file": "bls_labor/2026-12-23/timeseries_968c3beb13.json",
+      "file": "bls_labor/2026-12-24/timeseries_968c3beb13.json",
       "retrieved": "2026-12-23"
     }
   ],

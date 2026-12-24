@@ -1,48 +1,48 @@
 {
-  "generated": "2026-12-24T00:21:50+00:00",
+  "generated": "2026-12-24T00:27:37+00:00",
   "inputs": [
     {
-      "file": "bea_activity/2026-12-23/T10101_12aba4058a.json",
+      "file": "bea_activity/2026-12-24/T10101_12aba4058a.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea_activity/2026-12-23/T10102_f6d096c341.json",
+      "file": "bea_activity/2026-12-24/T10102_f6d096c341.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea_activity/2026-12-23/T10103_227cb36479.json",
+      "file": "bea_activity/2026-12-24/T10103_227cb36479.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea_activity/2026-12-23/T10406_771ab7e0f3.json",
+      "file": "bea_activity/2026-12-24/T10406_771ab7e0f3.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea_activity/2026-12-23/T11706_4fda53a488.json",
+      "file": "bea_activity/2026-12-24/T11706_4fda53a488.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea_activity/2026-12-23/T70100_0bae945143.json",
+      "file": "bea_activity/2026-12-24/T70100_0bae945143.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea_activity/2026-12-23/T20600_a0861b192d.json",
+      "file": "bea_activity/2026-12-24/T20600_a0861b192d.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea_activity/2026-12-23/T20803_b33b7b5633.json",
+      "file": "bea_activity/2026-12-24/T20803_b33b7b5633.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bea_activity/2026-12-23/T20804_4caf8f145d.json",
+      "file": "bea_activity/2026-12-24/T20804_4caf8f145d.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_activity/2026-12-23/timeseries_d0f8abe5a3.json",
+      "file": "bls_activity/2026-12-24/timeseries_d0f8abe5a3.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_activity/2026-12-23/timeseries_17ce288529.json",
+      "file": "bls_activity/2026-12-24/timeseries_17ce288529.json",
       "retrieved": "2026-12-23"
     }
   ],

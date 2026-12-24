@@ -1,88 +1,88 @@
 {
- "generated": "2026-12-23T16:41:42+00:00",
+ "generated": "2026-12-24T00:26:55+00:00",
  "inputs": [
   {
-   "file": "bls/2026-12-23/timeseries_a1cd10e190.json",
+   "file": "bls/2026-12-24/timeseries_a1cd10e190.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_2d28e5ddb6.json",
+   "file": "bls/2026-12-24/timeseries_2d28e5ddb6.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_edd7447702.json",
+   "file": "bls/2026-12-24/timeseries_edd7447702.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_77821b4c04.json",
+   "file": "bls/2026-12-24/timeseries_77821b4c04.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_96454b5cc9.json",
+   "file": "bls/2026-12-24/timeseries_96454b5cc9.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_4790119f7d.json",
+   "file": "bls/2026-12-24/timeseries_4790119f7d.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_b054ea9cc2.json",
+   "file": "bls/2026-12-24/timeseries_b054ea9cc2.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_48974ed437.json",
+   "file": "bls/2026-12-24/timeseries_48974ed437.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_801d6b807f.json",
+   "file": "bls/2026-12-24/timeseries_801d6b807f.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_2fa0925cbb.json",
+   "file": "bls/2026-12-24/timeseries_2fa0925cbb.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_883a139f0d.json",
+   "file": "bls/2026-12-24/timeseries_883a139f0d.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_5829d0478a.json",
+   "file": "bls/2026-12-24/timeseries_5829d0478a.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bls/2026-12-23/timeseries_6e639f3d7b.json",
+   "file": "bls/2026-12-24/timeseries_6e639f3d7b.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bea/2026-12-23/T20804_fe07bc5178.json",
+   "file": "bea/2026-12-24/T20804_fe07bc5178.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bea/2026-12-23/T20807_34bdd3c204.json",
+   "file": "bea/2026-12-24/T20807_34bdd3c204.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bea/2026-12-23/T20811_a8521387a6.json",
+   "file": "bea/2026-12-24/T20811_a8521387a6.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bea/2026-12-23/T20808_5149a8b7a6.json",
+   "file": "bea/2026-12-24/T20808_5149a8b7a6.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bea/2026-12-23/U20404_52065f9b1a.json",
+   "file": "bea/2026-12-24/U20404_52065f9b1a.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bea/2026-12-23/U20405_62080b32eb.json",
+   "file": "bea/2026-12-24/U20405_62080b32eb.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bea/2026-12-23/T10104_9bb84bb8e7.json",
+   "file": "bea/2026-12-24/T10104_9bb84bb8e7.json",
    "retrieved": "2026-12-23"
   },
   {
-   "file": "bea/2026-12-23/T10604_0ad37a6ae3.json",
+   "file": "bea/2026-12-24/T10604_0ad37a6ae3.json",
    "retrieved": "2026-12-23"
   }
  ],
@@ -659,7 +659,7 @@
      "explain": "The Dallas Fed's own trimmed mean, as it publishes it: 6-month annualized and 12-month rates.",
      "source": "Federal Reserve Bank of Dallas; shown as published",
      "family": "dallas_fed",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": null,
      "unit": "rate",
@@ -675,8 +675,8 @@
      "rate": {
       "mm": null,
       "3m": null,
-      "6m": 2.39,
-      "yy": 2.37
+      "6m": 2.26,
+      "yy": 2.42
      },
      "average": null
     }
@@ -693,7 +693,7 @@
      "explain": "Core PCE categories whose prices move with the business cycle, y/y.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": null,
      "unit": "rate",
@@ -710,7 +710,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 3.54
+      "yy": 3.72
      },
      "average": null
     },
@@ -720,7 +720,7 @@
      "explain": "Core PCE categories whose prices do not move with the business cycle, y/y.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": null,
      "unit": "rate",
@@ -737,7 +737,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 3.18
+      "yy": 3.32
      },
      "average": null
     },
@@ -747,7 +747,7 @@
      "explain": "Contribution of cyclical categories to core PCE y/y, in percentage points.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
@@ -764,7 +764,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 1.37
+      "yy": 1.44
      },
      "average": null
     },
@@ -774,7 +774,7 @@
      "explain": "Contribution of acyclical categories to core PCE y/y, in percentage points.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
@@ -791,7 +791,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 1.94
+      "yy": 2.03
      },
      "average": null
     },
@@ -801,7 +801,7 @@
      "explain": "Contribution of supply-driven categories to PCE y/y, in percentage points.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
@@ -818,7 +818,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 1.23000002
+      "yy": 1.12999999
      },
      "average": null
     },
@@ -828,7 +828,7 @@
      "explain": "Contribution of demand-driven categories to PCE y/y, in percentage points.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
@@ -845,7 +845,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 1.21000004
+      "yy": 1.42999995
      },
      "average": null
     },
@@ -855,7 +855,7 @@
      "explain": "Contribution of categories neither clearly supply- nor demand-driven, in percentage points.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
@@ -872,7 +872,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 1.39999998
+      "yy": 1.20000005
      },
      "average": null
     },
@@ -882,7 +882,7 @@
      "explain": "Contribution of supply-driven categories to core PCE y/y, in percentage points.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
@@ -899,7 +899,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 1.08000004
+      "yy": 1.14999998
      },
      "average": null
     },
@@ -909,7 +909,7 @@
      "explain": "Contribution of demand-driven categories to core PCE y/y, in percentage points.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
@@ -926,7 +926,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 1.26999998
+      "yy": 1.45000005
      },
      "average": null
     },
@@ -936,7 +936,7 @@
      "explain": "Contribution of ambiguous categories to core PCE y/y, in percentage points.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
@@ -953,7 +953,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 0.91000003
+      "yy": 0.80000001
      },
      "average": null
     },
@@ -963,7 +963,7 @@
      "explain": "Spending-weighted share of categories with rising price momentum, less those with falling.",
      "source": "Federal Reserve Bank of San Francisco; shown as published",
      "family": "pce",
-     "as_of": "2026-10",
+     "as_of": "2026-11",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
@@ -980,7 +980,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": -0.08473486
+      "yy": -0.11181606
      },
      "average": null
     },
@@ -4048,13 +4048,13 @@
      "unit_label": "%",
      "digits": 2,
      "publisher": "treasury_yields",
-     "through": "2026-12-22",
+     "through": "2026-12-23",
      "to_date": true,
      "rate": {
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 2.123125
+      "yy": 2.12647059
      },
      "average": null
     },
@@ -4075,13 +4075,13 @@
      "unit_label": "%",
      "digits": 2,
      "publisher": "treasury_yields",
-     "through": "2026-12-22",
+     "through": "2026-12-23",
      "to_date": true,
      "rate": {
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 2.12375
+      "yy": 2.12647059
      },
      "average": null
     },
@@ -4102,13 +4102,13 @@
      "unit_label": "%",
      "digits": 2,
      "publisher": "treasury_yields",
-     "through": "2026-12-22",
+     "through": "2026-12-23",
      "to_date": true,
      "rate": {
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 2.12437861
+      "yy": 2.12647404
      },
      "average": null
     }
