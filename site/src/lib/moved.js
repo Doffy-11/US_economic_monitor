@@ -10,7 +10,7 @@ const byGap = (rows) => [...rows].sort((a, b) => b.gap - a.gap);
 const fact = (m, i) =>
   `${capital(label(m))}, ${longMonth(m.as_of)}: ${i ? short("mm") : spelled("mm")} ${points(m.total.now)}%; ` +
   `contributions ${m.groups.map((g) => `${g.tag} ${points(g.now, true)}`).join(", ")} percentage points (pp); ` +
-  `average m/m of the prior 12 months ${points(m.total.usual)}%.`;
+  `average m/m of the previous 12 months ${points(m.total.usual)}%.`;
 
 /** The first line of the page; m/m is spelled out once. */
 export const facts = (measures) => [measures.cpi_core, measures.pce_core].map(fact).join(" ");
@@ -22,7 +22,7 @@ export const subtitle = (m) => settingsOf(m).subtitle(m, month(m.as_of));
 
 /** Missing data in the averages, as method: how many of the prior 12 months they use. */
 export function averageNote(m) {
-  return m.total.months < 12 ? `Averages use the ${m.total.months} of the prior 12 months that have a published change. ` : "";
+  return m.total.months < 12 ? `Averages cover the ${m.total.months} of the previous 12 months for which data are available. ` : "";
 }
 
 /** Collapsible table: items whose average uses fewer than `few` months, [name, months]. */
@@ -45,7 +45,7 @@ export const totalRow = (m) => ({ ...m.total, name: settingsOf(m).total(m), tota
 
 export const readout = (r, s = MOVED.inflation) =>
   `${r.full_name ?? r.name}: ${s.readout(r.now)} this month, ${s.number(r.usual)} on average` +
-  (r.low === undefined ? "." : `, between ${s.number(r.low)} and ${s.number(r.high)} over the prior 12 months.`) + (s.extra?.(r) ?? "");
+  (r.low === undefined ? "." : `, between ${s.number(r.low)} and ${s.number(r.high)} over the previous 12 months.`) + (s.extra?.(r) ?? "");
 
 /* ---- What moved this month page: month, sort, group filter, history ---- */
 

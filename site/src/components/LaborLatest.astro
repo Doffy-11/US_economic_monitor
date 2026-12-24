@@ -9,4 +9,4 @@ import { MAIN } from "../lib/labor-view.js";
 const rows = latest(measures(), MAIN);
 ---
 <LatestTable sections={[{ rows }]} />
-<p class="table-note">Jobs added: the change in total nonfarm payroll jobs from the month before. Openings, hires and quits come out a month later than the jobs report. The employment cost index is quarterly: “month before” is the quarter before.{missingNote(rows)}</p>
+<p class="table-note">Note: Seasonally adjusted, except for the y/y change in the employment cost index. Openings, hires and quits are published about a month after the jobs report. The employment cost index is quarterly, and its previous value is that of the previous quarter.{missingNote(rows)}</p>

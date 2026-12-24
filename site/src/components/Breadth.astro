@@ -34,8 +34,8 @@ const choices = {
 import Method from "./Method.astro";
 ---
 <section id="breadth" class="topic-page">
-  <h2>{nameOf("breadth")}</h2>
-  <p class="intro">Inflation breadth is how widely price increases are spread: the share of core spending on goods and services whose prices rose at least {list(file.thresholds.map((t) => `${t}%`)).replace(" and ", " or ")} over 12 months.</p>
+  <h1>{nameOf("breadth")}</h1>
+  <p class="intro">Inflation is broad when prices rise quickly across many categories rather than a few. The chart shows the share of core spending in categories where prices rose at least {list(file.thresholds.map(String))} percent over 12 months.</p>
   <MyRead section="breadth" release={release} />
 
   <div class="chart-panel">
@@ -56,16 +56,16 @@ import Method from "./Method.astro";
       <Dates id="breadth-dates" slot="dates" />
     </Toolbar>
     <figure class="main-figure">
-      <h3 id="breadth-title">{text.viewTitle(m, "above", file.thresholds)}</h3>
+      <h2 id="breadth-title">{text.viewTitle(m, "above", file.thresholds)}</h2>
       <div id="breadth-chart"><p class="subtitle"><span id="breadth-subtitle">Percent of core spending, monthly.</span></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
     </figure>
   </div>
 
   <div class="below">
-    <p class="howto"><b>How to read this:</b> <span id="breadth-howto">{text.viewHowto("above")}</span></p>
     <div class="fine">
+      <p class="howto"><b>Note:</b> <span id="breadth-howto">{text.viewHowto("above")}</span></p>
       <details id="breadth-coverage">
-        <summary>Categories, stand-ins and gaps</summary>
+        <summary>Categories covered and missing data</summary>
         <div class="scroll"><table><caption class="subtitle" id="breadth-coverage-caption"></caption><tbody></tbody></table></div>
       </details>
       <details id="breadth-moves">
@@ -98,7 +98,7 @@ import Method from "./Method.astro";
           </div>
         ))}
       </details>
-      <p class="source"><b>Source:</b> <span id="breadth-source">U.S. Bureau of Economic Analysis</span>; shares are our calculation.</p>
+      <p class="source"><b>Source:</b> <span id="breadth-source">U.S. Bureau of Economic Analysis</span>; author’s calculations.</p>
       <p class="csv"><button type="button" class="link" data-csv-view="breadth-view">Download this view (CSV)</button> · <a href={`${base}data/breadth.csv`} download>All data (CSV)</a></p>
       <Method><p><span id="breadth-note">{text.viewNote("above")}</span></p></Method>
     </div>

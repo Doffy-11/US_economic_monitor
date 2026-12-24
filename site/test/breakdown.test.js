@@ -129,10 +129,10 @@ test("by month colors follow the number as displayed: above the 2% reference, fa
   const lg = view.legend(file, "mm");
   assert.equal(lg.falling, "Prices falling");
   assert.equal(lg.between, "No color: 0 to 2%");
-  assert.deepEqual(lg.shades.map((x) => x.text), ["Above 0.17% (2% a year)", "Above 0.25% (3% a year)", "Above 0.41% (5% a year)"]);
+  assert.deepEqual(lg.shades.map((x) => x.text), ["Above 0.17% (2% annual rate)", "Above 0.25% (3% annual rate)", "Above 0.41% (5% annual rate)"]);
   assert.deepEqual(view.legend(file, "yy").shades.map((x) => [x.tone, x.text]), [["above", "Above 2%"], ["above2", "Above 3%"], ["above3", "Above 5%"]]);
   assert.equal(view.legend(file, "yy").above, "Prices rising above 2%");
-  assert.equal(view.referenceLabel(file, "mm"), "2% a year");
+  assert.equal(view.referenceLabel(file, "mm"), "2% annual rate");
   assert.equal(view.referenceLabel(file, "3m"), "2%");
 });
 
@@ -146,10 +146,10 @@ test("the panel follows the table's rate: title, numbers, chart kind and 2% line
   for (const key of Object.keys(view.RATES)) {
     const s = { ...base, rate: key };
     const m = view.panel(data, row, historyOf("153"), s, dates(historyOf("153"), key, "5y"));
-    assert.equal(m.title, `Housing: ${view.RATES[key]}`);
+    assert.equal(m.title, `Housing, ${view.RATES[key]}`);
     assert.equal(m.kind, key === "mm" ? "columns" : "line");
     assert.equal(m.reference, file.reference[key]);
-    assert.equal(m.referenceLabel, key === "mm" ? "2% a year" : "2%");
+    assert.equal(m.referenceLabel, key === "mm" ? "2% annual rate" : "2%");
     assert.equal(m.from, dates(historyOf("153"), "yy", "5y").from);
     const last = m.points.at(-1);
     assert.equal(last.month, file.as_of);
@@ -190,7 +190,7 @@ test("the CSV carries the source and release date", () => {
   const rows = view.visible(data, idx, base, view.defaultOpen(idx, "1"));
   const t = view.table(data, rows, base, { release: "2026-11-25" });
   assert.deepEqual(t.columns.slice(-3), ["month", "source", "release"]);
-  assert.deepEqual(t.rows[0].slice(-3), [file.as_of, "U.S. Bureau of Economic Analysis, Tables 2.4.4U and 2.4.5U; our calculation", "2026-11-25"]);
+  assert.deepEqual(t.rows[0].slice(-3), [file.as_of, "U.S. Bureau of Economic Analysis, Tables 2.4.4U and 2.4.5U; author’s calculations", "2026-11-25"]);
 });
 
 const fullHistory = readJson("pce_breakdown_history.json");

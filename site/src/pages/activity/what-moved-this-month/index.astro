@@ -3,7 +3,8 @@ import Page from "../../../layouts/Page.astro";
 import Method from "../../../components/Method.astro";
 import Moved from "../../../components/Moved.astro";
 import { measures } from "../../../lib/activity-data.js";
-import { points } from "../../../lib/format.js";
+import { month, points } from "../../../lib/format.js";
+import { MOVED } from "../../../lib/moved-settings.js";
 import { movedFile, movedHistory, movedIds } from "../../../lib/spending-data.js";
 import { nameOf, pathOf } from "../../../lib/topics.js";
 
@@ -15,11 +16,11 @@ const release = { ...measures().release, unpublished: {} };
 <Page topic="spending_moved">
   <Moved monitor="activity" topic="spending_moved" file={file} release={release} history={movedHistory()} chart={movedIds()}>
     <Fragment slot="intro">
-      <p class="intro">This page shows what each category contributed to the month’s change in real consumer spending, against its own average and range over the prior 12 months. It covers consumer spending, not all of GDP.</p>
-      <p class="page-note"><a id="moved-other" href={`${base}${pathOf("moved")}?moved-basis=headline`}>The same month’s prices, by category</a>, in Inflation. The path of spending over time is in <a href={`${base}${pathOf("consumers")}`}>{nameOf("consumers")}</a>.</p>
+      <p class="intro">Contributions to the monthly change in real consumer spending, by category, compared with the average of the previous 12 months. Investment, government and trade are not included.</p>
+      <p class="page-note">The same categories are available for prices under <a id="moved-other" href={`${base}${pathOf("moved")}?moved-basis=headline`}>{nameOf("moved")}</a>. Longer histories of spending are under <a href={`${base}${pathOf("consumers")}`}>{nameOf("consumers")}</a>.</p>
     </Fragment>
-    <p class="howto" slot="howto"><b>How to read this:</b> each row is one category; a dot to the right of its tick means it added more to this month’s m/m in real spending than its average over the prior 12 months, and the bar shows how far its contribution ranged over those months. Point at a row for the category’s own m/m, in real spending and in prices. Business investment, home building, government and trade are not here.</p>
-    <p class="source" slot="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables 2.4.3U, 2.4.4U and 2.4.5U, seasonally adjusted. Contributions are our calculation.</p>
-    <Method slot="method"><p>A contribution is how much of the m/m of real consumer spending comes from the category, in percentage points, by the formula BEA uses for its own chained totals, from its real spending, prices and spending in dollars. The {components.length} categories cover all consumer spending; two are subtracted, as BEA does: goods sent abroad and what foreign visitors spend here. “Gap to BEA’s m/m” is what is left between their sum and the m/m BEA publishes, and is part of “All others”. The bar spans the lowest to highest contribution of the prior 12 months and the tick is their average; a dot is solid when it lies outside the bar and more than {points(file.marker)} pp from the tick. A past month is shown on today’s data, with the revisions since. More in <a href={`${base}methods/#what-moved-in-consumer-spending`}>Methods</a>.</p></Method>
+    <p class="howto" slot="howto"><b>Note:</b> Seasonally adjusted. The dot is the contribution to the monthly change, the tick is the average of the previous 12 months, and the bar is their range.</p>
+    <p class="source" slot="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables 2.4.3U, 2.4.4U and 2.4.5U, and author’s calculations.</p>
+    <Method slot="method"><p>A category’s contribution, in percentage points, is calculated with the formula BEA uses for its chained aggregates, from real spending, prices and current-dollar spending. The {components.length} categories cover all consumer spending. As in BEA’s accounts, two of them are subtracted: gifts in kind to nonresidents and spending by foreign visitors in the United States. “Difference from BEA’s m/m” is the difference between the sum of the contributions and the change BEA publishes, and is included in “All others”. The bar runs from the lowest to the highest contribution of the previous 12 months. A dot is solid when it lies outside the bar and more than {points(file.marker)} pp from the average. Past months are shown with current data, including later revisions. More in <a href={`${base}methods/#what-moved-in-consumer-spending`}>Methods</a>.</p><p id="moved-gap">{MOVED.activity.gap(file.measures.spending, file.largest_gap, month)}</p></Method>
   </Moved>
 </Page>

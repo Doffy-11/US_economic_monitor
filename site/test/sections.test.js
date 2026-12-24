@@ -12,7 +12,7 @@ test("breadth facts and counts", () => {
   assert.equal(Object.keys(file.measures).length, 6);
   assert.equal(breadth.name(file.measures.pce_all), "All-items PCE");
   assert.match(breadth.facts(file), new RegExp(`^Core CPI, ${longMonth(file.measures.cpi_core.as_of)}, share of core spending with 12-month change \\(y/y\\) at or above 3%, \\d+%; at or above 5%, \\d+%; at or above 7%, \\d+%\\. Core PCE, ${longMonth(file.measures.pce_core.as_of)}, share of core spending with y/y at or above`));
-  assert.equal(breadth.titles(file.thresholds).above, "Share of core spending with y/y inflation at or above 3%, 5% and 7%");
+  assert.equal(breadth.titles(file.thresholds).above, "Share of core spending with inflation at or above 3%, 5% and 7%");
   for (const m of Object.values(file.measures)) {
     assert.match(breadth.counts(m, "buckets"), new RegExp(`^${breadth.name(m)}: ${m.listed} categories; ${m.with_year} used in`));
     for (const r of breadth.rows(m, file.thresholds)) {
@@ -32,10 +32,10 @@ test("breadth facts and counts", () => {
   ]);
   assert.deepEqual(breadth.moveRows(m, "2021-01", "2025-06").length, 1);
   assert.deepEqual(breadth.moveRows(m, "2026-01"), []);
-  assert.equal(breadth.titles(file.thresholds, 4.5).above, "Share of core spending with y/y inflation at or above 3%, 5%, 7% and 4.5%");
+  assert.equal(breadth.titles(file.thresholds, 4.5).above, "Share of core spending with inflation at or above 3%, 5%, 7% and 4.5%");
   const cov = breadth.coverageRows({ ...file.measures.cpi_core, top: file.measures.cpi_core.components[0] }, file.thresholds, "2021-01");
   assert.equal(cov[0][0], "Categories");
-  assert.ok(cov.some(([what, detail]) => what === "Months with no y/y share" && detail.includes("Oct 2025")));
+  assert.ok(cov.some(([what, detail]) => what === "Months for which the share is not available" && detail.includes("Oct 2025")));
   assert.ok(cov.some(([what]) => what === "Largest category"));
   assert.ok(!breadth.coverageRows({ ...file.measures.cpi_core, top: null }, file.thresholds, "2019-01", "2024-12").some(([what]) => what.startsWith("Months")));
 });
@@ -43,7 +43,7 @@ test("breadth facts and counts", () => {
 test("path facts and the negative-pace note", () => {
   const file = readJson("path.json");
   assert.match(path.facts(file), new RegExp(`^Core CPI, ${longMonth(file.measures.cpi_core.as_of)}: 12-month change \\(y/y\\) \\d\\.\\d%; average change from the previous month, seasonally adjusted, not annualized \\(m/m\\) over the latest 3 months −?\\d\\.\\d\\d%; constant m/m pace for a y/y of 2% 3 months ahead −?\\d\\.\\d\\d%, 6 months ahead −?\\d\\.\\d\\d% and 9 months ahead −?\\d\\.\\d\\d%\\. Core PCE, ${longMonth(file.measures.pce_core.as_of)}: y/y `));
-  assert.equal(path.negativeNote(file), "A negative pace means prices would have to fall every month until the target month.");
+  assert.equal(path.negativeNote(file), "A negative pace means that prices would have to fall every month until the target month.");
   assert.equal(path.negativeNote({ measures: { x: { required: [["2027-02", 3, 0.1, 1.2]] } } }), "");
   assert.equal(file.label, "Arithmetic scenarios, not forecasts");
 });
@@ -75,7 +75,7 @@ test("custom breadth thresholds: the fixed ones agree with the published lines",
 test("how widespread: titles name the view", () => {
   const file = readJson("breadth.json");
   const m = file.measures.pce_core;
-  assert.match(breadth.viewTitle(m, "above", file.thresholds, 4.5), /^Core PCE: share of core spending with y\/y inflation at or above 3%, 5%, 7% and 4\.5%$/);
+  assert.match(breadth.viewTitle(m, "above", file.thresholds, 4.5), /^Share of core PCE spending with inflation at or above 3%, 5%, 7% and 4\.5%, y\/y$/);
 });
 
 test("path to 2%: with a pace set, the chart subtitle gives y/y at the end of that scenario", () => {

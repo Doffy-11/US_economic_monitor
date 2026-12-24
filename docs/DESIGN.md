@@ -22,7 +22,6 @@ for everything else; both under the SIL Open Font License and self-hosted.
 | Smallest text: chart text, row descriptions, credits, tags | `--t-chart`, `--t-note` | 13 px; nothing smaller |
 | Wordmark | `--t-brand` | 20 px |
 | Spacing | `--s-1` to `--s-7` | 4, 8, 12, 16, 24, 32, 48 px. A few fine offsets stay off the scale (2 and 6 px inside toggles and rows) |
-| Text width | `--measure` | 70 characters |
 | Accent | `--accent` | #1F4E79 light, #8DB8E8 dark |
 | Page | `--bg` | #F4F5F7 light, #101317 dark |
 | Series 1, solid | `--s1` | #1F4E79 light, #8DB8E8 dark |
@@ -53,7 +52,7 @@ named, ordered and tagged.
 
 - **Top bar** on every page: the site's name, the monitors with live pages, then Build a chart, Methods and
   the theme button. The active one has an accent-colored name on `--accent-soft`. It scrolls away with the page.
-- **Home page:** no left menu. One sentence, then a table of latest figures for each monitor, next releases, what is tracked, tools.
+- **Home page:** no left menu. The introduction, three small charts in a row (`HomeCharts.astro`: core PCE, unemployment rate, real GDP, last 5 years; no settings, each opens its monitor's Overview; one above the other on phones, about 140 px high each), then a table of latest figures for each monitor, next releases, what is tracked, tools.
 - **Left menu**, 264 px: the pages of the active monitor only, grouped as Data, Breakdown and Tools, or in one
   list when they are few (`site/src/lib/topics.js`; each topic gets the pages it needs), then the date the data were retrieved. Build a chart and Methods belong to no monitor: no
   left menu, and the page is centered. The active page is bold, accent-colored, with a 3 px
@@ -64,23 +63,23 @@ named, ordered and tagged.
 - **What each menu holds:** Overview first, alone. Data holds the topics, with Compare first and the main number second.
   Breakdown holds pages that look across all categories or industries. Tools holds what readers play with. A heading shows
   only if it has pages. A page exists because its data is useful, never to fill a menu.
-- **Content column** up to 1100 px, left-aligned, 48 px from the sidebar; text at most 70
-  characters wide. Within a group 8 or 12 px, between groups 24, between sections 32 or 48.
+- **Content column** up to 1100 px, left-aligned, 48 px from the sidebar. Text runs the full width of the box or
+  table beside it, left-aligned. Within a group 8 or 12 px, between groups 24, between sections 32 or 48.
 - **Addresses:** each page has its own and embeds only its own data; every old address redirects
   and keeps its settings. An address that does not exist shows our own "Page not found".
 
 ## Page template
 
-1. **Title and intro:** what the page shows, in at most about 35 words, without what the switches already say.
+1. **Title and introduction:** the title is the page's `h1`, and the headings below it follow in order. The introduction is about the economy and the data, not about the page.
    Then the author's dated "My read", if there is one for the latest release.
 2. **Chart panel**, a framed unit on `--surface` (1 px border, radius 6, padding 24, 16 on
    phones):
    1. the settings, then the dates as their last line, then a divider;
    2. the chart title, and one small line with units, dates and the hover readout;
    3. the chart, with a closed "Numbers in this chart" under it.
-3. **Below the panel:** "How to read this" in body text, then in small text collapsible tables
-   (gap months, large moves), Source, "Download this view (CSV)" (exactly what is shown) and "All
-   data (CSV)", and the longer note in a closed "Method".
+3. **Below the panel,** in small text: one "Note:" of one to three sentences, with only what a reader needs to understand the
+   chart, then "Source:". On the Labor market and Real activity Overviews the note is the last line of the chart's panel. Collapsible tables (missing months, large moves), "Download this view (CSV)" (exactly what is shown) and "All
+   data (CSV)", and the calculation and its checks, such as how closely components sum to the total, in a closed "Method".
 
 A page with several charts has one panel for each, under the date control of the first. A second
 table or chart (category history, pace needed) has its own panel under a section title. The
@@ -121,7 +120,7 @@ what is tracked beside the next six releases. They do not list the pages: the me
   inflation only.
 - A level far from zero, such as a participation rate, has its own scale (`scale` in `lib/format.js`); changes always show zero.
 - One series against another (`lib/scatter.js`): a dot a month, joined in order, the latest in orange and named.
-- A month with no neighbor is a dot; a line breaks at a month never published, which is named on the chart.
+- A month with no neighbor is a dot; a line breaks at a month that is not available, which is named on the chart.
 - Panels of the same measure share a scale; different measures have their own. Different units go
   in separate charts, one above the other.
 - Scenarios sit on light shading, labeled "Scenarios". In What moved, a filled dot draws the eye
@@ -159,12 +158,17 @@ what is tracked beside the next six releases. They do not list the pages: the me
 - **A table whose groups have different units gives each group its own column headings**, in its heading row, with the unit once in the
   heading and not on the rows (`HEADS` in `lib/labor-format.js`). Columns line up down the page, the headings of the group in view stay at the top, phones use
   short ones, and sorting works inside a group. A table whose rows share one meaning keeps one heading row.
-- **Panels** say "Published by …" or "Our calculation", linked to Methods. The breadcrumb is a row
+- **Panels** say "Published by …" or "Author’s calculations", linked to Methods. The breadcrumb is a row
   of buttons.
-- **States:** "Loading …", "No published value in this period", "Could not load …" with Retry, after a
+- **States:** "Loading …", "No data for this period", "Could not load …" with Retry, after a
   second try (`lib/load.js`).
 
 ## Numbers and words
+
+**Text** reads like a Federal Reserve publication: full, natural sentences about the economy and the data, never about the page, and not
+fragments joined by colons. Chart titles are short and standard ("Contributions to headline PCE inflation, y/y"). Terms: annual rate; components; contributes and
+subtracts; real or inflation-adjusted; previous month; household survey and establishment survey; author's calculations; "not available because
+of the federal government shutdown". The wording that publishers require stays as it is.
 
 **Decimals:** m/m has two and every other rate one. Contributions, breakevens and a share of spending
 below 1% have two; an index has the decimals its publisher prints. Numbers are rounded once, from

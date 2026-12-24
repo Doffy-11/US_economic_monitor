@@ -31,13 +31,13 @@ test("consumer spending: every month adds up to BEA's m/m with the stated gap, a
     got.components.forEach((c, i) => assert.deepEqual([c.now, c.real, c.price], [x.components[i][1], x.components[i][8], x.components[i][9]]));
     assert.ok(Math.abs(got.other.now) <= raw.largest_gap.value);
   }
-  assert.match(MOVED.activity.gap(base, raw.largest_gap, (m) => m), /^2\d{3}-\d\d: the categories add up to .*%, against .*% from BEA: a gap of .* pp\. Largest gap in any month since 20\d\d-\d\d: 0\.0\d\d pp\.$/);
+  assert.match(MOVED.activity.gap(base, raw.largest_gap, (m) => m), /^In 2\d{3}-\d\d, the categories sum to .*%, compared with .*% published by BEA, a difference of .* pp\. The largest difference since 20\d\d-\d\d is 0\.0\d\d pp\.$/);
 });
 
 test("consumer spending: a row gives its own m/m in real spending and in prices, and so does the file", () => {
   const m = spending.movedFile().measures.spending;
   const text = moved.readout(m.components[0], MOVED.activity);
-  assert.match(text, /over the prior 12 months\. Its own m\/m: real spending −?\d+\.\d\d%, prices −?\d+\.\d\d%\.$/);
+  assert.match(text, /over the previous 12 months\. Monthly change in the category: real spending −?\d+\.\d\d%, prices −?\d+\.\d\d%\.$/);
   const table = movedComponents(m, true);
   assert.deepEqual(table.columns.slice(-2), ["Real spending, m/m, %", "Prices, m/m, %"]);
   assert.ok(table.rows.every((r) => r.length === table.columns.length));

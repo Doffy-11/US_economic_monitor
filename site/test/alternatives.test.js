@@ -68,7 +68,7 @@ test("the CSV holds the rows in the order shown, at all four rates, with source 
 test("the median and trimmed mean say they cover all of PCE, and the trims are the Dallas Fed's", () => {
   assert.equal(row("median").name, "Median PCE, all items");
   assert.equal(row("trimmed").name, "Trimmed-mean PCE, all items");
-  for (const id of ["median", "trimmed"]) assert.match(row(id).explain, /all PCE( spending)?, food and energy included/);
+  for (const id of ["median", "trimmed"]) assert.match(row(id).explain, /all PCE( spending)?, including food and energy/);
   assert.deepEqual(data.middle, { components: 177, trims: [24, 31] });
 });
 
@@ -106,11 +106,11 @@ test("sorting: by group, by latest release (most recent index first), by a colum
 
 test("a missing value says why", () => {
   const name = (m) => ({ "2025-10": "Oct 2025", "2026-10": "Oct 2026" })[m] ?? m;
-  const unpublished = { cpi: { "2025-10": "Not published" } };
+  const unpublished = { cpi: { "2025-10": "Not available because of X" } };
   const cpi = { family: "cpi" };
-  assert.equal(alt.reason(cpi, "2025-10", "mm", unpublished, name), "Oct 2025 not published");
-  assert.equal(alt.reason(cpi, "2026-10", "yy", unpublished, name), "needs Oct 2025, not published");
-  assert.equal(alt.reason({ family: "pce" }, "2000-01", "yy", unpublished, name, "2008-01"), "before the series starts");
+  assert.equal(alt.reason(cpi, "2025-10", "mm", unpublished, name), "not available because of X");
+  assert.equal(alt.reason(cpi, "2026-10", "yy", unpublished, name), "requires data for Oct 2025, which are not available because of X");
+  assert.equal(alt.reason({ family: "pce" }, "2000-01", "yy", unpublished, name, "2008-01"), "not available before the series starts");
 });
 
 test("the CSV holds the month chosen, the average when shown, and By month's months", () => {
@@ -130,14 +130,14 @@ test("shares, quarterly series and unreleased months say why a value is missing"
   const share = row("pce_ge3");
   assert.equal(share.only, "yy");
   assert.equal(share.rate.mm, null);
-  assert.equal(alt.reason(share, "2026-10", "mm", {}, name), "a share of spending or categories, on y/y only");
+  assert.equal(alt.reason(share, "2026-10", "mm", {}, name), "a share of spending or categories, available at y/y only");
   const gdp = row("gdp_price");
   assert.equal(gdp.frequency, "quarterly");
-  assert.equal(alt.reason(gdp, "2026-09", "mm", {}, name), "quarterly series: no m/m");
-  assert.equal(alt.reason(gdp, "2026-08", "yy", {}, name), "quarterly series: values at quarter ends");
+  assert.equal(alt.reason(gdp, "2026-09", "mm", {}, name), "quarterly series, with no m/m");
+  assert.equal(alt.reason(gdp, "2026-08", "yy", {}, name), "quarterly series, dated to the last month of the quarter");
   assert.equal(alt.reason(row("core"), shift(row("core").as_of, 1), "yy", {}, name), "not yet released");
   // CPI y/y for Oct 2026 needs Oct 2025, never published
-  assert.equal(alt.reason(row("cpi"), "2026-10", "yy", { cpi: { "2025-10": "x" } }, (m) => ({ "2025-10": "Oct 2025" })[m] ?? m), "needs Oct 2025, not published");
+  assert.equal(alt.reason(row("cpi"), "2026-10", "yy", { cpi: { "2025-10": "Not available because of X" } }, (m) => ({ "2025-10": "Oct 2025" })[m] ?? m), "requires data for Oct 2025, which are not available because of X");
   const i = altHistory.months.indexOf("2026-10");
   assert.equal(altHistory.rows.cpi.yy[i], null);
 });
@@ -148,9 +148,9 @@ test("latest release first: the newest month first, the group order kept within 
 });
 
 test("only gaps in the data are listed under the table", () => {
-  assert.equal(alt.structural("a share of spending or categories, on y/y only"), true);
-  assert.equal(alt.structural("quarterly series: no m/m"), true);
-  assert.equal(alt.structural("needs Oct 2025, not published"), false);
+  assert.equal(alt.structural("a share of spending or categories, available at y/y only"), true);
+  assert.equal(alt.structural("quarterly series, with no m/m"), true);
+  assert.equal(alt.structural("requires data for Oct 2025, which are not available because of X"), false);
   assert.match(row("cpi_median").source, /BLS CPI components/);
   assert.match(row("median").source, /BEA PCE components/);
 });
@@ -166,11 +166,11 @@ test("Bank and Treasury rows: as published, with units, credit and retrieval dat
   assert.equal(sce.unit, "level");
   assert.equal(sce.unit_label, "%");
   assert.match(sce.credit, /Survey of Consumer Expectations, © 2013-2026 Federal Reserve Bank of New York \(FRBNY\).*disclaims any responsibility/);
-  assert.equal(alt.reason(sce, sce.as_of, "3m", {}, (m) => m), "a level (%), not a rate: shown in the last column");
+  assert.equal(alt.reason(sce, sce.as_of, "3m", {}, (m) => m), "a level (%), not a rate, shown in the last column");
   assert.ok(alt.structural(alt.reason(sce, sce.as_of, "3m", {}, (m) => m)));
   assert.equal(row("sf_ismi").unit_label, "index");
   assert.equal(row("sf_supply_core").unit_label, "pp");
-  assert.match(row("be5y5y").credit, /Treasury.*our calculation/);
+  assert.match(row("be5y5y").credit, /Treasury.*author’s calculations/);
   for (const r of alt.rows(data).filter((x) => x.credit)) {
     assert.ok(r.retrieved && ["ok", "stale"].includes(r.status) && r.page.startsWith("https://"), r.id);
     assert.doesNotMatch(r.page, /stlouisfed|fred/i, r.id);
@@ -295,7 +295,7 @@ test("an index has no place in a sort by a rate; the Philadelphia Fed survey is 
 });
 
 test("a survey says how often it is published where a month has no value", () => {
-  assert.equal(alt.reason(row("sofie_5y"), "2026-09", "yy", {}, (m) => m), "published yearly: none for this month");
+  assert.equal(alt.reason(row("sofie_5y"), "2026-09", "yy", {}, (m) => m), "published annually, not available for this month");
 });
 
 test("a row can be read on its own: its index is known, no two rows share a name and an index, and no description needs the row above", () => {

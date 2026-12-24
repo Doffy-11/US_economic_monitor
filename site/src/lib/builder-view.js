@@ -52,9 +52,9 @@ export const readyFor = (series) => READY.find(([, , list]) => list.join(".") ==
 
 /** What the numbers of a series that is not a price change are: a level its publisher prints, or one
  * we calculate, such as a breakeven. */
-export const levelName = (entry) => (entry.labels ? entry.labels.val : entry.unit === "share" ? "Share" : entry.own ? "Level, our calculation" : RATES.val);
+export const levelName = (entry) => (entry.labels ? entry.labels.val : entry.unit === "share" ? "Share" : entry.own ? "Level, author’s calculations" : RATES.val);
 /** The same within a sentence: "as published", "at y/y". */
-export const shownAs = (entry, key) => (entry.labels && told({ entry, rate: key }) ? `as “${entry.labels[key]}”` : key !== "val" ? `at ${RATES[key]}` : entry.unit === "share" ? "as a share" : entry.own ? "as a level, our calculation" : "as published");
+export const shownAs = (entry, key) => (entry.labels && told({ entry, rate: key }) ? `as “${entry.labels[key]}”` : key !== "val" ? `at ${RATES[key]}` : entry.unit === "share" ? "as a share" : entry.own ? "as a level, author’s calculations" : "as published");
 
 /** Whether a line's rate is worth naming: always, but for a series with one way to be shown. */
 export const told = (l) => l.rate !== "val" || l.entry.unit === "jobs";
@@ -62,13 +62,13 @@ export const told = (l) => l.rate !== "val" || l.entry.unit === "jobs";
 /** One chart per unit, in this order. Never two units on one axis. Expected inflation has the
  * unit of a rate, but households' and markets' are never drawn together. */
 export const UNITS = {
-  growth: { title: "Percent changes", unit: "Percent a year", suffix: "%" }, // changes of different things together
+  growth: { title: "Percent changes", unit: "Percent", suffix: "%" }, // changes of different things together
   growthmm: { title: "Percent changes, monthly", unit: "Percent, m/m, not annualized", suffix: "%" },
-  pct: { title: "Inflation rates", unit: "Percent a year", suffix: "%" },
+  pct: { title: "Inflation rates", unit: "Percent", suffix: "%" },
   mm: { title: "Monthly changes", unit: "Percent, m/m, not annualized", suffix: "%" },
   idx: { title: "Price indexes", unit: "Index", suffix: "" },
   households: { title: "Households: expected inflation" },
-  cost: { title: "Expected growth in unit costs, not inflation", unit: "Percent a year", suffix: "%" },
+  cost: { title: "Expected growth in unit costs, not inflation", unit: "Percent", suffix: "%" },
   own: { title: "Firms’ own prices paid and received", unit: "Percent over 12 months", suffix: "%" },
   markets: { title: "Bond markets: breakeven inflation" },
   share: { title: "Shares", unit: "Percent of spending or of categories", suffix: "%" },
@@ -77,24 +77,24 @@ export const UNITS = {
   diffusion: { title: "Prices paid and received, index", unit: "Index: percent of firms reporting a rise less percent reporting a fall", suffix: "" },
   // Labor market (docs/METHODS.md)
   jobs: { title: "Changes in jobs", unit: "Thousands of jobs", suffix: " thousand" },
-  jobsyy: { title: "Growth in jobs", unit: "Percent a year", suffix: "%" },
+  jobsyy: { title: "Growth in jobs", unit: "Percent", suffix: "%" },
   joblevel: { title: "Number of jobs", unit: "Thousands of jobs", suffix: " thousand" },
   level: { title: "Labor market rates", unit: "Percent", suffix: "%" },
   hiring: { title: "Diffusion indexes of payroll jobs", unit: "Index, 50 = as many industries add jobs as cut them", suffix: "" },
-  output: { title: "Diffusion indexes of industrial production", unit: "Index, 50 = as many parts of production rise as fall", suffix: "" },
+  output: { title: "Diffusion indexes of industrial production", unit: "Index, 50 = as many series rise as fall", suffix: "" },
   ratio: { title: "Ratios", unit: "Ratio", suffix: "" },
   rule: { title: "Sahm rule", unit: "Percentage points", suffix: " pp" },
   pts: { title: "Changes in rates", unit: "Percentage points", suffix: " pp" },
   ratiochange: { title: "Changes in ratios", unit: "Change in the ratio", suffix: "" },
-  hours: { title: "Hours worked", unit: "Percent a year", suffix: "%" },
+  hours: { title: "Hours worked", unit: "Percent", suffix: "%" },
   // Real activity
-  real: { title: "Real growth", unit: "Percent a year, after inflation", suffix: "%" },
-  realmm: { title: "Real growth, monthly changes", unit: "Percent, m/m, after inflation, not annualized", suffix: "%" },
-  nominal: { title: "Growth, not adjusted for inflation", unit: "Percent a year, not adjusted for inflation", suffix: "%" },
+  real: { title: "Real growth", unit: "Percent, adjusted for inflation", suffix: "%" },
+  realmm: { title: "Real growth, monthly changes", unit: "Percent, m/m, adjusted for inflation, not annualized", suffix: "%" },
+  nominal: { title: "Growth, not adjusted for inflation", unit: "Percent, not adjusted for inflation", suffix: "%" },
   nominalmm: { title: "Growth, not adjusted for inflation, monthly changes", unit: "Percent, m/m, not adjusted for inflation, not annualized", suffix: "%" },
-  homes: { title: "Homes, at a yearly rate", unit: "Thousands of homes, at a yearly rate", suffix: " thousand" },
+  homes: { title: "Homes, annual rate", unit: "Thousands of homes, annual rate", suffix: " thousand" },
   homestock: { title: "Homes under construction", unit: "Thousands of homes, at the end of the month", suffix: " thousand" },
-  homesyy: { title: "Changes in the number of homes", unit: "Percent a year", suffix: "%" },
+  homesyy: { title: "Changes in the number of homes", unit: "Percent", suffix: "%" },
   homesmm: { title: "Changes in the number of homes, monthly", unit: "Percent, m/m, not annualized", suffix: "%" },
   capacity: { title: "Capacity utilization", unit: "Percent of capacity", suffix: "%" },
   plants: { title: "Plant capacity survey", unit: "Percent of plants below full capacity", suffix: "%" },
@@ -293,7 +293,7 @@ export function title(chart) {
   const rates = [...new Set(chart.lines.filter(told).map((l) => l.rateLabel))];
   // names that hold commas are set apart by semicolons
   const what = names.length <= 3 ? (names.length < 2 ? names[0] : names.some((n) => n.includes(",")) ? names.join("; ") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`) : `${titleOf(chart)}, ${names.length} series`;
-  return chart.unit === "idx" || !rates.length ? what : `${what}: ${rates.length < 2 ? rates[0] : `${rates.slice(0, -1).join(", ")} and ${rates.at(-1)}`}`;
+  return chart.unit === "idx" || !rates.length ? what : `${what}${names.length < 2 ? "," : ":"} ${rates.length < 2 ? rates[0] : `${rates.slice(0, -1).join(", ")} and ${rates.at(-1)}`}`;
 }
 
 /** Whether a series has one value a quarter, named by its quarter. */
@@ -301,14 +301,14 @@ export const byQuarter = (entry) => Boolean(entry.quarterly) || Boolean(entry.la
 const rhythm = (lines) => (lines.every((l) => byQuarter(l.entry)) ? "quarterly" : lines.every((l) => l.entry.published) ? "at each source’s own dates" : lines.some((l) => byQuarter(l.entry)) ? "monthly and quarterly" : "monthly");
 
 export function subtitle(chart, s, span) {
-  const unit = chart.unit === "idx" ? `Index, ${s.freq === "q" ? quarterName(quarterOf(s.base)) : month(s.base)} = 100` : `${UNITS[chart.unit].unit}${chart.lines.every((l) => l.rate === "val" && l.entry.own && l.unit !== "share") ? ", our calculation" : ""}`;
+  const unit = chart.unit === "idx" ? `Index, ${s.freq === "q" ? quarterName(quarterOf(s.base)) : month(s.base)} = 100` : `${UNITS[chart.unit].unit}${chart.lines.every((l) => l.rate === "val" && l.entry.own && l.unit !== "share") ? ", author’s calculations" : ""}`;
   return `${unit}, ${s.freq === "q" ? "quarterly" : rhythm(chart.lines)}, ${month(span.from)} to ${month(span.to)}.`;
 }
 
 /** Whether, and where, the 2% line is drawn: on yearly rates, and on m/m at the monthly pace of
  * 2% a year. Shares, indexes, contributions and unit costs have none, nor does a chart of pay and
  * labor costs only, nor one that mixes changes of prices and of other things: the 2% is for inflation. */
-export const reference = (unit, data, lines = []) => (lines.length && lines.every(pay) ? null : unit === "pct" ? { value: data.goal, label: `${data.goal}%` } : unit === "mm" ? { value: data.pace, label: `${data.goal}% a year` } : null);
+export const reference = (unit, data, lines = []) => (lines.length && lines.every(pay) ? null : unit === "pct" ? { value: data.goal, label: `${data.goal}%` } : unit === "mm" ? { value: data.pace, label: `${data.goal}% annual rate` } : null);
 
 /* ---- Sources ---- */
 
@@ -357,7 +357,7 @@ export const unitLabel = (entry, key, freq, base) => {
   const unit = unitOf(entry, key);
   if (unit === "idx") return `index, ${freq === "q" ? quarterName(quarterOf(base)) : month(base)} = 100`;
   if (entry.labels) return [told({ entry, rate: key }) ? rateLabel(entry, key, freq) : "", { jobs: "thousands", joblevel: "thousands", homes: "thousands", homestock: "thousands", ratio: "ratio", rule: "pp", pp: "pp", hiring: "index", output: "index", pts: "", ratiochange: "" }[unit] ?? "%"].filter(Boolean).join(", ");
-  if (key === "val" && entry.own && unit !== "share") return "level, our calculation, %";
+  if (key === "val" && entry.own && unit !== "share") return "level, author’s calculations, %";
   return key === "val" ? { pct: "%", cost: "unit costs, %", own: "own prices, %", diffusion: "index", share: "share, %", pp: "pp", points: "index" }[unit] : `${rateLabel(entry, key, freq)}, %`;
 };
 

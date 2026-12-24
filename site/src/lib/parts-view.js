@@ -13,18 +13,10 @@ export const ours = (s) => s.split === "headline" || s.split === "goods";
 export const INDEXES = { pce: "PCE", cpi: "CPI" };
 export const SCOPES = { core: "Core", headline: "Headline" };
 export const RATES = { yy: short("yy"), "3m": short("ann3") };
-export const SHOWS = { contribution: "Contributions", rate: "Each part's own rate" };
+export const SHOWS = { contribution: "Contributions", rate: "Component inflation rates" };
 export const DEFAULTS = { split: "headline", index: "pce", scope: "core", what: "contribution", rate: "yy" };
 /** The settings each split has. The others stay at their defaults. The index is the page's. */
 export const HAS = { headline: ["rate"], goods: ["what", "rate"], supply: ["scope"], cyclical: ["what"] };
-/** What a split does not offer, in one line. */
-export const LIMITS = {
-  headline: "This split is of headline inflation, and shows contributions only.",
-  goods: "This split is of core inflation, not headline.",
-  supply: "This split shows y/y contributions only.",
-  cyclical: "This split is of core PCE only, not headline, and is shown at y/y only.",
-};
-
 /** Settings that a split has no use for go back to their defaults. */
 export const settle = (s) => ({ ...s, ...Object.fromEntries(Object.keys(DEFAULTS).filter((k) => !["split", "index"].includes(k) && !HAS[s.split].includes(k)).map((k) => [k, DEFAULTS[k]])) });
 
@@ -86,8 +78,8 @@ export const builder = (s) => (s.split === "headline" ? PART_IDS.map((p) => [`${
   : s.split === "cyclical" && s.what === "rate" ? [["core", "yy"], ...bankIds(s).map((id) => [id, "yy"])] : bankIds(s).map((id) => [id, "val"]));
 
 export const SOURCE = {
-  pce: "U.S. Bureau of Economic Analysis; contributions are our calculation",
-  cpi: "U.S. Bureau of Labor Statistics; contributions, and core services excluding shelter, are our calculation",
+  pce: "U.S. Bureau of Economic Analysis; author’s calculations",
+  cpi: "U.S. Bureau of Labor Statistics; author’s calculations",
 };
 
 /** [{month, whole, values, gap}], oldest first. `file`: core_parts.json's `series` and `headline`, or the Bank's
@@ -103,12 +95,10 @@ export function rows(file, s) {
 }
 
 export function title(s) {
-  const what = `${whole(s)}, ${RATES[s.rate]}`;
-  if (s.what === "rate") return `${what}: ${scopeWord(s)} and each part's own rate`;
-  if (s.split === "headline") return `${what}: what food and energy, core goods, ${s.index === "cpi" ? "shelter" : "housing"} and other core services add`;
-  if (s.split === "supply") return `${what}: supply-driven, demand-driven and ambiguous contributions`;
-  if (s.split === "cyclical") return `${what}: cyclical and acyclical contributions`;
-  return `${what}: what goods, ${s.index === "cpi" ? "shelter" : "housing"} and other services add`;
+  const what = inText(s);
+  if (s.what === "rate") return `${s.split === "cyclical" ? "Cyclical and acyclical core PCE inflation" : `${whole(s)} inflation and its components`}, ${RATES[s.rate]}`;
+  const lead = { supply: "Supply- and demand-driven contributions", cyclical: "Cyclical and acyclical contributions" }[s.split] ?? "Contributions";
+  return `${lead} to ${what} inflation, ${RATES[s.rate]}`;
 }
 
 const count = (s) => ({ headline: "four", cyclical: "two" }[s.split] ?? "three");
@@ -120,42 +110,47 @@ export function gapText(shown, s) {
   const last = known.at(-1);
   const most = known.reduce((a, b) => (Math.abs(b.gap) > Math.abs(a.gap) ? b : a));
   const sum = last.values.reduce((a, b) => a + b, 0);
-  return `${month(last.month)}: the ${count(s)} parts add up to ${rate(sum, 2)}, against ${rate(last.whole, 2)}% published for ${inText(s)}: a gap of ${signed(last.gap, 2)} pp. Largest gap in the months shown: ${signed(most.gap, 2)} pp (${month(most.month)}).`;
+  return `In ${month(last.month)}, the ${count(s)} components sum to ${rate(sum, 2)}, compared with a published rate of ${rate(last.whole, 2)}% for ${inText(s)}, a difference of ${signed(last.gap, 2)} pp. The largest difference in the period shown is ${signed(most.gap, 2)} pp (${month(most.month)}).`;
 }
 /** Where the published rate starts later than the parts shown. */
 export function startText(shown, all, s) {
   const start = all.find((r) => r.whole !== null)?.month;
-  return start && shown.some((r) => r.whole === null && r.month < start) ? `The line of ${inText(s)} starts in ${month(start)}, the first month in this site's data.` : "";
+  return start && shown.some((r) => r.whole === null && r.month < start) ? `Data for ${inText(s)} start in ${month(start)}.` : "";
 }
 
 /** Where the Bank's parts end before the published rate: the chart stops with its bars. */
 export function endText(all, s, published) {
   const last = all.at(-1)?.month;
-  return !ours(s) && last < published ? `The San Francisco Fed's series end in ${month(last)}; BEA has published ${inText(s)} to ${month(published)}.` : "";
+  return !ours(s) && last < published ? `The San Francisco Fed’s series end in ${month(last)}, while ${inText(s)} is available to ${month(published)}.` : "";
 }
 
 /** The largest gap, in any month, between a split's parts and the published rate, rounded up to
  * a tenth of a percentage point: "0.1". */
 export const largestGap = (file, views) => (Math.ceil(Math.max(...views.flatMap((s) => rows(file, s).map((r) => Math.abs(r.gap ?? 0)))) * 10) / 10).toFixed(1);
 
-export const howto = (s) => (s.what === "rate"
-  ? `Each line is the price change of one part on its own, whatever its size. The dark line is ${scopeWord(s)}.`
-  : `Each bar is one month. Its ${count(s)} pieces are what each part adds to ${scopeWord(s)} inflation; pieces below zero lower it. The dark line is the published ${scopeWord(s)} rate.`);
-/** What counts as food in each index, where food has a part of its own. */
-export const FOOD = {
-  pce: "In PCE, food is food and drink bought to have at home; restaurant meals are in core services.",
-  cpi: "In the CPI, food includes restaurant meals. In PCE they are in core services.",
+const FOOD = {
+  pce: " Food refers to food purchased for consumption at home; restaurant meals are part of core services.",
+  cpi: " Food includes restaurant meals, which are part of core services in the PCE index.",
 };
+const SUMS = {
+  pce: () => "the PCE index is chain-weighted",
+  cpi: (s) => (s.rate === "3m" ? "the components are seasonally adjusted separately" : "the published weights and indexes are rounded"),
+};
+const BANK = "The Federal Reserve Bank of San Francisco assigns categories to the groups with a statistical model.";
+const CPI_GAP = " Data for October 2025 are not available because of the federal government shutdown.";
+/** The note under the chart: what a reader needs to understand it. */
+export const note = (s) => (!ours(s) ? `${s.what === "rate" ? "" : "Contributions are in percentage points. "}${BANK}`
+  : `${s.what === "rate" ? "Rates are those of each component, whatever its share of spending." : `Contributions are in percentage points and may not sum exactly to ${scopeWord(s)} inflation because ${SUMS[s.index](s)}.`}${s.split === "headline" ? FOOD[s.index] : ""}${s.index === "cpi" ? CPI_GAP : ""}`);
 
 /** One plain sentence each, after the Bank's description of its methods. */
 export const WORDS = {
   supply: [
-    ["Supply-driven", "categories whose price and quantity moved in opposite directions that month, compared with what was expected, such as a higher price with less bought."],
-    ["Demand-driven", "categories whose price and quantity moved in the same direction, such as a higher price with more bought."],
-    ["Ambiguous", "categories where the price or the quantity moved too little from what was expected to tell the two apart."],
+    ["Supply-driven", "categories whose price and quantity moved unexpectedly in opposite directions in the month, such as a higher price and a lower quantity."],
+    ["Demand-driven", "categories whose price and quantity moved unexpectedly in the same direction, such as a higher price and a higher quantity."],
+    ["Ambiguous", "categories whose price or quantity moved too close to what was expected to be classified."],
   ],
   cyclical: [
-    ["Cyclical", "the core PCE categories whose prices have moved with the state of the job market."],
-    ["Acyclical", "all the other core PCE categories."],
+    ["Cyclical", "core PCE categories whose prices have historically moved with labor market conditions."],
+    ["Acyclical", "all other core PCE categories."],
   ],
 };

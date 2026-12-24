@@ -59,7 +59,7 @@ if (state.versus === "custom" && state.vfrom >= state.vto) {
   const [a, b] = [state.vfrom, state.vto];
   const fixed_ = a > b ? { from: b, to: a } : view.orderDates(data.all_months, a, b, "vto");
   [state.vfrom, state.vto] = [fixed_.from, fixed_.to];
-  said = a > b ? "This link had From after To: the two dates are swapped." : `This link had ${month(a)} twice: From is now ${month(state.vfrom)}.`;
+  said = a > b ? "The two dates in this link were in reverse order and have been swapped." : `The two dates in this link were the same. The first is now ${month(state.vfrom)}.`;
 }
 let open = view.defaultOpen(idx, state.from);
 // the rows the reader opened or closed are part of the link
@@ -198,10 +198,10 @@ function drawDashes() {
   const box = byId("breakdown-dashes");
   box.hidden = !dashes.size;
   const most = 6;
-  box.replaceChildren(...(dashes.size ? [el("b", { text: "Why some numbers are a dash (–):" }), el("ul", {}, ...[...dashes].map(([reason, names]) => {
+  box.replaceChildren(...(dashes.size ? [el("b", { text: "Values not shown:" }), el("ul", {}, ...[...dashes].map(([reason, names]) => {
     const all = [...names];
     // a reason that holds for every row needs no list of names
-    const who = /all-items index/.test(reason) ? "All or most items" : `${all.slice(0, most).join("; ")}${all.length > most ? `; and ${all.length - most} more` : ""}`;
+    const who = /government shutdown/.test(reason) ? "All or most items" : `${all.slice(0, most).join("; ")}${all.length > most ? `; and ${all.length - most} more` : ""}`;
     return el("li", { text: `${who}: ${reason}.` });
   }))] : []));
 }
@@ -296,11 +296,7 @@ function draw() {
   byId("breakdown-summary").hidden = !change;
   byId("breakdown-summary").textContent = !change ? "" : own ? own.changeLine(idx.byId.get(ix.root), dates) : view.changeLine(idx, state, dates);
   byId("breakdown-change-note").hidden = !change;
-  byId("breakdown-title").textContent = own ? own.title(view.startName(idx, state.from), state) : change
-    ? `${view.startName(idx, state.from)}: change in contributions to ${view.RATES[state.rate]}`
-    : months
-    ? `${view.startName(idx, state.from)}: ${view.RATES[state.rate]} by month`
-    : `${view.startName(idx, state.from)}: ${view.RATES[state.rate]}, ${ix.shareOf} and ${view.BARS[state.bar].toLowerCase()}`;
+  byId("breakdown-title").textContent = own ? own.title(view.startName(idx, state.from), state) : view.title(idx, state);
   byId("breakdown-subtitle").textContent = own ? own.subtitle(state, dates, period) : `Percent${months ? "" : `; contributions in percentage points of ${ix.label}`}. ${state.layout === "ranked" ? "Lowest-level categories, ranked. " : ""}${change ? `${month(dates.from)} to ${month(dates.to)}` : months ? `${month(period[0])} to ${month(period.at(-1))}` : month(state.month)}.`;
   head(months);
   byId("breakdown-table").classList.toggle("months", months);
@@ -466,7 +462,7 @@ function drawPanel() {
   const official = view.official(row);
   byId("detail-bea").hidden = !official || official === row.name;
   byId("detail-bea").textContent = `${ix.agency} name: ${official}`;
-  byId("detail-origin").textContent = row.rest ? "Our calculation" : `Published by the U.S. Bureau of ${ix.agency === "BEA" ? "Economic Analysis" : "Labor Statistics"}`;
+  byId("detail-origin").textContent = row.rest ? "Author’s calculations" : `Published by the U.S. Bureau of ${ix.agency === "BEA" ? "Economic Analysis" : "Labor Statistics"}`;
   // the breadcrumb: each level above the row is a button that opens that level's panel
   const above = view.trailIds(idx, row.id).slice(0, -1);
   byId("detail-trail").replaceChildren(...(above.length ? above.flatMap((t, i) => {
@@ -499,7 +495,7 @@ function drawPanel() {
   // parts, by the table's bar setting
   const parts = (own ?? view).parts(idx, row.id, state);
   byId("detail-parts-block").hidden = !parts.length;
-  byId("detail-parts-title").textContent = own ? own.partsTitle(state) : `Largest parts, ${state.view === "change" ? "change in contribution" : view.BARS[state.bar].toLowerCase()} (${view.RATES[state.rate]})`;
+  byId("detail-parts-title").textContent = own ? own.partsTitle(state) : `Largest components, ${state.view === "change" ? "change in contribution" : view.BARS[state.bar].toLowerCase()} (${view.RATES[state.rate]})`;
   byId("detail-parts").replaceChildren(...parts.map((p) => {
     const button = el("button", { type: "button", class: "pick", text: p.name });
     button.addEventListener("click", () => choose(p.id, true));
@@ -510,7 +506,7 @@ function drawPanel() {
     ? `BLS item ${row.id}: ${row.adjusted ? `CUSR0000${row.id} (m/m, 3m, 6m) and CUUR0000${row.id} (y/y)` : `CUUR0000${row.id}, not seasonally adjusted`}.`
     : row.line
     ? `BEA Table ${data.tables.prices}, line ${row.line}; spending from Table ${data.tables.spending}.`
-    : "Our calculation: core services (Table 2.4.4U, line 376) without housing (line 153), by spending share.";
+    : "Author’s calculations: core services (Table 2.4.4U, line 376) excluding housing (line 153), by spending share.";
   const waiting = [needHistory(row.id), other ? needHistory(other.id) : null].filter(Boolean);
   if (waiting.length) {
     showLoading(byId("detail-chart"), "the history");
@@ -546,7 +542,7 @@ byId("detail-figure")?.addEventListener("change", (e) => {
 
 /* ---- Settings ---- */
 
-/** "How to read this" is about what is on show: the bars, the colored months or the two dates. */
+/** The note is about what is on show: the bars, the colored months or the two dates. */
 function howto() {
   for (const p of document.querySelectorAll("#breakdown .howto")) p.hidden = p.dataset.view !== state.view;
 }
@@ -618,7 +614,7 @@ byId("breakdown-copy").addEventListener("click", async (e) => {
     await navigator.clipboard.writeText(location.href);
     e.target.textContent = "Link copied";
   } catch {
-    e.target.textContent = "Copy failed: use the address bar";
+    e.target.textContent = "Copy failed. Use the address bar";
   }
   setTimeout(() => (e.target.textContent = "Copy link"), 2000);
 });

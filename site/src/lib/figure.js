@@ -58,7 +58,7 @@ export function leftMargin([low, high], tickFormat, ticks = 5) {
 
 /**
  * Months an agency never published, inside the chart: a dotted line at the month and a short
- * label at the top, "Oct 2025 not published". `months` is {"2025-10": reason} (release.json);
+ * label at the top, "Oct 2025 not available". `months` is {"2025-10": reason} (release.json);
  * `inside(key)` says whether a month is in the chart; `x(key)` gives its position. Several labels are
  * one under the other. `dates`: the ends of a time axis, where a label turns inward. `whose(key)`: the
  * series concerned, when they are only some of those on the chart; "" when all are.
@@ -70,7 +70,7 @@ export function unpublished(months, inside, x, name, dates = null, whose = () =>
   const nth = (k) => Number(k.slice(0, 4)) * 12 + Number(k.slice(5, 7));
   const next = (a, b) => nth(b) === nth(a) + (name(a)[0] === "Q" && name(b)[0] === "Q" ? 3 : 1); // quarters in a row, too
   const runs = keys.sort().reduce((out, k) => (out.length && next(out.at(-1).at(-1), k) && whose(k) === whose(out.at(-1)[0]) ? out.at(-1).push(k) : out.push([k]), out), []);
-  const words = (r) => (whose(r[0]) ? `${whose(r[0])}: ` : "") + (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))}: no value` : `${name(r[0])} not published`);
+  const words = (r) => (whose(r[0]) ? `${whose(r[0])}: ` : "") + (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))} not available` : `${name(r[0])} not available`);
   const LETTERS_A_LINE = 30; // on a phone a long label takes two lines or more
   const above = (i) => runs.slice(0, i).reduce((n, r) => n + (narrow ? Math.ceil(words(r).length / LETTERS_A_LINE) : 1), 0);
   return [

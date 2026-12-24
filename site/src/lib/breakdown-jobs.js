@@ -17,7 +17,7 @@ export const JOBS = { label: "total nonfarm", root: "00000000", core: "00000000"
  * and the files, so that the table fits beside the open panel. */
 export const COLUMNS = [
   ["lv", "Jobs", "Payroll jobs, thousands", true],
-  ["d1", "1m change", "Change from the month before, thousands", false], ["d3", "3m avg", "Average change per month over 3 months, thousands", true],
+  ["d1", "1m change", "Change from the previous month, thousands", false], ["d3", "3m avg", "Average change per month over 3 months, thousands", true],
   ["d12", "12m avg", "Average change per month over 12 months, thousands", true], ["yy", "y/y, %", "Change from a year earlier, percent", false],
 ];
 const NAMES = { lv: "Jobs", share: "Share of all jobs", d1: "1m change", d3: "3m avg", d12: "12m avg", yy: "y/y", cy: "Contribution to y/y" };
@@ -81,11 +81,11 @@ export function why(data, row, k, m) {
 
 /* ---- Words ---- */
 
-export const title = (name, s) => (s.view === "change" ? `${name}: change in jobs by industry` : s.view === "months" ? `${name}: ${RATES[s.rate]} by month` : `${name}: jobs by industry`);
+export const title = (name, s) => `${s.view === "change" ? "Change in payroll employment by industry" : "Payroll employment by industry"}${name === JOBS.all ? "" : `: ${name[0].toLowerCase()}${name.slice(1)}`}${s.view === "months" ? `, ${RATES[s.rate]}` : ""}`;
 export function subtitle(s, dates, period) {
   if (s.view === "change") return `Thousands of jobs, ${month(dates.from)} to ${month(dates.to)}.`;
   if (s.view === "months") return `${s.rate === "yy" ? "Percent" : `Thousands of jobs${s.rate === "d1" ? "" : ", average change per month"}`}, ${month(period[0])} to ${month(period.at(-1))}.`;
-  return `Jobs and changes in thousands; averages are per month. ${month(s.month)}.`;
+  return `Thousands of jobs; average changes are per month. ${month(s.month)}.`;
 }
 export const changeLine = (root, { from, to }) => `Total nonfarm: ${text(root, "lv", root.was.lv)} jobs in ${month(from)}, ${text(root, "lv", root.now.lv)} in ${month(to)}.`;
 /** The parts of the rows open in the table against the row: rounding only. */
@@ -96,8 +96,8 @@ export function gapText(idx, s, shown) {
     .filter(({ row, kids }) => value(row) !== null && !kids.includes(null)).map(({ row, kids }) => ({ name: row.name, gap: kids.reduce((a, b) => a + b, 0) - value(row) }));
   const rest = shown.filter((r) => r.row.rest).map((r) => r.row.name);
   const most = [...gaps].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0];
-  return [most ? `The parts of each open row add up to it within ${rate(Math.max(0.1, Math.abs(most.gap)), 1)} thousand jobs, as BLS rounds each number.` : "",
-    rest.length ? `${list(rest)}: our calculation, the industry above less the parts BLS publishes.` : ""].filter(Boolean).join(" ");
+  return [most ? `The components of each industry shown sum to its total within ${rate(Math.max(0.1, Math.abs(most.gap)), 1)} thousand jobs, because BLS rounds each number.` : "",
+    rest.length ? `${list(rest)}: author’s calculations, the industry total less the components BLS publishes.` : ""].filter(Boolean).join(" ");
 }
 
 /* ---- The panel ---- */
@@ -108,9 +108,9 @@ export function facts(data, row, s, dates) {
     ["Change in jobs", row.diff.lv === null ? "–" : `${count(row.diff.lv, row.digits, true)} thousand`, ""], ["Change in percent", row.diff.pct === null ? "–" : `${rate(row.diff.pct, 1)}%`, ""]];
   return KEYS.map((k) => [NAMES[k], text(row, k, row.now[k]), row.now[k] === null ? why(data, row, k, s.month) : ""]);
 }
-export const source = (row) => (row.rest ? "Our calculation: the industry above less the parts BLS publishes." : `BLS series ${row.series}, seasonally adjusted.`);
+export const source = (row) => (row.rest ? "Author’s calculations: the industry total less the components BLS publishes." : `BLS series ${row.series}, seasonally adjusted.`);
 export const partValue = (p, s) => (s.view === "change" ? (p.diff.lv === null ? "–" : `${count(p.diff.lv, p.digits, true)} thousand`) : text(p, "d1", p.now.d1));
-export const partsTitle = (s) => `Largest parts, ${s.view === "change" ? "change in jobs" : "1m change"}`;
+export const partsTitle = (s) => `Largest components, ${s.view === "change" ? "change in jobs" : "1m change"}`;
 export function parts(idx, id, s, most = 6) {
   const size = (r) => Math.abs((s.view === "change" ? r.diff.lv : r.now.d1) ?? 0);
   return (idx.kids.get(id) ?? []).map((k) => idx.byId.get(k)).sort((a, b) => size(b) - size(a)).slice(0, most);
@@ -118,7 +118,7 @@ export function parts(idx, id, s, most = 6) {
 /** What the panel draws: one figure over the months shown, beside another industry's y/y when asked. */
 export function panel(row, history, s, { from, to }, other = null, otherHistory = null) {
   const pick = (h) => history.months.map((m, i) => ({ month: m, value: h[s.figure][i] })).filter((p) => p.month >= from && p.month <= to && p.value !== null);
-  return { title: `${row.name}: ${FIGURES[s.figure]}`, label: FIGURES[s.figure], kind: s.figure === "d1" ? "columns" : "line", unit: UNITS[s.figure], level: s.figure === "lv" || s.figure === "share",
+  return { title: `${row.name}, ${FIGURES[s.figure]}`, label: FIGURES[s.figure], kind: s.figure === "d1" ? "columns" : "line", unit: UNITS[s.figure], level: s.figure === "lv" || s.figure === "share",
     write: (v) => number(row, s.figure, v), reference: null, referenceLabel: "", from, points: pick(history), compare: other && otherHistory ? { name: other.name, points: pick(otherHistory) } : null };
 }
 /** How Build a chart shows the same figure. */
@@ -126,7 +126,7 @@ export const chartRate = (k) => ({ lv: "lvl", d3: "a3", d12: "a12" })[k] ?? "val
 
 /* ---- "Download this view" ---- */
 
-const sourceOf = (r) => (r.rest ? "Our calculation: the industry above less its published parts" : `U.S. Bureau of Labor Statistics, series ${r.series}`);
+const sourceOf = (r) => (r.rest ? "Author’s calculations: the industry total less its published components" : `U.S. Bureau of Labor Statistics, series ${r.series}`);
 const code = (r) => (r.rest ? "" : r.id);
 const name = (...parts_) => ["jobs-by-industry", ...parts_].join("-");
 export function table(data, shown, s, { dates, period, values }) {

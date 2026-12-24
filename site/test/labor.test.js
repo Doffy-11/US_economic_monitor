@@ -70,8 +70,8 @@ test("changes agree with the levels, and no value uses October 2025's household 
     });
   }
   const u = rows.find((r) => r.id === "unemployment_unemployment_rate_u_3");
-  assert.match(reason(u, "2025-10", "lv"), /^Oct 2025: no household survey/);
-  for (const [m, k] of [["2025-11", "d1"], ["2026-01", "d3"], ["2026-10", "d12"]]) assert.match(reason(u, m, k), /^needs Oct 2025/);
+  assert.match(reason(u, "2025-10", "lv"), /^not available because of the federal government shutdown/);
+  for (const [m, k] of [["2025-11", "d1"], ["2026-01", "d3"], ["2026-10", "d12"]]) assert.match(reason(u, m, k), /^requires data for Oct 2025/);
 });
 
 test("the Sahm rule: a missing month empties three averages, and the rule skips them", () => {
@@ -109,7 +109,7 @@ test("each group has one unit, its own headings and is sorted alone", () => {
     assert.equal(HEADS[g.heads].columns.length, 4, "columns line up");
   }
   const jobs = rows.find((r) => r.id === "jobs_total_nonfarm");
-  assert.equal(figureOf(jobs, "main"), "added in the month, thousands");
+  assert.equal(figureOf(jobs, "main"), "change in 1 month, thousands");
   assert.equal(fileName(rows.find((r) => r.id === "unemployment_u_6"), "d12"), "change in 12 months, points");
   assert.equal(fileName(rows.find((r) => r.id === "eci_benefits_private_industry"), "d3"), "q/q ann., percent");
   const open = alt.everythingOpen(file);

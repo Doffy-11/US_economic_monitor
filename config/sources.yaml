@@ -57,7 +57,7 @@ licences:
     terms: "Works of the US government, in the public domain (17 U.S.C. 105); the site policy page states no other data terms."
     url: https://home.treasury.gov/subfooter/site-policies-and-notices
     checked: 2026-12-22
-    attribution: "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; breakeven inflation is our calculation"
+    attribution: "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; author’s calculations"
 
   census:
     status: confirmed
@@ -295,7 +295,7 @@ sources:
 # Months that were never published. Any change that needs one is reported as a gap.
 known_gaps:
   cpi:
-    2025-10: "Not published: 2025 lapse in appropriations"
+    2025-10: "Not available because of the federal government shutdown"
   pce: {}
 
 # Single items BLS did not publish in a month when the total was published. Our median and
@@ -1822,4 +1822,4 @@ external:
   - {id: frb_cie, publisher: "Federal Reserve Board, Index of Common Inflation Expectations", licence: federal_reserve_board, url: "https://www.federalreserve.gov/econres/notes/feds-notes/FEDS-Note-2873-cie-data.csv", format: csv, page: "https://www.federalreserve.gov/econres/notes/feds-notes/research-data-series-index-of-common-inflation-expectations-20210305.htm"}
   - {id: frb_dkw, publisher: "Federal Reserve Board, TIPS model (D'Amico, Kim and Wei)", licence: federal_reserve_board, url: "https://www.federalreserve.gov/econres/notes/feds-notes/DKW_updates.csv", format: csv, page: "https://www.federalreserve.gov/econres/notes/feds-notes/tips-from-tips-update-and-discussions-20190521.html"}
   # one file per year and curve; past years are downloaded again once a year
-  - {id: treasury_yields, publisher: "U.S. Department of the Treasury; breakevens are our calculation", licence: treasury, url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?type={type}&field_tdr_date_value={year}&page&_format=csv", format: treasury, first_year: 2007, page: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates"}
+  - {id: treasury_yields, publisher: "U.S. Department of the Treasury; author’s calculations", licence: treasury, url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?type={type}&field_tdr_date_value={year}&page&_format=csv", format: treasury, first_year: 2007, page: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve"}

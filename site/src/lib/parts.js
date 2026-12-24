@@ -39,9 +39,8 @@ function draw(span) {
     if (k !== "split") byId("parts-settings").querySelector(`[data-setting="${k}"]`).hidden = !view.HAS[state.split].includes(k);
   }
   sync([`${month(span.from)} to ${month(span.to)}`]);
-  byId("parts-limit").textContent = view.LIMITS[state.split];
   for (const node of document.querySelectorAll("#parts [data-for]")) node.hidden = !node.dataset.for.split(" ").includes(state.split);
-  byId("parts-howto").textContent = view.howto(state);
+  byId("parts-note").textContent = view.note(state);
   byId("parts-builder").href = `${page.base}chart-builder/?chart-series=${view.builder(state).map((x) => x.join("*")).join(".")}&chart-range=${span.id}`;
   byId("parts-other").href = `${page.other}?${new URLSearchParams(["split", "what", "rate"].filter((k) => state[k] !== view.DEFAULTS[k]).map((k) => [`parts-${k}`, state[k]]).concat(span.id === DEFAULT_RANGE ? [] : [["parts-range", span.id]]))}`.replace(/\?$/, "");
   const file = document.querySelector('[data-csv-view="parts-chart"]');
@@ -62,16 +61,18 @@ function draw(span) {
   const source = ours ? view.SOURCE[state.index] : `${page.credit[state.split]}; ${view.inText(state)}: U.S. Bureau of Economic Analysis`;
   const file_ = ours ? `${view.scopeWord(state)}-parts-${state.index}-${state.rate}-${state.what}` : state.split === "supply" ? `supply-demand-${state.scope}` : `cyclical-core-pce-${state.what}`;
   show("parts-chart", {
-    kind: own ? "lines" : "stack", title: view.title(state), unit: own ? `Percent, ${label}` : `Percentage points of ${view.inText(state)}; ${view.inText(state)} in percent, ${label}`,
+    kind: own ? "lines" : "stack", title: view.title(state), unit: own ? `Percent, ${label}` : `Percentage points; ${view.inText(state)} in percent, ${label}`,
     names: own ? [whole, ...names] : names, short: own ? [whole, ...view.shortNames(state)] : null, looks: LOOKS, colors: view.colors(state),
     rows: shown.map((r) => ({ month: r.month, values: own ? [r.whole, ...r.values] : r.values, line: own ? undefined : r.whole, gap: r.gap })),
     line: own ? null : line, digits: own ? 1 : 2, signedValues: !own, suffix: own ? "%" : " pp", gaps: ours ? page.unpublished[state.index] : {},
-    extra: own || !line ? null : { name: `Sum of the parts minus ${view.scopeWord(state)}`, of: (r) => r.gap },
+    extra: own || !line ? null : { name: `Sum of the components minus ${view.scopeWord(state)}`, of: (r) => r.gap },
     csv: { name: `${file_}-${span.from}-to-${span.to}`, unit: own ? `${label}, %` : `contribution to ${label}, pp`, source },
   });
-  const note = [view.gapText(shown, state), view.startText(shown, all, state), view.endText(all, state, page.published)].filter(Boolean).join(" ");
-  byId("parts-gap").hidden = !note;
-  byId("parts-gap").textContent = note;
+  byId("parts-note").textContent = [view.note(state), view.startText(shown, all, state), view.endText(all, state, page.published)].filter(Boolean).join(" ");
+  // how closely the components sum to the published rate: in Method
+  const gap = view.gapText(shown, state);
+  byId("parts-gap").hidden = !gap;
+  byId("parts-gap").textContent = gap;
 }
 
 const sync = toolbar("parts-settings", state, () => {

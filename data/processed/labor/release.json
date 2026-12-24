@@ -110,21 +110,21 @@
   },
   "unpublished": {
     "household": {
-      "2025-10": "no household survey: 2025 lapse in appropriations"
+      "2025-10": "not available because of the federal government shutdown"
     },
     "flows": {
-      "2025-10": "no household survey: 2025 lapse in appropriations",
-      "2025-11": "needs the October 2025 household survey"
+      "2025-10": "not available because of the federal government shutdown",
+      "2025-11": "requires data for Oct 2025, which are not available because of the federal government shutdown"
     },
     "wgt": {
-      "2025-10": "no household survey: 2025 lapse in appropriations",
-      "2026-10": "compares with October 2025, when there was no household survey"
+      "2025-10": "not available because of the federal government shutdown",
+      "2026-10": "requires data for Oct 2025, which are not available because of the federal government shutdown"
     },
     "weekly": {
-      "2025-12": "not produced: no household survey in October 2025"
+      "2025-12": "not available because of the federal government shutdown"
     },
     "cpi": {
-      "2025-10": "no CPI: 2025 lapse in appropriations"
+      "2025-10": "not available because of the federal government shutdown"
     }
   }
 }

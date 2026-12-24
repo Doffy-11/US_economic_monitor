@@ -56,13 +56,13 @@ test("counted equally applies to shares only; titles, notes and the CSV follow t
   // with Contribution chosen, "Counted equally" is turned off: contributions are by spending
   assert.deepEqual(breadth.settings({ view: "above", weight: "equal", show: "contribution" }), { view: "above", weight: "spending", show: "contribution" });
   assert.deepEqual(breadth.settings({ view: "above", weight: "equal", show: "share" }), { view: "above", weight: "equal", show: "share" });
-  assert.equal(breadth.EQUAL_OFF, "Counted equally applies to shares only.");
+  assert.equal(breadth.EQUAL_OFF, "Contributions are always weighted by spending.");
   assert.equal(breadth.VIEWS.above, "Categories at or above thresholds");
   const s = { weight: "spending", show: "contribution" };
-  assert.equal(breadth.viewTitle(m, "above", T, null, s), "Core PCE: contribution to y/y of categories with y/y at or above 3%, 5% and 7%");
-  assert.match(breadth.viewTitle(m, "above", T, null, { weight: "equal", show: "share" }), /^Core PCE: share of categories with y\/y inflation at or above/);
-  assert.match(breadth.viewNote("above", { weight: "equal", show: "share" }), /Counted equally/);
-  assert.match(breadth.viewNote("above", s), /always weighted by spending/);
+  assert.equal(breadth.viewTitle(m, "above", T, null, s), "Contribution to core PCE inflation of categories with inflation at or above 3%, 5% and 7%, y/y");
+  assert.match(breadth.viewTitle(m, "above", T, null, { weight: "equal", show: "share" }), /^Share of core PCE categories with inflation at or above/);
+  assert.match(breadth.viewNote("above", { weight: "equal", show: "share" }), /counted equally/);
+  assert.match(breadth.viewNote("above", s), /contributions of all categories sum to/);
   const span = { id: "all", from: "2000-01", to: "9999-12" };
   const t = breadthAbove(m, T, span, null, { weight: "equal", show: "contribution" });
   assert.equal(t.name, "breadth-contribution-pce-core-all");

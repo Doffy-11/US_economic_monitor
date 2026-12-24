@@ -6,6 +6,23 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**Text reads like a Federal Reserve publication** · 24 Dec 2026
+Full sentences about the economy and the data, standard terms, short chart titles, and the author's own introductions (`docs/DESIGN.md`, Numbers and words). Why: asked for
+by the owner. Replaced texts about the page, and intros of at most about 35 words.
+
+**One "Note:" under a chart, then "Source:"** · 24 Dec 2026
+Checks, such as the difference between the sum of the components and the total, are in Method. Why: asked for by the owner. Replaced "How to read this" and separate notes
+under the charts.
+
+**Text has no width limit** · 24 Dec 2026
+It runs as wide as the box or table beside it. Why: asked for by the owner. Replaced a limit of 70 characters.
+
+**Three small charts on the home page** · 24 Dec 2026
+Core PCE, the unemployment rate and real GDP, without settings; each opens its monitor. Why: asked for by the owner.
+
+**The page's title is the main heading in the code** · 24 Dec 2026
+`h1`, with the headings below it in order. Nothing changes on screen. Why: asked for by the owner. Replaced titles marked `h2`.
+
 **The three Overviews have one order and do not repeat the menu** · 23 Dec 2026
 Intro, latest rates or figures, main chart, what moved, what is tracked beside the next six releases. Inflation's is called "Inflation overview". Why: asked for by
 the owner. Replaced lists of pages and tools on the Overviews, and Inflation's own order.

@@ -123,7 +123,7 @@ function headRow(line, toggle) {
     const [k, long, short] = c;
     const id = `${line.id}.${k}`;
     const full = mixed.headOf(heads, [k, long]);
-    const word = state.month === "latest" ? full : full.replace("this month", "in the month");
+    const word = full;
     const b = el("button", { type: "button", class: "sort", value: id, text: short, ...(short !== long ? { title: word, "aria-label": `${short}: ${word}` } : {}) });
     b.addEventListener("click", () => {
       state.sort = state.sort === id ? "groups" : id;
@@ -219,7 +219,7 @@ function draw() {
     if (status) {
       // a small letter beside the value, in the space between the columns: the numbers stay in line
       td.append(el("span", { class: "mark", title: status, "aria-hidden": "true", text: status[0] }), el("span", { class: "visually-hidden", text: ` ${status}` }));
-      marks.set(status, status === "to date" ? `the average of the days${r.through ? ` through ${day(r.through)}` : " so far"}, as the month is not over` : "the publisher will revise it");
+      marks.set(status, status === "to date" ? `the average ${r.through ? `through ${day(r.through)}` : "of the month to date"}` : "subject to revision by the publisher");
     }
     return td;
   };
@@ -264,10 +264,10 @@ function draw() {
     const pick = el("button", { type: "button", class: "pick", "aria-pressed": String(state.row === r.id) },
       nameWithIcon(!mixed && months && r.unit === "level" && r.unit_label !== "%" ? `${r.name} (${r.unit_label})` : (!grouped || searching) && r.long ? r.long : r.name));
     pick.addEventListener("click", () => choose(r.id));
-    const stale = mixed && r.status === "stale" ? [el("span", { class: "credit", text: `last good data, retrieved ${day(r.retrieved)}` })] : [];
+    const stale = mixed && r.status === "stale" ? [el("span", { class: "credit", text: `not updated since ${day(r.retrieved)}` })] : [];
     // the publisher is in the group's heading where all its rows are the publisher's
     const mixture = mixed && r.publisher && !data.groups.find((g) => g.id === r.group).rows.every((x) => x.publisher === r.publisher);
-    const credit = mixture ? [el("span", { class: "credit", text: data.publishers[r.publisher] }), ...stale] : mixed ? stale : r.publisher ? [el("span", { class: "credit", text: `${data.publishers?.[r.publisher] ?? ""}${r.status === "stale" ? ` · last good data, retrieved ${day(r.retrieved)}` : ""}` })] : [];
+    const credit = mixture ? [el("span", { class: "credit", text: data.publishers[r.publisher] }), ...stale] : mixed ? stale : r.publisher ? [el("span", { class: "credit", text: `${data.publishers?.[r.publisher] ?? ""}${r.status === "stale" ? ` · not updated since ${day(r.retrieved)}` : ""}` })] : [];
     const name = el("th", { scope: "row", class: `cat level-${line.level}` }, el("div", { class: "measure" }, el("span", {}, pick, ...(grouped && !searching ? [] : [" ", el("span", { class: "row-index", text: alt.indexOf(r) ?? "" })])), el("span", { class: "explain", text: r.explain }), ...credit));
     const tr = el("tr", { class: state.row === r.id ? "chosen" : "", "data-id": r.id }, name);
     if (months) {
@@ -299,7 +299,7 @@ function draw() {
     body.push(tr);
   }
   const left = alt.leftOut(state.sort, found);
-  if (!shown.length) body.push(el("tr", {}, el("td", { colspan: String(span), class: "state-empty", text: found.length ? `The measures that match are not ${settings.rateName[1]}, so this order has none of them.` : `No measure matches “${state.query.trim()}”.` })));
+  if (!shown.length) body.push(el("tr", {}, el("td", { colspan: String(span), class: "state-empty", text: found.length ? `The measures that match are not ${settings.rateName[1]} and cannot be sorted this way.` : `No measure matches “${state.query.trim()}”.` })));
   byId("alt-table").tBodies[0].replaceChildren(...body);
   byId("alt-table").closest(".main-figure").querySelector(".table-tools").hidden = !grouped || searching; // nothing to open or close
   byId("alt-table").classList.toggle("months", months);
@@ -314,11 +314,11 @@ function draw() {
   // every dash says why, under the table
   const box = byId("alt-missing");
   box.hidden = !missing.size;
-  box.textContent = [...missing].map(([why, cells]) => `– ${why}: ${cells.length > 3 ? `${cells.slice(0, 3).join("; ")} and ${cells.length - 3} more` : cells.join("; ")}.`).join(" ");
+  box.textContent = [...missing].map(([why, cells]) => `${why[0].toUpperCase()}${why.slice(1)}: ${cells.length > 3 ? `${cells.slice(0, 3).join("; ")} and ${cells.length - 3} more` : cells.join("; ")}.`).join(" ");
   // By month without a color, although colors are on: too few years to say what is high or low
   const young = color && settings.colors.kind === "history" ? youngOf(lines, color) : [];
   byId("alt-marks").hidden = !marks.size && !young.length;
-  byId("alt-marks").textContent = [...[...marks].map(([status, means]) => `${status[0]} = ${status}: ${means}.`), ...(young.length ? [`No color for ${young.join("; ")}: fewer than ${settings.colors.years} years of values.`] : [])].join(" ");
+  byId("alt-marks").textContent = [...[...marks].map(([status, means]) => `${status[0]} = ${status}: ${means}.`), ...(young.length ? [`Colors are not shown for series with fewer than ${settings.colors.years} years of data: ${young.join("; ")}.`] : [])].join(" ");
   for (const p of document.querySelectorAll("#alternatives .howto")) p.hidden = p.dataset.view !== state.view;
   byId("alt-grouped").hidden = state.sort === "groups" || (mixed && months);
   const order = grouped ? "" : state.sort === "release" ? ", latest release first" : `, ${settings.sortWord.toLowerCase()} ${alt.RATES[state.sort]} first${months ? ", each at its latest month" : ""}`;
@@ -331,10 +331,10 @@ function draw() {
   byId("alt-nofile").hidden = !inView.some((r) => r.download === false);
   const csv = document.querySelector('[data-csv-view="alt-view"]');
   csv.disabled = !inView.some((r) => r.download !== false); // nothing to put in a file
-  byId("alt-title").textContent = months ? `${settings.title} by ${quarters ? "quarter" : "month"}: ${mixed ? alt.MONTH_RATES[key][0].toLowerCase() + alt.MONTH_RATES[key].slice(1) : alt.MONTH_RATES[key]}` : mixed ? settings.title : `${settings.title}: ${alt.COLUMNS}`;
-  if (mixed) byId("alt-subtitle").textContent = months ? `${name(period[0])} to ${name(period.at(-1))}. ${settings.quarters ? (quarters ? "Quarterly measures only. " : "Monthly measures only. ") : ""}Each heading says what its rows show, and in which unit.` : `${state.month === "latest" ? `Each measure at its latest ${settings.quarters ? "period" : "month"}` : month(state.month)}. ${settings.headings} Choose a column heading to sort its group.`;
-  else byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}; other units next to the name.`
-    : `Percent${state.month === "latest" ? ", each measure at its latest month" : `, ${month(state.month)}`}; other units next to the value. Choose a column heading to sort by it.`;
+  byId("alt-title").textContent = months ? `${settings.title} by ${quarters ? "quarter" : "month"}, ${mixed ? alt.MONTH_RATES[key][0].toLowerCase() + alt.MONTH_RATES[key].slice(1) : alt.MONTH_RATES[key]}` : mixed ? settings.title : `${settings.title}, ${alt.COLUMNS}`;
+  if (mixed) byId("alt-subtitle").textContent = months ? `${name(period[0])} to ${name(period.at(-1))}. ${settings.quarters ? (quarters ? "Quarterly measures only." : "Monthly measures only.") : ""}` : `${state.month === "latest" ? `Latest available ${settings.quarters ? "period" : "month"}` : month(state.month)}. ${settings.headings}`;
+  else byId("alt-subtitle").textContent = months ? `Percent, ${month(period[0])} to ${month(period.at(-1))}; other units are given with the name.`
+    : `Percent${state.month === "latest" ? ", latest available month" : `, ${month(state.month)}`}; other units are given with the value.`;
   register("alt-view", () => (months
     ? alt.monthsTable(data, inView, key, period, (id) => alt.monthValues(history, id, key, period), { release: data.release, released: data.released, avg: state.avg === "on" })
     : alt.table(data, inView, { release: data.release, released: data.released, month: state.month === "latest" ? null : state.month, avg: state.avg === "on" })));
@@ -423,7 +423,7 @@ function drawPanel() {
   byId("alt-detail-origin").href = `${base}methods/#${from.anchor}`;
   // a Bank's or Treasury's series: its credit, as its terms ask, and the date it was read
   byId("alt-detail-source").textContent = row.credit
-    ? `${row.credit.replace(/\.$/, "")}. Retrieved ${day(row.retrieved)}${row.status === "stale" ? "; the source could not be read on the last update, so these are the last good data" : ""}. Not under this site's CC BY license.${row.published ? ` Published ${row.published}: the line joins the values, marked with dots.` : ""}`
+    ? `${row.credit.replace(/\.$/, "")}. Retrieved ${day(row.retrieved)}${row.status === "stale" ? "; the latest update could not be retrieved, and these are the most recent data available" : ""}. Not covered by this site’s CC BY license.${row.published ? ` Published ${row.published}; dots mark the dates.` : ""}`
     : `${row.source}.`;
   if (row.page) byId("alt-detail-source").append(" ", el("a", { href: row.page, text: "Publisher’s page" }));
   if (!history) {
@@ -443,10 +443,10 @@ function drawPanel() {
   // the 2% line is for percent rates and expectations, not shares, indexes or contributions
   const noLine = !settings.reference || row.unit === "share" || (row.unit === "level" && row.unit_label !== "%");
   if (noLine) Object.assign(model, { reference: null, referenceLabel: "" });
-  Object.assign(model, { title: `${row.name}: ${alt.RATES[rateKey]}`, label: alt.RATES[rateKey] });
+  Object.assign(model, { title: `${row.name}, ${alt.RATES[rateKey]}`, label: alt.RATES[rateKey] });
   // a level is named and printed in its own unit, not as a y/y in percent
   if (row.unit === "level") Object.assign(model, { title: row.name, label: "value", unit: row.unit_label === "%" ? "%" : ` ${row.unit_label}`, digits: row.digits ?? 1, dots: Boolean(row.published) });
-  if (mixed) Object.assign(model, { title: `${row.long}: ${panelRate(row, rateKey)}`, label: panelRate(row, rateKey), kind: rateKey === "d1" ? "columns" : "line", unit: mixed.unitText(row, rateKey), write: (v) => mixed.cell(row, v, rateKey), level: rateKey === "lv" });
+  if (mixed) Object.assign(model, { title: `${row.long}, ${panelRate(row, rateKey)}`, label: panelRate(row, rateKey), kind: rateKey === "d1" ? "columns" : "line", unit: mixed.unitText(row, rateKey), write: (v) => mixed.cell(row, v, rateKey), level: rateKey === "lv" });
   model.status = (m) => alt.statusAt(row, m);
   // a line of this row's own: the FOMC's longer-run growth, on the y/y of real GDP
   const mark = settings.mark?.id === row.id && settings.mark.key === rateKey ? data[settings.mark.field] : null;

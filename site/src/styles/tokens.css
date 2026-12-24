@@ -27,7 +27,6 @@
      notes and chart text 13; nothing below 13 */
   --t-title: 32px; --t-section: 18px; --t-body: 16px; --t-small: 14px; --t-chart: 13px;
   --t-control: var(--t-small); --t-note: 13px; --t-brand: 20px; --t-title-phone: 28px;
-  --measure: 70ch;
   --radius: 6px; --control-h: 32px;
   --paper: var(--surface);
   background: var(--bg);

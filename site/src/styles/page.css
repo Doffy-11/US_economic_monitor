@@ -74,9 +74,9 @@ button.link:hover, .more-options:hover, summary:hover { text-decoration: underli
 .page { max-width: 1100px; padding: var(--s-6) var(--s-7) var(--s-7); }
 section { padding-top: 0; }
 section + section { margin-top: var(--s-7); border-top: 0; }
-.topic-page > h2 { font: 600 var(--t-title)/40px var(--serif); margin: 0; }
-.intro, .tagline { margin: var(--s-3) 0 0; max-width: var(--measure); font-size: var(--t-body); line-height: 24px; color: var(--ink); }
-h3, h3.plain, figure > h3 { font: 600 var(--t-section)/28px var(--sans); margin: 0; }
+.topic-page > h1 { font: 600 var(--t-title)/40px var(--serif); margin: 0; }
+.intro, .tagline { margin: var(--s-3) 0 0; font-size: var(--t-body); line-height: 24px; color: var(--ink); }
+h2 { font: 600 var(--t-section)/28px var(--sans); margin: 0; }
 .section-title { margin: var(--s-6) 0 var(--s-3); }
 
 /* ---- Chart panel ---- */
@@ -128,10 +128,8 @@ h3, h3.plain, figure > h3 { font: 600 var(--t-section)/28px var(--sans); margin:
 
 /* ---- Below the panel ---- */
 .below { margin-top: var(--s-5); }
-.below .howto { margin: 0; max-width: var(--measure); font-size: var(--t-body); line-height: 24px; color: var(--ink); }
-.below .howto b { font-weight: 600; }
 .below .fine { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
-.below .fine > * { margin: 0; max-width: var(--measure); font-size: var(--t-small); line-height: 20px; color: var(--muted); }
+.below .fine > * { margin: 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 .below .fine b { color: var(--ink); font-weight: 600; }
 .below details summary { padding: 0; }
 .below details[open] { margin-bottom: var(--s-2); }
@@ -150,19 +148,19 @@ td { font-variant-numeric: tabular-nums; }
 .snapshot-table tr.selected th::before { content: none; }
 .snapshot-table tr.selected { box-shadow: inset 3px 0 0 var(--accent); }
 .snapshot-table tr.selected th { padding-left: var(--s-3); }
-.table-note { margin: var(--s-3) 0 0; max-width: var(--measure); font-size: var(--t-small); line-height: 20px; color: var(--muted); }
+.table-note { margin: var(--s-3) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 .short-month { display: none; }
 
 /* ---- Footer ---- */
 footer { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--line); }
-footer p { font-size: var(--t-small); line-height: 20px; color: var(--muted); margin: var(--s-2) 0 0; max-width: var(--measure); }
+footer p { font-size: var(--t-small); line-height: 20px; color: var(--muted); margin: var(--s-2) 0 0; }
 
 /* ---- Phone ---- */
 @media (max-width: 40rem) {
   .page { padding: var(--s-5) var(--s-4) var(--s-7); }
   .topbar { padding: var(--s-2) var(--s-4); }
   .phone-nav { padding-inline: var(--s-4); }
-  .topic-page > h2 { font-size: var(--t-title-phone); line-height: 36px; }
+  .topic-page > h1 { font-size: var(--t-title-phone); line-height: 36px; }
   .chart-panel { padding: var(--s-4); margin-left: calc(-1 * var(--s-2)); margin-right: calc(-1 * var(--s-2)); }
   .table-panel { padding: var(--s-1) var(--s-4); }
   .chart-panel .toolbar { padding-bottom: var(--s-3); margin-bottom: var(--s-4); }
@@ -224,7 +222,7 @@ figure { margin: 0; }
 .paces tr.ref th, .paces tr.ref td { color: var(--muted); }
 
 /* "My read": the author's own words, in the serif. */
-.read { margin: var(--s-5) 0 0; padding-left: var(--s-4); border-left: 3px solid var(--accent); max-width: var(--measure); }
+.read { margin: var(--s-5) 0 0; padding-left: var(--s-4); border-left: 3px solid var(--accent); }
 .read p { font-family: var(--serif); font-size: var(--t-section); line-height: 28px; margin: var(--s-1) 0 0; }
 .read .by { font-size: var(--t-small); line-height: 20px; color: var(--muted); margin: var(--s-2) 0 0; }
 
@@ -235,8 +233,6 @@ figure { margin: 0; }
 .contents li { padding: 2px 0; break-inside: avoid; }
 @media (max-width: 40rem) { .contents li a { display: inline-flex; align-items: center; min-height: 44px; } }
 .methods-body { margin-top: var(--s-5); padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-family: var(--sans); font-size: var(--t-body); line-height: 24px; max-width: none; }
-.methods-body > * { max-width: var(--measure); }
-.methods-body h1 { display: none; }
 .methods-body h2 { margin: var(--s-7) 0 0; font: 600 var(--t-section)/28px var(--sans); scroll-margin-top: var(--s-5); }
 .methods-body h2:first-of-type { margin-top: 0; }
 .methods-body h3 { margin: var(--s-5) 0 0; font: 600 var(--t-body)/24px var(--sans); }
@@ -333,7 +329,7 @@ td.month.tone-above3 { background: var(--warm-strong); }
 @media (min-width: 88rem) { .detail:not(.under) { position: sticky; top: var(--s-5); } }
 .detail.under .detail-facts { max-width: 28rem; }
 .detail-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--s-1) var(--s-3); }
-.detail-head h3 { flex: 1; min-width: 0; }
+.detail-head h2 { flex: 1; min-width: 0; }
 .detail-head .origin { order: 1; flex-basis: 100%; }
 .detail-close { height: var(--control-h); padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--t-small); cursor: pointer; }
 .detail-trail { margin: var(--s-1) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
@@ -400,7 +396,7 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .tool-note { margin: 0; font-size: var(--t-note); line-height: 18px; color: var(--muted); align-self: center; }
 
 /* ---- Overview: chart, what moved, what is tracked, next releases ---- */
-.overview-chart h3, .panel-title { margin: 0; font: 600 var(--t-body)/24px var(--sans); }
+.overview-chart h2, .panel-title { margin: 0; font: 600 var(--t-body)/24px var(--sans); }
 .moved-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 .moved-list li { display: flex; justify-content: space-between; gap: var(--s-3); padding: 6px 0; border-bottom: 1px solid var(--grid); }
 .next-list { display: grid; grid-template-columns: 1fr auto; gap: var(--s-1) var(--s-3); margin: var(--s-3) 0 var(--s-2); font-size: var(--t-small); }
@@ -424,11 +420,11 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .site-lists.halves .table-panel { margin-top: 0; }
 .page-links.tracked span { white-space: nowrap; }
 .legend-note { display: block; }
-.site-lists h3 { margin: 0; font: 600 var(--t-body)/24px var(--sans); }
+.site-lists h2 { margin: 0; font: 600 var(--t-body)/24px var(--sans); }
 .site-lists a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .page-links.tracked li { flex-direction: row; justify-content: space-between; align-items: baseline; gap: var(--s-3); padding: 5px 0; font-variant-numeric: tabular-nums; }
 .page-links { list-style: none; margin: var(--s-1) 0 0; padding: 0; font-size: var(--t-small); }
-.page-links.not-found { margin-top: var(--s-4); max-width: var(--measure); }
+.page-links.not-found { margin-top: var(--s-4); }
 .page-links li { display: flex; flex-direction: column; padding: var(--s-2) 0; border-bottom: 1px solid var(--grid); }
 #alt-rates { flex-wrap: wrap; height: auto; min-height: var(--control-h); }
 .page-links a { font-weight: 600; }
@@ -588,8 +584,8 @@ td.month[class*="tone-above"], td.month[class*="tone-falling"] { color: var(--in
 /* Panels: where the numbers come from, under the title, linked to Methods */
 .detail .origin { margin: 2px 0 0; font-size: var(--t-small); line-height: 20px; }
 
-/* Notes: How to read this and Source stay visible; the longer note sits in a closed "Method" */
-.below .method { margin: 0; max-width: var(--measure); font-size: var(--t-small); color: var(--muted); }
+/* Note and Source stay visible; the longer text sits in a closed "Method" */
+.below .method { margin: 0; font-size: var(--t-small); color: var(--muted); }
 .below .method summary { color: var(--accent); cursor: pointer; }
 .below .method-body p { margin: var(--s-2) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 .subtitle .readout:not(:empty)::before { content: " · "; color: var(--muted); }
@@ -738,10 +734,9 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 .time-figure .legend-item { display: inline-block; margin-right: var(--s-4); }
 .swatch-line { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--ink); vertical-align: 4px; }
 .chart-panel + .chart-panel { margin-top: var(--s-5); }
-.chart-panel .figure-note { margin: var(--s-3) 0 0; max-width: var(--measure); font-size: var(--t-small); line-height: 20px; color: var(--muted); }
-.word-list { margin: var(--s-3) 0 0; max-width: var(--measure); }
+.chart-panel .figure-note { margin: var(--s-3) 0 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
+.word-list { margin: var(--s-3) 0 0; }
 .below .word-list { margin: 0 0 var(--s-3); padding-left: var(--s-5); }
-#parts #parts-limit { margin: 0 0 var(--s-2); }
 #parts [hidden] { display: none; }
 .word-list li { margin-bottom: var(--s-1); }
 
@@ -802,7 +797,6 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 .gdp-table .cat-inner { padding-left: calc(var(--level, 0) * 16px); }
 .gdp-table .pick { white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
 #nowcast-past { margin-top: var(--s-5); }
-#nowcasts .below > p { max-width: var(--measure); }
 .gdp-table.months .cat-inner { padding-left: calc(var(--level, 0) * 8px); }
 .gdp-table.months .pick svg { display: none; }
 .gdp-table:not(.months) { table-layout: fixed; width: 100%; }
@@ -826,7 +820,7 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 /* Labor market: What moved on the Overview, and By industry's table of figures */
 .moved-jobs { margin-top: var(--s-5); }
 .moved-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s-6); }
-.moved-sides h4 { margin: var(--s-3) 0 0; font-size: var(--t-small); font-weight: 600; }
+.moved-sides h3 { margin: var(--s-3) 0 0; font-size: var(--t-small); font-weight: 600; }
 .moved-sides .moved-list { margin-top: var(--s-1); }
 .breakdown-table.jobs.months td.month { font-size: var(--t-note); }
 .breakdown-table.jobs.months .pick svg { display: none; }
@@ -855,3 +849,16 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 /* Real activity: the heading says what the numbers are, on two lines where it needs them */
 .alt-table.mixed tr.own-heads .head-toggle .head-name.full { white-space: normal; }
 .alt-table.mixed tr.own-heads .head-toggle:has(.full) { padding-top: 6px; padding-bottom: 6px; }
+
+/* Home page: three small charts in a row, one above the other on phones. The whole frame is the link */
+.home-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3) var(--s-4); margin-top: var(--s-5); }
+@media (min-width: 48.01rem) { .home-charts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.home-chart { position: relative; margin: 0; padding: var(--s-3) var(--s-4) var(--s-2); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.home-chart:hover { border-color: var(--accent); }
+.home-chart h2, .home-latest { margin: 0; font: 600 var(--t-small)/20px var(--sans); }
+.home-chart h2 a { text-decoration: none; }
+.home-chart h2 a::after { content: ""; position: absolute; inset: 0; }
+.home-latest, .home-when { text-align: right; font-variant-numeric: tabular-nums; }
+.home-chart .subtitle { margin: 0; font-size: var(--t-chart); line-height: 18px; color: var(--muted); }
+.home-chart .plot { grid-column: 1 / -1; min-height: 84px; }
+@media (min-width: 48.01rem) { .home-chart .plot { min-height: 150px; } }

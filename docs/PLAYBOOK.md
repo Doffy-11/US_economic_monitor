@@ -11,7 +11,8 @@ as real activity and the labor market.
 - Settings and dates above the chart, the same on every page.
 - Names that open a chart look clickable.
 - Titles describe the chart. No verdicts: the analysis is the author's to write.
-- Notes explain the calculation, not the numbers.
+- One short note under a chart, then the source; calculations and checks go in Method.
+- Text that reads like a Federal Reserve publication (`docs/DESIGN.md`, Numbers and words).
 - Short rate names: m/m, 3m ann., 6m ann., y/y, q/q ann.
 - A 2% line as the reference.
 - Look at what the best sites cover, match it, then add our own.
@@ -65,5 +66,5 @@ Paths are under `site/src/` unless they start with `pipeline/` or `config/`.
 3. Check the license of each series, and record it with its credit in `config/sources.yaml`.
 4. Add the data: get it, calculate, compare it with a published number, write the page's file.
 5. Add the page to `lib/topics.js`, copy the shortest page, and draw one main chart with a switch.
-6. Add the dates, the download, the source and a short note on the calculation.
+6. Add the dates, the download, a short note, the source and the method.
 7. Look at the page on a desktop and a phone. Merge, deploy, and take one look live.

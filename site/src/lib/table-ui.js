@@ -15,7 +15,7 @@ export function fitBox(scroller) {
   if (wide) {
     scroller.tabIndex = 0;
     scroller.setAttribute("role", "region");
-    const caption = scroller.querySelector("caption")?.textContent || scroller.closest("figure, section")?.querySelector("h3")?.textContent || "Table";
+    const caption = scroller.querySelector("caption")?.textContent || scroller.closest("figure, section")?.querySelector("h1, h2")?.textContent || "Table";
     scroller.setAttribute("aria-label", `${caption.trim()}: scrolls sideways`);
   } else {
     scroller.removeAttribute("tabindex");

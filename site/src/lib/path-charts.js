@@ -59,7 +59,7 @@ function scenarios(panel, m) {
       { ...fig.SERIES[2], label: `${state.target}% annualized pace`, rows: lines.goal }] : []),
   ];
   // the reader's pace, named beside the chart with its yearly equivalent
-  if (lines.mine) items.push({ ...fig.SERIES[3], label: `Your pace: ${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% a year)`, rows: lines.mine });
+  if (lines.mine) items.push({ ...fig.SERIES[3], label: `Your pace: ${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% annual rate)`, rows: lines.mine });
   const points = items.flatMap((s) => s.rows.filter((r) => r.value !== null).map((r) => [r.date, r.value]));
   const shade = !lines.goal ? null : (index, { x }, values, d) => {
     const g = el("g");
@@ -97,7 +97,7 @@ function scenarios(panel, m) {
   fig.crosshair(figure, hover, say, readout);
   if (!plot.id) plot.id = "path-plot";
   fig.describe(plot, figure,
-    `Line chart: ${NAMES[state.index]}, y/y, published, ${month(history[0].key)} to ${month(start.key)}${lines.goal ? `, then arithmetic scenarios to ${month(lines.goal.at(-1).key)}: the latest 3-month average m/m, the ${state.target}% annualized pace` : ""}${lines.mine ? `, and your pace of ${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% a year)` : ""}. A gray line at ${page.goal}%.`,
+    `Line chart: ${NAMES[state.index]}, y/y, published, ${month(history[0].key)} to ${month(start.key)}${lines.goal ? `, then arithmetic scenarios to ${month(lines.goal.at(-1).key)}: the latest 3-month average m/m, the ${state.target}% annualized pace` : ""}${lines.mine ? `, and your pace of ${two(state.pace)}% m/m (${rate(sc.yearly(state.pace / 100))}% annual rate)` : ""}. A horizontal line marks ${page.goal}%.`,
     ["Month", "y/y, %", "3-month average m/m scenario, %", `${state.target}% pace scenario, %`, ...(lines.mine ? ["Your pace scenario, %"] : [])],
     hover.map((r) => [month(r.key), r.goal === undefined ? rate(r.value) : "–", r.goal === undefined ? "–" : rate(r.value), r.goal === undefined ? "–" : rate(r.goal), ...(lines.mine ? [r.mine === undefined ? "–" : rate(r.mine)] : [])]));
 }
@@ -131,7 +131,7 @@ function drawAll() {
   const m = page.measures[state.index];
   const lines = reaches(m) ? compute(m).lines : {};
   const mineEnd = lines.mine?.at(-1);
-  document.getElementById("path-title").textContent = `${NAMES[state.index]}: y/y and constant-pace scenarios`;
+  document.getElementById("path-title").textContent = `${NAMES[state.index]} inflation and constant-pace scenarios, y/y`;
   // the one number of the old reading shown nowhere else: y/y at the end of the reader's pace
   document.getElementById("path-mine").textContent = mineEnd ? ` ${mineLine(state.pace, mineEnd[0], mineEnd[1])}` : "";
   document.getElementById("path-source").textContent = state.index.startsWith("cpi") ? "U.S. Bureau of Labor Statistics" : "U.S. Bureau of Economic Analysis";

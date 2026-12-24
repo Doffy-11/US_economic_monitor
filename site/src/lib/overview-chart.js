@@ -43,7 +43,7 @@ function draw(shown) {
   holder.replaceChildren(chart);
   fig.crosshair(chart, rows, say, document.getElementById("overview-readout"));
   fig.describe(holder, chart,
-    `Line chart of core and headline PCE inflation, y/y, monthly from ${month(rows[0].month)} to ${month(latest.month)}, with a gray line at ${page.goal}%. In ${month(latest.month)}, core PCE ${rate(latest.core)}%, headline PCE ${rate(latest.headline)}%.`,
+    `Line chart of core and headline PCE inflation, y/y, monthly from ${month(rows[0].month)} to ${month(latest.month)}, with a horizontal line at ${page.goal}%. In ${month(latest.month)}, core PCE ${rate(latest.core)}%, headline PCE ${rate(latest.headline)}%.`,
     ["Month", "Core PCE, y/y %", "Headline PCE, y/y %"], rows.map((r) => [month(r.month), rate(r.core), rate(r.headline)]));
 }
 const redraw = dateChoice("overview-dates", "overview-range", draw, () => ({ first: allRows[0].month, last: allRows.at(-1).month }));

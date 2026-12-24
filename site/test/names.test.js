@@ -50,11 +50,11 @@ test("built pages: menu, page title and tab title agree; the Overviews do not re
     assert.equal(part(t.monitor ? "site-nav" : "site-top").match(/<a [^>]*aria-current="page"[^>]*>([^<]*)</)[1], t.label);
     assert.equal(part("site-top").match(/<a [^>]*aria-current="true"[^>]*>([^<]*)</)?.[1], MONITORS.find((m) => m.id === t.monitor)?.label);
     assert.equal(html.match(/<title>([^<]*)</)[1], `${nameOf(t.id)} · US Economic Monitor`);
-    assert.equal(html.match(/<h2[^>]*>([^<]*)</)[1], nameOf(t.id));
+    assert.equal(html.match(/<h1[^>]*>([^<]*)</)[1], nameOf(t.id));
   }
   for (const m of MONITORS) {
     const html = readFileSync(new URL(`${m.path}index.html`, dist), "utf8");
-    const heads = [...html.matchAll(/<h[34][^>]*>([^<{]*)</g)].map((x) => x[1].trim());
+    const heads = [...html.matchAll(/<h[23][^>]*>([^<{]*)</g)].map((x) => x[1].trim());
     for (const gone of ["Pages", "More pages", "Tools"]) assert.ok(!heads.includes(gone), `${m.id}: ${gone}`);
     // the same order on the three
     const order = [/^Latest (rates|figures)$/, /^What moved/, /^What we track$/, /^Next releases$/].map((re) => heads.findIndex((h) => re.test(h)));

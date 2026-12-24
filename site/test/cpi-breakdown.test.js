@@ -59,7 +59,7 @@ test("every dash has a reason, in every month from 2012", () => {
       if (row.change[k] === null) assert.ok(view.why(data, row, k, data.as_of, "change"), `${row.id} ${k} change`);
     }
   }
-  assert.match(view.why(data, idx.byId.get("SA0"), "yy", "2025-10"), /no all-items index for Oct 2025/);
+  assert.match(view.why(data, idx.byId.get("SA0"), "yy", "2025-10"), /data for Oct 2025 are not available/);
   assert.match(view.why(data, idx.byId.get("SA0"), "mm", shift("2025-10", 1)), /Oct 2025/);
 });
 
@@ -71,7 +71,7 @@ test("the gap between the main parts and the total is stated for both indexes", 
       const g = view.mainGap(x, rate);
       const root = x.byId.get(view.INDEXES[index].root);
       assert.ok(Math.abs(g.sum - g.total - g.gap) < 1e-9 && g.total === root.contribution[rate]);
-      assert.match(view.mainGapText(x, { ...base, rate }), new RegExp(`^Food[a-z ]*, energy and core add up to .* pp, against .* for ${index.toUpperCase()}: a gap of `));
+      assert.match(view.mainGapText(x, { ...base, rate }), new RegExp(`^Food[a-z ]*, energy and core sum to .* pp, compared with .* pp for ${index.toUpperCase()}, a difference of `));
     }
   }
 });

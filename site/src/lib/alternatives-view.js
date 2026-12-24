@@ -5,6 +5,7 @@
 // other ticked categories out by spending share at the start of each window. Tests check it
 // gives the pipeline's numbers (AGENTS.md rule 9).
 import { quarter, shift, shortMonth } from "./format.js";
+import { lacking } from "./labor-format.js";
 import { statusOf } from "./status.js";
 
 /* ---- Make your own (Inflation only) ---- */
@@ -94,7 +95,7 @@ const back = (key, by) => {
   return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
 };
 /** A reason that comes with the kind of series rather than with a gap in the data. */
-export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series") || why.startsWith("a level") || why.startsWith("published ") || why.startsWith("not in the") || why.startsWith("not seasonally adjusted: y/y");
+export const structural = (why) => why.startsWith("a share of") || why.startsWith("quarterly series") || why.startsWith("a level") || why.startsWith("published ") || why.startsWith("not in the") || why.startsWith("not seasonally adjusted, y/y");
 
 /** The month, the status and, for a month chosen, the latest month the table names instead. */
 function datedCells(r, chosen) {
@@ -191,16 +192,16 @@ export const quarterLabel = quarter;
 export function origin(row, publishers = {}) {
   const src = row.source ?? "";
   if (row.publisher) {
-    if (/(breakeven|forward rate) is our calculation/i.test(src)) return { text: "Our calculation, from U.S. Department of the Treasury yields", anchor: "series-from-other-publishers" };
+    if (/author’s calculations/i.test(src)) return { text: "Author’s calculations from U.S. Department of the Treasury yields", anchor: "series-from-other-publishers" };
     return { text: `Published by the ${publishers[row.publisher] ?? src.split(";")[0]}`.replace("the the ", "the ").replace("the Indeed", "Indeed"), anchor: "series-from-other-publishers" };
   }
-  if (/^Our calculation/i.test(src)) return { text: "Our calculation", anchor: row.unit === "real" ? "real-activity" : row.gaps ? "labor-market" : "our-calculations-page-by-page" };
+  if (/^Author’s calculations/i.test(src)) return { text: "Author’s calculations", anchor: row.unit === "real" ? "real-activity" : row.gaps ? "labor-market" : "our-calculations-page-by-page" };
   if (/^FHFA/.test(src)) return { text: "Published by the Federal Housing Finance Agency. This product uses FHFA data but is neither endorsed nor certified by FHFA", anchor: "real-activity" };
   if (/^U\.S\. Census Bureau/.test(src)) return { text: "Published by the U.S. Census Bureau", anchor: "real-activity" };
   if (/^Board of Governors/.test(src)) return { text: "Published by the Federal Reserve Board", anchor: "real-activity" };
   if (/^BEA|Bureau of Economic Analysis/.test(src)) return { text: "Published by the U.S. Bureau of Economic Analysis", anchor: "data-sources" };
   if (/^BLS|Bureau of Labor Statistics/.test(src)) return { text: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources" };
-  return { text: "Our calculation", anchor: "our-calculations-page-by-page" };
+  return { text: "Author’s calculations", anchor: "our-calculations-page-by-page" };
 }
 
 /* ---- One monitor's table: everything above, and what its settings decide ---- */
@@ -248,7 +249,7 @@ export function compareView(settings) {
     if (!parts.length) return "";
     const total = parts.reduce((n, [k]) => n + k, 0);
     const words = parts.map(([n, [one, more]]) => `${n} ${n === 1 ? one : more}`);
-    return `${total} left out, as ${total === 1 ? `it is not ${settings.rateName[0]}` : `they are not ${settings.rateName[1]}`}: ${words.length < 2 ? words[0] : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`}.`;
+    return `${total} ${total === 1 ? "is" : "are"} not sorted, because ${total === 1 ? `it is not ${settings.rateName[0]}` : `they are not ${settings.rateName[1]}`}: ${words.length < 2 ? words[0] : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`}.`;
   }
 
   /** The served history with the page's own copy of the series that are in no file (`held`). */
@@ -274,25 +275,25 @@ export function compareView(settings) {
 
   /**
    * Why a value is missing, in a few words: the month was never published, or the rate needs a
-   * month that was not ("needs Oct 2025, not published"), or the series starts later.
+   * month that was not ("requires data for Oct 2025, which are not available …"), or the series starts later.
    * `unpublished` is release.json's {family: {month: reason}}; `name(month)` formats a month.
    */
   function reason(row, month, key, unpublished, name, first = null) {
     if (settings.mixed) return settings.mixed.reason(row, month, key, first);
-    if (row.unit === "level" && key !== row.only) return `a level (${row.unit_label}), not a rate: shown in the last column`;
-    if (row.only && key !== row.only) return `a share of ${settings.shareOf}, on ${RATES[row.only]} only`;
+    if (row.unit === "level" && key !== row.only) return `a level (${row.unit_label}), not a rate, shown in the last column`;
+    if (row.only && key !== row.only) return `a share of ${settings.shareOf}, available at ${RATES[row.only]} only`;
     // a quarterly or yearly survey has values at its own dates only
-    if (row.published && month <= (row.as_of ?? month)) return `published ${row.published}: none for this month`;
+    if (row.published && month <= (row.as_of ?? month)) return `published ${row.published === "yearly" ? "annually" : row.published}, not available for this month`;
     // a Bank's series: the columns it does not publish stay empty
     if (row.credit && month <= (row.as_of ?? month)) return "not in the source's data";
-    if (row.frequency === "quarterly" && key === "mm") return "quarterly series: no m/m";
-    if (row.frequency === "quarterly" && !/-(03|06|09|12)$/.test(month)) return "quarterly series: values at quarter ends";
+    if (row.frequency === "quarterly" && key === "mm") return "quarterly series, with no m/m";
+    if (row.frequency === "quarterly" && !/-(03|06|09|12)$/.test(month)) return "quarterly series, dated to the last month of the quarter";
     if (row.as_of && month > row.as_of) return "not yet released";
     const gaps = unpublished?.[row.family ?? settings.family] ?? {};
-    if (gaps[month]) return `${name(month)} not published`;
+    if (gaps[month]) return `${gaps[month][0].toLowerCase()}${gaps[month].slice(1)}`;
     const needed = back(month, settings.back[key]);
-    if (gaps[needed]) return `needs ${name(needed)}, not published`;
-    if (first && month < first) return "before the series starts";
+    if (gaps[needed]) return lacking(name(needed), gaps[needed]);
+    if (first && month < first) return "not available before the series starts";
     return "not available";
   }
 

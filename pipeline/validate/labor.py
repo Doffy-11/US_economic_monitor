@@ -130,7 +130,7 @@ def decimals(level: dict[str, float]) -> int:
 
 def industry_sums(ind: dict, bls: dict, limits: dict, first: str) -> dict:
     """The parts of every industry add up to it, and the industries of What moved to total nonfarm. Where
-    BLS does not publish every part, the rest is our calculation: it must not be below zero. From the first month shown."""
+    BLS does not publish every part, the rest is calculated: it must not be below zero. From the first month shown."""
     problems, gaps = [], {}
     level = {r["code"]: levels(bls, industries.series(r["code"])) for r in ind["industries"] if not r.get("rest")}
     names = {r["code"]: r["name"] for r in ind["industries"]}

@@ -55,7 +55,7 @@ const LABOR = {
   levels: {},
   kinds: {},
   title: "Labor market measures",
-  headings: "“3m avg” and “12m avg” are averages per month.",
+  headings: "“3m avg” and “12m avg” are average changes per month.",
   mixed: format, // rows of different units
   average: false,
 };
@@ -71,7 +71,7 @@ const ACTIVITY = {
   anchor: ["spending"],
   quarters: ["total"], // By quarter, which ends at the latest quarter of these groups
   title: "Real activity measures",
-  headings: "Each group’s heading says whether it is after inflation, in current dollars, a count, an index or a rate.",
+  headings: "",
   // a line in the panel, with its own row, figure and value (compare.json): the FOMC's longer-run growth
   mark: { id: "gdp_real_gdp", key: "d12", field: "longer_run_gdp" },
 };

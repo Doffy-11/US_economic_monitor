@@ -19,8 +19,8 @@ export const SETTINGS = {
 export const DEFAULTS = Object.fromEntries(Object.entries(SETTINGS).map(([k, s]) => [k, s.fallback]));
 
 const PCT = "Percent, median";
-const JOINED = "Dots mark the dates of the surveys; the line only joins them.";
-const INDEX = "Index: percent of firms reporting a rise less percent reporting a fall";
+const JOINED = "Dots mark the dates of the surveys.";
+const INDEX = "Index, percent of firms reporting increases less percent reporting decreases";
 const WHERE = { esms: "manufacturers in New York State", bls: "service firms in New York State, northern New Jersey and southwestern Connecticut", tmos: "manufacturers in Texas", tssos: "service firms in Texas" };
 const TITLE = { esms: "New York manufacturers", bls: "New York area service firms", tmos: "Texas manufacturers", tssos: "Texas service firms" };
 const PEOPLE = {
@@ -41,44 +41,44 @@ const fedYears = (measure, latest) => {
  */
 export function chart(s, latest) {
   if (s.who === "households") {
-    if (s.house === "long") return { id: "households-longer", title: "Households: expected inflation, 3 to 10 years ahead", unit: PCT, lines: [["ny_sce_3y", "NY Fed, 3 years"], ["ny_sce_5y", "NY Fed, 5 years"], ["mich_5y", "Michigan, 5–10 years"]],
-      note: "The New York Fed asks about the 12 months that start two and four years from now; Michigan, about prices per year over the next 5 to 10 years. Both surveys cover the United States." };
-    if (s.house === "items") return { id: "households-items", title: "Households: expected price changes over the next 12 months, by item", unit: PCT, goal: false, lines: [["ny_sce_gas", "Gas"], ["ny_sce_food", "Food"], ["ny_sce_rent", "Rent"], ["ny_sce_medical", "Medical care"], ["ny_sce_college", "College"], ["ny_sce_home", "Homes"]],
-      note: "New York Fed survey, United States. Each line is the median answer for the price of that item, not for inflation as a whole." };
-    if (s.house === "people") return { id: `households-${s.people}`, title: `Households: expected inflation one year ahead, by ${s.people}`, unit: PCT, lines: PEOPLE[s.people],
-      note: `New York Fed survey, United States. Each line is the median answer of that group.${s.people === "income" ? " Income is the household’s, a year." : ""}` };
-    return { id: "households-one-year", title: "Households: expected inflation one year ahead", unit: PCT, lines: [["ny_sce_1y", "New York Fed"], ["mich_1y", "Michigan"]],
-      note: "The New York Fed asks what inflation will be over the next 12 months; the University of Michigan, by what percent prices will change. Both surveys cover the United States." };
+    if (s.house === "long") return { id: "households-longer", title: "Households’ expected inflation, 3 to 10 years ahead", unit: PCT, lines: [["ny_sce_3y", "NY Fed, 3 years"], ["ny_sce_5y", "NY Fed, 5 years"], ["mich_5y", "Michigan, 5–10 years"]],
+      note: "The New York Fed asks about inflation over the 12 months that begin two and four years from the survey. The University of Michigan asks about average annual price changes over the next 5 to 10 years." };
+    if (s.house === "items") return { id: "households-items", title: "Households’ expected price changes over the next 12 months, by item", unit: PCT, goal: false, lines: [["ny_sce_gas", "Gas"], ["ny_sce_food", "Food"], ["ny_sce_rent", "Rent"], ["ny_sce_medical", "Medical care"], ["ny_sce_college", "College"], ["ny_sce_home", "Homes"]],
+      note: "New York Fed Survey of Consumer Expectations. Values are median expected changes in the price of each item." };
+    if (s.house === "people") return { id: `households-${s.people}`, title: `Households’ expected inflation one year ahead, by ${s.people}`, unit: PCT, lines: PEOPLE[s.people],
+      note: `New York Fed Survey of Consumer Expectations. Values are group medians.${s.people === "income" ? " Income is annual household income." : ""}` };
+    return { id: "households-one-year", title: "Households’ expected inflation one year ahead", unit: PCT, lines: [["ny_sce_1y", "New York Fed"], ["mich_1y", "Michigan"]],
+      note: "The New York Fed asks about inflation over the next 12 months, and the University of Michigan about the percent change in prices over the same period." };
   }
   if (s.who === "businesses") {
     if (s.firms === "prices") {
       const mfg = s.sector === "mfg";
-      return { id: `prices-${mfg ? "manufacturing" : "non-manufacturing"}`, title: `Prices paid and received by ${mfg ? "manufacturers" : "non-manufacturers"}, Richmond Fed district`, unit: "Percent, average, not seasonally adjusted", goal: false,
+      return { id: `prices-${mfg ? "manufacturing" : "non-manufacturing"}`, title: `Prices paid and received by ${mfg ? "manufacturers" : "non-manufacturers"}, Fifth Federal Reserve District`, unit: "Percent, average, not seasonally adjusted", goal: false,
         lines: [[`ric_${s.sector}_paid_next`, "Paid, next 12m"], [`ric_${s.sector}_paid_past`, "Paid, last 12m"], [`ric_${s.sector}_received_next`, "Received, next 12m"], [`ric_${s.sector}_received_past`, "Received, last 12m"]],
-        note: "Firms’ own prices, not consumer prices: the change over the last 12 months, and the change firms expect over the next 12. The survey covers the Bank’s own district: Maryland, North Carolina, South Carolina, Virginia, the District of Columbia and most of West Virginia." };
+        note: "Changes in firms’ own prices, not consumer prices: over the past 12 months, and expected over the next 12. The Fifth District covers Maryland, North Carolina, South Carolina, Virginia, the District of Columbia and most of West Virginia." };
     }
-    if (s.firms === "index") return { id: `index-${s.survey}`, title: `Prices paid and received, index: ${TITLE[s.survey]}`, unit: INDEX, index: true, goal: false,
+    if (s.firms === "index") return { id: `index-${s.survey}`, title: `Diffusion indexes of prices paid and received, ${TITLE[s.survey]}`, unit: INDEX, index: true, goal: false,
       lines: [[`${s.survey}_paid_now`, "Paid, now"], [`${s.survey}_paid_next`, "Paid, 6m ahead"], [`${s.survey}_received_now`, s.survey === "tssos" ? "Selling, now" : "Received, now"], [`${s.survey}_received_next`, s.survey === "tssos" ? "Selling, 6m ahead" : "Received, 6m ahead"]],
-      note: `The index is the percent of firms whose prices rose from the month before less the percent whose prices fell; six months ahead, the percents expecting a rise and a fall. Above zero, more firms report a rise. It is not a rate of inflation. The survey covers ${WHERE[s.survey]}${s.survey === "bls" ? ", and is not seasonally adjusted" : ""}.` };
-    return { id: "businesses", title: "Businesses: expected CPI inflation and expected unit costs", unit: "Percent, mean", lines: [["sofie_1y", "CPI, 12 months"], ["sofie_5y", "CPI, 5 years"], ["atl_bie", "Costs, 12 months"], ["atl_bie_long", "Costs, 5–10 years"]],
-      note: `CPI: chief executives of US firms, asked by the Cleveland Fed each quarter about the next 12 months and each October about the average of the next 5 years. Costs: what firms in the Atlanta Fed’s district (Alabama, Florida, Georgia, parts of Louisiana, Mississippi and Tennessee) expect for their own cost of producing one unit, which is not inflation. ${JOINED}` };
+      note: `${s.survey === "bls" ? "Not seasonally adjusted. " : ""}The index is not a rate of inflation. Values above zero mean that more firms report, or expect in six months, higher prices than lower ones. The survey covers ${WHERE[s.survey]}.` };
+    return { id: "businesses", title: "Businesses’ expected CPI inflation and unit costs", unit: "Percent, mean", lines: [["sofie_1y", "CPI, 12 months"], ["sofie_5y", "CPI, 5 years"], ["atl_bie", "Costs, 12 months"], ["atl_bie_long", "Costs, 5–10 years"]],
+      note: `CPI expectations are those of chief executives surveyed by the Cleveland Fed, quarterly for the next 12 months and each October for the next 5 years. Unit cost expectations are not inflation expectations: they refer to firms’ own costs in the Atlanta Fed’s district, which covers Alabama, Florida, Georgia and parts of Louisiana, Mississippi and Tennessee. ${JOINED}` };
   }
   if (s.who === "forecasters") {
-    if (s.pros === "spf") return { id: "forecasters", title: "Professional forecasters: expected CPI and PCE inflation", unit: PCT, lines: [["spf_cpi_1y", "CPI, next year"], ["spf_cpi_10y", "CPI, 10 years"], ["spf_pce_q", "PCE, next quarter"], ["spf_pce_10y", "PCE, 10 years"], ["spf_core_q", "Core PCE, next qtr"]],
-      note: `Survey of Professional Forecasters, taken in the middle of each quarter. Next year: the four quarters after the survey’s. Next quarter: annualized. 10 years: a yearly average. ${JOINED}` };
-    return { id: `fed-${s.pros}`, title: `Fed officials: projected ${s.pros === "core" ? "core PCE" : "PCE"} inflation`, unit: PCT, goal: false, lines: fedYears(s.pros, latest),
-      note: `Median of the projections of Federal Reserve Board members and Bank presidents, published at four meetings a year. Each is for the four quarters that end in the fourth quarter of that year. “This year” is the year of the meeting, so every line moves on one year when the year changes.${s.pros === "core" ? " Officials give no longer-run projection of core PCE." : ""} ${JOINED}` };
+    if (s.pros === "spf") return { id: "forecasters", title: "Professional forecasters’ expected inflation", unit: PCT, lines: [["spf_cpi_1y", "CPI, next year"], ["spf_cpi_10y", "CPI, 10 years"], ["spf_pce_q", "PCE, next quarter"], ["spf_pce_10y", "PCE, 10 years"], ["spf_core_q", "Core PCE, next qtr"]],
+      note: `Next year is the four quarters after the survey quarter. Forecasts for the next quarter are at annual rates, and those for 10 years are annual averages. ${JOINED}` };
+    return { id: `fed-${s.pros}`, title: `FOMC participants’ projections of ${s.pros === "core" ? "core PCE" : "PCE"} inflation`, unit: PCT, goal: false, lines: fedYears(s.pros, latest),
+      note: `Projections are for the change from the fourth quarter of the previous year to the fourth quarter of the year indicated. “This year” is the year of the meeting.${s.pros === "core" ? " Participants do not provide longer-run projections of core PCE inflation." : ""} Dots mark the dates of the meetings.` };
   }
   if (s.who === "models") {
-    if (s.model === "dkw") return { id: "model-tips", title: "TIPS model: expected inflation, 5 and 10 years", unit: "Percent a year, model estimate", lines: [["dkw_5y", "5 years"], ["dkw_10y", "10 years"]],
-      note: "Federal Reserve Board staff model (D’Amico, Kim and Wei) that separates expected CPI inflation from risk and liquidity premiums in Treasury and TIPS yields. The value is the last day published in each month." };
+    if (s.model === "dkw") return { id: "model-tips", title: "Expected inflation over 5 and 10 years, TIPS model", unit: "Percent, annual average, model estimate", lines: [["dkw_5y", "5 years"], ["dkw_10y", "10 years"]],
+      note: "The Federal Reserve Board staff model of D’Amico, Kim and Wei separates expected CPI inflation from the risk and liquidity premiums in Treasury and TIPS yields. Values are for the last day published in each month." };
     if (s.model === "cie") return { id: "model-common", title: "Index of Common Inflation Expectations", unit: "Percent, model estimate", lines: [["cie_spf", "Forecasters’ scale"], ["cie_mich", "Households’ scale"]],
-      note: `Federal Reserve Board staff index of what many measures of expected inflation have in common, once a quarter. It is one index on two scales: 10-year PCE forecasts of professional forecasters, and Michigan’s 5- to 10-year expectations of households. ${JOINED}` };
-    return { id: "model-cleveland", title: "Cleveland Fed model: expected inflation, 1, 5 and 10 years", unit: "Percent a year, model estimate", lines: [["cle_1y", "1 year"], ["cle_5y", "5 years"], ["cle_10y", "10 years"]],
+      note: `The quarterly index of Federal Reserve Board staff summarizes the common movement of many measures of expected inflation. It is shown on two scales: the 10-year PCE forecasts of professional forecasters, and Michigan’s 5- to 10-year expectations of households. Dots mark the quarters.` };
+    return { id: "model-cleveland", title: "Expected inflation over 1, 5 and 10 years, Cleveland Fed model", unit: "Percent, annual average, model estimate", lines: [["cle_1y", "1 year"], ["cle_5y", "5 years"], ["cle_10y", "10 years"]],
       note: "Expected CPI inflation, estimated by the Bank from Treasury yields, inflation data, inflation swaps and surveys." };
   }
-  return { id: "markets", title: "Bond markets: breakeven inflation rates", unit: "Percent, average of the days", digits: 2, lines: [["be5", "5-year"], ["be10", "10-year"], ["be5y5y", "5y5y forward"]],
-    note: "The yield of a Treasury security less that of an inflation-protected one of the same maturity, our calculation. 5y5y forward: the five years that start in five years. Breakevens also include risk and liquidity premiums, so they are not a pure measure of expected inflation." };
+  return { id: "markets", title: "Breakeven inflation rates", unit: "Percent, monthly average", digits: 2, lines: [["be5", "5-year"], ["be10", "10-year"], ["be5y5y", "5y5y forward"]],
+    note: "Breakeven inflation is the yield on a nominal Treasury security less that on an inflation-protected security of the same maturity. The 5y5y forward rate covers the five years that begin five years from now. Breakevens also reflect risk and liquidity premiums and are not a pure measure of expected inflation." };
 }
 
 /** Every combination of settings, for the tests. */

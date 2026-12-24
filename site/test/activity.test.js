@@ -68,13 +68,13 @@ test("the Compare table: one unit and one rhythm a group, the pipeline's numbers
   for (const g of file.groups) {
     assert.equal(new Set(g.rows.map((r) => `${r.frequency}${r.unit}`)).size, 1, g.label);
     assert.equal(headsOf(g.rows[0]), HEADS[g.heads], g.label);
-    assert.match(g.basis, /^(after inflation|in current dollars|a count|an index|a rate)/, g.label);
+    assert.match(g.basis, /^(inflation-adjusted|in current dollars|a count|an index|a rate)/, g.label);
   }
   const at = alt.atMonth(file, ready, "2025-10");
   const retail = at.find((r) => r.id.startsWith("retail"));
   assert.equal(retail.rate.d12, null);
-  assert.match(alt.reason(retail, "2025-10", "d12"), /^Oct 2025: no CPI/);
-  assert.match(alt.reason(retail, "2026-10", "d12"), /^needs Oct 2025/);
+  assert.match(alt.reason(retail, "2025-10", "d12"), /^not available because of the federal government shutdown/);
+  assert.match(alt.reason(retail, "2026-10", "d12"), /^requires data for Oct 2025/);
   const color = colorer(COMPARE.activity, file, ready, "main");
   for (const r of rows) {
     assert.equal(color.has(r), r.id !== "investment_data_centers", r.id); // published from 2020: too short for colors

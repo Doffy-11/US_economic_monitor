@@ -13,7 +13,7 @@ RELEASES = {"jobs": "jobs_total_nonfarm", "jolts": "jolts_openings_rate_total_no
 KEYS = ("lv", "d1", "d3", "d6", "d12")
 # The download: a column for each kind of figure, named with its unit as on the page. {column: (units, key, quarterly)}
 COLUMNS = {
-    "level, thousands": (("jobs",), "lv", None), "added in the month, thousands": (("jobs", "change"), "d1", None),
+    "level, thousands": (("jobs",), "lv", None), "change in 1 month, thousands": (("jobs", "change"), "d1", None),
     "average per month over 3 months, thousands": (("jobs",), "d3", None), "average per month over 12 months, thousands": (("jobs",), "d12", None),
     "rate, percent": (("percent", "growth"), "lv", None), "ratio, or Sahm rule in percentage points": (("ratio", "pp"), "lv", None),
     "change in 1 month, points": (("percent", "growth", "ratio", "pp"), "d1", None), "change in 3 months, points": (("percent", "growth", "ratio", "pp"), "d3", None),
@@ -34,7 +34,7 @@ def gaps_of(r: dict, cfg: dict) -> dict[str, str]:
     """The months without a value because of a survey that did not take place, with the reason."""
     known = cfg["known_gaps"].get(r.get("survey"), {})
     if r["id"].startswith("own_sahm"):  # an average of three months needs each of them
-        return {shift(m, i): why if i == 0 else f"its three-month average needs {MONTHS[int(m[5:7]) - 1]} {m[:4]}" for m, why in known.items() for i in range(3)}
+        return {shift(m, i): why if i == 0 else f"requires data for {MONTHS[int(m[5:7]) - 1]} {m[:4]}, which are {why}" for m, why in known.items() for i in range(3)}
     return dict(known)
 
 
@@ -46,7 +46,7 @@ def source_of(r: dict, licence: dict) -> str:
     if r.get("series_yy"):
         return f"BLS series {r['series_yy']}, not seasonally adjusted"
     if r["from"][0][:3] in ("LNS", "JTS"):
-        return f"Our calculation from BLS series {', '.join(r['from'])}"
+        return f"Author’s calculations from BLS series {', '.join(r['from'])}"
     return licence["attribution"].removeprefix("Source: ")
 
 

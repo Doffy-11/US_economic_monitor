@@ -184,20 +184,20 @@ test("one unit per chart: rates, shares, points, contributions, unit costs and i
   for (const e of list) assert.ok(view.UNITS[e.unit], `${e.id}: ${e.unit}`);
 });
 
-test("levels: a breakeven is our calculation, a Bank's series is as published, in menus, reasons, CSV and image", () => {
+test("levels: a breakeven is the author's calculation, a Bank's series is as published, in menus, reasons, CSV and image", () => {
   for (const id of ["be5", "be10", "be5y5y"]) {
     const e = catalog.get(id);
     const line = { entry: e, rate: "val", unit: view.unitOf(e, "val"), rateLabel: "" };
-    assert.equal(view.rateLabel(e, "val", "m"), "Level, our calculation");
-    assert.equal(view.rateLabel(e, "val", "q"), "Level, our calculation");
-    assert.match(e.origin, /^Our calculation/, id);
-    assert.equal(view.unitLabel(e, "val", "m"), "level, our calculation, %");
-    assert.match(view.subtitle({ key: "markets", unit: "pct", lines: [line] }, { freq: "m" }, { from: "2025-01", to: "2026-01" }), /^Percent a year, our calculation, monthly/);
+    assert.equal(view.rateLabel(e, "val", "m"), "Level, author’s calculations");
+    assert.equal(view.rateLabel(e, "val", "q"), "Level, author’s calculations");
+    assert.match(e.origin, /^Author’s calculations/, id);
+    assert.equal(view.unitLabel(e, "val", "m"), "level, author’s calculations, %");
+    assert.match(view.subtitle({ key: "markets", unit: "pct", lines: [line] }, { freq: "m" }, { from: "2025-01", to: "2026-01" }), /^Percent, author’s calculations, monthly/);
     assert.ok(view.options(e, "m").every((o) => !/as published/i.test(`${o.label} ${o.why}`)), id);
   }
   assert.equal(view.rateLabel(catalog.get("ny_mct"), "val", "m"), "As published");
   // every series that we calculate and that is not a rate of change says so
-  for (const e of inflation.filter((x) => x.rates.val === null)) assert.equal(/as published/i.test(view.levelName(e)), Boolean(e.bank) && !/^Our calculation/.test(e.origin), e.id);
+  for (const e of inflation.filter((x) => x.rates.val === null)) assert.equal(/as published/i.test(view.levelName(e)), Boolean(e.bank) && !/^Author’s calculations/.test(e.origin), e.id);
 });
 
 test("chart labels: short, one per series, none alike", () => {
@@ -316,7 +316,7 @@ test("the charts across topics: every line, one chart per unit, titles that fit,
     "house-prices": [["growth", 2]], "goods-prices": [["growth", 2]], "openings-wages": [["pct", 1], ["ratio", 1]] });
   const [chart] = show("jobs-gdp");
   assert.equal(view.title(chart), "Payroll jobs, total nonfarm; Real GDP: y/y");
-  assert.match(view.subtitle(chart, { freq: "m" }, { from: "2020-01", to: "2026-11" }), /^Percent a year, monthly and quarterly,/);
+  assert.match(view.subtitle(chart, { freq: "m" }, { from: "2020-01", to: "2026-11" }), /^Percent, monthly and quarterly,/);
   assert.equal(view.reference(chart.unit, { goal: 2 }, chart.lines), null);
   const many = view.charts([...chart.lines, ...show("goods-prices")[0].lines]);
   assert.deepEqual(many.map((c) => view.title(c)), ["Percent changes, 4 series: y/y"]); // never "Inflation rates"

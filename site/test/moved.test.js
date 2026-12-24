@@ -16,13 +16,13 @@ test("facts line", () => {
   };
   assert.match(
     moved.facts({ cpi_core: m, pce_core: { ...m, family: "pce", as_of: "2026-10" } }),
-    /^Core CPI, November 2026: change from the previous month, seasonally adjusted, not annualized \(m\/m\) 0\.2[45]%; contributions core goods −0\.03, shelter \+0\.18 percentage points \(pp\); average m\/m of the prior 12 months 0\.24%\. Core PCE, October 2026: m\/m /,
+    /^Core CPI, November 2026: change from the previous month, seasonally adjusted, not annualized \(m\/m\) 0\.2[45]%; contributions core goods −0\.03, shelter \+0\.18 percentage points \(pp\); average m\/m of the previous 12 months 0\.24%\. Core PCE, October 2026: m\/m /,
   );
 });
 
 test("the note names items averaged over few months", () => {
   const m = { total: { months: 11 }, components: [{ name: "Car insurance", months: 10 }, { name: "Rent", months: 11 }] };
-  assert.equal(moved.averageNote(m), "Averages use the 11 of the prior 12 months that have a published change. ");
+  assert.equal(moved.averageNote(m), "Averages cover the 11 of the previous 12 months for which data are available. ");
   assert.equal(moved.averageNote({ total: { months: 12 }, components: [{ name: "Rent", months: 12 }] }), "");
   assert.deepEqual(moved.fewRows(m, 11), [["Car insurance", "10"]]);
 });
@@ -83,7 +83,7 @@ test("what moved: sort, group filter, reading and item history", () => {
   const byName = moved.chartRows(m, { sort: "name", all: true }).filter((r) => !r.rest);
   assert.deepEqual(byName.map((r) => r.name), [...byName.map((r) => r.name)].sort((a, b) => a.localeCompare(b)));
   // the 12-month average m/m, once in the "Latest reading" box, is in the chart subtitle
-  assert.equal(moved.subtitle(m), `Contributions to m/m in core CPI, ${month(m.as_of)}, in pp. Core CPI m/m ${points(m.total.now)}%; average of the prior 12 months ${points(m.total.usual)}%.`);
+  assert.equal(moved.subtitle(m), `Percentage points, ${month(m.as_of)}. Core CPI m/m ${points(m.total.now)}%; average of the previous 12 months ${points(m.total.usual)}%.`);
   const h = moved.itemHistory(history, "cpi_core", m.components[0].full_name);
   assert.equal(h.at(-1).now, m.components[0].now);
   assert.ok(h.every((r, i) => i === 0 || h[i - 1].month < r.month));

@@ -40,7 +40,7 @@ test("three contributions and the stated gap add up to core; October 2025 CPI is
   for (const s of options) {
     const rows = parts.rows(file, s);
     for (const r of rows) if (r.gap !== null) near(r.values.reduce((a, b) => a + b, 0) - r.gap, r.whole, 1e-6, r.month);
-    assert.match(parts.gapText(rows, s), /^\w{3} \d{4}: the three parts add up to .* a gap of .* pp\. Largest gap in the months shown: .* pp \(\w{3} \d{4}\)\.$/);
+    assert.match(parts.gapText(rows, s), /^In \w{3} \d{4}, the three components sum to .* a difference of .* pp\. The largest difference in the period shown is .* pp \(\w{3} \d{4}\)\.$/);
     if (s.index === "cpi") assert.deepEqual(rows.find((r) => r.month === "2025-10").values, [null, null, null]);
   }
 });
@@ -57,7 +57,7 @@ test("the headline split: the line is published headline, the parts are those of
       if (published.has(r.month)) assert.equal(r.whole, published.get(r.month), r.month);
       if (r.gap !== null) near(r.values.reduce((a, b) => a + b, 0) - r.gap, r.whole, 1e-6, r.month);
     }
-    assert.match(parts.gapText(rows, s), /^\w{3} \d{4}: the four parts add up to .* published for headline (PCE|CPI): a gap of /);
+    assert.match(parts.gapText(rows, s), /^In \w{3} \d{4}, the four components sum to .* for headline (PCE|CPI), a difference of /);
     // at 3m ann. energy's own yearly rate is far from its part of the whole, so PCE's parts are scaled (docs/METHODS.md)
     if (s.index === "pce" && s.rate === "3m") continue;
     const table = new Map(readJson(`${s.index}_breakdown.json`).rows.map((r) => [r.id, r.contribution[s.rate]]));
@@ -155,12 +155,12 @@ test("the San Francisco Fed's splits: the gap the page states covers every month
   }
   const s = parts.BANK_VIEWS[1];
   const rows = parts.rows(bank, s);
-  assert.match(parts.startText(rows, rows, s), /^The line of core PCE starts in Jan 2008/);
+  assert.match(parts.startText(rows, rows, s), /^Data for core PCE start in Jan 2008/);
   assert.equal(parts.startText(rows.slice(-12), rows, s), "");
   // bars that end before BEA's latest month say so, and the line stops with them
   const last = rows.at(-1).month;
   assert.ok(rows.at(-1).values.every((v) => v !== null) && rows.at(-1).whole !== null);
-  assert.match(parts.endText(rows, s, shift(last, 1)), new RegExp(`end in ${month(last)}; BEA has published core PCE to ${month(shift(last, 1))}`));
+  assert.match(parts.endText(rows, s, shift(last, 1)), new RegExp(`end in ${month(last)}, while core PCE is available to ${month(shift(last, 1))}`));
   assert.equal(parts.endText(rows, s, last), "");
 });
 

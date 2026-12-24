@@ -48,15 +48,15 @@ export function show(id, spec) {
     root.querySelector(".figure-legend").hidden = true;
     document.getElementById(`${plot.id}-numbers`)?.replaceChildren();
     document.getElementById(`${plot.id}-desc`)?.replaceChildren();
-    plot.replaceChildren(node("p", { className: "state-empty", textContent: "No value published in this period. Choose other dates above." }));
+    plot.replaceChildren(node("p", { className: "state-empty", textContent: "No data for this period." }));
     return;
   }
   const [first, last] = [rows[0].month, rows.at(-1).month];
-  const val = (v, i) => (v === null || v === undefined ? "no value" : spec.write ? spec.write(v, i) : `${spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits)}${spec.suffix}`);
+  const val = (v, i) => (v === null || v === undefined ? "not available" : spec.write ? spec.write(v, i) : `${spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits)}${spec.suffix}`);
   const state = (v, i, m) => { const s = has(v) && spec.status?.(i, m); return s ? `, ${s}` : ""; };
-  const total = (v) => (v === null || v === undefined ? "no value" : spec.write ? spec.write(v) : `${rate(v, spec.digits)}%`);
+  const total = (v) => (v === null || v === undefined ? "not available" : spec.write ? spec.write(v) : `${rate(v, spec.digits)}%`);
   const named = (m, i) => (spec.nameOf ? spec.nameOf(m, i) : month(m));
-  const say = (r) => `${named(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => (spec.own && !has(r.values[i]) ? null : `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i], i)}${state(r.values[i], i, r.month)}`)).filter(Boolean)].join("; ") || "no value"}${spec.also ? spec.also(r) : ""}`;
+  const say = (r) => `${named(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => (spec.own && !has(r.values[i]) ? null : `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i], i)}${state(r.values[i], i, r.month)}`)).filter(Boolean)].join("; ") || "not available"}${spec.also ? spec.also(r) : ""}`;
   const rhythm = spec.rhythm ? spec.rhythm : spec.quarterly ? "quarterly" : spec.published?.every(Boolean) ? "at the dates of the source" : spec.published?.some(Boolean) ? "monthly or at the dates of the source" : "monthly";
   root.querySelector(".figure-title").textContent = spec.title;
   root.querySelector(".figure-unit").textContent = `${spec.unit}, ${rhythm}, ${spec.quarterly ? named(first) : month(first)} to ${spec.quarterly ? named(last) : month(last)}.`;
@@ -89,7 +89,7 @@ export function show(id, spec) {
   const rest = apart ? `Latest: ${ends.map(({ n, i, r }) => `${n} ${val(r.values[i], i)} (${named(r.month, i)}${state(r.values[i], i, r.month)})`).join("; ")}` : say(latest);
   fig.crosshair(drawn.figure, drawn.rows, say, readout, (r) => r.month, rest);
   const cell = (v) => (v === null || v === undefined ? "–" : spec.cell ? spec.cell(v) : spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits));
-  fig.describe(plot, drawn.figure, `${spec.kind === "stack" ? "Stacked bar" : "Line"} chart: ${spec.title}, ${rhythm}, from ${spec.quarterly ? named(first) : month(first)} to ${spec.quarterly ? named(last) : month(last)}. ${apart ? rest : `Latest, ${rest}`}.`,
+  fig.describe(plot, drawn.figure, `${spec.kind !== "stack" ? "Line" : names.length > 1 ? "Stacked bar" : "Bar"} chart: ${spec.title}, ${rhythm}, from ${spec.quarterly ? named(first) : month(first)} to ${spec.quarterly ? named(last) : month(last)}. ${apart ? rest : `Latest, ${rest}`}.`,
     [spec.quarterly ? "Quarter" : "Month", ...(spec.line ? [`${spec.line}, ${spec.lineUnit ?? "%"}`] : []), ...names, ...(spec.extra ? [spec.extra.name] : [])],
     rows.map((r) => [named(r.month), ...(spec.line ? [r.line === null ? "–" : spec.lineCell ? spec.lineCell(r.line) : spec.cell ? spec.cell(r.line) : rate(r.line, spec.digits)] : []), ...names.map((_, i) => `${cell(r.values[i])}${state(r.values[i], i, r.month)}`), ...(spec.extra ? [cell(spec.extra.of(r))] : [])]));
   // in the file, a column names the series whose value is not final, when one is shown

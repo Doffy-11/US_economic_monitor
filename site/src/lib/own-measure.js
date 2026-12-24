@@ -45,13 +45,13 @@ function resultRows() {
   const { pce, core } = data.measures;
   const row = (name, values, cls = "") => el("tr", { class: cls }, el("th", { scope: "row", class: "cat", text: name }), ...KEYS.map((k) => el("td", { class: "num", text: fmt(values[k], k) })));
   // nothing left out: that is PCE as BEA publishes it
-  if (!left.size) return [row("Your measure: PCE as published, nothing left out", pce.rate, "yours"), row(core.name, core.rate)];
+  if (!left.size) return [row("Your measure: PCE as published, no category left out", pce.rate, "yours"), row(core.name, core.rate)];
   if (!customData) {
     getData("pce-custom.json").then((d) => { customData = d; drawOwn(); }, () => showFailed(byId("alt-tags"), drawOwn, "your measure's data"));
     return [row("Your measure (loading)", {}, "yours"), row(core.name, core.rate)];
   }
   const mine = alt.custom(customData, left).rate;
-  if (KEYS.every((k) => mine[k] === null)) return [row("Your measure: every category is left out, so there is nothing to measure", mine, "yours"), row(core.name, core.rate)];
+  if (KEYS.every((k) => mine[k] === null)) return [row("Your measure: every category is left out", mine, "yours"), row(core.name, core.rate)];
   // the difference from core PCE, in percentage points, from full precision and rounded once
   const diff = alt.difference(mine, core.rate);
   const diffRow = el("tr", { class: "diff" }, el("th", { scope: "row", class: "cat", text: "Difference from core PCE, pp" }),
@@ -87,7 +87,7 @@ function drawOwn() {
   // what is left out, as tags that put a category back, with their count and a reset
   const outs = [...left].map((id) => cats.get(id)).filter(Boolean);
   const tags = byId("alt-tags");
-  if (!outs.length) tags.replaceChildren(el("p", { class: "own-count", text: "Nothing left out." }));
+  if (!outs.length) tags.replaceChildren(el("p", { class: "own-count", text: "No category is left out." }));
   else {
     const reset = el("button", { type: "button", class: "link", text: "Reset" });
     reset.addEventListener("click", () => {

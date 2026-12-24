@@ -1,4 +1,4 @@
-measure,month,"level, thousands","added in the month, thousands","average per month over 3 months, thousands","average per month over 12 months, thousands","rate, percent","ratio, or Sahm rule in percentage points","change in 1 month, points","change in 3 months, points","change in 12 months, points","m/m, percent","3m ann., percent","6m ann., percent","q/q ann., percent","y/y, percent"
+measure,month,"level, thousands","change in 1 month, thousands","average per month over 3 months, thousands","average per month over 12 months, thousands","rate, percent","ratio, or Sahm rule in percentage points","change in 1 month, points","change in 3 months, points","change in 12 months, points","m/m, percent","3m ann., percent","6m ann., percent","q/q ann., percent","y/y, percent"
 Average hourly earnings,2006-04,,,,,,,,,,0.64870259,,,,
 Average hourly earnings,2006-05,,,,,,,,,,-0.19831433,,,,
 Average hourly earnings,2006-06,,,,,,,,,,0.44709389,3.64151106,,,

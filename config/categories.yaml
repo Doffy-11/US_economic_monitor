@@ -1749,44 +1749,44 @@ pce_alternatives:
       label: Published by BEA
       rows:
         - {id: pce, line: 1, name: PCE, explain: "All consumer spending."}
-        - {id: core, line: 374, name: Core PCE, explain: "Without food and energy, whose prices swing most."}
-        - {id: ex_food, line: 372, name: PCE excluding food, explain: "Without food and drink bought for home."}
-        - {id: ex_energy, line: 373, name: PCE excluding energy, explain: "Without gasoline, fuel oil, electricity and gas."}
-        - {id: market, line: 377, name: Market-based PCE, explain: "Only prices paid in markets: leaves out prices BEA imputes, such as for free bank services."}
-        - {id: market_core, line: 402, name: Market-based core PCE, explain: "Market-based PCE without food and energy."}
+        - {id: core, line: 374, name: Core PCE, explain: "Excludes food and energy, whose prices are the most volatile."}
+        - {id: ex_food, line: 372, name: PCE excluding food, explain: "Excludes food and beverages purchased for consumption at home."}
+        - {id: ex_energy, line: 373, name: PCE excluding energy, explain: "Excludes gasoline, fuel oil, electricity and natural gas."}
+        - {id: market, line: 377, name: Market-based PCE, explain: "Excludes prices that BEA imputes, such as those of free bank services."}
+        - {id: market_core, line: 402, name: Market-based core PCE, explain: "Market-based PCE excluding food and energy."}
     - id: parts
       section: pce
       family: pce
-      label: Parts
+      label: Components
       rows:
-        - {id: goods, line: 2, name: Goods, explain: "Things people buy, from cars to food."}
-        - {id: core_goods, line: 375, name: Core goods, explain: "Goods without food and energy."}
+        - {id: goods, line: 2, name: Goods, explain: "Durable and nondurable goods, from cars to food."}
+        - {id: core_goods, line: 375, name: Core goods, explain: "Goods excluding food and energy."}
         - {id: durables, line: 3, name: Durable goods, explain: "Goods that last three years or more, such as cars and furniture."}
         - {id: nondurables, line: 72, name: Nondurable goods, explain: "Goods used up quickly, such as food, gasoline and medicine."}
-        - {id: services, line: 150, name: Services, explain: "Everything that is not a good: rent, health care, travel, finance."}
-        - {id: core_services, line: 376, name: Core services, explain: "Services without energy."}
-        - {id: services_ex_housing, split: pce_services_ex_shelter, name: Core services excluding housing, explain: "Services without energy and housing, as BEA publishes it."}
-        - {id: housing, line: 153, name: Housing, explain: "Rents, and the rent owners would pay themselves."}
+        - {id: services, line: 150, name: Services, explain: "Rent, health care, travel, financial and other services."}
+        - {id: core_services, line: 376, name: Core services, explain: "Services excluding energy."}
+        - {id: services_ex_housing, split: pce_services_ex_shelter, name: Core services excluding housing, explain: "Services excluding energy and housing, as published by BEA."}
+        - {id: housing, line: 153, name: Housing, explain: "Rents, and the rental value of owner-occupied homes."}
         - {id: health, line: 172, name: Health care, explain: "Doctors, hospitals, nursing homes and other health services."}
-        - {id: food, line: 73, name: Food and drink at home, explain: "Food and drink bought to eat and drink at home."}
+        - {id: food, line: 73, name: Food and drink at home, explain: "Food and beverages purchased for consumption at home."}
         - {id: energy, line: 371, name: Energy, explain: "Gasoline, fuel oil, electricity and gas."}
     - id: less
       section: pce
       family: pce
       label: Core excluding more items
       rows:
-        - {id: core_ex_housing, base: 374, out: [153], name: Core PCE excluding housing, explain: "Core without rents, which move slowly."}
-        - {id: core_ex_health, base: 374, out: [172], name: Core PCE excluding health care, explain: "Core without health care, whose prices are partly set by government programs."}
-        - {id: core_ex_both, base: 374, out: [153, 172], name: Core PCE excluding housing and health care, explain: "Core without housing and health care."}
-        - {id: core_ex_housing_used, base: 374, out: [153, 12], name: Core PCE excluding housing and used vehicles, explain: "Core without rents and used cars and trucks."}
+        - {id: core_ex_housing, base: 374, out: [153], name: Core PCE excluding housing, explain: "Core PCE excluding housing, whose prices adjust slowly."}
+        - {id: core_ex_health, base: 374, out: [172], name: Core PCE excluding health care, explain: "Core PCE excluding health care, whose prices are partly set by government programs."}
+        - {id: core_ex_both, base: 374, out: [153, 172], name: Core PCE excluding housing and health care, explain: "Core PCE excluding housing and health care."}
+        - {id: core_ex_housing_used, base: 374, out: [153, 12], name: Core PCE excluding housing and used vehicles, explain: "Core PCE excluding housing and used vehicles."}
     - id: middle
       section: pce
       family: pce
       label: Median and trimmed mean
       rows:
-        - {id: median, trimmed: pce_median, name: "Median PCE, all items", explain: "Each month, the middle price change of all PCE spending, food and energy included."}
-        - {id: trimmed, trimmed: pce_trimmed_mean, name: "Trimmed-mean PCE, all items", explain: "Each month, the average change of all PCE, food and energy included, without the extremes."}
-        - {id: dallas_trimmed, external: dallas_trimmed, family: dallas_fed, publisher_name: "Federal Reserve Bank of Dallas", name: "Trimmed-mean PCE (Dallas Fed)", explain: "The Dallas Fed's own trimmed mean, as it publishes it: 6-month annualized and 12-month rates."}
+        - {id: median, trimmed: pce_median, name: "Median PCE, all items", explain: "The monthly price change at the middle of all PCE spending, including food and energy."}
+        - {id: trimmed, trimmed: pce_trimmed_mean, name: "Trimmed-mean PCE, all items", explain: "The average monthly price change of all PCE, including food and energy, without the largest and smallest changes."}
+        - {id: dallas_trimmed, external: dallas_trimmed, family: dallas_fed, publisher_name: "Federal Reserve Bank of Dallas", name: "Trimmed-mean PCE (Dallas Fed)", explain: "The trimmed mean published by the Dallas Fed, at 6-month annualized and 12-month rates."}
     - id: pce_banks
       section: pce
       family: pce
@@ -1832,16 +1832,16 @@ pce_alternatives:
       label: Published by BLS
       rows:
         - {id: cpi, bls: {sa: CUSR0000SA0, nsa: CUUR0000SA0}, name: CPI, explain: "All items bought by urban consumers."}
-        - {id: cpi_core, bls: {sa: CUSR0000SA0L1E, nsa: CUUR0000SA0L1E}, name: Core CPI, explain: "All items without food and energy."}
-        - {id: cpi_ex_shelter, bls: {sa: CUSR0000SA0L2, nsa: CUUR0000SA0L2}, name: CPI excluding shelter, explain: "All items without rents and owners' equivalent rent."}
+        - {id: cpi_core, bls: {sa: CUSR0000SA0L1E, nsa: CUUR0000SA0L1E}, name: Core CPI, explain: "All items excluding food and energy."}
+        - {id: cpi_ex_shelter, bls: {sa: CUSR0000SA0L2, nsa: CUUR0000SA0L2}, name: CPI excluding shelter, explain: "All items excluding shelter."}
     - id: cpi_parts
       section: cpi
       family: cpi
-      label: Parts
+      label: Components
       rows:
-        - {id: cpi_core_goods, bls: {sa: CUSR0000SACL1E, nsa: CUUR0000SACL1E}, name: Core goods, explain: "Goods without food and energy."}
-        - {id: cpi_services_ex_energy, bls: {sa: CUSR0000SASLE, nsa: CUUR0000SASLE}, name: Services excluding energy, explain: "All services without energy services."}
-        - {id: cpi_services_ex_shelter, split: cpi_services_ex_shelter, name: Core services excluding shelter, explain: "Services without energy and shelter: derived, as BLS publishes no such index."}
+        - {id: cpi_core_goods, bls: {sa: CUSR0000SACL1E, nsa: CUUR0000SACL1E}, name: Core goods, explain: "Goods excluding food and energy."}
+        - {id: cpi_services_ex_energy, bls: {sa: CUSR0000SASLE, nsa: CUUR0000SASLE}, name: Services excluding energy, explain: "All services excluding energy services."}
+        - {id: cpi_services_ex_shelter, split: cpi_services_ex_shelter, name: Core services excluding shelter, explain: "Author’s calculations: BLS publishes no index for services excluding energy and shelter."}
         - {id: cpi_food, bls: {sa: CUSR0000SAF1, nsa: CUUR0000SAF1}, name: Food, explain: "Food at home and away from home."}
         - {id: cpi_energy, bls: {sa: CUSR0000SA0E, nsa: CUUR0000SA0E}, name: Energy, explain: "Gasoline, fuel oil, electricity and gas."}
         - {id: cpi_shelter, bls: {sa: CUSR0000SAH1, nsa: CUUR0000SAH1}, name: Shelter, explain: "Rent, owners' equivalent rent and lodging away from home."}
@@ -1852,17 +1852,17 @@ pce_alternatives:
       family: cpi
       label: Median and trimmed mean
       rows:
-        - {id: cpi_median, trimmed: cpi_median, name: "Median CPI", explain: "Each month, the middle price change of CPI spending (Cleveland Fed method, our calculation)."}
-        - {id: cpi_trimmed, trimmed: cpi_trimmed_mean, name: "16% trimmed-mean CPI", explain: "Each month, the average change without the 8% of spending at each end (our calculation)."}
+        - {id: cpi_median, trimmed: cpi_median, name: "Median CPI", explain: "Author’s calculations with the Cleveland Fed method: the monthly price change at the middle of CPI spending."}
+        - {id: cpi_trimmed, trimmed: cpi_trimmed_mean, name: "16% trimmed-mean CPI", explain: "Author’s calculations: the average monthly price change after 8% of spending is removed at each end."}
     - id: cpi_banks
       section: cpi
       family: atlanta_fed
       label: Federal Reserve Bank of Atlanta
       rows:
-        - {id: atl_sticky, external: atl_sticky, publisher_name: "Federal Reserve Bank of Atlanta", name: "Sticky-price CPI (Atlanta Fed)", explain: "CPI items whose prices change slowly: 3-month annualized and 12-month rates."}
-        - {id: atl_core_sticky, external: atl_core_sticky, publisher_name: "Federal Reserve Bank of Atlanta", name: "Core sticky-price CPI (Atlanta Fed)", explain: "CPI items whose prices change slowly, without food and energy: 3-month annualized and 12-month rates."}
-        - {id: atl_flexible, external: atl_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: "Flexible-price CPI (Atlanta Fed)", explain: "CPI items whose prices change often: 3-month annualized and 12-month rates."}
-        - {id: atl_core_flexible, external: atl_core_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: "Core flexible-price CPI (Atlanta Fed)", explain: "CPI items whose prices change often, without food and energy: 3-month annualized and 12-month rates."}
+        - {id: atl_sticky, external: atl_sticky, publisher_name: "Federal Reserve Bank of Atlanta", name: "Sticky-price CPI (Atlanta Fed)", explain: "CPI items whose prices change slowly, at 3-month annualized and 12-month rates."}
+        - {id: atl_core_sticky, external: atl_core_sticky, publisher_name: "Federal Reserve Bank of Atlanta", name: "Core sticky-price CPI (Atlanta Fed)", explain: "CPI items excluding food and energy whose prices change slowly, at 3-month annualized and 12-month rates."}
+        - {id: atl_flexible, external: atl_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: "Flexible-price CPI (Atlanta Fed)", explain: "CPI items whose prices change often, at 3-month annualized and 12-month rates."}
+        - {id: atl_core_flexible, external: atl_core_flexible, publisher_name: "Federal Reserve Bank of Atlanta", name: "Core flexible-price CPI (Atlanta Fed)", explain: "CPI items excluding food and energy whose prices change often, at 3-month annualized and 12-month rates."}
     - id: cpi_breadth
       section: cpi
       family: cpi
@@ -1891,7 +1891,7 @@ pce_alternatives:
       label: Producer prices (PPI)
       rows:
         - {id: ppi_fd, bls: {sa: WPSFD4, nsa: WPUFD4}, name: PPI final demand, explain: "Prices received by US producers for goods, services and construction sold for final use."}
-        - {id: ppi_fd_core, bls: {sa: WPSFD49116, nsa: WPUFD49116}, name: "PPI final demand excluding food, energy and trade", explain: "Final demand without food, energy and trade margins."}
+        - {id: ppi_fd_core, bls: {sa: WPSFD49116, nsa: WPUFD49116}, name: "PPI final demand excluding food, energy and trade", explain: "Final demand excluding food, energy and trade services."}
         - {id: ppi_health, bls: {nsa: "PCUASHC--ASHC--"}, name: Selected health care industries, explain: "Prices received by hospitals, doctors, nursing homes and other health care providers."}
         - {id: ppi_hospitals, bls: {nsa: "PCU622---622---"}, name: Hospitals, explain: "Prices received by hospitals."}
         - {id: ppi_general_hospitals, bls: {nsa: PCU622110622110}, name: General medical and surgical hospitals, explain: "Prices received by general hospitals."}
@@ -1911,14 +1911,14 @@ pce_alternatives:
       label: Import prices
       rows:
         - {id: import_all, bls: {nsa: EIUIR}, name: Import prices, explain: "Prices of all goods imported into the United States."}
-        - {id: import_ex_fuels, bls: {nsa: EIUIREXFUELS}, name: Import prices excluding fuels, explain: "Import prices without oil and other fuels."}
+        - {id: import_ex_fuels, bls: {nsa: EIUIREXFUELS}, name: Import prices excluding fuels, explain: "Import prices excluding oil and other fuels."}
     - id: gdp
       section: gdp
       family: gdp
       label: Broad price indexes (quarterly)
       rows:
-        - {id: gdp_price, bea_q: {table: T10104, line: 1}, name: GDP price index, explain: "Prices of everything produced in the United States."}
-        - {id: domestic_purchases, bea_q: {table: T10604, line: 1}, name: Gross domestic purchases price index, explain: "Prices of everything bought by US residents, imports included."}
+        - {id: gdp_price, bea_q: {table: T10104, line: 1}, name: GDP price index, explain: "Prices of all goods and services produced in the United States."}
+        - {id: domestic_purchases, bea_q: {table: T10604, line: 1}, name: Gross domestic purchases price index, explain: "Prices of all goods and services purchased by US residents, including imports."}
     - id: expect_households
       section: expectations
       family: expectations
@@ -1981,32 +1981,32 @@ pce_alternatives:
       family: expectations
       label: "Businesses: prices paid and received, index (New York and Dallas Feds)"
       rows:
-        - {id: esms_paid_now, external: esms_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices paid, New York manufacturers (New York Fed)", explain: "Prices paid of manufacturers in New York State this month, share up less share down."}
-        - {id: esms_paid_next, external: esms_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices paid, six months ahead, New York manufacturers (New York Fed)", explain: "Prices paid of manufacturers in New York State in six months, share up less share down."}
-        - {id: esms_received_now, external: esms_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices received, New York manufacturers (New York Fed)", explain: "Prices received of manufacturers in New York State this month, share up less share down."}
-        - {id: esms_received_next, external: esms_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices received, six months ahead, New York manufacturers (New York Fed)", explain: "Prices received of manufacturers in New York State in six months, share up less share down."}
-        - {id: bls_paid_now, external: bls_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices paid, New York area services (New York Fed)", explain: "Prices paid of service firms in the New York region this month, share up less share down."}
-        - {id: bls_paid_next, external: bls_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices paid, six months ahead, New York area services (New York Fed)", explain: "Prices paid of service firms in the New York region in six months, share up less share down."}
-        - {id: bls_received_now, external: bls_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices received, New York area services (New York Fed)", explain: "Prices received of service firms in the New York region this month, share up less share down."}
-        - {id: bls_received_next, external: bls_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices received, six months ahead, New York area services (New York Fed)", explain: "Prices received of service firms in the New York region in six months, share up less share down."}
-        - {id: tmos_paid_now, external: tmos_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices paid, Texas manufacturers (Dallas Fed)", explain: "Prices paid of manufacturers in Texas this month, share up less share down."}
-        - {id: tmos_paid_next, external: tmos_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices paid, six months ahead, Texas manufacturers (Dallas Fed)", explain: "Prices paid of manufacturers in Texas in six months, share up less share down."}
-        - {id: tmos_received_now, external: tmos_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices received, Texas manufacturers (Dallas Fed)", explain: "Prices received of manufacturers in Texas this month, share up less share down."}
-        - {id: tmos_received_next, external: tmos_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices received, six months ahead, Texas manufacturers (Dallas Fed)", explain: "Prices received of manufacturers in Texas in six months, share up less share down."}
-        - {id: tssos_paid_now, external: tssos_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Prices paid, Texas services (Dallas Fed)", explain: "Prices paid of service firms in Texas this month, share up less share down."}
-        - {id: tssos_paid_next, external: tssos_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Prices paid, six months ahead, Texas services (Dallas Fed)", explain: "Prices paid of service firms in Texas in six months, share up less share down."}
-        - {id: tssos_received_now, external: tssos_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Selling prices, Texas services (Dallas Fed)", explain: "Selling prices of service firms in Texas this month, share up less share down."}
-        - {id: tssos_received_next, external: tssos_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Selling prices, six months ahead, Texas services (Dallas Fed)", explain: "Selling prices of service firms in Texas in six months, share up less share down."}
+        - {id: esms_paid_now, external: esms_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices paid, New York manufacturers (New York Fed)", explain: "Share of manufacturers in New York State reporting higher prices paid less share reporting lower."}
+        - {id: esms_paid_next, external: esms_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices paid, six months ahead, New York manufacturers (New York Fed)", explain: "Share of manufacturers in New York State expecting higher prices paid in six months less share expecting lower."}
+        - {id: esms_received_now, external: esms_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices received, New York manufacturers (New York Fed)", explain: "Share of manufacturers in New York State reporting higher prices received less share reporting lower."}
+        - {id: esms_received_next, external: esms_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Empire State Manufacturing Survey", name: "Prices received, six months ahead, New York manufacturers (New York Fed)", explain: "Share of manufacturers in New York State expecting higher prices received in six months less share expecting lower."}
+        - {id: bls_paid_now, external: bls_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices paid, New York area services (New York Fed)", explain: "Share of service firms in the New York area reporting higher prices paid less share reporting lower."}
+        - {id: bls_paid_next, external: bls_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices paid, six months ahead, New York area services (New York Fed)", explain: "Share of service firms in the New York area expecting higher prices paid in six months less share expecting lower."}
+        - {id: bls_received_now, external: bls_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices received, New York area services (New York Fed)", explain: "Share of service firms in the New York area reporting higher prices received less share reporting lower."}
+        - {id: bls_received_next, external: bls_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of New York, Business Leaders Survey", name: "Prices received, six months ahead, New York area services (New York Fed)", explain: "Share of service firms in the New York area expecting higher prices received in six months less share expecting lower."}
+        - {id: tmos_paid_now, external: tmos_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices paid, Texas manufacturers (Dallas Fed)", explain: "Share of manufacturers in Texas reporting higher prices paid less share reporting lower."}
+        - {id: tmos_paid_next, external: tmos_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices paid, six months ahead, Texas manufacturers (Dallas Fed)", explain: "Share of manufacturers in Texas expecting higher prices paid in six months less share expecting lower."}
+        - {id: tmos_received_now, external: tmos_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices received, Texas manufacturers (Dallas Fed)", explain: "Share of manufacturers in Texas reporting higher prices received less share reporting lower."}
+        - {id: tmos_received_next, external: tmos_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey", name: "Prices received, six months ahead, Texas manufacturers (Dallas Fed)", explain: "Share of manufacturers in Texas expecting higher prices received in six months less share expecting lower."}
+        - {id: tssos_paid_now, external: tssos_paid_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Prices paid, Texas services (Dallas Fed)", explain: "Share of service firms in Texas reporting higher prices paid less share reporting lower."}
+        - {id: tssos_paid_next, external: tssos_paid_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Prices paid, six months ahead, Texas services (Dallas Fed)", explain: "Share of service firms in Texas expecting higher prices paid in six months less share expecting lower."}
+        - {id: tssos_received_now, external: tssos_received_now, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Selling prices, Texas services (Dallas Fed)", explain: "Share of service firms in Texas reporting higher selling prices less share reporting lower."}
+        - {id: tssos_received_next, external: tssos_received_next, unit: index, index: true, publisher_name: "Federal Reserve Bank of Dallas, Texas Service Sector Outlook Survey", name: "Selling prices, six months ahead, Texas services (Dallas Fed)", explain: "Share of service firms in Texas expecting higher selling prices in six months less share expecting lower."}
     - id: expect_spf
       section: expectations
       family: expectations
       label: "Professional forecasters (Philadelphia Fed)"
       rows:
         - {id: spf_cpi_1y, external: spf_cpi_1y, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "CPI over the next year (Philadelphia Fed forecasters)", explain: "Median forecast of CPI inflation over the four quarters after the survey quarter, in percent."}
-        - {id: spf_cpi_10y, external: spf_cpi_10y, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "CPI over the next 10 years (Philadelphia Fed forecasters)", explain: "Median forecast of average CPI inflation over the next 10 years, in percent a year."}
+        - {id: spf_cpi_10y, external: spf_cpi_10y, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "CPI over the next 10 years (Philadelphia Fed forecasters)", explain: "Median forecast of average CPI inflation over the next 10 years, at an annual rate."}
         - {id: spf_pce_q, external: spf_pce_q, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "PCE next quarter (Philadelphia Fed forecasters)", explain: "Median forecast of PCE inflation in the quarter after the survey, annualized, in percent."}
         - {id: spf_core_q, external: spf_core_q, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "Core PCE next quarter (Philadelphia Fed forecasters)", explain: "Median forecast of core PCE inflation in the quarter after the survey, annualized, in percent."}
-        - {id: spf_pce_10y, external: spf_pce_10y, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "PCE over the next 10 years (Philadelphia Fed forecasters)", explain: "Median forecast of average PCE inflation over the next 10 years, in percent a year."}
+        - {id: spf_pce_10y, external: spf_pce_10y, published: quarterly, publisher_name: "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters", name: "PCE over the next 10 years (Philadelphia Fed forecasters)", explain: "Median forecast of average PCE inflation over the next 10 years, at an annual rate."}
     - id: expect_fomc
       section: expectations
       family: expectations
@@ -2031,16 +2031,16 @@ pce_alternatives:
         - {id: cle_10y, external: cle_10y, publisher_name: "Federal Reserve Bank of Cleveland", name: "Expected inflation, next 10 years (Cleveland Fed model)", explain: "Model estimate of average CPI inflation over the next 10 years, in percent."}
         - {id: dkw_5y, external: dkw_5y, publisher_name: "Federal Reserve Board, TIPS model (D'Amico, Kim and Wei)", name: "Expected inflation, next 5 years (Fed Board TIPS model)", explain: "Model estimate from Treasury yields, TIPS yields and surveys, last day of the month, in percent."}
         - {id: dkw_10y, external: dkw_10y, publisher_name: "Federal Reserve Board, TIPS model (D'Amico, Kim and Wei)", name: "Expected inflation, next 10 years (Fed Board TIPS model)", explain: "Model estimate from Treasury yields, TIPS yields and surveys, last day of the month, in percent."}
-        - {id: cie_spf, external: cie_spf, published: quarterly, publisher_name: "Federal Reserve Board, Index of Common Inflation Expectations", name: "Common Inflation Expectations, forecasters’ scale (Fed Board)", explain: "What many measures of expectations share, on the scale of 10-year PCE forecasts, in percent."}
-        - {id: cie_mich, external: cie_mich, published: quarterly, publisher_name: "Federal Reserve Board, Index of Common Inflation Expectations", name: "Common Inflation Expectations, households’ scale (Fed Board)", explain: "What many measures of expectations share, on the scale of Michigan’s 5- to 10-year expectations, in percent."}
+        - {id: cie_spf, external: cie_spf, published: quarterly, publisher_name: "Federal Reserve Board, Index of Common Inflation Expectations", name: "Common Inflation Expectations, forecasters’ scale (Fed Board)", explain: "The common component of many expectations measures, on the scale of 10-year PCE forecasts, in percent."}
+        - {id: cie_mich, external: cie_mich, published: quarterly, publisher_name: "Federal Reserve Board, Index of Common Inflation Expectations", name: "Common Inflation Expectations, households’ scale (Fed Board)", explain: "The common component of many expectations measures, on the scale of Michigan’s 5- to 10-year expectations, in percent."}
     - id: expect_markets
       section: expectations
       family: treasury
       label: Bond markets (Treasury yields)
       rows:
-        - {id: be5, external: treasury_be5, digits: 2, publisher_name: "U.S. Department of the Treasury; breakeven is our calculation", name: "5-year breakeven inflation (Treasury yields)", explain: "5-year nominal Treasury yield less the 5-year TIPS yield, monthly average, in percent."}
-        - {id: be10, external: treasury_be10, digits: 2, publisher_name: "U.S. Department of the Treasury; breakeven is our calculation", name: "10-year breakeven inflation (Treasury yields)", explain: "10-year nominal Treasury yield less the 10-year TIPS yield, monthly average, in percent."}
-        - {id: be5y5y, external: treasury_5y5y, digits: 2, publisher_name: "U.S. Department of the Treasury; forward rate is our calculation", name: "5-year, 5-year forward breakeven (Treasury yields)", explain: "Breakeven inflation for the five years that start five years from now, monthly average."}
+        - {id: be5, external: treasury_be5, digits: 2, publisher_name: "U.S. Department of the Treasury; author’s calculations", name: "5-year breakeven inflation (Treasury yields)", explain: "5-year nominal Treasury yield less the 5-year TIPS yield, monthly average, in percent."}
+        - {id: be10, external: treasury_be10, digits: 2, publisher_name: "U.S. Department of the Treasury; author’s calculations", name: "10-year breakeven inflation (Treasury yields)", explain: "10-year nominal Treasury yield less the 10-year TIPS yield, monthly average, in percent."}
+        - {id: be5y5y, external: treasury_5y5y, digits: 2, publisher_name: "U.S. Department of the Treasury; author’s calculations", name: "5-year, 5-year forward breakeven (Treasury yields)", explain: "Breakeven inflation for the five years that start five years from now, monthly average."}
   # Make your own: published aggregates used as the starting point when food, energy or both
   # are left out, so that leaving nothing out gives published PCE exactly.
   custom_bases: {"": 1, "73": 372, "371": 373, "73,371": 374}

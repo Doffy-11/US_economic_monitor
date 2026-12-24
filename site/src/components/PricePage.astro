@@ -10,7 +10,7 @@ const { index } = Astro.props;
 const release = readJson("release.json");
 ---
 <section id="two-views" class="topic-page" data-page={index} data-file={`${index}-breakdown.json`}>
-  <h2>{nameOf(index)}</h2>
+  <h1>{nameOf(index)}</h1>
   <slot />
   <MyRead section={index} release={release} />
   <div data-panel="contributions"><Parts index={index} /></div>
