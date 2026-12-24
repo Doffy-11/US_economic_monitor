@@ -38,7 +38,7 @@ def same(full, exported, where):
 @pytest.fixture(scope="module")
 def data():
     if not RAW.exists() or not any(RAW.iterdir()):
-        pytest.skip("no raw downloads")
+        pytest.skip("no raw files here: make raw")
     from pipeline.validate import raw
     return raw.load(RAW)
 

@@ -313,6 +313,16 @@ known_item_gaps:
       2025-02, 2025-03]
 
 checks:
+  outside:
+    # A new value of an outside series further from the one before than this many times the widest step in its history is
+    # taken for an error: the last good data stay. Over the 57,000 monthly steps on file on 24 Dec 2026 it would have
+    # held one, the weather's effect on jobs in April 2020. If such a value is right, set `largest_step` on its source.
+    largest_step: 10
+  bea_tables:
+    # The same limit for the last 24 periods of BEA's price and quantity indexes. On all the tables on file on
+    # 24 Dec 2026 (97,000 monthly and quarterly changes of prices) it would never have been passed.
+    largest_step: 10
+    indexes: [U20404, T20804, T10104, T10604, T10103, T11706]
   activity:
     window_quarters: 24
     # BEA's published changes have one decimal (up to 0.05 of rounding); its quantity indexes have three, which adds

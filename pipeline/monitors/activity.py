@@ -16,8 +16,9 @@ from pipeline.measures import spending
 from pipeline.measures.labor import levels
 from pipeline.monitors.inflation import download_outside
 from pipeline.validate import activity as checks
+from pipeline.validate import bea_tables
 
-BEA, BLS = "bea_activity", "bls_activity"
+BEA, BLS = STORES = ("bea_activity", "bls_activity")
 FOLDER = config.PROCESSED_DIR / "activity"
 
 
@@ -55,13 +56,14 @@ def validate(export: bool = False) -> bool:
     done, found, gdp, estimates, outside = [checks.licences(sources), checks.coverage(cfg, index, tables, prices)], None, None, None, None
     bought = None
     if done[1]["status"] == "pass":
-        outside = ext_measures.collect({"external": sources["activity_external"]}, config.RAW_DIR, FOLDER / "external.json", FOLDER / "display_only.json")
+        outside = ext_measures.collect({"external": sources["activity_external"], "checks": sources["checks"]}, config.RAW_DIR, FOLDER / "external.json", FOLDER / "display_only.json")
         for sid, src in outside["sources"].items():
             if src["status"] != "ok":
                 print(f"external: {sid} {src['status']} (data of {src['retrieved']}): {src['problem']}", file=sys.stderr)
         estimates = measures.nowcasts(outside, cfg["known_gaps"])
         found, gdp = measures.compute(cfg, tables, prices, cpi, outside, estimates), measures.gdp(cfg, tables)
         bought = spending.compute(cfg, index, tables)
+        done.append(bea_tables.check({t: v["data"] for t, v in tables.items()}, sources["checks"]["bea_tables"]))
         done += checks.run(cfg, sources, tables, prices, gdp, found, outside)
         done.append(checks.spending_sums(cfg, sources, index, tables, bought))
     good, now = all(c["status"] == "pass" for c in done), datetime.now(UTC)
@@ -91,7 +93,13 @@ def update(refresh: bool = False) -> bool:
 
 
 def check() -> bool:
+    """The checks alone, on the stored files."""
     return validate()
+
+
+def recompute() -> bool:
+    """The checks and the export, from the stored files alone."""
+    return validate(True)
 
 
 def outside(only: list[str], refresh: bool = False) -> bool:

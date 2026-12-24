@@ -31,16 +31,19 @@ config/
   page.yaml              # reference values, breadth thresholds and marker rules used on the page
   release_calendar.yaml  # release dates and FOMC meetings; read by pipeline/due.py (releases only) and the site; add the next year's each December
 pipeline/
-  fetch/                 # one module per source: bls.py, bea.py, external.py (Fed Banks, Treasury); fed_csv.py is for internal checks only
-  transform/             # cleaning, seasonal adjustment checks, rebasing, annualizing
+  fetch/                 # one module per source: bls.py, bea.py, external.py (Fed Banks, Treasury); fed_csv.py is for internal checks only; releases.py is `make raw`
   run.py                 # runs each monitor on its own
+  due.py                 # what the release calendar says is out and not in the data yet
+  changed.py             # what a run changed: decides what is saved and published
+  summary.py             # the one line that ends each automatic run
+  archive.py             # packs the raw files that may be public for a release
   monitors/              # one module per monitor: its downloads, checks and export
-  measures/              # one module per measure: rates.py, contributions.py, deviation.py, breadth.py ...
+  measures/              # one module per measure: rates.py, contributions.py, breadth.py ...
   validate/              # checks: sums, published aggregates, tolerances
   export/                # writes data/processed/*.json and *.csv for the site
 data/
   raw/<source>/<YYYY-MM-DD>/   # files as downloaded, never edited; git-ignored; those of the US government are release assets
-  raw_manifest.csv             # every raw file in a public release: source, retrieval date, SHA-256
+  raw_manifest.csv             # every raw file in a public release: source, retrieval date, SHA-256, release
   internal/                    # Cleveland Fed comparison data; git-ignored, never displayed
   processed/                   # outputs read by the site, each with an as_of field; labor/ and activity/ hold the other monitors'
   validation/                  # revisions.csv; one report per run (git-ignored, kept as release assets)
@@ -63,6 +66,8 @@ docs/
 
 - `make update`: fetch, transform, compute, validate, export (stops on any failure)
 - `make outside`: fetch the outside sources alone (`ONLY="michigan richmond"` for some), then recompute from stored BLS and BEA files
+- `make raw`: download the public raw files from this project's GitHub releases and check their SHA-256; no API key needed
+- `make recompute`: check and export from the files in `data/raw`, and name what differs from the last commit
 - `make test`: unit tests (pytest)
 - `make validate`: run only the checks (sums, published aggregates, licences)
 - `make site`: build the static site locally into `site/dist/`
@@ -116,7 +121,7 @@ All our own measures are arithmetic on published indexes and weights. No models 
 | Contributions to CPI and PCE | measures/contributions.py | Components add up to the aggregate within tolerance; residual shown as "other" |
 | CPI breakdown: weights, rates and contributions of every item | measures/cpi_breakdown.py | Contributions match the effects BLS publishes; a number further off than the tolerance is not shown |
 | Contributions over time on the PCE and CPI pages: food and energy, core goods, housing and other core services to headline, the last three to core | measures/core_parts.py | The gap between the sum and the published rate stays within tolerance and is stated on the page |
-| Deviation from own trend | measures/deviation.py | Component deviations add up to the aggregate's deviation |
+| What moved this month: each component's contribution against its average over the prior 12 months | measures/contributions.py | The differences add up to the aggregate's difference |
 | Breadth above thresholds (share of core spending with 12-month inflation above 3%, 5% and 7%; thresholds in config/page.yaml) | measures/breadth.py | Shares stay between 0 and 100% and fall as the threshold rises |
 | Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
 | Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate; labelled on the page as arithmetic scenarios, not forecasts |

@@ -4,7 +4,7 @@ fails (docs/METHODS.md, "Federal Reserve Bank and Treasury series").
 collect() parses each source's latest files. A source that cannot be read keeps the series of
 the last export (data/processed/external.json, display_only.json), marked "stale" with the date it was retrieved
 the problem and the day it first failed; one never read before is "missing". A file that ends before the
-last good data, or lacks a series, is a failed read too (half a download, for example). Nothing here enters our own calculations.
+last good data, lacks a series or holds an absurd value is a failed read too. Nothing here enters our own calculations.
 """
 
 import json
@@ -24,6 +24,24 @@ def shorter(series: dict, old: dict | None, before: dict) -> str | None:
     return None
 
 
+def jump(series: dict, before: dict, largest: float) -> str | None:
+    """The first series with a new value that cannot be right: further from the value before it than `largest` times
+    the widest step in the last good data (two years of it at least). A slipped decimal or a changed unit does that;
+    the months of 2020 did not, but for one series (config/sources.yaml, `checks.outside`)."""
+    for key, months in series.items():
+        old = before.get(key, {}).get("months", {})
+        for field in {f for r in old.values() for f in r if f != "preliminary"}:
+            known = [r[field] for _, r in sorted(old.items()) if isinstance(r.get(field), (int, float))]
+            widest = max((abs(b - a) for a, b in zip(known, known[1:])), default=0)
+            if len(known) <= 24 or not widest:
+                continue
+            values = [(m, r[field]) for m, r in sorted(months.items()) if isinstance(r.get(field), (int, float))]
+            for (_, a), (m, b) in zip(values, values[1:]):
+                if m not in old and not abs(b - a) <= largest * widest:  # "not <=", so that a NaN is caught too
+                    return f"{key} goes from {a:g} to {b:g} in {m}, over {largest:g} times its widest step so far"
+    return None
+
+
 def collect(sources: dict, root: Path, *previous: Path, today: str | None = None) -> dict:
     """{"sources": {id: {licence, page, retrieved, status, problem, failing_since, series}},
         "series": {series id: {"source": id, "months": {month: {key: value}}}}}"""
@@ -34,6 +52,7 @@ def collect(sources: dict, root: Path, *previous: Path, today: str | None = None
             before["sources"].update(last["sources"])
             before["series"].update(last["series"])
     out: dict = {"sources": {}, "series": {}}
+    limit = sources.get("checks", {}).get("outside", {}).get("largest_step", float("inf"))
     for spec in sources.get("external", []):
         old = before["sources"].get(spec["id"])
         base = {"licence": spec["licence"], "page": spec["page"], "publisher": spec["publisher"]}
@@ -45,6 +64,8 @@ def collect(sources: dict, root: Path, *previous: Path, today: str | None = None
                 series = {k: {**before["series"].get(k, {}).get("months", {}), **months} for k, months in series.items()}
             if lost := shorter(series, old, before["series"]):
                 raise FetchError(f"{spec['id']}: {lost} is missing or ends before the last good data")
+            if odd := jump(series, before["series"], spec.get("largest_step", limit)):
+                raise FetchError(f"{spec['id']}: {odd}")
             status, problem = "ok", None
         except FetchError as exc:
             if not old or old.get("status") == "missing":

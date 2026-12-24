@@ -13,7 +13,9 @@ from pipeline.fetch.common import FetchError, RawStore, redact_all
 from pipeline.measures import alternatives as alt_measures, breadth, chart_series, contributions, core_parts, cpi_breakdown, pce_breakdown, rates, splits, trimmed
 from pipeline.measures import external as ext_measures
 from pipeline.measures import path as scenarios
-from pipeline.validate import published_changes, raw, structure
+from pipeline.validate import bea_tables, published_changes, raw, structure
+
+STORES = ("bls", "bea")  # its folders in data/raw
 
 
 def fetch_all(sources: dict, refresh: bool) -> None:
@@ -21,7 +23,7 @@ def fetch_all(sources: dict, refresh: bool) -> None:
         return [s["id"] for s in sources["series"] if s["source"] == source]
 
     api, env = sources["sources"], os.environ.get
-    stores = {name: RawStore(config.RAW_DIR, name) for name in ("bls", "bea")}
+    stores = {name: RawStore(config.RAW_DIR, name) for name in STORES}
     if not env("BLS_API_KEY"):
         print("BLS_API_KEY is not set: published CPI changes cannot be downloaded", file=sys.stderr)
     paths = bls.fetch(api["bls"], ids("bls"), stores["bls"], env("BLS_API_KEY"), refresh)
@@ -87,6 +89,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
         structure.coverage(data, sources),
         structure.sums(data, sources, categories),
         published_changes.run(data, sources),
+        bea_tables.check(data.bea, sources["checks"]["bea_tables"]),
     ]
     result = pulse = moved = spread = paths = gauges = breakdown = alternatives = chart = cpi = parts = None
     page = config.load("page")
@@ -147,7 +150,7 @@ def validate(sources: dict, categories: dict, update: bool = False, refresh: boo
             print(f"        largest gap, {name}: {largest}")
     if update and good:
         logged = processed.export(
-            data, result, pulse, moved, spread, paths, gauges, config.load("release_calendar"), page, published_changes.earlier_prints(data, sources), sources, categories,
+            data, result, pulse, moved, spread, paths, config.load("release_calendar"), page, published_changes.earlier_prints(data, sources), sources, categories,
             config.PROCESSED_DIR, config.VALIDATION_DIR / "revisions.csv", now, breakdown, alternatives, chart, cpi, parts,
         )
         print(f"export: data/processed/ written, {logged} rows added to the revision log")
@@ -165,6 +168,11 @@ def update(refresh: bool = False) -> bool:
 def check() -> bool:
     """The checks alone, on the stored files."""
     return validate(config.load("sources"), config.load("categories"))
+
+
+def recompute() -> bool:
+    """The checks and the export, from the stored files alone."""
+    return validate(config.load("sources"), config.load("categories"), True, offline=True)
 
 
 def outside(only: list[str], refresh: bool = False) -> bool:

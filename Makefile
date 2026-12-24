@@ -2,7 +2,7 @@ PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 # REFRESH=1 downloads again even if today's copy exists (use it after a release).
 REFRESH ?=
 
-.PHONY: update outside test validate archive site preview
+.PHONY: update outside raw recompute test validate archive site preview
 
 update:
 	$(PYTHON) -m pipeline.run update $(if $(REFRESH),--refresh)
@@ -11,6 +11,15 @@ update:
 # make outside ONLY="michigan richmond"
 outside:
 	$(PYTHON) -m pipeline.run outside $(ONLY)
+
+# The public raw files, from this project's GitHub releases, checked against data/raw_manifest.csv; no API key needed.
+# ALL=1 takes every copy of every file and not only the newest.
+raw:
+	$(PYTHON) -m pipeline.fetch.releases $(if $(ALL),--all)
+
+# Checks and exports from the files in data/raw, without any download, and names what differs from the last commit.
+recompute:
+	$(PYTHON) -m pipeline.run recompute
 
 test:
 	$(PYTHON) -m pytest -q

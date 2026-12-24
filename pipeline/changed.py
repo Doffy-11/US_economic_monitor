@@ -5,7 +5,7 @@ from the last commit on every run. This compares data/processed and the revision
 last commit and prints lines for GitHub Actions:
 
     commit=true|false    something changed: data, or a source that stopped or started being readable
-    publish=true|false   a number or a month changed, so the site is built again
+    publish=true|false   a number or a month changed, or the site online lacks an earlier change, so it is built again
     agencies=true|false  BLS, BEA or Census data changed, so their raw files are archived
 
 and writes the names of the changed files, one a line, to the file named as argument.
@@ -15,9 +15,11 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from pipeline import config
+from pipeline.fetch.common import FetchError, http
 
 STAMPS = {"generated", "inputs", "retrieved", "problem"}  # differ on every run
 STATE = {"status", "failing_since"}                       # whether a source could be read
@@ -83,6 +85,31 @@ def changed_files(root: Path = config.ROOT, numbers_only: bool = False) -> list[
     return out
 
 
+# files the site serves as they are in data/processed: the latest value of every measure of each monitor
+SERVED = {"pce-alternatives.csv": "pce_alternatives.csv", "labor-measures.csv": "labor/measures.csv", "activity-measures.csv": "activity/measures.csv"}
+
+
+def behind(folder: Path = config.PROCESSED_DIR, site: str = "") -> bool:
+    """Whether the site online shows other numbers than `folder`: a run saved them, and publishing failed after that.
+    A site that does not answer is not known to be behind."""
+    for name, file in SERVED.items():
+        try:
+            online = http("GET", f"{site or address()}data/{name}", params={"at": int(time.time())}, retries=2).decode()
+        except FetchError as exc:
+            print(f"the site could not be read: {exc}", file=sys.stderr)
+            continue
+        if not same(comparable(file, online), comparable(file, (folder / file).read_text(encoding="utf-8"))):
+            return True
+    return False
+
+
+def address() -> str:
+    """The site's address: the custom domain of config/page.yaml, or the one GitHub Pages gives the repository."""
+    page = config.load("page")
+    owner, name = page["repository"].rstrip("/").split("/")[-2:]
+    return f"https://{page['domain']}/" if page["domain"] else f"https://{owner.lower()}.github.io/{name}/"
+
+
 def own_rows(text: str | None) -> dict:
     """The comparison table's rows from BLS and BEA data (PPI, import and GDP prices among them);
     a row of an outside source carries its publisher's credit."""
@@ -98,7 +125,7 @@ def agencies(numbers: list[str], root: Path = config.ROOT) -> bool:
 
 if __name__ == "__main__":
     files, numbers = changed_files(), changed_files(numbers_only=True)
-    for name, value in {"commit": bool(files), "publish": bool(numbers), "agencies": agencies(numbers)}.items():
+    for name, value in {"commit": bool(files), "publish": bool(numbers) or behind(), "agencies": agencies(numbers)}.items():
         print(f"{name}={str(value).lower()}")
     if len(sys.argv) > 1:
         names = sorted({*files, *DATED}) if files else []

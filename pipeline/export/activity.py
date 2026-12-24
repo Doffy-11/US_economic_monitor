@@ -14,7 +14,7 @@ RELEASES = {"gdp": "gdp_real_gdp", "pce": "pce_total", "retail": "retail_real_re
             "durable": "m3_new_orders_durable_goods", "factory": "m3_new_orders_total_manufacturing", "ip": "ip_total", "hpi": "housing_purchase_only_house_price_index", "productivity": "productivity_nonfarm_business"}
 QUARTER_RELEASES = ("gdp", "productivity")
 MOVES = ("real", "nominal", "homes", "pace")  # shown as percent changes
-BASIS = {"real": "after inflation", "nominal": "not adjusted for inflation", "homes": "count", "percent": "rate", "nowcast": "after inflation", "pace": "after inflation, as published"}
+BASIS = {"real": "inflation-adjusted", "nominal": "not adjusted for inflation", "homes": "count", "percent": "rate", "nowcast": "inflation-adjusted", "pace": "inflation-adjusted, as published"}
 # The download: a column for each kind of figure, named with its unit as on the page. {column: (units, key, quarterly)}
 COLUMNS = {
     "m/m, percent": (MOVES, "d1", None), "3m ann., percent": (MOVES, "d3", False), "6m ann., percent": (MOVES, "d6", None),
@@ -73,7 +73,7 @@ def write_gdp(cfg: dict, gdp: dict, folder: Path, stamp: dict) -> None:
     cells = lambda values: [values.get(q) for q in quarters]  # noqa: E731
     rows = [{"line": c["line"], "depth": c["depth"], "name": c["name"], "long": c.get("long", c["name"]), "signs": c.get("signs", False), **{k: cells(gdp["rows"][c["line"]][k]) for k in ("q", "c", "y")}} for c in cfg["components"]]
     write(folder / "gdp.json", json.dumps({
-        **stamp, "as_of": quarters[-1], "quarters": quarters, "units": "q: change from the quarter before at a yearly rate, percent; c: contribution to it, percentage points, as BEA publishes it; y: change from a year earlier, percent; growth: real GDP, q/q ann., as BEA publishes it",
+        **stamp, "as_of": quarters[-1], "quarters": quarters, "units": "q: change from the previous quarter at an annual rate, percent; c: contribution to it, percentage points, as BEA publishes it; y: change from a year earlier, percent; growth: real GDP, q/q ann., as BEA publishes it",
         "tables": {t["table"]: t["number"] for t in cfg["bea"]["tables"]}, "rows": rows, "growth": cells(gdp["growth"]),
         "splits": {k: [{"name": p["name"], "values": [None if (v := s.get(q)) is None else round(v, 8) for q in quarters]} for p, s in zip(parts, gdp["splits"][k], strict=True)] for k, parts in cfg["splits"].items()},
     }, separators=(",", ":")) + "\n")
@@ -115,7 +115,7 @@ def write_spending(cfg: dict, index: dict, page: dict, bought: dict, folder: Pat
     write(folder / "spending_moved.csv", to_csv(["category", "group", "month", "contribution to m/m, pp", "average of prior 12 months, pp", "difference, pp", "lowest of prior 12 months, pp", "highest of prior 12 months, pp", "months averaged", "marked",
                                                  "real spending, m/m, percent", "prices, m/m, percent"], rows))
     shown = months_between(cfg["first_month"], last)
-    write(folder / "spending_history.json", json.dumps({**stamp, "months": shown, "table": next(t["number"] for t in cfg["bea"]["tables"] if t["table"] == "U20403"), "units": "percent change of the quantity index over 1 month, 3 and 6 months at a yearly rate, and 12 months",
+    write(folder / "spending_history.json", json.dumps({**stamp, "months": shown, "table": next(t["number"] for t in cfg["bea"]["tables"] if t["table"] == "U20403"), "units": "percent change of the quantity index over 1 month, 3 and 6 months at an annual rate, and 12 months",
         "rows": [{"id": code, "series": bought["series"][code]["code"], "line": bought["series"][code]["line"], "name": c.get("short", c["name"]), "full_name": c["name"], "group": index["groups"][key]["name"],
                   **{k: [bought["levels"][code][k].get(m) for m in shown] for k in ("d1", "d3", "d6", "d12")}} for c, key, _ in bought["components"] for code in [c["price"]]]}, separators=(",", ":")) + "\n")
 
@@ -198,7 +198,7 @@ def export(cfg: dict, sources: dict, page: dict, bea: dict, bls: dict, inputs: l
     write(folder / "compare.json", json.dumps({
         **stamp, "as_of": max(measures[RELEASES["pce"]]["d1"]), "sections": {g["id"]: g["label"] for g in groups.values()}, "groups": list(groups.values()),
         "key_rows": {t["id"]: [k for k in t["key"] if k in measures] for t in cfg["table"]}, "publishers": {s["id"]: s["publisher"] for s in specs.values()},
-        "units": "nominal: as real, not adjusted for inflation; homes: thousands of homes, and percent change over 1 and 12 months; pace: growth at a yearly rate as published; real: percent change after inflation, over 1 month, over 3 and 6 months (3 for a quarter) at a yearly rate, and over 12 months; percent: level, and difference over 1, 3 and 12 months; nowcast: estimated growth of real GDP, q/q ann., percent",
+        "units": "nominal: as real, not adjusted for inflation; homes: thousands of homes, and percent change over 1 and 12 months; pace: growth at an annual rate as published; real: percent change, inflation-adjusted, over 1 month, over 3 and 6 months (3 for a quarter) at an annual rate, and over 12 months; percent: level, and difference over 1, 3 and 12 months; nowcast: estimated growth of real GDP, q/q ann., percent",
         "longer_run_gdp": {"month": max(long_run), "value": long_run[max(long_run)]["value"], "credit": sources["licences"]["federal_reserve_board"]["attribution"]} if long_run else None,
     }, separators=(",", ":")) + "\n")
     write(folder / "history.json", json.dumps({**stamp, "months": months, "rows": history}, separators=(",", ":")) + "\n")

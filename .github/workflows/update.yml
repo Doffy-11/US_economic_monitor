@@ -36,6 +36,7 @@ jobs:
     outputs:
       run: ${{ steps.due.outputs.run }}
       everything: ${{ steps.due.outputs.everything }}
+      at: ${{ steps.due.outputs.at }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,6 +64,7 @@ jobs:
     permissions:
       contents: write   # commit the outputs, and create the release that holds raw data
     outputs:
+      commit: ${{ steps.changed.outputs.commit }}
       publish: ${{ steps.changed.outputs.publish }}
       failed: ${{ steps.fetch.outputs.failed }}
     env:
@@ -89,7 +91,7 @@ jobs:
           # goes on when at least one monitor was updated; "tell" names the others
           rm -f data/validation/updated.txt data/validation/failed.txt
           make update REFRESH=1 || [ -s data/validation/updated.txt ]
-          echo "failed=$(paste -sd, data/validation/failed.txt | sed 's/,/, /g')" >> "$GITHUB_OUTPUT"
+          echo "failed=$(paste -sd';' data/validation/failed.txt | sed 's/;/; /g')" >> "$GITHUB_OUTPUT"
         env:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
@@ -101,10 +103,17 @@ jobs:
         run: |
           make test
           make site
-      - name: Pack the raw files that may be public
-        if: steps.changed.outputs.agencies == 'true'
-        run: make archive TAG="$TAG"
-      - name: Commit and push (if main moved during the run, rebase and retry once; never force)
+      - name: Pack the raw files that may be public, in a release nobody sees yet
+        if: steps.changed.outputs.agencies == 'true' && github.ref == 'refs/heads/main'
+        run: |
+          make archive TAG="$TAG"
+          if [ ! -f "data/archive/$TAG.tar.gz" ]; then echo "No new raw file."; exit 0; fi
+          gh release create "$TAG" "data/archive/$TAG.tar.gz" data/validation/*.json --draft --target main \
+            --title "Raw data, $(TZ=America/New_York date +%F)" \
+            --notes "US government files only, as received, API keys removed: BLS, BEA, the Census Bureau, the Treasury, the Federal Reserve Board and the FHFA. Checksums: data/raw_manifest.csv."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Commit and push (if main moved during the run, on top of it; never forced)
         if: steps.changed.outputs.commit == 'true'
         run: |
           git config user.name "github-actions[bot]"
@@ -113,17 +122,12 @@ jobs:
           git add data/raw_manifest.csv
           git commit -q -m "Update data ($TAG)"
           git restore .
-          if ! git push origin "HEAD:$GITHUB_REF_NAME"; then
-            git pull --rebase origin "$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          fi
-      - name: Publish the raw files as a release
+          .github/scripts/push.sh "$GITHUB_REF_NAME"
+      - name: Make the release public, now that data/raw_manifest.csv lists its files
         if: steps.changed.outputs.agencies == 'true' && github.ref == 'refs/heads/main'
         run: |
-          if [ ! -f "data/archive/$TAG.tar.gz" ]; then echo "No new raw file."; exit 0; fi
-          gh release create "$TAG" "data/archive/$TAG.tar.gz" data/validation/*.json --latest=false \
-            --title "Raw data, $(TZ=America/New_York date +%F)" \
-            --notes "US government files only, as received, API keys removed: BLS, BEA, the Census Bureau, the Treasury, the Federal Reserve Board and the FHFA. Checksums: data/raw_manifest.csv."
+          if [ ! -f "data/archive/$TAG.tar.gz" ]; then exit 0; fi
+          gh release edit "$TAG" --draft=false --latest=false
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Keep the evidence of a failed run
@@ -166,14 +170,14 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
-      - name: A failed run
+      - name: A failed run, or a good one that closes the issue of the last failure
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || needs.update.result == 'success'
         run: |
           : > "$RUNNER_TEMP/failed"
           if [ "$FAILED" = true ]; then
-            echo "The update did not finish. If a check or a test failed, nothing was published and the site keeps its last good data. If only the publish step failed, start the workflow \"Deploy site\" by hand. The run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/update.yml" > "$RUNNER_TEMP/failed"
+            echo "The update did not finish. If a check or a test failed, nothing was published and the site keeps its last good data. If only the publish step failed, the next run publishes it, or start the workflow \"Deploy site\" by hand. The run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/update.yml" > "$RUNNER_TEMP/failed"
           elif [ -n "$MONITORS" ]; then
-            echo "Not updated: $MONITORS. A check or a download failed there, so it keeps its last good data; the rest was updated. The run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/update.yml" > "$RUNNER_TEMP/failed"
+            echo "Not updated: $MONITORS. Its last good data stay; the rest was updated. The run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/update.yml" > "$RUNNER_TEMP/failed"
           fi
           .github/scripts/issue.sh "Automatic update failed" "$RUNNER_TEMP/failed"
         env:
@@ -188,3 +192,16 @@ jobs:
           .github/scripts/issue.sh "Data update: needs attention" "$RUNNER_TEMP/news"
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: The run in one line (red when something that should have been saved or published was not)
+        if: always()
+        run: |
+          pip install -q -e .
+          python -m pipeline.summary | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          PLAN: ${{ needs.plan.result }}
+          UPDATE: ${{ needs.update.result }}
+          PUBLISH: ${{ needs.publish.result }}
+          COMMIT: ${{ needs.update.outputs.commit }}
+          TO_PUBLISH: ${{ needs.update.outputs.publish }}
+          FAILED: ${{ needs.update.outputs.failed }}
+          AT: ${{ needs.plan.outputs.at }}

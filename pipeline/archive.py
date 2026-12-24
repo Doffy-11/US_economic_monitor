@@ -1,7 +1,7 @@
 """`make archive`: packs new raw downloads for a GitHub Release and lists them in the manifest.
 
-Raw files are not in git. data/raw_manifest.csv records each archived file and its SHA-256, so
-a release asset can be checked against the repository. A release is public: only the files of
+Raw files are not in git. data/raw_manifest.csv records each archived file, its SHA-256 and the release that holds it,
+so `make raw` (pipeline/fetch/releases.py) can download it and check it. A release is public: only the files of
 sources whose licence says `raw_archive: true` (BLS, BEA, the Census Bureau, the Treasury, the Federal
 Reserve Board) go in it, and any other source, a new one included, stays out.
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 from pipeline import config
 from pipeline.export.processed import to_csv, write
 
-FIELDS = ["file", "source", "retrieved", "sha256"]
+FIELDS = ["file", "source", "retrieved", "sha256", "release"]
 
 
 def sha256(path: Path) -> str:
@@ -57,7 +57,7 @@ def build(raw: Path, manifest: Path, out: Path, name: str, sources: set[str]) ->
             raise SystemExit(f"{relative} was changed after it was downloaded")
         if (relative, digest) in known:
             continue
-        known[relative, digest] = {"file": relative, "source": source, "retrieved": day, "sha256": digest}
+        known[relative, digest] = {"file": relative, "source": source, "retrieved": day, "sha256": digest, "release": name}
         new.append(path)
     if not new:
         return None

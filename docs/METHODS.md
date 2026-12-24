@@ -505,7 +505,8 @@ contributions) sit in the last column with their own units. No average or other 
 from these series, and none enters our own calculations; a test checks that our measures are the
 same with or without them. If a source cannot be read or its file has changed, its last good data
 stay, marked with the date they were retrieved, and the BLS and BEA update goes on. A file that ends
-before the last good data, or lacks a series, counts as a failed read. On GitHub, whose computers start
+before the last good data, lacks a series, or has a new value further from the one before than 10 times the widest step in
+its history (`checks.outside`), counts as a failed read. On GitHub, whose computers start
 with no raw files, the last good data are those of the last export (`external.json`, `display_only.json`),
 with the day the source first failed (`failing_since`).
 
@@ -723,6 +724,16 @@ size of the gaps is kept. Gaps in percentage points on 2026-12-20, over every co
 One-month gaps are not annualized. A gap above its limit (`checks.comparison` in
 `config/sources.yaml`) stops the run. If the Cleveland Fed site cannot be reached, the check is
 reported as skipped and the run continues. Trimmed-mean PCE has no comparison series.
+
+Each limit sits just above the largest gap seen when it was set, so passing says only that the gaps are no larger than
+before. The limits catch a break in the calculation, such as a changed file or a lost component. They do not prove that our
+series are accurate.
+
+## Missing and absurd values in BEA's tables
+
+`pipeline/validate/bea_tables.py` stops a monitor when a month or quarter is missing inside a series of BEA's tables, or when one of the
+last 24 changes of a price or quantity index is over 10 times the widest one before (`checks.bea_tables`): BEA publishes no
+change beside its detailed prices, so no other check would see it. An error smaller than that would not be caught.
 
 ## Revision log
 

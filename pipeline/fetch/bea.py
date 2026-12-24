@@ -73,23 +73,16 @@ def lines(payload: dict) -> dict[int, tuple[str, str]]:
 
 
 def parse(payload: dict) -> dict[str, dict[str, float | None]]:
-    """{series code: {"YYYY-MM" or "YYYYQn": value}}. A code on several lines holds the same values."""
+    """{series code: {"YYYY-MM" or "YYYYQn": value}}. A code on several lines holds the same values: a period
+    with two different ones stops the monitor, as nothing says which one is right."""
     out: dict[str, dict[str, float | None]] = {}
     for row in rows(payload):
-        period = row["TimePeriod"]
-        if "Q" in period:  # a quarterly table: "2026Q3"
-            year, quarter = period.split("Q")
-            text = row["DataValue"].replace(",", "").strip()
-            try:
-                out.setdefault(row["SeriesCode"], {})[f"{year}Q{quarter}"] = float(text)
-            except ValueError:
-                out.setdefault(row["SeriesCode"], {})[f"{year}Q{quarter}"] = None
-            continue
-        year, month = period.split("M")
-        text = row["DataValue"].replace(",", "").strip()
+        period = row["TimePeriod"].replace("M", "-")  # "2026M11" is written 2026-11, a quarter stays "2026Q3"
         try:
-            value = float(text)
+            value = float(row["DataValue"].replace(",", "").strip())
         except ValueError:  # "---" and "(D)" style markers
             value = None
-        out.setdefault(row["SeriesCode"], {})[f"{year}-{month}"] = value
+        periods = out.setdefault(row["SeriesCode"], {})
+        if periods.setdefault(period, value) != value:
+            raise FetchError(f"BEA: {row['SeriesCode']} has two values for {period}")
     return out

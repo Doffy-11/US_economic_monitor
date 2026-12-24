@@ -17,6 +17,7 @@ from pipeline.monitors.inflation import download_outside
 from pipeline.validate import labor as checks
 
 STORE = "bls_labor"
+STORES = (STORE,)
 FOLDER = config.PROCESSED_DIR / "labor"
 
 
@@ -50,7 +51,7 @@ def validate(export: bool = False) -> bool:
     data, inputs = load()
     done, found, jobs = [checks.licences(sources), checks.coverage(cfg, data), checks.industry_months(ind, data)], None, None
     if all(c["status"] == "pass" for c in done[1:]):
-        outside = ext_measures.collect({"external": sources["labor_external"]}, config.RAW_DIR, FOLDER / "external.json")
+        outside = ext_measures.collect({"external": sources["labor_external"], "checks": sources["checks"]}, config.RAW_DIR, FOLDER / "external.json")
         for sid, src in outside["sources"].items():
             if src["status"] != "ok":
                 print(f"external: {sid} {src['status']} (data of {src['retrieved']}): {src['problem']}", file=sys.stderr)
@@ -84,7 +85,13 @@ def update(refresh: bool = False) -> bool:
 
 
 def check() -> bool:
+    """The checks alone, on the stored files."""
     return validate()
+
+
+def recompute() -> bool:
+    """The checks and the export, from the stored files alone."""
+    return validate(True)
 
 
 def outside(only: list[str], refresh: bool = False) -> bool:

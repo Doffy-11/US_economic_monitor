@@ -503,6 +503,26 @@ Replaced a rule that kept all Fed series off the page.
 
 ## Working
 
+**Anyone can recompute the numbers without an API key** · 24 Dec 2026
+`make raw` downloads the US government files from our releases and checks their SHA-256; `make recompute` exports from them and names
+what differs from the last commit. The manifest names the release of each file. Why: asked for by the owner. New.
+
+**A run that did not save or publish what it should have is red, and says so in one line** · 24 Dec 2026
+Each run ends with one line in its GitHub summary. A monitor that failed, a release that is out and not in the data, or a failed
+publication makes it red. Why: asked for by the owner. Replaced a green tick when at least one monitor was updated.
+
+**The next run makes up for a failed publication and for a start GitHub skipped** · 24 Dec 2026
+The latest values on the site are compared with the saved ones, and a release of the last week that is missing counts as due. Why:
+saved numbers stayed off the site until someone deployed by hand. Replaced publishing only what the same run had changed.
+
+**An absurd value of an outside series is held back** · 24 Dec 2026
+A new value more than 10 times the widest step in the series' history counts as a failed read (`checks.outside`). On all the history
+on file this would have held one value. The same limit holds for BEA's price and quantity indexes (`checks.bea_tables`), where a missing month or a month with two
+different values also stops the monitor. Why: asked for by the owner. New.
+
+**Outputs nobody read are gone** · 24 Dec 2026
+`gauges.json`, `gauges.csv` and its download, `indexes.json` and `underlying.json`. `underlying.csv` stays: the revision log is made from it. Why: asked for by the owner.
+
 **A crash in any part of an automatic step now fails the run** · 23 Dec 2026
 The step "What changed" sent its output through another command, so its error was hidden: the first three automatic runs downloaded and checked the data, then
 stopped there, reported success and published nothing. The error itself (a renamed field) is fixed and has a test on the real file. The schedule is unchanged.

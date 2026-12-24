@@ -85,7 +85,8 @@ def number(text: str | None) -> float | None:
 
 
 def parse(payload: dict) -> dict[str, dict[str, dict]]:
-    """{series: {"YYYY-MM": {value, pct_changes, net_changes, aspects, footnotes}}}, missing values as None."""
+    """{series: {"YYYY-MM": {value, pct_changes, net_changes, aspects, footnotes}}}, missing values as None.
+    A month given twice with two values stops the monitor: nothing says which one is right."""
     out: dict[str, dict[str, dict]] = {}
     for series in payload["Results"]["series"]:
         months = out.setdefault(series["seriesID"], {})
@@ -96,8 +97,11 @@ def parse(payload: dict) -> dict[str, dict[str, dict]]:
             if not "M01" <= period <= "M12":
                 continue  # M13 is the annual average
             changes = row.get("calculations") or {}
-            months[f"{row['year']}-{period[1:]}"] = {
-                "value": number(row["value"]),
+            month, value = f"{row['year']}-{period[1:]}", number(row["value"])
+            if month in months and months[month]["value"] != value:
+                raise FetchError(f"BLS: {series['seriesID']} has two values for {month}")
+            months[month] = {
+                "value": value,
                 "pct_changes": {int(k): number(v) for k, v in (changes.get("pct_changes") or {}).items()},
                 "net_changes": {int(k): number(v) for k, v in (changes.get("net_changes") or {}).items()},
                 "aspects": {a["name"]: a["value"] for a in row.get("aspects") or []},

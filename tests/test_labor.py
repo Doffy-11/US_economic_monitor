@@ -76,7 +76,7 @@ def test_industries_that_do_not_add_up_stop_the_export():
     cfg = config.load("labor")
     data, _ = __import__("pipeline.monitors.labor", fromlist=["load"]).load()
     if not data:
-        pytest.skip("no raw files here")
+        pytest.skip("no raw files here: make raw")
     outside = {"series": {}}
     found = labor.compute(cfg, data, outside)
     assert checks.sums(cfg, data, found, limits)["status"] == "pass"

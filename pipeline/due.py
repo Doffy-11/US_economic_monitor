@@ -5,7 +5,7 @@ BEA also publishes its dates as a file, read on every check, so a date BEA moves
 does not allow programs on its website: its dates are the ones in our file, and a date it moves
 is caught by the weekday run, which downloads everything.
 
-Prints lines for GitHub Actions (`run=true|false`, `why=...`); `--after` prints instead what the
+Prints lines for GitHub Actions (`run=true|false`, `why=...`, `at=` the time); `--after` prints instead what the
 owner should know once a run is over, one line each, or nothing.
 """
 
@@ -50,6 +50,13 @@ def pending(calendar: dict, have: dict, now: datetime) -> list[str]:
     same quarter has no new month to look for, so it stays pending all morning."""
     return [f"{NAMES[r['name']]} for {r['reference']}" for r in on_day(calendar, now.date())
             if now.time() >= LATER.get(r["name"], RELEASED) and (have[r["name"]] < r["reference"] or r.get("revision"))]
+
+
+def missing(calendar: dict, have: dict, at: datetime) -> list[str]:
+    """Releases of the last week that are out by the clock at `at` and whose month is not in our data. A start that
+    GitHub skipped is made up for by the next one, whatever the day. A later estimate has no new month to look for."""
+    return [f"{NAMES[name]} for {r['reference']}" for name in NAMES for r in calendar[name]
+            if have[name] < r["reference"] and at - WEEK <= datetime.combine(r["date"], LATER.get(name, RELEASED), EASTERN) <= at]
 
 
 def late(calendar: dict, have: dict, today: date) -> list[str]:
@@ -99,16 +106,17 @@ def main() -> int:
     try:
         bea = parse_json(http("GET", calendar["sources"]["bea_file"], retries=2), "BEA calendar")
         differences = moved(calendar, bea, today)
-    except Exception as exc:  # our own dates stand
+    except Exception as exc:  # down, or in another format: our own dates stand
         print(f"BEA's calendar could not be read: {exc}", file=sys.stderr)
         bea, differences = None, []
     if args.after:
         print("\n".join(late(calendar, have, today if now.hour >= 12 else today - timedelta(days=1)) + differences + ending(calendar, today) + failing(config.PROCESSED_DIR, today)))
         return 0
-    todo = pending(calendar, have, now)
+    todo = list(dict.fromkeys(pending(calendar, have, now) + missing(calendar, have, now)))
     if bea and now.time() >= RELEASED:  # a date BEA added and our file lacks: download, to be safe
         todo += [d for d in differences if f" lists {today};" in d]
     print(f"run={str(args.everything or bool(todo)).lower()}")
+    print(f"at={now.isoformat(timespec='seconds')}")
     print(f"why={'weekday check of every source' if args.everything else '; '.join(todo) or 'nothing new due now'}")
     return 0
 

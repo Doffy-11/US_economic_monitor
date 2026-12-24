@@ -39,7 +39,7 @@ def redact(text: bytes, secret: str | None) -> bytes:
 
 def http(method: str, url: str, *, secret: str | None = None, retries: int = 3, **kwargs) -> bytes:
     """Return the response body. Errors never include the key, which may be in the URL."""
-    problem = ""
+    problem, wait = "", 0
     for attempt in range(retries):
         if attempt:
             time.sleep(wait)
