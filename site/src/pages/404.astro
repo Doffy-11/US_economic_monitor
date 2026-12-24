@@ -4,15 +4,28 @@ import { nameOf, pathOf } from "../lib/topics.js";
 import Page from "../layouts/Page.astro";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
+
 <Page topic="none" title="Page not found">
   <section class="topic-page" id="not-found">
     <h1>Page not found</h1>
     <p class="intro">There is no page at this address.</p>
     <ul class="page-links not-found">
-      <li><a href={base}>Home</a><span>The latest figures of each monitor, and the next releases</span></li>
-      <li><a href={`${base}${pathOf("overview")}`}>Inflation</a><span>The latest inflation rates and the next releases</span></li>
-      <li><a href={`${base}${pathOf("labor")}`}>{nameOf("labor")}</a><span>The latest figures on jobs, unemployment, openings and hiring</span></li>
-      <li><a href={`${base}${pathOf("alternatives")}`}>{nameOf("alternatives")}</a><span>All measures of inflation in one table</span></li>
+      <li>
+        <a href={base}>Home</a>
+        <span>The latest figures of each monitor, and the next releases</span>
+      </li>
+      <li>
+        <a href={`${base}${pathOf("overview")}`}>Inflation</a>
+        <span>The latest inflation rates and the next releases</span>
+      </li>
+      <li>
+        <a href={`${base}${pathOf("labor")}`}>{nameOf("labor")}</a>
+        <span>The latest figures on jobs, unemployment, openings and hiring</span>
+      </li>
+      <li>
+        <a href={`${base}${pathOf("alternatives")}`}>{nameOf("alternatives")}</a>
+        <span>All measures of inflation in one table</span>
+      </li>
     </ul>
   </section>
 </Page>

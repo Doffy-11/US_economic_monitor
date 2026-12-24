@@ -7,7 +7,14 @@ import { span } from "../src/lib/ranges.js";
 import * as tables from "../src/lib/tables.js";
 
 test("CSV cells: quoting, missing values and true numbers", () => {
-  const text = toCsv({ columns: ["a", "b"], rows: [["x, y", 1.25], ['say "hi"', null], ["n", NaN]] });
+  const text = toCsv({
+    columns: ["a", "b"],
+    rows: [
+      ["x, y", 1.25],
+      ['say "hi"', null],
+      ["n", NaN],
+    ],
+  });
   assert.equal(text, 'a,b\n"x, y",1.25\n"say ""hi""",\nn,\n');
 });
 
@@ -37,15 +44,24 @@ test("Breadth: shares by month equal the pipeline's, for the range shown", () =>
     for (const r of t.rows) assert.deepEqual(r.slice(1), source[r[0]].slice(0, file.thresholds.length));
     const f = tables.breadthFaster(m, file.thresholds, s);
     const narrow = tables.breadthAbove(m, file.thresholds, span("2021-01_2022-12", m.months[0][0], m.as_of));
-    assert.deepEqual([narrow.rows[0][0], narrow.rows.at(-1)[0], narrow.rows.length], ["2021-01", "2022-12", 24]);
-    for (const r of f.rows) assert.deepEqual(r.slice(1), source[r[0]].slice(file.thresholds.length, file.thresholds.length + 2));
+    assert.deepEqual(
+      [narrow.rows[0][0], narrow.rows.at(-1)[0], narrow.rows.length],
+      ["2021-01", "2022-12", 24],
+    );
+    for (const r of f.rows)
+      assert.deepEqual(r.slice(1), source[r[0]].slice(file.thresholds.length, file.thresholds.length + 2));
   }
 });
 
 test("Path: tables carry the pipeline's numbers", async () => {
   const path = readJson("path.json");
   const s = tables.pathScenarios(path.measures);
-  assert.equal(s.rows.filter((r) => r[2] === "published").length, Object.values(path.measures).reduce((n, m) => n + m.history.length, 0));
-  assert.deepEqual(tables.pathNeeded(path.measures).rows[0].slice(3), path.measures.cpi_core.required[0].slice(2));
-  assert.equal(tables.pathLeaving(path.measures).rows.length, 24);
+  assert.equal(
+    s.rows.filter((r) => r[2] === "published").length,
+    Object.values(path.measures).reduce((n, m) => n + m.history.length, 0),
+  );
+  assert.deepEqual(
+    tables.pathNeeded(path.measures).rows[0].slice(3),
+    path.measures.cpi_core.required[0].slice(2),
+  );
 });

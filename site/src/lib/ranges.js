@@ -17,7 +17,10 @@ export const start = (id, last) => RANGES.find((r) => r.id === id).from(last);
 const CUSTOM = /^(\d{4}-(0[1-9]|1[0-2]))_(\d{4}-(0[1-9]|1[0-2])|latest)$/;
 /** Periods the side panels once offered; their links still open the same months. */
 const FORMER = { "2y": (last) => `${shift(last, -23)}_latest`, 2016: () => "2016-01_latest" };
-export const valid = (v) => Object.hasOwn(FORMER, v ?? "") || RANGES.some((r) => r.id === v) || (CUSTOM.test(v ?? "") && (v.slice(8) === "latest" || v.slice(0, 7) < v.slice(8)));
+export const valid = (v) =>
+  Object.hasOwn(FORMER, v ?? "") ||
+  RANGES.some((r) => r.id === v) ||
+  (CUSTOM.test(v ?? "") && (v.slice(8) === "latest" || v.slice(0, 7) < v.slice(8)));
 const months = (a, b) => (b.slice(0, 4) - a.slice(0, 4)) * 12 + (b.slice(5, 7) - a.slice(5, 7));
 
 /**

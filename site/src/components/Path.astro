@@ -20,72 +20,226 @@ const m = file.measures.pce_core;
 const gaps = text.historyGaps(file);
 import Method from "./Method.astro";
 ---
+
 <section id="path" class="topic-page">
   <h1>{nameOf("path")}</h1>
-  <p class="intro">How fast can prices rise each month and still bring 12-month core inflation back to {file.goal} percent? The calculation assumes a constant monthly pace. It is arithmetic, not a forecast.</p>
+  <p class="intro">
+    How fast can prices rise each month and still bring 12-month core inflation back to {file.goal} percent?
+    The calculation assumes a constant monthly pace. It is arithmetic, not a forecast.
+  </p>
   <MyRead section="path" release={release} />
 
   <div class="chart-panel">
-    <Toolbar id="path-settings" selected={{ index: "pce_core" }} controls={[{ key: "index", label: "Index", options: [["pce_core", "Core PCE"], ["cpi_core", "Core CPI"]] }]}>
+    <Toolbar
+      id="path-settings"
+      selected={{ index: "pce_core" }}
+      controls={[
+        {
+          key: "index",
+          label: "Index",
+          options: [
+            ["pce_core", "Core PCE"],
+            ["cpi_core", "Core CPI"],
+          ],
+        },
+      ]}
+    >
       <div class="tool">
-        <label class="tool-name" for="path-pace">Your m/m pace</label>
-        <input type="range" id="path-pace" class="pace unset" min="-0.2" max="0.6" step="0.01" value="0.17" aria-describedby="path-pace-value" aria-valuetext="not set" />
-        <output id="path-pace-value" for="path-pace">not set</output>
+        <label class="tool-name" for="path-pace">
+          Your m/m pace
+        </label>
+        <input
+          type="range"
+          id="path-pace"
+          class="pace unset"
+          min="-0.2"
+          max="0.6"
+          step="0.01"
+          value="0.17"
+          aria-describedby="path-pace-value"
+          aria-valuetext="not set"
+        />
+        <output id="path-pace-value" for="path-pace">
+          not set
+        </output>
       </div>
       <div class="tool">
-        <label class="tool-name" for="path-target">Target for y/y</label>
-        <input type="number" id="path-target" min="0" max="6" step="0.1" value={file.goal} inputmode="decimal" />
+        <label class="tool-name" for="path-target">
+          Target for y/y
+        </label>
+        <input
+          type="number"
+          id="path-target"
+          min="0"
+          max="6"
+          step="0.1"
+          value={file.goal}
+          inputmode="decimal"
+        />
         <span class="tool-name">%</span>
-        <button type="button" class="link" id="path-reset">Reset</button>
+        <button type="button" class="link" id="path-reset">
+          Reset
+        </button>
       </div>
       <Dates id="path-dates" slot="dates" />
     </Toolbar>
     <figure class="main-figure">
       <h2 id="path-title">{text.NAMES.pce_core} inflation and constant-pace scenarios, y/y</h2>
-      <div id="path-chart"><p class="subtitle"><span>Percent change from a year earlier.</span><span id="path-mine"></span><span class="readout"></span></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
+      <div id="path-chart">
+        <p class="subtitle">
+          <span>Percent change from a year earlier.</span>
+          <span id="path-mine"></span>
+          <span class="readout"></span>
+        </p>
+        <div class="plot">
+          <noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript>
+        </div>
+      </div>
     </figure>
   </div>
 
   <div class="below">
     <div class="fine">
-      <p class="howto"><b>Note:</b> Published data to the latest month. The scenarios that follow assume the same monthly change every month and are not forecasts.</p>
+      <p class="howto">
+        <b>Note:</b> Published data to the latest month. The scenarios that follow assume the same monthly
+        change every month and are not forecasts.
+      </p>
       {gaps.length > 0 && (
         <details id="path-gaps">
           <summary>Months for which y/y is not available</summary>
-          <div class="scroll"><table><thead><tr><th scope="col">Index</th><th scope="col">Months</th></tr></thead><tbody>
-            {gaps.map(([name, months]) => <tr><th scope="row">{name}</th><td>{months}</td></tr>)}
-          </tbody></table></div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Index</th>
+                  <th scope="col">Months</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gaps.map(([name, months]) => (
+                  <tr>
+                    <th scope="row">{name}</th>
+                    <td>{months}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </details>
       )}
       <details>
         <summary>Monthly changes leaving the 12-month rate over the next 12 months</summary>
-        <div class="scroll"><table id="path-leaving"><caption class="subtitle">Each month, the monthly change of a year earlier leaves the 12-month rate. Seasonally adjusted, percent.</caption><thead><tr><th scope="col">Month</th><th scope="col">Change that leaves</th><th scope="col">m/m</th></tr></thead><tbody></tbody></table></div>
+        <div class="scroll">
+          <table id="path-leaving">
+            <caption class="subtitle">
+              Each month, the monthly change of a year earlier leaves the 12-month rate. Seasonally adjusted,
+              percent.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Change that leaves</th>
+                <th scope="col">m/m</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </details>
-      <p class="source"><b>Source:</b> <span id="path-source">U.S. Bureau of Economic Analysis</span>; author’s calculations.</p>
-      <p class="csv"><button type="button" class="link" data-csv-view="path-scenarios">Download this view (CSV)</button> · <a href={`${base}data/path.csv`} download>All data (CSV)</a></p>
-      <Method><p>After the latest month, the seasonally adjusted index grows at a constant monthly rate. For the CPI, last year’s seasonal factors convert it to an unadjusted index, so that the scenarios continue from the published 12-month rate. <span id="path-negative">{text.negativeNote(file)}</span></p></Method>
+      <p class="source">
+        <b>Source:</b> <span id="path-source">U.S. Bureau of Economic Analysis</span>; author’s calculations.
+      </p>
+      <p class="csv">
+        <button type="button" class="link" data-csv-view="path-scenarios">
+          Download this view (CSV)
+        </button>{" "}
+        ·{" "}
+        <a href={`${base}data/path.csv`} download>
+          All data (CSV)
+        </a>
+      </p>
+      <Method>
+        <p>
+          After the latest month, the seasonally adjusted index grows at a constant monthly rate. For the CPI,
+          last year’s seasonal factors convert it to an unadjusted index, so that the scenarios continue from
+          the published 12-month rate. <span id="path-negative">{text.negativeNote(file)}</span>
+        </p>
+      </Method>
     </div>
   </div>
 
-  <h2 class="section-title" id="path-needed-title">{text.TITLES.needed(file)}</h2>
+  <h2 class="section-title" id="path-needed-title">
+    {text.TITLES.needed(file)}
+  </h2>
   <div class="table-panel">
     <div class="paces-pair">
       {ids.map((id) => (
-        <div class="scroll"><table class="paces">
-          <caption>{text.NAMES[id]}</caption>
-          <thead><tr><th scope="col">y/y at <span class="path-target">{file.goal}</span>%</th><th scope="col">Target month</th><th scope="col">m/m</th><th scope="col">Annualized</th></tr></thead>
-          <tbody>
-            {horizons.map((h, i) => { const r = file.measures[id].required[i]; return <tr><th scope="row">{h} months ahead</th><td class="when" data-cell={`${id}-${i}-month`}>{month(r[0])}</td><td data-cell={`${id}-${i}-monthly`}>{two(r[2])}</td><td data-cell={`${id}-${i}-annualized`}>{rate(r[3])}</td></tr>; })}
-            <tr class="ref"><th scope="row" colspan="2">For comparison: average m/m, latest 3 months</th><td>{two(file.measures[id].paces.recent.monthly)}</td><td>{rate(file.measures[id].paces.recent.annualized)}</td></tr>
-            <tr class="ref"><th scope="row" colspan="2">Average m/m, latest 12 months</th><td>{two(file.measures[id].paces.year.monthly)}</td><td>{rate(file.measures[id].paces.year.annualized)}</td></tr>
-          </tbody>
-        </table></div>
+        <div class="scroll">
+          <table class="paces">
+            <caption>{text.NAMES[id]}</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  y/y at <span class="path-target">{file.goal}</span>%
+                </th>
+                <th scope="col">Target month</th>
+                <th scope="col">m/m</th>
+                <th scope="col">Annualized</th>
+              </tr>
+            </thead>
+            <tbody>
+              {horizons.map((h, i) => {
+                const r = file.measures[id].required[i];
+                return (
+                  <tr>
+                    <th scope="row">{h} months ahead</th>
+                    <td class="when" data-cell={`${id}-${i}-month`}>
+                      {month(r[0])}
+                    </td>
+                    <td data-cell={`${id}-${i}-monthly`}>{two(r[2])}</td>
+                    <td data-cell={`${id}-${i}-annualized`}>{rate(r[3])}</td>
+                  </tr>
+                );
+              })}
+              <tr class="ref">
+                <th scope="row" colspan="2">
+                  For comparison: average m/m, latest 3 months
+                </th>
+                <td>{two(file.measures[id].paces.recent.monthly)}</td>
+                <td>{rate(file.measures[id].paces.recent.annualized)}</td>
+              </tr>
+              <tr class="ref">
+                <th scope="row" colspan="2">
+                  Average m/m, latest 12 months
+                </th>
+                <td>{two(file.measures[id].paces.year.monthly)}</td>
+                <td>{rate(file.measures[id].paces.year.annualized)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       ))}
     </div>
   </div>
-  <p class="table-note">Percent. Each pace is the constant seasonally adjusted monthly change that would bring the 12-month rate to the target in the target month. The target months can differ because the latest data for the two indexes can refer to different months. <button type="button" class="link" data-csv-view="path-needed">Download this view (CSV)</button></p>
+  <p class="table-note">
+    Percent. Each pace is the constant seasonally adjusted monthly change that would bring the 12-month rate
+    to the target in the target month. The target months can differ because the latest data for the two
+    indexes can refer to different months.{" "}
+    <button type="button" class="link" data-csv-view="path-needed">
+      Download this view (CSV)
+    </button>
+  </p>
 
-  <script type="application/json" id="path-data" set:html={JSON.stringify({ goal: file.goal, horizons: file.horizons, measures: file.measures, unpublished: release.unpublished }).replaceAll("<", "\\u003c")} />
+  <script
+    type="application/json"
+    id="path-data"
+    set:html={JSON.stringify({
+      goal: file.goal,
+      horizons: file.horizons,
+      measures: file.measures,
+      unpublished: release.unpublished,
+    }).replaceAll("<", "\\u003c")}
+  />
   <script>
     import "../lib/path-charts.js";
   </script>

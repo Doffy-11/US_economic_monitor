@@ -28,7 +28,12 @@ def parse(body: bytes, item: dict) -> dict[str, float]:
     return out
 
 
-def fetch(config: dict, store: RawStore, refresh: bool = False, offline: bool = False) -> dict[str, dict[str, float]]:
+def fetch(
+    config: dict, store: RawStore, refresh: bool = False, offline: bool = False
+) -> dict[str, dict[str, float]]:
+    """The Cleveland Fed's median and trimmed-mean series, {series: {month: percent change}}, from today's
+    copy or a new
+        download."""
     out = {}
     for item in config["files"]:
         request = {"path": item["path"]}

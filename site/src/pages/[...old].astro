@@ -3,6 +3,8 @@
 import Redirect from "../components/Redirect.astro";
 import { moves } from "../lib/topics.js";
 
-export const getStaticPaths = () => moves().map(({ from, rules }) => ({ params: { old: from.replace(/\/$/, "") }, props: { rules } }));
+export const getStaticPaths = () =>
+  moves().map(({ from, rules }) => ({ params: { old: from.replace(/\/$/, "") }, props: { rules } }));
 ---
+
 <Redirect {...Astro.props} />

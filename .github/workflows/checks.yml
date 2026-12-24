@@ -1,0 +1,53 @@
+name: Checks
+
+# On every pull request and every push to main: the code checks, every test and the site build.
+# The automatic data commits do not wait for it: update.yml runs the same tests before it commits, and a
+# push made by a workflow does not start another one.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -q -e ".[dev]"
+      - run: ruff check pipeline tests
+      - run: ruff format --check pipeline tests
+      - name: The public raw files, for the tests that need them (no API key)
+        run: make raw
+      - run: make test
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      - run: npm run check
+        working-directory: site
+      - name: Site tests and build
+        run: make site

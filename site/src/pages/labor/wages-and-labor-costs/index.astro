@@ -10,18 +10,44 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const { file, release } = measures();
 const page = (id) => file.groups.flatMap((g) => g.rows).find((r) => r.publisher === id)?.page;
 ---
+
 <Page topic="wages">
   <section id="wages" class="topic-page">
     <h1>{nameOf("wages")}</h1>
-    <p class="intro">There is no single measure of wage growth. Average hourly earnings change with the mix of jobs, the employment cost index holds that mix fixed, the Atlanta Fed follows the same workers over time, and Indeed tracks pay in job postings.</p>
+    <p class="intro">
+      There is no single measure of wage growth. Average hourly earnings change with the mix of jobs, the
+      employment cost index holds that mix fixed, the Atlanta Fed follows the same workers over time, and
+      Indeed tracks pay in job postings.
+    </p>
     <MyRead section="wages" release={release} />
     <LaborChart page="wages" note={false} />
     <div class="below">
       <div class="fine">
         <p id="labor-note"></p>
-        <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics: Current Employment Statistics, Employment Cost Index, Usual Weekly Earnings, Real Earnings, and Productivity and Costs. <a href={page("atlanta_wgt")}>Federal Reserve Bank of Atlanta, Wage Growth Tracker</a>. <a href={page("indeed")}>Indeed Hiring Lab, Indeed Wage Tracker</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The data of the Atlanta Fed and Indeed are not covered by this site’s CC BY license.</p>
-        <p class="csv"><a href={`${base}data/labor-measures.csv`} download>All data (CSV)</a></p>
-        <Method><p>Rates of change of the BLS series are calculated from the published levels and match the changes BLS publishes. As in BLS releases, the y/y changes of the employment cost index and of usual weekly earnings use data that are not seasonally adjusted. The growth rates of the Atlanta Fed and Indeed are shown as published. Because of the federal government shutdown, there was no household survey and no CPI for October 2025. The Atlanta Fed tracker, real earnings and usual weekly earnings are therefore missing for that period, and again a year later, when changes are calculated from it. More in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></Method>
+        <p class="source">
+          <b>Source:</b> U.S. Bureau of Labor Statistics: Current Employment Statistics, Employment Cost
+          Index, Usual Weekly Earnings, Real Earnings, and Productivity and Costs.{" "}
+          <a href={page("atlanta_wgt")}>Federal Reserve Bank of Atlanta, Wage Growth Tracker</a>.{" "}
+          <a href={page("indeed")}>Indeed Hiring Lab, Indeed Wage Tracker</a>,{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The data of the Atlanta Fed
+          and Indeed are not covered by this site’s CC BY license.
+        </p>
+        <p class="csv">
+          <a href={`${base}data/labor-measures.csv`} download>
+            All data (CSV)
+          </a>
+        </p>
+        <Method>
+          <p>
+            Rates of change of the BLS series are calculated from the published levels and match the changes
+            BLS publishes. As in BLS releases, the y/y changes of the employment cost index and of usual
+            weekly earnings use data that are not seasonally adjusted. The growth rates of the Atlanta Fed and
+            Indeed are shown as published. Because of the federal government shutdown, there was no household
+            survey and no CPI for October 2025. The Atlanta Fed tracker, real earnings and usual weekly
+            earnings are therefore missing for that period, and again a year later, when changes are
+            calculated from it. More in <a href={`${base}methods/#labor-market`}>Methods</a>.
+          </p>
+        </Method>
       </div>
     </div>
   </section>

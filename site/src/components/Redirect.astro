@@ -9,6 +9,7 @@ const label = nameOf(TOPICS.find((t) => t.path === plain.path).id);
 const target = `${base}${plain.path}${plain.search}`;
 const go = `const to = (${resolve})(${JSON.stringify(rules)}, location.search); location.replace(${JSON.stringify(base)} + to.path + to.search + location.hash);`;
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -17,7 +18,13 @@ const go = `const to = (${resolve})(${JSON.stringify(rules)}, location.search); 
     <link rel="canonical" href={`${base}${plain.path}`} />
     <title>{label} · {SITE}</title>
     <script is:inline set:html={go.replaceAll("</", "<\\/")} />
-    <noscript><meta http-equiv="refresh" content={`0; url=${target}`} /></noscript>
+    <noscript>
+      <meta http-equiv="refresh" content={`0; url=${target}`} />
+    </noscript>
   </head>
-  <body><p>This page moved to <a href={target}>{label}</a>.</p></body>
+  <body>
+    <p>
+      This page moved to <a href={target}>{label}</a>.
+    </p>
+  </body>
 </html>

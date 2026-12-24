@@ -19,7 +19,8 @@ import { TOPICS } from "../src/lib/topics.js";
 const known = new Map(catalog().map((e) => [e.id, e]));
 const raw = readJson("activity/spending_moved.json");
 const near = (a, b, t, label) => assert.ok(Math.abs(a - b) <= t, `${label}: ${a} and ${b}`);
-const line = (id, rate) => new Map(drawn(known.get(id), files()[id], rate, "m").map((p) => [p.month, p.value]));
+const line = (id, rate) =>
+  new Map(drawn(known.get(id), files()[id], rate, "m").map((p) => [p.month, p.value]));
 
 test("consumer spending: every month adds up to BEA's m/m with the stated gap, as the file has it", () => {
   const base = spending.movedFile().measures.spending;
@@ -27,33 +28,68 @@ test("consumer spending: every month adds up to BEA's m/m with the stated gap, a
   for (const [m, x] of Object.entries(raw.months)) {
     const got = moved.fromHistory(spending.movedHistory(), "spending", m, base);
     near(got.components.reduce((a, c) => a + c.now, 0) + got.other.now, got.total.now, 1e-6, m);
-    for (const all of [true, false]) near(moved.componentRows(got, all).reduce((a, c) => a + c.now, 0), got.total.now, 1e-6, m);
-    got.components.forEach((c, i) => assert.deepEqual([c.now, c.real, c.price], [x.components[i][1], x.components[i][8], x.components[i][9]]));
+    for (const all of [true, false])
+      near(
+        moved.componentRows(got, all).reduce((a, c) => a + c.now, 0),
+        got.total.now,
+        1e-6,
+        m,
+      );
+    got.components.forEach((c, i) =>
+      assert.deepEqual(
+        [c.now, c.real, c.price],
+        [x.components[i][1], x.components[i][8], x.components[i][9]],
+      ),
+    );
     assert.ok(Math.abs(got.other.now) <= raw.largest_gap.value);
   }
-  assert.match(MOVED.activity.gap(base, raw.largest_gap, (m) => m), /^In 2\d{3}-\d\d, the categories sum to .*%, compared with .*% published by BEA, a difference of .* pp\. The largest difference since 20\d\d-\d\d is 0\.0\d\d pp\.$/);
+  assert.match(
+    MOVED.activity.gap(base, raw.largest_gap, (m) => m),
+    /^In 2\d{3}-\d\d, the categories sum to .*%, compared with .*% published by BEA, a difference of .* pp\. The largest difference since 20\d\d-\d\d is 0\.0\d\d pp\.$/,
+  );
 });
 
 test("consumer spending: a row gives its own m/m in real spending and in prices, and so does the file", () => {
   const m = spending.movedFile().measures.spending;
   const text = moved.readout(m.components[0], MOVED.activity);
-  assert.match(text, /over the previous 12 months\. Monthly change in the category: real spending −?\d+\.\d\d%, prices −?\d+\.\d\d%\.$/);
+  assert.match(
+    text,
+    /over the previous 12 months\. Monthly change in the category: real spending −?\d+\.\d\d%, prices −?\d+\.\d\d%\.$/,
+  );
   const table = movedComponents(m, true);
   assert.deepEqual(table.columns.slice(-2), ["Real spending, m/m, %", "Prices, m/m, %"]);
   assert.ok(table.rows.every((r) => r.length === table.columns.length));
-  assert.deepEqual(table.rows[0].slice(-2), [m.components.find((c) => c.full_name === table.rows[0][0]).real, m.components.find((c) => c.full_name === table.rows[0][0]).price]);
+  assert.deepEqual(table.rows[0].slice(-2), [
+    m.components.find((c) => c.full_name === table.rows[0][0]).real,
+    m.components.find((c) => c.full_name === table.rows[0][0]).price,
+  ]);
   // the same categories as What moved, headline PCE
-  assert.deepEqual(m.components.map((c) => c.full_name).sort(), readJson("contributions.json").measures.pce_headline.components.map((c) => c.full_name).sort());
+  assert.deepEqual(
+    m.components.map((c) => c.full_name).sort(),
+    readJson("contributions.json")
+      .measures.pce_headline.components.map((c) => c.full_name)
+      .sort(),
+  );
 });
 
 test("Build a chart: real spending by category, the breadth of production and the headline parts are the pipeline's", () => {
   const history = spending.spendingHistory();
   const ids = spending.movedIds().spending;
-  for (const c of spending.movedFile().measures.spending.components) assert.ok(known.has(ids[c.full_name]), c.full_name);
+  for (const c of spending.movedFile().measures.spending.components)
+    assert.ok(known.has(ids[c.full_name]), c.full_name);
   for (const r of history.rows) {
-    for (const [rate, k] of [["mm", "d1"], ["3m", "d3"], ["6m", "d6"], ["yy", "d12"]]) {
+    for (const [rate, k] of [
+      ["mm", "d1"],
+      ["3m", "d3"],
+      ["6m", "d6"],
+      ["yy", "d12"],
+    ]) {
       const got = line(spending.chartId(r), rate);
-      history.months.forEach((m, i) => (spending.isMeasure(r) ? near(got.get(m) ?? 0, r[k][i] ?? 0, 0.051, `${r.name} ${m}`) : assert.equal(got.get(m) ?? null, r[k][i], `${r.name} ${m}`)));
+      history.months.forEach((m, i) =>
+        spending.isMeasure(r)
+          ? near(got.get(m) ?? 0, r[k][i] ?? 0, 0.051, `${r.name} ${m}`)
+          : assert.equal(got.get(m) ?? null, r[k][i], `${r.name} ${m}`),
+      );
     }
   }
   const breadth = spending.productionBreadth();
@@ -63,22 +99,36 @@ test("Build a chart: real spending by category, the breadth of production and th
     assert.match(known.get(r.id).origin, /Federal Reserve Board/);
   }
   const file = readJson("core_parts.json");
-  for (const index of ["pce", "cpi"]) for (const rate of ["yy", "3m"]) {
-    const s = { split: "headline", index, rate };
-    const lines = parts.builder(s).map(([id, k]) => line(id, k));
-    for (const r of parts.rows(file, s)) r.values.forEach((v, i) => assert.equal(lines[i].get(r.month) ?? null, v, `${index} ${rate} ${r.month}`));
-  }
+  for (const index of ["pce", "cpi"])
+    for (const rate of ["yy", "3m"]) {
+      const s = { split: "headline", index, rate };
+      const lines = parts.builder(s).map(([id, k]) => line(id, k));
+      for (const r of parts.rows(file, s))
+        r.values.forEach((v, i) =>
+          assert.equal(lines[i].get(r.month) ?? null, v, `${index} ${rate} ${r.month}`),
+        );
+    }
 });
 
 test("a diffusion index is drawn around its values, not from zero", () => {
-  for (const values of [[29.5, 66, 50], [4, 88, 50], [51, 58, 50]]) {
+  for (const values of [
+    [29.5, 66, 50],
+    [4, 88, 50],
+    [51, 58, 50],
+  ]) {
     const [low, high] = around(values);
-    assert.ok(low < Math.min(...values) && low > Math.min(...values) - 8 && high === Math.max(...values), String(values));
+    assert.ok(
+      low < Math.min(...values) && low > Math.min(...values) - 8 && high === Math.max(...values),
+      String(values),
+    );
   }
 });
 
 test("the breadth pages: every view has its series, at 50, and the pages with two views open on contributions", () => {
-  for (const [page, count] of [["hiring", 8], ["production", 3]]) {
+  for (const [page, count] of [
+    ["hiring", 8],
+    ["production", 3],
+  ]) {
     const views = view.everyView(page);
     assert.equal(views.length, count);
     for (const s of views) {

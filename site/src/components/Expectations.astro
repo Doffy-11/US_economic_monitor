@@ -19,43 +19,119 @@ const release = readJson("release.json");
 const byId = Object.fromEntries(file.groups.flatMap((g) => g.rows).map((r) => [r.id, r]));
 const latest = byId.fomc_pce_y1.as_of;
 const seen = view.overview(byId);
-const ids = [...new Set([...view.everyView().filter((s) => s.who !== "overview").flatMap((s) => view.chart(s, latest).lines.map(([id]) => id)), ...seen.groups.flatMap((g) => g.rows.map((r) => r.id))])];
+const ids = [
+  ...new Set([
+    ...view
+      .everyView()
+      .filter((s) => s.who !== "overview")
+      .flatMap((s) => view.chart(s, latest).lines.map(([id]) => id)),
+    ...seen.groups.flatMap((g) => g.rows.map((r) => r.id)),
+  ]),
+];
 const listed = new Map(catalog().map((e) => [e.id, e]));
 const sources = [];
 const at = new Map();
-const series = Object.fromEntries(ids.map((id) => {
-  const e = listed.get(id);
-  const key = `${e.credit}|${e.page}`;
-  if (!at.has(key)) {
-    at.set(key, sources.length);
-    // the publisher's credit, a link to its own page, and the date the file was read
-    sources.push({ credit: `${e.credit.replace(/^Source: /, "").replace(/\.$/, "")}.`, name: e.source.split(";")[0], page: e.page, retrieved: day(e.retrieved), stale: Boolean(e.stale) });
-  }
-  return [id, { first: e.first, last: e.last, published: e.published, preliminary: e.preliminary, through: e.to_date ? day(e.to_date) : undefined, download: e.download, data: e.data, source: at.get(key) }];
-}));
+const series = Object.fromEntries(
+  ids.map((id) => {
+    const e = listed.get(id);
+    const key = `${e.credit}|${e.page}`;
+    if (!at.has(key)) {
+      at.set(key, sources.length);
+      // the publisher's credit, a link to its own page, and the date the file was read
+      sources.push({
+        credit: `${e.credit.replace(/^Source: /, "").replace(/\.$/, "")}.`,
+        name: e.source.split(";")[0],
+        page: e.page,
+        retrieved: day(e.retrieved),
+        stale: Boolean(e.stale),
+      });
+    }
+    return [
+      id,
+      {
+        first: e.first,
+        last: e.last,
+        published: e.published,
+        preliminary: e.preliminary,
+        through: e.to_date ? day(e.to_date) : undefined,
+        download: e.download,
+        data: e.data,
+        source: at.get(key),
+      },
+    ];
+  }),
+);
 const payload = { base, latest, goal: file.goal, series, sources, overview: seen };
 const spot = (v) => `left: ${(((v - seen.low) / (seen.high - seen.low)) * 100).toFixed(2)}%`;
-const controls = Object.entries(view.SETTINGS).map(([key, s]) => ({ key, label: s.label, options: Object.entries(s.options), kind: "select", hidden: Boolean(s.when && !s.when(view.DEFAULTS)) }));
+const controls = Object.entries(view.SETTINGS).map(([key, s]) => ({
+  key,
+  label: s.label,
+  options: Object.entries(s.options),
+  kind: "select",
+  hidden: Boolean(s.when && !s.when(view.DEFAULTS)),
+}));
 ---
+
 <section id="expect" class="topic-page">
   <h1>{nameOf("expect")}</h1>
-  <p class="intro">The inflation that households and firms expect can influence the wages and prices they set today. Surveys, forecasts, models and bond markets each offer a view. They cover different groups and horizons, so their levels are not directly comparable.</p>
+  <p class="intro">
+    The inflation that households and firms expect can influence the wages and prices they set today. Surveys,
+    forecasts, models and bond markets each offer a view. They cover different groups and horizons, so their
+    levels are not directly comparable.
+  </p>
   <MyRead section="expect" release={release} />
   <div class="chart-panel">
-    <Toolbar id="expect-settings" selected={view.DEFAULTS} controls={controls}><Dates id="expect-dates" slot="dates" hidden /></Toolbar>
+    <Toolbar id="expect-settings" selected={view.DEFAULTS} controls={controls}>
+      <Dates id="expect-dates" slot="dates" hidden />
+    </Toolbar>
     <figure class="main-figure" id="expect-overview">
       <h2 class="figure-title">Expected inflation by source and horizon</h2>
       <p class="subtitle">Percent, annual rate, latest available. The vertical line marks {file.goal}%.</p>
       <table class="dot-table">
-        <thead><tr><th scope="col">Who was asked</th><th scope="col">About</th><th scope="col" class="dots"><span class="visually-hidden">Position, percent</span><span class="track" aria-hidden="true">{seen.ticks.map((t) => <i style={spot(t)}>{t}</i>)}</span></th><th scope="col" class="num">%</th><th scope="col" class="when">Date</th></tr></thead>
+        <thead>
+          <tr>
+            <th scope="col">Who was asked</th>
+            <th scope="col">About</th>
+            <th scope="col" class="dots">
+              <span class="visually-hidden">Position, percent</span>
+              <span class="track" aria-hidden="true">
+                {seen.ticks.map((t) => (
+                  <i style={spot(t)}>{t}</i>
+                ))}
+              </span>
+            </th>
+            <th scope="col" class="num">
+              %
+            </th>
+            <th scope="col" class="when">
+              Date
+            </th>
+          </tr>
+        </thead>
         {seen.groups.map((g) => (
           <tbody>
-            <tr class="section-row"><th scope="rowgroup" colspan="5">{g.label}</th></tr>
+            <tr class="section-row">
+              <th scope="rowgroup" colspan="5">
+                {g.label}
+              </th>
+            </tr>
             {g.rows.map((r) => (
               <tr data-id={r.id}>
-                <th scope="row"><span>{r.who}</span> <span class="credit">{r.publisher}</span></th>
-                <td class="about">{r.about}<span class="phone-date">{view.dated(r)}</span></td>
-                <td class="dots"><span class="track" aria-hidden="true">{seen.ticks.map((t) => <i class={t === file.goal ? "goal" : ""} style={spot(t)} />)}<b style={spot(r.value)} /></span></td>
+                <th scope="row">
+                  <span>{r.who}</span> <span class="credit">{r.publisher}</span>
+                </th>
+                <td class="about">
+                  {r.about}
+                  <span class="phone-date">{view.dated(r)}</span>
+                </td>
+                <td class="dots">
+                  <span class="track" aria-hidden="true">
+                    {seen.ticks.map((t) => (
+                      <i class={t === file.goal ? "goal" : ""} style={spot(t)} />
+                    ))}
+                    <b style={spot(r.value)} />
+                  </span>
+                </td>
                 <td class="num">{rate(r.value, r.digits)}</td>
                 <td class="when">{view.dated(r)}</td>
               </tr>
@@ -63,22 +139,59 @@ const controls = Object.entries(view.SETTINGS).map(([key, s]) => ({ key, label: 
           </tbody>
         ))}
       </table>
-      <p class="figure-note">Note: Southeast refers to the Atlanta Fed’s district and Mid-Atlantic to the Richmond Fed’s, from Maryland to South Carolina. Projections “during” a year are changes from fourth quarter to fourth quarter.</p>
+      <p class="figure-note">
+        Note: Southeast refers to the Atlanta Fed’s district and Mid-Atlantic to the Richmond Fed’s, from
+        Maryland to South Carolina. Projections “during” a year are changes from fourth quarter to fourth
+        quarter.
+      </p>
     </figure>
     <div id="expect-history" hidden>
       <TimeFigure id="expect-chart" title="Expected inflation" />
       <p class="figure-note" id="expect-note"></p>
     </div>
-    <p class="figure-note"><span id="expect-open" hidden><a id="expect-builder" href={`${base}chart-builder/`}>Open in Build a chart</a><span id="expect-dot"> · </span></span><button type="button" class="link" data-csv-view="expect-chart" id="expect-csv">Download this view (CSV)</button></p>
-    <p class="figure-note" id="expect-nofile">The Survey of Professional Forecasters is not included in the CSV file and is available from the <a href={byId.spf_cpi_1y.page}>Philadelphia Fed</a>.</p>
+    <p class="figure-note">
+      <span id="expect-open" hidden>
+        <a id="expect-builder" href={`${base}chart-builder/`}>
+          Open in Build a chart
+        </a>
+        <span id="expect-dot"> · </span>
+      </span>
+      <button type="button" class="link" data-csv-view="expect-chart" id="expect-csv">
+        Download this view (CSV)
+      </button>
+    </p>
+    <p class="figure-note" id="expect-nofile">
+      The Survey of Professional Forecasters is not included in the CSV file and is available from the{" "}
+      <a href={byId.spf_cpi_1y.page}>Philadelphia Fed</a>.
+    </p>
   </div>
   <div class="below">
     <div class="fine">
-      <div class="source"><b>Sources:</b><ul class="source-list" id="expect-sources">{view.credits(sources).map((parts) => <li>{parts.map((p) => (p.href ? <a href={p.href}>{p.text}</a> : p.text))}</li>)}</ul></div>
-      <Method><p>Surveys, forecasts, projections and model estimates are shown as published and at their own dates. Months without a survey are left empty. The breakevens are the author’s calculations: the nominal Treasury yield less the inflation-protected yield of the same maturity, averaged over the days of the month. The forward rate is derived from the 5-year and 10-year breakevens. None of these series enters this site’s own measures, and they are not covered by its license. More in <a href={`${base}methods/#series-from-other-publishers`}>Methods</a>.</p></Method>
+      <div class="source">
+        <b>Sources:</b>
+        <ul class="source-list" id="expect-sources">
+          {view.credits(sources).map((parts) => (
+            <li>{parts.map((p) => (p.href ? <a href={p.href}>{p.text}</a> : p.text))}</li>
+          ))}
+        </ul>
+      </div>
+      <Method>
+        <p>
+          Surveys, forecasts, projections and model estimates are shown as published and at their own dates.
+          Months without a survey are left empty. The breakevens are the author’s calculations: the nominal
+          Treasury yield less the inflation-protected yield of the same maturity, averaged over the days of
+          the month. The forward rate is derived from the 5-year and 10-year breakevens. None of these series
+          enters this site’s own measures, and they are not covered by its license. More in{" "}
+          <a href={`${base}methods/#series-from-other-publishers`}>Methods</a>.
+        </p>
+      </Method>
     </div>
   </div>
-  <script type="application/json" id="expect-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script
+    type="application/json"
+    id="expect-data"
+    set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")}
+  />
   <script>
     import "../lib/expect.js";
   </script>

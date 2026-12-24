@@ -33,6 +33,7 @@ config/
 pipeline/
   fetch/                 # one module per source: bls.py, bea.py, external.py (Fed Banks, Treasury); fed_csv.py is for internal checks only; releases.py is `make raw`
   run.py                 # runs each monitor on its own
+  months.py              # month arithmetic on "YYYY-MM", used by every module
   due.py                 # what the release calendar says is out and not in the data yet
   changed.py             # what a run changed: decides what is saved and published
   summary.py             # the one line that ends each automatic run
@@ -59,6 +60,7 @@ docs/
   permission-requests.md # drafts, not sent
 .github/workflows/
   update.yml             # automatic: BLS and BEA on release mornings, every source on weekday evenings; or by hand
+  checks.yml             # on every pull request and push to main: `make check`, all tests and the site build
   deploy.yml             # builds the site and deploys to GitHub Pages; started by update.yml, or by hand after a page change
 ```
 
@@ -68,6 +70,7 @@ docs/
 - `make outside`: fetch the outside sources alone (`ONLY="michigan richmond"` for some), then recompute from stored BLS and BEA files
 - `make raw`: download the public raw files from this project's GitHub releases and check their SHA-256; no API key needed
 - `make recompute`: check and export from the files in `data/raw`, and name what differs from the last commit
+- `make check`: the code itself, with ruff (Python) and Prettier (site); `make format` puts it in shape
 - `make test`: unit tests (pytest)
 - `make validate`: run only the checks (sums, published aggregates, licences)
 - `make site`: build the static site locally into `site/dist/`

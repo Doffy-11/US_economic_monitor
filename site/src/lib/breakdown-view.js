@@ -14,20 +14,52 @@ export const BARS = { contribution: "Contribution", change: "Change from previou
  * from (their names come from the data), the rows open at first, and the words.
  */
 export const INDEXES = {
-  pce: { label: "PCE", root: "1", core: "374", starts: ["1", "73", "371", "375", "153", "xh"], open: ["1", "371", "374"], agency: "BEA",
-    all: "All PCE", share: "Share, %", shareOf: "share of spending", shareFact: "Share of PCE spending",
-    source: (data) => `U.S. Bureau of Economic Analysis, Tables ${data.tables.prices} and ${data.tables.spending}; author’s calculations` },
-  cpi: { label: "CPI", root: "SA0", core: "SA0L1E", starts: ["SA0", "SAF1", "SA0E", "SACL1E", "SAH1", "SASLE"], open: ["SA0", "SA0E", "SA0L1E"], agency: "BLS",
-    all: "All CPI", share: "Weight, %", shareOf: "relative importance", shareFact: "Relative importance (weight in CPI)",
-    source: () => "U.S. Bureau of Labor Statistics, Consumer Price Index; author’s calculations" },
+  pce: {
+    label: "PCE",
+    root: "1",
+    core: "374",
+    starts: ["1", "73", "371", "375", "153", "xh"],
+    open: ["1", "371", "374"],
+    agency: "BEA",
+    all: "All PCE",
+    share: "Share, %",
+    shareOf: "share of spending",
+    shareFact: "Share of PCE spending",
+    source: (data) =>
+      `U.S. Bureau of Economic Analysis, Tables ${data.tables.prices} and ${data.tables.spending}; author’s calculations`,
+  },
+  cpi: {
+    label: "CPI",
+    root: "SA0",
+    core: "SA0L1E",
+    starts: ["SA0", "SAF1", "SA0E", "SACL1E", "SAH1", "SASLE"],
+    open: ["SA0", "SA0E", "SA0L1E"],
+    agency: "BLS",
+    all: "All CPI",
+    share: "Weight, %",
+    shareOf: "relative importance",
+    shareFact: "Relative importance (weight in CPI)",
+    source: () => "U.S. Bureau of Labor Statistics, Consumer Price Index; author’s calculations",
+  },
 };
-export const indexOf = (idx) => (idx.byId.has(jobs.JOBS.root) ? jobs.JOBS : idx.byId.has("SA0") ? INDEXES.cpi : INDEXES.pce);
-export const STARTS = INDEXES.pce.starts;
+export const indexOf = (idx) =>
+  idx.byId.has(jobs.JOBS.root) ? jobs.JOBS : idx.byId.has("SA0") ? INDEXES.cpi : INDEXES.pce;
 export const startName = (idx, id) => (id === indexOf(idx).root ? indexOf(idx).all : idx.byId.get(id).name);
-export const ORDERS = { bea: "Published order", bar: "Largest contribution", rate: "Fastest rate", change: "Largest change from previous month" };
+export const ORDERS = {
+  bea: "Published order",
+  bar: "Largest contribution",
+  rate: "Fastest rate",
+  change: "Largest change from previous month",
+};
 export const VIEWS = { bars: "Bars", months: "By month", change: "Change" };
 /** Change compares a month with the one this many months earlier, or with any other ("custom"). */
-export const WITH = { 1: "Previous month", 3: "3 months earlier", 6: "6 months earlier", 12: "12 months earlier", custom: "Custom" };
+export const WITH = {
+  1: "Previous month",
+  3: "3 months earlier",
+  6: "6 months earlier",
+  12: "12 months earlier",
+  custom: "Custom",
+};
 export const CHANGE_ORDERS = { bea: "Published order", size: "Largest change" };
 export const COMPARES = { none: "Nothing", core: "Core", parent: "The group above" };
 export const SETTINGS = {
@@ -44,8 +76,10 @@ export const SETTINGS = {
 };
 /** What a page needs of its table: Inflation's two indexes, or the Labor market's industries, whose
  * figures, formats and files are in breakdown-jobs.js (`own`). */
-export const setup = (index) => (index === "jobs" ? { ix: jobs.JOBS, own: jobs, settings: jobs.settings(SETTINGS) } : { ix: INDEXES[index], own: null, settings: SETTINGS });
-
+export const setup = (index) =>
+  index === "jobs"
+    ? { ix: jobs.JOBS, own: jobs, settings: jobs.settings(SETTINGS) }
+    : { ix: INDEXES[index], own: null, settings: SETTINGS };
 
 /** {byId, kids}: rows by id, and each row's children in BEA order. */
 export function index(rows) {
@@ -56,7 +90,8 @@ export function index(rows) {
 }
 
 /** Why a CPI contribution is not the weight shown times the rate shown. */
-export const WEIGHTS_CHANGE = "The contribution can differ from the weight times the rate, because BLS updates the weights every January and each month’s own weight is used.";
+export const WEIGHTS_CHANGE =
+  "The contribution can differ from the weight times the rate, because BLS updates the weights every January and each month’s own weight is used.";
 
 /** What the bar shows: the setting's value, or in Change the change in contribution between two dates. */
 export const barValue = (row, s) => (s.view === "change" ? row.diff[s.rate] : row[s.bar][s.rate]);
@@ -79,34 +114,41 @@ export function barScale(values) {
 /** Where one bar sits in its track, in percent: {left, width}. */
 export function barBox(value, scale) {
   const width = (Math.abs(value) / scale.span) * 100;
-  return { left: (value >= 0 ? scale.zero * 100 : scale.zero * 100 - width), width };
+  return { left: value >= 0 ? scale.zero * 100 : scale.zero * 100 - width, width };
 }
 
 /** Where a row sits, as [{id, name}] from the top, for the panel's breadcrumb. */
 export function trailIds(idx, id) {
   const out = [];
-  for (let r = idx.byId.get(id); r; r = r.parent === null ? null : idx.byId.get(r.parent)) out.unshift({ id: r.id, name: r.name });
+  for (let r = idx.byId.get(id); r; r = r.parent === null ? null : idx.byId.get(r.parent))
+    out.unshift({ id: r.id, name: r.name });
   return out;
 }
 
 /** "PCE › Core PCE › Core goods": where a row sits. */
 export function trail(idx, id) {
   const out = [];
-  for (let r = idx.byId.get(id); r; r = r.parent === null ? null : idx.byId.get(r.parent)) out.unshift(r.name);
+  for (let r = idx.byId.get(id); r; r = r.parent === null ? null : idx.byId.get(r.parent))
+    out.unshift(r.name);
   return out;
 }
 
 /** The agency's own name for a row. */
 export const official = (row) => row.bea ?? row.official ?? null;
 // search finds the plain name, the agency's official name, BEA's line number or BLS's item code
-const matches = (row, query) => !query || row.name.toLowerCase().includes(query) || (official(row) ?? "").toLowerCase().includes(query) || String(row.line ?? row.id).toLowerCase() === query;
+const matches = (row, query) =>
+  !query ||
+  row.name.toLowerCase().includes(query) ||
+  (official(row) ?? "").toLowerCase().includes(query) ||
+  String(row.line ?? row.id).toLowerCase() === query;
 
 function sorter(s) {
   const size = (r) => Math.abs(barValue(r, s) ?? 0);
   if (s.view === "change") return s.corder === "size" ? (a, b) => size(b) - size(a) : null;
   if (s.order === "bar") return (a, b) => Math.abs(barValue(b, s) ?? 0) - Math.abs(barValue(a, s) ?? 0);
   if (s.order === "rate") return (a, b) => (rateValue(b, s) ?? -Infinity) - (rateValue(a, s) ?? -Infinity);
-  if (s.order === "change") return (a, b) => Math.abs(b.change[s.rate] ?? 0) - Math.abs(a.change[s.rate] ?? 0);
+  if (s.order === "change")
+    return (a, b) => Math.abs(b.change[s.rate] ?? 0) - Math.abs(a.change[s.rate] ?? 0);
   return null; // the agency's order, as stored
 }
 
@@ -128,7 +170,10 @@ export function visible(data, idx, s, open, query = "") {
       else k.forEach(walk);
     };
     walk(start.id);
-    return sortIds(leaves).map((id) => idx.byId.get(id)).filter((r) => matches(r, q)).map((row) => ({ row, level: 0, hasKids: false, open: false }));
+    return sortIds(leaves)
+      .map((id) => idx.byId.get(id))
+      .filter((r) => matches(r, q))
+      .map((row) => ({ row, level: 0, hasKids: false, open: false }));
   }
   // with a search, keep the rows that match and the rows on the way to them
   const keep = new Set();
@@ -168,7 +213,12 @@ export function openText(idx, from, open) {
   if (!open.size) return "none";
   return same(allOpen(idx, from)) ? "all" : [...open].sort().join(".");
 }
-export const openFrom = (idx, from, text) => (text === "all" ? allOpen(idx, from) : text === "none" ? new Set() : new Set(text.split(".").filter((id) => idx.kids.has(id))));
+export const openFrom = (idx, from, text) =>
+  text === "all"
+    ? allOpen(idx, from)
+    : text === "none"
+      ? new Set()
+      : new Set(text.split(".").filter((id) => idx.kids.has(id)));
 
 /** Every row with children under the start row. */
 export function allOpen(idx, from) {
@@ -213,8 +263,16 @@ export const referenceLabel = (data, key) => `${data.goal}%${key === "mm" ? " an
 
 /** The by-month legend for a rate: [above, falling, between]. */
 export function legend(data, key) {
-  const pace = key === "mm" ? `above ${rate(data.reference.mm, 2)}% m/m, equal to an annual rate of ${data.goal}%` : `above ${data.goal}%`;
-  return { above: `Prices rising ${pace}`, falling: "Prices falling", between: `No color: 0 to ${data.goal}%`, shades: shades(data, key) };
+  const pace =
+    key === "mm"
+      ? `above ${rate(data.reference.mm, 2)}% m/m, equal to an annual rate of ${data.goal}%`
+      : `above ${data.goal}%`;
+  return {
+    above: `Prices rising ${pace}`,
+    falling: "Prices falling",
+    between: `No color: 0 to ${data.goal}%`,
+    shades: shades(data, key),
+  };
 }
 
 /** The legend's three orange shades: "Above 2%", "Above 3%", "Above 5%"; on m/m, the monthly
@@ -222,7 +280,10 @@ export function legend(data, key) {
 export function shades(data, key) {
   const pcts = data.shades?.percent ?? [data.goal];
   const cuts = data.shades?.[key] ?? [data.reference[key]];
-  return pcts.map((p, i) => ({ tone: i ? `above${i + 1}` : "above", text: key === "mm" ? `Above ${rate(cuts[i], 2)}% (${p}% annual rate)` : `Above ${p}%` }));
+  return pcts.map((p, i) => ({
+    tone: i ? `above${i + 1}` : "above",
+    text: key === "mm" ? `Above ${rate(cuts[i], 2)}% (${p}% annual rate)` : `Above ${p}%`,
+  }));
 }
 
 /** Signed points; m/m contributions are small, so `digits` can be 3. */
@@ -235,10 +296,33 @@ export function table(data, rows, s, meta = {}) {
   const ix = INDEXES[data.index ?? "pce"];
   const source = ix.source(data);
   return {
-    name: `${ix.label}-by-category-${s.from}-${s.rate}-${s.bar}-${s.layout}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    columns: ["row", ix.agency === "BEA" ? "BEA line" : "BLS item", "category", "level", `${ix.agency === "BEA" ? "share of PCE" : "relative importance"} at start of ${RATES[s.rate]} window, %`, `${RATES[s.rate]}`, `${BARS[s.bar]}, pp`, "month", "source", "release"],
-    rows: rows.map(({ row, level }) => [row.id, row.line ?? (ix.agency === "BLS" ? row.id : ""), row.name, level, shareValue(row, s), rateValue(row, s), barValue(row, s),
-      meta.month ?? data.as_of, source, meta.release ?? ""]),
+    name: `${ix.label}-by-category-${s.from}-${s.rate}-${s.bar}-${s.layout}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-"),
+    columns: [
+      "row",
+      ix.agency === "BEA" ? "BEA line" : "BLS item",
+      "category",
+      "level",
+      `${ix.agency === "BEA" ? "share of PCE" : "relative importance"} at start of ${RATES[s.rate]} window, %`,
+      `${RATES[s.rate]}`,
+      `${BARS[s.bar]}, pp`,
+      "month",
+      "source",
+      "release",
+    ],
+    rows: rows.map(({ row, level }) => [
+      row.id,
+      row.line ?? (ix.agency === "BLS" ? row.id : ""),
+      row.name,
+      level,
+      shareValue(row, s),
+      rateValue(row, s),
+      barValue(row, s),
+      meta.month ?? data.as_of,
+      source,
+      meta.release ?? "",
+    ]),
   };
 }
 
@@ -246,8 +330,10 @@ export function table(data, rows, s, meta = {}) {
 
 /** Up to six parts of a row with the largest bars, for the table's bar setting. */
 export function parts(idx, id, s, most = 6) {
-  return (idx.kids.get(id) ?? []).map((k) => idx.byId.get(k))
-    .sort((a, b) => Math.abs(barValue(b, s) ?? 0) - Math.abs(barValue(a, s) ?? 0)).slice(0, most);
+  return (idx.kids.get(id) ?? [])
+    .map((k) => idx.byId.get(k))
+    .sort((a, b) => Math.abs(barValue(b, s) ?? 0) - Math.abs(barValue(a, s) ?? 0))
+    .slice(0, most);
 }
 
 /** The row to compare with: core, or the group above; null for nothing or itself. */
@@ -261,7 +347,9 @@ export function compareWith(idx, id, choice) {
 export function panelBounds(history, rateKey) {
   const has = (v) => v !== null && v !== undefined;
   const [a, b] = [history[rateKey].findIndex(has), history[rateKey].findLastIndex(has)];
-  return a < 0 ? { first: history.months[0], last: history.months.at(-1) } : { first: history.months[a], last: history.months[b] };
+  return a < 0
+    ? { first: history.months[0], last: history.months.at(-1) }
+    : { first: history.months[a], last: history.months[b] };
 }
 
 /**
@@ -271,7 +359,10 @@ export function panelBounds(history, rateKey) {
  */
 export function panel(data, row, history, s, shown, other = null, otherHistory = null) {
   const { from, to } = shown;
-  const pick = (h) => history.months.map((m, i) => ({ month: m, value: h[s.rate][i] })).filter((p) => p.month >= from && p.month <= to && p.value !== null);
+  const pick = (h) =>
+    history.months
+      .map((m, i) => ({ month: m, value: h[s.rate][i] }))
+      .filter((p) => p.month >= from && p.month <= to && p.value !== null);
   const broken = (points) => (s.rate !== "mm" && !s.whole ? withGaps(points) : points);
   return {
     title: `${row.name}, ${RATES[s.rate]}`,
@@ -354,38 +445,71 @@ export function monthsTable(data, rows, s, shown, values, meta = {}) {
   const ix = INDEXES[data.index ?? "pce"];
   const source = ix.source(data);
   return {
-    name: `${ix.label}-by-category-${s.from}-${s.rate}-${shown[0]}-to-${shown.at(-1)}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    columns: ["row", ix.agency === "BEA" ? "BEA line" : "BLS item", "category", "level", ...shown.map((m) => `${RATES[s.rate]} ${m}`), "source", "release"],
-    rows: rows.map(({ row, level }) => [row.id, row.line ?? (ix.agency === "BLS" ? row.id : ""), row.name, level, ...values(row.id), source, meta.release ?? ""]),
+    name: `${ix.label}-by-category-${s.from}-${s.rate}-${shown[0]}-to-${shown.at(-1)}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-"),
+    columns: [
+      "row",
+      ix.agency === "BEA" ? "BEA line" : "BLS item",
+      "category",
+      "level",
+      ...shown.map((m) => `${RATES[s.rate]} ${m}`),
+      "source",
+      "release",
+    ],
+    rows: rows.map(({ row, level }) => [
+      row.id,
+      row.line ?? (ix.agency === "BLS" ? row.id : ""),
+      row.name,
+      level,
+      ...values(row.id),
+      source,
+      meta.release ?? "",
+    ]),
   };
 }
 
 /** Fill a legend's shade swatches: one swatch and label per shade. */
 export function drawShades(holder, list) {
   if (!holder) return;
-  holder.replaceChildren(...list.flatMap(({ tone: t, text }) => {
-    const sw = document.createElement("span");
-    sw.className = `swatch tone-${t}`;
-    const label = document.createElement("span");
-    label.className = "legend-item";
-    label.append(sw, ` ${text}`);
-    return [label, " "];
-  }));
+  holder.replaceChildren(
+    ...list.flatMap(({ tone: t, text }) => {
+      const sw = document.createElement("span");
+      sw.className = `swatch tone-${t}`;
+      const label = document.createElement("span");
+      label.className = "legend-item";
+      label.append(sw, ` ${text}`);
+      return [label, " "];
+    }),
+  );
 }
 
 /* ---- Change: two dates side by side ---- */
 
 /** The numbers of one month, as the page loads them: {id: {rate, share_start, contribution}}. */
 export function monthNumbers(rows, history, month) {
-  const tidy = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === null ? null : Number(v.toFixed(10))]));
-  return Object.fromEntries(atMonth(rows, history, month).map((r) => [r.id, { rate: tidy(r.rate), share_start: tidy(r.share_start), contribution: tidy(r.contribution) }]));
+  const tidy = (o) =>
+    Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === null ? null : Number(v.toFixed(10))]));
+  return Object.fromEntries(
+    atMonth(rows, history, month).map((r) => [
+      r.id,
+      { rate: tidy(r.rate), share_start: tidy(r.share_start), contribution: tidy(r.contribution) },
+    ]),
+  );
 }
 /** The rows with the numbers of `to`, those of `from` in `was`, and `diff`: the contribution at
  * `to` minus the contribution at `from`, for every rate; null when either is missing. */
 export function between(rows, from, to) {
   return rows.map((r) => {
     const [was, now] = [from[r.id], to[r.id]];
-    const diff = Object.fromEntries(Object.keys(RATES).map((k) => [k, now.contribution[k] === null || was.contribution[k] === null ? null : now.contribution[k] - was.contribution[k]]));
+    const diff = Object.fromEntries(
+      Object.keys(RATES).map((k) => [
+        k,
+        now.contribution[k] === null || was.contribution[k] === null
+          ? null
+          : now.contribution[k] - was.contribution[k],
+      ]),
+    );
     return { ...r, ...now, was, diff };
   });
 }
@@ -400,7 +524,10 @@ export function cannot(data, key, m) {
   return `${RATES[key]} contributions not available`;
 }
 /** The two dates: {from, to}. A preset counts back from `vto`. */
-export const changeDates = (s) => ({ from: s.versus === "custom" ? s.vfrom : shift(s.vto, -Number(s.versus)), to: s.vto });
+export const changeDates = (s) => ({
+  from: s.versus === "custom" ? s.vfrom : shift(s.vto, -Number(s.versus)),
+  to: s.vto,
+});
 /**
  * Two different dates in order, for Custom: the end just chosen stands and the other moves twelve
  * months away, or to the end of the data. `chosen` is "vfrom" or "vto".
@@ -417,7 +544,8 @@ export function changeLine(idx, s, { from, to }) {
   const root = idx.byId.get(indexOf(idx).root);
   const d = monthDigits(s.rate);
   const [a, b] = [root.was.rate[s.rate], root.rate[s.rate]];
-  const at = (v, m) => (v === null ? `not available for ${monthName(m)}` : `${rate(v, d)}% in ${monthName(m)}`);
+  const at = (v, m) =>
+    v === null ? `not available for ${monthName(m)}` : `${rate(v, d)}% in ${monthName(m)}`;
   return `${indexOf(idx).label} ${RATES[s.rate]}: ${at(a, from)}, ${at(b, to)}.`;
 }
 /** A row's parts against the row, in the change shown: null when a part has no number. */
@@ -436,13 +564,23 @@ export function changeGapText(idx, s, shown) {
   const gap = partsGap(idx, root, s.rate);
   if (gap === null) return "";
   const total = idx.byId.get(root).diff[s.rate];
-  const names = kids.map((r, i) => (i ? r.name[0].toLowerCase() + r.name.slice(1) : r.name)).map((n) => n.replace(/^core (PCE|CPI)$/, "core"));
-  const out = [`The changes in the contributions of ${list(names.map((n, i) => (i ? n : n[0].toLowerCase() + n.slice(1))))} sum to ${points(total + gap, d)} pp, compared with ${points(total, d)} pp for ${label}, a difference of ${Math.abs(gap) < small / 2 ? `less than ${small} pp` : `${points(gap, d)} pp`}.`];
-  const others = shown.filter((r) => r.open && r.row.id !== root).map((r) => ({ name: r.row.name, gap: partsGap(idx, r.row.id, s.rate) }));
+  const names = kids
+    .map((r, i) => (i ? r.name[0].toLowerCase() + r.name.slice(1) : r.name))
+    .map((n) => n.replace(/^core (PCE|CPI)$/, "core"));
+  const out = [
+    `The changes in the contributions of ${list(names.map((n, i) => (i ? n : n[0].toLowerCase() + n.slice(1))))} sum to ${points(total + gap, d)} pp, compared with ${points(total, d)} pp for ${label}, a difference of ${Math.abs(gap) < small / 2 ? `less than ${small} pp` : `${points(gap, d)} pp`}.`,
+  ];
+  const others = shown
+    .filter((r) => r.open && r.row.id !== root)
+    .map((r) => ({ name: r.row.name, gap: partsGap(idx, r.row.id, s.rate) }));
   const known = others.filter((x) => x.gap !== null).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
   if (known.length) {
     const most = Math.abs(known[0].gap);
-    out.push(most < small / 2 ? `The components of the other categories shown sum to their total within ${small} pp.` : `Among the other categories shown, the largest difference between a total and the sum of its components is ${rate(most, d)} pp (${known[0].name}).`);
+    out.push(
+      most < small / 2
+        ? `The components of the other categories shown sum to their total within ${small} pp.`
+        : `Among the other categories shown, the largest difference between a total and the sum of its components is ${rate(most, d)} pp (${known[0].name}).`,
+    );
   }
   if (known.length < others.length) out.push("Categories with a missing component are not compared.");
   return out.join(" ");
@@ -452,11 +590,39 @@ export function changeTable(data, rows, s, { from, to }, meta = {}) {
   const ix = INDEXES[data.index ?? "pce"];
   const [r, share] = [RATES[s.rate], ix.agency === "BEA" ? "share of PCE" : "relative importance"];
   return {
-    name: `${ix.label}-by-category-change-${s.from}-${s.rate}-${from}-to-${to}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    columns: ["row", ix.agency === "BEA" ? "BEA line" : "BLS item", "category", "level", `${r} ${from}, %`, `${r} ${to}, %`, `${share} at start of ${r} window ${from}, %`, `${share} at start of ${r} window ${to}, %`,
-      `contribution ${from}, pp`, `contribution ${to}, pp`, "change in contribution, pp", "source", "release"],
-    rows: rows.map(({ row, level }) => [row.id, row.line ?? (ix.agency === "BLS" ? row.id : ""), row.name, level, row.was.rate[s.rate], row.rate[s.rate], row.was.share_start[s.rate], row.share_start[s.rate],
-      row.was.contribution[s.rate], row.contribution[s.rate], row.diff[s.rate], ix.source(data), meta.release ?? ""]),
+    name: `${ix.label}-by-category-change-${s.from}-${s.rate}-${from}-to-${to}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-"),
+    columns: [
+      "row",
+      ix.agency === "BEA" ? "BEA line" : "BLS item",
+      "category",
+      "level",
+      `${r} ${from}, %`,
+      `${r} ${to}, %`,
+      `${share} at start of ${r} window ${from}, %`,
+      `${share} at start of ${r} window ${to}, %`,
+      `contribution ${from}, pp`,
+      `contribution ${to}, pp`,
+      "change in contribution, pp",
+      "source",
+      "release",
+    ],
+    rows: rows.map(({ row, level }) => [
+      row.id,
+      row.line ?? (ix.agency === "BLS" ? row.id : ""),
+      row.name,
+      level,
+      row.was.rate[s.rate],
+      row.rate[s.rate],
+      row.was.share_start[s.rate],
+      row.share_start[s.rate],
+      row.was.contribution[s.rate],
+      row.contribution[s.rate],
+      row.diff[s.rate],
+      ix.source(data),
+      meta.release ?? "",
+    ]),
   };
 }
 
@@ -464,7 +630,9 @@ export function changeTable(data, rows, s, { from, to }, meta = {}) {
 export function title(idx, s) {
   const { root, label } = indexOf(idx);
   const what = `${s.from === root ? label : startName(idx, s.from)} inflation`;
-  return s.view === "change" ? `Change in contributions to ${s.from === root ? label : indexOf(idx).label} inflation by category${s.from === root ? "" : `: ${startName(idx, s.from)[0].toLowerCase()}${startName(idx, s.from).slice(1)}`}, ${RATES[s.rate]}` : `${what} by category${s.view === "months" ? " and month" : ""}, ${RATES[s.rate]}`;
+  return s.view === "change"
+    ? `Change in contributions to ${s.from === root ? label : indexOf(idx).label} inflation by category${s.from === root ? "" : `: ${startName(idx, s.from)[0].toLowerCase()}${startName(idx, s.from).slice(1)}`}, ${RATES[s.rate]}`
+    : `${what} by category${s.view === "months" ? " and month" : ""}, ${RATES[s.rate]}`;
 }
 
 /* ---- How far the main parts are from the total, and why a number is a dash ---- */
@@ -484,7 +652,9 @@ export function mainGapText(idx, s) {
   if (!g) return "";
   const d = digitsFor(s);
   const small = 10 ** -d;
-  const names = g.names.map((n, i) => (i ? n[0].toLowerCase() + n.slice(1) : n)).map((n) => n.replace(/^core (PCE|CPI)$/, "core"));
+  const names = g.names
+    .map((n, i) => (i ? n[0].toLowerCase() + n.slice(1) : n))
+    .map((n) => n.replace(/^core (PCE|CPI)$/, "core"));
   return `${list(names)} sum to ${points(g.sum, d)} pp, compared with ${points(g.total, d)} pp for ${indexOf(idx).label}, a difference of ${Math.abs(g.gap) < small / 2 ? `less than ${small} pp` : `${points(g.gap, d)} pp`}.`;
 }
 
@@ -498,22 +668,38 @@ export function why(data, row, key, month, what = "rate") {
     // PCE has no gaps: a dash is a window that begins before this site's data
     if (!data.all_months) return "";
     const first = shift(data.all_months[0], -1);
-    return (what === "change" ? shift(start, -1) : start) < first ? `PCE data start in ${monthName(first)}, so the ${RATES[key]} rate cannot be calculated` : "";
+    return (what === "change" ? shift(start, -1) : start) < first
+      ? `PCE data start in ${monthName(first)}, so the ${RATES[key]} rate cannot be calculated`
+      : "";
   }
   const never = data.unpublished ?? {};
   const absent = (m) => row.gaps.includes(m) || m > row.last;
-  const reason = (m) => (never[m] ? `data for ${monthName(m)} are not available because of the federal government shutdown` : `BLS did not publish this item for ${monthName(m)}`);
+  const reason = (m) =>
+    never[m]
+      ? `data for ${monthName(m)} are not available because of the federal government shutdown`
+      : `BLS did not publish this item for ${monthName(m)}`;
   if (what !== "rate" && !row.weight_from) return "BLS publishes no weight for this item";
   if (row.last < start) return `BLS last published this item for ${monthName(row.last)}`;
-  if (what === "share") return absent(start) ? reason(start) : start < row.weight_from ? `weights are available from ${monthName(row.weight_from)}` : `BLS published no weight for this item for ${monthName(start)}`;
+  if (what === "share")
+    return absent(start)
+      ? reason(start)
+      : start < row.weight_from
+        ? `weights are available from ${monthName(row.weight_from)}`
+        : `BLS published no weight for this item for ${monthName(start)}`;
   for (const m of [month, start]) {
-    if (absent(m)) return row.last < month && !never[m] ? `BLS last published this item for ${monthName(row.last)}` : reason(m);
+    if (absent(m))
+      return row.last < month && !never[m]
+        ? `BLS last published this item for ${monthName(row.last)}`
+        : reason(m);
     if (m < row.first) return `this item is published from ${monthName(row.first)}`;
     if (what !== "rate" && never[m]) return reason(m);
   }
   if (what === "rate") return "";
-  if (row.withheld?.[key]?.includes(month)) return "the calculated contribution differs from the effect BLS publishes and is not shown";
+  if (row.withheld?.[key]?.includes(month))
+    return "the calculated contribution differs from the effect BLS publishes and is not shown";
   if (start < row.weight_from) return `weights are available from ${monthName(row.weight_from)}`;
   if (what === "change") return why(data, row, key, shift(month, -1), "contribution");
-  return row.gaps.some((m) => m > start && m < month) ? "BLS did not publish this item in every month needed" : "";
+  return row.gaps.some((m) => m > start && m < month)
+    ? "BLS did not publish this item in every month needed"
+    : "";
 }

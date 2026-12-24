@@ -8,4 +8,5 @@ export function getStaticPaths() {
   return Object.keys(history.rows).map((id) => ({ params: { id } }));
 }
 
-export const GET = ({ params }) => new Response(JSON.stringify({ months: history.months, ...history.rows[params.id] }));
+export const GET = ({ params }) =>
+  new Response(JSON.stringify({ months: history.months, ...history.rows[params.id] }));

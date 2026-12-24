@@ -22,7 +22,14 @@ export function line(data, options, series) {
   const known = (d) => d !== undefined && Number.isFinite(y(d));
   const lonely = data.filter((d, i) => known(d) && !known(data[i - 1]) && !known(data[i + 1]));
   return [
-    Plot.lineY(data, { ...options, stroke: series.stroke, strokeWidth: series.width, strokeDasharray: series.dash ?? undefined, strokeLinejoin: "round", strokeLinecap: "butt" }),
+    Plot.lineY(data, {
+      ...options,
+      stroke: series.stroke,
+      strokeWidth: series.width,
+      strokeDasharray: series.dash ?? undefined,
+      strokeLinejoin: "round",
+      strokeLinecap: "butt",
+    }),
     Plot.dot(lonely, { x: options.x, y, r: 2.5, fill: series.stroke }),
   ];
 }
@@ -34,25 +41,49 @@ export const reference = (values) => Plot.ruleY(values, { stroke: "var(--ref)", 
 
 /** A size token from tokens.css, in pixels (charts need numbers; CSS variables do not work in SVG
  * attributes). */
-export const tokenPx = (name) => (typeof document === "undefined" ? NaN : parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)));
+export const tokenPx = (name) =>
+  typeof document === "undefined"
+    ? NaN
+    : parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
 /** Chart text: ticks, line labels, readouts (--t-chart, 13 px). */
 export const TEXT = tokenPx("--t-chart") || 13;
 
-export const chartStyle = { background: "none", color: "var(--muted)", fontSize: `${TEXT}px`, fontFamily: "var(--sans)" };
+export const chartStyle = {
+  background: "none",
+  color: "var(--muted)",
+  fontSize: `${TEXT}px`,
+  fontFamily: "var(--sans)",
+};
 
 /** Light horizontal gridlines. */
-export const grid = (tickFormat, ticks = 5) => Plot.gridY({ ticks, stroke: "var(--grid)", strokeOpacity: 1, strokeWidth: 1 });
+export const grid = (tickFormat, ticks = 5) =>
+  Plot.gridY({ ticks, stroke: "var(--grid)", strokeOpacity: 1, strokeWidth: 1 });
 
 /** The numbers of the vertical axis, in the left margin, clear of the lines. */
 export const axisLeft = (tickFormat, ticks = 5) =>
-  Plot.axisY({ ticks, tickSize: 0, tickPadding: 6, tickFormat, label: null, fill: "var(--muted)", fontSize: TEXT });
+  Plot.axisY({
+    ticks,
+    tickSize: 0,
+    tickPadding: 6,
+    tickFormat,
+    label: null,
+    fill: "var(--muted)",
+    fontSize: TEXT,
+  });
 /** The left margin those numbers need: the longest of them, at the steps Plot chooses. */
 export function leftMargin([low, high], tickFormat, ticks = 5) {
   const raw = (high - low || 1) / ticks;
   const power = 10 ** Math.floor(Math.log10(raw));
-  const step = power * ([[Math.sqrt(50), 10], [Math.sqrt(10), 5], [Math.SQRT2, 2]].find(([least]) => raw / power >= least)?.[1] ?? 1);
+  const step =
+    power *
+    ([
+      [Math.sqrt(50), 10],
+      [Math.sqrt(10), 5],
+      [Math.SQRT2, 2],
+    ].find(([least]) => raw / power >= least)?.[1] ?? 1);
   let most = 1;
-  for (let n = Math.ceil(low / step); n * step <= high; n++) most = Math.max(most, String(tickFormat(Number((n * step).toFixed(6)))).length);
+  for (let n = Math.ceil(low / step); n * step <= high; n++)
+    most = Math.max(most, String(tickFormat(Number((n * step).toFixed(6)))).length);
   return Math.ceil(most * TEXT * 0.58) + 9;
 }
 
@@ -69,35 +100,82 @@ export function unpublished(months, inside, x, name, dates = null, whose = () =>
   // months in a row share one label
   const nth = (k) => Number(k.slice(0, 4)) * 12 + Number(k.slice(5, 7));
   const next = (a, b) => nth(b) === nth(a) + (name(a)[0] === "Q" && name(b)[0] === "Q" ? 3 : 1); // quarters in a row, too
-  const runs = keys.sort().reduce((out, k) => (out.length && next(out.at(-1).at(-1), k) && whose(k) === whose(out.at(-1)[0]) ? out.at(-1).push(k) : out.push([k]), out), []);
-  const words = (r) => (whose(r[0]) ? `${whose(r[0])}: ` : "") + (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))} not available` : `${name(r[0])} not available`);
+  const runs = keys
+    .sort()
+    .reduce(
+      (out, k) => (
+        out.length && next(out.at(-1).at(-1), k) && whose(k) === whose(out.at(-1)[0])
+          ? out.at(-1).push(k)
+          : out.push([k]),
+        out
+      ),
+      [],
+    );
+  const words = (r) =>
+    (whose(r[0]) ? `${whose(r[0])}: ` : "") +
+    (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))} not available` : `${name(r[0])} not available`);
   const LETTERS_A_LINE = 30; // on a phone a long label takes two lines or more
-  const above = (i) => runs.slice(0, i).reduce((n, r) => n + (narrow ? Math.ceil(words(r).length / LETTERS_A_LINE) : 1), 0);
+  const above = (i) =>
+    runs.slice(0, i).reduce((n, r) => n + (narrow ? Math.ceil(words(r).length / LETTERS_A_LINE) : 1), 0);
   return [
     Plot.ruleX(keys, { x, stroke: "var(--axis-line)", strokeDasharray: "2 3" }),
     ...runs.map((r, i) => {
       const middle = r.length > 1 ? new Date((+x(r[0]) + +x(r.at(-1))) / 2) : x(r[0]);
       const place = dates ? (middle - dates[0]) / (dates[1] - dates[0]) : 0.5;
-      const anchor = place > (whose(r[0]) ? 0.65 : 0.8) ? "end" : place < (whose(r[0]) ? 0.35 : 0.2) ? "start" : "middle";
+      const anchor =
+        place > (whose(r[0]) ? 0.65 : 0.8) ? "end" : place < (whose(r[0]) ? 0.35 : 0.2) ? "start" : "middle";
       const at = { start: r[0], end: r.at(-1) }[anchor]; // a label turned inward starts at the first of its months, or ends at the last
-      return Plot.text([r], { x: () => (at ? x(at) : middle), text: () => words(r), ...(narrow ? { lineWidth: LETTERS_A_LINE / 2 } : {}), frameAnchor: "top", dy: 2 + 17 * above(i), fontSize: TEXT, fill: "var(--muted)",
-        textAnchor: anchor, stroke: "var(--surface)", strokeWidth: 4, paintOrder: "stroke" });
+      return Plot.text([r], {
+        x: () => (at ? x(at) : middle),
+        text: () => words(r),
+        ...(narrow ? { lineWidth: LETTERS_A_LINE / 2 } : {}),
+        frameAnchor: "top",
+        dy: 2 + 17 * above(i),
+        fontSize: TEXT,
+        fill: "var(--muted)",
+        textAnchor: anchor,
+        stroke: "var(--surface)",
+        strokeWidth: 4,
+        paintOrder: "stroke",
+      });
     }),
   ];
 }
 
 /** A thin baseline under the plot. */
 export const baseline = () => (index, scales, values, d) =>
-  el("line", { x1: d.marginLeft, x2: d.width - d.marginRight, y1: d.height - d.marginBottom, y2: d.height - d.marginBottom, stroke: "var(--line)", "stroke-width": 1 });
+  el("line", {
+    x1: d.marginLeft,
+    x2: d.width - d.marginRight,
+    y1: d.height - d.marginBottom,
+    y2: d.height - d.marginBottom,
+    stroke: "var(--line)",
+    "stroke-width": 1,
+  });
 
 /** x axis for months: years on long spans, months on short ones. */
 export function timeAxis(dates, month, fontSize = TEXT, width = Infinity) {
   const years = (dates[1] - dates[0]) / 31557600000;
   return Plot.axisX({
     // `width`: of the plot in pixels, so that years never run into each other on a phone
-    ticks: years < 0.7 ? (width < 400 ? "2 months" : "1 month") : years < 2 ? "4 months" : years < 9 ? (width / years < 40 ? "2 years" : "1 year") : width / years < 8 ? "10 years" : "5 years",
+    ticks:
+      years < 0.7
+        ? width < 400
+          ? "2 months"
+          : "1 month"
+        : years < 2
+          ? "4 months"
+          : years < 9
+            ? width / years < 40
+              ? "2 years"
+              : "1 year"
+            : width / years < 8
+              ? "10 years"
+              : "5 years",
     tickFormat: years < 2 ? (d) => month(d.toISOString().slice(0, 7)) : "%Y",
-    tickSize: 0, fill: "var(--ink-2)", fontSize,
+    tickSize: 0,
+    fill: "var(--ink-2)",
+    fontSize,
   });
 }
 export const timeAxis13 = (dates, month, width) => timeAxis(dates, month, TEXT, width);
@@ -121,24 +199,52 @@ export function legend(items, points, ends, fontSize = TEXT, inset = 8, endsOnly
     if (!covers && !endsOnly) {
       items.forEach((item, i) => {
         const cy = top + i * 17 + 7;
-        g.append(el("line", { x1: left, x2: left + 22, y1: cy, y2: cy, stroke: item.stroke, "stroke-width": item.width, "stroke-dasharray": item.dash ?? "none" }));
+        g.append(
+          el("line", {
+            x1: left,
+            x2: left + 22,
+            y1: cy,
+            y2: cy,
+            stroke: item.stroke,
+            "stroke-width": item.width,
+            "stroke-dasharray": item.dash ?? "none",
+          }),
+        );
         g.append(el("text", { x: left + 28, y: cy, dy: "0.35em", fill: "var(--ink)" }, item.label));
       });
       return g;
     }
     // Fallback: labels at the line ends, pushed apart where they would touch.
-    const spots = ends.map((e, i) => ({ ...items[i], at: y(e[1]), px: x(e[0]) })).filter((s) => Number.isFinite(s.at)).sort((a, b) => a.at - b.at);
+    const spots = ends
+      .map((e, i) => ({ ...items[i], at: y(e[1]), px: x(e[0]) }))
+      .filter((s) => Number.isFinite(s.at))
+      .sort((a, b) => a.at - b.at);
     for (let pass = 0; pass < 20; pass++) {
       for (let i = 1; i < spots.length; i++) {
         const gap = 14 - (spots[i].at - spots[i - 1].at);
-        if (gap > 0) { spots[i - 1].at -= gap / 2; spots[i].at += gap / 2; }
+        if (gap > 0) {
+          spots[i - 1].at -= gap / 2;
+          spots[i].at += gap / 2;
+        }
       }
     }
     const right = d.width - d.marginRight;
     for (const s of spots) {
       // A line that stops short of the right edge is labeled where it stops.
       const short = s.px < right - 12;
-      g.append(el("text", { x: short ? s.px - 4 : right + 6, y: short ? y(ends[items.indexOf(items.find((i) => i.label === s.label))][1]) - 10 : s.at, dy: "0.35em", "text-anchor": short ? "end" : "start", fill: "var(--ink)" }, s.label));
+      g.append(
+        el(
+          "text",
+          {
+            x: short ? s.px - 4 : right + 6,
+            y: short ? y(ends[items.indexOf(items.find((i) => i.label === s.label))][1]) - 10 : s.at,
+            dy: "0.35em",
+            "text-anchor": short ? "end" : "start",
+            fill: "var(--ink)",
+          },
+          s.label,
+        ),
+      );
     }
     return g;
   };
@@ -163,7 +269,16 @@ export function crosshair(chart, rows, say, readout, key = (r) => r.month, rest 
   const y = chart.scale("y");
   const [top, bottom] = y.range[0] > y.range[1] ? [y.range[1], y.range[0]] : y.range;
   const line = document.createElementNS(SVGNS, "line");
-  for (const [k, v] of Object.entries({ y1: top, y2: bottom, stroke: "var(--ink)", "stroke-width": 1, "stroke-opacity": 0.5, "pointer-events": "none", visibility: "hidden" })) line.setAttribute(k, v);
+  for (const [k, v] of Object.entries({
+    y1: top,
+    y2: bottom,
+    stroke: "var(--ink)",
+    "stroke-width": 1,
+    "stroke-opacity": 0.5,
+    "pointer-events": "none",
+    visibility: "hidden",
+  }))
+    line.setAttribute(k, v);
   svg.append(line);
   // each row's position: a time scale by date, a band scale (one band per month) at its middle
   const band = x.type === "band";
@@ -240,11 +355,19 @@ export function describe(holder, chart, text, columns, rows) {
     desc.after(box);
   }
   const head = document.createElement("tr");
-  for (const c of columns) head.append(Object.assign(document.createElement("th"), { scope: "col", textContent: c }));
+  for (const c of columns)
+    head.append(Object.assign(document.createElement("th"), { scope: "col", textContent: c }));
   const body = document.createElement("tbody");
   for (const r of rows) {
     const tr = document.createElement("tr");
-    r.forEach((v, i) => tr.append(Object.assign(document.createElement(i ? "td" : "th"), { textContent: v, ...(i ? {} : { scope: "row" }) })));
+    r.forEach((v, i) =>
+      tr.append(
+        Object.assign(document.createElement(i ? "td" : "th"), {
+          textContent: v,
+          ...(i ? {} : { scope: "row" }),
+        }),
+      ),
+    );
     body.append(tr);
   }
   const table = document.createElement("table");
@@ -253,5 +376,8 @@ export function describe(holder, chart, text, columns, rows) {
   table.append(thead, body);
   const scroll = Object.assign(document.createElement("div"), { className: "scroll" });
   scroll.append(table);
-  box.replaceChildren(Object.assign(document.createElement("summary"), { textContent: "Numbers in this chart" }), scroll);
+  box.replaceChildren(
+    Object.assign(document.createElement("summary"), { textContent: "Numbers in this chart" }),
+    scroll,
+  );
 }

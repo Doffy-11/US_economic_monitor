@@ -1,7 +1,7 @@
 import pytest
 
 from pipeline import config
-from pipeline.export.processed import display_name
+from pipeline.export.breakdowns import display_name
 from pipeline.measures import pce_breakdown as pb
 from pipeline.validate.raw import RawData
 
@@ -53,12 +53,27 @@ def test_the_2_percent_reference_at_each_rate():
 
 def small_data(break_sum=False):
     """A three-row world: 1 = 73 + 371 + 374, enough for the check."""
-    cfg = {"prices": "P", "spending": "S", "replaced": {}, "names": {1: "PCE", 2: "A", 3: "Less: B"},
-           "children": {1: [2, 3]}, "derived": {}}
+    cfg = {
+        "prices": "P",
+        "spending": "S",
+        "replaced": {},
+        "names": {1: "PCE", 2: "A", 3: "Less: B"},
+        "children": {1: [2, 3]},
+        "derived": {},
+    }
     months = ["2026-01", "2026-02"]
-    spend = {"s1": {m: 80.0 for m in months}, "s2": {m: 100.0 for m in months}, "s3": {m: 20.0 if not break_sum else 30.0 for m in months}}
-    data = RawData(bea={"P": {}, "S": spend}, bea_lines={"P": {1: ("p1", "PCE"), 2: ("p2", "A"), 3: ("p3", "Less: B")},
-                                                         "S": {1: ("s1", "PCE"), 2: ("s2", "A"), 3: ("s3", "Less: B")}})
+    spend = {
+        "s1": {m: 80.0 for m in months},
+        "s2": {m: 100.0 for m in months},
+        "s3": {m: 20.0 if not break_sum else 30.0 for m in months},
+    }
+    data = RawData(
+        bea={"P": {}, "S": spend},
+        bea_lines={
+            "P": {1: ("p1", "PCE"), 2: ("p2", "A"), 3: ("p3", "Less: B")},
+            "S": {1: ("s1", "PCE"), 2: ("s2", "A"), 3: ("s3", "Less: B")},
+        },
+    )
     return data, {"pce_breakdown": cfg}
 
 
@@ -80,6 +95,13 @@ def test_a_renamed_line_stops_the_run():
 def test_display_names_drop_cross_references():
     assert display_name("Tires (58)") == "Tires"
     assert display_name("Furniture and furnishings (parts of 31 and 32)") == "Furniture and furnishings"
-    assert display_name("Pharmaceutical and other medical products (40 and 41)") == "Pharmaceutical and other medical products"
-    assert display_name("Final consumption expenditures of nonprofit institutions serving households (NPISHs) (132)") == \
-        "Final consumption expenditures of nonprofit institutions serving households (NPISHs)"
+    assert (
+        display_name("Pharmaceutical and other medical products (40 and 41)")
+        == "Pharmaceutical and other medical products"
+    )
+    assert (
+        display_name(
+            "Final consumption expenditures of nonprofit institutions serving households (NPISHs) (132)"
+        )
+        == "Final consumption expenditures of nonprofit institutions serving households (NPISHs)"
+    )

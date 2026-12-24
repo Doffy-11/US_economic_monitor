@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0"]
+dev = ["pytest==9.2.0", "ruff==0.17.8"]
 
 [tool.setuptools.packages.find]
 include = ["pipeline*"]
@@ -28,3 +28,18 @@ testpaths = ["tests"]
 pythonpath = ["."]
 # iCloud leaves copies such as "test_x 2.py" (git ignores them, see .gitignore): skip them too
 addopts = "--ignore-glob=*\\ [2-9].py"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, likely bugs, newer syntax, "except Exception" without a reason,
+# and a description of every module, class and public function
+select = ["E", "W", "F", "I", "B", "UP", "BLE", "D100", "D101", "D102", "D103", "D104", "RUF100"]
+# E731: short named lambdas; B905: lists of different lengths are cut on purpose (a series and itself one month later)
+ignore = ["E731", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]  # a test's name says what it checks
+"**/__init__.py" = ["D104"]

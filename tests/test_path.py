@@ -1,12 +1,12 @@
 import pytest
 
 from pipeline.measures import path
-from pipeline.validate.published_changes import shift
+from pipeline.months import shift
 
 LAST = "2026-11"
 MONTHS = [shift(LAST, -k) for k in range(36, -1, -1)]
 # a steady 0.3% a month, with a seasonal pattern in the unadjusted index
-ADJ = {m: 100 * 1.003 ** i for i, m in enumerate(MONTHS)}
+ADJ = {m: 100 * 1.003**i for i, m in enumerate(MONTHS)}
 SEASON = {m: 1 + 0.004 * ((int(m[5:]) % 4) - 1.5) for m in MONTHS}
 PLAIN = {m: ADJ[m] * SEASON[m] for m in MONTHS}
 

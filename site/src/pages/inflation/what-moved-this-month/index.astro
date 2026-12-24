@@ -3,6 +3,7 @@ import Page from "../../../layouts/Page.astro";
 import Moved from "../../../components/Moved.astro";
 import { readJson } from "../../../lib/data.js";
 ---
+
 <Page topic="moved">
   <Moved file={readJson("contributions.json")} release={readJson("release.json")} />
 </Page>

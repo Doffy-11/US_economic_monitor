@@ -4,41 +4,114 @@
 /* ---- Series colors (charts): color and line style together ---- */
 :root {
   color-scheme: light;
-  --s1: #1f4e79; --s2: #c55a11; --s3: #7f7f7f; --s4: #548235; --s5: #262626; --s6: #a02fc0; --s7: #8c2f3e; --s8: #0a8fba;
-  --part1: #1f4e79; --part2: #c55a11; --part3: #0a8fba; --part4: #c2a000; /* parts of a stacked bar: checked for color blindness, all pairs */
-  --ref: #8a8f96; --shade: #eceef1; --axis-line: #b4bac1; --band: #dfe2e6; --headline: #4d535a;
+  --s1: #1f4e79;
+  --s2: #c55a11;
+  --s3: #7f7f7f;
+  --s4: #548235;
+  --s5: #262626;
+  --s6: #a02fc0;
+  --s7: #8c2f3e;
+  --s8: #0a8fba;
+  --part1: #1f4e79;
+  --part2: #c55a11;
+  --part3: #0a8fba;
+  --part4: #c2a000; /* parts of a stacked bar: checked for color blindness, all pairs */
+  --ref: #8a8f96;
+  --shade: #eceef1;
+  --axis-line: #b4bac1;
+  --band: #dfe2e6;
+  --headline: #4d535a;
   --serif: "Source Serif 4 Variable", Georgia, serif;
   --sans: "Inter Variable", system-ui, sans-serif;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --s1: #8db8e8; --s2: #f0a36b; --s3: #a6a6a6; --s4: #9bcb7a; --s5: #e3e3e3; --s6: #c07be8; --s7: #ea6078; --s8: #35a7bd;
-  --part1: #3f78c0; --part2: #e08a50; --part3: #7fd0d8; --part4: #e6d36a;
-  --ref: #8a9099; --shade: #23282e; --axis-line: #4a5058; --band: #363c44; --headline: #c3c8ce;
+  --s1: #8db8e8;
+  --s2: #f0a36b;
+  --s3: #a6a6a6;
+  --s4: #9bcb7a;
+  --s5: #e3e3e3;
+  --s6: #c07be8;
+  --s7: #ea6078;
+  --s8: #35a7bd;
+  --part1: #3f78c0;
+  --part2: #e08a50;
+  --part3: #7fd0d8;
+  --part4: #e6d36a;
+  --ref: #8a9099;
+  --shade: #23282e;
+  --axis-line: #4a5058;
+  --band: #363c44;
+  --headline: #c3c8ce;
 }
 
 /* ---- Design tokens ---- */
 :root {
-  --bg: #f4f5f7; --surface: #ffffff; --ink: #1d2126; --muted: #545b63; --ink-2: var(--muted);
-  --line: #dde1e5; --rule: var(--line); --grid: #eceef1;
-  --accent: #1f4e79; --accent-soft: #e9f0f7; --control: #eef0f3;
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --ink: #1d2126;
+  --muted: #545b63;
+  --ink-2: var(--muted);
+  --line: #dde1e5;
+  --rule: var(--line);
+  --grid: #eceef1;
+  --accent: #1f4e79;
+  --accent-soft: #e9f0f7;
+  --control: #eef0f3;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
   /* type: page title 32, section 18, body and navigation 16, controls and small text 14,
      notes and chart text 13; nothing below 13 */
-  --t-title: 32px; --t-section: 18px; --t-body: 16px; --t-small: 14px; --t-chart: 13px;
-  --t-control: var(--t-small); --t-note: 13px; --t-brand: 20px; --t-title-phone: 28px;
-  --radius: 6px; --control-h: 32px;
+  --t-title: 32px;
+  --t-section: 18px;
+  --t-body: 16px;
+  --t-small: 14px;
+  --t-chart: 13px;
+  --t-control: var(--t-small);
+  --t-note: 13px;
+  --t-brand: 20px;
+  --t-title-phone: 28px;
+  --radius: 6px;
+  --control-h: 32px;
   --bar: 57px; /* the top bar, which stays in view: all that sticks starts below it */
   --paper: var(--surface);
   background: var(--bg);
 }
-@media (max-width: 40rem) { :root { --bar: 61px; } }
+@media (max-width: 40rem) {
+  :root {
+    --bar: 61px;
+  }
+}
 :root[data-theme="dark"] {
-  --bg: #101317; --surface: #191d22; --ink: #e8eaed; --muted: #a9afb7;
-  --line: #333941; --grid: #262b31; --accent: #8db8e8; --accent-soft: #1c2836; --control: #232830;
+  --bg: #101317;
+  --surface: #191d22;
+  --ink: #e8eaed;
+  --muted: #a9afb7;
+  --line: #333941;
+  --grid: #262b31;
+  --accent: #8db8e8;
+  --accent-soft: #1c2836;
+  --control: #232830;
 }
 
 /* By month colors: three oranges (above 2%, 3%, 5%) and a blue (prices falling). Text on each
    is --ink: at least 7.6:1 light and 4.7:1 dark. */
-:root { --warm-soft: #fbe2cf; --warm-mid: #f5c29c; --warm-strong: #eca06a; --cool-soft: #d9e7f4; --cool-mid: #AECBE6; }
-:root[data-theme="dark"] { --warm-soft: #3f2a1c; --warm-mid: #6e4220; --warm-strong: #9a5420; --cool-soft: #1f3550; --cool-mid: #2C5483; }
+:root {
+  --warm-soft: #fbe2cf;
+  --warm-mid: #f5c29c;
+  --warm-strong: #eca06a;
+  --cool-soft: #d9e7f4;
+  --cool-mid: #aecbe6;
+}
+:root[data-theme="dark"] {
+  --warm-soft: #3f2a1c;
+  --warm-mid: #6e4220;
+  --warm-strong: #9a5420;
+  --cool-soft: #1f3550;
+  --cool-mid: #2c5483;
+}

@@ -2,7 +2,7 @@ import pytest
 
 from pipeline import config
 from pipeline.measures import contributions as c
-from pipeline.validate.published_changes import shift
+from pipeline.months import shift
 from pipeline.validate.raw import RawData
 
 MONTHS = [shift("2025-06", k) for k in range(14)]
@@ -32,7 +32,10 @@ def test_cpi_contribution_uses_seasonally_adjusted_weights():
 def test_pce_contributions_of_parts_add_up_to_the_index():
     prices = {"A": {"2026-01": 1.0, "2026-02": 1.01}, "B": {"2026-01": 1.0, "2026-02": 0.998}}
     quantity = {"A": (50, 45), "B": (70, 75)}
-    spending = {k: {"2026-01": q[0] * prices[k]["2026-01"], "2026-02": q[1] * prices[k]["2026-02"]} for k, q in quantity.items()}
+    spending = {
+        k: {"2026-01": q[0] * prices[k]["2026-01"], "2026-02": q[1] * prices[k]["2026-02"]}
+        for k, q in quantity.items()
+    }
     laspeyres = (50 * 1.01 + 70 * 0.998) / 120
     paasche = (45 * 1.01 + 75 * 0.998) / 120
     prices["T"] = {"2026-01": 1.0, "2026-02": (laspeyres * paasche) ** 0.5}
@@ -61,8 +64,12 @@ def test_describe_leaves_out_unpublished_months():
 def test_gaps_add_up_even_when_one_item_has_a_hole():
     total = {m: 0.3 + i / 100 for i, m in enumerate(MONTHS)}
     a = {m: 0.1 + i / 50 for i, m in enumerate(MONTHS) if i != 5}
-    result = {"total": total, "groups": {"g": total}, "components": [({"name": "A", "short": "a"}, "g", a)],
-              "other": {m: v - a.get(m, 0) for m, v in total.items()}}
+    result = {
+        "total": total,
+        "groups": {"g": total},
+        "components": [({"name": "A", "short": "a"}, "g", a)],
+        "other": {m: v - a.get(m, 0) for m, v in total.items()},
+    }
     s = c.summary(result, {"groups": {"g": {"name": "G", "tag": "g"}}}, 0.02)
     for field in ("now", "usual", "gap"):
         assert s["components"][0][field] + s["other"][field] == pytest.approx(s["total"][field])
@@ -71,7 +78,12 @@ def test_gaps_add_up_even_when_one_item_has_a_hole():
 
 def test_summary_of_an_earlier_month_for_the_month_setting():
     total = {m: 0.3 + i / 100 for i, m in enumerate(MONTHS)}
-    result = {"total": total, "groups": {"g": total}, "components": [({"name": "A"}, "g", total)], "other": {m: 0.0 for m in MONTHS}}
+    result = {
+        "total": total,
+        "groups": {"g": total},
+        "components": [({"name": "A"}, "g", total)],
+        "other": {m: 0.0 for m in MONTHS},
+    }
     index = {"groups": {"g": {"name": "G", "tag": "g"}}}
     earlier = c.summary(result, index, 0.02, MONTHS[-2])
     assert earlier["as_of"] == MONTHS[-2] and earlier["total"]["now"] == pytest.approx(total[MONTHS[-2]])

@@ -18,36 +18,85 @@ const moved = overview.topMoved(readJson("contributions.json"));
 const series = overview.pceYears(rates, 200);
 const movedPage = TOPICS.find((t) => t.id === "moved");
 ---
+
 <Page topic="overview">
   <section id="overview" class="topic-page">
     <h1>{nameOf("overview")}</h1>
-    <p class="tagline">The Federal Reserve aims for inflation of 2 percent over the longer run, measured by the PCE price index. This monitor follows that index alongside the CPI, producer and import prices, and the inflation that households, firms and investors expect. Core inflation excludes food and energy, whose prices are the most volatile.</p>
+    <p class="tagline">
+      The Federal Reserve aims for inflation of 2 percent over the longer run, measured by the PCE price
+      index. This monitor follows that index alongside the CPI, producer and import prices, and the inflation
+      that households, firms and investors expect. Core inflation excludes food and energy, whose prices are
+      the most volatile.
+    </p>
     <div class="overview-latest">
-    <h2 class="section-title">Latest rates</h2>
-    <RatesTable />
-    <p class="more">Changes in contributions over the past 12 months: <a href={`${url("pce")}?pce-show=categories&breakdown-view=change`}>PCE</a>, <a href={`${url("cpi")}?cpi-show=categories&breakdown-view=change`}>CPI</a></p>
+      <h2 class="section-title">Latest rates</h2>
+      <RatesTable />
+      <p class="more">
+        Changes in contributions over the past 12 months:{" "}
+        <a href={`${url("pce")}?pce-show=categories&breakdown-view=change`}>PCE</a>,{" "}
+        <a href={`${url("cpi")}?cpi-show=categories&breakdown-view=change`}>CPI</a>
+      </p>
     </div>
 
     <div class="chart-panel overview-chart">
-      <Toolbar id="overview-settings"><Dates id="overview-dates" slot="dates" /></Toolbar>
+      <Toolbar id="overview-settings">
+        <Dates id="overview-dates" slot="dates" />
+      </Toolbar>
       <h2>Core and headline PCE inflation, y/y</h2>
-      <p class="subtitle">Percent, monthly, <span id="overview-span"></span>.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
-      <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
-      <p class="figure-note"><a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in {nameOf("builder")}</a> · <button type="button" class="link" data-csv-view="overview-chart">Download this view (CSV)</button></p>
-      <p class="figure-note"><b>Note:</b> Seasonally adjusted. The horizontal line marks {rates.goal} percent, the Federal Reserve’s longer-run goal for headline PCE inflation.</p>
+      <p class="subtitle">
+        Percent, monthly, <span id="overview-span"></span>.
+        <span class="readout" id="overview-readout" aria-live="polite"></span>
+      </p>
+      <div class="plot" id="overview-chart">
+        <noscript>The chart needs JavaScript. The latest values are in the table above.</noscript>
+      </div>
+      <p class="figure-note">
+        <a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in {nameOf("builder")}</a> ·{" "}
+        <button type="button" class="link" data-csv-view="overview-chart">
+          Download this view (CSV)
+        </button>
+      </p>
+      <p class="figure-note">
+        <b>Note:</b> Seasonally adjusted. The horizontal line marks {rates.goal} percent, the Federal
+        Reserve’s longer-run goal for headline PCE inflation.
+      </p>
     </div>
     <div class="table-panel moved-jobs">
       <h2 class="panel-title">What moved in prices, {month(moved.as_of)}</h2>
-      <p class="subtitle">Largest contributions to headline PCE inflation ({rateOf("mm", moved.total)}% m/m), percentage points</p>
+      <p class="subtitle">
+        Largest contributions to headline PCE inflation ({rateOf("mm", moved.total)}% m/m), percentage points
+      </p>
       <ol class="moved-list">
-        {moved.items.map((c) => <li><span>{c.name}</span><span class="num">{points(c.now, true)}</span></li>)}
+        {moved.items.map((c) => (
+          <li>
+            <span>{c.name}</span>
+            <span class="num">{points(c.now, true)}</span>
+          </li>
+        ))}
       </ol>
-      <p class="more"><a href={`${base}${movedPage.path}`}>All contributions</a></p>
+      <p class="more">
+        <a href={`${base}${movedPage.path}`}>All contributions</a>
+      </p>
     </div>
     <NextReleases monitors={["inflation"]} first={6} />
-    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Consumer Price Index; U.S. Bureau of Economic Analysis, Personal Income and Outlays; author’s calculations.</p></div></div>
+    <div class="below">
+      <div class="fine">
+        <p class="source">
+          <b>Source:</b> U.S. Bureau of Labor Statistics, Consumer Price Index; U.S. Bureau of Economic
+          Analysis, Personal Income and Outlays; author’s calculations.
+        </p>
+      </div>
+    </div>
   </section>
-  <script type="application/json" id="overview-data" set:html={JSON.stringify({ goal: rates.goal, rows: series, source: "U.S. Bureau of Economic Analysis, Personal Income and Outlays; author’s calculations" }).replaceAll("<", "\\u003c")} />
+  <script
+    type="application/json"
+    id="overview-data"
+    set:html={JSON.stringify({
+      goal: rates.goal,
+      rows: series,
+      source: "U.S. Bureau of Economic Analysis, Personal Income and Outlays; author’s calculations",
+    }).replaceAll("<", "\\u003c")}
+  />
   <script>
     import "../../lib/overview-chart.js";
   </script>

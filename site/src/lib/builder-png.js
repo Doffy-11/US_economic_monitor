@@ -9,11 +9,12 @@ const SCALE = 2;
 /** Colors are CSS variables on the page; an image needs their values. */
 const values = () => {
   const style = getComputedStyle(document.documentElement);
-  return (text) => text.replace(/var\((--[\w-]+)\)/g, (_, name) => {
-    let v = style.getPropertyValue(name).trim();
-    for (let i = 0; i < 4 && v.startsWith("var("); i++) v = style.getPropertyValue(v.slice(4, -1)).trim();
-    return v.replaceAll('"', "'");
-  });
+  return (text) =>
+    text.replace(/var\((--[\w-]+)\)/g, (_, name) => {
+      let v = style.getPropertyValue(name).trim();
+      for (let i = 0; i < 4 && v.startsWith("var("); i++) v = style.getPropertyValue(v.slice(4, -1)).trim();
+      return v.replaceAll('"', "'");
+    });
 };
 
 /** The page's text font as a data address, so the image uses the same letters. */
@@ -33,7 +34,9 @@ async function font() {
         return `@font-face{font-family:"Inter Variable";font-weight:100 900;src:url(${url})}`;
       }
     }
-  } catch { /* the system font is used instead */ }
+  } catch {
+    /* the system font is used instead */
+  }
   return "";
 }
 
@@ -64,7 +67,10 @@ export async function toPng(blocks, notes) {
     c.font = `600 20px ${family}`;
     return wrap(c, b.title, inner);
   });
-  const height = PAD * 2 + blocks.reduce((sum, b, i) => sum + titles[i].length * 26 + 24 + b.height + 24, 0) + foot.length * 19;
+  const height =
+    PAD * 2 +
+    blocks.reduce((sum, b, i) => sum + titles[i].length * 26 + 24 + b.height + 24, 0) +
+    foot.length * 19;
   canvas.width = WIDTH * SCALE;
   canvas.height = height * SCALE;
   c.scale(SCALE, SCALE);
@@ -101,5 +107,7 @@ export async function toPng(blocks, notes) {
     c.fillText(line, PAD, y);
     y += 19;
   }
-  return new Promise((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error("no image"))), "image/png"));
+  return new Promise((done, fail) =>
+    canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error("no image"))), "image/png"),
+  );
 }

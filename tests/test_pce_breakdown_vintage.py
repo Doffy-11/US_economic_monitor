@@ -37,7 +37,9 @@ def vintage() -> RawData | None:
 
 
 DATA = vintage()
-pytestmark = pytest.mark.skipif(DATA is None, reason="no BEA files of the 25 Nov 2026 release here: make raw ALL=1")
+pytestmark = pytest.mark.skipif(
+    DATA is None, reason="no BEA files of the 25 Nov 2026 release here: make raw ALL=1"
+)
 
 
 @pytest.fixture(scope="module")
@@ -55,7 +57,9 @@ def test_october_2026_rates(rows):
 def test_published_lines_not_on_the_page():
     for line, value in PUBLISHED_ONLY.items():
         series = DATA.bea["U20404"][DATA.bea_lines["U20404"][line][0]]
-        assert round((series["2026-10"] / series["2025-10"] - 1) * 100, 2) == pytest.approx(value, abs=0.005), line
+        assert round((series["2026-10"] / series["2025-10"] - 1) * 100, 2) == pytest.approx(
+            value, abs=0.005
+        ), line
 
 
 def test_2025_shares(rows):
@@ -65,7 +69,11 @@ def test_2025_shares(rows):
 
 def test_adding_the_parts_back(rows):
     # Contributions are shares of PCE; divided by the parent's own share they re-add its rate.
-    for parent, parts, gap in ((1, [73, 371, 374], 0.02), (374, [375, 153, "xh"], 0.02), (371, [113, 169], 0.1)):
+    for parent, parts, gap in (
+        (1, [73, 371, 374], 0.02),
+        (374, [375, 153, "xh"], 0.02),
+        (371, [113, 169], 0.1),
+    ):
         share = rows[parent]["contribution"]["yy"] / rows[parent]["latest"]["yy"]
         readded = sum(rows[p]["contribution"]["yy"] for p in parts) / share
         assert readded == pytest.approx(rows[parent]["latest"]["yy"], abs=gap), parent
@@ -79,5 +87,7 @@ def test_a_change_worked_out_by_hand(rows):
         return row["share_history"][start] * row["history"]["yy"][month] / 100
 
     for node, value in hand.items():
-        moved = contribution(rows[node], "2026-10", "2025-10") - contribution(rows[node], "2025-11", "2024-11")
+        moved = contribution(rows[node], "2026-10", "2025-10") - contribution(
+            rows[node], "2025-11", "2024-11"
+        )
         assert moved == pytest.approx(value, abs=0.0006), node

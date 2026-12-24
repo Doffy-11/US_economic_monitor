@@ -9,19 +9,47 @@ const { topic, monitor } = Astro.props;
 const { rows, latest, retrieved } = sourceDates(topic, monitor);
 const [dates, today] = [calendar(), easternDay()];
 ---
+
 <div class="source-dates" id="source-dates">
-  <p>{latest ? `Latest release: ${latest.name}, ${day(latest.date)}` : `Latest data retrieved ${day(retrieved)}`} · <button type="button" class="link" id="source-dates-open" aria-expanded="false" aria-controls="source-dates-box">Source dates</button></p>
+  <p>
+    {latest
+      ? `Latest release: ${latest.name}, ${day(latest.date)}`
+      : `Latest data retrieved ${day(retrieved)}`}{" "}
+    ·{" "}
+    <button
+      type="button"
+      class="link"
+      id="source-dates-open"
+      aria-expanded="false"
+      aria-controls="source-dates-box"
+    >
+      Source dates
+    </button>
+  </p>
   <div class="source-box" id="source-dates-box" role="region" aria-label="Source dates" tabindex="0" hidden>
     <table>
-      <thead><tr><th scope="col">Source</th><th scope="col">Latest data</th><th scope="col">Released</th><th scope="col">Next</th></tr></thead>
-      <tbody>{rows.map((r) => (
+      <thead>
         <tr>
-          <th scope="row"><a href={r.page} target="_blank" rel="noopener">{r.name}</a></th>
-          <td>{r.latest}</td>
-          <td>{r.released ? day(r.released) : r.retrieved ? `Retrieved ${day(r.retrieved)}` : ""}</td>
-          {r.retrieved ? <td></td> : <td data-next={r.id}>{nextDay(dates, r.id, today)}</td>}
+          <th scope="col">Source</th>
+          <th scope="col">Latest data</th>
+          <th scope="col">Released</th>
+          <th scope="col">Next</th>
         </tr>
-      ))}</tbody>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <th scope="row">
+              <a href={r.page} target="_blank" rel="noopener">
+                {r.name}
+              </a>
+            </th>
+            <td>{r.latest}</td>
+            <td>{r.released ? day(r.released) : r.retrieved ? `Retrieved ${day(r.retrieved)}` : ""}</td>
+            {r.retrieved ? <td></td> : <td data-next={r.id}>{nextDay(dates, r.id, today)}</td>}
+          </tr>
+        ))}
+      </tbody>
     </table>
   </div>
 </div>

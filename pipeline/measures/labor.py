@@ -6,6 +6,8 @@ changes are depends on the unit: thousands of jobs, percentage points, or percen
 was never published is left out, and so is every value that needs it.
 """
 
+from pipeline.months import shift
+
 CHANGES = {"d1": 1, "d3": 3, "d6": 6, "d12": 12}
 PERCENT = ("index", "wage")  # hours, and pay and labor costs: percent changes of the published level
 QUARTERLY = ("productivity", "plant", "eci", "weekly")  # releases whose series have a value a quarter
@@ -13,12 +15,8 @@ BLS = ("CES", "LNS", "JTS", "PRS", "CIS", "CIU", "LES", "LEU")
 PRECISION = 8
 
 
-def shift(month: str, by: int) -> str:
-    total = int(month[:4]) * 12 + int(month[5:7]) - 1 + by
-    return f"{total // 12}-{total % 12 + 1:02d}"
-
-
 def live(cfg: dict) -> list[dict]:
+    """The indicators shown on the site."""
     return [r for r in cfg["indicators"] if r["status"] == "live"]
 
 
@@ -36,6 +34,7 @@ def series_of(r: dict) -> list[str]:
 
 
 def levels(bls: dict, series: str) -> dict[str, float]:
+    """The published values of a series by month, without the empty ones."""
     return {m: r["value"] for m, r in sorted(bls[series].items()) if r["value"] is not None}
 
 
@@ -43,7 +42,11 @@ def sahm(rate: dict[str, float]) -> dict[str, float]:
     """Three-month average of the unemployment rate less its lowest three-month average of the 12
     months before (Claudia Sahm's rule, on current data). An average needs its three months: with
     October 2025 missing, October to December 2025 have none, no value, and are not among the 12."""
-    mean = {m: (v + rate[shift(m, -1)] + rate[shift(m, -2)]) / 3 for m, v in rate.items() if shift(m, -1) in rate and shift(m, -2) in rate}
+    mean = {
+        m: (v + rate[shift(m, -1)] + rate[shift(m, -2)]) / 3
+        for m, v in rate.items()
+        if shift(m, -1) in rate and shift(m, -2) in rate
+    }
     first = min(mean)
     out = {}
     for m, v in mean.items():
@@ -58,8 +61,12 @@ def own(r: dict, bls: dict) -> dict[str, float]:
     if r["id"].startswith("own_sahm"):
         return sahm(parts[0])
     if r["survey"] == "flows":  # one flow over the three that leave the same state
-        return {m: 100 * v / sum(p[m] for p in parts) for m, v in parts[0].items() if all(m in p for p in parts)}
-    return {m: v / parts[1][m] for m, v in parts[0].items() if m in parts[1]}  # openings per unemployed person
+        return {
+            m: 100 * v / sum(p[m] for p in parts) for m, v in parts[0].items() if all(m in p for p in parts)
+        }
+    return {
+        m: v / parts[1][m] for m, v in parts[0].items() if m in parts[1]
+    }  # openings per unemployed person
 
 
 def changes(level: dict[str, float], unit: str, quarterly: bool = False) -> dict[str, dict]:
@@ -106,5 +113,8 @@ def compute(cfg: dict, bls: dict, outside: dict) -> dict[str, dict]:
             values["d12"] = changes(levels(bls, r["series_yy"]), r["unit"], True)["d12"]
             if not r.get("series"):  # no adjusted series: a change over a quarter would mix in the season
                 values["d3"] = {}
-        out[r["id"]] = {k: {m: round(v, PRECISION) for m, v in sorted(months.items()) if m >= first} for k, months in values.items()}
+        out[r["id"]] = {
+            k: {m: round(v, PRECISION) for m, v in sorted(months.items()) if m >= first}
+            for k, months in values.items()
+        }
     return out

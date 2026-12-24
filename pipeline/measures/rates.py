@@ -7,7 +7,7 @@ left empty. CPI uses seasonally adjusted indexes, except for y/y, as BLS does.
 Quarters use the average index of their three months, and only complete quarters.
 """
 
-from pipeline.validate.published_changes import shift
+from pipeline.months import shift
 from pipeline.validate.raw import RawData
 
 HORIZONS = (1, 3, 6, 12)
@@ -21,6 +21,7 @@ MEASURES = (
 
 
 def annualized(levels: dict, month: str, horizon: int) -> float | None:
+    """Percent change over `horizon` months, compounded to an annual rate."""
     now, then = levels.get(month), levels.get(shift(month, -horizon))
     if now is None or then is None:
         return None
@@ -36,6 +37,7 @@ def change(levels: dict, month: str, horizon: int) -> float | None:
 
 
 def quarter_of(month: str) -> str:
+    """The quarter of a month, as "2026Q3"."""
     return f"{month[:4]}Q{(int(month[5:7]) - 1) // 3 + 1}"
 
 
@@ -49,6 +51,7 @@ def quarterly(levels: dict) -> dict:
 
 
 def previous_quarter(q: str, back: int = 1) -> str:
+    """The quarter `back` quarters earlier; later when `back` is negative."""
     n = int(q[:4]) * 4 + int(q[5]) - 1 - back
     return f"{n // 4}Q{n % 4 + 1}"
 
@@ -67,8 +70,10 @@ def quarters(short: dict, year: dict) -> dict:
     out = {}
     for q in every:
         before, last_year = sa.get(previous_quarter(q)), plain.get(previous_quarter(q, 4))
-        out[q] = {"qq": None if before is None or q not in sa else ((sa[q] / before) ** 4 - 1) * 100,
-                  "yy": None if last_year is None or q not in plain else (plain[q] / last_year - 1) * 100}
+        out[q] = {
+            "qq": None if before is None or q not in sa else ((sa[q] / before) ** 4 - 1) * 100,
+            "yy": None if last_year is None or q not in plain else (plain[q] / last_year - 1) * 100,
+        }
     first = min((q for q, r in out.items() if r["yy"] is not None), default=None)
     return {q: r for q, r in out.items() if first and q >= first}
 
@@ -83,15 +88,15 @@ def compute(data: RawData, categories: dict, page: dict) -> dict:
             short, year = levels["sa"], levels["nsa"]
         else:
             short = year = data.bea["U20404"][ids["price"]]
-        months = {
-            m: {h: change(year if h == 12 else short, m, h) for h in HORIZONS}
-            for m in sorted(short)
-        }
+        months = {m: {h: change(year if h == 12 else short, m, h) for h in HORIZONS} for m in sorted(short)}
         # drop the first year, which has no 12-month rate yet
         first = min(m for m, r in months.items() if r[12] is not None)
-        out[key] = {"name": name, "family": family,
-                    "months": {m: r for m, r in months.items() if m >= first},
-                    "quarters": quarters(short, year)}
+        out[key] = {
+            "name": name,
+            "family": family,
+            "months": {m: r for m, r in months.items() if m >= first},
+            "quarters": quarters(short, year),
+        }
     return out
 
 
@@ -114,4 +119,9 @@ def check(rates: dict, published: dict) -> dict:
                 problems.append(f"{target['id']} {row['month']}: {change:.3f}, published {row['published']}")
     if not compared:
         problems.append("nothing to compare")
-    return {"check": "rates", "status": "fail" if problems else "pass", "problems": problems, "compared": compared}
+    return {
+        "check": "rates",
+        "status": "fail" if problems else "pass",
+        "problems": problems,
+        "compared": compared,
+    }

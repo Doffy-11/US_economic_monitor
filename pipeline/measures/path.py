@@ -7,11 +7,7 @@ computed from unadjusted levels, as published. A scenario therefore starts exact
 published 12-month rate. PCE is published adjusted only, so its factors are 1.
 """
 
-from pipeline.validate.published_changes import shift
-
-
-def months_between(a: str, b: str) -> int:
-    return (int(b[:4]) - int(a[:4])) * 12 + int(b[5:]) - int(a[5:])
+from pipeline.months import between, shift
 
 
 def yearly(pace: float) -> float:
@@ -33,15 +29,20 @@ def level(adjusted: dict, plain: dict, last: str, pace: float, month: str) -> fl
     if month <= last:
         return plain.get(month)
     f = factor(adjusted, plain, month)
-    return None if f is None else adjusted[last] * (1 + pace) ** months_between(last, month) * f
+    return None if f is None else adjusted[last] * (1 + pace) ** between(last, month) * f
 
 
-def scenario(adjusted: dict, plain: dict, last: str, pace: float, horizon: int) -> list[tuple[str, float | None]]:
+def scenario(
+    adjusted: dict, plain: dict, last: str, pace: float, horizon: int
+) -> list[tuple[str, float | None]]:
     """12-month rate, in percent, for each of the next `horizon` months at a constant pace."""
     out = []
     for h in range(1, horizon + 1):
         month = shift(last, h)
-        now, then = level(adjusted, plain, last, pace, month), level(adjusted, plain, last, pace, shift(month, -12))
+        now, then = (
+            level(adjusted, plain, last, pace, month),
+            level(adjusted, plain, last, pace, shift(month, -12)),
+        )
         out.append((month, None if now is None or then is None else (now / then - 1) * 100))
     return out
 
@@ -49,7 +50,7 @@ def scenario(adjusted: dict, plain: dict, last: str, pace: float, horizon: int) 
 def required(adjusted: dict, plain: dict, last: str, target: str, goal: float) -> float | None:
     """Constant monthly pace (fraction) that puts the 12-month rate at the goal in `target`.
     Negative when prices would have to fall."""
-    h = months_between(last, target)
+    h = between(last, target)
     if h <= 0:
         return None
     if h >= 12:  # the window then holds only scenario months
@@ -60,40 +61,54 @@ def required(adjusted: dict, plain: dict, last: str, target: str, goal: float) -
     return ((1 + goal / 100) * base / (adjusted[last] * f)) ** (1 / h) - 1
 
 
+def core_index(data, index: dict, family: str) -> tuple[dict, dict]:
+    """The core price index: seasonally adjusted, and as the 12-month rate is published (unadjusted for the
+    CPI)."""
+    core = index["aggregates"]["core"]
+    if family == "cpi":
+        adjusted, plain = ({m: r["value"] for m, r in data.bls[core[k]].items()} for k in ("sa", "nsa"))
+    else:
+        adjusted = plain = data.bea["U20404"][core["price"]]
+    return tuple({m: v for m, v in levels.items() if v is not None} for levels in (adjusted, plain))
+
+
+def percent_change(levels: dict, month: str, back: int) -> float | None:
+    """Percent change of an index over `back` months."""
+    now, then = levels.get(month), levels.get(shift(month, -back))
+    return None if now is None or then is None else (now / then - 1) * 100
+
+
 def compute(data, categories: dict, page: dict) -> dict:
+    """For core CPI and core PCE: the 12-month rate so far, where it goes at a constant monthly pace (that of
+    the last three months, or the one that compounds to the goal), and the pace that reaches the goal in 3, 6
+    and 9 months."""
     goal, spec, out = page["goal_percent"], page["path"], {}
     for family in ("cpi", "pce"):
-        core = categories[family]["aggregates"]["core"]
-        if family == "cpi":
-            adjusted = {m: r["value"] for m, r in data.bls[core["sa"]].items()}
-            plain = {m: r["value"] for m, r in data.bls[core["nsa"]].items()}
-        else:
-            adjusted = plain = data.bea["U20404"][core["price"]]
-        adjusted = {m: v for m, v in adjusted.items() if v is not None}
-        plain = {m: v for m, v in plain.items() if v is not None}
+        adjusted, plain = core_index(data, categories[family], family)
         last = max(adjusted)
         recent = (adjusted[last] / adjusted[shift(last, -3)]) ** (1 / 3) - 1
         year = (adjusted[last] / adjusted[shift(last, -12)]) ** (1 / 12) - 1
         steady = (1 + goal / 100) ** (1 / 12) - 1
-
-        def change(month):
-            now, then = adjusted.get(month), adjusted.get(shift(month, -1))
-            return None if now is None or then is None else (now / then - 1) * 100
-
-        def published_rate(month):
-            now, then = plain.get(month), plain.get(shift(month, -12))
-            return None if now is None or then is None else (now / then - 1) * 100
-
         horizon = max(spec["scenario_months"], *spec["horizons_months"])
+        history = [shift(last, -k) for k in range(spec["history_months"] - 1, -1, -1)]
         targets = [(h, shift(last, h)) for h in spec["horizons_months"]]
         out[f"{family}_core"] = {
-            "family": family, "as_of": last, "adjusted": adjusted, "plain": plain,
-            "rate_now": published_rate(last),
-            "history": [(m, published_rate(m)) for m in (shift(last, -k) for k in range(spec["history_months"] - 1, -1, -1))],
+            "family": family,
+            "as_of": last,
+            "adjusted": adjusted,
+            "plain": plain,
+            "rate_now": percent_change(plain, last, 12),
+            "history": [(m, percent_change(plain, m, 12)) for m in history],
             # The change dropping out in month t+h is the change of month t+h-12.
-            "leaving": [(shift(last, h), shift(last, h - 12), change(shift(last, h - 12))) for h in range(1, 13)],
+            "leaving": [
+                (shift(last, h), shift(last, h - 12), percent_change(adjusted, shift(last, h - 12), 1))
+                for h in range(1, 13)
+            ],
             "paces": {"recent": recent, "year": year, "goal": steady},
-            "scenarios": {k: scenario(adjusted, plain, last, p, horizon) for k, p in (("recent", recent), ("goal", steady))},
+            "scenarios": {
+                k: scenario(adjusted, plain, last, p, horizon)
+                for k, p in (("recent", recent), ("goal", steady))
+            },
             "required": [(t, h, required(adjusted, plain, last, t, goal)) for h, t in targets],
         }
     return out
@@ -119,5 +134,9 @@ def check(result: dict, sources: dict, page: dict) -> dict:
             reached = dict(scenario(adjusted, plain, last, pace, h))[target]
             if abs(reached - page["goal_percent"]) > 1e-9:
                 problems.append(f"{key}: pace for {target} gives {reached}")
-    return {"check": "path", "status": "fail" if problems else "pass", "problems": problems,
-            "largest_drift": {k: round(v, 4) for k, v in worst.items()}}
+    return {
+        "check": "path",
+        "status": "fail" if problems else "pass",
+        "problems": problems,
+        "largest_drift": {k: round(v, 4) for k, v in worst.items()},
+    }

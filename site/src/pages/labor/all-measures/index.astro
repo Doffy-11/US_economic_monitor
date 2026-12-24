@@ -8,12 +8,48 @@ const { file, history, release } = measures();
 const rows = file.groups.flatMap((g) => g.rows);
 const sf = rows.find((r) => r.publisher === "sf_weather");
 ---
+
 <Page topic="labor_compare">
-  <CompareTable monitor="labor" topic="labor_compare" file={file} history={history} release={release}
-    intro={"The main indicators of the US labor market in one table, from payrolls and unemployment to worker flows, wages and hours."}>
-    <Fragment slot="how-rates">Units differ across groups and are given in each heading. Household survey employment in January reflects new population estimates, so its change in that month is not comparable with other months. pp: percentage points.</Fragment>
-    <Fragment slot="how-months">Colors compare each value with the history of the same measure since 2000, or since its first month. Household survey employment in January reflects new population estimates, so its change in that month is not comparable with other months. pp: percentage points.</Fragment>
-    <Fragment slot="source">U.S. Bureau of Labor Statistics (Current Employment Statistics, Current Population Survey, Job Openings and Labor Turnover Survey, Employment Cost Index, Usual Weekly Earnings, Real Earnings, Productivity and Costs); Federal Reserve Bank of Atlanta (Wage Growth Tracker); Indeed Hiring Lab (Indeed Wage Tracker, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); U.S. Census Bureau (Quarterly Survey of Plant Capacity Utilization); Federal Reserve Bank of San Francisco; author’s calculations.</Fragment>
-    <Fragment slot="method"><p>All series are seasonally adjusted by their publisher, except the share of plants short of labor, posted wages, and the y/y changes of the employment cost index and of usual weekly earnings. The household survey was not conducted in October 2025 because of the federal government shutdown. Unemployment, participation and household employment are therefore not available for that month, nor is any change calculated from it. The labor force flows are also missing for November 2025, the Atlanta Fed tracker for October 2025 and October 2026, real earnings for October 2025, and usual weekly earnings for the fourth quarter of 2025. Weather-adjusted employment is the San Francisco Fed’s estimate, <a href={sf?.page}>as published</a>. The data of the San Francisco Fed, the Atlanta Fed and Indeed are not covered by this site’s CC BY license. Calculations are described in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></Fragment>
+  <CompareTable
+    monitor="labor"
+    topic="labor_compare"
+    file={file}
+    history={history}
+    release={release}
+    intro={
+      "The main indicators of the US labor market in one table, from payrolls and unemployment to worker flows, wages and hours."
+    }
+  >
+    <Fragment slot="how-rates">
+      Units differ across groups and are given in each heading. Household survey employment in January
+      reflects new population estimates, so its change in that month is not comparable with other months. pp:
+      percentage points.
+    </Fragment>
+    <Fragment slot="how-months">
+      Colors compare each value with the history of the same measure since 2000, or since its first month.
+      Household survey employment in January reflects new population estimates, so its change in that month is
+      not comparable with other months. pp: percentage points.
+    </Fragment>
+    <Fragment slot="source">
+      U.S. Bureau of Labor Statistics (Current Employment Statistics, Current Population Survey, Job Openings
+      and Labor Turnover Survey, Employment Cost Index, Usual Weekly Earnings, Real Earnings, Productivity and
+      Costs); Federal Reserve Bank of Atlanta (Wage Growth Tracker); Indeed Hiring Lab (Indeed Wage Tracker,{" "}
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); U.S. Census Bureau (Quarterly
+      Survey of Plant Capacity Utilization); Federal Reserve Bank of San Francisco; author’s calculations.
+    </Fragment>
+    <Fragment slot="method">
+      <p>
+        All series are seasonally adjusted by their publisher, except the share of plants short of labor,
+        posted wages, and the y/y changes of the employment cost index and of usual weekly earnings. The
+        household survey was not conducted in October 2025 because of the federal government shutdown.
+        Unemployment, participation and household employment are therefore not available for that month, nor
+        is any change calculated from it. The labor force flows are also missing for November 2025, the
+        Atlanta Fed tracker for October 2025 and October 2026, real earnings for October 2025, and usual
+        weekly earnings for the fourth quarter of 2025. Weather-adjusted employment is the San Francisco Fed’s
+        estimate, <a href={sf?.page}>as published</a>. The data of the San Francisco Fed, the Atlanta Fed and
+        Indeed are not covered by this site’s CC BY license. Calculations are described in{" "}
+        <a href={`${base}methods/#labor-market`}>Methods</a>.
+      </p>
+    </Fragment>
   </CompareTable>
 </Page>

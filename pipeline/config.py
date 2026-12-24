@@ -14,4 +14,5 @@ MANIFEST = ROOT / "data" / "raw_manifest.csv"
 
 
 def load(name: str) -> dict:
+    """One file of config/, by its name without .yaml."""
     return yaml.safe_load((ROOT / "config" / f"{name}.yaml").read_text(encoding="utf-8"))

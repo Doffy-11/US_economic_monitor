@@ -5,18 +5,42 @@
 const { sections, periods = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
+
 <div class="table-panel">
   <div class="scroll">
     <table class="overview-table labor-latest">
-      <thead><tr><th scope="col">Measure</th><th scope="col">Latest</th><th scope="col">Previous {periods ? "period" : "month"}</th><th scope="col">Year earlier</th><th scope="col">{periods ? "Period" : "Month"}</th></tr></thead>
+      <thead>
+        <tr>
+          <th scope="col">Measure</th>
+          <th scope="col">Latest</th>
+          <th scope="col">Previous {periods ? "period" : "month"}</th>
+          <th scope="col">Year earlier</th>
+          <th scope="col">{periods ? "Period" : "Month"}</th>
+        </tr>
+      </thead>
       {sections.map((s) => (
         <tbody>
-          {s.title && <tr class="part-row"><th scope="rowgroup" colspan="5"><a href={s.href}>{s.title}</a></th></tr>}
+          {s.title && (
+            <tr class="part-row">
+              <th scope="rowgroup" colspan="5">
+                <a href={s.href}>{s.title}</a>
+              </th>
+            </tr>
+          )}
           {s.rows.map((r) => (
             <tr>
-              <th scope="row"><a href={`${base}${r.href}`} data-tip={r.tip}>{r.name}</a></th>
-              {r.values.map((v) => <td>{v}</td>)}
-              <td><span class="long-month">{r.long}</span><span class="short-month">{r.short}</span></td>
+              <th scope="row">
+                <a href={`${base}${r.href}`} data-tip={r.tip}>
+                  {r.name}
+                </a>
+              </th>
+              {r.values.map((v) => (
+                <td>{v}</td>
+              ))}
+              <td>
+                <span class="long-month">{r.long}</span>
+                <span class="short-month">{r.short}</span>
+              </td>
             </tr>
           ))}
         </tbody>

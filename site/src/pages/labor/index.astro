@@ -12,23 +12,61 @@ import { nameOf, pathOf } from "../../lib/topics.js";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const { file, release } = measures();
 const moved = topChanges();
-const sides = [["Largest gains", moved.gains], ["Largest losses", moved.losses]];
+const sides = [
+  ["Largest gains", moved.gains],
+  ["Largest losses", moved.losses],
+];
 ---
+
 <Page topic="labor">
   <section id="labor" class="topic-page">
     <h1>{nameOf("labor")}</h1>
-    <p class="tagline">Maximum employment is one half of the Federal Reserve’s dual mandate. This monitor follows payroll jobs, unemployment, participation, job openings, wages and labor costs, with data from the Bureau of Labor Statistics and other publishers.</p>
+    <p class="tagline">
+      Maximum employment is one half of the Federal Reserve’s dual mandate. This monitor follows payroll jobs,
+      unemployment, participation, job openings, wages and labor costs, with data from the Bureau of Labor
+      Statistics and other publishers.
+    </p>
     <MyRead section="labor" release={release} />
-    <div class="overview-latest"><h2 class="section-title">Latest figures</h2>
-    <LaborLatest /></div>
+    <div class="overview-latest">
+      <h2 class="section-title">Latest figures</h2>
+      <LaborLatest />
+    </div>
     <LaborChart page="labor" />
     <div class="table-panel moved-jobs">
       <h2 class="panel-title">What moved in jobs, {month(moved.as_of)}</h2>
-      <p class="subtitle">Largest changes in payroll employment from the previous month, by industry, thousands. Total nonfarm {count(moved.total, 0, true)}.</p>
-      <div class="moved-sides">{sides.map(([title, rows]) => <div><h3>{title}</h3><ol class="moved-list">{rows.map((r) => <li><span>{r.name}</span><span class="num">{count(r.now, 1, true)}</span></li>)}</ol></div>)}</div>
-      <p class="more"><a href={`${base}${pathOf("jobs_moved")}`}>All industries</a></p>
+      <p class="subtitle">
+        Largest changes in payroll employment from the previous month, by industry, thousands. Total nonfarm{" "}
+        {count(moved.total, 0, true)}.
+      </p>
+      <div class="moved-sides">
+        {sides.map(([title, rows]) => (
+          <div>
+            <h3>{title}</h3>
+            <ol class="moved-list">
+              {rows.map((r) => (
+                <li>
+                  <span>{r.name}</span>
+                  <span class="num">{count(r.now, 1, true)}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+      <p class="more">
+        <a href={`${base}${pathOf("jobs_moved")}`}>All industries</a>
+      </p>
     </div>
     <NextReleases monitors={["labor"]} first={6} />
-    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics: Current Employment Statistics, Current Population Survey, Job Openings and Labor Turnover Survey, Employment Cost Index, and Productivity and Costs; Federal Reserve Bank of Atlanta, Wage Growth Tracker; Indeed Hiring Lab, Indeed Wage Tracker (CC BY 4.0); author’s calculations. More in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></div></div>
+    <div class="below">
+      <div class="fine">
+        <p class="source">
+          <b>Source:</b> U.S. Bureau of Labor Statistics: Current Employment Statistics, Current Population
+          Survey, Job Openings and Labor Turnover Survey, Employment Cost Index, and Productivity and Costs;
+          Federal Reserve Bank of Atlanta, Wage Growth Tracker; Indeed Hiring Lab, Indeed Wage Tracker (CC BY
+          4.0); author’s calculations. More in <a href={`${base}methods/#labor-market`}>Methods</a>.
+        </p>
+      </div>
+    </div>
   </section>
 </Page>

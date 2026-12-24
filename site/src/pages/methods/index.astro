@@ -8,14 +8,23 @@ const doc = await getEntry("docs", "methods");
 const { Content, headings } = await render(doc);
 const contents = headings.filter((h) => h.depth === 2);
 ---
+
 <Page topic="methods">
   <section id="methods" class="topic-page">
     <h1>{nameOf("methods")}</h1>
     <p class="intro">Definitions, sources and calculations behind the figures on this site.</p>
     <nav class="contents" aria-label="Contents">
       <p class="nav-heading">Contents</p>
-      <ol>{contents.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      <ol>
+        {contents.map((h) => (
+          <li>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ol>
     </nav>
-    <div class="methods-body"><Content /></div>
+    <div class="methods-body">
+      <Content />
+    </div>
   </section>
 </Page>

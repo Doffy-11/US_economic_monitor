@@ -1,4 +1,6 @@
-<button type="button" class="theme" aria-pressed="false">Dark theme</button>
+<button type="button" class="theme" aria-pressed="false">
+  Dark theme
+</button>
 <script>
   // two on each page: in the top bar, and in the menu of phones
   const buttons = document.querySelectorAll("button.theme");
@@ -10,14 +12,15 @@
       button.textContent = dark ? "Light theme" : "Dark theme";
     }
   };
-  for (const button of buttons) button.addEventListener("click", () => {
-    const dark = root.dataset.theme !== "dark";
-    if (dark) root.dataset.theme = "dark";
-    else delete root.dataset.theme;
-    try {
-      localStorage.setItem("theme", dark ? "dark" : "light");
-    } catch {}
-    show();
-  });
+  for (const button of buttons)
+    button.addEventListener("click", () => {
+      const dark = root.dataset.theme !== "dark";
+      if (dark) root.dataset.theme = "dark";
+      else delete root.dataset.theme;
+      try {
+        localStorage.setItem("theme", dark ? "dark" : "light");
+      } catch {}
+      show();
+    });
   show();
 </script>

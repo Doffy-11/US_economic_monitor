@@ -8,7 +8,8 @@ export function measures() {
   const file = readJson("pce_alternatives.json");
   const apart = readJson("display_only.json");
   for (const g of file.groups) {
-    for (const { place, ...row } of apart.groups[g.id] ?? []) g.rows.splice(place, 0, { ...row, download: false });
+    for (const { place, ...row } of apart.groups[g.id] ?? [])
+      g.rows.splice(place, 0, { ...row, download: false });
   }
   return { file, held: apart.history };
 }

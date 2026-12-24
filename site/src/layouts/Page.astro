@@ -12,7 +12,13 @@ import { MONITORS, SITE, TOPICS, groups, nameOf, shared } from "../lib/topics.js
 
 const { topic } = Astro.props;
 const here = TOPICS.find((t) => t.id === topic);
-const { description = here?.monitor === "activity" ? "US real GDP, its components and nowcasts, consumer spending, income, housing, business investment and industrial production, from the BEA, the Census Bureau, the Federal Reserve and other publishers." : here?.monitor === "labor" ? "US jobs, unemployment, participation, openings and hiring, from BLS data and other publishers." : "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
+const {
+  description = here?.monitor === "activity"
+    ? "US real GDP, its components and nowcasts, consumer spending, income, housing, business investment and industrial production, from the BEA, the Census Bureau, the Federal Reserve and other publishers."
+    : here?.monitor === "labor"
+      ? "US jobs, unemployment, participation, openings and hiring, from BLS data and other publishers."
+      : "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series.",
+} = Astro.props;
 const { title = here ? nameOf(topic) : null } = Astro.props;
 const release = readJson("release.json");
 // the release dates, for the pages with a list of them; the browser works out what is next (lib/calendar-ui.js)
@@ -23,6 +29,7 @@ const pages = here?.monitor ? groups(here.monitor) : [];
 const current = (t) => (t.id === topic ? "page" : undefined);
 const active = (m) => (m.id === here?.monitor ? "true" : undefined);
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -37,24 +44,68 @@ const active = (m) => (m.id === here?.monitor ? "true" : undefined);
   </head>
   <body>
     <header class="topbar">
-      <p class="site"><a href={base}>{SITE}</a></p>
-      <button type="button" class="menu" id="menu-button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <p class="site">
+        <a href={base}>{SITE}</a>
+      </p>
+      <button type="button" class="menu" id="menu-button" aria-expanded="false" aria-controls="menu">
+        Menu
+      </button>
       <nav id="site-top" class="top-nav" aria-label="Monitors and shared pages">
-        <ul>{MONITORS.map((m) => <li><a href={`${base}${m.path}`} aria-current={active(m)}>{m.label}</a></li>)}</ul>
-        <ul class="shared">{shared().map((t) => <li><a href={`${base}${t.path}`} aria-current={current(t)}>{t.label}</a></li>)}</ul>
+        <ul>
+          {MONITORS.map((m) => (
+            <li>
+              <a href={`${base}${m.path}`} aria-current={active(m)}>
+                {m.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <ul class="shared">
+          {shared().map((t) => (
+            <li>
+              <a href={`${base}${t.path}`} aria-current={current(t)}>
+                {t.label}
+              </a>
+            </li>
+          ))}
+        </ul>
         <ThemeToggle />
       </nav>
     </header>
     <!-- phones and tablets: the same links in one list, the monitors first -->
     <nav id="menu" class="site-nav phone-nav" aria-label="Menu" hidden>
-      <ul class="monitors">{MONITORS.map((m) => <li><a href={`${base}${m.path}`} aria-current={active(m)}>{m.label}</a></li>)}</ul>
+      <ul class="monitors">
+        {MONITORS.map((m) => (
+          <li>
+            <a href={`${base}${m.path}`} aria-current={active(m)}>
+              {m.label}
+            </a>
+          </li>
+        ))}
+      </ul>
       {pages.map((g) => (
         <div class={`nav-group${g.group ? " headed" : ""}`}>
           {g.group && <p class="nav-heading">{g.group}</p>}
-          <ul>{g.items.map((t) => <li><a href={`${base}${t.path}`} aria-current={current(t)}>{t.label}</a></li>)}</ul>
+          <ul>
+            {g.items.map((t) => (
+              <li>
+                <a href={`${base}${t.path}`} aria-current={current(t)}>
+                  {t.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       ))}
-      <ul class="shared">{shared().map((t) => <li><a href={`${base}${t.path}`} aria-current={current(t)}>{t.label}</a></li>)}</ul>
+      <ul class="shared">
+        {shared().map((t) => (
+          <li>
+            <a href={`${base}${t.path}`} aria-current={current(t)}>
+              {t.label}
+            </a>
+          </li>
+        ))}
+      </ul>
       <div class="nav-foot">
         <ThemeToggle />
       </div>
@@ -66,7 +117,15 @@ const active = (m) => (m.id === here?.monitor ? "true" : undefined);
             {pages.map((g) => (
               <div class={`nav-group${g.group ? " headed" : ""}`}>
                 {g.group && <p class="nav-heading">{g.group}</p>}
-                <ul>{g.items.map((t) => <li><a href={`${base}${t.path}`} aria-current={current(t)}>{t.label}</a></li>)}</ul>
+                <ul>
+                  {g.items.map((t) => (
+                    <li>
+                      <a href={`${base}${t.path}`} aria-current={current(t)}>
+                        {t.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </nav>
@@ -83,7 +142,13 @@ const active = (m) => (m.id === here?.monitor ? "true" : undefined);
       import "../lib/page-ui.js";
       if (document.getElementById("calendar-data")) import("../lib/calendar-ui.js");
     </script>
-    {dates && <script type="application/json" id="calendar-data" set:html={JSON.stringify({ releases: dates.releases, fomc: dates.fomc }).replaceAll("<", "\\u003c")} />}
+    {dates && (
+      <script
+        type="application/json"
+        id="calendar-data"
+        set:html={JSON.stringify({ releases: dates.releases, fomc: dates.fomc }).replaceAll("<", "\\u003c")}
+      />
+    )}
     <script>
       const button = document.getElementById("menu-button");
       const menu = document.getElementById("menu");

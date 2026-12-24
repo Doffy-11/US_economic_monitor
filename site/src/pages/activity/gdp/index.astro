@@ -16,59 +16,170 @@ const { file, release } = measures();
 const all = gdp();
 const goal = file.longer_run_gdp;
 // the bars come with the page; the table of components loads when it is chosen
-const payload = { quarters: all.quarters, lines: all.rows.map((r) => r.line), growth: all.growth, splits: all.splits, goal, source: `U.S. Bureau of Economic Analysis, Tables ${all.tables.T10101} and ${all.tables.T10102}` };
+const payload = {
+  quarters: all.quarters,
+  lines: all.rows.map((r) => r.line),
+  growth: all.growth,
+  splits: all.splits,
+  goal,
+  source: `U.S. Bureau of Economic Analysis, Tables ${all.tables.T10101} and ${all.tables.T10102}`,
+};
 const open = Object.fromEntries(Object.entries(SETTINGS).map(([k, s]) => [k, s.fallback]));
 const quarters = all.quarters.toReversed().map((q) => [q, quarterLabel(q)]);
 const controls = [
-  ...Object.entries(SETTINGS).map(([key, s]) => ({ key, label: s.label, options: Object.entries(s.options), kind: key === "split" ? "select" : undefined, hidden: Boolean(s.when && !s.when(open)) })),
-  { key: "quarter", label: "Quarter", options: quarters, kind: "select", hidden: true }, { key: "to", label: "Last quarter", options: quarters, kind: "select", hidden: true },
+  ...Object.entries(SETTINGS).map(([key, s]) => ({
+    key,
+    label: s.label,
+    options: Object.entries(s.options),
+    kind: key === "split" ? "select" : undefined,
+    hidden: Boolean(s.when && !s.when(open)),
+  })),
+  { key: "quarter", label: "Quarter", options: quarters, kind: "select", hidden: true },
+  { key: "to", label: "Last quarter", options: quarters, kind: "select", hidden: true },
 ];
 ---
+
 <Page topic="gdp">
   <section id="gdp" class="topic-page">
     <h1>{nameOf("gdp")}</h1>
-    <p class="intro">Gross domestic product is the broadest measure of economic activity. Its growth is the sum of contributions from consumers, investment, government and trade.</p>
+    <p class="intro">
+      Gross domestic product is the broadest measure of economic activity. Its growth is the sum of
+      contributions from consumers, investment, government and trade.
+    </p>
     <MyRead section="gdp" release={release} />
     <div class="breakdown-layout">
       <div class="chart-panel">
-        <Toolbar id="gdp-settings" selected={{ ...open, quarter: all.as_of, to: all.as_of }} controls={controls}><Dates id="gdp-range" slot="dates" /></Toolbar>
+        <Toolbar
+          id="gdp-settings"
+          selected={{ ...open, quarter: all.as_of, to: all.as_of }}
+          controls={controls}
+        >
+          <Dates id="gdp-range" slot="dates" />
+        </Toolbar>
         <div id="gdp-parts">
           <TimeFigure id="gdp-chart" title="Contributions to real GDP growth, q/q ann." />
-          <p class="figure-note"><button type="button" class="link" data-csv-view="gdp-chart">Download this view (CSV)</button></p>
+          <p class="figure-note">
+            <button type="button" class="link" data-csv-view="gdp-chart">
+              Download this view (CSV)
+            </button>
+          </p>
         </div>
         <div id="gdp-components" hidden>
           <figure class="main-figure">
             <h2 id="gdp-title">GDP by component</h2>
             <p class="subtitle" id="gdp-subtitle"></p>
-            <p class="legend" id="gdp-legend" hidden>{[["above2", "Top tenth"], ["above", "Next 15 percent"], ["falling2", "Bottom tenth"], ["falling", "Next 15 percent"], ["none", "No color: the middle half"]].map(([tone, text]) => <><span class="legend-item"><span class={`swatch tone-${tone}`}></span> {text}</span>{" "}</>)}<span class="legend-note">Orange is high and blue is low relative to the component’s own history.</span></p>
-            <div class="scroll breakdown-scroll"><table class="breakdown-table alt-table gdp-table" id="gdp-table"><thead></thead><tbody></tbody></table></div>
+            <p class="legend" id="gdp-legend" hidden>
+              {[
+                ["above2", "Top tenth"],
+                ["above", "Next 15 percent"],
+                ["falling2", "Bottom tenth"],
+                ["falling", "Next 15 percent"],
+                ["none", "No color: the middle half"],
+              ].map(([tone, text]) => (
+                <>
+                  <span class="legend-item">
+                    <span class={`swatch tone-${tone}`}></span> {text}
+                  </span>{" "}
+                </>
+              ))}
+              <span class="legend-note">
+                Orange is high and blue is low relative to the component’s own history.
+              </span>
+            </p>
+            <div class="scroll breakdown-scroll">
+              <table class="breakdown-table alt-table gdp-table" id="gdp-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
             <p class="table-note" id="gdp-missing"></p>
-            <p class="table-count"><span id="gdp-count"></span> <span class="actions"><button type="button" class="link" data-csv-view="gdp-view">Download this view (CSV)</button></span></p>
+            <p class="table-count">
+              <span id="gdp-count"></span>{" "}
+              <span class="actions">
+                <button type="button" class="link" data-csv-view="gdp-view">
+                  Download this view (CSV)
+                </button>
+              </span>
+            </p>
           </figure>
         </div>
       </div>
       <aside class="detail" id="gdp-detail" aria-labelledby="gdp-detail-title" hidden>
-        <div class="detail-head"><h2 id="gdp-detail-title"></h2><button type="button" class="detail-close" id="gdp-detail-close" aria-label="Close the component panel">Close</button></div>
+        <div class="detail-head">
+          <h2 id="gdp-detail-title"></h2>
+          <button
+            type="button"
+            class="detail-close"
+            id="gdp-detail-close"
+            aria-label="Close the component panel"
+          >
+            Close
+          </button>
+        </div>
         <dl class="detail-facts" id="gdp-detail-facts"></dl>
-        <div class="detail-controls"><label class="tool"><span class="tool-name">Figure</span><select id="gdp-detail-figure">{Object.entries(FIGURES).map(([v, l]) => <option value={v}>{l}</option>)}</select></label></div>
+        <div class="detail-controls">
+          <label class="tool">
+            <span class="tool-name">Figure</span>
+            <select id="gdp-detail-figure">
+              {Object.entries(FIGURES).map(([v, l]) => (
+                <option value={v}>{l}</option>
+              ))}
+            </select>
+          </label>
+        </div>
         <Dates id="gdp-panel-dates" folded />
         <div class="plot" id="gdp-detail-chart"></div>
         <p class="detail-key" id="gdp-detail-key"></p>
-        <p class="detail-note" id="gdp-detail-note" hidden>{goal && `Note: The horizontal line is the median longer-run projection of FOMC participants, ${longMonth(goal.month)}.`}</p>
+        <p class="detail-note" id="gdp-detail-note" hidden>
+          {goal &&
+            `Note: The horizontal line is the median longer-run projection of FOMC participants, ${longMonth(goal.month)}.`}
+        </p>
         <p class="detail-source" id="gdp-detail-source"></p>
       </aside>
     </div>
     <div class="below">
       <div class="fine">
-        <p class="howto" data-view="contributions"><b>Note:</b> Seasonally adjusted. Contributions may not sum exactly to real GDP growth because of rounding. Net exports are exports less imports, which are subtracted because they are not produced in the United States.</p>
-        <p class="howto" data-view="one" hidden><b>Note:</b> Seasonally adjusted. Contributions may not sum exactly to real GDP growth because of rounding. An increase in imports subtracts from growth, since imports are not produced in the United States.</p>
-        <p class="howto" data-view="quarters" hidden><b>Note:</b> Seasonally adjusted. Colors compare each value with the component’s own history since 2000.</p>
-        <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, National Income and Product Accounts; Federal Reserve Board, Summary of Economic Projections.</p>
-        <p class="csv"><a href={`${base}data/gdp.csv`} download>All data (CSV)</a></p>
-        <Method><p>Contributions are published by BEA with two decimals (Table {all.tables.T10102}) and real GDP growth with one (Table {all.tables.T10101}), so the components sum to the total within rounding. Private domestic demand, or final sales to private domestic purchasers, is consumer spending plus private fixed investment. Trade and inventories are net exports plus the change in private inventories. The growth of each component is calculated from BEA’s quantity indexes (Table {all.tables.T10103}), and that of real GDP from chained dollars. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></Method>
+        <p class="howto" data-view="contributions">
+          <b>Note:</b> Seasonally adjusted. Contributions may not sum exactly to real GDP growth because of
+          rounding. Net exports are exports less imports, which are subtracted because they are not produced
+          in the United States.
+        </p>
+        <p class="howto" data-view="one" hidden>
+          <b>Note:</b> Seasonally adjusted. Contributions may not sum exactly to real GDP growth because of
+          rounding. An increase in imports subtracts from growth, since imports are not produced in the United
+          States.
+        </p>
+        <p class="howto" data-view="quarters" hidden>
+          <b>Note:</b> Seasonally adjusted. Colors compare each value with the component’s own history since
+          2000.
+        </p>
+        <p class="source">
+          <b>Source:</b> U.S. Bureau of Economic Analysis, National Income and Product Accounts; Federal
+          Reserve Board, Summary of Economic Projections.
+        </p>
+        <p class="csv">
+          <a href={`${base}data/gdp.csv`} download>
+            All data (CSV)
+          </a>
+        </p>
+        <Method>
+          <p>
+            Contributions are published by BEA with two decimals (Table {all.tables.T10102}) and real GDP
+            growth with one (Table {all.tables.T10101}), so the components sum to the total within rounding.
+            Private domestic demand, or final sales to private domestic purchasers, is consumer spending plus
+            private fixed investment. Trade and inventories are net exports plus the change in private
+            inventories. The growth of each component is calculated from BEA’s quantity indexes (Table{" "}
+            {all.tables.T10103}), and that of real GDP from chained dollars. More in{" "}
+            <a href={`${base}methods/#real-activity`}>Methods</a>.
+          </p>
+        </Method>
       </div>
     </div>
-    <script type="application/json" id="gdp-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+    <script
+      type="application/json"
+      id="gdp-data"
+      set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")}
+    />
     <script>
       import "../../../lib/gdp.js";
     </script>

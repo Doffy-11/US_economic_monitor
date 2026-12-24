@@ -8,7 +8,16 @@ import { DEFAULT_RANGE, dateControl, dates, span as spanOf, valid, within } from
 import { drawSeries } from "./series-panel.js";
 import { register } from "./csv.js";
 import { onWidth } from "./svg.js";
-import { fitBox, fitMonths, placePanel, refitPanel, showFailed, showLoading, watchBox, wide } from "./table-ui.js";
+import {
+  fitBox,
+  fitMonths,
+  placePanel,
+  refitPanel,
+  showFailed,
+  showLoading,
+  watchBox,
+  wide,
+} from "./table-ui.js";
 import { show } from "./time-figure.js";
 import { toolbar } from "./toolbar.js";
 import * as url from "./url.js";
@@ -16,12 +25,15 @@ import * as view from "./gdp-view.js";
 
 const data = JSON.parse(document.getElementById("gdp-data").textContent);
 const byId = (id) => document.getElementById(id);
-const state = Object.fromEntries(Object.entries(view.SETTINGS).map(([k, s]) => [k, url.get(s.name, Object.keys(s.options), s.fallback)]));
+const state = Object.fromEntries(
+  Object.entries(view.SETTINGS).map(([k, s]) => [k, url.get(s.name, Object.keys(s.options), s.fallback)]),
+);
 const isQuarter = (v) => data.quarters.includes(v);
 const LAST = data.quarters.at(-1);
 state.quarter = url.get("gdp-quarter", isQuarter, LAST);
 state.to = url.get("gdp-to", isQuarter, LAST);
-state.row = Number(url.get("gdp-row", (v) => /^\d{1,2}$/.test(v ?? "") && data.lines.includes(Number(v)), "")) || null;
+state.row =
+  Number(url.get("gdp-row", (v) => /^\d{1,2}$/.test(v ?? "") && data.lines.includes(Number(v)), "")) || null;
 state.figure = url.get("gdp-figure", Object.keys(view.FIGURES), "q");
 state.range = url.get("gdp-dates", valid, DEFAULT_RANGE);
 let gdp = null; // every component by quarter, loaded when the table is first asked for
@@ -42,7 +54,8 @@ function draw(span) {
   byId("gdp-range").hidden = !parts;
   byId("gdp-parts").hidden = !parts;
   byId("gdp-components").hidden = parts;
-  for (const p of document.querySelectorAll("#gdp .howto")) p.hidden = p.dataset.view !== (parts ? "contributions" : state.view);
+  for (const p of document.querySelectorAll("#gdp .howto"))
+    p.hidden = p.dataset.view !== (parts ? "contributions" : state.view);
   sync(parts ? [`${quarterLabel(span.from)} to ${quarterLabel(span.to)}`] : []);
   if (parts) {
     byId("gdp-detail").hidden = true;
@@ -54,10 +67,25 @@ function drawParts(span) {
   const list = data.splits[state.split];
   const names = list.map((p) => p.name);
   show("gdp-chart", {
-    kind: "stack", quarterly: true, title: "Contributions to real GDP growth, q/q ann.", unit: "Percentage points; real GDP in percent", names, line: "Real GDP", lineUnit: "%", nameOf: (m) => quarterLabel(m),
-    write: (v, i) => (i === undefined ? `${rate(v, 1)}%` : `${signed(v, 2)} pp`), cell: (v) => signed(v, 2), lineCell: (v) => rate(v, 1),
-    rows: data.quarters.map((q, i) => ({ month: q, values: list.map((p) => p.values[i]), line: data.growth[i] })).filter((r) => within(span)(r.month)),
-    csv: { name: `gdp-contributions-${state.split}-${span.from}-to-${span.to}`, unit: "pp", source: data.source },
+    kind: "stack",
+    quarterly: true,
+    title: "Contributions to real GDP growth, q/q ann.",
+    unit: "Percentage points; real GDP in percent",
+    names,
+    line: "Real GDP",
+    lineUnit: "%",
+    nameOf: (m) => quarterLabel(m),
+    write: (v, i) => (i === undefined ? `${rate(v, 1)}%` : `${signed(v, 2)} pp`),
+    cell: (v) => signed(v, 2),
+    lineCell: (v) => rate(v, 1),
+    rows: data.quarters
+      .map((q, i) => ({ month: q, values: list.map((p) => p.values[i]), line: data.growth[i] }))
+      .filter((r) => within(span)(r.month)),
+    csv: {
+      name: `gdp-contributions-${state.split}-${span.from}-to-${span.to}`,
+      unit: "pp",
+      source: data.source,
+    },
   });
 }
 
@@ -66,7 +94,14 @@ function drawParts(span) {
 function load(then, holder) {
   if (gdp) return true;
   showLoading(holder, "the components");
-  getData("gdp.json").then((g) => { gdp = g; color = view.colors(g); then(); }, () => showFailed(holder, then, "the components"));
+  getData("gdp.json").then(
+    (g) => {
+      gdp = g;
+      color = view.colors(g);
+      then();
+    },
+    () => showFailed(holder, then, "the components"),
+  );
   return false;
 }
 
@@ -77,28 +112,77 @@ function drawTable() {
   const period = quarters ? view.period(gdp, state.to) : [state.quarter];
   const table = byId("gdp-table");
   table.classList.toggle("months", quarters);
-  byId("gdp-title").textContent = quarters ? `GDP by component, ${view.FIGURES[state.rate][0] === "C" ? "contribution to GDP growth" : view.FIGURES[state.rate]}` : `GDP by component, ${quarterLabel(state.quarter)}`;
-  byId("gdp-subtitle").textContent = quarters ? `${state.rate === "c" ? "Percentage points; real GDP in percent" : "Percent"}, ${quarterLabel(period[0])} to ${quarterLabel(period.at(-1))}.` : "Inflation-adjusted, percent; contributions in percentage points.";
+  byId("gdp-title").textContent = quarters
+    ? `GDP by component, ${view.FIGURES[state.rate][0] === "C" ? "contribution to GDP growth" : view.FIGURES[state.rate]}`
+    : `GDP by component, ${quarterLabel(state.quarter)}`;
+  byId("gdp-subtitle").textContent = quarters
+    ? `${state.rate === "c" ? "Percentage points; real GDP in percent" : "Percent"}, ${quarterLabel(period[0])} to ${quarterLabel(period.at(-1))}.`
+    : "Inflation-adjusted, percent; contributions in percentage points.";
   byId("gdp-legend").hidden = !(quarters && state.color === "on");
-  const heads = quarters ? period.map((q) => el("th", { scope: "col", class: "num month", text: quarterLabel(q).replace(" 20", " ") }))
-    : view.COLUMNS.map(([k, text, title]) => el("th", { scope: "col", class: `num${k === "before" || k === "y" ? " wide" : ""}`, title, text }));
-  table.tHead.replaceChildren(el("tr", {}, el("th", { scope: "col", class: "cat", text: "Component" }), ...heads));
+  const heads = quarters
+    ? period.map((q) =>
+        el("th", { scope: "col", class: "num month", text: quarterLabel(q).replace(" 20", " ") }),
+      )
+    : view.COLUMNS.map(([k, text, title]) =>
+        el("th", { scope: "col", class: `num${k === "before" || k === "y" ? " wide" : ""}`, title, text }),
+      );
+  table.tHead.replaceChildren(
+    el("tr", {}, el("th", { scope: "col", class: "cat", text: "Component" }), ...heads),
+  );
   const dash = (r, k) => el("span", { title: view.why(r, k), text: "–" });
   const rows = quarters ? gdp.rows : view.oneQuarter(gdp, gdp.quarters.indexOf(state.quarter));
-  table.tBodies[0].replaceChildren(...rows.map((r) => {
-    const pick = el("button", { type: "button", class: "pick", "aria-pressed": String(state.row === r.line) }, nameWithIcon(r.name));
-    pick.addEventListener("click", () => choose(r.line));
-    const cells = quarters ? period.map((q) => {
-      const v = r[state.rate][gdp.quarters.indexOf(q)];
-      return el("td", { class: `num month${state.color === "on" ? ` tone-${color(r, state.rate, v) || "none"}` : ""}` }, v === null ? dash(r, state.rate) : view.cell(r, state.rate, v));
-    }) : view.COLUMNS.map(([k]) => el("td", { class: `num${k === "before" || k === "y" ? " wide" : ""}` }, r[k] === null ? dash(r, k) : view.cell(r, k === "before" ? "c" : k, r[k])));
-    return el("tr", { "data-line": String(r.line), class: `${state.row === r.line ? "chosen " : ""}level-${Math.min(r.depth, 3)}` }, el("th", { scope: "row", class: "cat" }, el("div", { class: "cat-inner", style: `--level: ${r.depth}` }, pick)), ...cells);
-  }));
+  table.tBodies[0].replaceChildren(
+    ...rows.map((r) => {
+      const pick = el(
+        "button",
+        { type: "button", class: "pick", "aria-pressed": String(state.row === r.line) },
+        nameWithIcon(r.name),
+      );
+      pick.addEventListener("click", () => choose(r.line));
+      const cells = quarters
+        ? period.map((q) => {
+            const v = r[state.rate][gdp.quarters.indexOf(q)];
+            return el(
+              "td",
+              {
+                class: `num month${state.color === "on" ? ` tone-${color(r, state.rate, v) || "none"}` : ""}`,
+              },
+              v === null ? dash(r, state.rate) : view.cell(r, state.rate, v),
+            );
+          })
+        : view.COLUMNS.map(([k]) =>
+            el(
+              "td",
+              { class: `num${k === "before" || k === "y" ? " wide" : ""}` },
+              r[k] === null ? dash(r, k) : view.cell(r, k === "before" ? "c" : k, r[k]),
+            ),
+          );
+      return el(
+        "tr",
+        {
+          "data-line": String(r.line),
+          class: `${state.row === r.line ? "chosen " : ""}level-${Math.min(r.depth, 3)}`,
+        },
+        el(
+          "th",
+          { scope: "row", class: "cat" },
+          el("div", { class: "cat-inner", style: `--level: ${r.depth}` }, pick),
+        ),
+        ...cells,
+      );
+    }),
+  );
   fitMonths(table, quarters);
   fitBox(box);
   box.scrollLeft = quarters ? box.scrollWidth : 0;
   const none = quarters && state.rate === "c" ? [] : gdp.rows.filter((r) => r.signs);
-  byId("gdp-missing").textContent = none.length ? `Growth rates are not calculated for ${none.map((r) => r.name).join(" and ").replace("and Net", "and net").replace(/^[A-Z]/, (c) => c.toLowerCase())}, whose levels can be negative.` : "";
+  byId("gdp-missing").textContent = none.length
+    ? `Growth rates are not calculated for ${none
+        .map((r) => r.name)
+        .join(" and ")
+        .replace("and Net", "and net")
+        .replace(/^[A-Z]/, (c) => c.toLowerCase())}, whose levels can be negative.`
+    : "";
   byId("gdp-count").textContent = `${gdp.rows.length} rows.`;
   register("gdp-view", () => view.table(gdp, state, period));
   if (state.row) drawPanel();
@@ -130,11 +214,21 @@ function drawPanel() {
   const now = view.oneQuarter(gdp, gdp.quarters.indexOf(at)).find((x) => x.line === r.line);
   panel.hidden = false;
   byId("gdp-detail-title").textContent = r.long;
-  byId("gdp-detail-facts").replaceChildren(el("dt", { text: "Quarter" }), el("dd", { text: quarterLabel(at) }),
-    ...[["q", "q/q ann.", now.q], ["c", r.line === 1 ? "Growth, as published by BEA" : "Contribution", now.c], ["c", r.line === 1 ? "Previous quarter" : "Contribution, previous quarter", now.before], ["y", "y/y", now.y]]
-      .flatMap(([k, name, v]) => (r.signs && k !== "c" ? [] : [el("dt", { text: name }), el("dd", { text: view.text(r, k, v) })])));
+  byId("gdp-detail-facts").replaceChildren(
+    el("dt", { text: "Quarter" }),
+    el("dd", { text: quarterLabel(at) }),
+    ...[
+      ["q", "q/q ann.", now.q],
+      ["c", r.line === 1 ? "Growth, as published by BEA" : "Contribution", now.c],
+      ["c", r.line === 1 ? "Previous quarter" : "Contribution, previous quarter", now.before],
+      ["y", "y/y", now.y],
+    ].flatMap(([k, name, v]) =>
+      r.signs && k !== "c" ? [] : [el("dt", { text: name }), el("dd", { text: view.text(r, k, v) })],
+    ),
+  );
   const select = byId("gdp-detail-figure");
-  for (const o of select.options) o.hidden = o.disabled = (r.signs && o.value !== "c") || (r.line === 1 && o.value === "c");
+  for (const o of select.options)
+    o.hidden = o.disabled = (r.signs && o.value !== "c") || (r.line === 1 && o.value === "c");
   const k = r.line === 1 && figure === "c" ? "q" : figure;
   select.value = k;
   url.set("gdp-row", String(r.line), "");
@@ -147,17 +241,42 @@ function drawPanel() {
   const goal = r.line === 1 && k === "y" ? data.goal : null;
   byId("gdp-detail-note").hidden = !goal;
   byId("gdp-detail-source").textContent = view.source(gdp, r);
-  drawSeries(byId("gdp-detail-chart"), byId("gdp-detail-key"), { title: `${r.long}: ${view.FIGURES[k]}`, label: view.FIGURES[k], kind: "line", unit: k === "c" ? " pp" : "%", write: (v) => view.cell(r, k, v), when: quarterLabel,
-    reference: goal?.value ?? null, referenceLabel: goal ? `${rate(goal.value)}%` : "", from: shown.from, points: points.filter((p) => within(shown)(p.month)), compare: null });
+  drawSeries(byId("gdp-detail-chart"), byId("gdp-detail-key"), {
+    title: `${r.long}: ${view.FIGURES[k]}`,
+    label: view.FIGURES[k],
+    kind: "line",
+    unit: k === "c" ? " pp" : "%",
+    write: (v) => view.cell(r, k, v),
+    when: quarterLabel,
+    reference: goal?.value ?? null,
+    referenceLabel: goal ? `${rate(goal.value)}%` : "",
+    from: shown.from,
+    points: points.filter((p) => within(shown)(p.month)),
+    compare: null,
+  });
 }
-const showDates = dateControl("gdp-panel-dates", () => bounds, (value) => { state.range = value; drawPanel(); });
-byId("gdp-detail-figure").addEventListener("change", (e) => { state.figure = e.target.value; drawPanel(); });
+const showDates = dateControl(
+  "gdp-panel-dates",
+  () => bounds,
+  (value) => {
+    state.range = value;
+    drawPanel();
+  },
+);
+byId("gdp-detail-figure").addEventListener("change", (e) => {
+  state.figure = e.target.value;
+  drawPanel();
+});
 
 const sync = toolbar("gdp-settings", state, () => {
   if (state.row && state.show === "components") placePanel(panel, state.view === "quarters", false);
   redraw();
 });
-const redraw = dates("gdp-range", "gdp-range", draw, () => ({ first: data.quarters[0], last: LAST, quarterly: true }));
+const redraw = dates("gdp-range", "gdp-range", draw, () => ({
+  first: data.quarters[0],
+  last: LAST,
+  quarterly: true,
+}));
 if (state.row && state.show === "components") placePanel(panel, state.view === "quarters");
 redraw();
 onWidth(byId("gdp-chart"), () => (state.show === "contributions" ? redraw() : null));

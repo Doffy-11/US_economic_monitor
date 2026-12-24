@@ -7,7 +7,11 @@ import * as format from "./labor-format.js";
 
 const INFLATION = {
   id: "inflation",
-  files: { history: "pce-alternatives-history.json", csv: "data/pce-alternatives.csv", name: "inflation-measures" },
+  files: {
+    history: "pce-alternatives-history.json",
+    csv: "data/pce-alternatives.csv",
+    name: "inflation-measures",
+  },
   // table columns, left to right, with the months each one looks back; the panel chooses among the same
   rates: { mm: "m/m", "3m": "3m ann.", "6m": "6m ann.", yy: "y/y" },
   back: { mm: 1, "3m": 3, "6m": 6, yy: 12 },
@@ -23,17 +27,33 @@ const INFLATION = {
   family: "pce", // the release of a row that names none
   anchor: ["pce", "cpi"], // By month ends at the latest month of these groups' own rows
   // the index of a row, beside its name where the group headings are gone or far: two rows are "Energy"
-  tags: { pce: "PCE", cpi: "CPI", ppi: "PPI", imports: "Import prices", gdp: "GDP prices", expectations: "Inflation expectations" },
+  tags: {
+    pce: "PCE",
+    cpi: "CPI",
+    ppi: "PPI",
+    imports: "Import prices",
+    gdp: "GDP prices",
+    expectations: "Inflation expectations",
+  },
   levels: { expectations: "expectation" }, // groups whose rows are levels, whatever their unit
   // a sort by a rate leaves out what is not one: [one, more than one]
   rateName: ["an inflation rate", "inflation rates"],
-  kinds: { share: ["share", "shares"], index: ["index", "indexes"], pp: ["contribution in percentage points", "contributions in percentage points"], expectation: ["expectation", "expectations"] },
+  kinds: {
+    share: ["share", "shares"],
+    index: ["index", "indexes"],
+    pp: ["contribution in percentage points", "contributions in percentage points"],
+    expectation: ["expectation", "expectations"],
+  },
   shareOf: "spending or categories",
   title: "Inflation measures",
   average: true, // the average of two reference years as an extra column
   // an address written before December 2026 named what was closed; without a name, PCE and CPI were
   // open except for their breadth shares, and on wide screens the panel showed PCE
-  old: { shut: "expectations.gdp.imports.ppi", closed: "cpi_all_breadth.cpi_breadth.pce_all_breadth.pce_breadth", row: "pce" },
+  old: {
+    shut: "expectations.gdp.imports.ppi",
+    closed: "cpi_all_breadth.cpi_breadth.pce_all_breadth.pce_breadth",
+    row: "pce",
+  },
 };
 
 /** Labor market. Its rows have different units, so each group has its own column headings, and what a
@@ -43,12 +63,20 @@ const LABOR = {
   files: { history: "labor-history.json", csv: "data/labor-measures.csv", name: "labor-market-measures" },
   rates: { lv: "Level", d1: "1 month", d3: "3 months", d6: "6 months", d12: "12 months" }, // never shown: each row names its own
   back: { lv: 0, d1: 1, d3: 3, d6: 6, d12: 12 },
-  monthRates: { main: "Jobs added, rates, y/y", one: "Change in 1 month or quarter", year: "Change in 12 months" },
+  monthRates: {
+    main: "Jobs added, rates, y/y",
+    one: "Change in 1 month or quarter",
+    year: "Change in 12 months",
+  },
   rate: "main",
   phones: 2, // the position, among the four columns, of the one phones leave out
   colors: { kind: "history", since: "2000-01", years: 10 },
   reference: false,
-  compare: { id: "unemployment_unemployment_rate_u_3", label: "Unemployment rate", when: (r) => r.unit === "percent" },
+  compare: {
+    id: "unemployment_unemployment_rate_u_3",
+    label: "Unemployment rate",
+    when: (r) => r.unit === "percent",
+  },
   family: "jobs",
   anchor: ["jobs", "unemployment"],
   tags: {},
@@ -64,7 +92,11 @@ const LABOR = {
 const ACTIVITY = {
   ...LABOR,
   id: "activity",
-  files: { history: "activity-history.json", csv: "data/activity-measures.csv", name: "real-activity-measures" },
+  files: {
+    history: "activity-history.json",
+    csv: "data/activity-measures.csv",
+    name: "real-activity-measures",
+  },
   monthRates: { main: "y/y, rates, counts and estimates", one: "m/m or q/q ann." },
   compare: { id: "none", label: "Nothing", when: () => false },
   family: "pce",

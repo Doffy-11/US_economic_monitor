@@ -17,7 +17,11 @@ BLS = {
         "unregistered": {"queries_per_day": 25, "series_per_query": 25, "years_per_query": 10},
     },
 }
-BEA = {"url": "https://bea.test", "pause_above_mb": 55, "tables": [{"table": "T1", "dataset": "NIPA", "history_start": 2025}]}
+BEA = {
+    "url": "https://bea.test",
+    "pause_above_mb": 55,
+    "tables": [{"table": "T1", "dataset": "NIPA", "history_start": 2025}],
+}
 
 
 class Server:
@@ -55,7 +59,12 @@ def bls_reply(url, kwargs):
 
 def bea_payload(key=KEY):
     row = {"SeriesCode": "DPCERG", "TimePeriod": "2026M10", "DataValue": "1,234.5"}
-    return {"BEAAPI": {"Request": {"UserID": key}, "Results": {"Data": [row, {**row, "TimePeriod": "2026M09", "DataValue": "---"}]}}}
+    return {
+        "BEAAPI": {
+            "Request": {"UserID": key},
+            "Results": {"Data": [row, {**row, "TimePeriod": "2026M09", "DataValue": "---"}]},
+        }
+    }
 
 
 # --- raw store
@@ -143,8 +152,16 @@ def test_bls_daily_limit():
     "payload",
     [
         {"status": "REQUEST_NOT_PROCESSED", "message": ["daily threshold reached"], "Results": {}},
-        {"status": "REQUEST_SUCCEEDED", "message": ["Series does not exist"], "Results": {"series": [{"seriesID": "S1", "data": []}]}},
-        {"status": "REQUEST_SUCCEEDED", "message": ["Year range has been reduced"], "Results": {"series": [{"seriesID": "S1", "data": [bls_row()]}]}},
+        {
+            "status": "REQUEST_SUCCEEDED",
+            "message": ["Series does not exist"],
+            "Results": {"series": [{"seriesID": "S1", "data": []}]},
+        },
+        {
+            "status": "REQUEST_SUCCEEDED",
+            "message": ["Year range has been reduced"],
+            "Results": {"series": [{"seriesID": "S1", "data": [bls_row()]}]},
+        },
     ],
 )
 def test_bls_bad_responses_are_rejected_and_not_saved(monkeypatch, tmp_path, payload):
@@ -157,9 +174,12 @@ def test_bls_bad_responses_are_rejected_and_not_saved(monkeypatch, tmp_path, pay
 def test_bls_parse():
     rows = [
         bls_row("-", footnotes=[{"code": "X", "text": "Data unavailable"}]),
-        {**bls_row("101.5"), "period": "M10",
-         "calculations": {"pct_changes": {"1": "0.3", "12": "-"}},
-         "aspects": [{"name": "Relative Importance", "value": "35.6"}]},
+        {
+            **bls_row("101.5"),
+            "period": "M10",
+            "calculations": {"pct_changes": {"1": "0.3", "12": "-"}},
+            "aspects": [{"name": "Relative Importance", "value": "35.6"}],
+        },
         {**bls_row(), "period": "M13"},
     ]
     out = bls.parse({"Results": {"series": [{"seriesID": "S1", "data": rows}]}})["S1"]
@@ -234,3 +254,9 @@ def test_bea_needs_a_key(tmp_path):
 
 def test_bea_parse():
     assert bea.parse(bea_payload()) == {"DPCERG": {"2026-10": 1234.5, "2026-09": None}}
+
+
+def test_an_error_page_is_told_in_words():
+    page = b'<!DOCTYPE HTML PUBLIC "-//W3C//DTD">\n<HTML><HEAD><TITLE>Service Unavailable</TITLE>\n<META HTTP'
+    assert common.in_words(page) == "Service Unavailable"
+    assert common.in_words(b'{"error": "a < b"}').startswith('{"error": "a')

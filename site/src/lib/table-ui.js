@@ -15,7 +15,10 @@ export function fitBox(scroller) {
   if (wide) {
     scroller.tabIndex = 0;
     scroller.setAttribute("role", "region");
-    const caption = scroller.querySelector("caption")?.textContent || scroller.closest("figure, section")?.querySelector("h1, h2")?.textContent || "Table";
+    const caption =
+      scroller.querySelector("caption")?.textContent ||
+      scroller.closest("figure, section")?.querySelector("h1, h2")?.textContent ||
+      "Table";
     scroller.setAttribute("aria-label", `${caption.trim()}: scrolls sideways`);
   } else {
     scroller.removeAttribute("tabindex");
@@ -33,9 +36,15 @@ export function fitBox(scroller) {
 function edges(scroller) {
   const wide = scroller.classList.contains("boxed");
   const cat = scroller.querySelector("thead th.cat");
-  scroller.classList.toggle("sticky-col", Boolean(cat) && getComputedStyle(cat).position === "sticky" && getComputedStyle(cat).left !== "auto");
+  scroller.classList.toggle(
+    "sticky-col",
+    Boolean(cat) && getComputedStyle(cat).position === "sticky" && getComputedStyle(cat).left !== "auto",
+  );
   scroller.classList.toggle("more-left", wide && scroller.scrollLeft > 1);
-  scroller.classList.toggle("more-right", wide && scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
+  scroller.classList.toggle(
+    "more-right",
+    wide && scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1,
+  );
 }
 
 /** Keep a box's state right as the window changes size. */
@@ -68,9 +77,16 @@ export function fitMonths(table, months) {
   }
   const cols = table.tHead.querySelectorAll("th.month").length;
   const step = table.tHead.querySelector("th.month")?.offsetWidth ?? 0;
-  if (step) { // phones hide the older months: the table then fits as it is
+  if (step) {
+    // phones hide the older months: the table then fits as it is
     const room = scroller.clientWidth;
-    const fit = Math.max(1, Math.min(cols, Math.floor((room - (table.id === "breakdown-table" ? NAME_MIN_NESTED : NAME_MIN)) / step)));
+    const fit = Math.max(
+      1,
+      Math.min(
+        cols,
+        Math.floor((room - (table.id === "breakdown-table" ? NAME_MIN_NESTED : NAME_MIN)) / step),
+      ),
+    );
     const name = room - fit * step;
     table.style.setProperty("--name", `${name}px`);
     scroller.style.scrollPaddingLeft = `${name}px`;
@@ -93,7 +109,8 @@ export function placePanel(panel, months, scroll = true) {
  * where that width puts it, and its chart is drawn again to fit. */
 export function refitPanel(panel, months, redraw) {
   if (panel.hidden) return;
-  if (panel.classList.contains("under") || panel.classList.contains("overlay")) placePanel(panel, months, false);
+  if (panel.classList.contains("under") || panel.classList.contains("overlay"))
+    placePanel(panel, months, false);
   redraw();
 }
 /** Call on each change of a setting: By month closes the panel, and leaving it brings it back. */
@@ -125,7 +142,11 @@ export function showFailed(holder, retry, what = "the data") {
   const p = document.createElement(holder.tagName === "P" ? "span" : "p");
   p.className = "state-failed";
   p.setAttribute("role", "alert");
-  const button = Object.assign(document.createElement("button"), { type: "button", className: "link", textContent: "Retry" });
+  const button = Object.assign(document.createElement("button"), {
+    type: "button",
+    className: "link",
+    textContent: "Retry",
+  });
   button.addEventListener("click", retry);
   p.append(`Could not load ${what}. Check the connection, then try again.`, button);
   holder.replaceChildren(p);
@@ -133,14 +154,16 @@ export function showFailed(holder, retry, what = "the data") {
 
 /** Fill a table body with rows of cells; the first cell is a row header. */
 export function fillRows(tbody, rows) {
-  tbody.replaceChildren(...rows.map((cells) => {
-    const tr = document.createElement("tr");
-    cells.forEach((cell, i) => {
-      const node = document.createElement(i ? "td" : "th");
-      if (!i) node.scope = "row";
-      node.textContent = cell;
-      tr.append(node);
-    });
-    return tr;
-  }));
+  tbody.replaceChildren(
+    ...rows.map((cells) => {
+      const tr = document.createElement("tr");
+      cells.forEach((cell, i) => {
+        const node = document.createElement(i ? "td" : "th");
+        if (!i) node.scope = "row";
+        node.textContent = cell;
+        tr.append(node);
+      });
+      return tr;
+    }),
+  );
 }

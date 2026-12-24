@@ -28,102 +28,332 @@ const key = own && toneKey(COMPARE.labor, null, "d1");
 const allMonths = payload.all_months;
 const monthOptions = [...allMonths].reverse().map((m) => [m, month(m)]);
 const s = Object.fromEntries(Object.entries(settings).map(([k, v]) => [k, v.fallback]));
-Object.assign(s, { from: ix.root, month: payload.as_of, pto: payload.as_of, pfrom: view.monthRange(allMonths, null, payload.as_of)[0], vto: payload.as_of, vfrom: view.changeDates({ vto: payload.as_of, versus: "12" }).from });
+Object.assign(s, {
+  from: ix.root,
+  month: payload.as_of,
+  pto: payload.as_of,
+  pfrom: view.monthRange(allMonths, null, payload.as_of)[0],
+  vto: payload.as_of,
+  vfrom: view.changeDates({ vto: payload.as_of, versus: "12" }).from,
+});
 const idx = view.index(payload.rows);
 const opts = (o) => Object.entries(o);
 const starts = ix.starts.map((id) => [id, view.startName(idx, id)]);
 import Method from "./Method.astro";
 ---
+
 <div id="breakdown">
   <div class="breakdown-layout">
     <div class="chart-panel breakdown-panel">
-      <Toolbar id="breakdown-settings" selected={s} more={true} view={{ ...VIEWS[index], on }} controls={[
-        { key: "view", label: "View", options: opts((own ?? view).VIEWS), kind: "toggle" },
-        { label: "Search", search: "breakdown-search", placeholder: own ? "Find an industry" : "Find a category" },
-        { key: "rate", label: own ? "Figure" : "Rate", options: opts((own ?? view).RATES) },
-        { key: "month", label: "Month", options: monthOptions, kind: "select" },
-        { key: "versus", label: "Compare with", options: Object.entries(view.WITH).sort(([a], [b]) => (Number(a) || 99) - (Number(b) || 99)), kind: "select" },
-        { key: "vfrom", label: "From", options: monthOptions, kind: "select" },
-        { key: "vto", label: "To", options: monthOptions, kind: "select" },
-        { key: "pfrom", label: "From", options: monthOptions, kind: "select" },
-        { key: "pto", label: "To", options: monthOptions, kind: "select" },
-      ]}>
-        {!own && <div class="tool toggle" data-setting="bar" role="group" aria-label="Bar" slot="more">
-          {opts(view.BARS).map(([v, l]) => <button type="button" name="bar" value={v} aria-pressed={String(v === s.bar)}>{l}</button>)}
-        </div>}
-        <label class="tool" data-setting="from" slot="more"><span class="tool-name">Start from</span><select name="from">{starts.map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
+      <Toolbar
+        id="breakdown-settings"
+        selected={s}
+        more={true}
+        view={{ ...VIEWS[index], on }}
+        controls={[
+          { key: "view", label: "View", options: opts((own ?? view).VIEWS), kind: "toggle" },
+          {
+            label: "Search",
+            search: "breakdown-search",
+            placeholder: own ? "Find an industry" : "Find a category",
+          },
+          { key: "rate", label: own ? "Figure" : "Rate", options: opts((own ?? view).RATES) },
+          { key: "month", label: "Month", options: monthOptions, kind: "select" },
+          {
+            key: "versus",
+            label: "Compare with",
+            options: Object.entries(view.WITH).sort(([a], [b]) => (Number(a) || 99) - (Number(b) || 99)),
+            kind: "select",
+          },
+          { key: "vfrom", label: "From", options: monthOptions, kind: "select" },
+          { key: "vto", label: "To", options: monthOptions, kind: "select" },
+          { key: "pfrom", label: "From", options: monthOptions, kind: "select" },
+          { key: "pto", label: "To", options: monthOptions, kind: "select" },
+        ]}
+      >
+        {!own && (
+          <div class="tool toggle" data-setting="bar" role="group" aria-label="Bar" slot="more">
+            {opts(view.BARS).map(([v, l]) => (
+              <button type="button" name="bar" value={v} aria-pressed={String(v === s.bar)}>
+                {l}
+              </button>
+            ))}
+          </div>
+        )}
+        <label class="tool" data-setting="from" slot="more">
+          <span class="tool-name">Start from</span>
+          <select name="from">
+            {starts.map(([v, l]) => (
+              <option value={v}>{l}</option>
+            ))}
+          </select>
+        </label>
         <label class="tool" data-setting="order" slot="more">
           <span class="tool-name">Order</span>
-          <select name="order">{opts((own ?? view).ORDERS).map(([v, l]) => <option value={v}>{l}</option>)}</select>
+          <select name="order">
+            {opts((own ?? view).ORDERS).map(([v, l]) => (
+              <option value={v}>{l}</option>
+            ))}
+          </select>
         </label>
-        <label class="tool" data-setting="corder" slot="more"><span class="tool-name">Order</span><select name="corder">{opts(view.CHANGE_ORDERS).map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
+        <label class="tool" data-setting="corder" slot="more">
+          <span class="tool-name">Order</span>
+          <select name="corder">
+            {opts(view.CHANGE_ORDERS).map(([v, l]) => (
+              <option value={v}>{l}</option>
+            ))}
+          </select>
+        </label>
         <div class="tool toggle" data-setting="layout" role="group" aria-label="List" slot="more">
-          <button type="button" name="layout" value="nested" aria-pressed="true">Nested</button>
-          <button type="button" name="layout" value="ranked" aria-pressed="false">Ranked</button>
+          <button type="button" name="layout" value="nested" aria-pressed="true">
+            Nested
+          </button>
+          <button type="button" name="layout" value="ranked" aria-pressed="false">
+            Ranked
+          </button>
         </div>
         <div class="tool" slot="more">
-          <button type="button" class="secondary" id="breakdown-open-all">Open all</button>
-          <button type="button" class="secondary" id="breakdown-close-all">Close all</button>
+          <button type="button" class="secondary" id="breakdown-open-all">
+            Open all
+          </button>
+          <button type="button" class="secondary" id="breakdown-close-all">
+            Close all
+          </button>
         </div>
       </Toolbar>
 
       <p class="finder-note" id="breakdown-said" role="status"></p>
       <figure class="main-figure">
         <h2 id="breakdown-title">{own ? own.title(view.startName(idx, s.from), s) : view.title(idx, s)}</h2>
-        <p class="subtitle"><span id="breakdown-subtitle">{own ? own.subtitle(s) : <>Percent; contributions in percentage points of {ix.label}. {month(file.as_of)}.</>}</span></p>
+        <p class="subtitle">
+          <span id="breakdown-subtitle">
+            {own ? (
+              own.subtitle(s)
+            ) : (
+              <>
+                Percent; contributions in percentage points of {ix.label}. {month(file.as_of)}.
+              </>
+            )}
+          </span>
+        </p>
         <p class="change-line" id="breakdown-summary" aria-live="polite" hidden></p>
-        {own ? <p class="legend" id="breakdown-legend" hidden>{[...key.shades, ...key.low].map((k) => <><span class="legend-item"><span class={`swatch tone-${k.tone}`}></span> {k.text}</span>{" "}</>)}<span class="legend-item"><span class="swatch tone-none"></span> {key.none}</span><span class="legend-note">{key.note}</span></p> :
-        <p class="legend" id="breakdown-legend" hidden><span id="breakdown-shades">{view.shades(file, s.rate).map((x) => <><span class="legend-item"><span class={`swatch tone-${x.tone}`}></span> {x.text}</span> </>)}</span><span class="legend-item"><span class="swatch tone-falling"></span> <span id="legend-falling">{view.legend(file, s.rate).falling}</span></span> <span class="legend-item"><span class="swatch tone-none"></span> <span id="legend-between">{view.legend(file, s.rate).between}</span></span><span id="legend-above" hidden></span></p>}
+        {own ? (
+          <p class="legend" id="breakdown-legend" hidden>
+            {[...key.shades, ...key.low].map((k) => (
+              <>
+                <span class="legend-item">
+                  <span class={`swatch tone-${k.tone}`}></span> {k.text}
+                </span>{" "}
+              </>
+            ))}
+            <span class="legend-item">
+              <span class="swatch tone-none"></span> {key.none}
+            </span>
+            <span class="legend-note">{key.note}</span>
+          </p>
+        ) : (
+          <p class="legend" id="breakdown-legend" hidden>
+            <span id="breakdown-shades">
+              {view.shades(file, s.rate).map((x) => (
+                <>
+                  <span class="legend-item">
+                    <span class={`swatch tone-${x.tone}`}></span> {x.text}
+                  </span>{" "}
+                </>
+              ))}
+            </span>
+            <span class="legend-item">
+              <span class="swatch tone-falling"></span>{" "}
+              <span id="legend-falling">{view.legend(file, s.rate).falling}</span>
+            </span>{" "}
+            <span class="legend-item">
+              <span class="swatch tone-none"></span>{" "}
+              <span id="legend-between">{view.legend(file, s.rate).between}</span>
+            </span>
+            <span id="legend-above" hidden></span>
+          </p>
+        )}
         <div class="scroll breakdown-scroll">
           <table class={own ? "breakdown-table jobs" : "breakdown-table"} id="breakdown-table">
             <thead></thead>
-            <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
+            <tbody>
+              <tr>
+                <td>
+                  <noscript>The table needs JavaScript. Every number is in the CSV file.</noscript>
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
-        <p class="table-count"><span id="breakdown-count"></span> <span class="actions"><button type="button" class="link" id="breakdown-copy">Copy link</button> · <button type="button" class="link" data-csv-view="breakdown-view">Download this view (CSV)</button></span></p>
-        {other && <p class="table-note"><a id="breakdown-other" href={`${base}${pathOf(other)}?${other}-show=categories`}>The same view for {view.INDEXES[other].label}</a></p>}
-        <p class="table-note" id="breakdown-change-note" hidden><slot name="change-note" /></p>
+        <p class="table-count">
+          <span id="breakdown-count"></span>{" "}
+          <span class="actions">
+            <button type="button" class="link" id="breakdown-copy">
+              Copy link
+            </button>{" "}
+            ·{" "}
+            <button type="button" class="link" data-csv-view="breakdown-view">
+              Download this view (CSV)
+            </button>
+          </span>
+        </p>
+        {other && (
+          <p class="table-note">
+            <a id="breakdown-other" href={`${base}${pathOf(other)}?${other}-show=categories`}>
+              The same view for {view.INDEXES[other].label}
+            </a>
+          </p>
+        )}
+        <p class="table-note" id="breakdown-change-note" hidden>
+          <slot name="change-note" />
+        </p>
         <div class="table-note" id="breakdown-dashes" hidden></div>
-        <p class="table-note" id="breakdown-month-note" hidden><slot name="month-note">Orange marks rates above {file.goal}%. The Federal Reserve’s {file.goal}% goal applies to headline PCE inflation, not to individual categories.</slot></p>
+        <p class="table-note" id="breakdown-month-note" hidden>
+          <slot name="month-note">
+            Orange marks rates above {file.goal}%. The Federal Reserve’s {file.goal}% goal applies to headline
+            PCE inflation, not to individual categories.
+          </slot>
+        </p>
       </figure>
     </div>
 
     <aside class="detail" id="breakdown-detail" aria-labelledby="detail-title" hidden>
       <div class="detail-head">
         <h2 id="detail-title"></h2>
-        <p class="origin"><a id="detail-origin" href={`${base}methods/#data-sources`}>{`Published by the U.S. Bureau of ${index === "pce" ? "Economic Analysis" : "Labor Statistics"}`}</a></p>
-        <button type="button" class="detail-close" id="detail-close" aria-label={own ? "Close the industry panel" : "Close the category panel"}>Close</button>
+        <p class="origin">
+          <a
+            id="detail-origin"
+            href={`${base}methods/#data-sources`}
+          >{`Published by the U.S. Bureau of ${index === "pce" ? "Economic Analysis" : "Labor Statistics"}`}</a>
+        </p>
+        <button
+          type="button"
+          class="detail-close"
+          id="detail-close"
+          aria-label={own ? "Close the industry panel" : "Close the category panel"}
+        >
+          Close
+        </button>
       </div>
       <p class="detail-trail" id="detail-trail"></p>
       <p class="detail-trail" id="detail-bea" hidden></p>
       <dl class="detail-facts" id="detail-facts"></dl>
       <div class="detail-controls">
-        {own && <label class="tool"><span class="tool-name">Figure</span><select id="detail-figure">{opts(own.FIGURES).map(([v, l]) => <option value={v}>{l}</option>)}</select></label>}
-        <label class="tool"><span class="tool-name">Compare with</span><select id="detail-compare">{Object.entries((own ?? view).COMPARES).map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
+        {own && (
+          <label class="tool">
+            <span class="tool-name">Figure</span>
+            <select id="detail-figure">
+              {opts(own.FIGURES).map(([v, l]) => (
+                <option value={v}>{l}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label class="tool">
+          <span class="tool-name">Compare with</span>
+          <select id="detail-compare">
+            {Object.entries((own ?? view).COMPARES).map(([v, l]) => (
+              <option value={v}>{l}</option>
+            ))}
+          </select>
+        </label>
       </div>
       <Dates id="detail-dates" folded />
       <div class="plot" id="detail-chart"></div>
       <p class="detail-key" id="detail-key"></p>
-      {!own && <p class="detail-note">Note: The horizontal line marks {file.goal}%, the Federal Reserve’s goal for headline PCE inflation, not for individual categories.</p>}
+      {!own && (
+        <p class="detail-note">
+          Note: The horizontal line marks {file.goal}%, the Federal Reserve’s goal for headline PCE inflation,
+          not for individual categories.
+        </p>
+      )}
       <div id="detail-parts-block" hidden>
-        <h3 class="detail-sub" id="detail-parts-title">Largest components</h3>
+        <h3 class="detail-sub" id="detail-parts-title">
+          Largest components
+        </h3>
         <ol class="detail-parts" id="detail-parts"></ol>
       </div>
-      <p class="detail-add"><a class="secondary" id="detail-add" href={`${base}chart-builder/`}>Add to chart</a></p>
+      <p class="detail-add">
+        <a class="secondary" id="detail-add" href={`${base}chart-builder/`}>
+          Add to chart
+        </a>
+      </p>
       <p class="detail-source" id="detail-source"></p>
     </aside>
   </div>
 
-  <div class="below"><slot name="below">
-    <div class="fine">
-      {index === "pce" ? <p class="howto" data-view="bars"><b>Note:</b> Contributions are in percentage points and may not sum exactly to the total because the PCE index is chain-weighted.</p>
-      : <p class="howto" data-view="bars"><b>Note:</b> Contributions are in percentage points. BLS publishes no weights for the most detailed categories, so only their rates are shown.</p>}
-      <p class="howto" data-view="months" hidden><b>Note:</b> {index === "cpi" ? "Data for October 2025 are not available because of the federal government shutdown." : "Monthly and annualized rates are seasonally adjusted."}</p>
-      <p class="howto" data-view="change" hidden><b>Note:</b> The change is the later contribution less the earlier one, in percentage points, calculated before rounding. A contribution can change with the category’s inflation rate or with its weight.</p>
-      {index === "pce" ? <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and {file.tables.spending}; author’s calculations.</p>
-      : <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers, indexes and relative importance; author’s calculations.</p>}
-      <p class="csv"><a href={`${base}data/${index}-breakdown.csv`} download>All data (CSV)</a></p>
-      <Method>{index === "pce" ? <p>Rates are calculated from each category’s BEA price index, and m/m and y/y changes are not annualized. For m/m changes, the {file.goal}% reference is the monthly pace that compounds to {file.goal}% over a year. A category’s contribution is its share of PCE spending at the start of the period times its rate of inflation. Lines that BEA labels “Less:” enter with a negative share. For core services excluding housing, the rate is published by BEA (Table 2.8.4, PCE services excluding energy and housing), while the contribution is the author’s calculation from core services less housing, so the share times the rate differs slightly from the contribution. BEA’s totals are chained indexes, and the contributions of the components do not reproduce them exactly. The difference is small for the main groups but larger for a few small categories with very large price swings, such as fuel oil and spending in the United States by nonresidents.</p> : <p>The table covers {cpiRows} items in BLS’s own structure. The m/m, 3m ann. and 6m ann. rates use the seasonally adjusted index where BLS publishes one, and y/y rates use the unadjusted index. The weight is BLS’s relative importance at the start of the period. A contribution is the sum over the months of the price change times that month’s weight, so a period that crosses January uses both the old and the new weights, and the weight times the rate is close to the contribution but not equal to it. The change over a month that BLS did not publish is included with that of the following month. One-month contributions of the current year and all 12-month contributions are checked against the effects BLS publishes, and those that differ are not shown. Where BLS does not publish an item, the components can sum to less than the total. More in <a href={`${base}methods/#inflation-by-category`}>Methods</a>.</p>}<p id="breakdown-gap"></p></Method>
-    </div>
-  </slot></div>
+  <div class="below">
+    <slot name="below">
+      <div class="fine">
+        {index === "pce" ? (
+          <p class="howto" data-view="bars">
+            <b>Note:</b> Contributions are in percentage points and may not sum exactly to the total because
+            the PCE index is chain-weighted.
+          </p>
+        ) : (
+          <p class="howto" data-view="bars">
+            <b>Note:</b> Contributions are in percentage points. BLS publishes no weights for the most
+            detailed categories, so only their rates are shown.
+          </p>
+        )}
+        <p class="howto" data-view="months" hidden>
+          <b>Note:</b>{" "}
+          {index === "cpi"
+            ? "Data for October 2025 are not available because of the federal government shutdown."
+            : "Monthly and annualized rates are seasonally adjusted."}
+        </p>
+        <p class="howto" data-view="change" hidden>
+          <b>Note:</b> The change is the later contribution less the earlier one, in percentage points,
+          calculated before rounding. A contribution can change with the category’s inflation rate or with its
+          weight.
+        </p>
+        {index === "pce" ? (
+          <p class="source">
+            <b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and{" "}
+            {file.tables.spending}; author’s calculations.
+          </p>
+        ) : (
+          <p class="source">
+            <b>Source:</b> U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers,
+            indexes and relative importance; author’s calculations.
+          </p>
+        )}
+        <p class="csv">
+          <a href={`${base}data/${index}-breakdown.csv`} download>
+            All data (CSV)
+          </a>
+        </p>
+        <Method>
+          {index === "pce" ? (
+            <p>
+              Rates are calculated from each category’s BEA price index, and m/m and y/y changes are not
+              annualized. For m/m changes, the {file.goal}% reference is the monthly pace that compounds to{" "}
+              {file.goal}% over a year. A category’s contribution is its share of PCE spending at the start of
+              the period times its rate of inflation. Lines that BEA labels “Less:” enter with a negative
+              share. For core services excluding housing, the rate is published by BEA (Table 2.8.4, PCE
+              services excluding energy and housing), while the contribution is the author’s calculation from
+              core services less housing, so the share times the rate differs slightly from the contribution.
+              BEA’s totals are chained indexes, and the contributions of the components do not reproduce them
+              exactly. The difference is small for the main groups but larger for a few small categories with
+              very large price swings, such as fuel oil and spending in the United States by nonresidents.
+            </p>
+          ) : (
+            <p>
+              The table covers {cpiRows} items in BLS’s own structure. The m/m, 3m ann. and 6m ann. rates use
+              the seasonally adjusted index where BLS publishes one, and y/y rates use the unadjusted index.
+              The weight is BLS’s relative importance at the start of the period. A contribution is the sum
+              over the months of the price change times that month’s weight, so a period that crosses January
+              uses both the old and the new weights, and the weight times the rate is close to the
+              contribution but not equal to it. The change over a month that BLS did not publish is included
+              with that of the following month. One-month contributions of the current year and all 12-month
+              contributions are checked against the effects BLS publishes, and those that differ are not
+              shown. Where BLS does not publish an item, the components can sum to less than the total. More
+              in <a href={`${base}methods/#inflation-by-category`}>Methods</a>.
+            </p>
+          )}
+          <p id="breakdown-gap"></p>
+        </Method>
+      </div>
+    </slot>
+  </div>
 </div>

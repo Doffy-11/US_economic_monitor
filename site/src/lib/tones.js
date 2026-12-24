@@ -2,7 +2,8 @@
 import { cutsFor, legend, tone } from "./breakdown-view.js";
 import { rate } from "./format.js";
 
-const at = (sorted, p) => { // linear between the two nearest values
+const at = (sorted, p) => {
+  // linear between the two nearest values
   const i = (sorted.length - 1) * p;
   const [a, b] = [sorted[Math.floor(i)], sorted[Math.ceil(i)]];
   return a + (b - a) * (i - Math.floor(i));
@@ -11,7 +12,9 @@ const at = (sorted, p) => { // linear between the two nearest values
 /** The four cut points of a series at one rate: the tenth, 25th, 75th and 90th percentiles of its
  * own values since `since` (or its first). Null when its history is shorter than `years`. */
 export function historyCuts(months, values, { since, years }) {
-  const own = months.map((m, i) => [m, values[i]]).filter(([m, v]) => m >= since && v !== null && v !== undefined);
+  const own = months
+    .map((m, i) => [m, values[i]])
+    .filter(([m, v]) => m >= since && v !== null && v !== undefined);
   if (!own.length) return null;
   const month = (m) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7));
   if (month(own.at(-1)[0]) - month(own[0][0]) + 1 < years * 12) return null;
@@ -30,10 +33,12 @@ export function historyTone(value, cuts) {
 
 /** (row, value) => the color of a cell at one rate. `history`: {months, rows: {id: {rate: []}}}. */
 export function colorer(settings, data, history, key) {
-  if (settings.colors.kind === "steps") return (row, value) => (row.unit === "rate" ? tone(value, cutsFor(data, key), key) : "");
+  if (settings.colors.kind === "steps")
+    return (row, value) => (row.unit === "rate" ? tone(value, cutsFor(data, key), key) : "");
   const cuts = new Map();
   const cutsOf = (row) => {
-    if (!cuts.has(row.id)) cuts.set(row.id, historyCuts(history.months, history.rows[row.id]?.[key] ?? [], settings.colors));
+    if (!cuts.has(row.id))
+      cuts.set(row.id, historyCuts(history.months, history.rows[row.id]?.[key] ?? [], settings.colors));
     return cuts.get(row.id);
   };
   const color = (row, value) => historyTone(value, cutsOf(row));
@@ -43,7 +48,22 @@ export function colorer(settings, data, history, key) {
 
 /** The key above the table: {shades: [{tone, text}], low, none}. */
 export function key(settings, data, rateKey) {
-  if (settings.colors.kind === "steps") return { shades: legend(data, rateKey).shades, low: [{ tone: "falling", text: "Prices falling" }], none: `No color: 0 to ${rate(data.goal, 0)}%, or not a rate in percent` };
-  return { shades: [{ tone: "above2", text: "Top tenth" }, { tone: "above", text: "Next 15 percent" }], low: [{ tone: "falling2", text: "Bottom tenth" }, { tone: "falling", text: "Next 15 percent" }],
-    none: "No color: the middle half", note: "Orange is high and blue is low relative to the series’ own history." };
+  if (settings.colors.kind === "steps")
+    return {
+      shades: legend(data, rateKey).shades,
+      low: [{ tone: "falling", text: "Prices falling" }],
+      none: `No color: 0 to ${rate(data.goal, 0)}%, or not a rate in percent`,
+    };
+  return {
+    shades: [
+      { tone: "above2", text: "Top tenth" },
+      { tone: "above", text: "Next 15 percent" },
+    ],
+    low: [
+      { tone: "falling2", text: "Bottom tenth" },
+      { tone: "falling", text: "Next 15 percent" },
+    ],
+    none: "No color: the middle half",
+    note: "Orange is high and blue is low relative to the series’ own history.",
+  };
 }

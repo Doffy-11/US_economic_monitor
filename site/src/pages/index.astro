@@ -20,15 +20,52 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const url = (id) => `${base}${pathOf(id)}`;
 const count = (file) => file.groups.reduce((n, g) => n + g.rows.length, 0);
 const tracked = [
-  { id: "inflation", compare: "alternatives", count: count(inflation().file), what: "PCE, CPI, producer and import prices, GDP prices and expected inflation" },
-  { id: "labor", compare: "labor_compare", count: count(labor().file), what: "Jobs, unemployment, participation, openings, hiring, flows, wages, labor costs and hours" },
-  { id: "activity", compare: "activity_compare", count: count(activity().file), what: "GDP and its nowcasts, consumer spending, retail sales, income, housing, business investment, orders, industrial production, productivity, government purchases and trade" },
+  {
+    id: "inflation",
+    compare: "alternatives",
+    count: count(inflation().file),
+    what: "PCE, CPI, producer and import prices, GDP prices and expected inflation",
+  },
+  {
+    id: "labor",
+    compare: "labor_compare",
+    count: count(labor().file),
+    what: "Jobs, unemployment, participation, openings, hiring, flows, wages, labor costs and hours",
+  },
+  {
+    id: "activity",
+    compare: "activity_compare",
+    count: count(activity().file),
+    what: "GDP and its nowcasts, consumer spending, retail sales, income, housing, business investment, orders, industrial production, productivity, government purchases and trade",
+  },
 ].map((t) => ({ ...t, ...MONITORS.find((m) => m.id === t.id) }));
 // one section a monitor, with the same columns
 const sections = [
-  { title: "Inflation", href: url("overview"), rows: latestRates(inflation().file, readJson("pce_alternatives_history.json"), readJson("release.json").unpublished) },
-  { title: "Labor market", href: url("labor"), rows: latest(labor(), HOME.map((id) => MAIN.find(([x]) => x === id))) },
-  { title: "Real activity", href: url("activity"), rows: latest(activity(), real.HOME.map((id) => real.MAIN.find(([x]) => x === id))) },
+  {
+    title: "Inflation",
+    href: url("overview"),
+    rows: latestRates(
+      inflation().file,
+      readJson("pce_alternatives_history.json"),
+      readJson("release.json").unpublished,
+    ),
+  },
+  {
+    title: "Labor market",
+    href: url("labor"),
+    rows: latest(
+      labor(),
+      HOME.map((id) => MAIN.find(([x]) => x === id)),
+    ),
+  },
+  {
+    title: "Real activity",
+    href: url("activity"),
+    rows: latest(
+      activity(),
+      real.HOME.map((id) => real.MAIN.find(([x]) => x === id)),
+    ),
+  },
 ];
 const tools = [
   [nameOf("builder"), url("builder"), "Up to eight series together, over any period"],
@@ -37,23 +74,53 @@ const tools = [
   [nameOf("methods"), url("methods"), "Definitions, sources and calculations"],
 ];
 ---
-<Page topic="home" description="US inflation, labor market and real activity data from the BLS, the BEA, the Federal Reserve and other publishers.">
+
+<Page
+  topic="home"
+  description="US inflation, labor market and real activity data from the BLS, the BEA, the Federal Reserve and other publishers."
+>
   <section id="home" class="topic-page">
     <h1>{SITE}</h1>
-    <p class="tagline">The US economy in data: inflation, the labor market and real activity. Figures come directly from their publishers, mainly the statistical agencies and the Federal Reserve, and are updated as new data are released.</p>
+    <p class="tagline">
+      The US economy in data: inflation, the labor market and real activity. Figures come directly from their
+      publishers, mainly the statistical agencies and the Federal Reserve, and are updated as new data are
+      released.
+    </p>
     <HomeCharts />
-    <div class="overview-latest"><h2 class="section-title">Latest figures</h2>
-    <LatestTable sections={sections} periods /></div>
-    <p class="table-note">Note: y/y is the change from a year earlier, m/m the change from the previous month, not annualized, and q/q ann. the change from the previous quarter at an annual rate. Each figure is for the latest month or quarter available. Core excludes food and energy.{missingNote(sections.flatMap((s) => s.rows))}</p>
+    <div class="overview-latest">
+      <h2 class="section-title">Latest figures</h2>
+      <LatestTable sections={sections} periods />
+    </div>
+    <p class="table-note">
+      Note: y/y is the change from a year earlier, m/m the change from the previous month, not annualized, and
+      q/q ann. the change from the previous quarter at an annual rate. Each figure is for the latest month or
+      quarter available. Core excludes food and energy.{missingNote(sections.flatMap((s) => s.rows))}
+    </p>
     <NextReleases monitors={["inflation", "labor", "activity"]} first={6} fomc />
     <div class="site-lists after">
       <div>
         <h2>What we track</h2>
-        <ul class="page-links">{tracked.map((t) => <li><a href={url(t.compare)}>{t.label}: {t.count} measures</a><span>{t.what}</span></li>)}</ul>
+        <ul class="page-links">
+          {tracked.map((t) => (
+            <li>
+              <a href={url(t.compare)}>
+                {t.label}: {t.count} measures
+              </a>
+              <span>{t.what}</span>
+            </li>
+          ))}
+        </ul>
       </div>
       <div>
         <h2>Tools</h2>
-        <ul class="page-links">{tools.map(([name, href, does]) => <li><a href={href}>{name}</a><span>{does}</span></li>)}</ul>
+        <ul class="page-links">
+          {tools.map(([name, href, does]) => (
+            <li>
+              <a href={href}>{name}</a>
+              <span>{does}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>

@@ -55,5 +55,5 @@ export function required(adjusted, plain, last, target, goal) {
   const base = plain[shift(target, -12)];
   const f = factor(adjusted, plain, target);
   if (!base || f === null) return null;
-  return ((1 + goal / 100) * base / (adjusted[last] * f)) ** (1 / h) - 1;
+  return (((1 + goal / 100) * base) / (adjusted[last] * f)) ** (1 / h) - 1;
 }

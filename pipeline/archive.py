@@ -1,10 +1,9 @@
 """`make archive`: packs new raw downloads for a GitHub Release and lists them in the manifest.
 
-Raw files are not in git. data/raw_manifest.csv records each archived file, its SHA-256 and the release that holds it,
-so `make raw` (pipeline/fetch/releases.py) can download it and check it. A release is public: only the files of
-sources whose licence says `raw_archive: true` (BLS, BEA, the Census Bureau, the Treasury, the Federal
-Reserve Board) go in it, and any other source, a new one included, stays out.
-"""
+Raw files are not in git. data/raw_manifest.csv records each archived file, its SHA-256 and the release that
+holds it, so `make raw` (pipeline/fetch/releases.py) can download it and check it. A release is public: only
+the files of sources whose licence says `raw_archive: true` (BLS, BEA, the Census Bureau, the Treasury, the
+Federal Reserve Board) go in it, and any other source, a new one included, stays out."""
 
 import csv
 import hashlib
@@ -15,12 +14,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from pipeline import config
-from pipeline.export.processed import to_csv, write
+from pipeline.export.files import to_csv, write
 
 FIELDS = ["file", "source", "retrieved", "sha256", "release"]
 
 
 def sha256(path: Path) -> str:
+    """The SHA-256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -34,8 +34,22 @@ def read_manifest(path: Path) -> dict[tuple[str, str], dict]:
 
 def allowed(sources: dict) -> set[str]:
     """The sources whose raw files may be made public: works of the US government."""
-    licences = {"bls": "bls", "bls_labor": "bls", "bea": "bea", "bls_activity": "bls", "bea_activity": "bea"} | {s["id"]: s["licence"] for part in ("external", "labor_external", "activity_external") for s in sources.get(part, [])}
-    return {source for source, licence in licences.items() if sources["licences"][licence].get("raw_archive") is True}
+    licences = {
+        "bls": "bls",
+        "bls_labor": "bls",
+        "bea": "bea",
+        "bls_activity": "bls",
+        "bea_activity": "bea",
+    } | {
+        s["id"]: s["licence"]
+        for part in ("external", "labor_external", "activity_external")
+        for s in sources.get(part, [])
+    }
+    return {
+        source
+        for source, licence in licences.items()
+        if sources["licences"][licence].get("raw_archive") is True
+    }
 
 
 def edited(path: Path, digest: str) -> bool:
@@ -45,9 +59,14 @@ def edited(path: Path, digest: str) -> bool:
 
 
 def build(raw: Path, manifest: Path, out: Path, name: str, sources: set[str]) -> Path | None:
+    """Packs the raw files the manifest does not list yet into one archive, and lists them with their SHA-256
+    and the
+        release `name`. None when there is nothing new. Stops if a file differs from what was downloaded."""
     known, new = read_manifest(manifest), []
     # responses as received, each with a .meta sidecar
-    for path in sorted(p for p in raw.glob("*/*/*") if p.is_file() and p.suffix != ".meta" and not p.name.startswith(".")):
+    for path in sorted(
+        p for p in raw.glob("*/*/*") if p.is_file() and p.suffix != ".meta" and not p.name.startswith(".")
+    ):
         relative = path.relative_to(raw).as_posix()
         source, day, _ = relative.split("/")
         if source not in sources:
@@ -57,7 +76,13 @@ def build(raw: Path, manifest: Path, out: Path, name: str, sources: set[str]) ->
             raise SystemExit(f"{relative} was changed after it was downloaded")
         if (relative, digest) in known:
             continue
-        known[relative, digest] = {"file": relative, "source": source, "retrieved": day, "sha256": digest, "release": name}
+        known[relative, digest] = {
+            "file": relative,
+            "source": source,
+            "retrieved": day,
+            "sha256": digest,
+            "release": name,
+        }
         new.append(path)
     if not new:
         return None

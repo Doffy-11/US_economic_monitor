@@ -26,6 +26,23 @@ def _bls(data: RawData, series: str) -> dict:
     return {m: r["value"] for m, r in data.bls[series].items()}
 
 
+def quarterly_index(published: dict) -> dict:
+    """A price index BEA publishes by quarter: its level, on the last month of the quarter, q/q ann. and
+    y/y."""
+    levels = {q: v for q, v in published.items() if v is not None}
+    order = sorted(levels)
+
+    def growth(i, back, power):
+        return ((levels[order[i]] / levels[order[i - back]]) ** power - 1) * 100 if i >= back else None
+
+    return {
+        "level": {f"{q[:4]}-{int(q[5]) * 3:02d}": levels[q] for q in order},
+        "quarter_level": levels,
+        "qq": {q: growth(i, 1, 4) for i, q in enumerate(order)},
+        "yy": {q: growth(i, 4, 1) for i, q in enumerate(order)},
+    }
+
+
 def compute(data: RawData, categories: dict) -> dict:
     """{"alias": {row: measure id}, "rows": {id: {"level", "quarter_level", "qq", "yy"}}}.
     Months and quarters are keys; a category's id is "pce-" or "cpi-"
@@ -36,9 +53,12 @@ def compute(data: RawData, categories: dict) -> dict:
 
     def add(key, short, year):
         q = quarters(short, year)
-        rows[key] = {"level": {m: v for m, v in short.items() if v is not None},
-                     "quarter_level": quarterly(short),
-                     "qq": {k: r["qq"] for k, r in q.items()}, "yy": {k: r["yy"] for k, r in q.items()}}
+        rows[key] = {
+            "level": {m: v for m, v in short.items() if v is not None},
+            "quarter_level": quarterly(short),
+            "qq": {k: r["qq"] for k, r in q.items()},
+            "yy": {k: r["yy"] for k, r in q.items()},
+        }
 
     for row in (r for g in cfg["groups"] for r in g["rows"]):
         if "line" in row:
@@ -52,12 +72,7 @@ def compute(data: RawData, categories: dict) -> dict:
             year = _bls(data, ids["nsa"])
             add(row["id"], _bls(data, ids["sa"]) if ids.get("sa") else year, year)
         elif "bea_q" in row:
-            # already quarterly: the index sits on the last month of its quarter
-            levels = {q: v for q, v in _bea(data, row["bea_q"]["table"], row["bea_q"]["line"]).items() if v is not None}
-            order = sorted(levels)
-            back = lambda i, n, power: ((levels[order[i]] / levels[order[i - n]]) ** power - 1) * 100 if i >= n else None  # noqa: E731
-            rows[row["id"]] = {"level": {f"{q[:4]}-{int(q[5]) * 3:02d}": levels[q] for q in order}, "quarter_level": levels,
-                               "qq": {q: back(i, 1, 4) for i, q in enumerate(order)}, "yy": {q: back(i, 4, 1) for i, q in enumerate(order)}}
+            rows[row["id"]] = quarterly_index(_bea(data, row["bea_q"]["table"], row["bea_q"]["line"]))
     prices, _ = pb.levels(data, tree)
     for node in pb.nodes(tree):
         if str(node["id"]) not in alias:

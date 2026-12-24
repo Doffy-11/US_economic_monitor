@@ -40,27 +40,45 @@ function wait(name) {
 }
 const nameOf = (e) => e.target.closest?.("[data-tip]");
 
-document.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" && nameOf(e)) wait(nameOf(e)); });
+document.addEventListener("pointerover", (e) => {
+  if (e.pointerType === "mouse" && nameOf(e)) wait(nameOf(e));
+});
 document.addEventListener("pointerout", (e) => {
   const name = nameOf(e);
   if (!name || name !== on || name.contains(e.relatedTarget)) return;
   clearTimeout(timer);
   timer = setTimeout(close, 150); // time to reach the box
 });
-document.addEventListener("focusin", (e) => { if (nameOf(e)?.matches(":focus-visible")) wait(nameOf(e)); });
-document.addEventListener("focusout", (e) => { if (nameOf(e) === on) close(); });
-document.addEventListener("pointerdown", (e) => { if (!box?.contains(e.target)) close(); });
-document.addEventListener("click", (e) => { if (!box?.contains(e.target)) close(); });
+document.addEventListener("focusin", (e) => {
+  if (nameOf(e)?.matches(":focus-visible")) wait(nameOf(e));
+});
+document.addEventListener("focusout", (e) => {
+  if (nameOf(e) === on) close();
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!box?.contains(e.target)) close();
+});
+document.addEventListener("click", (e) => {
+  if (!box?.contains(e.target)) close();
+});
 // scrolling closes an open box; one about to open waits until it stops
-window.addEventListener("scroll", () => {
-  if (box?.hidden === false) return close();
-  if (!on) return;
-  clearTimeout(timer);
-  timer = setTimeout(open, PAUSE);
-}, { passive: true, capture: true });
+window.addEventListener(
+  "scroll",
+  () => {
+    if (box?.hidden === false) return close();
+    if (!on) return;
+    clearTimeout(timer);
+    timer = setTimeout(open, PAUSE);
+  },
+  { passive: true, capture: true },
+);
 // the first Escape closes the box only, not the side panel
-document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape" || !box || box.hidden) return;
-  e.stopPropagation();
-  close();
-}, true);
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (e.key !== "Escape" || !box || box.hidden) return;
+    e.stopPropagation();
+    close();
+  },
+  true,
+);

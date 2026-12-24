@@ -9,17 +9,42 @@ import { month, rate, shift, signed, whole } from "./format.js";
 
 /* ---- The column headings, by kind of group (`heads` in config/labor.yaml and activity.yaml) ---- */
 
-const changes = (level) => [["lv", level, level], ["d1", "Change in 1 month", "1m change"], ["d3", "Change in 3 months", "3m change"], ["d12", "Change in 12 months", "12m change"]];
+const changes = (level) => [
+  ["lv", level, level],
+  ["d1", "Change in 1 month", "1m change"],
+  ["d3", "Change in 3 months", "3m change"],
+  ["d12", "Change in 12 months", "12m change"],
+];
 /** {unit, title: the unit in the group's title, where it says more; columns: four of [key, full meaning, heading] or
  * null, so that the columns of all groups line up}. The meaning shows when pointing at a heading. */
 export const HEADS = {
-  jobs: { unit: "thousands", columns: [["lv", "Level", "Level"], ["d1", "Change in 1 month", "1m change"], ["d3", "Average per month, 3 months", "3m avg"], ["d12", "Average per month, 12 months", "12m avg"]] },
+  jobs: {
+    unit: "thousands",
+    columns: [
+      ["lv", "Level", "Level"],
+      ["d1", "Change in 1 month", "1m change"],
+      ["d3", "Average per month, 3 months", "3m avg"],
+      ["d12", "Average per month, 12 months", "12m avg"],
+    ],
+  },
   change: { unit: "thousands", columns: [null, ["d1", "Change in 1 month", "1m change"], null, null] },
   rate: { unit: "percent", title: "percent; changes in pp", points: true, columns: changes("Rate") },
   ratio: { unit: "ratio", columns: changes("Ratio") },
   points: { unit: "percentage points", columns: changes("Level") },
-  month: { unit: "percent", columns: [["d1", "m/m", "m/m"], ["d3", "3m ann.", "3m ann."], ["d6", "6m ann.", "6m ann."], ["d12", "y/y", "y/y"]] },
-  homes: { unit: "thousands of homes", title: "thousands; changes in percent", columns: [["lv", "Level", "Level"], ["d1", "m/m", "m/m"], null, ["d12", "y/y", "y/y"]] },
+  month: {
+    unit: "percent",
+    columns: [
+      ["d1", "m/m", "m/m"],
+      ["d3", "3m ann.", "3m ann."],
+      ["d6", "6m ann.", "6m ann."],
+      ["d12", "y/y", "y/y"],
+    ],
+  },
+  homes: {
+    unit: "thousands of homes",
+    title: "thousands; changes in percent",
+    columns: [["lv", "Level", "Level"], ["d1", "m/m", "m/m"], null, ["d12", "y/y", "y/y"]],
+  },
   pace: { unit: "percent", columns: [null, ["d3", "q/q ann.", "q/q ann."], null, null] },
   nowcast: { unit: "percent, q/q ann.", columns: [["lv", "Latest estimate", "Estimate"], null, null, null] },
   quarter: { unit: "percent", columns: [null, ["d3", "q/q ann.", "q/q ann."], null, ["d12", "y/y", "y/y"]] },
@@ -27,7 +52,20 @@ export const HEADS = {
 /** A heading in full: with "pp" where the group's unit is percent and the column holds a difference. */
 export const headOf = (heads, [k, name]) => (heads.points && k !== "lv" ? `${name}, pp` : name);
 /** The headings of one row: those of its unit. */
-export const headsOf = (r) => HEADS[{ jobs: "jobs", change: "change", percent: "rate", growth: "rate", ratio: "ratio", pp: "points", nowcast: "nowcast", homes: "homes", pace: "pace" }[r.unit] ?? (r.frequency === "quarterly" ? "quarter" : "month")];
+export const headsOf = (r) =>
+  HEADS[
+    {
+      jobs: "jobs",
+      change: "change",
+      percent: "rate",
+      growth: "rate",
+      ratio: "ratio",
+      pp: "points",
+      nowcast: "nowcast",
+      homes: "homes",
+      pace: "pace",
+    }[r.unit] ?? (r.frequency === "quarterly" ? "quarter" : "month")
+  ];
 export const columnsOf = (r) => headsOf(r).columns.filter(Boolean);
 /** A figure by its name on its own, away from the heading row: "Change in 1 month", "Change in 1 quarter". */
 export function nameOf(r, k) {
@@ -35,12 +73,18 @@ export function nameOf(r, k) {
   return columnsOf(r).find(([key]) => key === k)?.[1] ?? "";
 }
 /** The same, short, for a button. */
-export const shortOf = (r, k) => (k === "d3" && r.frequency === "quarterly" && r.unit === "percent" ? "1q change" : columnsOf(r).find(([key]) => key === k)?.[2] ?? "");
+export const shortOf = (r, k) =>
+  k === "d3" && r.frequency === "quarterly" && r.unit === "percent"
+    ? "1q change"
+    : (columnsOf(r).find(([key]) => key === k)?.[2] ?? "");
 
 /* ---- By month: one figure for each row, by what the reader chose ---- */
 
 /** The number people quote: jobs added, the level of a rate, the y/y of pay, costs, hours, spending and GDP. */
-export const mainOf = (r) => ({ jobs: "d1", change: "d1", index: "d12", wage: "d12", real: "d12", nominal: "d12", pace: "d3" })[r.unit] ?? "lv";
+export const mainOf = (r) =>
+  ({ jobs: "d1", change: "d1", index: "d12", wage: "d12", real: "d12", nominal: "d12", pace: "d3" })[
+    r.unit
+  ] ?? "lv";
 /** The choices of By month: {id: row => key}. A quarterly series has no change over one month. */
 export const FIGURES = {
   main: mainOf,
@@ -54,7 +98,12 @@ export function figureOf(r, choice) {
 }
 function withUnit(name, r, k) {
   const words = /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
-  const unit = k !== "lv" && ["percent", "growth", "ratio", "pp"].includes(r.unit) ? "pp" : k !== "lv" && r.unit === "homes" ? "percent" : headsOf(r).unit;
+  const unit =
+    k !== "lv" && ["percent", "growth", "ratio", "pp"].includes(r.unit)
+      ? "pp"
+      : k !== "lv" && r.unit === "homes"
+        ? "percent"
+        : headsOf(r).unit;
   return words === unit ? unit : `${words}, ${unit}`;
 }
 /** A column's name with its unit, as in the files: "change in 1 month, thousands", "change in 1 month, pp". */
@@ -74,7 +123,8 @@ export function cell(r, v, k) {
   const key = at(r, k);
   if (r.unit === "jobs" || r.unit === "change") return whole(v, key !== "lv");
   if (r.unit === "homes" && key === "lv") return whole(v);
-  if (isChange(r)) return r.unit !== "index" ? rate(v, key === "d1" ? 2 : 1) : signed(v, key === "d1" ? 2 : 1);
+  if (isChange(r))
+    return r.unit !== "index" ? rate(v, key === "d1" ? 2 : 1) : signed(v, key === "d1" ? 2 : 1);
   const digits = ["percent", "growth", "nowcast"].includes(r.unit) ? 1 : 2;
   return key === "lv" ? rate(v, digits) : signed(v, digits);
 }
@@ -89,17 +139,23 @@ export function unitText(r, k) {
 export const text = (r, v, k) => (v === null || v === undefined ? "–" : `${cell(r, v, k)}${unitText(r, k)}`);
 
 /** A period's name: "Oct 2025", or "Q4 2025" for a quarterly series. */
-const named = (r, m) => (r.frequency === "quarterly" ? `Q${Math.ceil(Number(m.slice(5, 7)) / 3)} ${m.slice(0, 4)}` : month(m));
+const named = (r, m) =>
+  r.frequency === "quarterly" ? `Q${Math.ceil(Number(m.slice(5, 7)) / 3)} ${m.slice(0, 4)}` : month(m);
 
 /** Why a change cannot be calculated: the period it starts from, `name`, has no value for the reason `why`. */
-export const lacking = (name, why) => (/^not available/i.test(why) ? `requires data for ${name}, which are ${why[0].toLowerCase()}${why.slice(1)}` : why);
+export const lacking = (name, why) =>
+  /^not available/i.test(why)
+    ? `requires data for ${name}, which are ${why[0].toLowerCase()}${why.slice(1)}`
+    : why;
 
 /** Why a value is missing, in a few words. */
 export function reason(r, m, k, first = null) {
   const key = at(r, k);
   if (r.unit === "change" && key !== "d1") return "published as a one-month change only";
-  if (r.frequency === "quarterly" && (key === "d1" || key === "d6")) return "quarterly series, with no change over one month";
-  if (r.frequency === "quarterly" && !/-(03|06|09|12)$/.test(m)) return "quarterly series, dated to the last month of the quarter";
+  if (r.frequency === "quarterly" && (key === "d1" || key === "d6"))
+    return "quarterly series, with no change over one month";
+  if (r.frequency === "quarterly" && !/-(03|06|09|12)$/.test(m))
+    return "quarterly series, dated to the last month of the quarter";
   if (r.unadjusted && key === "d3") return "not seasonally adjusted, y/y only";
   if (m > r.as_of) return "not yet released";
   const gaps = r.gaps ?? {};

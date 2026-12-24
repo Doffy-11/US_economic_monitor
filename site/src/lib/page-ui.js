@@ -4,7 +4,9 @@
 import "./tips.js";
 import { fitBox } from "./table-ui.js";
 
-const boxes = [...document.querySelectorAll(".scroll")].filter((s) => s.querySelector("table") && !s.classList.contains("breakdown-scroll"));
+const boxes = [...document.querySelectorAll(".scroll")].filter(
+  (s) => s.querySelector("table") && !s.classList.contains("breakdown-scroll"),
+);
 const refit = () => boxes.forEach(fitBox);
 let timer = null;
 const later = () => {

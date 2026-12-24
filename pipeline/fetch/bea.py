@@ -1,9 +1,8 @@
 """BEA Data API (NIPA and NIUnderlyingDetail tables, monthly or quarterly).
 
-Each table is downloaded whole in one request, so a series never mixes two vintages.
-BEA echoes the API key in every response; RawStore removes it before writing.
-BEA refuses a key for a minute once it has taken 100 MB within a minute (its API user guide), so downloads are paced.
-"""
+Each table is downloaded whole in one request, so a series never mixes two vintages. BEA echoes the API key in
+every response; RawStore removes it before writing. BEA refuses a key for a minute once it has taken 100 MB
+within a minute (its API user guide), so downloads are paced."""
 
 import time
 from pathlib import Path
@@ -12,6 +11,7 @@ from pipeline.fetch.common import FetchError, RawStore, http, parse_json, redact
 
 
 def build_request(table: dict, year: int) -> dict:
+    """The question put to BEA's API for one table, from its first year of history to `year`."""
     return {
         "method": "GetData",
         "datasetname": table["dataset"],
@@ -50,6 +50,8 @@ def rows(payload: dict) -> list[dict]:
 
 
 def fetch(config: dict, store: RawStore, key: str | None, refresh: bool = False) -> list[Path]:
+    """Today's copy of each table: the one on disk, or a new download. Stops when BEA answers with an
+    error."""
     if not key:
         raise FetchError("BEA_API_KEY is not set")
     paths = []

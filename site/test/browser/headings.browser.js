@@ -10,7 +10,9 @@ import { closeBrowser } from "./close.js";
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BASE = process.env.BASE ?? "http://localhost:4321/US_economic_monitor/";
 let browser;
-before(async () => { browser = await puppeteer.launch({ executablePath: CHROME, headless: true }); });
+before(async () => {
+  browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
+});
 after(() => closeBrowser(browser));
 
 async function open(query = "", width = 1440) {
@@ -24,28 +26,52 @@ const expanded = (page, kind, id) => page.$eval(heading(kind, id), (b) => b.getA
 const rowShown = (page, id) => page.$(`#alt-table tr[data-id="${id}"]`).then(Boolean);
 const param = (page, key) => page.evaluate((k) => new URL(location.href).searchParams.get(k), key);
 
-const bottom = (page, id) => page.$eval(`#alt-table tr[data-id="${id}"]`, (r) => r.getBoundingClientRect().bottom);
-const KEY_ROWS = ["pce", "core", "cpi", "cpi_core", "ppi_fd", "ppi_fd_core", "import_all", "import_ex_fuels", "gdp_price", "ny_sce_1y", "be5"];
+const bottom = (page, id) =>
+  page.$eval(`#alt-table tr[data-id="${id}"]`, (r) => r.getBoundingClientRect().bottom);
+const KEY_ROWS = [
+  "pce",
+  "core",
+  "cpi",
+  "cpi_core",
+  "ppi_fd",
+  "ppi_fd_core",
+  "import_all",
+  "import_ex_fuels",
+  "gdp_price",
+  "ny_sce_1y",
+  "be5",
+];
 const shownRows = (page) => page.$$eval("#alt-table tbody tr[data-id]", (x) => x.map((r) => r.dataset.id));
 
 test("first view, Rates and By month, laptop and phone: every group closed with its key rows, no panel; PCE, CPI and PPI in view at 1440 x 900", async () => {
-  for (const width of [1440, 390]) for (const view of ["rates", "months"]) {
-    const page = await open("", width);
-    if (view === "months") {
-      if (width < 1000) await page.click("#alt-settings .change-settings");
-      await page.click('#alt-settings button[value="months"]');
-      await page.waitForSelector("#alt-table.months tr[data-id]");
+  for (const width of [1440, 390])
+    for (const view of ["rates", "months"]) {
+      const page = await open("", width);
+      if (view === "months") {
+        if (width < 1000) await page.click("#alt-settings .change-settings");
+        await page.click('#alt-settings button[value="months"]');
+        await page.waitForSelector("#alt-table.months tr[data-id]");
+      }
+      assert.deepEqual(await shownRows(page), KEY_ROWS, `${width} ${view}`);
+      assert.equal(await expanded(page, "section", "pce"), "false");
+      assert.equal(await page.$eval("#alt-detail", (e) => e.hidden), true);
+      assert.match(
+        await page.$eval(heading("section", "ppi"), (b) => b.querySelector(".count").textContent),
+        /^\d+ measures$/,
+      );
+      if (width === 1440)
+        assert.ok(
+          (await bottom(page, "ppi_fd_core")) <= 900,
+          `${view}: ${await bottom(page, "ppi_fd_core")}`,
+        );
+      // the count is in view on a phone too
+      const right = await page.$eval(
+        `${heading("section", "ppi")} .count`,
+        (e) => e.getBoundingClientRect().right,
+      );
+      assert.ok(right <= width, `count ends at ${right}`);
+      await page.close();
     }
-    assert.deepEqual(await shownRows(page), KEY_ROWS, `${width} ${view}`);
-    assert.equal(await expanded(page, "section", "pce"), "false");
-    assert.equal(await page.$eval("#alt-detail", (e) => e.hidden), true);
-    assert.match(await page.$eval(heading("section", "ppi"), (b) => b.querySelector(".count").textContent), /^\d+ measures$/);
-    if (width === 1440) assert.ok(await bottom(page, "ppi_fd_core") <= 900, `${view}: ${await bottom(page, "ppi_fd_core")}`);
-    // the count is in view on a phone too
-    const right = await page.$eval(`${heading("section", "ppi")} .count`, (e) => e.getBoundingClientRect().right);
-    assert.ok(right <= width, `count ends at ${right}`);
-    await page.close();
-  }
 });
 
 test("keyboard: Tab reaches a heading, Enter and Space open and close it, focus stays", async () => {
@@ -94,7 +120,7 @@ test("closing a main group remembers its subheadings; the address keeps the stat
 
 test("an older address opens the view it had; a new one with other settings does not open groups", async () => {
   const old = await open("?alt-sort=groups&alt-shut=cpi.expectations.gdp.imports.ppi&alt-closed=parts");
-  assert.ok(await rowShown(old, "median") && await rowShown(old, "pce_ge3"));
+  assert.ok((await rowShown(old, "median")) && (await rowShown(old, "pce_ge3")));
   assert.ok(!(await rowShown(old, "housing")) && !(await rowShown(old, "cpi_median")));
   assert.equal(await old.$eval("#alt-detail-title", (e) => e.textContent), "PCE");
   await old.close();
@@ -113,7 +139,7 @@ test("an older address opens the view it had; a new one with other settings does
 test("search opens the groups with a match; sorting covers every measure", async () => {
   const page = await open();
   await page.type("#alt-find", "median");
-  assert.ok(await rowShown(page, "median") && await rowShown(page, "cpi_median"));
+  assert.ok((await rowShown(page, "median")) && (await rowShown(page, "cpi_median")));
   assert.ok(!(await rowShown(page, "core")));
   assert.equal(await page.$("#alt-table button.head-toggle"), null);
   const again = await open(new URL(await page.evaluate(() => location.href)).search);
@@ -122,7 +148,10 @@ test("search opens the groups with a match; sorting covers every measure", async
   await page.bringToFront();
   await page.type("#alt-find", "zzz");
   assert.match(await page.$eval("#alt-table tbody", (e) => e.textContent), /No measure matches/);
-  await page.$eval("#alt-find", (e) => { e.value = ""; e.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.$eval("#alt-find", (e) => {
+    e.value = "";
+    e.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   assert.deepEqual(await shownRows(page), KEY_ROWS);
   await page.click('#alt-table .sort[value="yy"]');
   assert.equal((await shownRows(page)).length, 63); // the inflation rates only
@@ -147,7 +176,10 @@ test("at 1440 x 900 the menu fits on every page, and the theme button is in the 
   assert.equal(links.length, 8);
   for (const link of links) {
     await page.goto(link);
-    const [over, button] = await page.$eval("#site-nav", (e) => [e.scrollHeight - e.clientHeight, document.querySelector(".top-nav .theme").getBoundingClientRect().bottom]);
+    const [over, button] = await page.$eval("#site-nav", (e) => [
+      e.scrollHeight - e.clientHeight,
+      document.querySelector(".top-nav .theme").getBoundingClientRect().bottom,
+    ]);
     assert.ok(over <= 0 && button <= 60, `${link}: ${over} ${button}`);
   }
   await page.close();
@@ -155,7 +187,12 @@ test("at 1440 x 900 the menu fits on every page, and the theme button is in the 
 
 test("phone: heading lines at least 44 px high, arrows at least 14 px", async () => {
   const page = await open("", 390);
-  const sizes = await page.$$eval("#alt-table button.head-toggle", (bs) => bs.map((b) => [b.getBoundingClientRect().height, b.querySelector(".arrow").getBoundingClientRect().width]));
+  const sizes = await page.$$eval("#alt-table button.head-toggle", (bs) =>
+    bs.map((b) => [
+      b.getBoundingClientRect().height,
+      b.querySelector(".arrow").getBoundingClientRect().width,
+    ]),
+  );
   assert.ok(sizes.length > 0);
   for (const [h, a] of sizes) {
     assert.ok(h >= 44, `line ${h}px`);

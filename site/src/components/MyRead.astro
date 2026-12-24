@@ -8,9 +8,12 @@ const { section, release } = Astro.props;
 const note = current(await getCollection("reads"), section, release.released.latest);
 const Content = note && (await render(note)).Content;
 ---
+
 {note && (
   <aside class="read" aria-label="My read">
-    <p class="by">My read. {release.author}, {day(release.released.latest)}</p>
+    <p class="by">
+      My read. {release.author}, {day(release.released.latest)}
+    </p>
     <Content />
   </aside>
 )}
