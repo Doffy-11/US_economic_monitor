@@ -15,10 +15,10 @@ const release = { ...measures().release, unpublished: { jobs: {} } };
 <Page topic="jobs_moved">
   <Moved monitor="labor" topic="jobs_moved" file={file} release={release} history={movedHistory()} chart={movedIds()}>
     <Fragment slot="intro">
-      <p class="intro">This page sets each industry’s change in jobs against its own average and range over the prior 12 months. The total and the main groups come first, then the industries. BLS is still revising the last two months, {month(shift(as_of, -1))} and {month(as_of)}.</p>
-      <p class="page-note">This page covers the change over one month. For what changed between two dates, see By industry in <a href={`${base}${pathOf("jobs")}?jobs-show=industries&breakdown-view=change`}>{nameOf("jobs")}</a>.</p>
+      <p class="intro">This page sets each industry’s change in jobs against its own average and range over the prior 12 months.</p>
+      <p class="page-note">For what changed between two dates, see By industry in <a href={`${base}${pathOf("jobs")}?jobs-show=industries&breakdown-view=change`}>{nameOf("jobs")}</a>.</p>
     </Fragment>
-    <p class="howto" slot="howto"><b>How to read this:</b> each row is one industry; a dot to the right of its tick means it added more jobs this month (or cut fewer) than its average over the prior 12 months, and the bar shows how far its monthly changes ranged over those months.</p>
+    <p class="howto" slot="howto"><b>How to read this:</b> each row is one industry; a dot to the right of its tick means it added more jobs this month (or cut fewer) than its average over the prior 12 months, and the bar shows how far its monthly changes ranged over those months. BLS is still revising the last two months, {month(shift(as_of, -1))} and {month(as_of)}.</p>
     <p class="source" slot="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Current Employment Statistics, seasonally adjusted. The averages are our calculation.</p>
     <Method slot="method"><p>The change is the industry’s jobs less those of the month before, in thousands. The bar spans the lowest to highest change of the prior 12 months and the tick is their average; a dot is solid when it lies outside the bar and more than {file.marker} thousand from the tick. The {components.length} industries hold every payroll job once. BLS rounds each of them, so their changes can differ a little from the total: the difference is the row “Rounding”, and is part of “All others”. A past month is shown on today’s data, with the revisions since. More in <a href={`${base}methods/#jobs-by-industry`}>Methods</a>.</p></Method>
   </Moved>

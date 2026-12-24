@@ -21,7 +21,7 @@ const year = data.sources.ny_nowcast.retrieved.slice(0, 4);
 <Page topic="nowcasts">
   <section id="nowcasts" class="topic-page">
     <h2>{nameOf("nowcasts")}</h2>
-    <p class="intro">A nowcast estimates the growth of real GDP in a quarter before BEA publishes it. This page shows two, by the Federal Reserve Banks of Atlanta and New York: how each moves during the quarter, and how the last one compares with BEA’s first estimate.</p>
+    <p class="intro">A nowcast estimates the growth of real GDP in a quarter before BEA publishes it. This page shows two, by the Federal Reserve Banks of Atlanta and New York, beside BEA’s first estimates.</p>
     <MyRead section="nowcasts" release={measures().release} />
     <div class="chart-panel">
       <Toolbar id="nowcast-settings" selected={{ show: "now", quarter }} controls={[

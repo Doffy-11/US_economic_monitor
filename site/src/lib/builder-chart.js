@@ -4,7 +4,7 @@
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import * as view from "./builder-view.js";
-import { month, rate, scale, whole } from "./format.js";
+import { around, month, rate, scale, whole } from "./format.js";
 import { el } from "./svg.js";
 
 export const LETTERS = "ABCDEFGH";
@@ -12,15 +12,16 @@ const toDate = (m) => new Date(`${m}-01T00:00:00Z`);
 /** A line's style: its slot's, or one given by the page (a category that keeps its color). */
 const lookOf = (l) => l.look ?? fig.SERIES[l.slot];
 
-/** Labels at the line ends, pushed apart; a line that stops early is labeled at the same margin. */
-function ends(lines, names) {
+/** Labels at the line ends, pushed apart; a line that stops early is labeled at the same margin. `beside`: a reference
+ * line {value, label} named there too, where the lines cross it too often for its name to have room on the plot. */
+function ends(lines, names, beside) {
   return (index, { x, y }, values, d) => {
     const g = el("g", { "font-size": fig.TEXT, "text-anchor": "start", class: "line-ends" });
     const right = d.width - d.marginRight;
     const spots = lines.map((l, i) => {
       const last = l.shown.findLast((p) => p.value !== null);
       return last ? { name: names[i], full: l.entry.name, look: lookOf(l), at: y(last.value), to: y(last.value), px: x(last.date) } : null;
-    }).filter(Boolean).sort((a, b) => a.at - b.at);
+    }).concat(beside ? { name: beside.label, full: beside.label, look: { stroke: "var(--ref)" }, at: y(beside.value), to: y(beside.value), px: right, muted: true } : []).filter(Boolean).sort((a, b) => a.at - b.at);
     const step = 16;
     const [top, bottom] = [d.marginTop + 2, d.height - d.marginBottom - 4];
     for (let pass = 0; pass < 60; pass++) {
@@ -33,7 +34,7 @@ function ends(lines, names) {
     for (const s of spots) {
       // a thin lead from the line's end to its name, in the line's own color
       g.append(el("path", { d: `M${Math.min(s.px, right) + 1},${s.to}L${right + 5},${s.to}L${right + 13},${s.at}`, fill: "none", stroke: s.look.stroke, "stroke-width": 1, "stroke-opacity": 0.7 }));
-      const t = el("text", { x: right + 16, y: s.at, dy: "0.35em", fill: "var(--ink)" }, s.name);
+      const t = el("text", { x: right + 16, y: s.at, dy: "0.35em", fill: s.muted ? "var(--muted)" : "var(--ink)" }, s.name);
       if (!s.name.startsWith(s.full)) t.append(el("title", {}, s.full));
       g.append(t);
     }
@@ -56,6 +57,8 @@ export function drawLines(chart, span, o) {
   if (chart.unit !== "idx") [low, high] = [Math.min(0, low), Math.max(0, high, o.reference?.value ?? 0)];
   // a level far from zero, such as a participation rate, is drawn around its values
   if (["level", "saving", "capacity", "plants", "joblevel", "homes", "homestock"].includes(chart.unit)) [low, high] = scale([...values, ...(o.reference ? [o.reference.value] : [])]);
+  if (chart.unit === "diffusion") [low, high] = around([...values, o.reference.value]);
+  const beside = chart.unit === "diffusion" ? o.reference : null;
   const pad = (high - low || 1) * 0.06;
   const domain = [low < 0 || chart.unit === "idx" ? low - pad : low, high + pad];
   const dates = [toDate(span.from), toDate(span.to)];
@@ -83,9 +86,9 @@ export function drawLines(chart, span, o) {
         lookOf(l).marks ? Plot.dot(l.shown.filter((p, i) => p.value !== null && i % keep === 0), { x: "date", y: "value", r: 3, fill: "var(--surface)", stroke: lookOf(l).stroke, strokeWidth: 1.75 }) : null,
       ]),
       // the reference is named on the plot, over the line, where the names at the right leave it room
-      ...(o.reference ? [Plot.text([o.reference.value], { y: (d) => d, frameAnchor: atLeft ? "left" : "right", textAnchor: atLeft ? "start" : "end", dx: 4 * (atLeft ? 1 : -1), dy: -8, text: () => o.reference.label, fill: "var(--muted)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4 })] : []),
+      ...(o.reference && !beside ? [Plot.text([o.reference.value], { y: (d) => d, frameAnchor: atLeft ? "left" : "right", textAnchor: atLeft ? "start" : "end", dx: 4 * (atLeft ? 1 : -1), dy: -8, text: () => o.reference.label, fill: "var(--muted)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4 })] : []),
       ...fig.unpublished(o.gaps ?? {}, inside, (k) => new Date(`${k}-15T00:00:00Z`), view.gapName(chart.lines), dates, (m) => view.gapOwners(chart.lines, m, o.hasGap), o.width < 480),
-      ends(lines, names),
+      ends(lines, names, beside),
       fig.axisLeft(tick),
     ],
   });

@@ -11,7 +11,7 @@ const contents = headings.filter((h) => h.depth === 2);
 <Page topic="methods">
   <section id="methods" class="topic-page">
     <h2>{nameOf("methods")}</h2>
-    <p class="intro">How every number on the site is built. Our numbers are arithmetic on indexes and weights published by BLS and BEA; the Federal Reserve Bank series are the Banks' own, and breakevens are our calculation from Treasury yields. It starts with the meaning of each rate label.</p>
+    <p class="intro">How every number on the site is built. Our numbers are arithmetic on published indexes and weights; series of the Federal Reserve Banks and other publishers are shown as published.</p>
     <nav class="contents" aria-label="Contents">
       <p class="nav-heading">Contents</p>
       <ol>{contents.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>

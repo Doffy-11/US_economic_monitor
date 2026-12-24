@@ -20,14 +20,14 @@ const DATA = "Data";
 const PARTS = "Breakdown";
 const TOOLS = "Tools";
 const INFLATION = [
-  { id: "overview", label: "Overview", path: "inflation/", prefix: "overview-", old: ["release-notes/", "notes/"] },
+  { id: "overview", label: "Overview", name: "Inflation overview", path: "inflation/", prefix: "overview-", old: ["release-notes/", "notes/"] },
   // took in Underlying inflation (once "gauges"): its old addresses come here
   { id: "alternatives", label: "Compare inflation measures", path: "inflation/all-measures/", section: "gauges", prefix: "alt-", group: DATA },
   // took in Inflation by category and Contributions over time, as CPI did: the two share these settings
   { id: "pce", label: "PCE", name: "PCE inflation", path: "inflation/pce/", prefix: "pce-", also: ["breakdown-", "parts-", "supply-"], group: DATA },
   { id: "cpi", label: "CPI", name: "CPI inflation", path: "inflation/cpi/", prefix: "cpi-", group: DATA },
   { id: "expect", label: "Inflation expectations", path: "inflation/expectations/", prefix: "expect-", group: DATA, old: ["expectations/"] },
-  { id: "moved", label: "What moved this month", path: "inflation/what-moved-this-month/", section: "moved", prefix: "moved-", group: PARTS, old: ["what-moved-this-month/", "what-moved/"] },
+  { id: "moved", label: "What moved this month", name: "What moved in prices this month", path: "inflation/what-moved-this-month/", section: "moved", prefix: "moved-", group: PARTS, old: ["what-moved-this-month/", "what-moved/"] },
   { id: "breadth", label: "Inflation breadth", path: "inflation/how-widespread/", section: "breadth", prefix: "breadth-", group: PARTS, old: ["how-widespread/", "breadth/"] },
   { id: "path", label: "Path to 2%", path: "inflation/path-to-2-percent/", section: "path", prefix: "path-", group: TOOLS, old: ["path-to-2-percent/", "path/"] },
   { id: "own", label: "Make your own measure", name: "Make your own inflation measure", path: "inflation/make-your-own-measure/", group: TOOLS }, // its setting is "alt-out", from when it was on the Compare page

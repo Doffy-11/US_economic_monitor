@@ -35,7 +35,7 @@ import Method from "./Method.astro";
 ---
 <section id="breadth" class="topic-page">
   <h2>{nameOf("breadth")}</h2>
-  <p class="intro">Inflation breadth is how widely price increases are spread: here, the share of core spending on goods and services whose prices rose at least {list(file.thresholds.map((t) => `${t}%`)).replace(" and ", " or ")} over 12 months. A high share means many items are rising that fast; a low one means few are. The page also shows how much those categories add to inflation, and how much of spending is speeding up.</p>
+  <p class="intro">Inflation breadth is how widely price increases are spread: the share of core spending on goods and services whose prices rose at least {list(file.thresholds.map((t) => `${t}%`)).replace(" and ", " or ")} over 12 months.</p>
   <MyRead section="breadth" release={release} />
 
   <div class="chart-panel">

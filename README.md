@@ -43,7 +43,7 @@ Inflation (`/inflation/`), and Build a chart and Methods, which every monitor sh
   bars, by month or as the change between two dates, with its history.
 - **Build a chart:** up to eight of the site's series in one view, at any rate they have, monthly
   or quarterly, with one chart per unit, and CSV and PNG downloads.
-- **What moved this month:** each component's contribution against its prior 12 months.
+- **What moved in prices this month:** each component's contribution against its prior 12 months.
 - **Inflation breadth:** the share of core spending, or of categories, at or above 3%, 5% and 7%, or
   those categories' contribution, and the share that is speeding up.
 - **Inflation expectations:** households, businesses, forecasters, Fed officials, models and bond markets: the

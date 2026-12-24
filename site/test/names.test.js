@@ -24,7 +24,7 @@ const ACTIVITY = [
 ];
 const TOP = [["Inflation", "Labor market", "Real activity"], ["Build a chart", "Methods"]]; // the monitors with live pages, and the pages they share
 const FULL = { PCE: "PCE inflation", CPI: "CPI inflation", "Make your own measure": "Make your own inflation measure", Methods: "Methods and glossary" };
-const LONG = { labor: "Labor market overview", jobs_moved: "What moved in jobs this month", activity: "Real activity overview", spending_moved: "What moved in consumer spending this month" };
+const LONG = { overview: "Inflation overview", moved: "What moved in prices this month", labor: "Labor market overview", jobs_moved: "What moved in jobs this month", activity: "Real activity overview", spending_moved: "What moved in consumer spending this month" };
 const dist = new URL("../dist/", import.meta.url);
 const plain = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
@@ -36,7 +36,7 @@ test("the top bar and the menu have these groups and pages, in this order; some 
   for (const t of TOPICS) assert.equal(nameOf(t.id), LONG[t.id] ?? FULL[t.label] ?? t.label);
 });
 
-test("built pages: menu, page title and tab title agree; the Overview names every page once", { skip: !process.env.BUILT && "after a build: make site" }, () => {
+test("built pages: menu, page title and tab title agree; the Overviews do not repeat the menu", { skip: !process.env.BUILT && "after a build: make site" }, () => {
   for (const t of TOPICS) {
     const html = readFileSync(new URL(`${t.path}index.html`, dist), "utf8");
     const part = (id) => html.match(new RegExp(`<nav id="${id}"[\\s\\S]*?</nav>`))?.[0] ?? "";
@@ -52,13 +52,14 @@ test("built pages: menu, page title and tab title agree; the Overview names ever
     assert.equal(html.match(/<title>([^<]*)</)[1], `${nameOf(t.id)} · US Economic Monitor`);
     assert.equal(html.match(/<h2[^>]*>([^<]*)</)[1], nameOf(t.id));
   }
-  const list = readFileSync(new URL("inflation/index.html", dist), "utf8").match(/<div class="page-groups"[\s\S]*?<\/section>/)[0];
-  // the pages named in the two lists at the top are not listed again
-  const ABOVE = ["Inflation expectations", "Path to 2%", "Make your own measure"];
-  assert.deepEqual([...list.matchAll(/<h4[^>]*>([^<]*)</g)].map((m) => m[1]), ["Data", "Breakdown"]);
-  const items = [...list.matchAll(/<a [^>]*>([^<]*)<\/a><span[^>]*>([^<]*)</g)];
-  assert.deepEqual(items.map((m) => m[1]), MENU.slice(1).flatMap(([, x]) => x.filter((l) => !ABOVE.includes(l)).map((l) => FULL[l] ?? l)));
-  assert.ok(items.every((m) => m[2].length > 20 && m[2].length < 100));
+  for (const m of MONITORS) {
+    const html = readFileSync(new URL(`${m.path}index.html`, dist), "utf8");
+    const heads = [...html.matchAll(/<h[34][^>]*>([^<{]*)</g)].map((x) => x[1].trim());
+    for (const gone of ["Pages", "More pages", "Tools"]) assert.ok(!heads.includes(gone), `${m.id}: ${gone}`);
+    // the same order on the three
+    const order = [/^Latest (rates|figures)$/, /^What moved/, /^What we track$/, /^Next releases$/].map((re) => heads.findIndex((h) => re.test(h)));
+    assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), `${m.id}: ${heads}`);
+  }
 });
 
 test("no old page name is left: in the built pages, the data they load, the scripts and the docs", () => {

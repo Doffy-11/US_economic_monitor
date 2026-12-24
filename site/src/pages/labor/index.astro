@@ -7,47 +7,34 @@ import NextReleases from "../../components/NextReleases.astro";
 import { month, count } from "../../lib/format.js";
 import { topChanges } from "../../lib/jobs-data.js";
 import { measures } from "../../lib/labor-data.js";
-import { groups, nameOf, pathOf } from "../../lib/topics.js";
+import { nameOf, pathOf } from "../../lib/topics.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const { file, release } = measures();
 const tracked = file.groups.map((g) => ({ label: g.label, count: g.rows.length, href: `${base}${pathOf("labor_compare")}?alt-open=${g.id}#${g.id}` }));
-const SHOWS = {
-  labor_compare: "Every labor market measure in one table, by month",
-  unemployment: "Unemployment by definition and group, participation, employment ratios and the Sahm rule",
-  wages: "Hourly earnings, the employment cost index, the Atlanta Fed tracker, posted wages, real earnings and labor costs",
-  openings: "Openings, hires, quits and layoffs, labor force flows, and openings against unemployment",
-  jobs: "Jobs added by each part of the economy over time, and every industry in the jobs report",
-  jobs_moved: "Each industry’s change this month, against its own prior 12 months",
-  hiring: "The BLS diffusion index: how widely jobs are growing across industries",
-};
 const moved = topChanges();
 const sides = [["Largest gains", moved.gains], ["Largest losses", moved.losses]];
 ---
 <Page topic="labor">
   <section id="labor" class="topic-page">
     <h2>{nameOf("labor")}</h2>
-    <p class="tagline">The Labor market monitor tracks US jobs, unemployment, participation, openings, hiring and wages with data from the BLS and other publishers. It is updated after every release of jobs, job openings, wages and labor costs.</p>
+    <p class="tagline">The Labor market monitor tracks US jobs, unemployment, participation, openings, hiring and wages, with data from the BLS and other publishers. It is updated after each release.</p>
     <MyRead section="labor" release={release} />
     <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
     <LaborLatest /></div>
     <LaborChart page="labor" />
     <div class="table-panel moved-jobs">
-      <h3 class="panel-title">What moved, {month(moved.as_of)}</h3>
+      <h3 class="panel-title">What moved in jobs, {month(moved.as_of)}</h3>
       <p class="subtitle">Largest changes in payroll jobs from the month before, by industry, in thousands. Total nonfarm {count(moved.total, 0, true)}.</p>
       <div class="moved-sides">{sides.map(([title, rows]) => <div><h4>{title}</h4><ol class="moved-list">{rows.map((r) => <li><span>{r.name}</span><span class="num">{count(r.now, 1, true)}</span></li>)}</ol></div>)}</div>
       <p class="more"><a href={`${base}${pathOf("jobs_moved")}`}>All industries</a></p>
     </div>
-    <div class="site-lists after">
+    <div class="site-lists after halves">
       <div>
         <h3>What we track</h3>
         <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} {t.count === 1 ? "measure" : "measures"}</span></li>)}</ul>
       </div>
-      <div>
-        <h3>Pages</h3>
-        <ul class="page-links">{groups("labor").flatMap((g) => g.items).filter((t) => SHOWS[t.id]).map((t) => <li><a href={`${base}${t.path}`}>{nameOf(t.id)}</a><span>{SHOWS[t.id]}</span></li>)}</ul>
-        <NextReleases monitors={["labor"]} />
-      </div>
+      <NextReleases monitors={["labor"]} first={6} />
     </div>
     <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics: Current Employment Statistics, Current Population Survey, Job Openings and Labor Turnover Survey, Employment Cost Index, and Productivity and Costs; Federal Reserve Bank of Atlanta, Wage Growth Tracker; Indeed Hiring Lab, Indeed Wage Tracker (CC BY 4.0). Openings per unemployed person is our calculation. More in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></div></div>
   </section>

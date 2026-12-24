@@ -9,7 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 <CompareTable monitor="inflation" topic="alternatives" file={file} history={readJson("pce_alternatives_history.json")} release={release}
   extra={{ held, release: release.released.pce }}
-  intro="Every measure of inflation on the site in one table, with those of the Federal Reserve Banks and other publishers beside our own. The main figures of each index show first. Open a group for the rest, or choose a measure to see its history.">
+  intro="Every measure of inflation on the site in one table, ours and other publishers’. Open a group for all its measures, or choose one to see its history.">
   <Fragment slot="nofile">Not in the CSV files: the <a href={file.pages.philly_spf}>Philadelphia Fed survey</a>, which is shown here but not offered as a download.</Fragment>
   <p class="table-note" slot="own"><a href={`${base}${pathOf("own")}`}>{nameOf("own")}</a>: choose the categories to leave out of PCE.</p>
   <Fragment slot="reference">The gray line is {file.goal}% a year. The Fed’s {file.goal}% target is for total PCE inflation over 12 months; the line is a reference.</Fragment>

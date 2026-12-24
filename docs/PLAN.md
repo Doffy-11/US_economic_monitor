@@ -108,11 +108,11 @@ What belongs under each heading is in [DESIGN.md](DESIGN.md), "Layout".
 
 | Group | Page | What it shows | State |
 | --- | --- | --- | --- |
-| | Overview | What the site tracks and its tools; latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved, next releases, links to the other pages | Live |
+| | Overview | What the site tracks and its next releases; latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved | Live |
 | Data | Compare inflation measures | Every measure in one table, by month or over a run of months | Live |
 | | PCE inflation; CPI inflation | A page each, with a switch. Contributions over time: food and energy, core goods, housing and other core services to headline; the last three to core; on PCE also supply and demand, and cyclical and acyclical, the San Francisco Fed's, exactly as published. By category: every category, nested, with rate, share, contribution, history, By month, and Change between two dates | Live |
 | | Inflation expectations | One chart with a switch, "Who": Overview of latest values, households, businesses, forecasters and the Fed, models, bond markets | Live |
-| Breakdown | What moved this month | Each component's contribution against its prior 12 months | Live |
+| Breakdown | What moved in prices this month | Each component's contribution against its prior 12 months | Live |
 | | Inflation breadth | Share of spending or categories at or above 3%, 5% and 7%, and the share speeding up | Live |
 | Shared | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts by monitor and across topics | Live |
 | Tools | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |

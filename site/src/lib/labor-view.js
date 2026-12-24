@@ -138,7 +138,7 @@ export function chart(page, s) {
   }
   if (page === "hiring") {
     const [where, over] = [s.show === "private" ? "total private" : "manufacturing", PAGES.hiring.span.options[s.span]];
-    return { id: `diffusion-index-${s.show}-${s.span}`, title: `Diffusion index of payroll jobs, ${where}, over ${over}`, unit: `Index${s.span === "12" ? ", not seasonally adjusted" : ""}`, kind: "lines", scale: "level", at: { value: 50, label: "50", free: true },
+    return { id: `diffusion-index-${s.show}-${s.span}`, title: `Diffusion index of payroll jobs, ${where}, over ${over}`, unit: `Index${s.span === "12" ? ", not seasonally adjusted" : ""}`, kind: "lines", scale: "diffusion", at: { value: 50, label: "50", free: true },
       lines: [val(`diffusion_${s.show}_${s.span}`, "Diffusion index")],
       note: `The percent of industries with more jobs than ${over} before, plus half of the percent with no change. At 50, as many industries add jobs as cut them. Published by the BLS${s.span === "12" ? ", without seasonal adjustment over 12 months" : ""}.` };
   }
