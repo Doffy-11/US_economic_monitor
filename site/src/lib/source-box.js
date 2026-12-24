@@ -9,7 +9,7 @@ let [pinned, timer] = [false, null];
 /** Above the line, or below it where there is more room; never under the top bar, nor over 60% of the window. */
 function place() {
   const bar = document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0;
-  const line = button.getBoundingClientRect();
+  const line = holder.getBoundingClientRect(); // the whole line: it can wrap on phones
   const [over, under] = [line.top - Math.max(0, bar) - 2 * GAP, window.innerHeight - line.bottom - 2 * GAP];
   const wanted = Math.min(box.scrollHeight + 2, window.innerHeight * 0.6);
   const below = over < wanted && under > over;
