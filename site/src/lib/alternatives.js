@@ -1,7 +1,6 @@
 // The Compare tables: the sortable table, By month and the shared measure panel. What differs
 // between the monitors comes from compare-settings.js.
-// Every rate shown comes from the pipeline, except "Your measure", which uses the pipeline's
-// own arithmetic on its inputs (lib/alternatives-view.js; tested against the pipeline).
+// Every rate shown comes from the pipeline.
 import { register } from "./csv.js";
 import { day, month, rate, rateOf, shortMonth } from "./format.js";
 import { el } from "./dom.js";
@@ -13,7 +12,6 @@ import { getData } from "./load.js";
 import * as url from "./url.js";
 import { compareView, quarterLabel, withGaps } from "./alternatives-view.js";
 import { COMPARE } from "./compare-settings.js";
-import { known, ownMeasure } from "./own-measure.js";
 import { colorer, key as toneKey } from "./tones.js";
 import { drawShades, monthEnds, monthRange, panel, panelBounds } from "./breakdown-view.js";
 import { DEFAULT_RANGE, dateControl, span as spanOf, valid } from "./ranges.js";
@@ -39,7 +37,6 @@ state.row = url.get("alt-row", (v) => v === "none" || alt.rows(data).some((r) =>
 if (state.row === "none") state.row = null;
 state.query = url.get("alt-q", (v) => typeof v === "string" && v.length <= 40, "");
 state.range = url.get("alt-range", valid, DEFAULT_RANGE);
-state.outs = settings.own ? known(data, (url.get("alt-out", (v) => /^[0-9.]+$/.test(v ?? ""), "") || "").split(".")) : new Set();
 
 const cache = new Map();
 const load = (path) => {
@@ -55,7 +52,6 @@ function save() {
   url.set("alt-row", state.row ?? "", "");
   url.set("alt-q", state.query, "");
   url.set("alt-range", state.range, DEFAULT_RANGE);
-  url.set("alt-out", [...state.outs].join("."), "");
   saveMonths();
   // written beside any other setting, so that the address is not taken for an old one
   url.set("alt-open", alt.encodeOpen(data, state.open), url.any("alt-", "alt-open") ? "" : "none");
@@ -168,7 +164,6 @@ function head(months, period) {
   byId("alt-table").tHead.replaceChildren(el("tr", {}, ...cells));
 }
 
-const drawOwn = settings.own ? ownMeasure({ data, state, alt, load, draw: () => draw() }) : () => {};
 const narrow = window.matchMedia("(max-width: 40rem)"); // as in the styles (.wide)
 narrow.addEventListener("change", () => draw());
 function draw() {
@@ -343,7 +338,6 @@ function draw() {
   register("alt-view", () => (months
     ? alt.monthsTable(data, inView, key, period, (id) => alt.monthValues(history, id, key, period), { release: data.release, released: data.released, avg: state.avg === "on" })
     : alt.table(data, inView, { release: data.release, released: data.released, month: state.month === "latest" ? null : state.month, avg: state.avg === "on" })));
-  drawOwn();
   if (state.row) drawPanel();
 }
 /** Rows too young for colors; a group that is all of them is named once. */
@@ -515,16 +509,13 @@ if (state.row) {
 }
 draw();
 
-/* A link can name a group (#pce) or "Make your own" (#alt-own): it is brought into view once, and
-   the name leaves the address, so that "Copy link" shares the settings only. */
+/* A link can name a group (#pce): it is brought into view once, and the name leaves the address, so that "Copy link" shares the settings only. */
 const named = location.hash.slice(1);
-const own = named === "alt-own";
-const place = own ? byId("alt-own") : [...document.querySelectorAll('#alt-table .head-toggle[data-kind="section"]')].find((b) => b.dataset.id === named)?.closest("tr");
+const place = [...document.querySelectorAll('#alt-table .head-toggle[data-kind="section"]')].find((b) => b.dataset.id === named)?.closest("tr");
 if (place) {
-  if (own) place.open = true;
   document.fonts.ready.then(() => {
     // under the table's headings, which stay at the top of the window
-    const above = own ? 16 : byId("alt-table").tHead.getBoundingClientRect().height + 8;
+    const above = byId("alt-table").tHead.getBoundingClientRect().height + 8;
     window.scrollTo({ top: window.scrollY + place.getBoundingClientRect().top - above });
     window.history.replaceState(null, "", location.pathname + location.search);
   });

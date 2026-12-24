@@ -51,7 +51,7 @@ compares rates with the 2% reference line only, so that no past period reads as 
 
 `pipeline/measures/chart_series.py` exports, for each series with a published price index, the
 index as published, its quarterly averages, q/q ann. and quarterly y/y (`chart_series.json`).
-Monthly rates are those already exported for Compare inflation measures and Inflation by category. In the browser,
+Monthly rates are those already exported for Compare inflation measures and By category on PCE and CPI. In the browser,
 an index is the published one divided by its value in the chosen month, times 100. Medians,
 trimmed means and measures that leave items out have no published index, so none is offered.
 Federal Reserve Bank series are never averaged, annualized or indexed. Added in December 2026,
@@ -197,7 +197,7 @@ Arithmetic scenarios, not forecasts.
   last 24 months and by 1.5 points in 2022, when energy prices moved most. The check allows 0.75
   points over the last 24 months.
 
-## Inflation by category: PCE
+## By category: PCE
 
 Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), 334 rows,
 222 at the lowest level (`pce_breakdown` in `config/categories.yaml`).
@@ -321,15 +321,15 @@ Every CPI item BLS publishes for the U.S. city average, nested as in BLS's own d
 
 ## Contributions over time
 
-One chart, split by goods, housing and services (below), by supply and demand, or by cyclical and
-acyclical categories (the San Francisco Fed's series, under "Series from other publishers").
+On the PCE and CPI pages: headline inflation in four parts and core inflation in three (below); on PCE also supply and
+demand, and cyclical and acyclical categories (the San Francisco Fed's series, under "Series from other publishers").
 
-What core goods, housing (shelter in the CPI) and core services excluding housing each add to core
+**Core in three parts.** What core goods, housing (shelter in the CPI) and core services excluding housing each add to core
 inflation, every month, at y/y or 3m ann. (`pipeline/measures/core_parts.py`). Written before the
 code, December 2026.
 
 - **PCE.** The part's share of core PCE spending at the start of the window times its rate, the
-  arithmetic of the PCE table on Inflation by category with core instead of total PCE as the whole. Core services
+  arithmetic of the PCE table By category with core instead of total PCE as the whole. Core services
   excluding housing uses our own rate for its contribution and BEA's published rate as its rate.
 - **CPI.** The arithmetic of the CPI breakdown with core CPI as the whole: each month's change at
   that month's weight in core. Core services excluding shelter is core services minus shelter;
@@ -340,6 +340,17 @@ code, December 2026.
   adjusting core from its adjusted parts. The run stops if it passes the limit in
   `config/sources.yaml` (`core_parts`).
 - A month whose window starts or ends in a month never published has no bar.
+
+**Headline in four parts** (`headline` in `core_parts.json`): the same three, and food and energy, with total PCE or CPI as the whole.
+Added December 2026, asked for by the owner.
+
+- **PCE, y/y:** the sum of the rows of By category: food and drink at home plus energy, core goods, housing, core services excluding housing.
+- **PCE, 3m ann.:** share × the part's change over three months, times (yearly rate of the total ÷ change of the total). Reason: with
+  each part at its own yearly rate, the sum is far from the total when energy prices move fast.
+- **CPI:** the arithmetic of the CPI breakdown, food plus energy (SAF1, SA0E), SACL1E, SAH1, and SASLE less SAH1.
+- **Limits:** `headline_parts` in `config/sources.yaml`. Largest gaps, December 2026: PCE 0.061 (y/y, September 2009) and 0.305 (3m ann.,
+  December 2008); CPI 0.001 and 0.148 (February 2020).
+- In Build a chart each part is `pce_part_*` or `cpi_part_*`. In the browser: `site/test/new-pages.test.js`, `site/test/menus.test.js`.
 
 ## Compare inflation measures
 
@@ -401,7 +412,7 @@ rates):
   cuts are the Dallas Fed's published method. Our own calculation, not the Dallas Fed's series,
   which is shown beside it, credited to the Bank. Monthly values, compounded over 3, 6 and 12
   months.
-- **Make your own** (in the page): the same arithmetic on every line of the PCE table on Inflation by category. It
+- **Make your own measure** (its own page): the same arithmetic on every line of the PCE table By category. It
   starts from published PCE, or from PCE excluding food, excluding energy or core PCE when food,
   energy or both are left out, so that leaving nothing out gives published PCE and leaving out
   food and energy gives published core PCE exactly. "Less:" lines enter with a negative share.
@@ -432,13 +443,13 @@ rates):
 
 ## Series from other publishers
 
-Contributions over time gives the gap between the sum of the San Francisco Fed's parts and BEA's
+The PCE page gives the gap between the sum of the San Francisco Fed's parts and BEA's
 published y/y, for the latest month and as the largest shown, and in its Method note the largest in any
 month since January 2008, rounded up to 0.1 point (`lib/parts-view.js`). The parts are never rescaled.
 The Bank's own cyclical and acyclical contributions to core PCE were added in December 2026, so that
 this split can be shown as contributions without a calculation of ours.
 
-Shown on Compare inflation measures, Contributions over time, Inflation expectations and in Build a chart under each publisher's terms (`config/sources.yaml`, `licences`), with the
+Shown on Compare inflation measures, PCE, Inflation expectations and in Build a chart under each publisher's terms (`config/sources.yaml`, `licences`), with the
 credit those terms ask for, and outside this site's CC BY license. Each file is fetched from the
 publisher's own site, never from FRED, kept as received in `data/raw/<source>/<date>/`, and read
 by `pipeline/fetch/external.py`:
@@ -528,7 +539,7 @@ The readers' version, with every formula and the months lost to October 2025, is
   for hours, labor costs and the ECI), 24 months; the eleven main industries against total nonfarm, durable and nondurable against manufacturing, federal, state
   and local against government, private and government against the total; quits, layoffs and other against total separations; unemployed ÷ (employed + unemployed) against the
   unemployment rate; the openings ratio against JTS000000000000000UOR; flow rates against 100.
-- **Jobs by industry** (`config/industries.yaml`, `pipeline/measures/industries.py`, `pipeline/export/labor.py`; formulas in the readers'
+- **Jobs, by industry** (`config/industries.yaml`, `pipeline/measures/industries.py`, `pipeline/export/labor.py`; formulas in the readers'
   version): `CES<code>01` for each code; `item`: the industries of What moved, which hold every job once; `rest`: the part above less its
   published parts; `derived`: total private less health care and social assistance. The list is the industries with a value for the
   report's month on the day of the report. What moved: `describe` and `marked` of `measures/contributions.py`, marker `marker_jobs`.
@@ -566,6 +577,15 @@ The readers' version, with every formula and the months lost to October 2025, is
   most 0.04% (March 2021).
 - **Retail sales** come from the Advance Monthly Retail Trade zip file (`census_retail` in `pipeline/fetch/external.py`): category 44X72, type SM, adjusted. It
   equals the monthly survey's file in every month both have.
+- **What moved in consumer spending** (`pipeline/measures/spending.py`): the categories of `config/categories.yaml` (`pce`, headline), each with its line of
+  Tables 2.4.3U (quantity q), 2.4.4U (price p) and 2.4.5U (spending s). Contribution = wᵢ × m/m of qᵢ ÷ Σ w, wᵢ = sᵢ of the month before × ((pᵢ ÷ pᵢ before) ÷
+  (P ÷ P before) + 1), P the price of total PCE: BEA's formula for a chained index (NIPA Handbook, chapter 4). It is exact for BEA's finest lines; ours are groups of them, so
+  the sum misses by the gap the page states. Lines BEA subtracts enter with a minus sign. Prices and spending are asked from 2020; the page has the last 24
+  months. Checks (`spending` in `config/sources.yaml`): the sum and the groups against the m/m of BEA's index, every month from February 2020; that m/m
+  against Table 2.8.1 and the contributions BEA publishes too against Table 2.8.2, last 24 months. Largest gaps, December 2026: sum 0.029 (May 2020), 0.004 over the last 24
+  months. Files: `spending_moved.json`, `spending_history.json`.
+- **Breadth of production:** the Board's file `diff_sa.txt` (G.17, Table 6), in one file and one source apart from industrial production, so that a problem
+  with it leaves the rest alone. As published, never recalculated. File: `production_breadth.json`.
 - **Housing and industry** (parsers in `pipeline/fetch/external.py`): the Bureau's zip files RESCONST, RESSALES, M3 and M3ADV (`_census`: adjusted, United States);
   the Board's `ip_sa.txt` and `utl_sa.txt` (manufacturing is B00004, the headline series, not the NAICS one); FHFA's monthly file, column "USA (SA)"; the San
   Francisco Fed's workbook, sheet `quarterly`, reading the date, `dtfp` and `dtfp_util` only. `plant_capacity` reads the files `census_qpc` downloads (`reuse`).

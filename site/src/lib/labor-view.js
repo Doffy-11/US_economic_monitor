@@ -34,11 +34,14 @@ PAGES.wages = {
   range: { name: "wages-range", label: "Dates" },
 };
 PAGES.jobs_parts = {
-  show: { name: "jobs-split", label: "Show", options: { sector: "Goods, private services, government", health: "Health care, other private, government", hiring: "Breadth of hiring" }, fallback: "sector" },
-  figure: { name: "jobs-figure", label: "Figure", options: { val: "1m change", a3: "3m avg", a12: "12m avg" }, fallback: "val", when: (s) => s.show !== "hiring" },
-  scope: { name: "hiring-scope", label: "Industries", options: { private: "Total private", manufacturing: "Manufacturing" }, fallback: "private", when: (s) => s.show === "hiring" },
-  span: { name: "hiring-span", label: "Over", options: { 1: "1 month", 3: "3 months", 6: "6 months", 12: "12 months" }, fallback: "1", when: (s) => s.show === "hiring" },
+  show: { name: "jobs-split", label: "Split by", options: { sector: "Goods, private services, government", health: "Health care, other private, government" }, fallback: "sector" },
+  figure: { name: "jobs-figure", label: "Figure", options: { val: "1m change", a3: "3m avg", a12: "12m avg" }, fallback: "val", when: () => true },
   range: { name: "jobs-range", label: "Dates" },
+};
+PAGES.hiring = {
+  show: { name: "hiring-scope", label: "Industries", options: { private: "Total private", manufacturing: "Manufacturing" }, fallback: "private" },
+  span: { name: "hiring-span", label: "Over", options: { 1: "1 month", 3: "3 months", 6: "6 months", 12: "12 months" }, fallback: "1", when: () => true },
+  range: { name: "hiring-range", label: "Dates" },
 };
 PAGES.wages.pick = "wages-lines";
 Object.assign(PAGES, activity.PAGES);
@@ -125,7 +128,7 @@ function wages(s) {
 export function chart(page, s) {
   if (activity.PAGES[page]) return activity.chart(page, s);
   if (page === "wages") return wages(s);
-  if (page === "jobs_parts" && s.show !== "hiring") {
+  if (page === "jobs_parts") {
     const [k, health] = [s.figure, s.show === "health"];
     const parts = health ? [["jobs_health_care_and_social_assistance", "Health care, social assistance"], ["jobs-other-private", "All other private"]] : [["jobs-06000000", "Goods-producing"], ["jobs-08000000", "Private services"]];
     return { id: `jobs-by-${s.show}-${k}`, title: `Jobs added, by ${health ? "health care, other private industries and government" : "goods-producing industries, private services and government"}: ${PAGES.jobs_parts.figure.options[k]}`,
@@ -133,10 +136,10 @@ export function chart(page, s) {
       lines: [...parts, ["jobs_government", "Government"]].map(([id, n]) => [id, k, n]), line: ["jobs_total_nonfarm", k, "Total nonfarm"],
       note: `${health ? "All other private jobs are total private jobs less health care and social assistance, our calculation. " : ""}Before rounding, the three parts add up exactly to total nonfarm, the line. Bars above zero are gains, bars below zero are losses.` };
   }
-  if (page === "jobs_parts") {
-    const [where, over] = [s.scope === "private" ? "total private" : "manufacturing", PAGES.jobs_parts.span.options[s.span]];
-    return { id: `diffusion-index-${s.scope}-${s.span}`, title: `Diffusion index of payroll jobs, ${where}, over ${over}`, unit: `Index${s.span === "12" ? ", not seasonally adjusted" : ""}`, kind: "lines", scale: "level", at: { value: 50, label: "50", free: true },
-      lines: [val(`diffusion_${s.scope}_${s.span}`, "Diffusion index")],
+  if (page === "hiring") {
+    const [where, over] = [s.show === "private" ? "total private" : "manufacturing", PAGES.hiring.span.options[s.span]];
+    return { id: `diffusion-index-${s.show}-${s.span}`, title: `Diffusion index of payroll jobs, ${where}, over ${over}`, unit: `Index${s.span === "12" ? ", not seasonally adjusted" : ""}`, kind: "lines", scale: "level", at: { value: 50, label: "50", free: true },
+      lines: [val(`diffusion_${s.show}_${s.span}`, "Diffusion index")],
       note: `The percent of industries with more jobs than ${over} before, plus half of the percent with no change. At 50, as many industries add jobs as cut them. Published by the BLS${s.span === "12" ? ", without seasonal adjustment over 12 months" : ""}.` };
   }
   if (page === "labor" && s.show === "wages") return wages({ show: "main" });

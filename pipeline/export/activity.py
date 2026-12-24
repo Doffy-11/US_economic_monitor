@@ -4,8 +4,9 @@ import json
 from pathlib import Path
 
 from pipeline.export.labor import following
-from pipeline.export.processed import append_log, read, revisions, to_csv, write
-from pipeline.measures.activity import MODELS, QUARTERLY, by_month
+from pipeline.export.processed import HISTORY_MONTHS, append_log, read, revisions, to_csv, write
+from pipeline.measures import spending
+from pipeline.measures.activity import MODELS, PRECISION, QUARTERLY, by_month
 from pipeline.measures.labor import live, shift
 
 KEYS = ("lv", "d1", "d3", "d6", "d12")
@@ -23,7 +24,7 @@ COLUMNS = {
 }
 
 
-def series_rows(cfg: dict, bea: dict, bls: dict, outside: dict) -> list[list]:
+def series_rows(cfg: dict, bea: dict, bls: dict, outside: dict, bought: dict) -> list[list]:
     """The published numbers we use, for the file and the revision log: {table and code: values}."""
     first, out = cfg["first_month"], {}
     for r in live(cfg):
@@ -36,7 +37,8 @@ def series_rows(cfg: dict, bea: dict, bls: dict, outside: dict) -> list[list]:
                 out[f"{table}:{code}"] = by_month(bea[table]["data"][code])
     out["T20804:DPCERG"] = by_month(bea["T20804"]["data"]["DPCERG"])
     out |= {s: bls[s] for s in (cfg["bls"]["series"], *cfg["bls"]["prices"], *cfg["bls"]["productivity"])}
-    for name in {r["from"][0] for r in live(cfg) if not r.get("table") and r["unit"] not in ("nowcast", "pace")}:  # US government files
+    out |= {f"U20403:{s['code']}": s["quantity"] for s in bought["series"].values()}
+    for name in {d["id"] for d in cfg["production_breadth"]} | {r["from"][0] for r in live(cfg) if not r.get("table") and r["unit"] not in ("nowcast", "pace")}:  # US government files
         if found := outside["series"].get(name):
             out[name] = {m: v["value"] for m, v in found["months"].items()}
     return [[s, m, f"{v:.10g}"] for s in sorted(out) for m, v in out[s].items() if m >= first]
@@ -80,6 +82,59 @@ def write_gdp(cfg: dict, gdp: dict, folder: Path, stamp: dict) -> None:
           [[r["long"], r["depth"], quarter(q), blank(r["q"][i]), "" if r["line"] == 1 else blank(r["c"][i]), blank(r["y"][i]), "BEA Tables 1.1.2, 1.1.3 and 1.17.6"] for r in rows for i, q in enumerate(quarters)]))
 
 
+def write_spending(cfg: dict, index: dict, page: dict, bought: dict, folder: Path, stamp: dict) -> None:
+    """spending_moved.json: the last two years of What moved, a month a key, in the shape the page reads. spending_history.json:
+    the growth of each category from the first month shown, for Build a chart. spending_moved.csv: the download."""
+    points, last = page["moved"]["marker_points"], max(bought["total"])
+    fields = ("now", "usual", "gap", "low", "high")
+    names, items, months, rows = [], [], {}, []
+    part = {c["name"]: index["groups"][key]["name"] for c, key, _ in bought["components"]}
+
+    def cell(entry: dict) -> list:
+        n = lambda v: None if v is None else round(v, PRECISION)  # noqa: E731
+        return [*(n(entry.get(f)) for f in fields), entry["months"], int(bool(entry.get("marked"))), n(entry.get("real")), n(entry.get("price"))]
+
+    def place(entry: dict, kind: str) -> int:
+        full = entry.get("full_name", entry["name"])
+        if (kind, full) not in names:
+            names.append((kind, full))
+            items.append({"name": entry["name"], "full_name": full, "tag": entry["tag"], "kind": kind})
+        return names.index((kind, full))
+
+    for m in months_between(shift(last, 2 - HISTORY_MONTHS), last):
+        s = spending.month_of(bought, index, points, m)
+        months[m] = {"total": cell(s["total"]), "other": cell(s["other"]), "groups": [[place(g, "group"), *cell(g)] for g in s["groups"]],
+                     "components": [[place(c, "component"), *cell(c)] for c in s["components"]]}
+        blank = lambda values: ["" if v is None else v for v in values]  # noqa: E731
+        rows += [["Real consumer spending", "", m, *blank(cell(s["total"]))], *([g["name"], "group", m, *blank(cell(g))] for g in s["groups"]),
+                 *([c["full_name"], part[c["full_name"]], m, *blank(cell(c))] for c in s["components"]), ["Gap to BEA's m/m", "", m, *blank(cell(s["other"]))]]
+    write(folder / "spending_moved.json", json.dumps({
+        **stamp, "as_of": last, **page["moved"], "units": "contributions to the m/m of real consumer spending, percentage points; real and price: the row's own m/m in real spending and in prices, percent",
+        "fields": ["item", *fields, "months", "marked", "real", "price"], "largest_gap": {"value": round(max(map(abs, bought["other"].values())), PRECISION), "from": min(bought["other"])},
+        "items": items, "months": months}, separators=(",", ":")) + "\n")
+    write(folder / "spending_moved.csv", to_csv(["category", "group", "month", "contribution to m/m, pp", "average of prior 12 months, pp", "difference, pp", "lowest of prior 12 months, pp", "highest of prior 12 months, pp", "months averaged", "marked",
+                                                 "real spending, m/m, percent", "prices, m/m, percent"], rows))
+    shown = months_between(cfg["first_month"], last)
+    write(folder / "spending_history.json", json.dumps({**stamp, "months": shown, "table": next(t["number"] for t in cfg["bea"]["tables"] if t["table"] == "U20403"), "units": "percent change of the quantity index over 1 month, 3 and 6 months at a yearly rate, and 12 months",
+        "rows": [{"id": code, "series": bought["series"][code]["code"], "line": bought["series"][code]["line"], "name": c.get("short", c["name"]), "full_name": c["name"], "group": index["groups"][key]["name"],
+                  **{k: [bought["levels"][code][k].get(m) for m in shown] for k in ("d1", "d3", "d6", "d12")}} for c, key, _ in bought["components"] for code in [c["price"]]]}, separators=(",", ":")) + "\n")
+
+
+def write_breadth(cfg: dict, outside: dict, licence: dict, folder: Path, stamp: dict) -> None:
+    """production_breadth.json and .csv: the Board's diffusion indexes, as published."""
+    found = {d["id"]: outside["series"][d["id"]] for d in cfg["production_breadth"] if d["id"] in outside["series"]}
+    if not found:
+        return
+    values = {i: {m: v["value"] for m, v in s["months"].items() if m >= cfg["first_month"]} for i, s in found.items()}
+    months = months_between(cfg["first_month"], max(max(v) for v in values.values()))
+    state = outside["sources"][next(iter(found.values()))["source"]]
+    write(folder / "production_breadth.json", json.dumps({
+        **stamp, "as_of": months[-1], "months": months, "units": "percent of the series of industrial production that rose over the span, plus half of those with no change", "credit": licence["attribution"], "page": state["page"], "retrieved": state["retrieved"], "status": state["status"],
+        "rows": [{**d, "values": [values[d["id"]].get(m) for m in months]} for d in cfg["production_breadth"] if d["id"] in values]}, separators=(",", ":")) + "\n")
+    write(folder / "production_breadth.csv", to_csv(["month", *(f"over {d['span']} month{'s' if d['span'] > 1 else ''}, index" for d in cfg["production_breadth"] if d["id"] in values), "source"],
+          [[m, *("" if (v := values[d["id"]].get(m)) is None else v for d in cfg["production_breadth"] if d["id"] in values), licence["attribution"].removeprefix("Source: ")] for m in months]))
+
+
 def quarter(month: str) -> str:
     return f"Q{int(month[5:]) // 3} {month[:4]}"
 
@@ -89,13 +144,15 @@ def estimates_of(model: str, now: dict) -> dict:
     return {"now": {q: sorted(p.items()) for q, p in now["now"].get(model, {}).items()}, "last": {q: [v["day"], v["value"]] for q, v in now["last"].get(model, {}).items()}}
 
 
-def export(cfg: dict, sources: dict, page: dict, bea: dict, bls: dict, inputs: list, measures: dict, gdp: dict, now: dict, outside: dict, calendar: dict, folder: Path, log: Path, at) -> int:
+def export(cfg: dict, sources: dict, page: dict, bea: dict, bls: dict, inputs: list, measures: dict, gdp: dict, now: dict, outside: dict, calendar: dict, folder: Path, log: Path, at, index: dict, bought: dict) -> int:
     stamp = {"generated": at.isoformat(timespec="seconds"), "inputs": inputs}
     specs = {s["id"]: s for s in sources["activity_external"]}
-    levels_ = series_rows(cfg, bea, bls, outside)
+    levels_ = series_rows(cfg, bea, bls, outside, bought)
     count = append_log(log, revisions(read(folder / "series.csv"), levels_, at.date().isoformat()))
     write(folder / "series.csv", to_csv(["series", "month", "value"], levels_))
     write_gdp(cfg, gdp, folder, stamp)
+    write_spending(cfg, index, page, bought, folder, stamp)
+    write_breadth(cfg, outside, sources["licences"]["frb_g17"], folder, stamp)
 
     groups = {t["group"]: {"id": t["id"], "label": t["group"], "section": t["id"], "heads": t["heads"], "basis": t["basis"], "rows": []} for t in cfg["table"]}
     months = months_between(cfg["first_month"], max(max(v) for r in measures.values() for v in r.values() if v))

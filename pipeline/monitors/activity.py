@@ -12,6 +12,7 @@ from pipeline.fetch import bea, bls
 from pipeline.fetch.common import RawStore, retrieved_on
 from pipeline.measures import activity as measures
 from pipeline.measures import external as ext_measures
+from pipeline.measures import spending
 from pipeline.measures.labor import levels
 from pipeline.monitors.inflation import download_outside
 from pipeline.validate import activity as checks
@@ -48,10 +49,11 @@ def load(cfg: dict) -> tuple[dict, dict, list]:
 
 
 def validate(export: bool = False) -> bool:
-    sources, cfg = config.load("sources"), config.load("activity")
+    sources, cfg, index = config.load("sources"), config.load("activity"), config.load("categories")["pce"]
     tables, prices, inputs = load(cfg)
     cpi = prices.get(cfg["bls"]["series"], {})
-    done, found, gdp, estimates, outside = [checks.licences(sources), checks.coverage(cfg, tables, prices)], None, None, None, None
+    done, found, gdp, estimates, outside = [checks.licences(sources), checks.coverage(cfg, index, tables, prices)], None, None, None, None
+    bought = None
     if done[1]["status"] == "pass":
         outside = ext_measures.collect({"external": sources["activity_external"]}, config.RAW_DIR, FOLDER / "external.json", FOLDER / "display_only.json")
         for sid, src in outside["sources"].items():
@@ -59,7 +61,9 @@ def validate(export: bool = False) -> bool:
                 print(f"external: {sid} {src['status']} (data of {src['retrieved']}): {src['problem']}", file=sys.stderr)
         estimates = measures.nowcasts(outside, cfg["known_gaps"])
         found, gdp = measures.compute(cfg, tables, prices, cpi, outside, estimates), measures.gdp(cfg, tables)
+        bought = spending.compute(cfg, index, tables)
         done += checks.run(cfg, sources, tables, prices, gdp, found, outside)
+        done.append(checks.spending_sums(cfg, sources, index, tables, bought))
     good, now = all(c["status"] == "pass" for c in done), datetime.now(UTC)
     config.VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
     path = config.VALIDATION_DIR / f"{now:%Y-%m-%dT%H%M%S}Z-activity.json"
@@ -72,7 +76,7 @@ def validate(export: bool = False) -> bool:
         if "gaps" in check:
             print("        largest gaps: " + ", ".join(f"{k} {v:g}" for k, v in check["gaps"].items()))
     if export and good:
-        logged = output.export(cfg, sources, config.load("page"), tables, prices, inputs, found, gdp, estimates, outside, config.load("release_calendar"), FOLDER, config.VALIDATION_DIR / "revisions.csv", now)
+        logged = output.export(cfg, sources, config.load("page"), tables, prices, inputs, found, gdp, estimates, outside, config.load("release_calendar"), FOLDER, config.VALIDATION_DIR / "revisions.csv", now, index, bought)
         print(f"export: data/processed/activity/ written, {logged} rows added to the revision log")
     print(f"report: {path.relative_to(config.ROOT)}")
     return good

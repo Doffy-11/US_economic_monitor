@@ -43,6 +43,8 @@ Paths are under `site/src/` unless they start with `pipeline/` or `config/`.
 | Date control | `components/Dates.astro`, `lib/ranges.js` | Nothing for monthly data; the periods offered, if the topic needs others |
 | Line and stacked charts | `components/TimeFigure.astro`, `lib/time-figure.js` | The series, their names, unit and decimals; the 2% line is for inflation only, so choose another reference or none |
 | Tables that open, search and sort | `components/CompareTable.astro`, `lib/compare-settings.js` (`AltMeasures.astro` is the example) | A settings entry: columns, rates, colors, words; groups with their own units get headings in `HEADS`. Groups and key rows come with the data |
+| Page with two views | `lib/two-views.js`, `lib/page-views.js`; `components/PricePage.astro` is the example | An entry in `VIEWS`, and the prefix of the page in `lib/topics.js` |
+| A page that moves | `FORMER` in `lib/topics.js` | A rule for each former address: where it goes, and which settings change name |
 | Nested breakdown | `components/Breakdown.astro`, `lib/breakdown.js`; `lib/breakdown-jobs.js` is the example for another unit | Columns, rates, orders, formats and words; the data files behind By month, Change and the panel |
 | What moved | `components/Moved.astro`, `lib/moved-settings.js` | A settings entry: unit, words, sorting, room for the names |
 | One chart with a switch | `components/LaborChart.astro`, `lib/labor-view.js`; `lib/activity-view.js` is the example for another monitor | One entry per choice: series, title, unit, note |

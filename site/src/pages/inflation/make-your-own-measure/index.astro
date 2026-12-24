@@ -1,0 +1,49 @@
+---
+// "Make your own", on the Compare page until December 2026. The arithmetic is in lib/alternatives-view.js.
+import Page from "../../../layouts/Page.astro";
+import Method from "../../../components/Method.astro";
+import { compareView } from "../../../lib/alternatives-view.js";
+import { COMPARE } from "../../../lib/compare-settings.js";
+import { readJson } from "../../../lib/data.js";
+import { month } from "../../../lib/format.js";
+import { nameOf, pathOf } from "../../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const alt = compareView(COMPARE.inflation);
+const tree = readJson("pce_breakdown.json");
+const rows = readJson("pce_alternatives.json").groups.flatMap((g) => g.rows);
+// the category list: plain and official names, nesting, latest share
+const payload = { measures: Object.fromEntries(["pce", "core"].map((id) => [id, (({ name, rate }) => ({ name, rate }))(rows.find((r) => r.id === id))])),
+  categories: tree.rows.filter((r) => r.id !== "1").map((r) => ({ id: r.id, parent: r.parent, depth: r.depth, name: r.name, bea: r.bea, share: r.share })) };
+---
+<Page topic="own">
+  <section id="own" class="topic-page">
+    <h2>{nameOf("own")}</h2>
+    <p class="intro">Tick any category of PCE to leave it out, and see what inflation is without it, beside core PCE. Leaving out a group leaves out all its parts. The choice is in the address, so a link shares it.</p>
+    <div class="chart-panel make-own">
+      <p class="subtitle">Latest month, {month(tree.as_of)}. Percent.</p>
+      <div class="own-result" id="alt-result">
+        <table class="breakdown-table">
+          <thead><tr><th scope="col" class="cat">Measure</th>{Object.values(alt.RATES).map((l) => <th scope="col" class="num">{l}</th>)}</tr></thead>
+          <tbody id="alt-result-rows"><tr><td><noscript>The tool needs JavaScript.</noscript></td></tr></tbody>
+        </table>
+      </div>
+      <div class="own-tags" id="alt-tags" aria-live="polite"></div>
+      <div class="own-shortcuts" id="alt-shortcuts"></div>
+      <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="alt-search" placeholder="Category" autocomplete="off" /></label>
+      <p class="subtitle own-shares">In brackets, the share of PCE spending in {month(tree.as_of)}. By category, on the <a href={`${base}${pathOf("pce")}?pce-show=categories`}>PCE page</a>, shows the share at the start of each rate’s window, so the two can differ.</p>
+      <div class="own-list" id="alt-list"></div>
+    </div>
+    <div class="below">
+      <p class="howto"><b>How to read this:</b> “Your measure” is PCE inflation without the categories you ticked, at four rates. The last row is how far it is from core PCE, in percentage points.</p>
+      <div class="fine">
+        <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {tree.tables.prices} and {tree.tables.spending}; your measure is our calculation.</p>
+        <Method><p>The measure starts from published PCE, or from PCE excluding food, energy or both when those are left out. Every other ticked category is then taken out by its share of spending at the start of each window. m/m and y/y are not annualized. All other measures are in <a href={`${base}${pathOf("alternatives")}`}>{nameOf("alternatives")}</a>. More in <a href={`${base}methods/#compare-inflation-measures`}>Methods</a>.</p></Method>
+      </div>
+    </div>
+    <script type="application/json" id="own-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+    <script>
+      import "../../../lib/own-measure.js";
+    </script>
+  </section>
+</Page>

@@ -36,6 +36,10 @@ export const PAGES = {
     pick: "business-lines",
   },
 };
+PAGES.production = {
+  show: { name: "production-span", label: "Over", options: { 1: "1 month", 3: "3 months", 6: "6 months" }, fallback: "1" },
+  range: { name: "production-range", label: "Dates" },
+};
 const UNIT = { yy: "Percent change from a year earlier, after inflation", "6m": "Percent change over 6 months, annualized, after inflation", "3m": "Percent change over 3 months, annualized, after inflation", mm: "Percent change from the month before, after inflation, not annualized" };
 const CATEGORIES = [["durable_goods", "Durable goods"], ["nondurable_goods", "Nondurable goods"], ["housing_and_utilities", "Housing, utilities"], ["health_care", "Health care"], ["transportation_services", "Transportation"],
   ["recreation_services", "Recreation"], ["food_services_and_accommodations", "Food services, hotels"], ["financial_services_and_insurance", "Finance, insurance"], ["other_services", "Other services"], ["nonprofit_institutions", "Nonprofits"]];
@@ -102,6 +106,9 @@ function business(s) {
 
 /** The view chosen, in the form of labor-view.js. */
 export function chart(page, s) {
+  if (page === "production") return { id: `breadth-of-production-${s.show}`, title: `Diffusion index of industrial production, over ${PAGES.production.show.options[s.show]}`, unit: "Index", kind: "lines", scale: "level", at: { value: 50, label: "50", free: true },
+    lines: [[`ip_diffusion_${s.show}`, "val", "Diffusion index"]],
+    note: `The percent of the series of industrial production that rose over ${PAGES.production.show.options[s.show]}, plus half of the percent with no change. At 50, as many rise as fall. Factories, mines and utilities only. Published by the Federal Reserve Board, a month behind industrial production.` };
   if (page === "housing") return housing(s);
   if (page === "business") return business(s);
   if (s.show === "starts") return homes(s.figure, "housing-starts", "Housing starts", YEARLY_RATE, "homes", [["housing_starts", "Starts"]], `Homes whose construction began in the month, times 12 after seasonal adjustment. ${COUNTED}`);

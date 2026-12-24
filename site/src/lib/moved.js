@@ -45,7 +45,7 @@ export const totalRow = (m) => ({ ...m.total, name: settingsOf(m).total(m), tota
 
 export const readout = (r, s = MOVED.inflation) =>
   `${r.full_name ?? r.name}: ${s.readout(r.now)} this month, ${s.number(r.usual)} on average` +
-  (r.low === undefined ? "." : `, between ${s.number(r.low)} and ${s.number(r.high)} over the prior 12 months.`);
+  (r.low === undefined ? "." : `, between ${s.number(r.low)} and ${s.number(r.high)} over the prior 12 months.`) + (s.extra?.(r) ?? "");
 
 /* ---- What moved this month page: month, sort, group filter, history ---- */
 
@@ -56,11 +56,11 @@ export function fromHistory(history, key, monthKey, base) {
   const h = history.measures[key];
   const row = h.months[monthKey];
   if (!row) return null;
-  const unpack = ([i, now, usual, gap, low, high, months, marked]) => {
+  const unpack = ([i, now, usual, gap, low, high, months, marked, real, price]) => {
     const item = h.items[i];
-    return { name: item.name, ...(item.kind === "component" ? { full_name: item.full_name } : {}), tag: item.tag, now, usual, gap, low, high, months, marked: Boolean(marked) };
+    return { name: item.name, ...(item.kind === "component" ? { full_name: item.full_name } : {}), tag: item.tag, now, usual, gap, low, high, months, marked: Boolean(marked), ...(real === undefined ? {} : { real, price }) };
   };
-  const plain = ([now, usual, gap, low, high, months, marked]) => ({ now, usual, gap, low, high, months, marked: Boolean(marked) });
+  const plain = ([now, usual, gap, low, high, months, marked, real, price]) => ({ now, usual, gap, low, high, months, marked: Boolean(marked), ...(real === undefined ? {} : { real, price }) });
   return { ...base, as_of: monthKey, total: plain(row.total), other: plain(row.other), groups: row.groups.map(unpack), components: row.components.map(unpack) };
 }
 

@@ -1,4 +1,4 @@
-// The Compare tables: the table, its sorting, the CSV, and "Make your own". What differs between
+// The Compare tables: the table, its sorting and the CSV; and "Make your own inflation measure". What differs between
 // the monitors is in compare-settings.js: compareView(settings) gives a monitor's functions.
 // "Make your own" uses the pipeline's arithmetic (pipeline/measures/alternatives.py): start from
 // published PCE, or PCE excluding food, energy or both when those are left out, then take the

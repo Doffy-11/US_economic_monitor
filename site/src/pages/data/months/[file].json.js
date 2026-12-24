@@ -4,7 +4,7 @@ import { readJson } from "../../../lib/data.js";
 import { industries, monthNumbers as jobsNumbers } from "../../../lib/jobs-data.js";
 
 // One small file per index and month: every category's rates, weights and contributions that
-// month, for the Change view of Inflation by category, which loads the two dates it compares; and every
+// month, for the Change view of PCE and CPI by category, which loads the two dates it compares; and every
 // industry's, for Change and the past months of By industry.
 const INDEXES = Object.fromEntries(["pce", "cpi"].map((index) => [index, { data: payload(index), history: readJson(`${index}_breakdown_history.json`) }]));
 

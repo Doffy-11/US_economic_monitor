@@ -1,8 +1,8 @@
 ---
-// Every former address (lib/topics.js), each sending its reader on with the settings kept.
+// Every former address (lib/topics.js), each sending its reader on with its settings.
 import Redirect from "../components/Redirect.astro";
 import { moves } from "../lib/topics.js";
 
-export const getStaticPaths = () => moves().map(({ from, to, add }) => ({ params: { old: from.replace(/\/$/, "") }, props: { to, add } }));
+export const getStaticPaths = () => moves().map(({ from, rules }) => ({ params: { old: from.replace(/\/$/, "") }, props: { rules } }));
 ---
 <Redirect {...Astro.props} />

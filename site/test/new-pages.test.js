@@ -17,7 +17,7 @@ const rates = readJson("rates.json");
 const external = readJson("external.json");
 const bank = bankFile();
 const near = (a, b, t, label) => assert.ok(Math.abs(a - b) <= t, `${label}: ${a} and ${b}`);
-const options = Object.keys(parts.INDEXES).flatMap((index) => Object.keys(parts.RATES).map((rate) => ({ ...parts.DEFAULTS, index, rate })));
+const options = Object.keys(parts.INDEXES).flatMap((index) => Object.keys(parts.RATES).map((rate) => ({ ...parts.DEFAULTS, split: "goods", index, rate })));
 
 test("the core line is the published core rate, and the parts' own rates are those of the other pages", () => {
   const builder = readJson("pce_alternatives_history.json");
@@ -45,6 +45,26 @@ test("three contributions and the stated gap add up to core; October 2025 CPI is
   }
 });
 
+test("the headline split: the line is published headline, the parts are those of By category, and the sum and its gap are as stated", () => {
+  const ids = { pce: [["73", "371"], ["375"], ["153"], ["xh"]], cpi: [["SAF1", "SA0E"], ["SACL1E"], ["SAH1"]] };
+  for (const s of options.map((x) => ({ ...x, split: "headline" }))) {
+    const total = rates.series.find((x) => x.id === `${s.index}_headline`);
+    const published = new Map(total.months.map((m) => [m[0], m[{ "3m": 2, yy: 4 }[s.rate]]]));
+    const rows = parts.rows(file, s);
+    const last = rows.at(-1);
+    assert.equal(last.month, total.as_of);
+    for (const r of rows) {
+      if (published.has(r.month)) assert.equal(r.whole, published.get(r.month), r.month);
+      if (r.gap !== null) near(r.values.reduce((a, b) => a + b, 0) - r.gap, r.whole, 1e-6, r.month);
+    }
+    assert.match(parts.gapText(rows, s), /^\w{3} \d{4}: the four parts add up to .* published for headline (PCE|CPI): a gap of /);
+    // at 3m ann. energy's own yearly rate is far from its part of the whole, so PCE's parts are scaled (docs/METHODS.md)
+    if (s.index === "pce" && s.rate === "3m") continue;
+    const table = new Map(readJson(`${s.index}_breakdown.json`).rows.map((r) => [r.id, r.contribution[s.rate]]));
+    ids[s.index].forEach((list, i) => near(list.reduce((a, id) => a + table.get(id), 0), last.values[i], 1e-6, `${s.index} ${s.rate} ${list}`));
+  }
+});
+
 test("stacked pieces: above zero go up, below zero go down, and a missing part draws nothing", () => {
   assert.deepEqual(segments([1, -0.5, 2]), [[0, 1], [-0.5, 0], [1, 3]]);
   assert.deepEqual(segments([-1, -2, 0]), [[-1, 0], [-3, -1], [0, 0]]);
@@ -66,7 +86,7 @@ test("the San Francisco Fed's series are drawn exactly as stored and as its file
 });
 
 test("the three splits are of the same published core PCE, y/y", () => {
-  const goods = new Map(parts.rows(file, parts.DEFAULTS).map((r) => [r.month, r.whole]));
+  const goods = new Map(parts.rows(file, { ...parts.DEFAULTS, split: "goods" }).map((r) => [r.month, r.whole]));
   for (const s of parts.BANK_VIEWS.filter((x) => x.scope === "core")) {
     const both = parts.rows(bank, s).filter((r) => r.whole !== null && goods.has(r.month));
     assert.ok(both.length > 200);
@@ -77,11 +97,13 @@ test("the three splits are of the same published core PCE, y/y", () => {
 test("the settings: a split keeps those it has, and old addresses open the same view", () => {
   const cpi = { split: "goods", index: "cpi", scope: "core", what: "rate", rate: "3m" };
   assert.deepEqual(parts.settle(cpi), cpi);
-  assert.deepEqual(parts.settle({ ...cpi, split: "supply" }), { ...parts.DEFAULTS, split: "supply" });
-  assert.deepEqual(parts.settle({ ...cpi, split: "cyclical" }), { ...parts.DEFAULTS, split: "cyclical", what: "rate" });
-  const open = (q) => { const p = new URLSearchParams(q); return parts.fromAddress((k) => p.get(k)); };
+  assert.deepEqual(parts.settle({ ...cpi, index: "pce", split: "supply" }), { ...parts.DEFAULTS, split: "supply" });
+  assert.deepEqual(parts.settle({ ...cpi, index: "pce", split: "cyclical" }), { ...parts.DEFAULTS, split: "cyclical", what: "rate" });
+  assert.deepEqual(parts.settle({ ...cpi, split: "headline" }), { ...cpi, split: "headline", what: "contribution" });
+  const open = (q, index) => { const p = new URLSearchParams(q); return parts.fromAddress((k) => p.get(k), index); };
   assert.deepEqual(open(""), { state: parts.DEFAULTS, range: null });
-  assert.deepEqual(open("parts-index=cpi&parts-what=rate&parts-rate=3m&parts-range=1y"), { state: cpi, range: "1y" });
+  assert.deepEqual(open("parts-split=goods&parts-what=rate&parts-rate=3m&parts-range=1y", "cpi"), { state: cpi, range: "1y" });
+  assert.deepEqual(open("parts-split=supply", "cpi").state, { ...parts.DEFAULTS, index: "cpi" }, "the Bank's splits are of PCE only");
   assert.deepEqual(open("supply-scope=headline").state, { ...parts.DEFAULTS, split: "supply", scope: "headline" });
   assert.deepEqual(open("supply-range=2019"), { state: { ...parts.DEFAULTS, split: "supply", scope: "headline" }, range: "2019" });
   assert.deepEqual(open("supply-scope=core&supply-range=1y"), { state: { ...parts.DEFAULTS, split: "supply" }, range: "1y" });
@@ -144,6 +166,6 @@ test("the San Francisco Fed's splits: the gap the page states covers every month
 
 test("the links to Build a chart name series that it has, at rates they have", () => {
   const known = new Map(catalog().map((e) => [e.id, e]));
-  for (const s of [...options, ...parts.BANK_VIEWS]) for (const [id, rate] of parts.builder(s)) assert.equal(known.get(id)?.rates[rate], null, `${id} ${rate}`);
+  for (const s of [...options, ...options.map((x) => ({ ...x, split: "headline" })), ...parts.BANK_VIEWS]) for (const [id, rate] of parts.builder(s)) assert.equal(known.get(id)?.rates[rate], null, `${id} ${rate}`);
   for (const id of drawn()) assert.equal(known.get(id)?.rates.val, null, id);
 });

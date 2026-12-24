@@ -28,6 +28,13 @@ bea:   # two years before the first month shown, for y/y. Table 1.1.1 is read fo
     - {table: U50406, number: "5.4.6U", dataset: NIUnderlyingDetail, history_start: 2018, frequency: Q, title: "Real private fixed investment in structures by type, chained dollars"}
     - {table: U002BU, number: "2BU", dataset: NIUnderlyingDetail, history_start: 1998, title: "Real manufacturing and trade sales, chained dollars"}
     - {table: T20804, number: "2.8.4", dataset: NIPA, history_start: 1998, title: "Price indexes for PCE by major type of product"}
+    # What moved in consumer spending: every category's quantity, price and spending, and the changes BEA publishes, for the check.
+    # Prices and spending start in 2020: the page needs three years of them, and the check has the large swings of that year
+    - {table: U20403, number: "2.4.3U", dataset: NIUnderlyingDetail, history_start: 1998, title: "Real PCE by type of product, quantity indexes"}
+    - {table: U20404, number: "2.4.4U", dataset: NIUnderlyingDetail, history_start: 2020, title: "Price indexes for PCE by type of product"}
+    - {table: U20405, number: "2.4.5U", dataset: NIUnderlyingDetail, history_start: 2020, title: "PCE by type of product, current dollars"}
+    - {table: T20801, number: "2.8.1", dataset: NIPA, history_start: 2020, title: "Percent change from preceding month in real PCE"}
+    - {table: T20802, number: "2.8.2", dataset: NIPA, history_start: 2020, title: "Contributions to percent change in real PCE"}
 bls:
   history_start: 1998
   series: CUSR0000SA0   # the CPI that takes inflation out of retail sales
@@ -39,6 +46,14 @@ bls:
     PRS84006093: [PRS84006092, PRS84006091]
     PRS30006093: [PRS30006092, PRS30006091]
 first_month: "2000-01"
+# What moved in consumer spending (pipeline/measures/spending.py). Its categories are those of config/categories.yaml (`pce`).
+spending:
+  services_line: 28   # "PCE services excluding energy and housing" in Tables 2.8.2, 2.8.3 and 2.8.4
+# Breadth of production: the Board's diffusion indexes, as published (G.17, Table 6)
+production_breadth:
+  - {id: ip_diffusion_1, span: 1, name: "Breadth of production, over 1 month"}
+  - {id: ip_diffusion_3, span: 3, name: "Breadth of production, over 3 months"}
+  - {id: ip_diffusion_6, span: 6, name: "Breadth of production, over 6 months"}
 # Months without a value. Anything that needs one is left empty, with this reason.
 known_gaps:
   cpi: {2025-10: "no CPI: 2025 lapse in appropriations"}

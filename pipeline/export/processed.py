@@ -7,7 +7,7 @@ import os
 import re
 from pathlib import Path
 
-from pipeline.measures import contributions, cpi_breakdown, pce_breakdown, trimmed
+from pipeline.measures import contributions, core_parts, cpi_breakdown, pce_breakdown, trimmed
 from pipeline.measures.path import yearly
 from pipeline.validate.published_changes import shift
 from pipeline.validate.raw import RawData
@@ -491,24 +491,31 @@ def _every(first: str, last: str) -> list[str]:
 
 
 def write_core_parts(parts: dict, folder: Path, stamp: dict, licences: dict) -> None:
-    """core_parts.json and .csv: what goods, housing and services add to core inflation."""
+    """core_parts.json and .csv: what goods, housing and services add to core inflation. `headline` in the first, and
+    headline_parts.csv: what they and food and energy together add to the total."""
     r8 = lambda v: None if v is None else round(v, PRECISION)  # noqa: E731
-    order = ("goods", "housing", "services")
-    series, rows = {}, []
-    for family, keys in parts.items():
-        series[family] = {}
-        for key, months in keys.items():
-            # every month, so that one never published is a gap and not a jump
-            cells = [[m, *([None] * 8 if (c := months.get(m)) is None else
-                           [r8(c["core"]), *(r8(c["contribution"][p]) for p in order), *(r8(c["rate"][p]) for p in order), r8(c["gap"])])]
-                     for m in _every(min(months), max(months))]
-            series[family][key] = cells
-            rows += [[family, {"yy": "y/y", "3m": "3m ann."}[key], *("" if v is None else v for v in c)] for c in cells]
-    columns = ["month", "core", *(f"{p} contribution" for p in order), *(f"{p} rate" for p in order), "sum minus core"]
-    write(folder / "core_parts.json", json.dumps({**stamp, "as_of": {f: max(k["yy"]) for f, k in parts.items()}, "columns": columns,
-        "units": "rates in percent; contributions and the gap in percentage points of core inflation", "attribution": {k: licences[k] for k in ("bls", "bea")},
-        "series": series}, separators=(",", ":")) + "\n")
+
+    def table(split: str, own_rates: bool) -> tuple[dict, list, list]:
+        order, series, rows = core_parts.PARTS[split], {}, []
+        columns = ["month", "core" if split == "core" else "all items", *(f"{p.replace('_', ' and ')} contribution" for p in order), *(f"{p} rate" for p in order if own_rates),
+                   f"sum minus {'core' if split == 'core' else 'all items'}"]
+        for family, keys in parts[split].items():
+            series[family] = {}
+            for key, months in keys.items():
+                # every month, so that one never published is a gap and not a jump
+                cells = [[m, *([None] * (len(columns) - 1) if (c := months.get(m)) is None else
+                               [r8(c["whole"]), *(r8(c["contribution"][p]) for p in order), *(r8(c["rate"][p]) for p in order if own_rates), r8(c["gap"])])]
+                         for m in _every(min(months), max(months))]
+                series[family][key] = cells
+                rows += [[family, {"yy": "y/y", "3m": "3m ann."}[key], *("" if v is None else v for v in c)] for c in cells]
+        return series, rows, columns
+
+    (series, rows, columns), (all_, all_rows, all_columns) = table("core", True), table("headline", False)
+    write(folder / "core_parts.json", json.dumps({**stamp, "as_of": {f: max(k["yy"]) for f, k in parts["core"].items()}, "columns": columns,
+        "units": "rates in percent; contributions and the gap in percentage points of core inflation, or of the total under `headline`", "attribution": {k: licences[k] for k in ("bls", "bea")},
+        "series": series, "headline_columns": all_columns, "headline": all_}, separators=(",", ":")) + "\n")
     write(folder / "core_parts.csv", to_csv(["index", "rate", *columns], rows))
+    write(folder / "headline_parts.csv", to_csv(["index", "rate", *all_columns], all_rows))
 
 
 def write_chart_series(chart: dict, folder: Path, stamp: dict) -> None:

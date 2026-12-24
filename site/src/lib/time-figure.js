@@ -25,6 +25,7 @@ const node = (tag, props = {}, ...kids) => {
  *  - status: (i, month) => "to date", "preliminary" or "" for a value of series i
  *  - write: a value with its unit, where it is not a percentage; lineCell: the total in the numbers table; lineUnit: the unit of `line`; scale: the
  *    unit of lib/builder-view.js whose axis the lines have ("pct"). reference can be {value, label}
+ *  - colors: of a stack's parts, where they are not the first ones in order
  *  - digits; signedValues; suffix ("%", " pp"); looks: a style per line; gaps: months never published
  */
 export function show(id, spec) {
@@ -65,10 +66,10 @@ export function show(id, spec) {
   if (spec.kind === "stack") {
     legend.replaceChildren(...names.map((n, i) => {
       const box = node("span", { className: "swatch" });
-      box.style.background = PARTS[i];
+      box.style.background = PARTS[spec.colors?.[i] ?? i];
       return node("span", { className: "legend-item" }, box, ` ${n}`);
     }), ...(spec.line ? [node("span", { className: "legend-item" }, node("span", { className: "swatch-line" }), ` ${spec.line}`)] : []));
-    drawn = drawStack(rows, { width, parts: names, line: spec.line, label: spec.title, gaps: spec.gaps, tick: spec.tick, quarterly: spec.quarterly });
+    drawn = drawStack(rows, { width, parts: names, line: spec.line, label: spec.title, gaps: spec.gaps, tick: spec.tick, quarterly: spec.quarterly, colors: spec.colors });
   } else {
     const lines = names.map((n, i) => ({ entry: { name: spec.short?.[i] ?? n, published: spec.published?.[i], gaps: spec.gapsOf?.[i] }, rate: "val", rateLabel: "", slot: i, look: spec.looks?.[i], points: rows.map((r) => ({ month: r.month, value: r.values[i] ?? null })).filter((p) => !spec.published?.[i] || p.value !== null || (spec.breaks && /-(03|06|09|12)$/.test(p.month))) }));
     // on a phone, long names at the line ends would leave the lines no room: letters there, names above

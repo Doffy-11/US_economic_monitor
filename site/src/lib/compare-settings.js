@@ -30,7 +30,6 @@ const INFLATION = {
   kinds: { share: ["share", "shares"], index: ["index", "indexes"], pp: ["contribution in percentage points", "contributions in percentage points"], expectation: ["expectation", "expectations"] },
   shareOf: "spending or categories",
   title: "Inflation measures",
-  own: true, // "Make your own"
   average: true, // the average of two reference years as an extra column
   // an address written before December 2026 named what was closed; without a name, PCE and CPI were
   // open except for their breadth shares, and on wide screens the panel showed PCE
@@ -58,7 +57,6 @@ const LABOR = {
   title: "Labor market measures",
   headings: "“3m avg” and “12m avg” are averages per month.",
   mixed: format, // rows of different units
-  own: false,
   average: false,
 };
 

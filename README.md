@@ -14,9 +14,10 @@ The home page has the latest figures of each monitor. Labor market (`/labor/`):
 - **Overview:** the latest figures, jobs added and the unemployment rate, and the next releases.
 - **Compare labor market measures:** 232 measures in one table, for any month or a run of months.
 - **Unemployment and participation**, **Openings, hiring and quits**, and **Wages and labor costs:** one chart each, with a switch.
-- **Jobs by industry:** every industry of the BLS jobs report, nested, with its jobs, changes and contribution, by month or
-  between two dates, and its history.
-- **Contributions to job growth** and **What moved in jobs this month:** which industries add or cut jobs, and the breadth of hiring.
+- **Jobs:** how many jobs each part of the economy adds, month by month; or every industry of the BLS jobs report, nested, with its
+  jobs, changes and contribution, by month or between two dates, and its history.
+- **What moved in jobs this month:** each industry's change against its prior 12 months.
+- **Breadth of hiring:** the BLS diffusion index.
 
 Real activity (`/activity/`):
 
@@ -27,25 +28,28 @@ Real activity (`/activity/`):
 - **Consumers:** real spending, by category too, retail sales, income and the saving rate.
 - **Housing:** permits, starts, completions, homes under construction, new home sales, residential investment and house prices.
 - **Business and industry:** investment, orders and shipments, industrial production, capacity utilization, sales, productivity and the plant capacity survey.
+- **What moved in consumer spending this month:** each category's contribution to real consumer spending, with its own change in spending and in prices.
+- **Breadth of production:** the Federal Reserve Board's diffusion indexes.
 
 Inflation (`/inflation/`), and Build a chart and Methods, which every monitor shares:
 
 - **Overview:** the latest rates, core and headline PCE, what moved and the next releases.
 - **Compare inflation measures:** every measure in one table, for any month or a run of months: PCE and CPI,
   their parts, core with more left out, our median and trimmed means, inflation
-  breadth, producer and import prices, and the GDP price indexes; and "Make your own".
+  breadth, producer and import prices, and the GDP price indexes.
+- **PCE** and **CPI**, a page each: what each part adds to inflation, month by month, split by food and energy, core goods, housing
+  and other core services, or for core alone, and for PCE by supply and demand and by cyclical and acyclical (the last two from the
+  San Francisco Fed, as published); or every category BEA or BLS publishes, nested, with its rate, weight and contribution, as
+  bars, by month or as the change between two dates, with its history.
 - **Build a chart:** up to eight of the site's series in one view, at any rate they have, monthly
   or quarterly, with one chart per unit, and CSV and PNG downloads.
-- **Inflation by category:** every category of PCE or CPI that BEA or BLS publishes, nested, with its rate, weight
-  and contribution, as bars, by month or as the change between two dates, and a history panel for each category.
-- **Contributions over time:** what each part adds to inflation, month by month, split by goods, housing and
-  services, by supply and demand, or by cyclical and acyclical (the last two from the San Francisco Fed, as published).
 - **What moved this month:** each component's contribution against its prior 12 months.
 - **Inflation breadth:** the share of core spending, or of categories, at or above 3%, 5% and 7%, or
   those categories' contribution, and the share that is speeding up.
 - **Inflation expectations:** households, businesses, forecasters, Fed officials, models and bond markets: the
   latest value of each, then the history.
 - **Path to 2%:** the monthly pace that brings 12-month inflation to a target, as scenarios.
+- **Make your own inflation measure:** PCE inflation without the categories you leave out.
 - **Methods and glossary.**
 
 Every view is stored in the link and can be downloaded as CSV (except the Philadelphia Fed survey and GDPNow). Numbers computed in the browser

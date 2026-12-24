@@ -1,6 +1,7 @@
 """Checks of the Real activity monitor: licences, missing months, our growth rates of real GDP and its components
 against BEA's, and the sums of the contributions (limits in config/sources.yaml, `checks.activity`)."""
 
+from pipeline.measures import spending
 from pipeline.measures.activity import QUARTERLY, by_month
 from pipeline.measures.labor import live
 from pipeline.validate.labor import lacking, result
@@ -14,7 +15,7 @@ def licences(sources: dict) -> dict:
     return result("activity licences", [f"{n}: licence not confirmed, or no attribution, terms or date" for n in bad])
 
 
-def coverage(cfg: dict, bea: dict, bls: dict) -> dict:
+def coverage(cfg: dict, index: dict, bea: dict, bls: dict) -> dict:
     """Every line is where the configuration says, ends with the others of its release and lacks no month."""
     problems, ends = [], {}
     for r in live(cfg):
@@ -37,7 +38,12 @@ def coverage(cfg: dict, bea: dict, bls: dict) -> dict:
                 problems.append(f"line {c['line']} is {pair[0]!r} in {table}, {pair[1]!r} in {other}")
     for name, step, gaps in [(cfg["bls"]["series"], 1, cfg["known_gaps"]["cpi"]), *((s, 1, {}) for s in cfg["bls"]["prices"]), *((s, 3, {}) for s in cfg["bls"]["productivity"])]:
         problems += lacking(name, bls[name], step, gaps) if bls.get(name) else [f"{name}: no data"]
-    return result("activity coverage", problems)
+    return result("activity coverage", problems + spending.coverage(cfg, index, bea))
+
+
+def spending_sums(cfg: dict, sources: dict, index: dict, bea: dict, found: dict) -> dict:
+    problems, compared, gaps = spending.check(cfg, index, bea, found, sources["checks"]["activity"]["spending"])
+    return result("consumer spending contributions", problems, compared=compared, gaps={k: round(v, 4) for k, v in gaps.items()})
 
 
 def growth(cfg: dict, bea: dict, found: dict, limits: dict) -> dict:
@@ -100,7 +106,7 @@ def published_changes(cfg: dict, bls: dict, values: dict, outside: dict, limits:
 def outside_months(cfg: dict, outside: dict) -> dict:
     """The outside series we use, and the quarters of BEA's first estimates, lack no month."""
     problems = []
-    used = {r["from"][0]: 3 if r["release"] in QUARTERLY else 1 for r in live(cfg) if not r.get("table") and r["unit"] != "nowcast"}
+    used = {d["id"]: 1 for d in cfg["production_breadth"]} | {r["from"][0]: 3 if r["release"] in QUARTERLY else 1 for r in live(cfg) if not r.get("table") and r["unit"] != "nowcast"}
     for key, step in {**used, "bea_first": 3}.items():
         if months := outside["series"].get(key, {}).get("months"):
             problems += lacking(key, months, step, {})

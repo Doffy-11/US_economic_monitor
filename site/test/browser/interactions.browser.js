@@ -12,7 +12,7 @@ const BASE = process.env.BASE ?? "http://localhost:4321/US_economic_monitor/";
 const ENGINES = { chrome: () => chromium.launch({ executablePath: CHROME }), firefox: () => firefox.launch(), webkit: () => webkit.launch() };
 const wanted = (process.env.BROWSERS ?? "chrome,firefox,webkit").split(",");
 const RATE = '#builder-settings select[name="rate"]';
-const MONTHS = [["inflation/breakdown/?breakdown-view=months", "#breakdown-table", "#breakdown-detail"], ["inflation/all-measures/?alt-view=months", "#alt-table", "#alt-detail"]];
+const MONTHS = [["inflation/pce/?pce-show=categories&breakdown-view=months", "#breakdown-table", "#breakdown-detail"], ["inflation/all-measures/?alt-view=months", "#alt-table", "#alt-detail"]];
 
 for (const name of wanted) {
   test(name, async (t) => {
@@ -72,7 +72,7 @@ for (const name of wanted) {
         assert.deepEqual(await ids(builder), ["pce"], "Choose a chart: headline PCE");
         assert.equal(new URL(builder.url()).search, "", "y/y, five years");
         await done(builder);
-        for (const path of ["chart-builder/", "inflation/all-measures/", "inflation/all-measures/?alt-open=none&alt-view=months", "inflation/all-measures/?alt-view=months", "inflation/breakdown/", "inflation/breakdown/?breakdown-view=months", "inflation/breakdown/?breakdown-view=change", "inflation/what-moved-this-month/", "inflation/how-widespread/", "inflation/contributions-over-time/", "inflation/contributions-over-time/?parts-split=supply", "inflation/expectations/", "inflation/path-to-2-percent/"]) {
+        for (const path of ["chart-builder/", "inflation/all-measures/", "inflation/all-measures/?alt-open=none&alt-view=months", "inflation/all-measures/?alt-view=months", "inflation/pce/?pce-show=categories", "inflation/pce/?pce-show=categories&breakdown-view=months", "inflation/pce/?pce-show=categories&breakdown-view=change", "inflation/what-moved-this-month/", "inflation/how-widespread/", "inflation/pce/?parts-split=goods", "inflation/pce/?parts-split=supply", "inflation/expectations/", "inflation/path-to-2-percent/"]) {
           const page = await open(path);
           const count = (await page.$$("main select")).length;
           for (let i = 0; i < count; i++) {
@@ -208,27 +208,6 @@ for (const name of wanted) {
         }
       });
 
-      await step("Inflation by category: PCE to CPI while the data load: never one's title over the other's numbers", async () => {
-        for (const query of ["", "?breakdown-month=2025-06", "?breakdown-view=months"]) {
-          let release;
-          const held = new Promise((r) => (release = r));
-          const page = await open(`inflation/breakdown/${query}`, 1440, (p) => p.route(/cpi-breakdown/, async (r) => { await held; await r.continue(); }));
-          const look = () => page.evaluate(() => ({ title: document.getElementById("breakdown-title").textContent, rows: [...document.querySelectorAll("#breakdown-table tbody tr[data-id]")].map((r) => r.dataset.id), pressed: document.querySelector('#breakdown-settings button[name="index"][aria-pressed="true"]').value, loading: Boolean(document.querySelector("#breakdown .state-loading")), panel: ["detail-title", "detail-trail", "detail-facts", "detail-key", "detail-source"].map((id) => document.getElementById(id).textContent).join("") }));
-          await page.click('#breakdown-settings button[value="cpi"]');
-          await page.waitForTimeout(100);
-          const wait = await look();
-          assert.ok(wait.loading, `${query}: says it is loading`);
-          assert.equal(wait.pressed, "cpi", query);
-          assert.deepEqual([wait.rows.length, /PCE/.test(wait.title), wait.panel !== ""], [0, false, false], `${query}: no PCE numbers under CPI: ${wait.title}`);
-          release();
-          await settled(page);
-          const after = await look();
-          assert.match(after.title, /CPI/, query);
-          assert.ok(after.rows.includes("SA0L1E"), query);
-          await done(page);
-        }
-      });
-
       await step("Inflation expectations: every view draws, its settings and address agree, and the survey not offered as a file has no CSV", async () => {
         const page = await open("inflation/expectations/");
         assert.ok(!(await page.isVisible("#expect-dates")) && (await page.isVisible("#expect-overview")) && (await page.isVisible("#expect-nofile")));
@@ -259,7 +238,7 @@ for (const name of wanted) {
       });
 
       await step("dates with no value of a series: the page says so, and the other charts stay", async () => {
-        for (const path of ["inflation/expectations/?expect-range=2003-01_2004-01", "inflation/contributions-over-time/?parts-split=supply&parts-range=1960-01_1961-01", "inflation/contributions-over-time/?parts-split=supply&parts-range=1y", "inflation/expectations/?expect-range=1y"]) {
+        for (const path of ["inflation/expectations/?expect-range=2003-01_2004-01", "inflation/pce/?parts-split=supply&parts-range=1960-01_1961-01", "inflation/pce/?parts-split=supply&parts-range=1y", "inflation/expectations/?expect-range=1y"]) {
           const page = await open(path);
           const from = await page.$eval('.dates select[data-end="from"] option:last-child', (o) => o.value);
           await page.selectOption('.dates select[data-end="from"]', from);
@@ -271,7 +250,7 @@ for (const name of wanted) {
       });
 
       await step("Inflation by category: a link keeps the rows that are open; phones name only the settings in view", async () => {
-        const page = await open("inflation/breakdown/");
+        const page = await open("inflation/pce/?pce-show=categories");
         await page.click("#breakdown-table .twisty[aria-expanded=false]");
         const rows = (p) => p.$$eval("#breakdown-table tbody tr", (x) => x.map((r) => r.dataset.id));
         const shown = await rows(page);
@@ -279,7 +258,7 @@ for (const name of wanted) {
         assert.deepEqual(await rows(again), shown);
         await done(again);
         await done(page);
-        const phone = await open("inflation/breakdown/", 390);
+        const phone = await open("inflation/pce/?pce-show=categories", 390);
         assert.equal((await phone.textContent("#breakdown-settings .summary-text")).split(" · ").length, 4);
         await done(phone);
       });
@@ -291,7 +270,7 @@ for (const name of wanted) {
           if (out.endsWith("374")) assert.match(await all.textContent("#alt-result-rows"), /every category is left out/);
           await done(all);
         }
-        const first = await open("inflation/breakdown/");
+        const first = await open("inflation/pce/?pce-show=categories");
         await first.selectOption('#breakdown-settings select[name="month"]', { index: (await first.$$('#breakdown-settings select[name="month"] option')).length - 1 });
         await settled(first);
         assert.match(await first.textContent("#breakdown-dashes"), /data on this page start in/);
@@ -301,7 +280,7 @@ for (const name of wanted) {
         await path.dispatchEvent("#path-target", "change");
         assert.equal(await path.inputValue("#path-target"), "2");
         await done(path);
-        for (const [page0, months] of [["inflation/breakdown/?breakdown-view=months", "#breakdown-settings"], ["inflation/all-measures/?alt-view=months", "#alt-settings"]]) {
+        for (const [page0, months] of [["inflation/pce/?pce-show=categories&breakdown-view=months", "#breakdown-settings"], ["inflation/all-measures/?alt-view=months", "#alt-settings"]]) {
           const page = await open(page0);
           const ends = () => page.$$eval(`${months} select[name="pfrom"], ${months} select[name="pto"]`, (x) => x.map((s) => s.value));
           await page.selectOption(`${months} select[name="pfrom"]`, "2020-03");
@@ -329,7 +308,7 @@ for (const name of wanted) {
       });
 
       await step("By month: the chosen row shows its left bar, light and dark, also after a scroll sideways", async () => {
-        for (const [path, table, width] of [["inflation/breakdown/?breakdown-view=months&breakdown-row=371", "#breakdown-table", 1440], ["inflation/all-measures/?alt-view=months&alt-row=core", "#alt-table", 1440], ["inflation/breakdown/?breakdown-view=months&breakdown-row=371", "#breakdown-table", 768], ["inflation/all-measures/?alt-view=months&alt-row=core", "#alt-table", 768]]) {
+        for (const [path, table, width] of [["inflation/pce/?pce-show=categories&breakdown-view=months&breakdown-row=371", "#breakdown-table", 1440], ["inflation/all-measures/?alt-view=months&alt-row=core", "#alt-table", 1440], ["inflation/pce/?pce-show=categories&breakdown-view=months&breakdown-row=371", "#breakdown-table", 768], ["inflation/all-measures/?alt-view=months&alt-row=core", "#alt-table", 768]]) {
           for (const theme of ["light", "dark"]) {
             const page = await open(path, width);
             await page.evaluate((x) => { document.documentElement.dataset.theme = x; }, theme);
@@ -360,7 +339,7 @@ for (const name of wanted) {
       });
 
       await step("Change: two dates, their line, order and link; unusable dates are gray with a reason; the view keeps rows and choice", async () => {
-        const page = await open("inflation/breakdown/");
+        const page = await open("inflation/pce/?pce-show=categories");
         const set = (key, value) => page.selectOption(`#breakdown-settings select[name="${key}"]`, value);
         const query = () => new URL(page.url()).searchParams;
         await page.click('#breakdown-table .twisty[aria-label="Open Housing"]');
@@ -391,17 +370,17 @@ for (const name of wanted) {
         assert.match(await page.textContent("#breakdown-summary"), /in Jun 2023.*in Jun 2024/);
         // the link opens the same table
         const [url, shown] = [page.url(), await page.textContent("#breakdown-table tbody")];
-        const again = await open(url.slice(url.indexOf("inflation/breakdown/")));
+        const again = await open(url.slice(url.indexOf("inflation/pce/?pce-show=categories")));
         assert.equal(await again.textContent("#breakdown-table tbody"), shown);
         await done(again);
         for (const [link, said] of [["2026-05&breakdown-change-to=2025-05", /swapped/], ["2025-05&breakdown-change-to=2025-05", /twice/]]) {
-          const odd = await open(`inflation/breakdown/?breakdown-view=change&breakdown-with=custom&breakdown-change-from=${link}`);
+          const odd = await open(`inflation/pce/?pce-show=categories&breakdown-view=change&breakdown-with=custom&breakdown-change-from=${link}`);
           assert.match(await odd.textContent("#breakdown-said"), said);
           assert.ok((await odd.$$("#breakdown-table tbody tr")).length > 5);
           await done(odd);
         }
         // CPI: October 2025 is gray; nothing is filled in when a link asks for it
-        const cpi = await open("inflation/breakdown/?breakdown-index=cpi&breakdown-view=change&breakdown-with=custom&breakdown-change-from=2025-10");
+        const cpi = await open("inflation/cpi/?cpi-show=categories&breakdown-view=change&breakdown-with=custom&breakdown-change-from=2025-10");
         assert.equal(await cpi.$eval('select[name="vfrom"] option[value="2025-10"]', (o) => o.disabled && /never published/.test(o.textContent)), true);
         assert.ok((await cpi.$$eval("#breakdown-table .barcol .bar-num", (x) => x.map((e) => e.textContent))).every((v) => v === "–"));
         assert.match(await cpi.textContent("#breakdown-dashes"), /published no all-items index for Oct 2025/);
@@ -414,7 +393,7 @@ for (const name of wanted) {
       });
       await step("Change: while the dates load the page says so; a failed load can be retried; the panel is never drawn from other dates", async () => {
         let block = true;
-        const page = await open("inflation/breakdown/?breakdown-row=371");
+        const page = await open("inflation/pce/?pce-show=categories&breakdown-row=371");
         await page.route(/data\/months\//, async (r) => { await new Promise((ok) => setTimeout(ok, 300)); return block ? r.abort() : r.continue(); });
         await page.click('#breakdown-settings button[value="change"]');
         assert.match(await page.textContent("#breakdown-count"), /Loading/);
@@ -430,11 +409,11 @@ for (const name of wanted) {
         await done(page);
       });
       await step("Change: a phone shows name, bar and change; at 1440 x 900 the settings, the line and the main rows need no scrolling", async () => {
-        const phone = await open("inflation/breakdown/?breakdown-view=change", 390);
+        const phone = await open("inflation/pce/?pce-show=categories&breakdown-view=change", 390);
         assert.equal(await phone.$$eval("#breakdown-table thead th", (x) => x.filter((e) => e.getClientRects().length).length), 2);
         await done(phone);
         for (const index of ["pce", "cpi"]) {
-          const page = await open(`inflation/breakdown/?breakdown-view=change&breakdown-index=${index}`);
+          const page = await open(`inflation/${index}/?${index}-show=categories&breakdown-view=change`);
           for (const id of ["#breakdown-settings", "#breakdown-summary", "#breakdown-table tbody tr:last-child"]) {
             assert.ok(await page.$eval(id, (e) => e.getBoundingClientRect().bottom <= 900 && e.getClientRects().length > 0), `${index} ${id}`);
           }
@@ -442,7 +421,7 @@ for (const name of wanted) {
         }
       });
       await step("An open row: narrowing the window or turning a phone or tablet never leaves the page scrolling sideways", async () => {
-        for (const path of ["inflation/breakdown/?breakdown-view=months&breakdown-row=371", "inflation/breakdown/?breakdown-view=change&breakdown-row=371", "inflation/breakdown/?breakdown-row=371", "inflation/all-measures/?alt-view=months&alt-row=core"]) {
+        for (const path of ["inflation/pce/?pce-show=categories&breakdown-view=months&breakdown-row=371", "inflation/pce/?pce-show=categories&breakdown-view=change&breakdown-row=371", "inflation/pce/?pce-show=categories&breakdown-row=371", "inflation/all-measures/?alt-view=months&alt-row=core"]) {
           const page = await open(path);
           for (const [width, height] of [[390, 844], [844, 390], [390, 844], [1024, 768], [768, 1024], [1440, 900], [390, 844]]) {
             await page.setViewportSize({ width, height });
@@ -454,7 +433,7 @@ for (const name of wanted) {
         }
       });
       await step("The edge of a table that scrolls sideways is gray: blue marks the chosen row only", async () => {
-        const page = await open("inflation/breakdown/?breakdown-view=months", 1024);
+        const page = await open("inflation/pce/?pce-show=categories&breakdown-view=months", 1024);
         const [edge, accent] = await page.evaluate(() => {
           const box = document.querySelector(".breakdown-scroll");
           const probe = document.body.appendChild(Object.assign(document.createElement("i"), { style: "color: var(--accent)" }));
@@ -464,7 +443,7 @@ for (const name of wanted) {
         await done(page);
       });
       await step("How to read this: about bars or about colored months, whichever is on show", async () => {
-        for (const [path, root, bars] of [["inflation/breakdown/", "#breakdown", /A bar shows/], ["inflation/breakdown/?breakdown-index=cpi", "#breakdown", /category of the CPI.*A bar shows/], ["inflation/all-measures/", "#alternatives", /a column heading to sort/]]) {
+        for (const [path, root, bars] of [["inflation/pce/?pce-show=categories", "#breakdown", /A bar shows/], ["inflation/cpi/?cpi-show=categories", "#breakdown", /category of the CPI.*A bar shows/], ["inflation/all-measures/", "#alternatives", /a column heading to sort/]]) {
           const page = await open(path);
           const words = () => page.$$eval(`${root} .howto`, (x) => x.filter((p) => p.getClientRects().length).map((p) => p.textContent));
           let now = await words();
@@ -518,12 +497,13 @@ for (const name of wanted) {
       });
 
       await step("Make your own: published PCE when nothing is left out, and the month of the shares", async () => {
-        const page = await open("inflation/all-measures/");
-        await page.click("#alt-own summary");
+        const page = await open("inflation/make-your-own-measure/");
         const cells = (n) => page.$$eval(`#alt-result-rows tr:nth-child(${n}) td`, (x) => x.map((e) => e.textContent));
-        const pce = await page.$$eval('#alt-table tr[data-id="pce"] td.num', (x) => x.slice(0, 4).map((e) => e.textContent.trim()));
+        const compare = await open("inflation/all-measures/");
+        const pce = await compare.$$eval('#alt-table tr[data-id="pce"] td.num', (x) => x.slice(0, 4).map((e) => e.textContent.trim()));
         assert.deepEqual(await cells(1), pce);
-        assert.match(await page.textContent("#alt-own .own-shares"), /20\d\d/);
+        assert.match(await page.textContent(".own-shares"), /20\d\d/);
+        await done(compare);
         await done(page);
       });
 
@@ -543,7 +523,7 @@ for (const name of wanted) {
       });
 
       await step("descriptions say each unit once", async () => {
-        for (const path of ["inflation/breakdown/", "inflation/breakdown/?breakdown-index=cpi&breakdown-row=SA0E", "inflation/all-measures/?alt-row=median"]) {
+        for (const path of ["inflation/pce/?pce-show=categories", "inflation/cpi/?cpi-show=categories&breakdown-row=SA0E", "inflation/all-measures/?alt-row=median"]) {
           const page = await open(path);
           const text = await page.$$eval("[id$=-desc]", (x) => x.map((e) => e.textContent).join(" "));
           assert.doesNotMatch(text, /(\b[\w/ .]+), \1\b/, path);

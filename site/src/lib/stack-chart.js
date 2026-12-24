@@ -16,7 +16,7 @@ export function segments(values) {
   return values.map((v) => (v >= 0 ? [up, (up += v)] : [(down += v), down - v]));
 }
 
-/** `rows`: [{month, values: [one per part], line}]; `quarterly`: a quarter is its last month. Returns the figure and the rows with dates. */
+/** `rows`: [{month, values: [one per part], line}]; `colors`: the number of each part's color, when not in order; `quarterly`: a quarter is its last month. Returns the figure and the rows with dates. */
 export function drawStack(rows, o) {
   const data = rows.map((r) => {
     const [start, end] = [plus(toDate(r.month), o.quarterly ? -2 : 0), plus(toDate(r.month), 1)];
@@ -35,7 +35,7 @@ export function drawStack(rows, o) {
     marks: [
       fig.timeAxis13(dates, month, o.width - right - (o.tick ? 52 : 34)), fig.grid(), fig.baseline(),
       Plot.axisY({ ticks: 5, tickSize: 0, tickPadding: 6, fill: "var(--muted)", fontSize: fig.TEXT, label: null, tickFormat: o.tick ?? ((d) => rate(d, 1).replace(/\.0$/, "")) }),
-      Plot.rect(boxes, { x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: (d) => PARTS[d.i], insetLeft: gap, insetRight: gap }),
+      Plot.rect(boxes, { x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: (d) => PARTS[o.colors?.[d.i] ?? d.i], insetLeft: gap, insetRight: gap }),
       // a hairline of the background between parts, so that they also read without color
       o.width / data.length > 4 ? Plot.ruleY(boxes.filter((b) => b.y1 !== 0 && b.y2 !== 0), { x1: "x1", x2: "x2", y: (b) => (Math.abs(b.y1) < Math.abs(b.y2) ? b.y1 : b.y2), stroke: "var(--surface)", strokeWidth: 1.5 }) : null,
       fig.reference([0]),

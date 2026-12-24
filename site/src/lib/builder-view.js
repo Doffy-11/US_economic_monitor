@@ -81,6 +81,7 @@ export const UNITS = {
   joblevel: { title: "Number of jobs", unit: "Thousands of jobs", suffix: " thousand" },
   level: { title: "Labor market rates", unit: "Percent", suffix: "%" },
   hiring: { title: "Diffusion indexes of payroll jobs", unit: "Index, 50 = as many industries add jobs as cut them", suffix: "" },
+  output: { title: "Diffusion indexes of industrial production", unit: "Index, 50 = as many parts of production rise as fall", suffix: "" },
   ratio: { title: "Ratios", unit: "Ratio", suffix: "" },
   rule: { title: "Sahm rule", unit: "Percentage points", suffix: " pp" },
   pts: { title: "Changes in rates", unit: "Percentage points", suffix: " pp" },
@@ -355,7 +356,7 @@ export function table(all, freq, span) {
 export const unitLabel = (entry, key, freq, base) => {
   const unit = unitOf(entry, key);
   if (unit === "idx") return `index, ${freq === "q" ? quarterName(quarterOf(base)) : month(base)} = 100`;
-  if (entry.labels) return [told({ entry, rate: key }) ? rateLabel(entry, key, freq) : "", { jobs: "thousands", joblevel: "thousands", homes: "thousands", homestock: "thousands", ratio: "ratio", rule: "pp", hiring: "index", pts: "", ratiochange: "" }[unit] ?? "%"].filter(Boolean).join(", ");
+  if (entry.labels) return [told({ entry, rate: key }) ? rateLabel(entry, key, freq) : "", { jobs: "thousands", joblevel: "thousands", homes: "thousands", homestock: "thousands", ratio: "ratio", rule: "pp", pp: "pp", hiring: "index", output: "index", pts: "", ratiochange: "" }[unit] ?? "%"].filter(Boolean).join(", ");
   if (key === "val" && entry.own && unit !== "share") return "level, our calculation, %";
   return key === "val" ? { pct: "%", cost: "unit costs, %", own: "own prices, %", diffusion: "index", share: "share, %", pp: "pp", points: "index" }[unit] : `${rateLabel(entry, key, freq)}, %`;
 };

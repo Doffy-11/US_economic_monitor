@@ -4,7 +4,7 @@ import * as Plot from "@observablehq/plot";
 import * as text from "./moved.js";
 import { MOVED } from "./moved-settings.js";
 import { register } from "./csv.js";
-import { movedComponents, movedGroups } from "./tables.js";
+import { movedComponents, movedGroups, movedRow } from "./tables.js";
 import { getData } from "./load.js";
 import * as url from "./url.js";
 import { DEFAULT_RANGE, dateControl, span, valid, within } from "./ranges.js";
@@ -86,7 +86,8 @@ function rangeChart(holder, readout, rows, width, color, onPick = null) {
 }
 
 function fillTable(m, group) {
-  const head = [words.item, "This month", "Average", "Versus average", "Lowest", "Highest"];
+  const extras = words.extras ?? [];
+  const head = [words.item, "This month", "Average", "Versus average", "Lowest", "Highest", ...extras.map(([, name]) => name)];
   const table = byId("moved-table");
   const line = (cells, tag, strong) => {
     const tr = document.createElement("tr");
@@ -99,7 +100,7 @@ function fillTable(m, group) {
     });
     return tr;
   };
-  const cells = (r) => [r.full_name ?? r.name, points(r.now), points(r.usual), points(r.gap, true), points(r.low), points(r.high)];
+  const cells = (r) => [r.full_name ?? r.name, points(r.now), points(r.usual), points(r.gap, true), points(r.low), points(r.high), ...extras.map(([k]) => (r[k] === null || r[k] === undefined ? "–" : points(r[k])))];
   table.tHead.replaceChildren(line(head, "th"));
   const groups = m.groups.filter((g) => group === "all" || g.tag === group);
   table.tBodies[0].replaceChildren(
@@ -176,7 +177,7 @@ function draw() {
   url.set("moved-group", state.group, "all");
 
   // core in series 1, headline in series 3 (gray)
-  const color = words.id === "labor" || state.basis === "core" ? "var(--s1)" : "var(--s3)";
+  const color = words.single || state.basis === "core" ? "var(--s1)" : "var(--s3)";
   const groups = m.groups.filter((g) => state.group === "all" || g.tag === state.group).map((g, i, list) => ({ ...g, group: true, lastGroup: i === list.length - 1 }));
   const rows = [text.totalRow(m), ...groups, ...text.chartRows(m, { group: state.group, sort: state.sort, all: state.all })];
   byId("moved-title").textContent = state.group === "all" ? text.componentTitle(m) : `${text.componentTitle(m)}: ${state.group}`;
@@ -188,6 +189,13 @@ function draw() {
   box.querySelector("summary").textContent = `Items averaged over fewer months (${few.length})`;
   fillRows(box.querySelector("tbody"), few);
   if (m.attribution) byId("moved-source").textContent = m.attribution.replace(/^Source: /, "");
+  if (words.gap) byId("moved-gap").textContent = words.gap(m, page.gap, monthName);
+  // the same month on the other monitor's page: prices here, what was bought there
+  const other = byId("moved-other");
+  if (other) {
+    other.closest(".page-note").hidden = words.id === "inflation" && state.index !== "pce";
+    other.search = new URLSearchParams({ ...(words.id === "activity" ? { "moved-basis": "headline" } : {}), "moved-month": m.as_of });
+  }
   if (byId("moved-rest")) byId("moved-rest").hidden = m.family !== "cpi" || state.group !== "all";
   const more = byId("moved-more");
   more.hidden = state.group !== "all";
@@ -196,7 +204,7 @@ function draw() {
   fillTable(m, state.group);
   register("moved-components", () => {
     const t = movedComponents(m, state.all);
-    return { ...t, name: [t.name, state.group !== "all" && state.group, state.sort !== "gap" && `by-${state.sort}`].filter(Boolean).join("-").replace(/[^a-z0-9-]+/gi, "-"), rows: [text.totalRow(m), ...groups, ...rows.slice(1 + groups.length)].map((r) => [r.full_name ?? r.name, r.tag ?? "", r.now, r.usual, r.gap, r.low ?? null, r.high ?? null, r.months ?? null, r.marked ? 1 : 0]) };
+    return { ...t, name: [t.name, state.group !== "all" && state.group, state.sort !== "gap" && `by-${state.sort}`].filter(Boolean).join("-").replace(/[^a-z0-9-]+/gi, "-"), rows: [text.totalRow(m), ...groups, ...rows.slice(1 + groups.length)].map((r) => movedRow(r, words.extras)) };
   });
   // the menu shows the chart's short names; BEA's full name is the value, the tooltip and the panel's
   const items = text.itemChoices(m.components);
@@ -228,10 +236,11 @@ function drawHistory() {
   url.set("moved-item", state.item, null);
   url.set("moved-range", state.item ? period.value : "", DEFAULT_RANGE);
   historySync();
-  const chosen = page.measures[words.id === "labor" ? "jobs" : state.index] && text.itemChoices(page.measures[words.id === "labor" ? "jobs" : state.index].components).find((c) => c.full === state.item);
+  const index = words.single ?? state.index;
+  const chosen = page.measures[index] && text.itemChoices(page.measures[index].components).find((c) => c.full === state.item);
   byId("moved-history-name").textContent = chosen?.short ?? state.item ?? "";
   byId("moved-history-full").textContent = state.item && chosen && chosen.short !== state.item ? `${state.index.startsWith("cpi") ? "BLS" : "BEA"} name: ${state.item}.` : "";
-  const id = state.item && page.chart[words.id === "labor" ? "jobs" : state.index]?.[state.item];
+  const id = state.item && page.chart[index]?.[state.item];
   byId("moved-add-line").hidden = !id;
   if (id) byId("moved-add").href = addLink(import.meta.env.BASE_URL.replace(/\/?$/, "/"), id, words.rate);
   if (!state.item) return holder.replaceChildren();

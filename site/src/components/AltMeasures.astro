@@ -1,37 +1,17 @@
 ---
-// Compare inflation measures: the shared Compare table (CompareTable.astro) with this monitor's
-// words, and "Make your own".
+// Compare inflation measures: the shared Compare table (CompareTable.astro) with this monitor's words.
 import CompareTable from "./CompareTable.astro";
-import { compareView } from "../lib/alternatives-view.js";
-import { COMPARE } from "../lib/compare-settings.js";
-import { month } from "../lib/format.js";
 import { readJson } from "../lib/data.js";
+import { nameOf, pathOf } from "../lib/topics.js";
 
-const { file, held, tree, release } = Astro.props;
+const { file, held, release } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const alt = compareView(COMPARE.inflation);
-// the category list for "Make your own": plain and official names, nesting, latest share
-const categories = tree.rows.filter((r) => r.id !== "1").map((r) => ({ id: r.id, parent: r.parent, depth: r.depth, name: r.name, bea: r.bea, share: r.share }));
 ---
 <CompareTable monitor="inflation" topic="alternatives" file={file} history={readJson("pce_alternatives_history.json")} release={release}
-  extra={{ held, release: release.released.pce, categories }}
+  extra={{ held, release: release.released.pce }}
   intro="Every measure of inflation on the site in one table, with those of the Federal Reserve Banks and other publishers beside our own. The main figures of each index show first. Open a group for the rest, or choose a measure to see its history.">
   <Fragment slot="nofile">Not in the CSV files: the <a href={file.pages.philly_spf}>Philadelphia Fed survey</a>, which is shown here but not offered as a download.</Fragment>
-    <details class="make-own" id="alt-own" slot="own">
-      <summary>Make your own: choose what to leave out</summary>
-      <p class="subtitle">Tick any category to leave it out; leaving out a group leaves out all its parts. Latest month, {month(tree.as_of)}.</p>
-      <div class="own-result" id="alt-result">
-        <table class="breakdown-table">
-          <thead><tr><th scope="col" class="cat">Measure</th>{Object.values(alt.RATES).map((l) => <th scope="col" class="num">{l}</th>)}</tr></thead>
-          <tbody id="alt-result-rows"></tbody>
-        </table>
-      </div>
-      <div class="own-tags" id="alt-tags" aria-live="polite"></div>
-      <div class="own-shortcuts" id="alt-shortcuts"></div>
-      <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="alt-search" placeholder="Category" autocomplete="off" /></label>
-      <p class="subtitle own-shares">In brackets, the share of PCE spending in {month(tree.as_of)}. Inflation by category shows the share at the start of each rate’s window, so the two can differ.</p>
-      <div class="own-list" id="alt-list"></div>
-    </details>
+  <p class="table-note" slot="own"><a href={`${base}${pathOf("own")}`}>{nameOf("own")}</a>: choose the categories to leave out of PCE.</p>
   <Fragment slot="reference">The gray line is {file.goal}% a year. The Fed’s {file.goal}% target is for total PCE inflation over 12 months; the line is a reference.</Fragment>
   <Fragment slot="how-rates">Each row is one way to measure inflation. Under a closed heading only its main figures show; open it for the rest. Choose a month or a run of months, a column heading to sort, or a measure to see its history.</Fragment>
   <Fragment slot="how-months">Each row is one way to measure inflation, and each column a month. A cell’s color shows how fast prices rose: the darker the orange, the faster; blue means they fell. The key above the table gives the steps. Numbers that are not an inflation rate, such as shares, have no color. Choose a measure to see its history.</Fragment>

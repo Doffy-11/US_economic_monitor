@@ -97,7 +97,9 @@ was never published, so it has no q/q ann. for 2025Q4 or 2026Q1.
 
 <span id="breakdown"></span>
 
-### Inflation by category
+<span id="inflation-by-category"></span>
+
+### PCE and CPI, by category
 
 **PCE.** Every PCE category from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spending), nested as BEA
 nests them.
@@ -165,9 +167,19 @@ nests them.
 
 ### Contributions over time
 
-What each part adds to inflation, month by month, split three ways.
+On the PCE and CPI pages: what each part adds to inflation, month by month.
 
-**Goods, housing and services** (core PCE or core CPI, our calculation):
+**Food and energy, core goods, housing, other core services** (headline PCE or CPI, our calculation):
+
+- **PCE, y/y:** a part's share of PCE spending at the start of the window times its rate; the four are rows of the table by category, with food
+  and energy added together. At 3m ann., the share times the part's change over the three months, scaled by the ratio of the total's yearly
+  rate to its own change over the three months, because energy prices can move so fast that a yearly rate no longer adds up.
+- **CPI:** the arithmetic of the CPI breakdown.
+- **Food is not the same in both.** In PCE it is food and drink bought to have at home; restaurant meals are in core services. In the CPI
+  it includes restaurant meals.
+- **Gap:** at y/y at most 0.06 point for PCE and 0.001 for the CPI since the series start; at 3m ann. 0.31 (December 2008) and 0.15.
+
+**Core goods, housing, other core services** (core PCE or core CPI, our calculation):
 
 - **PCE:** a part's share of core PCE spending at the start of the window times its rate.
 - **CPI:** the arithmetic of the CPI breakdown, with weights in core CPI. Housing is BLS's shelter
@@ -212,7 +224,7 @@ industries and import prices are published unadjusted only.
   start of each window: (change of total − Σ sᵢ × change of line i) / (1 − Σ sᵢ), on cumulative
   changes, then annualized. Taking lines out of the published total keeps the result as close
   as possible to BEA's chained index, but it does not match a chained index exactly.
-- **Make your own:** the same arithmetic on any PCE lines on Inflation by category. It starts from
+- **Make your own measure,** a page of its own: the same arithmetic on any PCE lines of the table by category. It starts from
   published PCE, or from PCE excluding food, excluding energy, or core PCE when food, energy or
   both are left out, so that leaving nothing out gives published PCE and leaving out food and
   energy gives published core PCE exactly. The page shows the result beside core PCE with the
@@ -229,7 +241,7 @@ industries and import prices are published unadjusted only.
 - **GDP prices (quarterly):** each quarter is labeled by quarter. The 3m ann. column holds
   q/q ann., the 6m ann. column two quarters annualized, and y/y four quarters; there is no m/m.
 - **By month:** up to twelve months at y/y or m/m, ending by default at the latest month with CPI
-  or PCE data, colored as on Inflation by category.
+  or PCE data, colored as on the PCE and CPI pages, by category.
 - **2016–2019 average:** an optional column with each measure's average y/y over those years.
 - A dash means a value cannot be computed; its reason is given: the month was not published,
   the rate needs a month that was not, or the series starts later.
@@ -408,9 +420,9 @@ wage earners and clerical workers (production and nonsupervisory employees).
 **Labor costs** come from Productivity and Costs, quarterly. Hourly compensation is wages, benefits and other pay per hour; unit labor
 costs are hourly compensation ÷ output per hour, so they fall when output per hour grows faster than compensation.
 
-### Jobs by industry
+### Jobs, by industry
 
-The pages By industry, Contributions over time and What moved this month use the payroll jobs of every
+The pages Jobs, with its two views, and What moved this month use the payroll jobs of every
 industry BLS publishes with the jobs report (Table B-1), seasonally adjusted and nested as BLS nests them. The two
 industries of the specialty trades that separate residential from nonresidential work start in 2001, the others in 2000.
 Finer industries come out a month later and are left out.
@@ -438,7 +450,7 @@ assistance) and government. Each split holds every job once, so the parts add up
 changes. Its industries hold every job once; the row "Rounding" is the total less their sum. BLS revises
 the last two months with each report, and every month once a year.
 
-**Breadth of hiring,** a view of Contributions over time, is the BLS diffusion index, as published: the percent of industries with more jobs than 1, 3, 6 or 12 months before, plus half of
+**Breadth of hiring** is the BLS diffusion index, as published: the percent of industries with more jobs than 1, 3, 6 or 12 months before, plus half of
 the percent with no change. At 50, as many industries add jobs as cut them. BLS counts 4-digit industries, finer than the ones
 shown here. The index over 12 months is not seasonally adjusted.
 
@@ -537,6 +549,26 @@ mortgages owned or backed by Fannie Mae or Freddie Mac, not adjusted for inflati
 - Plant capacity: the share of manufacturing plants running below full capacity that name insufficient materials, or insufficient orders, from the Census Bureau's
   quarterly survey, from 2013, not seasonally adjusted.
 
+<span id="what-moved-in-consumer-spending"></span>
+
+**What moved in consumer spending** splits the m/m of real consumer spending into the contributions of its categories, the same ones as What
+moved this month in Inflation, headline PCE. It covers consumer spending, not all of GDP.
+
+- **Contribution** = the category's weight × its m/m in real spending, our calculation with BEA's formula. The weight is its spending in
+  the month before, at the average of that month's prices and this month's, with the change of the overall price level taken out, as a share of the sum
+  of all the weights.
+- **Real spending and prices:** the m/m of the category's quantity index (Table 2.4.3U) and of its price index (Table 2.4.4U), seasonally adjusted.
+- **Gap:** the formula is exact for BEA's finest categories. Ours are groups of them, so the sum can miss BEA's m/m: by at most
+  0.03 point since February 2020 (May 2020), and by less than 0.005 over the last 24 months. The page gives the gap of the month shown.
+- **Check:** where BEA publishes a category's contribution (Table 2.8.2), ours matches it to rounding over the last 24 months.
+- **Average, range and solid dot:** as on What moved this month in Inflation.
+
+<span id="breadth-of-production"></span>
+
+**Breadth of production** is the Federal Reserve Board's diffusion indexes, as published (G.17, Table 6): the percent of the series of
+industrial production that rose over 1, 3 or 6 months, plus half of the percent with no change. At 50, as many rise as fall. They cover factories,
+mines and utilities only.
+
 **October 2025** has no CPI, so real retail sales have no value that month, and the rates that need it are empty: m/m for November 2025, 3m
 ann. for January 2026, 6m ann. for April 2026, and y/y for October 2026. BEA's series have no gap.
 
@@ -564,7 +596,7 @@ not mention data.
 
 ## Series from other publishers
 
-Shown on Compare inflation measures, Contributions over time, Inflation expectations and in Build a chart. They are shown as published; breakevens are our
+Shown on Compare inflation measures, PCE, Inflation expectations and in Build a chart. They are shown as published; breakevens are our
 calculation from Treasury yields. All are credited as their publishers ask (the full credit
 is in each measure's panel and in the CSV), and not covered by this site's license. They are never
 mixed into our calculations. If a source cannot be read, its last good data stay, with the date

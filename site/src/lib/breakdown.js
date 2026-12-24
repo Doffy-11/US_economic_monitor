@@ -1,5 +1,5 @@
-// The nested table and its side panel, from the settings: Inflation by category (PCE or CPI), and the
-// Labor market's By industry, whose figures and words are in breakdown-jobs.js (`own`).
+// The nested table and its side panel, from the settings: By category on the PCE and the CPI page, and By
+// industry on the Jobs page, whose figures and words are in breakdown-jobs.js (`own`). Started by two-views.js.
 // Every number comes from the pipeline's files; the browser only chooses, sorts and formats.
 import { register } from "./csv.js";
 import { month, rate, rateOf } from "./format.js";
@@ -8,16 +8,15 @@ import { chevron, nameWithIcon } from "./icons.js";
 import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
 import { getData } from "./load.js";
+import { source } from "./breakdown-source.js";
 import * as url from "./url.js";
 import * as view from "./breakdown-view.js";
 import { DEFAULT_RANGE, dateControl, span, valid } from "./ranges.js";
 import { drawSeries } from "./series-panel.js";
 import { historyTone } from "./tones.js";
 
-let data = JSON.parse(document.getElementById("breakdown-data").textContent); // the index on show
-const payloads = { [data.index]: data };
-const { own, settings: SETTINGS } = view.setup(data.index);
-let { ix } = view.setup(data.index);
+const { data } = source;
+const { ix, own, settings: SETTINGS } = view.setup(data.index);
 // the rows of the month shown: the latest from the page, a past one rebuilt from the history
 let idx = view.index(data.rows);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -33,28 +32,10 @@ const el = (tag, attrs = {}, ...kids) => {
   return node;
 };
 
-// a link to the CPI table: its data come first, as the other settings are read against them
-if (!own && url.get("breakdown-index", ["cpi"], null)) {
-  try {
-    use(await fetchCpi());
-  } catch {
-    url.set("breakdown-index", "", ""); // the PCE table stands in, and the address says so
-  }
-}
-async function fetchCpi() {
-  if (!payloads.cpi) {
-    payloads.cpi = await getData("cpi-breakdown.json");
-  }
-  return payloads.cpi;
-}
-function use(next) {
-  data = next;
-  ({ ix } = view.setup(data.index));
-  idx = view.index(data.rows);
-}
 const state = Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, url.get(v.name, v.values, v.fallback)]));
 if (!ix.starts.includes(state.from)) state.from = ix.root;
 state.index = data.index;
+url.set("breakdown-index", null, null); // each index has its own page
 state.query = url.get("breakdown-q", (v) => typeof v === "string" && v.length <= 40, "");
 // wide screens start with the panel of total PCE open; elsewhere it opens when a row is chosen.
 // The address says "none" when a reader has closed it
@@ -98,29 +79,27 @@ let recent = null;
 const history = new Map();
 let past = {}; // the rows of the past month on show
 let every = null; // every month of every row, loaded the first time a past month is chosen
-const numbers = new Map(); // one month's numbers, by index and month, for Change
+const numbers = new Map(); // one month's numbers, for Change
 /** The files of single months that are not here yet, asked for; false while one is loading. */
 function haveMonths(want, what) {
   const missing = want.filter((m) => !numbers.has(`${data.index}-${m}`));
   if (!missing.length) return true;
-  const [asked, was] = [data.index, state.view];
-  Promise.all(missing.map((m) => load(`months/${asked}-${m}.json`).then((d) => numbers.set(`${asked}-${m}`, d))))
-    .then(() => { if (asked === data.index && state.view === was) draw(); }, () => {
-      if (asked !== data.index || state.view !== was) return;
+  const was = state.view;
+  Promise.all(missing.map((m) => load(`months/${data.index}-${m}.json`).then((d) => numbers.set(`${data.index}-${m}`, d))))
+    .then(() => { if (state.view === was) draw(); }, () => {
+      if (state.view !== was) return;
       showFailed(byId("breakdown-count"), draw, what);
       if (state.row) showFailed(byId("detail-chart"), draw, what);
     });
   return false;
 }
 let compared = { key: "", rows: null };
-/** Load a file of the index on show; dropped if the reader has switched meanwhile. */
+/** Load a file of the page's index. */
 function loadFor(file, keep, failed) {
-  const asked = data.index;
-  load(`${asked}-${file}`).then((d) => {
-    if (asked !== data.index) return;
+  load(`${data.index}-${file}`).then((d) => {
     keep(d);
     draw();
-  }, () => (asked === data.index ? failed() : null));
+  }, failed);
 }
 /** Change: the rows with the numbers of both dates; false while a date is loading. */
 function rowsForChange() {
@@ -246,7 +225,7 @@ function bar(value, scale, text = null) {
 }
 
 function saveSettings() {
-  for (const [key, setting] of Object.entries(SETTINGS)) url.set(setting.name, state[key], setting.fallback);
+  for (const [key, setting] of Object.entries(SETTINGS)) if (key !== "index") url.set(setting.name, state[key], setting.fallback);
   url.set("breakdown-q", state.query, "");
   url.set("breakdown-open", openText(), "");
   url.set("breakdown-row", state.row ?? (startRow() ? "none" : ""), startRow() ?? "");
@@ -257,6 +236,11 @@ function saveSettings() {
   url.set("breakdown-change-from", state.versus === "custom" ? state.vfrom : "", "");
   url.set("breakdown-to", state.pto, data.as_of);
   url.set("breakdown-from-month", state.pfrom, view.monthRange(data.all_months, null, state.pto)[0]);
+  if (!own) { // the same view on the other page; its rows are its own
+    const kept = [...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("breakdown-") && !["breakdown-row", "breakdown-open", "breakdown-from"].includes(k));
+    const other = data.index === "pce" ? "cpi" : "pce";
+    byId("breakdown-other").search = new URLSearchParams([[`${other}-show`, "categories"], ...kept]);
+  }
 }
 
 function draw() {
@@ -562,23 +546,22 @@ byId("detail-figure")?.addEventListener("change", (e) => {
 
 /* ---- Settings ---- */
 
-/** "How to read this" is about what is on show: the bars of one index, or the colored months. */
+/** "How to read this" is about what is on show: the bars, the colored months or the two dates. */
 function howto() {
-  for (const p of document.querySelectorAll("#breakdown .howto")) p.hidden = p.dataset.view !== state.view || (p.dataset.index ?? data.index) !== data.index;
+  for (const p of document.querySelectorAll("#breakdown .howto")) p.hidden = p.dataset.view !== state.view;
 }
-/** The menus and the words of the index on show. */
+/** The menus, and what counts as a default. */
 function dress() {
   const root = byId("breakdown-settings");
   const fill = (name, pairs) => root.querySelector(`select[name="${name}"]`).replaceChildren(...pairs.map(([v, text]) => el("option", { value: v, text })));
   const months = data.all_months.toReversed().map((m) => [m, month(m)]);
   for (const name of ["month", "pfrom", "pto", "vfrom", "vto"]) fill(name, months);
   fill("from", ix.starts.map((id) => [id, view.startName(idx, id)]));
-  Object.assign(sync.defaults, { index: own ? "jobs" : "pce", from: ix.root, month: data.as_of, pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0], vto: data.as_of, vfrom: view.changeDates({ vto: data.as_of, versus: "12" }).from });
-  for (const node of document.querySelectorAll("#breakdown [data-index]")) node.hidden = node.dataset.index !== data.index;
+  Object.assign(sync.defaults, { from: ix.root, month: data.as_of, pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0], vto: data.as_of, vfrom: view.changeDates({ vto: data.as_of, versus: "12" }).from });
   howto();
   if (!own) byId("detail-compare").querySelector('[value="core"]').textContent = `Core ${ix.label}`;
 }
-/** Take one index's title and numbers away before the other's are ready. */
+/** Take the title and the numbers away while others load. */
 function clear(what) {
   for (const id of ["breakdown-title", "breakdown-subtitle", "breakdown-gap", "breakdown-summary", "detail-title", "detail-trail", "detail-facts", "detail-source", "detail-key"]) byId(id).replaceChildren();
   byId("breakdown-table").tHead.replaceChildren();
@@ -588,34 +571,6 @@ function clear(what) {
   showLoading(byId("breakdown-count"), what);
   if (state.row) showLoading(byId("detail-chart"), what);
 }
-/** Switch between PCE and CPI: rate, bar, view, order and search stay; the rest starts afresh. */
-async function change() {
-  const wanted = state.index;
-  sync();
-  clear(`the ${wanted.toUpperCase()} table`);
-  let next;
-  try {
-    next = wanted === "cpi" ? await fetchCpi() : payloads.pce;
-  } catch {
-    state.index = data.index;
-    draw();
-    return showFailed(byId("breakdown-count"), () => { state.index = wanted; change(); }, "the CPI table");
-  }
-  if (state.index !== wanted) return; // switched back while loading
-  const [latest, panelOpen, newest] = [state.month === data.as_of, state.row !== null, state.vto === data.as_of];
-  use(next);
-  recent = every = null;
-  history.clear();
-  Object.assign(state, { from: ix.root, row: panelOpen ? ix.root : null, pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0],
-    vto: newest || !isMonth(state.vto) ? data.as_of : state.vto,
-    month: latest || !isMonth(state.month) ? data.as_of : state.month });
-  if (state.versus === "custom") Object.assign(state, datesInOrder("vto"));
-  shownFrom = state.from;
-  open = view.defaultOpen(idx, state.from);
-  dress();
-  draw();
-}
-
 let shownFrom = state.from;
 const ends = view.monthEnds(state);
 /** From and To of Custom, in order and different: the end just chosen stands. */
@@ -641,7 +596,6 @@ const sync = toolbar("breakdown-settings", state, () => {
   said = "";
   if (state.versus === "custom") Object.assign(state, datesInOrder(state.vfrom !== lastFrom ? "vfrom" : "vto"));
   lastFrom = state.vfrom;
-  if (state.index !== data.index) return change();
   if (state.from !== shownFrom) open = view.defaultOpen(idx, (shownFrom = state.from));
   draw();
 }, { pto: data.as_of, pfrom: view.monthRange(data.all_months, null, data.as_of)[0] });
