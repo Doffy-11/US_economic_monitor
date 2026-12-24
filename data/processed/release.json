@@ -1,89 +1,89 @@
 {
-  "generated": "2026-12-24T02:31:29+00:00",
+  "generated": "2026-12-24T19:16:38+00:00",
   "inputs": [
     {
       "file": "bls/2026-12-24/timeseries_a1cd10e190.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_2d28e5ddb6.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_edd7447702.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_77821b4c04.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_96454b5cc9.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_4790119f7d.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_b054ea9cc2.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_48974ed437.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_801d6b807f.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_2fa0925cbb.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_883a139f0d.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_5829d0478a.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bls/2026-12-24/timeseries_6e639f3d7b.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bea/2026-12-24/T20804_fe07bc5178.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bea/2026-12-24/T20807_34bdd3c204.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bea/2026-12-24/T20811_a8521387a6.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bea/2026-12-24/T20808_5149a8b7a6.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bea/2026-12-24/U20404_52065f9b1a.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bea/2026-12-24/U20405_62080b32eb.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bea/2026-12-24/T10104_9bb84bb8e7.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     },
     {
       "file": "bea/2026-12-24/T10604_0ad37a6ae3.json",
-      "retrieved": "2026-12-23"
+      "retrieved": "2026-12-24"
     }
   ],
   "as_of": {
@@ -126,7 +126,7 @@
     "ny_fed": "\u00a9 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
     "ny_fed_sce": "Source: Survey of Consumer Expectations, \u00a9 2013-2026 Federal Reserve Bank of New York (FRBNY). The SCE data are available without charge at http://www.newyorkfed.org/microeconomics/sce and may be used subject to license terms posted there. FRBNY disclaims any responsibility or legal liability for this analysis and interpretation of Survey of Consumer Expectations data.",
     "atlanta_fed": "Source: Federal Reserve Bank of Atlanta",
-    "treasury": "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; author’s calculations",
+    "treasury": "Source: U.S. Department of the Treasury, daily par yield curve and par real yield curve rates; author\u2019s calculations",
     "census": "Source: U.S. Census Bureau, Quarterly Survey of Plant Capacity Utilization",
     "census_retail": "Source: U.S. Census Bureau, Advance Monthly Retail Trade Survey",
     "census_construction": "Source: U.S. Census Bureau and U.S. Department of Housing and Urban Development, New Residential Construction",
