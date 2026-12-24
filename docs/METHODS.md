@@ -633,7 +633,7 @@ Only gaps listed in `config/sources.yaml` are accepted; any other missing month 
 
 CPI data for October 2025 are not available because of the federal government shutdown, so no CPI rate can start or end there: for example the
 one-month changes for October and November 2025, the three-month rate for January 2026 and the
-twelve-month changes for October 2025 and October 2026. Our median and
+twelve-month changes for October 2025 and October 2026. The two import price indexes have the same gap (`known_gaps` in `config/sources.yaml`). Our median and
 trimmed-mean CPI follow a different rule, below.
 
 ## CPI weights

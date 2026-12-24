@@ -74,7 +74,7 @@ const controls = Object.entries(view.SETTINGS).map(([key, s]) => ({ key, label: 
   </div>
   <div class="below">
     <div class="fine">
-      <div class="source"><b>Sources:</b><ul class="source-list" id="expect-sources">{sources.map((s) => <li><a href={s.page}>{s.name}</a>. {s.credit} Retrieved {s.retrieved}{s.stale ? "; the latest update could not be retrieved, and these are the most recent data available" : ""}.</li>)}</ul></div>
+      <div class="source"><b>Sources:</b><ul class="source-list" id="expect-sources">{view.credits(sources).map((parts) => <li>{parts.map((p) => (p.href ? <a href={p.href}>{p.text}</a> : p.text))}</li>)}</ul></div>
       <Method><p>Surveys, forecasts, projections and model estimates are shown as published and at their own dates. Months without a survey are left empty. The breakevens are the author’s calculations: the nominal Treasury yield less the inflation-protected yield of the same maturity, averaged over the days of the month. The forward rate is derived from the 5-year and 10-year breakevens. None of these series enters this site’s own measures, and they are not covered by its license. More in <a href={`${base}methods/#series-from-other-publishers`}>Methods</a>.</p></Method>
     </div>
   </div>

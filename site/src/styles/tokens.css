@@ -28,9 +28,11 @@
   --t-title: 32px; --t-section: 18px; --t-body: 16px; --t-small: 14px; --t-chart: 13px;
   --t-control: var(--t-small); --t-note: 13px; --t-brand: 20px; --t-title-phone: 28px;
   --radius: 6px; --control-h: 32px;
+  --bar: 57px; /* the top bar, which stays in view: all that sticks starts below it */
   --paper: var(--surface);
   background: var(--bg);
 }
+@media (max-width: 40rem) { :root { --bar: 61px; } }
 :root[data-theme="dark"] {
   --bg: #101317; --surface: #191d22; --ink: #e8eaed; --muted: #a9afb7;
   --line: #333941; --grid: #262b31; --accent: #8db8e8; --accent-soft: #1c2836; --control: #232830;

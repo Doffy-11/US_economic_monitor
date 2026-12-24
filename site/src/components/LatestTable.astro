@@ -14,7 +14,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
           {s.title && <tr class="part-row"><th scope="rowgroup" colspan="5"><a href={s.href}>{s.title}</a></th></tr>}
           {s.rows.map((r) => (
             <tr>
-              <th scope="row"><a href={`${base}${r.href}`}>{r.name}</a></th>
+              <th scope="row"><a href={`${base}${r.href}`} data-tip={r.tip}>{r.name}</a></th>
               {r.values.map((v) => <td>{v}</td>)}
               <td><span class="long-month">{r.long}</span><span class="short-month">{r.short}</span></td>
             </tr>

@@ -79,7 +79,7 @@ const active = (m) => (m.id === here?.monitor ? "true" : undefined);
       </main>
     </div>
     <script>
-      // every page's tables: headings in view, wide tables in a keyboard-reachable box
+      // every page's tables: headings in view, wide tables in a keyboard-reachable box; descriptions on hover
       import "../lib/page-ui.js";
     </script>
     <script>
@@ -88,6 +88,11 @@ const active = (m) => (m.id === here?.monitor ? "true" : undefined);
       button.addEventListener("click", () => {
         menu.hidden = !menu.hidden;
         button.setAttribute("aria-expanded", String(!menu.hidden));
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || menu.hidden) return;
+        button.click();
+        button.focus();
       });
     </script>
   </body>

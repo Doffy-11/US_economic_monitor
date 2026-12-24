@@ -1,6 +1,7 @@
 // Loaded on every page (layouts/Page.astro): every table's scroll box gets the shared behavior
 // of lib/table-ui.js. Boxes refit when their table fills in, opens (details) or the window
 // changes. By category and Compare inflation measures handle their own big tables.
+import "./tips.js";
 import { fitBox } from "./table-ui.js";
 
 const boxes = [...document.querySelectorAll(".scroll")].filter((s) => s.querySelector("table") && !s.classList.contains("breakdown-scroll"));

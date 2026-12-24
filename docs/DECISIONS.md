@@ -6,6 +6,18 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**The top bar stays in view** · 24 Dec 2026
+On every page, phones included; everything else that sticks stops below it. Why: asked for by the owner, as the pages are long. Replaced a bar that scrolled away.
+
+**An open side panel uses the free space on the right** · 24 Dec 2026
+The table keeps its descriptions readable. Why: asked for by the owner; at 1,440 px the names had a column of 93 px. Replaced a table and panel inside the page's 1,100 px.
+
+**A description on hover, only where it is not on screen** · 24 Dec 2026
+Why: asked for by the owner. New.
+
+**Missing values in full sentences, the reason in the panel** · 24 Dec 2026
+Why: asked for by the owner. Replaced lists of measures and months under the tables.
+
 **Text reads like a Federal Reserve publication** · 24 Dec 2026
 Full sentences about the economy and the data, standard terms, short chart titles, and the author's own introductions (`docs/DESIGN.md`, Numbers and words). Why: asked for
 by the owner. Replaced texts about the page, and intros of at most about 35 words.

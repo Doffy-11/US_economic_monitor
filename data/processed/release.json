@@ -109,7 +109,10 @@
     "cpi": {
       "2025-10": "Not available because of the federal government shutdown"
     },
-    "pce": {}
+    "pce": {},
+    "import": {
+      "2025-10": "Not available because data were not published as a result of the federal government shutdown"
+    }
   },
   "author": "Zo Andriantomanga",
   "repository": "https://github.com/Doffy-11/US_economic_monitor",

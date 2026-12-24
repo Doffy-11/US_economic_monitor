@@ -79,6 +79,7 @@ Object.assign(s, { month: "latest", pto: allMonths.at(-1), pfrom: allMonths[Math
       </div>
       <p class="detail-trail" id="alt-detail-explain"></p>
       <dl class="detail-facts" id="alt-detail-facts"></dl>
+      <p class="detail-note" id="alt-detail-missing" hidden></p>
       <div class="detail-controls">
         <div class="toggle" id="alt-rates" role="group" aria-label="Rate">
           {Object.entries(alt.RATES).map(([v, l]) => <button type="button" value={v} aria-pressed="false">{l}</button>)}

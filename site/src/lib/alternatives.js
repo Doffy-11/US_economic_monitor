@@ -4,6 +4,7 @@
 import { register } from "./csv.js";
 import { day, month, rate, rateOf, shortMonth } from "./format.js";
 import { el } from "./dom.js";
+import { dashNote, rowNote } from "./gaps.js";
 import { chevron, nameWithIcon } from "./icons.js";
 import { addLink } from "./builder-view.js";
 import { toolbar } from "./toolbar.js";
@@ -199,13 +200,13 @@ function draw() {
   const found = alt.search(data, list, state.query);
   const shown = alt.sorted(data, mixed ? "groups" : state.sort, found, data.released);
   const key = months ? state.mrate : null;
-  const missing = new Map(); // reason -> cells
+  const missing = []; // [reason, month, quarterly], one for each dash
   const marks = new Map(); // By month: status -> what it means, for the values on show
   const note = (r, m, k) => {
     const why = alt.reason(r, m, k, data.unpublished, month, firstMonth(r.id));
-    // gaps in the data are listed under the table; dashes that come with the kind of series
-    // (a share has no m/m, a quarterly series none) are explained in the note and the tooltip
-    if (!alt.structural(why)) missing.set(why, [...(missing.get(why) ?? []), mixed ? `${r.long}, ${mixed.fileName(r, mixed.FIGURES[k]?.(r) ?? k).split(", ").slice(0, -1).join(", ")}, ${r.frequency === "quarterly" && settings.quarters && /-(03|06|09|12)$/.test(m) ? quarterLabel(m) : month(m)}` : `${r.long ?? r.name} ${alt.RATES[k] ?? ""} ${month(m)}`.replace("  ", " ")]);
+    // gaps in the data have a sentence under the table, and their reason in the measure's panel; dashes that
+    // come with the kind of series (a share has no m/m, a quarterly series none) count for the panel only
+    if (!alt.structural(why)) missing.push([why, m, r.frequency === "quarterly"]);
     return el("span", { title: why, text: "–" });
   };
   // a level (expectation, index, contribution) shows its own units; a rate is a percent. By
@@ -263,6 +264,7 @@ function draw() {
     const r = line.row;
     const pick = el("button", { type: "button", class: "pick", "aria-pressed": String(state.row === r.id) },
       nameWithIcon(!mixed && months && r.unit === "level" && r.unit_label !== "%" ? `${r.name} (${r.unit_label})` : (!grouped || searching) && r.long ? r.long : r.name));
+    if (months) pick.dataset.tip = r.explain; // on screen in the other view
     pick.addEventListener("click", () => choose(r.id));
     const stale = mixed && r.status === "stale" ? [el("span", { class: "credit", text: `not updated since ${day(r.retrieved)}` })] : [];
     // the publisher is in the group's heading where all its rows are the publisher's
@@ -311,10 +313,8 @@ function draw() {
   const tableBox = byId("alt-table").closest(".breakdown-scroll");
   fitBox(tableBox);
   tableBox.scrollLeft = months ? tableBox.scrollWidth : 0;
-  // every dash says why, under the table
-  const box = byId("alt-missing");
-  box.hidden = !missing.size;
-  box.textContent = [...missing].map(([why, cells]) => `${why[0].toUpperCase()}${why.slice(1)}: ${cells.length > 3 ? `${cells.slice(0, 3).join("; ")} and ${cells.length - 3} more` : cells.join("; ")}.`).join(" ");
+  byId("alt-missing").hidden = !missing.length;
+  byId("alt-missing").textContent = dashNote(missing);
   // By month without a color, although colors are on: too few years to say what is high or low
   const young = color && settings.colors.kind === "history" ? youngOf(lines, color) : [];
   byId("alt-marks").hidden = !marks.size && !young.length;
@@ -391,6 +391,21 @@ document.addEventListener("keydown", (e) => {
   // Escape closes the panel at every width; focus returns to the row that opened it
   if (e.key === "Escape" && !panelNode.hidden) byId("alt-detail-close").click();
 });
+/** The dashes of a row in the view on show, each with its reason. */
+function dashesOf(row) {
+  const why = (m, k) => alt.reason(row, m, k, data.unpublished, month, firstMonth(row.id));
+  if (overTime()) {
+    const period = state.view === "quarters" ? monthRange(QUARTERS, state.qfrom, state.qto) : monthRange(data.all_months, state.pfrom, state.pto);
+    if (!history) return [];
+    return alt.monthValues(history, row.id, state.mrate, period).flatMap((v, i) => (v === null || v === undefined ? [{ why: why(period[i], state.mrate), month: period[i], what: null }] : []));
+  }
+  const latest = state.month === "latest";
+  if (!latest && !history) return [];
+  const at = latest ? row.as_of : state.month;
+  const { rate } = latest ? row : alt.atMonth(data, history, at).find((r) => r.id === row.id);
+  return (mixed ? mixed.columnsOf(row).map(([k]) => k) : KEYS).filter((k) => rate[k] === null || rate[k] === undefined)
+    .map((k) => ({ why: why(at, k), month: at, what: mixed ? mixed.nameOf(row, k) : alt.RATES[k] }));
+}
 function drawPanel() {
   const row = alt.rows(data).find((r) => r.id === state.row);
   if (!row) return; // closed while its history was loading
@@ -407,6 +422,9 @@ function drawPanel() {
     ...(row.day ? [el("dt", { text: "Date of the estimate" }), el("dd", { text: day(row.day) })] : []),
     ...keys.flatMap((k) => [el("dt", { text: mixed ? panelRate(row, k) : row.unit === "level" ? `Value (${row.unit_label})` : row.frequency === "quarterly" ? ({ "3m": "q/q ann.", "6m": "2q ann.", yy: "4q (y/y)" }[k] ?? alt.RATES[k]) : alt.RATES[k] }),
       el("dd", { text: row.rate[k] === null ? "–" : mixed ? `${mixed.cell(row, row.rate[k], k)}${mixed.unitText(row, k)}` : row.unit === "level" ? `${rate(row.rate[k], row.digits ?? 1)}${row.unit_label === "%" ? "%" : ` ${row.unit_label}`}` : `${fmt(row.rate[k], k)}%` })]));
+  const why = rowNote(dashesOf(row), row.frequency === "quarterly");
+  byId("alt-detail-missing").hidden = !why;
+  byId("alt-detail-missing").textContent = why;
   for (const b of document.querySelectorAll("#alt-rates button")) {
     b.setAttribute("aria-pressed", String(b.value === rateKey));
     if (mixed) b.textContent = mixed.shortOf(row, b.value);
@@ -514,8 +532,8 @@ const named = location.hash.slice(1);
 const place = [...document.querySelectorAll('#alt-table .head-toggle[data-kind="section"]')].find((b) => b.dataset.id === named)?.closest("tr");
 if (place) {
   document.fonts.ready.then(() => {
-    // under the table's headings, which stay at the top of the window
-    const above = byId("alt-table").tHead.getBoundingClientRect().height + 8;
+    // under the top bar and the table's headings, which stay in view
+    const above = document.querySelector(".topbar").offsetHeight + byId("alt-table").tHead.getBoundingClientRect().height + 8;
     window.scrollTo({ top: window.scrollY + place.getBoundingClientRect().top - above });
     window.history.replaceState(null, "", location.pathname + location.search);
   });
