@@ -57,6 +57,9 @@ trimmed means and measures that leave items out have no published index, so none
 Federal Reserve Bank series are never averaged, annualized or indexed. Added in December 2026,
 when Build a chart replaced Inflation rates; no existing rate changed.
 
+The y/y of payroll jobs is the `yy` of `pipeline/measures/industries.py`, checked against the percent changes BLS publishes; it is offered since step 8, to compare
+jobs with GDP. Yearly percent changes of prices, pay, jobs and volumes are one unit and share a chart since then; levels never join them.
+
 ## Contributions and what is unusual
 
 **Contribution.** A component's weight times its one-month price change, in percentage points of

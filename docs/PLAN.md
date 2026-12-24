@@ -113,7 +113,7 @@ A top bar on every page: the site's name, the monitors with live pages, Build a 
 | | Contributions over time | What each part adds to inflation, month by month, split three ways: goods, housing and services (core PCE or CPI, our calculation); supply and demand (headline or core PCE) and cyclical and acyclical (core PCE), both the San Francisco Fed's, exactly as published | Live |
 | | What moved this month | Each component's contribution against its prior 12 months | Live |
 | | Inflation breadth | Share of spending or categories at or above 3%, 5% and 7%, and the share speeding up | Live |
-| Shared | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts | Live |
+| Shared | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts by monitor and across topics | Live |
 | Tools | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |
 | Shared | Methods and glossary | How each number is built | Live |
 
@@ -203,7 +203,7 @@ Each step is one pull request, checked and live before the next begins. The owne
 | 5 · Real activity opens | GDP, consumers, government, trade, nowcasts. Overview, Compare, GDP (contributions over time, by component), GDP nowcasts, Consumers | Done, 23 Dec 2026, without the Chicago Fed index |
 | 6 · Housing, and Business and industry | Data, pages, rows in Compare. Mortgage rate: Freddie Mac's content use policy, no download if the terms do not cover one. Shipments and orders: nominal, and price-adjusted where a matching BLS producer price exists, naming it | Done, 23 Dec 2026, without the mortgage rate |
 | 7 · Real activity breakdown | By GDP component, Contributions over time and What moved this quarter are on the GDP page; there is no page on the breadth of growth | Dropped, covered by step 5 |
-| 8 · Across the three | Build a chart with every series and ready-made charts mixing topics (wages and services inflation; unemployment and core inflation; jobs and GDP); jobs as first reported against the latest estimate, if BLS's file can be downloaded | |
+| 8 · Across the three | Build a chart with every series and ready-made charts mixing topics (wages and services inflation; unemployment and core inflation; jobs and GDP); jobs as first reported against the latest estimate, if BLS's file can be downloaded | Done, 23 Dec 2026, without the first estimates of jobs: BLS refuses automated downloads |
 | 9 · Cleanup and public launch | GitHub cleanup, search listing on. Only when the owner says so | |
 
 **Later project, after step 9:** the inflation nowcast. It needs its own plan first.

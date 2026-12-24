@@ -1759,7 +1759,7 @@ external:
   - {id: ny_mct, publisher: "Federal Reserve Bank of New York", licence: ny_fed, url: "https://www.newyorkfed.org/medialibrary/Research/Interactives/Data/mct/mct-chart-data.csv", format: csv, page: "https://www.newyorkfed.org/research/policy/mct"}
   - {id: ny_sce, publisher: "Federal Reserve Bank of New York, Survey of Consumer Expectations", licence: ny_fed_sce, url: "https://www.newyorkfed.org/medialibrary/interactives/sce/sce/downloads/data/frbny-sce-data.xlsx", format: xlsx, page: "https://www.newyorkfed.org/microeconomics/sce"}
   - {id: atlanta_sticky, publisher: "Federal Reserve Bank of Atlanta", licence: atlanta_fed, url: "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/sticky-price/sticky-price.xlsx", format: xlsx, page: "https://www.atlantafed.org/research/inflationproject/stickyprice"}
-  - {id: atlanta_bie, publisher: "Federal Reserve Bank of Atlanta", licence: atlanta_fed, url: "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/business-inflation-expectations/bie-data.xlsx", format: xlsx, page: "https://www.atlantafed.org/research/inflationproject/bie"}
+  - {id: atlanta_bie, publisher: "Federal Reserve Bank of Atlanta", licence: atlanta_fed, url: "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/business-inflation-expectations/data-bie.xlsx", format: xlsx, page: "https://www.atlantafed.org/research-and-data/surveys/business-inflation-expectations"}
   - id: michigan
     publisher: "University of Michigan, Surveys of Consumers"
     licence: michigan

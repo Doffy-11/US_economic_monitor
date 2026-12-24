@@ -42,7 +42,7 @@ const tools = [
     <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
     <LatestTable sections={sections} periods /></div>
     <p class="table-note">y/y: change from a year earlier; m/m: from the month before, not annualized; q/q ann.: from the quarter before, at a yearly rate. Each measure is at its own latest month or quarter and opens in {nameOf("builder")}; each heading opens its monitor.{missingNote(sections.flatMap((s) => s.rows))}</p>
-    <NextReleases monitors={["inflation", "labor", "activity"]} />
+    <NextReleases monitors={["inflation", "labor", "activity"]} first={6} />
     <div class="site-lists after">
       <div>
         <h3>What we track</h3>

@@ -75,7 +75,7 @@ const active = (m) => (m.id === here?.monitor ? "true" : undefined);
       )}
       <main class="page">
         <slot />
-        <Footer release={release} census={here?.monitor !== "inflation"} retrieved={pages.length ? null : retrieved} />
+        <Footer release={release} retrieved={pages.length ? null : retrieved} />
       </main>
     </div>
     <script>

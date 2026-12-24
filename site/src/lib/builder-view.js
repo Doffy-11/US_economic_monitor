@@ -11,28 +11,39 @@ const QUARTERLY_KEYS = ["yy", "qq", "idx"];
 /** What the 3-, 6- and 12-month columns hold for a quarterly series. */
 const QUARTER_RATES = { "3m": "q/q ann.", "6m": "2 quarters ann.", yy: "4 quarters (y/y)" };
 
-/** Ready-made charts: [id, name, [series*rate]]. */
+const [PRICES, LABOR, ACTIVITY, ACROSS] = ["Inflation", "Labor market", "Real activity", "Across topics"];
+/** Ready-made charts: [id, name, [series*rate], group], the groups in the order of the menu. */
 export const READY = [
-  ["pce", "Core and headline PCE", ["core*yy", "pce*yy"]],
-  ["core", "Core CPI and core PCE", ["cpi_core*yy", "core*yy"]],
-  ["trend", "Trend measures", ["median*yy", "trimmed*yy", "dallas_trimmed*yy", "ny_mct*val", "cpi_median*yy", "cpi_trimmed*yy", "atl_core_sticky*yy"]],
-  ["goods", "Goods and services", ["goods*yy", "services*yy"]],
-  ["cyclical", "Cyclical and acyclical core PCE", ["sf_cyclical*yy", "sf_acyclical*yy"]],
-  ["producer", "Producer and import prices", ["ppi_fd*yy", "ppi_fd_core*yy", "import_all*yy", "import_ex_fuels*yy"]],
-  ["expect", "Inflation expectations", ["ny_sce_1y*val", "ny_sce_3y*val", "ny_sce_5y*val", "atl_bie*val", "be5*val", "be10*val", "be5y5y*val"]],
-  ["jobs", "Payroll jobs", ["jobs_total_nonfarm*val", "jobs_total_nonfarm*a3"]],
-  ["health", "Health care and other private jobs", ["jobs_health_care_and_social_assistance*a3", "jobs-other-private*a3"]],
-  ["sectors", "Goods and private services jobs", ["jobs-06000000*a3", "jobs-08000000*a3"]],
-  ["unemployment", "Unemployment rate and U-6", ["unemployment_unemployment_rate_u_3*val", "unemployment_u_6*val"]],
-  ["wages", "Wage measures", ["ahe_total_private*yy", "eci_wages_and_salaries_private_industry*yy", "wgt_overall*val", "indeed_overall_3_month_average*val"]],
-  ["jolts", "Openings, hires and quits", ["jolts_openings_rate_total_nonfarm*val", "jolts_hires_rate*val", "jolts_quits_rate*val"]],
-  ["gdp", "Real GDP and private domestic demand", ["gdp_real_gdp*3m", "gdp_final_sales_to_private_domestic_purchasers*3m"]],
-  ["consumers", "Real consumer spending and disposable income", ["pce_total*yy", "income_real_disposable_personal_income*yy"]],
-  ["retail", "Real retail sales and goods spending", ["retail_real_retail_and_food_services_sales*yy", "pce_goods*yy"]],
-  ["homes", "Housing starts and permits", ["housing_housing_starts*val", "housing_building_permits*val"]],
-  ["production", "Industrial production and manufacturing", ["ip_total*yy", "ip_manufacturing*yy"]],
-  ["investment", "Business investment in equipment and intellectual property", ["investment_equipment*yy", "investment_intellectual_property_products*yy"]],
+  ["pce", "Core and headline PCE", ["core*yy", "pce*yy"], PRICES],
+  ["core", "Core CPI and core PCE", ["cpi_core*yy", "core*yy"], PRICES],
+  ["trend", "Trend measures", ["median*yy", "trimmed*yy", "dallas_trimmed*yy", "ny_mct*val", "cpi_median*yy", "cpi_trimmed*yy", "atl_core_sticky*yy"], PRICES],
+  ["goods", "Goods and services", ["goods*yy", "services*yy"], PRICES],
+  ["cyclical", "Cyclical and acyclical core PCE", ["sf_cyclical*yy", "sf_acyclical*yy"], PRICES],
+  ["producer", "Producer and import prices", ["ppi_fd*yy", "ppi_fd_core*yy", "import_all*yy", "import_ex_fuels*yy"], PRICES],
+  ["expect", "Inflation expectations", ["ny_sce_1y*val", "ny_sce_3y*val", "ny_sce_5y*val", "atl_bie*val", "be5*val", "be10*val", "be5y5y*val"], PRICES],
+  ["jobs", "Payroll jobs", ["jobs_total_nonfarm*val", "jobs_total_nonfarm*a3"], LABOR],
+  ["health", "Health care and other private jobs", ["jobs_health_care_and_social_assistance*a3", "jobs-other-private*a3"], LABOR],
+  ["sectors", "Goods and private services jobs", ["jobs-06000000*a3", "jobs-08000000*a3"], LABOR],
+  ["unemployment", "Unemployment rate and U-6", ["unemployment_unemployment_rate_u_3*val", "unemployment_u_6*val"], LABOR],
+  ["wages", "Wage measures", ["ahe_total_private*yy", "eci_wages_and_salaries_private_industry*yy", "wgt_overall*val", "indeed_overall_3_month_average*val"], LABOR],
+  ["jolts", "Openings, hires and quits", ["jolts_openings_rate_total_nonfarm*val", "jolts_hires_rate*val", "jolts_quits_rate*val"], LABOR],
+  ["gdp", "Real GDP and private domestic demand", ["gdp_real_gdp*3m", "gdp_final_sales_to_private_domestic_purchasers*3m"], ACTIVITY],
+  ["consumers", "Real consumer spending and disposable income", ["pce_total*yy", "income_real_disposable_personal_income*yy"], ACTIVITY],
+  ["retail", "Real retail sales and goods spending", ["retail_real_retail_and_food_services_sales*yy", "pce_goods*yy"], ACTIVITY],
+  ["homes", "Housing starts and permits", ["housing_housing_starts*val", "housing_building_permits*val"], ACTIVITY],
+  ["production", "Industrial production and manufacturing", ["ip_total*yy", "ip_manufacturing*yy"], ACTIVITY],
+  ["investment", "Business investment in equipment and intellectual property", ["investment_equipment*yy", "investment_intellectual_property_products*yy"], ACTIVITY],
+  ["wages-prices", "Wages and services prices", ["eci_wages_and_salaries_private_industry*yy", "services_ex_housing*yy"], ACROSS],
+  ["unemployment-inflation", "Unemployment and core inflation", ["unemployment_unemployment_rate_u_3*val", "core*yy"], ACROSS],
+  ["jobs-gdp", "Jobs and GDP", ["jobs_total_nonfarm*yy", "gdp_real_gdp*yy"], ACROSS],
+  ["pay-spending", "Real pay and real spending", ["real_hourly_all_private_employees*yy", "pce_total*yy"], ACROSS],
+  ["productivity", "Pay, productivity and unit labor costs", ["cost_hourly_compensation_nonfarm_business*yy", "productivity_nonfarm_business*yy", "cost_unit_labor_costs_nonfarm_business*yy"], ACROSS],
+  ["house-prices", "House prices and rents", ["housing_purchase_only_house_price_index*yy", "cpi_rent*yy"], ACROSS],
+  ["goods-prices", "Goods spending and goods prices", ["pce_goods*yy", "core_goods*yy"], ACROSS],
+  ["openings-wages", "Job openings and wages", ["jolts_openings_per_unemployed_person*val", "eci_wages_and_salaries_private_industry*yy"], ACROSS],
 ];
+/** The ready-made charts by group: [[group, charts]]. */
+export const readyGroups = () => [...Map.groupBy(READY, ([, , , group]) => group)];
 /** The page opens on the measure the Fed's 2% target refers to, alone (docs/DECISIONS.md). */
 export const DEFAULT = "pce*yy";
 /** What an address with other settings but no series meant before December 2026's change. */
@@ -51,6 +62,8 @@ export const told = (l) => l.rate !== "val" || l.entry.unit === "jobs";
 /** One chart per unit, in this order. Never two units on one axis. Expected inflation has the
  * unit of a rate, but households' and markets' are never drawn together. */
 export const UNITS = {
+  growth: { title: "Percent changes", unit: "Percent a year", suffix: "%" }, // changes of different things together
+  growthmm: { title: "Percent changes, monthly", unit: "Percent, m/m, not annualized", suffix: "%" },
   pct: { title: "Inflation rates", unit: "Percent a year", suffix: "%" },
   mm: { title: "Monthly changes", unit: "Percent, m/m, not annualized", suffix: "%" },
   idx: { title: "Price indexes", unit: "Index", suffix: "" },
@@ -64,6 +77,7 @@ export const UNITS = {
   diffusion: { title: "Prices paid and received, index", unit: "Index: percent of firms reporting a rise less percent reporting a fall", suffix: "" },
   // Labor market (docs/METHODS.md)
   jobs: { title: "Changes in jobs", unit: "Thousands of jobs", suffix: " thousand" },
+  jobsyy: { title: "Growth in jobs", unit: "Percent a year", suffix: "%" },
   joblevel: { title: "Number of jobs", unit: "Thousands of jobs", suffix: " thousand" },
   level: { title: "Labor market rates", unit: "Percent", suffix: "%" },
   hiring: { title: "Diffusion indexes of payroll jobs", unit: "Index, 50 = as many industries add jobs as cut them", suffix: "" },
@@ -87,7 +101,7 @@ export const UNITS = {
   hoursmm: { title: "Hours worked, monthly changes", unit: "Percent, m/m, not annualized", suffix: "%" },
 };
 const isChange = (key) => /^c\d+$/.test(key);
-export const unitOf = (entry, key) => (isChange(key) ? (entry.unit === "ratio" ? "ratiochange" : "pts") : entry.unit === "jobs" ? (key === "lvl" ? "joblevel" : "jobs") : entry.unit.startsWith("home") ? (key === "val" ? entry.unit : key === "mm" ? "homesmm" : "homesyy") : ["hours", "real", "nominal"].includes(entry.unit) ? (key === "mm" ? `${entry.unit}mm` : entry.unit) : key === "mm" || key === "idx" ? key : entry.unit);
+export const unitOf = (entry, key) => (isChange(key) ? (entry.unit === "ratio" ? "ratiochange" : "pts") : entry.unit === "jobs" ? (key === "lvl" ? "joblevel" : key === "yy" ? "jobsyy" : "jobs") : entry.unit.startsWith("home") ? (key === "val" ? entry.unit : key === "mm" ? "homesmm" : "homesyy") : ["hours", "real", "nominal"].includes(entry.unit) ? (key === "mm" ? `${entry.unit}mm` : entry.unit) : key === "mm" || key === "idx" ? key : entry.unit);
 
 /* ---- The series list in the address: "core*yy.pce*yy*2.cpi*idx*h" ---- */
 
@@ -130,8 +144,8 @@ export const encode = (items) => items.map((x, i) => [x.id, x.rate, ...(x.slot =
 /** Whether an address value is one we can read. */
 export const readable = (v) => typeof v === "string" && v.length >= 1 && v.length <= 600;
 
-/** The rate a series opens at: y/y, or what it has. */
-export const firstRate = (entry, wanted = "yy") => (entry.rates[wanted] === null ? wanted : entry.rates.val === null ? "val" : ["yy", "3m", "6m", "mm"].find((k) => entry.rates[k] === null));
+/** The rate a series opens at: y/y, or what it has; jobs open at the jobs added. */
+export const firstRate = (entry, wanted = entry.unit === "jobs" ? "val" : "yy") => (entry.rates[wanted] === null ? wanted : entry.rates.val === null ? "val" : ["yy", "3m", "6m", "mm"].find((k) => entry.rates[k] === null));
 
 /**
  * The rates offered for a series: [{key, label, why}]; `why` is the short reason a rate is grayed
@@ -235,12 +249,16 @@ export function text(value, entry, key) {
   const unit = unitOf(entry, key);
   return `${number(value, entry, key)}${UNITS[unit].suffix}`;
 }
-export const number = (value, entry, key) => (value === null || value === undefined ? "–" : entry.unit === "jobs" ? count(value, entry.digits ?? 0, key !== "lvl") : entry.unit.startsWith("home") && key === "val" ? count(value) : isChange(key) ? signed(value, entry.digits ?? 1) : rate(value, key === "val" ? entry.digits ?? 1 : digitsOf(key)));
+export const number = (value, entry, key) => (value === null || value === undefined ? "–" : entry.unit === "jobs" && key !== "yy" ? count(value, entry.digits ?? 0, key !== "lvl") : entry.unit.startsWith("home") && key === "val" ? count(value) : isChange(key) ? signed(value, entry.digits ?? 1) : rate(value, key === "val" ? entry.digits ?? 1 : digitsOf(key)));
 
-/** The lines on show, by chart: [{unit, lines}], in the order of UNITS. */
+// yearly percent changes have one unit, whatever they measure, and so have monthly ones: they share a chart
+const PERCENT = { growth: ["pct", "jobsyy", "hours", "real", "nominal", "homesyy"], growthmm: ["mm", "hoursmm", "realmm", "nominalmm", "homesmm"] };
+/** The lines on show, by chart: [{unit, lines}], in the order of UNITS. Changes of one kind keep that kind's name. */
 export function charts(lines) {
   const kinds = new Set(lines.filter((l) => l.unit === "pct" && l.entry.expects).map((l) => l.entry.expects));
-  const keyOf = (l) => (l.unit === "pct" && l.entry.expects && kinds.size > 1 ? l.entry.expects : l.unit);
+  const own = (l) => (l.unit === "pct" && l.entry.expects && kinds.size > 1 ? l.entry.expects : l.unit);
+  const mixed = Object.keys(PERCENT).filter((k) => new Set(lines.map(own).filter((u) => PERCENT[k].includes(u))).size > 1);
+  const keyOf = (l) => mixed.find((k) => PERCENT[k].includes(own(l))) ?? own(l);
   return Object.keys(UNITS).map((key) => ({ key, unit: key === "households" || key === "markets" ? "pct" : key, lines: lines.filter((l) => keyOf(l) === key) })).filter((c) => c.lines.length);
 }
 
@@ -272,18 +290,23 @@ export function title(chart) {
   if (chart.key !== chart.unit && UNITS[chart.key]) return UNITS[chart.key].title;
   const names = [...new Set(chart.lines.map((l) => l.entry.name))];
   const rates = [...new Set(chart.lines.filter(told).map((l) => l.rateLabel))];
-  const what = names.length <= 3 ? (names.length < 2 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`) : `${titleOf(chart)}, ${names.length} series`;
+  // names that hold commas are set apart by semicolons
+  const what = names.length <= 3 ? (names.length < 2 ? names[0] : names.some((n) => n.includes(",")) ? names.join("; ") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`) : `${titleOf(chart)}, ${names.length} series`;
   return chart.unit === "idx" || !rates.length ? what : `${what}: ${rates.length < 2 ? rates[0] : `${rates.slice(0, -1).join(", ")} and ${rates.at(-1)}`}`;
 }
 
+/** Whether a series has one value a quarter, named by its quarter. */
+export const byQuarter = (entry) => Boolean(entry.quarterly) || Boolean(entry.labels && entry.published === "quarterly");
+const rhythm = (lines) => (lines.every((l) => byQuarter(l.entry)) ? "quarterly" : lines.every((l) => l.entry.published) ? "at each source’s own dates" : lines.some((l) => byQuarter(l.entry)) ? "monthly and quarterly" : "monthly");
+
 export function subtitle(chart, s, span) {
   const unit = chart.unit === "idx" ? `Index, ${s.freq === "q" ? quarterName(quarterOf(s.base)) : month(s.base)} = 100` : `${UNITS[chart.unit].unit}${chart.lines.every((l) => l.rate === "val" && l.entry.own && l.unit !== "share") ? ", our calculation" : ""}`;
-  return `${unit}, ${s.freq === "q" ? "quarterly" : chart.lines.every((l) => l.entry.published) ? "at each source’s own dates" : "monthly"}, ${month(span.from)} to ${month(span.to)}.`;
+  return `${unit}, ${s.freq === "q" ? "quarterly" : rhythm(chart.lines)}, ${month(span.from)} to ${month(span.to)}.`;
 }
 
 /** Whether, and where, the 2% line is drawn: on yearly rates, and on m/m at the monthly pace of
  * 2% a year. Shares, indexes, contributions and unit costs have none, nor does a chart of pay and
- * labor costs only: the 2% is for inflation. */
+ * labor costs only, nor one that mixes changes of prices and of other things: the 2% is for inflation. */
 export const reference = (unit, data, lines = []) => (lines.length && lines.every(pay) ? null : unit === "pct" ? { value: data.goal, label: `${data.goal}%` } : unit === "mm" ? { value: data.pace, label: `${data.goal}% a year` } : null);
 
 /* ---- Sources ---- */
@@ -357,16 +380,16 @@ export const WORDS = {
 const plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’']/g, "");
 const haystacks = new WeakMap();
 const haystack = (e) => {
-  if (!haystacks.has(e)) haystacks.set(e, { name: plain(e.name), all: plain([e.name, e.words, e.group, e.explain, e.source, e.origin, e.credit].filter(Boolean).join(" ")) });
+  if (!haystacks.has(e)) haystacks.set(e, { name: plain(e.name), all: plain([e.name, e.words, e.monitor, e.group, e.explain, e.source, e.origin, e.credit].filter(Boolean).join(" ")) });
   return haystacks.get(e);
 };
 
 /**
- * The catalog filtered by a query and grouped: [{group, entries}]. Every word must be found in a
+ * The catalog filtered by a query and grouped by monitor, then by topic: [{monitor, group, entries}]. Every word must be found in a
  * series' name, official name, group, description or source; an everyday word also finds what it
  * stands for. Names that match come first within the list.
  */
-export function search(catalog, query = "") {
+export function search(catalog, query = "", topic = "") {
   const words = plain(query).split(/\s+/).filter(Boolean);
   const hit = (e) => {
     const { name, all } = haystack(e);
@@ -377,23 +400,27 @@ export function search(catalog, query = "") {
       if (!direct && !meant) return 0;
       score += name.startsWith(w) ? 4 : new RegExp(`\\b${w.replace(/[^a-z0-9]/g, "\\$&")}`).test(name) ? 3 : meant ? 2 : 1;
     }
-    return score || 1;
+    return (score || 1) + (words.length > 1 && name.includes(words.join(" ")) ? 5 : 0); // the words as typed come first
   };
-  const found = catalog.map((e) => [e, hit(e)]).filter(([, n]) => n);
+  const found = catalog.filter((e) => !topic || topicOf(e) === topic).map((e) => [e, hit(e)]).filter(([, n]) => n);
   const groups = new Map();
   for (const [e, n] of found) {
-    if (!groups.has(e.group)) groups.set(e.group, { group: e.group, best: 0, entries: [] });
-    const g = groups.get(e.group);
+    if (!groups.has(topicOf(e))) groups.set(topicOf(e), { monitor: e.monitor, group: e.group, best: 0, entries: [] });
+    const g = groups.get(topicOf(e));
     g.best = Math.max(g.best, n);
     g.entries.push([e, n]);
   }
   const list = [...groups.values()];
   if (words.length) {
-    list.sort((a, b) => b.best - a.best);
+    const best = (g) => Math.max(...list.filter((x) => x.monitor === g.monitor).map((x) => x.best));
+    list.sort((a, b) => best(b) - best(a) || ORDER.indexOf(a.monitor) - ORDER.indexOf(b.monitor) || b.best - a.best);
     for (const g of list) g.entries.sort((a, b) => b[1] - a[1]);
   }
-  return list.map((g) => ({ group: g.group, entries: g.entries.map(([e]) => e) }));
+  return list.map((g) => ({ monitor: g.monitor, group: g.group, entries: g.entries.map(([e]) => e) }));
 }
+const ORDER = ["Inflation", "Labor market", "Real activity"];
+/** The heading of a topic in the list: "Real activity › House prices". */
+export const topicOf = (e) => `${e.monitor} › ${e.group}`;
 
 /** A panel's "Add to chart" link: the builder adds the series to the reader's chart. */
 export const addLink = (base, id, key) => `${base}chart-builder/?chart-add=${id}*${key}`;

@@ -13,17 +13,22 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const list = catalog();
 const payload = { ...settings(), unpublished: release.unpublished, most: view.MOST, catalog: list };
 const count = list.length;
+const topics = [...Map.groupBy(new Map(list.map((e) => [view.topicOf(e), e])).entries(), ([, e]) => e.monitor)].map(([monitor, all]) => [monitor, all.map(([topic, e]) => [topic, e.group])]);
 ---
 <section id="builder" class="topic-page">
   <h2>{nameOf("builder")}</h2>
-  <p class="intro">Draw any series on this site: {count} inflation, labor market and real activity measures and PCE and CPI categories, up to {view.MOST} at once, at any rate they have and over any period. Search for a series to compare, or start from a ready-made chart.</p>
+  <p class="intro">Draw any series on this site: {count} inflation, labor market and real activity measures and PCE and CPI categories, up to {view.MOST} at once, at any rate they have and over any period. Search for a series, browse the topics, or start from a ready-made chart.</p>
   <MyRead section="builder" release={release} />
 
   <div class="chart-panel builder">
     <div class="finder">
       <label class="tool"><span class="tool-name">Ready-made charts</span><select id="builder-ready">
         <option value="">Choose a chart</option>
-        {view.READY.map(([id, name]) => <option value={id}>{name}</option>)}
+        {view.readyGroups().map(([group, charts]) => <optgroup label={group}>{charts.map(([id, name]) => <option value={id}>{name}</option>)}</optgroup>)}
+      </select></label>
+      <label class="tool"><span class="tool-name">Browse</span><select id="builder-topic">
+        <option value="">All topics</option>
+        {topics.map(([monitor, list]) => <optgroup label={monitor}>{list.map(([topic, group]) => <option value={topic}>{group}</option>)}</optgroup>)}
       </select></label>
       <div class="finder-box">
         <input type="text" id="builder-search" role="combobox" aria-label="Add a series to compare" aria-expanded="false" aria-controls="builder-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Add a series to compare" />
@@ -51,11 +56,11 @@ const count = list.length;
   </div>
 
   <div class="below">
-    <p class="howto"><b>How to read this:</b> Each line is one series, named where it ends. Series in different units are drawn in separate charts, one above the other, over the same dates. On inflation rates, the gray line is {payload.goal}% a year.</p>
+    <p class="howto"><b>How to read this:</b> Each line is one series, named where it ends. Series in different units are drawn in separate charts, one above the other, over the same dates. On charts of inflation, alone or with pay, the gray line is {payload.goal}% a year.</p>
     <div class="fine">
       <div class="source"><b>Sources:</b><ul class="source-list" id="builder-sources"></ul></div>
       <p class="csv">Headline and core CPI and PCE, every month: <a href={`${base}data/rates.csv`} download>monthly (CSV)</a> · <a href={`${base}data/rates-quarterly.csv`} download>quarterly (CSV)</a></p>
-      <Method><p>m/m and y/y are plain changes; 3m ann., 6m ann. and q/q ann. are compounded to a yearly rate. CPI and producer prices use the seasonally adjusted index where BLS publishes one, and the unadjusted index for y/y. An index is the published price index divided by its value in the chosen month, times 100. Quarterly rates use the average index of the quarter’s three months, when all three were published. A rate that a series does not have is grayed out with the reason. Real activity series have charts of their own, apart for changes after inflation, changes that are not adjusted for inflation, numbers of homes and rates. Household surveys and breakevens are never drawn in one chart. Series from other publishers are shown only as published: they are never averaged, annualized or turned into an index, and quarterly or yearly surveys keep their own dates, marked with dots. Labor market series keep their own units: thousands of jobs, added in the month or on average per month, and the level; percent, a ratio or percentage points for the others. Wages and labor costs are percent changes and share a chart with inflation. More in <a href={`${base}methods/#build-a-chart`}>Methods</a>.</p></Method>
+      <Method><p>m/m and y/y are plain changes; 3m ann., 6m ann. and q/q ann. are compounded to a yearly rate. CPI and producer prices use the seasonally adjusted index where BLS publishes one, and the unadjusted index for y/y. An index is the published price index divided by its value in the chosen month, times 100. Quarterly rates use the average index of the quarter’s three months, when all three were published. A rate that a series does not have is grayed out with the reason. Percent changes at a yearly rate share a chart, whether of prices, pay, jobs, spending or output; m/m has its own. Levels, such as the unemployment rate or numbers of homes, are drawn apart. Monthly and quarterly series can share a chart, each at its own dates. Household surveys and breakevens are never drawn in one chart. Series from other publishers are shown only as published: they are never averaged, annualized or turned into an index, and quarterly or yearly surveys keep their own dates, marked with dots. Labor market series keep their own units: thousands of jobs, added in the month or on average per month, y/y, and the level; percent, a ratio or percentage points for the others. More in <a href={`${base}methods/#build-a-chart`}>Methods</a>.</p></Method>
     </div>
   </div>
 

@@ -674,6 +674,8 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 
 /* ---- Build a chart ---- */
 .finder { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+.finder .tool { min-width: 0; max-width: 100%; }
+.finder select { min-width: 0; max-width: 16rem; }
 .finder-box { position: relative; flex: 1 1 16rem; max-width: 30rem; }
 .finder-box input { width: 100%; height: 40px; padding: 0 var(--s-3); font: inherit; font-size: var(--t-body); color: var(--ink); background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); }
 .finder-box input::placeholder { color: var(--muted); opacity: 1; }

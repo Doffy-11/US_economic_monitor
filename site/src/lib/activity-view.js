@@ -93,7 +93,9 @@ function business(s) {
     note: "Output per hour worked by everyone in the sector, from BLS. One value a quarter, revised twice." };
   if (s.show === "plants") return { id: "plant-capacity-survey", kind: "lines", scale: "plants", title: "Plants below full capacity, by reason", unit: "Percent of plants running below full capacity", lines: lines([["plant_insufficient_supply_of_materials", "Short of materials"], ["plant_insufficient_orders", "Short of orders"]], "val"),
     note: "The share of manufacturing plants running below full capacity that name insufficient materials, or insufficient orders, as a reason; a plant can name several. From the Census Bureau, quarterly since 2013, not seasonally adjusted." };
-  return { id: `business-investment-${s.growth}`, kind: "lines", scale: "real", choose: true, title: `Real business investment: ${GROWTH[s.growth]}`, unit: `${QUARTERLY[s.growth]}, after inflation`,
+  return { id: `business-investment-${s.growth}`, kind: "lines", scale: "real", choose: true,
+    open: ["nonresidential_fixed_investment", "equipment", "structures", "intellectual_property_products"].map((id) => `investment_${id}`), // data centers move far more: a checkbox adds them
+    title: `Real business investment: ${GROWTH[s.growth]}`, unit: `${QUARTERLY[s.growth]}, after inflation`,
     lines: lines([["nonresidential_fixed_investment", "Total"], ["equipment", "Equipment"], ["structures", "Structures"], ["intellectual_property_products", "Intellectual property"], ["data_centers", "Data centers"]].map(([id, name]) => [`investment_${id}`, name]), s.growth),
     note: "Private fixed investment other than in homes, from BEA. Intellectual property is software, research and development, and artistic originals. Data centers are the buildings alone, a part of structures, published from 2020; the computers in them are equipment." };
 }

@@ -59,7 +59,7 @@ export function drawLines(chart, span, o) {
   const pad = (high - low || 1) * 0.06;
   const domain = [low < 0 || chart.unit === "idx" ? low - pad : low, high + pad];
   const dates = [toDate(span.from), toDate(span.to)];
-  const tick = (d) => chart.unit.startsWith("job") || ["homes", "homestock"].includes(chart.unit) ? whole(d) : rate(d, chart.unit.endsWith("mm") ? 2 : 1).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  const tick = (d) => ["jobs", "joblevel", "homes", "homestock"].includes(chart.unit) ? whole(d) : rate(d, chart.unit.endsWith("mm") ? 2 : 1).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   const keep = Math.max(1, Math.round(lines[0].shown.length / 12));
   const longest = Math.max(...names.map((n) => n.length));
   // the name of a reference sits at the right, or at the left where the lines cross it at the right

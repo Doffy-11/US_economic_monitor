@@ -32,6 +32,14 @@ const SHORT = {
   fomc_pce_y0: "Fed: PCE this year", fomc_pce_y1: "Fed: PCE next year", fomc_pce_y2: "Fed: PCE in 2 years", fomc_pce_y3: "Fed: PCE in 3 years", fomc_pce_long: "Fed: PCE longer run",
   fomc_core_y0: "Fed: core PCE this year", fomc_core_y1: "Fed: core PCE next year", fomc_core_y2: "Fed: core PCE in 2 years", fomc_core_y3: "Fed: core PCE in 3 years",
   cle_1y: "Model, 1 year (Clev. Fed)", cle_5y: "Model, 5 years (Clev. Fed)", cle_10y: "Model, 10 years (Clev. Fed)", dkw_5y: "TIPS model, 5 years", dkw_10y: "TIPS model, 10 years", cie_spf: "Common, forecasters’ scale", cie_mich: "Common, households’ scale",
+  // Real activity: what is counted after inflation says so, beside prices
+  pce_goods: "Real spending, goods", pce_durable_goods: "Real spending, durables", pce_nondurable_goods: "Real spending, nondurables", pce_services: "Real spending, services",
+  pce_housing_and_utilities: "Real spending, housing", pce_health_care: "Real spending, health care", pce_transportation_services: "Real spending, transport", pce_recreation_services: "Real spending, recreation",
+  pce_food_services_and_accommodations: "Real spending, food services", pce_financial_services_and_insurance: "Real spending, finance", pce_other_services: "Real spending, other serv.", pce_nonprofit_institutions: "Real spending, nonprofits",
+  retail_real_retail_and_food_services_sales: "Real retail sales", income_real_disposable_personal_income: "Real disposable income", income_real_personal_income_excluding_transfers: "Real income ex transfers",
+  housing_purchase_only_house_price_index: "House prices (FHFA)",
+  // jobs and volumes say so, beside prices
+  jobs_trade_transportation_and_utilities: "Trade, transp., util. jobs", jobs_professional_and_business_services: "Prof., business serv. jobs", jobs_private_education_and_health_services: "Education and health jobs", jobs_private_educational_services: "Private education jobs", jobs_health_care_and_social_assistance: "Health, social assist. jobs", productivity_nonfarm_business: "Labor productivity", government_federal: "Real govt, federal", government_defense: "Real govt, defense", government_nondefense: "Real govt, nondefense", government_state_and_local: "Real govt, state and local", investment_equipment: "Real invest., equipment", investment_structures: "Real invest., structures", investment_data_centers: "Real invest., data centers", investment_intellectual_property_products: "Real invest., intellectual", gdp_final_sales_to_domestic_purchasers: "Final sales, domestic buyers", gdp_final_sales_to_private_domestic_purchasers: "Final sales, private dom.",
   atl_bie: "Firms’ unit costs (Atl. Fed)", be5: "5-year breakeven", be10: "10-year breakeven", be5y5y: "5y5y forward breakeven",
 };
 // "Core PCE spending at or above 3%" and its likes, by pattern
@@ -62,9 +70,10 @@ export function shortNames(catalog) {
     return true;
   };
   // whole names first, so that a shortened one never takes the name of another series
-  for (const e of catalog) if (!SHORT[e.id] && !e.line) take(e, e.name);
-  for (const e of catalog) {
-    if (out.has(e.id) || take(e, SHORT[e.id] ?? e.line) || take(e, patterned(e.name))) continue;
+  for (const e of catalog) if (!SHORT[e.id]) take(e, e.name);
+  for (const { ...e } of catalog) {
+    e.name = e.name.replace("(PCE prices)", "(PCE)"); // beside real spending, whose names say so
+    if (out.has(e.id) || take(e, SHORT[e.id] ?? (e.name.startsWith("Jobs: ") ? middle(e.name, 1) : e.line)) || take(e, patterned(e.name))) continue;
     const [, body, index] = e.name.match(/^(.*?)( \((?:PCE|CPI|PPI)\))?$/);
     const cut = (n) => `${body.slice(0, MOST - (index?.length ?? 0) - 1 - String(n).length).trimEnd()}…${n}${index ?? ""}`;
     if (take(e, middle(e.name, 1)) || take(e, middle(e.name, 2)) || take(e, middle(e.name, 3)) || take(e, cut(""))) continue;

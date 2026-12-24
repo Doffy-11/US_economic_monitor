@@ -84,13 +84,12 @@ and 12-month changes are checked against those BLS and BEA publish, to their one
 each of the last 24 months.
 
 Labor market series keep their own units: thousands of jobs, percent, a ratio, or percentage points, each unit in a chart
-of its own. Jobs can be shown as added in the month, as the average per month over 3 or 12 months, or as the level; a percentage
-as the rate or its change in points. Wages and labor costs are percent changes, so they share a chart with inflation;
-the 2% line shows only when an inflation series is there.
+of its own. Jobs can be shown as added in the month, as the average per month over 3 or 12 months, as the change from a year earlier in percent (y/y), or as the level; a percentage
+as the rate or its change in points.
 
-Real activity series are in charts of their own: changes after inflation, changes that are not adjusted for inflation, numbers of homes at a yearly rate, homes
-under construction, and each kind of rate. Annualized and yearly rates share a chart, m/m has its own. GDPNow is drawn but
-is in no file.
+Percent changes at a yearly rate (y/y and annualized) share a chart, whatever they measure: prices, pay, jobs, spending or output. m/m has its own. The 2% line
+shows only on inflation, alone or with pay and labor costs. Numbers of homes at a yearly rate, homes under construction and each kind of level have charts of
+their own. Monthly and quarterly series can share a chart, each at its own dates; all charts of a view have the same dates. GDPNow is drawn but is in no file.
 
 Quarterly rates use the average index of the quarter's three months, and only quarters with all
 three months published. CPI has no average for the fourth quarter of 2025, because October 2025

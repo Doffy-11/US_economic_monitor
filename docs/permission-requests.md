@@ -144,7 +144,7 @@ data, credited "Source: Federal Reserve Bank of Atlanta" with a link to your pag
   and 12-month rates), from https://www.atlantafed.org/research/inflationproject/stickyprice
 - Business Inflation Expectations: firms' mean expected unit cost growth over the next 12 months and
   over the next 5 to 10 years,
-  from https://www.atlantafed.org/research/inflationproject/bie
+  from https://www.atlantafed.org/research-and-data/surveys/business-inflation-expectations
 
 A copy of the page is at [page address]; the series are also offered there as a CSV download with
 the same credit. The site states that the Bank does not endorse it, and the data are not used for
