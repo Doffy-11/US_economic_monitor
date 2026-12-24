@@ -6,6 +6,22 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**Source dates above the footer** · 24 Dec 2026
+A box with the latest data, release and next date of each source of the page. Why: asked for by the owner. Replaced "Data retrieved ..." in the menus and the footer.
+
+**A Release calendar page** · 24 Dec 2026
+The 18 releases the site uses and the FOMC meetings, nothing else. FOMC dates never start an update. Why: asked for by the owner. New.
+
+**What comes next is worked out in the browser** · 24 Dec 2026
+In Eastern time; a release stays through its own day. Why: asked for by the owner, so that the lists move without a new build. Replaced the next month missing from
+the data, fixed when the site was built.
+
+**The Overviews no longer say what is tracked** · 24 Dec 2026
+The home page does. Next releases takes the full width. Why: asked for by the owner. Replaced two lists side by side.
+
+**One wording for CSV links and Source lines, a shorter footer** · 24 Dec 2026
+See `docs/DESIGN.md`. Why: asked for by the owner, for consistency.
+
 **The top bar stays in view** · 24 Dec 2026
 On every page, phones included; everything else that sticks stops below it. Why: asked for by the owner, as the pages are long. Replaced a bar that scrolled away.
 

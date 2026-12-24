@@ -6,20 +6,12 @@ import RatesTable from "../../components/RatesTable.astro";
 import Toolbar from "../../components/Toolbar.astro";
 import { readJson } from "../../lib/data.js";
 import { month, points, rateOf } from "../../lib/format.js";
-import { sections } from "../../lib/alternatives-view.js";
-import { measures as allMeasures } from "../../lib/measures-data.js";
 import * as overview from "../../lib/overview.js";
 import { TOPICS, nameOf } from "../../lib/topics.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-// What the site tracks: the groups of Compare inflation measures, with the number of measures in each.
-const { file: measures } = allMeasures();
 const url = (id) => `${base}${TOPICS.find((t) => t.id === id).path}`;
-const tracked = sections(measures).map(({ id, label }) => ({ label: label.replace(" (quarterly)", ""),
-  count: measures.groups.filter((g) => g.section === id).reduce((n, g) => n + g.rows.length, 0),
-  // expectations have a page of their own; the other links open the group there and bring it into view
-  href: id === "expectations" ? url("expect") : `${url("alternatives")}?alt-open=${id}#${id}` }));
 const builder = TOPICS.find((t) => t.id === "builder");
 const rates = readJson("rates.json");
 const moved = overview.topMoved(readJson("contributions.json"));
@@ -39,9 +31,10 @@ const movedPage = TOPICS.find((t) => t.id === "moved");
     <div class="chart-panel overview-chart">
       <Toolbar id="overview-settings"><Dates id="overview-dates" slot="dates" /></Toolbar>
       <h2>Core and headline PCE inflation, y/y</h2>
-      <p class="subtitle">Percent, monthly, <span id="overview-span"></span>. The horizontal line marks {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
+      <p class="subtitle">Percent, monthly, <span id="overview-span"></span>.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
       <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
-      <p class="more"><a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in {nameOf("builder")}</a></p>
+      <p class="figure-note"><a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in {nameOf("builder")}</a> · <button type="button" class="link" data-csv-view="overview-chart">Download this view (CSV)</button></p>
+      <p class="figure-note"><b>Note:</b> Seasonally adjusted. The horizontal line marks {rates.goal} percent, the Federal Reserve’s longer-run goal for headline PCE inflation.</p>
     </div>
     <div class="table-panel moved-jobs">
       <h2 class="panel-title">What moved in prices, {month(moved.as_of)}</h2>
@@ -51,15 +44,10 @@ const movedPage = TOPICS.find((t) => t.id === "moved");
       </ol>
       <p class="more"><a href={`${base}${movedPage.path}`}>All contributions</a></p>
     </div>
-    <div class="site-lists after halves">
-      <div>
-        <h2>What we track</h2>
-        <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} {t.count === 1 ? "measure" : "measures"}</span></li>)}</ul>
-      </div>
-      <NextReleases monitors={["inflation"]} first={6} />
-    </div>
+    <NextReleases monitors={["inflation"]} first={6} />
+    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Consumer Price Index; U.S. Bureau of Economic Analysis, Personal Income and Outlays; author’s calculations.</p></div></div>
   </section>
-  <script type="application/json" id="overview-data" set:html={JSON.stringify({ goal: rates.goal, rows: series }).replaceAll("<", "\\u003c")} />
+  <script type="application/json" id="overview-data" set:html={JSON.stringify({ goal: rates.goal, rows: series, source: "U.S. Bureau of Economic Analysis, Personal Income and Outlays; author’s calculations" }).replaceAll("<", "\\u003c")} />
   <script>
     import "../../lib/overview-chart.js";
   </script>

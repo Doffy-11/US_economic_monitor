@@ -46,7 +46,6 @@ a:hover { text-decoration-color: currentColor; }
 .top-nav li a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .site-nav { padding: var(--s-5) var(--s-5) var(--s-4); }
 
-.retrieved { margin: 0; font-size: var(--t-small); line-height: 20px; color: var(--muted); }
 /* section headings: the links' size, semibold, main text color, not clickable; more space above than below */
 .site-nav .nav-heading { margin: 0 0 2px; font-size: var(--t-body); line-height: 24px; font-weight: 600; color: var(--ink); letter-spacing: 0; cursor: default; }
 .nav-group.headed, .site-nav > .shared { margin-top: var(--s-4); }
@@ -403,13 +402,64 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
 .own-label { color: var(--muted); }
 .tool-note { margin: 0; font-size: var(--t-note); line-height: 18px; color: var(--muted); align-self: center; }
 
-/* ---- Overview: chart, what moved, what is tracked, next releases ---- */
+/* ---- Overview: chart, what moved, next releases ---- */
 .overview-chart h2, .panel-title { margin: 0; font: 600 var(--t-body)/24px var(--sans); }
 .moved-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 .moved-list li { display: flex; justify-content: space-between; gap: var(--s-3); padding: 6px 0; border-bottom: 1px solid var(--grid); }
-.next-list { display: grid; grid-template-columns: 1fr auto; gap: var(--s-1) var(--s-3); margin: var(--s-3) 0 var(--s-2); font-size: var(--t-small); }
+/* in date order down the first column, then the second */
+.next-list { columns: 2; column-gap: var(--s-6); margin: var(--s-2) 0; font-size: var(--t-small); }
+.next-list > div { display: flex; justify-content: space-between; gap: var(--s-3); padding: 6px 0; border-bottom: 1px solid var(--grid); break-inside: avoid; }
 .next-list dt { color: var(--muted); }
-.next-list dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.next-list dd { margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.next-releases { padding-block: var(--s-4); }
+.next-releases .more { margin: var(--s-2) 0 0; }
+@media (max-width: 48rem) { .next-list { columns: 1; } }
+
+/* ---- Release calendar ---- */
+.calendar-panel { padding-block: var(--s-4); }
+.calendar-filter { width: fit-content; max-width: 100%; }
+.table-panel .calendar-table { width: 100%; margin-top: var(--s-3); border-collapse: collapse; font-size: var(--t-small); line-height: 20px; }
+.calendar-table [hidden] { display: none; }
+.calendar-table :is(th, td) { padding: var(--s-2) var(--s-4) var(--s-2) 0; text-align: left; vertical-align: top; white-space: normal; border-bottom: 1px solid var(--grid); font-weight: 400; }
+.table-panel .calendar-table thead th:is(th) { color: var(--muted); font-weight: 600; text-align: left; }
+.calendar-table .period { min-width: 5.5rem; }
+.calendar-table .month-row th { padding-top: var(--s-4); font-weight: 600; font-size: var(--t-body); border-bottom-color: var(--line); }
+.calendar-table tbody th[scope="row"] { font-weight: 600; }
+.calendar-table :is(.when, .time) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.calendar-table .updates { width: 38%; padding-right: 0; }
+.calendar-table .updates, .calendar-table .period { color: var(--muted); }
+
+/* ---- Source dates: the line above the footer, and its box ---- */
+.source-dates { position: relative; margin-top: var(--s-6); font-size: var(--t-small); line-height: 20px; color: var(--muted); }
+.source-dates p { margin: 0; }
+.source-dates button.link { font-size: inherit; }
+.source-dates ~ footer { margin-top: var(--s-4); }
+.source-box { position: absolute; z-index: 27; left: 0; bottom: calc(100% + 6px); width: min(46rem, 100%); max-height: 60vh; overflow: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink); border: 1px solid var(--muted); border-radius: var(--radius); }
+.source-box.below { bottom: auto; top: calc(100% + 6px); }
+.source-box table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; font-size: var(--t-note); line-height: 18px; }
+.source-box :is(th, td) { padding: 6px var(--s-3) 6px 0; text-align: left; vertical-align: top; white-space: nowrap; border-bottom: 1px solid var(--grid); font-weight: 400; font-variant-numeric: tabular-nums; }
+.source-box :is(th, td):first-child { padding-left: var(--s-3); white-space: normal; }
+.source-box table thead th:is(th) { position: sticky; top: 0; text-align: left; background: var(--surface); color: var(--muted); font-weight: 600; border-bottom-color: var(--line); }
+.source-box tbody tr:last-child > * { border-bottom: 0; }
+@media (max-width: 40rem) {
+  .source-box :is(th, td) { padding-right: 6px; white-space: normal; vertical-align: middle; }
+  .source-box :is(th, td):first-child { padding-left: var(--s-2); }
+  /* a date beside each release, with its period and pages under the name */
+  .calendar-filter { flex-wrap: wrap; }
+  .calendar-table, .calendar-table tbody { display: block; }
+  .calendar-table thead { display: none; }
+  .calendar-table tr { display: grid; align-items: center; grid-template-columns: 6.6rem minmax(0, 1fr); padding: var(--s-2) 0; border-bottom: 1px solid var(--grid); }
+  .calendar-table :is(td, th), .table-panel .calendar-table tbody :is(td, th[scope="row"]) { padding: 0; border: 0; white-space: normal; }
+  .calendar-table .month-row { display: block; padding: var(--s-3) 0 var(--s-2); }
+  .calendar-table .when { grid-area: 1 / 1; }
+  .calendar-table .time { grid-area: 2 / 1; color: var(--muted); }
+  .calendar-table th[scope="row"] { grid-area: 1 / 2; }
+  .calendar-table .period { grid-area: 2 / 2; }
+  .calendar-table .updates { grid-area: 3 / 2; width: auto; }
+  .table-panel .calendar-table a { min-height: 32px; }
+  .table-panel .calendar-table .updates a { display: inline; line-height: 28px; }
+  .calendar-table .updates:empty, .calendar-table .period:empty { display: none; }
+}
 @media (max-width: 40rem) {
   .site-lists { margin-top: var(--s-6); }
   /* six columns in 360 px: narrow gaps, and headings that wrap */
@@ -420,17 +470,13 @@ th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-no
   .overview-latest .overview-table th:first-child { padding-left: 0; }
   .overview-latest .labor-latest :is(th, th[scope="row"], th[scope="row"] a) { white-space: normal; }
 }
-/* What we track, with Tools on the home page and Next releases on the Overviews: side by side, one above the other on phones */
+/* What we track and Tools on the home page: side by side, one above the other on phones */
 .site-lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4) var(--s-6); margin-top: var(--s-4); }
 @media (min-width: 48rem) { .site-lists { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } }
 .site-lists.after { margin-top: var(--s-6); }
-@media (min-width: 48rem) { .site-lists.halves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
-.site-lists.halves .table-panel { margin-top: 0; }
-.page-links.tracked span { white-space: nowrap; }
 .legend-note { display: block; }
 .site-lists h2 { margin: 0; font: 600 var(--t-body)/24px var(--sans); }
 .site-lists a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.page-links.tracked li { flex-direction: row; justify-content: space-between; align-items: baseline; gap: var(--s-3); padding: 5px 0; font-variant-numeric: tabular-nums; }
 .page-links { list-style: none; margin: var(--s-1) 0 0; padding: 0; font-size: var(--t-small); }
 .page-links.not-found { margin-top: var(--s-4); }
 .page-links li { display: flex; flex-direction: column; padding: var(--s-2) 0; border-bottom: 1px solid var(--grid); }

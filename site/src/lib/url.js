@@ -24,6 +24,7 @@ export const NAMES = [
   "production-span", "production-range", "housing-show", "housing-figure", "housing-growth", "housing-rate", "housing-range",
   "business-show", "business-dollars", "business-of", "business-growth", "business-rate", "business-lines", "business-range",
   "gdp-show", "gdp-split", "gdp-range", "gdp-view", "gdp-quarter", "gdp-to", "gdp-rate", "gdp-color", "gdp-row", "gdp-figure", "gdp-dates", "nowcast-show", "nowcast-quarter", "nowcast-range",
+  "calendar-show",
 ];
 
 /** Names used before settings were prefixed, still read so older links keep working.

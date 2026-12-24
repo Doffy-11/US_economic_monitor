@@ -80,7 +80,7 @@ import Method from "./Method.astro";
             <tbody><tr><td><noscript>The table needs JavaScript. Every number is in the CSV file.</noscript></td></tr></tbody>
           </table>
         </div>
-        <p class="table-count"><span id="breakdown-count"></span> <span class="actions"><button type="button" class="link" id="breakdown-copy">Copy link</button> · <button type="button" class="link" data-csv-view="breakdown-view">Download CSV</button></span></p>
+        <p class="table-count"><span id="breakdown-count"></span> <span class="actions"><button type="button" class="link" id="breakdown-copy">Copy link</button> · <button type="button" class="link" data-csv-view="breakdown-view">Download this view (CSV)</button></span></p>
         {other && <p class="table-note"><a id="breakdown-other" href={`${base}${pathOf(other)}?${other}-show=categories`}>The same view for {view.INDEXES[other].label}</a></p>}
         <p class="table-note" id="breakdown-change-note" hidden><slot name="change-note" /></p>
         <div class="table-note" id="breakdown-dashes" hidden></div>

@@ -22,8 +22,8 @@ const ACTIVITY = [
   ["Data", ["Compare real activity measures", "GDP", "GDP nowcasts", "Consumers", "Housing", "Business and industry"]],
   ["Breakdown", ["What moved this month", "Breadth of production"]],
 ];
-const TOP = [["Inflation", "Labor market", "Real activity"], ["Build a chart", "Methods"]]; // the monitors with live pages, and the pages they share
-const FULL = { PCE: "PCE inflation", CPI: "CPI inflation", "Make your own measure": "Make your own inflation measure", Methods: "Methods and glossary" };
+const TOP = [["Inflation", "Labor market", "Real activity"], ["Build a chart", "Calendar", "Methods"]]; // the monitors with live pages, and the pages they share
+const FULL = { PCE: "PCE inflation", CPI: "CPI inflation", "Make your own measure": "Make your own inflation measure", Calendar: "Release calendar", Methods: "Methods and glossary" };
 const LONG = { overview: "Inflation overview", moved: "What moved in prices this month", labor: "Labor market overview", jobs_moved: "What moved in jobs this month", activity: "Real activity overview", spending_moved: "What moved in consumer spending this month" };
 const dist = new URL("../dist/", import.meta.url);
 const plain = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
@@ -55,9 +55,9 @@ test("built pages: menu, page title and tab title agree; the Overviews do not re
   for (const m of MONITORS) {
     const html = readFileSync(new URL(`${m.path}index.html`, dist), "utf8");
     const heads = [...html.matchAll(/<h[23][^>]*>([^<{]*)</g)].map((x) => x[1].trim());
-    for (const gone of ["Pages", "More pages", "Tools"]) assert.ok(!heads.includes(gone), `${m.id}: ${gone}`);
+    for (const gone of ["Pages", "More pages", "Tools", "What we track"]) assert.ok(!heads.includes(gone), `${m.id}: ${gone}`);
     // the same order on the three
-    const order = [/^Latest (rates|figures)$/, /^What moved/, /^What we track$/, /^Next releases$/].map((re) => heads.findIndex((h) => re.test(h)));
+    const order = [/^Latest (rates|figures)$/, /^What moved/, /^Next releases$/].map((re) => heads.findIndex((h) => re.test(h)));
     assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), `${m.id}: ${heads}`);
   }
 });

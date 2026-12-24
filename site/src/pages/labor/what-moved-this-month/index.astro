@@ -19,7 +19,7 @@ const release = { ...measures().release, unpublished: { jobs: {} } };
       <p class="page-note">Changes between any two dates are available by industry under <a href={`${base}${pathOf("jobs")}?jobs-show=industries&breakdown-view=change`}>{nameOf("jobs")}</a>.</p>
     </Fragment>
     <p class="howto" slot="howto"><b>Note:</b> Seasonally adjusted. The dot is the monthly change, the tick is the average of the previous 12 months, and the bar is their range. Estimates for {month(shift(as_of, -1))} and {month(as_of)} are preliminary.</p>
-    <p class="source" slot="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Current Employment Statistics, and author’s calculations.</p>
+    <p class="source" slot="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Current Employment Statistics; author’s calculations.</p>
     <Method slot="method"><p>The change is the industry’s employment less that of the previous month, in thousands. The bar runs from the lowest to the highest change of the previous 12 months. A dot is solid when it lies outside the bar and more than {file.marker} thousand from the average. The {components.length} industries together cover all payroll employment, and each job is counted once. Because BLS rounds the data for each industry, their changes can differ slightly from the total. The difference is shown as “Rounding” and is included in “All others”. Past months are shown with current data, including later revisions. More in <a href={`${base}methods/#jobs-by-industry`}>Methods</a>.</p></Method>
   </Moved>
 </Page>

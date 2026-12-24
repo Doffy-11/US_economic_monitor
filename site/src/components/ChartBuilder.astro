@@ -51,7 +51,7 @@ const topics = [...Map.groupBy(new Map(list.map((e) => [view.topicOf(e), e])).en
 
     <p class="actions builder-actions">
       <button type="button" class="link" id="builder-copy">Copy link</button>
-      <button type="button" class="link" data-csv-view="builder-view">Download CSV</button>
+      <button type="button" class="link" data-csv-view="builder-view">Download this view (CSV)</button>
       <button type="button" class="link" id="builder-png">Download image (PNG)</button>
     </p>
     <p class="figure-note" id="builder-nofile" hidden></p>
@@ -61,7 +61,7 @@ const topics = [...Map.groupBy(new Map(list.map((e) => [view.topicOf(e), e])).en
     <div class="fine">
       <p class="howto"><b>Note:</b> Series in different units are shown in separate charts over the same dates. On charts of inflation, the horizontal line marks {payload.goal}%.</p>
       <div class="source"><b>Sources:</b><ul class="source-list" id="builder-sources"></ul></div>
-      <p class="csv">Headline and core CPI and PCE: <a href={`${base}data/rates.csv`} download>monthly (CSV)</a> · <a href={`${base}data/rates-quarterly.csv`} download>quarterly (CSV)</a></p>
+      <p class="csv">Headline and core CPI and PCE, monthly: <a href={`${base}data/rates.csv`} download>All data (CSV)</a> · quarterly: <a href={`${base}data/rates-quarterly.csv`} download>All data (CSV)</a></p>
       <Method><p>The m/m and y/y rates are simple percent changes, while 3m ann., 6m ann. and q/q ann. are compounded to an annual rate. CPI and producer price inflation is calculated from the seasonally adjusted index where BLS publishes one, and from the unadjusted index for y/y. An index is the published price index divided by its value in the base month, times 100. Quarterly rates use the average index of the quarter’s three months, when all three are available. Annual rates of change share a chart, whether they refer to prices, pay, jobs, spending or output, and monthly changes have a chart of their own. Levels, such as the unemployment rate or the number of homes, are shown separately, as are household surveys and breakevens. Monthly and quarterly series can share a chart, each at its own dates. Series from other publishers are shown only as published and are never averaged, annualized or converted to an index. Quarterly and annual surveys keep their own dates, marked with dots. More in <a href={`${base}methods/#build-a-chart`}>Methods</a>.</p></Method>
     </div>
   </div>

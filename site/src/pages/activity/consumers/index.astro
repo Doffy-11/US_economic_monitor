@@ -17,7 +17,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     <div class="below">
       <div class="fine">
         <p id="labor-note"></p>
-        <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, Advance Monthly Retail Trade Survey, and U.S. Bureau of Labor Statistics, CPI. Real retail sales: author’s calculations.</p>
+        <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, Advance Monthly Retail Trade Survey, and U.S. Bureau of Labor Statistics, CPI; author’s calculations.</p>
         <p class="csv"><a href={`${base}data/activity-measures.csv`} download>All data (CSV)</a></p>
         <Method><p>Growth in spending is calculated from BEA’s quantity indexes (Table 2.8.3). Income and saving come from BEA’s monthly table of personal income (Table 2.6), where real income is adjusted with the PCE price index. Real retail sales are the Census Bureau’s seasonally adjusted retail and food services sales divided by the seasonally adjusted CPI for all items. They cover goods and restaurant meals but not other services, and therefore differ from consumer spending. The most recent estimates are revised in later releases. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></Method>
       </div>

@@ -22,7 +22,8 @@ from pipeline import config
 STAMPS = {"generated", "inputs", "retrieved", "problem"}  # differ on every run
 STATE = {"status", "failing_since"}                       # whether a source could be read
 TABLE = "data/processed/pce_alternatives.json"
-DATED = {"data/processed/release.json", "data/processed/rates.json", "data/processed/labor/release.json", "data/processed/activity/release.json"}  # the retrieval date shown on every page
+DATED = {"data/processed/release.json", "data/processed/rates.json", "data/processed/labor/release.json", "data/processed/activity/release.json",
+         "data/processed/calendar.json"}  # the retrieval dates the pages show
 NOISE = 1e-7  # exports have eight decimals; two computers can differ in the last
 
 

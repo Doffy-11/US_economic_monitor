@@ -56,7 +56,7 @@ Paths are under `site/src/` unless they start with `pipeline/` or `config/`.
 | Rates | `pipeline/measures/rates.py` | It is written for CPI and PCE: reuse the arithmetic, or `measures/labor.py` for jobs, percentages, ratios and pay |
 | Checks and export | `pipeline/validate/`, `pipeline/export/processed.py`, `pipeline/monitors/` | A check against a published number, and one function that writes the page's file |
 | Licenses and credits | `config/sources.yaml` | One entry for each new source |
-| Release dates | `config/release_calendar.yaml` | The new releases, such as the jobs report and GDP |
+| Release dates | `config/release_calendar.yaml`, `lib/calendar.js`, `NextReleases.astro`, `SourceDates.astro` | The new releases, such as the jobs report and GDP: dates, name, link; the sources of each new page in `lib/source-dates.js` |
 
 ## Starting a new page
 

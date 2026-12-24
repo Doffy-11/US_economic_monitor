@@ -52,11 +52,11 @@ named, ordered and tagged.
 
 - **What sticks starts below the top bar**, which stays in view at every width (`--bar` in `tokens.css`): the left menu, table headings, the side panel, the result of Make your own
   measure. On phones the menu opens over the page, below the bar.
-- **Top bar** on every page: the site's name, the monitors with live pages, then Build a chart, Methods and
+- **Top bar** on every page: the site's name, the monitors with live pages, then Build a chart, Calendar, Methods and
   the theme button. The active one has an accent-colored name on `--accent-soft`.
 - **Home page:** no left menu. The introduction, three small charts in a row (`HomeCharts.astro`: core PCE, unemployment rate, real GDP, last 5 years; no settings, each opens its monitor's Overview; one above the other on phones, about 140 px high each), then a table of latest figures for each monitor, next releases, what is tracked, tools.
 - **Left menu**, 264 px: the pages of the active monitor only, grouped as Data, Breakdown and Tools, or in one
-  list when they are few (`site/src/lib/topics.js`; each topic gets the pages it needs), then the date the data were retrieved. Build a chart and Methods belong to no monitor: no
+  list when they are few (`site/src/lib/topics.js`; each topic gets the pages it needs). Build a chart, the Release calendar and Methods belong to no monitor: no
   left menu, and the page is centered. The active page is bold, accent-colored, with a 3 px
   bar. Group headings are plain text, as large as the links and semibold; no label takes more than two
   lines. Page, tab and link names come from the same list (`nameOf`). Under 1024 px there is one
@@ -80,14 +80,20 @@ named, ordered and tagged.
    2. the chart title, and one small line with units, dates and the hover readout;
    3. the chart, with a closed "Numbers in this chart" under it.
 3. **Below the panel,** in small text: one "Note:" of one to three sentences, with only what a reader needs to understand the
-   chart, then "Source:". On the Labor market and Real activity Overviews the note is the last line of the chart's panel. Collapsible tables (missing months, large moves), "Download this view (CSV)" (exactly what is shown) and "All
-   data (CSV)", and the calculation and its checks, such as how closely components sum to the total, in a closed "Method".
+   chart, then "Source:". On the three Overviews the note is the last line of the chart's panel. Collapsible tables (missing months, large moves), "Download this view (CSV)" (what is on screen) and "All
+   data (CSV)" (the full file), always in these words, and the calculation and its checks, such as how closely components sum to the total, in a closed "Method".
 
 A page with several charts has one panel for each, under the date control of the first. A second
 table or chart (category history, pace needed) has its own panel under a section title. The
 Overviews and Methods have their own order; the three Overviews share one: intro, latest rates or figures, main chart, what moved, then
-what is tracked beside the next six releases. They do not list the pages: the menu does. Methods is `site/content/methods.md`, the readers' version of
+the next releases in full width. They do not list the pages: the menu does. Methods is `site/content/methods.md`, the readers' version of
 [METHODS.md](METHODS.md).
+
+**Source dates** (`SourceDates.astro`) is the line above the footer of every monitor page, the home page and Build a chart: the latest release, and a box
+with the latest data, release date and next date of the page's own sources (`lib/source-dates.js`). A Source line that names our calculations ends "; author's calculations." The footer
+holds the credits and disclaimers, then "Source code · Methods".
+
+**Next dates** (Release calendar, Next releases, Source dates) are worked out in the reader's browser, in Eastern time (`lib/calendar.js`): a release stays through its own day.
 
 ## Settings and dates
 

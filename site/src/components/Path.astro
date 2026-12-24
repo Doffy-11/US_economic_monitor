@@ -83,7 +83,7 @@ import Method from "./Method.astro";
       ))}
     </div>
   </div>
-  <p class="table-note">Percent. Each pace is the constant seasonally adjusted monthly change that would bring the 12-month rate to the target in the target month. The target months can differ because the latest data for the two indexes can refer to different months. <button type="button" class="link" data-csv-view="path-needed">Download this table (CSV)</button></p>
+  <p class="table-note">Percent. Each pace is the constant seasonally adjusted monthly change that would bring the 12-month rate to the target in the target month. The target months can differ because the latest data for the two indexes can refer to different months. <button type="button" class="link" data-csv-view="path-needed">Download this view (CSV)</button></p>
 
   <script type="application/json" id="path-data" set:html={JSON.stringify({ goal: file.goal, horizons: file.horizons, measures: file.measures, unpublished: release.unpublished }).replaceAll("<", "\\u003c")} />
   <script>

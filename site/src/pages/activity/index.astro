@@ -18,7 +18,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const { file, history, release } = measures();
 const rows = latest({ file, history }, MAIN);
 const now = estimates(nowcasts());
-const tracked = file.groups.map((g) => ({ label: g.label, count: g.rows.length, href: `${base}${pathOf("activity_compare")}?alt-open=${g.id}#${g.id}` }));
 const moved = topMoved();
 const sides = [["Contributed the most", moved.up], ["Subtracted the most", moved.down]];
 ---
@@ -38,13 +37,7 @@ const sides = [["Contributed the most", moved.up], ["Subtracted the most", moved
       <div class="moved-sides">{sides.map(([title, rows]) => <div><h3>{title}</h3><ol class="moved-list">{rows.map((r) => <li><span>{r.name}</span><span class="num">{points(r.now, true)}</span></li>)}</ol></div>)}</div>
       <p class="more"><a href={`${base}${pathOf("spending_moved")}`}>All categories</a></p>
     </div>
-    <div class="site-lists after halves">
-      <div>
-        <h2>What we track</h2>
-        <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} {t.count === 1 ? "measure" : "measures"}</span></li>)}</ul>
-      </div>
-      <NextReleases monitors={["activity"]} first={6} />
-    </div>
-    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, housing starts and retail sales, and U.S. Bureau of Labor Statistics, CPI (real retail sales: author’s calculations); Federal Reserve Bank of Atlanta, GDPNow; Federal Reserve Bank of New York, Staff Nowcast; Federal Reserve Board, G.17 Industrial Production and Capacity Utilization, and Summary of Economic Projections. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></div></div>
+    <NextReleases monitors={["activity"]} first={6} />
+    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, housing starts and retail sales, and U.S. Bureau of Labor Statistics, CPI; Federal Reserve Bank of Atlanta, GDPNow; Federal Reserve Bank of New York, Staff Nowcast; Federal Reserve Board, G.17 Industrial Production and Capacity Utilization, and Summary of Economic Projections; author’s calculations. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></div></div>
   </section>
 </Page>

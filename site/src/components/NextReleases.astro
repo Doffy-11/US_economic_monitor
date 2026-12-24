@@ -1,26 +1,20 @@
 ---
-// The next releases of one monitor or more, from each one's release.json.
-import { measures as activity } from "../lib/activity-data.js";
-import { measures } from "../lib/labor-data.js";
-import { readJson } from "../lib/data.js";
-import { day, list, month } from "../lib/format.js";
+// The next releases of one monitor or more. Written here for the day the site is built; lib/calendar-ui.js
+// moves the list to the reader's day. `fomc`: with the next meeting of the FOMC.
+import { RELEASES, easternDay, nextList } from "../lib/calendar.js";
+import { calendar } from "../lib/source-dates.js";
+import { pathOf } from "../lib/topics.js";
 
-const { monitors, first = Infinity } = Astro.props; // `first`: how many to show before the button that opens the rest
-// one BEA release holds PCE inflation, spending and income: beside another monitor it is listed once
-const both = monitors.includes("inflation") && monitors.includes("activity");
-const all = { inflation: [readJson("release.json").next, [["cpi", "CPI"], ["pce", both ? "Personal income and spending (PCE)" : "PCE"]]], labor: [measures().release.next, [["jobs", "Jobs report"], ["jolts", "Job openings (JOLTS)"], ["productivity", "Productivity and labor costs"], ["eci", "Employment cost index"], ["weekly", "Usual weekly earnings"], ["real_earnings", "Real earnings"]]],
-  activity: [activity().release.next, [["gdp", "GDP"], ...(both ? [] : [["pce", "Personal income and spending"]]), ["retail", "Retail sales"], ["construction", "Housing starts and permits"], ["home_sales", "New home sales"], ["durable", "Durable goods orders, advance report"], ["factory", "Factory orders, full report"], ["ip", "Industrial production"], ["hpi", "House prices (FHFA)"], ...(monitors.includes("labor") ? [] : [["productivity", "Productivity"]])]] };
-const AGENCIES = { inflation: ["BLS", "BEA"], labor: ["BLS"], activity: ["BEA", "BLS", "Census Bureau", "Federal Reserve Board", "FHFA"] };
-const from = [...new Set(monitors.flatMap((m) => AGENCIES[m]))];
-const rows = monitors.flatMap((m) => all[m][1].map(([k, name]) => ({ name, next: all[m][0][k], quarterly: ["productivity", "eci", "weekly", "gdp"].includes(k) })))
-  .sort((a, b) => (a.next?.date ?? "9").localeCompare(b.next?.date ?? "9"));
-const period = (r) => (r.quarterly ? `Q${Number(r.next.reference.slice(5)) / 3} ${r.next.reference.slice(0, 4)}` : month(r.next.reference));
+const { monitors, first = Infinity, fomc = false } = Astro.props; // `first`: how many to show before the button that opens the rest
+const ids = [...new Set(monitors.flatMap((m) => RELEASES[m])), ...(fomc ? ["fomc"] : [])];
+const rows = nextList(calendar(), ids, easternDay());
+const href = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${pathOf("calendar")}${monitors.length === 1 ? `?calendar-show=${monitors[0]}` : ""}`;
 ---
-<div class="table-panel">
+<div class="table-panel next-releases" data-releases={ids.join(" ")}>
   <h2 class="panel-title">Next releases</h2>
   {[rows.slice(0, first), rows.slice(first)].filter((part) => part.length).map((part, i) => {
-    const items = <dl class="next-list">{part.map((r) => <><dt>{r.name}{r.next ? `, ${period(r)}` : ""}</dt><dd>{r.next ? day(r.next.date) : "not yet scheduled"}</dd></>)}</dl>;
-    return i ? <details><summary>{part.length} more releases</summary>{items}</details> : items;
+    const items = <dl class="next-list">{part.map((r) => <div><dt>{r.text}</dt><dd>{r.when}</dd></div>)}</dl>;
+    return i ? <details><summary>{part.length} more {fomc ? "dates" : part.length === 1 ? "release" : "releases"}</summary>{items}</details> : items;
   })}
-  <p class="subtitle">Release schedules of the {list(from)}.</p>
+  <p class="more"><a href={href}>Full calendar</a></p>
 </div>
