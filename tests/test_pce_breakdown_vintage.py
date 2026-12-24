@@ -3,7 +3,7 @@
 The values were read from BEA's website for that release: a cross-check, never data. The test
 reads the raw downloads of that vintage (retrieved after 25 Nov and before the next release on
 23 Dec 2026), so later releases and revisions cannot break it. Raw data are not committed, so
-the test skips where those downloads are absent (for example in CI).
+the test skips where those downloads are absent (`make raw ALL=1` brings them).
 """
 
 import json
@@ -37,7 +37,7 @@ def vintage() -> RawData | None:
 
 
 DATA = vintage()
-pytestmark = pytest.mark.skipif(DATA is None, reason="no raw BEA downloads of the 25 Nov 2026 release")
+pytestmark = pytest.mark.skipif(DATA is None, reason="no BEA files of the 25 Nov 2026 release here: make raw ALL=1")
 
 
 @pytest.fixture(scope="module")

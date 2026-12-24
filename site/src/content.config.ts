@@ -5,7 +5,7 @@ import { z } from "astro/zod";
 
 export const collections = {
   reads: defineCollection({
-    loader: glob({ base: "../notes", pattern: ["pulse.md", "moved.md", "breadth.md", "path.md", "gauges.md"] }),
+    loader: glob({ base: "../notes", pattern: ["*.md", "!README.md"] }),
     schema: z.object({ date: z.coerce.date() }),
   }),
   // The Methods and glossary page, written for readers (site/content/methods.md). The full

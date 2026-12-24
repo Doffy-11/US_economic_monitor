@@ -143,7 +143,7 @@ def export(cfg: dict, sources: dict, page: dict, bls: dict, inputs: list, measur
         "sections": {g["id"]: g["label"] for g in groups.values()}, "groups": list(groups.values()),
         "key_rows": {t["id"]: [k for k in t["key"] if k in measures] for g, t in by_group.items() if g in groups},
         "publishers": {s["id"]: s["publisher"] for s in sources["labor_external"]},
-        "units": "jobs: thousands, change over 1 month and average monthly change over 3 and 12; percent, growth, pp and ratio: level, and difference over 1, 3 and 12 months; index and wage: percent change over 1 month, over 3 and 6 months at a yearly rate, and over 12 months",
+        "units": "jobs: thousands, change over 1 month and average monthly change over 3 and 12; percent, growth, pp and ratio: level, and difference over 1, 3 and 12 months; index and wage: percent change over 1 month, over 3 and 6 months at an annual rate, and over 12 months",
         "longer_run_unemployment": {"month": max(long_run), "value": long_run[max(long_run)]["value"], "credit": sources["licences"]["federal_reserve_board"]["attribution"]} if long_run else None,
     }, separators=(",", ":")) + "\n")
     write(folder / "history.json", json.dumps({**stamp, "months": months, "rows": history}, separators=(",", ":")) + "\n")

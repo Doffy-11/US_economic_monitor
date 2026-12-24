@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "us-economic-monitor"
 version = "0.1.0"
-description = "Data pipeline for a public monitor of US CPI and PCE inflation"
+description = "Data pipeline of the US Economic Monitor: inflation, the labor market and real activity"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [

@@ -125,6 +125,7 @@ def test_command_exits_non_zero_when_a_check_fails(monkeypatch, tmp_path, comman
     monkeypatch.setattr(config, "PROCESSED_DIR", tmp_path / "processed")
     monkeypatch.setattr(config, "load", {"sources": SOURCES, "categories": CATEGORIES, "page": {}}.get)
     monkeypatch.setattr(inflation, "fetch_all", lambda *_: None)
+    monkeypatch.setattr(run, "without_raw", lambda _: [])  # that is another message (test_reliable_updates.py)
     monkeypatch.setattr(sys, "argv", ["run", command])
     assert run.main() == 1
     assert len(list((tmp_path / "validation").glob("*.json"))) == 1
@@ -151,7 +152,7 @@ def test_one_monitor_that_fails_does_not_stop_the_others(monkeypatch, tmp_path, 
     assert run.main() == 1
     assert ran == ["a", "b", "c", "d"]
     assert (tmp_path / "updated.txt").read_text() == "B\nD\n"
-    assert (tmp_path / "failed.txt").read_text() == "A\nC\n"
+    assert (tmp_path / "failed.txt").read_text() == "A (a check failed)\nC (the code stopped (KeyError))\n"
     assert "KeyError" in capsys.readouterr().err
 
 

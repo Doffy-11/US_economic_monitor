@@ -77,7 +77,7 @@ def on_disk():
     return [spec for spec in SOURCES["external"] if (config.RAW_DIR / spec["id"]).exists()]
 
 
-@pytest.mark.skipif(not on_disk(), reason="no Bank or Treasury files on disk")
+@pytest.mark.skipif(not on_disk(), reason="no Bank or Treasury files here: make raw brings the Treasury's")
 def test_each_source_parses_into_months():
     for spec in on_disk():
         try:
@@ -90,7 +90,7 @@ def test_each_source_parses_into_months():
             assert all(set(r) <= {"3m", "6m", "yy", "value", "preliminary"} for r in months.values()), key
 
 
-@pytest.mark.skipif(not on_disk(), reason="no Bank or Treasury files on disk")
+@pytest.mark.skipif(not on_disk(), reason="no Bank or Treasury files here: make raw brings the Treasury's")
 def test_our_measures_do_not_change_with_the_outside_series():
     from pipeline.measures import alternatives, breadth, splits, trimmed
     from pipeline.validate import raw
