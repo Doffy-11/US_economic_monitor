@@ -4,6 +4,7 @@
 import { readJson } from "../lib/data.js";
 import { month, rateOf, shortMonth } from "../lib/format.js";
 import { LABELS, short } from "../lib/labels.js";
+import { measures } from "../lib/measures-data.js";
 import * as overview from "../lib/overview.js";
 import { nameOf, pathOf } from "../lib/topics.js";
 
@@ -11,6 +12,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const SERIES = { pce_core: "core", pce_headline: "pce", cpi_core: "cpi_core", cpi_headline: "cpi" };
 const rows = overview.rows(readJson("rates.json"));
 const keys = overview.columns();
+const tips = new Map(measures().file.groups.flatMap((g) => g.rows).map((r) => [r.id, r.explain]));
 ---
 <div class="table-panel">
   <div class="scroll">
@@ -21,7 +23,7 @@ const keys = overview.columns();
       <tbody>
         {rows.map((r) => (
           <tr class:list={{ core: r.id.endsWith("core") }}>
-            <th scope="row"><a href={`${base}${pathOf("builder")}?chart-series=${SERIES[r.id]}*yy`}>{r.name}</a></th>
+            <th scope="row"><a href={`${base}${pathOf("builder")}?chart-series=${SERIES[r.id]}*yy`} data-tip={tips.get(SERIES[r.id])}>{r.name}</a></th>
             {r.values.map((v, i) => <td>{rateOf(keys[i], v)}</td>)}
             <td><span class="long-month">{month(r.asOf)}</span><span class="short-month">{shortMonth(r.asOf)}</span></td>
           </tr>

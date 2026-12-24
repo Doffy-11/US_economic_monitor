@@ -110,7 +110,7 @@ test("each group has one unit, its own headings and is sorted alone", () => {
   }
   const jobs = rows.find((r) => r.id === "jobs_total_nonfarm");
   assert.equal(figureOf(jobs, "main"), "change in 1 month, thousands");
-  assert.equal(fileName(rows.find((r) => r.id === "unemployment_u_6"), "d12"), "change in 12 months, points");
+  assert.equal(fileName(rows.find((r) => r.id === "unemployment_u_6"), "d12"), "change in 12 months, pp");
   assert.equal(fileName(rows.find((r) => r.id === "eci_benefits_private_industry"), "d3"), "q/q ann., percent");
   const open = alt.everythingOpen(file);
   const lines = alt.layout(file, rows, open, false, alt.tree("jobs.d12")).filter((l) => l.kind === "row");
@@ -122,7 +122,7 @@ test("each group has one unit, its own headings and is sorted alone", () => {
   assert.deepEqual(plain.slice(0, 6).map((l) => l.level), [1, 2, 3, 3, 3, 4]); // nonfarm, private, mining, construction, manufacturing, durable
   assert.deepEqual(lines.filter((l) => l.row.group !== "jobs").map((l) => l.id), plain.filter((l) => l.row.group !== "jobs").map((l) => l.id));
   const got = alt.table(file, plain.map((l) => l.row), {});
-  assert.ok(["level, thousands", "change in 1 month, points", "m/m, percent", "q/q ann., percent", "y/y, percent", "ratio"].every((c) => got.columns.includes(c)), String(got.columns));
+  assert.ok(["level, thousands", "change in 1 month, pp", "m/m, percent", "q/q ann., percent", "y/y, percent", "ratio"].every((c) => got.columns.includes(c)), String(got.columns));
 });
 
 test("every view of the pages has its series, and colors need ten years of history", () => {

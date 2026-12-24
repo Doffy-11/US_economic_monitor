@@ -3,7 +3,8 @@
 // a chart; each row has its own month.
 import LatestTable from "./LatestTable.astro";
 import { measures } from "../lib/labor-data.js";
-import { latest, missingNote } from "../lib/latest.js";
+import { missingNote } from "../lib/gaps.js";
+import { latest } from "../lib/latest.js";
 import { MAIN } from "../lib/labor-view.js";
 
 const rows = latest(measures(), MAIN);

@@ -297,6 +297,8 @@ known_gaps:
   cpi:
     2025-10: "Not available because of the federal government shutdown"
   pce: {}
+  import: # BLS published no index for all imports: bls.gov/mxp/notices/2026/2025-federal-government-shutdown-impact-mxpi.htm (read 24 Dec 2026)
+    2025-10: "Not available because data were not published as a result of the federal government shutdown"
 
 # Single items BLS did not publish in a month when the total was published. Our median and
 # trimmed-mean CPI leave the item out of any change that needs the month, and say so.

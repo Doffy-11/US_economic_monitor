@@ -502,7 +502,7 @@ Each group of the Compare table states whether its series are adjusted for infla
 - q/q ann. = ((this quarter ÷ the previous quarter)⁴ − 1) × 100, for quarterly series.
 - m/m = (this month ÷ the previous month − 1) × 100. 3m ann. = ((this month ÷ 3 months before)⁴ − 1) × 100. 6m ann. is the same
   over 6 months, squared. y/y = (this period ÷ a year before − 1) × 100.
-- The saving rate is saving as a percent of disposable income, as BEA publishes it, with changes in points.
+- The saving rate is saving as a percent of disposable income, as BEA publishes it, with changes in percentage points.
 
 The q/q ann. rates of real GDP and its components are checked against the ones BEA publishes, for the last 24 quarters.
 
@@ -649,7 +649,8 @@ units, in the last column.
 A change requires data for both of its months. If one is not available, the change is not calculated, and the
 month is labeled on the chart. CPI data for October 2025 are not available because of the federal government shutdown, so no CPI rate can start or end
 there: for example the one-month changes for October and November 2025, the three-month rate for
-January 2026, and the twelve-month changes for October 2025 and October 2026.
+January 2026, and the twelve-month changes for October 2025 and October 2026. The BLS did not publish the import price
+indexes for that month either.
 
 The median and trimmed-mean CPI follow the Cleveland Fed's published rule for that month:
 

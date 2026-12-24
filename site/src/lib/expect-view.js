@@ -139,3 +139,31 @@ export const overviewTable = (o) => ({
   rows: o.groups.flatMap((g) => g.rows.filter((r) => r.download).map((r) => [g.label, r.who, r.publisher, r.about, r.value, r.month, r.state, r.source])),
 });
 export const dated = (r) => `${month(r.month)}${r.state ? `, ${r.state}` : ""}`;
+
+/** The list of sources, each name given once: the publisher's own credit, word for word, with its survey or
+ * series as the link. Sources with one credit share a line. `list`: [{ name, credit, page, retrieved, stale }].
+ * Returns, for each line, its pieces: [{ text, href? }]. */
+export function credits(list) {
+  const lines = Map.groupBy(list, (s) => `${s.credit}|${s.retrieved}|${s.stale}`);
+  return [...lines.values()].map((same) => {
+    const [{ credit, retrieved, stale }] = same;
+    let left = credit.replace(/\.$/, "");
+    const parts = [];
+    const add = (text, href) => text && parts.push(href ? { text, href } : { text });
+    const extra = [];
+    for (const s of same) {
+      const title = s.name.split(", ").slice(1).join(", ");
+      const link = [s.name, title].find((t) => t && left.includes(t));
+      if (!link) { extra.push({ text: title || s.name, href: s.page }); continue; }
+      const at = left.indexOf(link);
+      add(left.slice(0, at));
+      add(link, s.page);
+      left = left.slice(at + link.length);
+    }
+    add(left);
+    // a credit that names the publisher only: its series follow
+    extra.forEach((e, i) => { add(i ? "; " : ", "); add(e.text, e.href); });
+    add(`. Retrieved ${retrieved}${stale ? "; the latest update could not be retrieved, and these are the most recent data available" : ""}.`);
+    return parts;
+  });
+}

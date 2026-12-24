@@ -50,8 +50,10 @@ named, ordered and tagged.
 
 ## Layout
 
+- **What sticks starts below the top bar**, which stays in view at every width (`--bar` in `tokens.css`): the left menu, table headings, the side panel, the result of Make your own
+  measure. On phones the menu opens over the page, below the bar.
 - **Top bar** on every page: the site's name, the monitors with live pages, then Build a chart, Methods and
-  the theme button. The active one has an accent-colored name on `--accent-soft`. It scrolls away with the page.
+  the theme button. The active one has an accent-colored name on `--accent-soft`.
 - **Home page:** no left menu. The introduction, three small charts in a row (`HomeCharts.astro`: core PCE, unemployment rate, real GDP, last 5 years; no settings, each opens its monitor's Overview; one above the other on phones, about 140 px high each), then a table of latest figures for each monitor, next releases, what is tracked, tools.
 - **Left menu**, 264 px: the pages of the active monitor only, grouped as Data, Breakdown and Tools, or in one
   list when they are few (`site/src/lib/topics.js`; each topic gets the pages it needs), then the date the data were retrieved. Build a chart and Methods belong to no monitor: no
@@ -149,7 +151,12 @@ what is tracked beside the next six releases. They do not list the pages: the me
 - **By quarter:** a table with monthly and quarterly measures shows each kind in its own view, so no column is mostly empty.
 - **Names that open a chart** are underlined links with a small chart icon; the 14 px chevron opens
   a row (`lib/icons.js`). On PCE and CPI, By category, from 88rem wide, the panel is open at first with the total;
-  elsewhere it opens when a row is chosen.
+  elsewhere it opens when a row is chosen. While it is open beside the table, both take the free space right of the page, and
+  the number columns of the Compare tables narrow to 4.5rem below 1,728 px; the text above stays where it is.
+- **A description on hover** (`lib/tips.js`, `data-tip`): By month, By quarter and the tables of latest figures, where a measure's description is not on
+  screen. After a short pause, with the mouse or the keyboard; Escape closes it; never over the name.
+- **Missing values** (`lib/gaps.js`): one sentence under the table, written from the reasons in the data, and gone when nothing is missing. On the Compare pages
+  the panel of a measure gives the reason for its own dashes.
 - **Compare inflation measures:** main groups and subheadings are closed at first; each main group keeps its
   key rows (`key_rows` in `config/categories.yaml`) under its heading, open or closed. A heading with nothing
   more to show has no arrow. "Open all" and "Close all" sit on the title line.

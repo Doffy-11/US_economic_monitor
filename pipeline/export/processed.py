@@ -581,7 +581,7 @@ def export(data, result, pulse, moved, spread, paths, gauges, calendar, page, ea
     write(folder / "release.json", json.dumps({
         **stamp, "as_of": as_of, "released": release_dates(as_of, calendar), "next": next_releases(as_of, calendar),
         # months an agency never published, with the reason, for labels on the charts
-        "unpublished": {f: {m: why for m, why in (sources["known_gaps"].get(f) or {}).items()} for f in ("cpi", "pce")},
+        "unpublished": {f: {m: why for m, why in (sources["known_gaps"].get(f) or {}).items()} for f in ("cpi", "pce", "import")},
         "author": page["author"], "repository": page["repository"],
         "disclaimer": page["disclaimer"], "domain": page["domain"],
         "attribution": {k: v["attribution"] for k, v in sources["licences"].items()}}, indent=2) + "\n")

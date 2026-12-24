@@ -35,9 +35,9 @@ function months(from, to) {
   return out;
 }
 function sourcesOf(list) {
-  byId("expect-sources").replaceChildren(...list.map((s) => {
+  byId("expect-sources").replaceChildren(...view.credits(list).map((parts) => {
     const li = document.createElement("li");
-    li.append(Object.assign(document.createElement("a"), { href: s.page, textContent: s.name }), `. ${s.credit} Retrieved ${s.retrieved}${s.stale ? "; the latest update could not be retrieved, and these are the most recent data available" : ""}.`);
+    li.append(...parts.map((p) => (p.href ? Object.assign(document.createElement("a"), { href: p.href, textContent: p.text }) : p.text)));
     return li;
   }));
 }

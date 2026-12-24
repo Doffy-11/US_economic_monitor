@@ -15,7 +15,7 @@ const changes = (level) => [["lv", level, level], ["d1", "Change in 1 month", "1
 export const HEADS = {
   jobs: { unit: "thousands", columns: [["lv", "Level", "Level"], ["d1", "Change in 1 month", "1m change"], ["d3", "Average per month, 3 months", "3m avg"], ["d12", "Average per month, 12 months", "12m avg"]] },
   change: { unit: "thousands", columns: [null, ["d1", "Change in 1 month", "1m change"], null, null] },
-  rate: { unit: "percent", title: "percent; changes in points", points: true, columns: changes("Rate") },
+  rate: { unit: "percent", title: "percent; changes in pp", points: true, columns: changes("Rate") },
   ratio: { unit: "ratio", columns: changes("Ratio") },
   points: { unit: "percentage points", columns: changes("Level") },
   month: { unit: "percent", columns: [["d1", "m/m", "m/m"], ["d3", "3m ann.", "3m ann."], ["d6", "6m ann.", "6m ann."], ["d12", "y/y", "y/y"]] },
@@ -24,8 +24,8 @@ export const HEADS = {
   nowcast: { unit: "percent, q/q ann.", columns: [["lv", "Latest estimate", "Estimate"], null, null, null] },
   quarter: { unit: "percent", columns: [null, ["d3", "q/q ann.", "q/q ann."], null, ["d12", "y/y", "y/y"]] },
 };
-/** A heading in full: with "points" where the group's unit is percent and the column holds a difference. */
-export const headOf = (heads, [k, name]) => (heads.points && k !== "lv" ? `${name}, points` : name);
+/** A heading in full: with "pp" where the group's unit is percent and the column holds a difference. */
+export const headOf = (heads, [k, name]) => (heads.points && k !== "lv" ? `${name}, pp` : name);
 /** The headings of one row: those of its unit. */
 export const headsOf = (r) => HEADS[{ jobs: "jobs", change: "change", percent: "rate", growth: "rate", ratio: "ratio", pp: "points", nowcast: "nowcast", homes: "homes", pace: "pace" }[r.unit] ?? (r.frequency === "quarterly" ? "quarter" : "month")];
 export const columnsOf = (r) => headsOf(r).columns.filter(Boolean);
@@ -54,10 +54,10 @@ export function figureOf(r, choice) {
 }
 function withUnit(name, r, k) {
   const words = /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
-  const unit = k !== "lv" && ["percent", "growth", "ratio", "pp"].includes(r.unit) ? "points" : k !== "lv" && r.unit === "homes" ? "percent" : headsOf(r).unit;
+  const unit = k !== "lv" && ["percent", "growth", "ratio", "pp"].includes(r.unit) ? "pp" : k !== "lv" && r.unit === "homes" ? "percent" : headsOf(r).unit;
   return words === unit ? unit : `${words}, ${unit}`;
 }
-/** A column's name with its unit, as in the files: "change in 1 month, thousands", "change in 1 month, points". */
+/** A column's name with its unit, as in the files: "change in 1 month, thousands", "change in 1 month, pp". */
 export function fileName(r, k) {
   if (k === "d3" && r.unit === "jobs") return "average per month over 3 months, thousands";
   if (k === "d12" && r.unit === "jobs") return "average per month over 12 months, thousands";
