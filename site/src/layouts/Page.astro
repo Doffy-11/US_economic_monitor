@@ -11,7 +11,7 @@ import { MONITORS, SITE, TOPICS, groups, nameOf, shared } from "../lib/topics.js
 
 const { topic } = Astro.props;
 const here = TOPICS.find((t) => t.id === topic);
-const { description = here?.monitor === "activity" ? "US real GDP, its components and nowcasts, consumer spending, retail sales, income and saving, from the BEA, the Census Bureau and two Federal Reserve Banks." : here?.monitor === "labor" ? "US jobs, unemployment, participation, openings and hiring, from BLS data and other publishers." : "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
+const { description = here?.monitor === "activity" ? "US real GDP, its components and nowcasts, consumer spending, income, housing, business investment and industrial production, from the BEA, the Census Bureau, the Federal Reserve and other publishers." : here?.monitor === "labor" ? "US jobs, unemployment, participation, openings and hiring, from BLS data and other publishers." : "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
 const { title = here ? nameOf(topic) : null } = Astro.props;
 const release = readJson("release.json");
 // a page of another monitor gives the date of its own data, the shared pages the latest of all

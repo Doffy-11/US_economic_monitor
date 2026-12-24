@@ -43,11 +43,13 @@ The same short labels are used on every page, in every CSV file and here.
 - **U.S. Bureau of Economic Analysis (BEA):** the price index for personal consumption
   expenditures (PCE) and its components, PCE spending, and the GDP price indexes; real GDP and its
   components, real consumer spending, income, saving, government purchases and trade.
-- **U.S. Census Bureau:** the survey of plant capacity, and retail sales.
+- **U.S. Census Bureau:** the survey of plant capacity, retail sales, housing construction and new home sales (with the U.S. Department of Housing and Urban
+  Development), and manufacturers' shipments and orders.
+- **Federal Housing Finance Agency:** the purchase-only house price index. This product uses FHFA data but is neither endorsed nor certified by FHFA.
 - **Federal Reserve Banks and Board, the University of Michigan and the U.S. Department of the
   Treasury:** the series credited to them (see "Series from other publishers" below).
 
-BLS, BEA and Census Bureau data are public domain. The others are shown under each publisher's
+BLS, BEA, Census Bureau, Federal Reserve Board and FHFA data are public domain. The others are shown under each publisher's
 terms, with the credit those terms ask for, and are not covered by this site's license. Every
 series is downloaded from its publisher's own site and kept as received; nothing is copied from
 data aggregators.
@@ -86,7 +88,8 @@ of its own. Jobs can be shown as added in the month, as the average per month ov
 as the rate or its change in points. Wages and labor costs are percent changes, so they share a chart with inflation;
 the 2% line shows only when an inflation series is there.
 
-Real activity series are percent changes after inflation: annualized and yearly rates share a chart, m/m has its own. GDPNow is drawn but
+Real activity series are in charts of their own: changes after inflation, changes that are not adjusted for inflation, numbers of homes at a yearly rate, homes
+under construction, and each kind of rate. Annualized and yearly rates share a chart, m/m has its own. GDPNow is drawn but
 is in no file.
 
 Quarterly rates use the average index of the quarter's three months, and only quarters with all
@@ -484,8 +487,7 @@ website refuses automated downloads.
 
 ## Real activity
 
-Everything here is after inflation, except the saving rate. Data come from BEA's national accounts and monthly personal income and
-spending, from 2000. Quarterly figures are seasonally adjusted by BEA. Each measure's panel names its BEA table and line.
+Each group of the Compare table says whether it is after inflation, in current dollars, a count, an index or a rate. Data start in 2000, or when the series does. Everything is seasonally adjusted by its publisher, except the plant capacity survey. Each measure's panel names its BEA table and line.
 
 **Rates:**
 
@@ -509,7 +511,32 @@ add BEA's contributions:
 
 - Real retail sales = the Census Bureau's retail and food services sales, seasonally adjusted, ÷ the CPI for all items, seasonally adjusted. The
   Bureau publishes sales in dollars only.
+- Real orders and shipments of all factories = the Census Bureau's dollars, seasonally adjusted, ÷ the producer price index for total manufacturing industries (BLS
+  series PCUOMFG--OMFG--, which is not seasonally adjusted).
+- Real new orders of nondefense capital goods, and real shipments of those excluding aircraft = the Bureau's dollars ÷ the producer price index for private capital
+  equipment (BLS series WPSFD41312, seasonally adjusted). It is the closest match, not the same list of goods: it covers aircraft too.
+- Durable goods, with and without transportation, are in current dollars only: BLS publishes no producer price index for them.
 - Real personal income = BEA's personal income ÷ the PCE price index. The other income measures are BEA's own real series.
+
+**Housing.** The Census Bureau's numbers of homes, as published, in thousands. Permits, starts, completions and sales are at a yearly rate: the month's number,
+seasonally adjusted, times 12. Homes under construction are a stock at the end of the month, never drawn with the others. Real residential investment is BEA's (Table
+1.1.3, line 13). House prices are the change in the FHFA HPI® (purchase-only, seasonally adjusted, nominal): repeat sales of the same single-family homes with
+mortgages owned or backed by Fannie Mae or Freddie Mac, not adjusted for inflation. This product uses FHFA data but is neither endorsed nor certified by FHFA.
+
+**Business and industry:**
+
+- Real business investment is BEA's (Table 1.1.3). Data centers are BEA's too, after inflation (Table 5.4.6U, from 2020): the buildings, which are part of structures.
+- Orders and shipments are the Census Bureau's, in current dollars. Durable goods come out first in the advance report. Until the full report, the newest month and
+  the month before are taken from it, and the newest is marked "advance"; the change over the month is then the one the Bureau publishes.
+- Industrial production (2022 = 100) and capacity utilization are the Federal Reserve Board's G.17 release. Production measures the volume of output.
+- Real manufacturing and trade sales are BEA's (Table 2BU).
+- Labor productivity is BLS's index of output per hour; its q/q ann. and y/y are checked against those BLS publishes, for the last 24 quarters. Industrial production is
+  checked against the changes in the Board's release, which holds the last six months and y/y.
+- Total factor productivity is shown as the Federal Reserve Bank of San Francisco publishes it: 400 times the quarterly change in the logarithm. Citation: John G. Fernald, "A
+  Quarterly, Utilization-Adjusted Series on Total Factor Productivity," [FRBSF Working Paper 2012-19](https://www.frbsf.org/wp-content/uploads/wp12-19bk.pdf)
+  (updated March 2014). It is not under this site's license.
+- Plant capacity: the share of manufacturing plants running below full capacity that name insufficient materials, or insufficient orders, from the Census Bureau's
+  quarterly survey, from 2013, not seasonally adjusted.
 
 **October 2025** has no CPI, so real retail sales have no value that month, and the rates that need it are empty: m/m for November 2025, 3m
 ann. for January 2026, 6m ann. for April 2026, and y/y for October 2026. BEA's series have no gap.
@@ -532,7 +559,8 @@ System, with its date.
 
 **Colors** By month and By quarter follow the same rule as on the Labor market pages, against each series' own history since 2000.
 
-**Not shown:** the Chicago Fed National Activity Index. The Bank's legal notices cover non-commercial copies of written materials only, and do
+**Not shown:** the 30-year mortgage rate. Freddie Mac's content policy refers to syndication terms that its site does not give, and its terms of use do not allow
+publishing its data without a written agreement. Nor the Chicago Fed National Activity Index. The Bank's legal notices cover non-commercial copies of written materials only, and do
 not mention data.
 
 ## Series from other publishers

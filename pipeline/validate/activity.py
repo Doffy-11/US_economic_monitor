@@ -14,7 +14,7 @@ def licences(sources: dict) -> dict:
     return result("activity licences", [f"{n}: licence not confirmed, or no attribution, terms or date" for n in bad])
 
 
-def coverage(cfg: dict, bea: dict, cpi: dict) -> dict:
+def coverage(cfg: dict, bea: dict, bls: dict) -> dict:
     """Every line is where the configuration says, ends with the others of its release and lacks no month."""
     problems, ends = [], {}
     for r in live(cfg):
@@ -35,7 +35,8 @@ def coverage(cfg: dict, bea: dict, cpi: dict) -> dict:
             pair = [bea[t]["lines"].get(c["line"], (None, None))[1] for t in (table, other)]
             if pair[0] != pair[1] and not c.get("signs"):  # those have a contribution and no growth rate
                 problems.append(f"line {c['line']} is {pair[0]!r} in {table}, {pair[1]!r} in {other}")
-    problems += lacking("CPI", cpi, 1, cfg["known_gaps"]["cpi"]) if cpi else ["CPI: no data"]
+    for name, step, gaps in [(cfg["bls"]["series"], 1, cfg["known_gaps"]["cpi"]), *((s, 1, {}) for s in cfg["bls"]["prices"]), *((s, 3, {}) for s in cfg["bls"]["productivity"])]:
+        problems += lacking(name, bls[name], step, gaps) if bls.get(name) else [f"{name}: no data"]
     return result("activity coverage", problems)
 
 
@@ -67,15 +68,45 @@ def sums(cfg: dict, bea: dict, found: dict, limits: dict) -> dict:
     return result("activity contributions add up", problems, compared=len(found["growth"]) * len(cfg["splits"]), gaps=gaps)
 
 
+def published_changes(cfg: dict, bls: dict, values: dict, outside: dict, limits: dict) -> list[dict]:
+    """Labor productivity against BLS's own changes, over the last quarters; industrial production against those of the Board's
+    release, which holds six months and the change over twelve."""
+    done, problems, compared, largest = [], [], 0, 0.0
+
+    def compare(name: str, m: str, ours: float | None, theirs: float, limit: float) -> None:
+        nonlocal compared, largest
+        gap = 99 if ours is None else abs(ours - theirs)
+        compared, largest = compared + 1, max(largest, gap)
+        if gap > limit:
+            problems.append(f"{name} {m}: ours {ours}, published {theirs}")
+
+    for r in live(cfg):
+        if r["release"] == "productivity":
+            for key, series in zip(("d3", "d12"), cfg["bls"]["productivity"][r["from"][0]], strict=True):
+                theirs = bls.get(series, {})
+                for m in sorted(theirs)[-limits["window_quarters"]:] or [None]:
+                    compare(f"{r['id']} {key}", m, values[r["id"]][key].get(m), theirs.get(m, 99), limits["productivity"])
+    done.append(result("activity labor productivity", problems, compared=compared, gaps={"change": round(largest, 4)}))
+    problems, compared, largest = [], 0, 0.0
+    for r in live(cfg):
+        if r["release"] == "ip" and r["unit"] == "real" and r["id"] in values:
+            for m, v in outside["series"].get(f"check_{r['from'][0]}", {}).get("months", {}).items():
+                compare(f"{r['id']} m/m", m, values[r["id"]]["d1"].get(m), v["value"], limits["industrial_production"])
+                if "yy" in v:
+                    compare(f"{r['id']} y/y", m, values[r["id"]]["d12"].get(m), v["yy"], limits["industrial_production"])
+    return [*done, result("activity industrial production", problems, compared=compared, gaps={"change": round(largest, 4)})]
+
+
 def outside_months(cfg: dict, outside: dict) -> dict:
-    """Retail sales, and the quarters of BEA's first estimates, lack no month."""
+    """The outside series we use, and the quarters of BEA's first estimates, lack no month."""
     problems = []
-    for key, step in (("census_retail", 1), ("bea_first", 3)):
+    used = {r["from"][0]: 3 if r["release"] in QUARTERLY else 1 for r in live(cfg) if not r.get("table") and r["unit"] != "nowcast"}
+    for key, step in {**used, "bea_first": 3}.items():
         if months := outside["series"].get(key, {}).get("months"):
             problems += lacking(key, months, step, {})
     return result("activity outside series", problems)
 
 
-def run(cfg: dict, sources: dict, bea: dict, found: dict, outside: dict) -> list[dict]:
+def run(cfg: dict, sources: dict, bea: dict, bls: dict, found: dict, values: dict, outside: dict) -> list[dict]:
     limits = sources["checks"]["activity"]
-    return [growth(cfg, bea, found, limits), sums(cfg, bea, found, limits), outside_months(cfg, outside)]
+    return [growth(cfg, bea, found, limits), sums(cfg, bea, found, limits), *published_changes(cfg, bls, values, outside, limits), outside_months(cfg, outside)]

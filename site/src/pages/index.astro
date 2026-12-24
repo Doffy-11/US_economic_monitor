@@ -20,7 +20,7 @@ const count = (file) => file.groups.reduce((n, g) => n + g.rows.length, 0);
 const tracked = [
   { id: "inflation", compare: "alternatives", count: count(inflation().file), what: "PCE, CPI, producer and import prices, GDP prices and expected inflation" },
   { id: "labor", compare: "labor_compare", count: count(labor().file), what: "Jobs, unemployment, participation, openings, hiring, flows, wages, labor costs and hours" },
-  { id: "activity", compare: "activity_compare", count: count(activity().file), what: "GDP and its nowcasts, consumer spending, retail sales, income, saving, government purchases and trade" },
+  { id: "activity", compare: "activity_compare", count: count(activity().file), what: "GDP and its nowcasts, consumer spending, retail sales, income, housing, business investment, orders, industrial production, productivity, government purchases and trade" },
 ].map((t) => ({ ...t, ...MONITORS.find((m) => m.id === t.id) }));
 // one section a monitor, with the same columns
 const sections = [

@@ -6,7 +6,7 @@ Dec 20, 2026, updated Dec 23, 2026 · Zo Andriantomanga
 
 The US Economic Monitor is one public site with three monitors, Inflation, Labor market and Real activity. It turns published data into a few clear measures explained in plain words, and updates itself after each release. Our own numbers are arithmetic on published data, with no statistical models; series of the Federal Reserve Banks and other publishers are shown beside them, as published and credited.
 
-- **Inflation** is live. **Labor market** is live, with 232 of its 233 indicators and jobs by industry. **Real activity** is live with 38 of its 85 indicators; 44 come in step 6, and the Chicago Fed’s 3 are left out. Their indicators are listed in `config/labor.yaml` and `config/activity.yaml`: topics only, with every number from its original publisher.
+- **Inflation** is live. **Labor market** is live, with 232 of its 233 indicators and jobs by industry. **Real activity** is live with 81 of its 85 indicators; the Chicago Fed’s 3 and the mortgage rate are left out. Their indicators are listed in `config/labor.yaml` and `config/activity.yaml`: topics only, with every number from its original publisher.
 - **Not used:** ADP, CBO, ISM, the Conference Board, consensus forecasts, FRED, and any source whose terms are unclear after a short look. Such a series is left out and reported.
 - **Out of scope:** our own models and driver decompositions, forecasts, other countries.
 - **Text:** no verdicts, active titles, gauges or KPI tiles. Notes explain the calculation.
@@ -58,6 +58,11 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 | BEA, real activity | Real GDP and its components, contributions, real consumer spending, income, saving, government, trade; first estimates of GDP | Public domain (US government) | BEA API, same key; BEA's file of every estimate |
 | Census Bureau, retail sales | Retail and food services sales, divided by the CPI | Public domain (US government) | Zip file |
 | Atlanta Fed GDPNow; New York Fed Staff Nowcast | Estimates of real GDP growth | The Banks' terms, with credit; GDPNow is shown without a download | Each Bank's own files |
+| Census Bureau, housing and factories | Permits, starts, completions, homes under construction, new home sales; manufacturers' shipments and orders | Public domain (US government) | Zip files |
+| Federal Reserve Board, G.17 | Industrial production, capacity utilization | Public domain | The Board's text files |
+| Federal Housing Finance Agency | Purchase-only house price index | Public domain, with the notice it asks for | Its own file |
+| San Francisco Fed | Total factor productivity | The Bank's terms, with credit and citation | Its own file |
+| Freddie Mac mortgage rate | | Not used: the content policy refers to syndication terms the site does not give, and the terms of use forbid publishing data without a written agreement | |
 | Chicago Fed National Activity Index | | Not used: the Bank's legal notices cover copies of written materials only and do not mention data | |
 | Department of Labor | Weekly initial claims | Not used: its site refuses automated downloads | |
 | BEA | Detailed PCE price indexes and nominal spending by category | Public domain (US government) | BEA API, free key |
@@ -129,12 +134,13 @@ A top bar on every page: the site's name, the monitors with live pages, Build a 
 
 | Page | What it shows | State |
 | --- | --- | --- |
-| Overview | Latest main figures, the two nowcasts, real GDP, consumer spending or retail sales over any dates, what is tracked, next releases | Live |
-| Compare real activity measures | All 38 measures in one table, for one period or by month or quarter, colored by each one's own history | Live |
+| Overview | Latest main figures, the two nowcasts, one chart with a switch, what is tracked, next releases | Live |
+| Compare real activity measures | All 85 measures in one table, for one period or by month or quarter, colored by each one's own history | Live |
 | GDP | One page with a switch: contributions to real GDP growth over time, split two ways; or every component, nested, for one quarter or by quarter, with its history | Live |
 | GDP nowcasts | One page with a switch: how the Atlanta Fed's and New York Fed's estimates of the current quarter moved; or their last estimates of past quarters beside BEA's first | Live |
 | Consumers | One chart with a switch: real spending, spending by category, real retail sales, real income, saving rate | Live |
-| Housing; Business and industry | | Step 6 |
+| Housing | One chart with a switch: permits, starts and completions; homes under construction; new home sales; residential investment; house prices | Live |
+| Business and industry | One chart with a switch: business investment, orders and shipments (current dollars or after inflation), industrial production, capacity utilization, sales, productivity, plant capacity survey | Live |
 
 **Interactivity for analysts:** every setting saved in the link; CSV of exactly what is shown; numbers computed in the browser are tested against the pipeline. Larger data load on first use. The default view tells the whole story without a click.
 
@@ -195,7 +201,7 @@ Each step is one pull request, checked and live before the next begins. The owne
 | 3 · Wages and labor costs | Data, page, rows in Compare. Indeed's posted wages only if the license with the wage tracker data itself is CC BY 4.0; credit Indeed Hiring Lab | Done, 23 Dec 2026 |
 | 4 · Labor breakdown | By industry (nested: change, average change, share of jobs), Contributions over time (goods, private services, government), What moved this month (each industry against its prior 12 months), breadth of hiring (the diffusion indexes BLS publishes; a view of Contributions over time since step 5) | Done, 23 Dec 2026 |
 | 5 · Real activity opens | GDP, consumers, government, trade, nowcasts. Overview, Compare, GDP (contributions over time, by component), GDP nowcasts, Consumers | Done, 23 Dec 2026, without the Chicago Fed index |
-| 6 · Housing, and Business and industry | Data, pages, rows in Compare. Mortgage rate: Freddie Mac's content use policy, no download if the terms do not cover one. Shipments and orders: nominal, and price-adjusted where a matching BLS producer price exists, naming it | Next |
+| 6 · Housing, and Business and industry | Data, pages, rows in Compare. Mortgage rate: Freddie Mac's content use policy, no download if the terms do not cover one. Shipments and orders: nominal, and price-adjusted where a matching BLS producer price exists, naming it | Done, 23 Dec 2026, without the mortgage rate |
 | 7 · Real activity breakdown | By GDP component, Contributions over time and What moved this quarter are on the GDP page; there is no page on the breadth of growth | Dropped, covered by step 5 |
 | 8 · Across the three | Build a chart with every series and ready-made charts mixing topics (wages and services inflation; unemployment and core inflation; jobs and GDP); jobs as first reported against the latest estimate, if BLS's file can be downloaded | |
 | 9 · Cleanup and public launch | GitHub cleanup, search listing on. Only when the owner says so | |
@@ -208,7 +214,7 @@ New series join Build a chart in the step that adds them. Our own calculations i
 
 **Done.**
 - Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI and PCE).
-- Real activity: five pages, 38 measures and 26 GDP components, with their own downloads and 6 checks.
+- Real activity: seven pages, 85 measures (four of them orders and shipments after inflation) and 26 GDP components, with their own downloads and 7 checks.
 - Labor market: eight pages, 232 measures and 176 industries, with their own downloads and 8 checks; the home page; the labor series in Build a chart.
 - Live, with search listing off: Overview, Build a chart, Compare inflation measures (with Make your own), Inflation by category (PCE and CPI), Contributions over time, What moved this month, Inflation breadth, Inflation expectations, Path to 2%, Methods and glossary.
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.

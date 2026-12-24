@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-24T00:27:37+00:00",
+  "generated": "2026-12-24T01:54:58+00:00",
   "inputs": [
     {
       "file": "bea_activity/2026-12-24/T10101_12aba4058a.json",
@@ -34,27 +34,57 @@
       "retrieved": "2026-12-23"
     },
     {
+      "file": "bea_activity/2026-12-24/U50406_85ce91b957.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bea_activity/2026-12-24/U002BU_97a29e180e.json",
+      "retrieved": "2026-12-23"
+    },
+    {
       "file": "bea_activity/2026-12-24/T20804_4caf8f145d.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_activity/2026-12-24/timeseries_d0f8abe5a3.json",
+      "file": "bls_activity/2026-12-23/timeseries_d0f8abe5a3.json",
       "retrieved": "2026-12-23"
     },
     {
-      "file": "bls_activity/2026-12-24/timeseries_17ce288529.json",
+      "file": "bls_activity/2026-12-23/timeseries_17ce288529.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_activity/2026-12-24/timeseries_6cac55b1fb.json",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "file": "bls_activity/2026-12-24/timeseries_0f021cc628.json",
       "retrieved": "2026-12-23"
     }
   ],
   "as_of": {
     "gdp": "2026-09",
     "pce": "2026-11",
-    "retail": "2026-11"
+    "retail": "2026-11",
+    "construction": "2026-11",
+    "home_sales": "2026-11",
+    "durable": "2026-11",
+    "factory": "2026-10",
+    "ip": "2026-11",
+    "hpi": "2026-09",
+    "productivity": "2026-09"
   },
   "released": {
     "gdp": "2026-12-23",
     "pce": "2026-12-23",
     "retail": "2026-12-16",
+    "construction": null,
+    "home_sales": null,
+    "durable": null,
+    "factory": null,
+    "ip": null,
+    "hpi": null,
+    "productivity": null,
     "latest": "2026-12-23"
   },
   "author": "Zo Andriantomanga",
@@ -72,6 +102,41 @@
     "retail": {
       "reference": "2026-12",
       "date": "2027-01-15",
+      "revision": false
+    },
+    "construction": {
+      "reference": "2026-12",
+      "date": "2027-01-20",
+      "revision": false
+    },
+    "home_sales": {
+      "reference": "2026-12",
+      "date": "2027-01-27",
+      "revision": false
+    },
+    "durable": {
+      "reference": "2026-12",
+      "date": "2027-01-27",
+      "revision": false
+    },
+    "factory": {
+      "reference": "2026-11",
+      "date": "2027-01-07",
+      "revision": false
+    },
+    "ip": {
+      "reference": "2026-12",
+      "date": "2027-01-15",
+      "revision": false
+    },
+    "hpi": {
+      "reference": "2026-10",
+      "date": "2026-12-29",
+      "revision": false
+    },
+    "productivity": {
+      "reference": "2026-12",
+      "date": "2027-02-04",
       "revision": false
     }
   },

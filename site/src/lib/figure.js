@@ -63,13 +63,16 @@ export function leftMargin([low, high], tickFormat, ticks = 5) {
  * one under the other. `dates`: the ends of a time axis, where a label turns inward. `whose(key)`: the
  * series concerned, when they are only some of those on the chart; "" when all are.
  */
-export function unpublished(months, inside, x, name, dates = null, whose = () => "") {
+export function unpublished(months, inside, x, name, dates = null, whose = () => "", narrow = false) {
   const keys = Object.keys(months ?? {}).filter(inside);
   if (!keys.length) return [];
   // months in a row share one label
   const nth = (k) => Number(k.slice(0, 4)) * 12 + Number(k.slice(5, 7));
   const next = (a, b) => nth(b) === nth(a) + (name(a)[0] === "Q" && name(b)[0] === "Q" ? 3 : 1); // quarters in a row, too
   const runs = keys.sort().reduce((out, k) => (out.length && next(out.at(-1).at(-1), k) && whose(k) === whose(out.at(-1)[0]) ? out.at(-1).push(k) : out.push([k]), out), []);
+  const words = (r) => (whose(r[0]) ? `${whose(r[0])}: ` : "") + (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))}: no value` : `${name(r[0])} not published`);
+  const LETTERS_A_LINE = 30; // on a phone a long label takes two lines or more
+  const above = (i) => runs.slice(0, i).reduce((n, r) => n + (narrow ? Math.ceil(words(r).length / LETTERS_A_LINE) : 1), 0);
   return [
     Plot.ruleX(keys, { x, stroke: "var(--axis-line)", strokeDasharray: "2 3" }),
     ...runs.map((r, i) => {
@@ -77,7 +80,7 @@ export function unpublished(months, inside, x, name, dates = null, whose = () =>
       const place = dates ? (middle - dates[0]) / (dates[1] - dates[0]) : 0.5;
       const anchor = place > (whose(r[0]) ? 0.65 : 0.8) ? "end" : place < (whose(r[0]) ? 0.35 : 0.2) ? "start" : "middle";
       const at = { start: r[0], end: r.at(-1) }[anchor]; // a label turned inward starts at the first of its months, or ends at the last
-      return Plot.text([r], { x: () => (at ? x(at) : middle), text: () => (whose(r[0]) ? `${whose(r[0])}: ` : "") + (r.length > 1 ? `${name(r[0])} to ${name(r.at(-1))}: no value` : `${name(r[0])} not published`), frameAnchor: "top", dy: 2 + 17 * i, fontSize: TEXT, fill: "var(--muted)",
+      return Plot.text([r], { x: () => (at ? x(at) : middle), text: () => words(r), ...(narrow ? { lineWidth: LETTERS_A_LINE / 2 } : {}), frameAnchor: "top", dy: 2 + 17 * above(i), fontSize: TEXT, fill: "var(--muted)",
         textAnchor: anchor, stroke: "var(--surface)", strokeWidth: 4, paintOrder: "stroke" });
     }),
   ];

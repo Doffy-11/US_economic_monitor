@@ -1,4 +1,4 @@
-# Real activity monitor: the 85 indicators it will track.
+# Real activity monitor: the 85 indicators it tracks, and four of them after inflation too.
 # One line per indicator. `status`: planned, live once a page shows it, or left_out, with `why`. The step that adds an
 # indicator (docs/PLAN.md) fills in its series here, and its source, terms and credit in
 # config/sources.yaml. Topics only: every number comes from the publisher named.
@@ -6,9 +6,11 @@
 # A live indicator also has:
 #   table, line, series   the BEA table and line, and the code of that line, which every run checks; or
 #   from      the series our calculation or an outside file uses
-#   unit      real (percent changes of a level after inflation), percent (a rate, with changes in points) or
-#             nowcast (an estimate of growth, shown as published)
-#   release   gdp, pce, retail (config/release_calendar.yaml), gdpnow or ny_nowcast
+#   unit      real (percent changes of a level after inflation), nominal (the same, not adjusted for inflation), homes (a
+#             count in thousands), percent (a rate, with changes in points), nowcast (an estimate of growth) or pace (a
+#             growth rate at a yearly rate), both shown as published
+#   price     the producer price its level is divided by (`bls.prices`)
+#   release   one of config/release_calendar.yaml, or gdp_detail, trade_sales, tfp, plant, gdpnow, ny_nowcast: no calendar
 #   survey    the entry of known_gaps with its missing months
 #   depth     how far its name is indented under the one above, in the Compare table
 #   long      its name where the group heading is not beside it; `short` at the end of a line
@@ -23,8 +25,19 @@ bea:   # two years before the first month shown, for y/y. Table 1.1.1 is read fo
     - {table: T70100, number: "7.1", dataset: NIPA, history_start: 1998, frequency: Q, title: "Selected per capita product and income series"}
     - {table: T20600, number: "2.6", dataset: NIPA, history_start: 1998, title: "Personal income and its disposition, monthly"}
     - {table: T20803, number: "2.8.3", dataset: NIPA, history_start: 1998, title: "Real PCE by major type of product, quantity indexes"}
+    - {table: U50406, number: "5.4.6U", dataset: NIUnderlyingDetail, history_start: 2018, frequency: Q, title: "Real private fixed investment in structures by type, chained dollars"}
+    - {table: U002BU, number: "2BU", dataset: NIUnderlyingDetail, history_start: 1998, title: "Real manufacturing and trade sales, chained dollars"}
     - {table: T20804, number: "2.8.4", dataset: NIPA, history_start: 1998, title: "Price indexes for PCE by major type of product"}
-bls: {history_start: 1998, series: CUSR0000SA0}   # the CPI that takes inflation out of retail sales
+bls:
+  history_start: 1998
+  series: CUSR0000SA0   # the CPI that takes inflation out of retail sales
+  prices:   # the producer prices that take it out of orders and shipments (`price` of an indicator)
+    WPSFD41312: "PPI, private capital equipment, seasonally adjusted"
+    PCUOMFG--OMFG--: "PPI, total manufacturing industries, not seasonally adjusted"
+  productivity:   # output per hour, with BLS's own changes over a quarter (at a yearly rate) and a year, for the check
+    PRS85006093: [PRS85006092, PRS85006091]
+    PRS84006093: [PRS84006092, PRS84006091]
+    PRS30006093: [PRS30006092, PRS30006091]
 first_month: "2000-01"
 # Months without a value. Anything that needs one is left empty, with this reason.
 known_gaps:
@@ -33,15 +46,27 @@ known_gaps:
 
 # The Compare table: its groups, in order, the rows shown while a group is closed, and the kind of its
 # column headings (`heads`; their words are in site/src/lib/labor-format.js). A group has one kind only.
-table:
-  - {group: "Total activity", id: total, heads: quarter, key: [gdp_real_gdp, gdp_final_sales_to_private_domestic_purchasers]}
-  - {group: "GDP nowcasts", id: nowcasts, heads: nowcast, key: [nowcast_atlanta_fed_gdpnow, nowcast_new_york_fed_staff_nowcast]}
-  - {group: "Real consumer spending", id: spending, heads: month, key: [pce_total, pce_goods, pce_services]}
-  - {group: "Real retail sales", id: retail, heads: month, key: [retail_real_retail_and_food_services_sales]}
-  - {group: "Real income", id: income, heads: month, key: [income_real_disposable_personal_income]}
-  - {group: "Saving rate", id: saving, heads: rate, key: [income_personal_saving_rate]}
-  - {group: "Real government purchases", id: government, heads: quarter, key: [government_total]}
-  - {group: "Real trade", id: trade, heads: quarter, key: [trade_exports_total, trade_imports_total]}
+table:   # `basis`: what the numbers are, beside the group’s name
+  - {group: "Total activity", id: total, heads: quarter, basis: "after inflation", key: [gdp_real_gdp, gdp_final_sales_to_private_domestic_purchasers]}
+  - {group: "GDP nowcasts", id: nowcasts, heads: nowcast, basis: "after inflation", key: [nowcast_atlanta_fed_gdpnow, nowcast_new_york_fed_staff_nowcast]}
+  - {group: "Real consumer spending", id: spending, heads: month, basis: "after inflation", key: [pce_total, pce_goods, pce_services]}
+  - {group: "Real retail sales", id: retail, heads: month, basis: "after inflation", key: [retail_real_retail_and_food_services_sales]}
+  - {group: "Real income", id: income, heads: month, basis: "after inflation", key: [income_real_disposable_personal_income]}
+  - {group: "Saving rate", id: saving, heads: rate, basis: "a rate", key: [income_personal_saving_rate]}
+  - {group: "Homes built and sold", id: homes, heads: homes, basis: "a count", key: [housing_housing_starts, housing_building_permits, housing_new_single_family_home_sales]}
+  - {group: "Residential investment", id: residential, heads: quarter, basis: "after inflation", key: [housing_real_residential_investment]}
+  - {group: "House prices", id: house_prices, heads: month, basis: "an index, not adjusted for inflation", key: [housing_purchase_only_house_price_index]}
+  - {group: "Real business investment", id: investment, heads: quarter, basis: "after inflation", key: [investment_nonresidential_fixed_investment]}
+  - {group: "Orders and shipments", id: orders, heads: month, basis: "in current dollars", key: [m3_new_orders_durable_goods, m3_new_orders_nondefense_capital_goods]}
+  - {group: "Real orders and shipments", id: orders_real, heads: month, basis: "after inflation, our calculation", key: [m3_new_orders_nondefense_capital_goods_real]}
+  - {group: "Industrial production", id: production, heads: month, basis: "an index of the volume of output", key: [ip_total, ip_manufacturing]}
+  - {group: "Capacity utilization", id: capacity, heads: rate, basis: "a rate", key: [cu_total_industry]}
+  - {group: "Manufacturing and trade sales", id: trade_sales, heads: month, basis: "after inflation", key: [sales_real_manufacturing_and_trade_sales]}
+  - {group: "Labor productivity", id: productivity, heads: quarter, basis: "an index of output per hour", key: [productivity_nonfarm_business]}
+  - {group: "Total factor productivity", id: tfp, heads: pace, basis: "after inflation, as published", key: [tfp_unadjusted, tfp_utilization_adjusted]}
+  - {group: "Plant capacity survey", id: plants, heads: rate, basis: "a rate", key: [plant_insufficient_supply_of_materials, plant_insufficient_orders]}
+  - {group: "Real government purchases", id: government, heads: quarter, basis: "after inflation", key: [government_total]}
+  - {group: "Real trade", id: trade, heads: quarter, basis: "after inflation", key: [trade_exports_total, trade_imports_total]}
 
 # The GDP page: BEA's components, nested, by their line in Tables 1.1.1 to 1.1.3. `signs`: a component
 # that can be above or below zero has no growth rate, only a contribution.
@@ -127,63 +152,67 @@ indicators:
   - {id: income_real_personal_income_excluding_transfers, name: "Real personal income excluding transfers", group: "Real income", publisher: "BEA", status: live, table: T20600, line: 36, series: W875RX, unit: real, release: pce, long: "Real personal income excluding transfers", short: "Income ex transfers", explain: "Before taxes, without Social Security and other government benefits."}
   - {id: income_personal_saving_rate, name: "Personal saving rate", group: "Saving rate", publisher: "BEA", status: live, table: T20600, line: 35, series: A072RC, unit: percent, release: pce, long: "Personal saving rate", short: "Saving rate", explain: "Saving as a percent of disposable income."}
 
-  # Housing (8)
-  - {id: housing_real_residential_investment, name: "Real residential investment", group: "Housing", publisher: "BEA", status: planned}
-  - {id: housing_housing_starts, name: "Housing starts", group: "Housing", publisher: "Census Bureau", status: planned}
-  - {id: housing_building_permits, name: "Building permits", group: "Housing", publisher: "Census Bureau", status: planned}
-  - {id: housing_homes_under_construction, name: "Homes under construction", group: "Housing", publisher: "Census Bureau", status: planned}
-  - {id: housing_housing_completions, name: "Housing completions", group: "Housing", publisher: "Census Bureau", status: planned}
-  - {id: housing_new_single_family_home_sales, name: "New single-family home sales", group: "Housing", publisher: "Census Bureau", status: planned}
-  - {id: housing_purchase_only_house_price_index, name: "Purchase-only house price index", group: "Housing", publisher: "Federal Housing Finance Agency", status: planned}
-  - {id: housing_30_year_fixed_mortgage_rate, name: "30-year fixed mortgage rate", group: "Housing", publisher: "Freddie Mac", status: planned}
+  # Homes built and sold (5), residential investment (1), house prices (1) and the mortgage rate (1)
+  - {id: housing_housing_starts, name: "Housing starts", group: "Homes built and sold", publisher: "Census Bureau", status: live, from: [census_starts], unit: homes, release: construction, long: "Housing starts", short: "Starts", explain: "Homes whose construction began, at a yearly rate."}
+  - {id: housing_building_permits, name: "Building permits", group: "Homes built and sold", publisher: "Census Bureau", status: live, from: [census_permits], unit: homes, release: construction, long: "Building permits", short: "Permits", explain: "Homes authorized by building permits, at a yearly rate."}
+  - {id: housing_housing_completions, name: "Housing completions", group: "Homes built and sold", publisher: "Census Bureau", status: live, from: [census_completions], unit: homes, release: construction, long: "Housing completions", short: "Completions", explain: "Homes finished, at a yearly rate."}
+  - {id: housing_homes_under_construction, name: "Homes under construction", group: "Homes built and sold", publisher: "Census Bureau", status: live, from: [census_under_construction], unit: homes, release: construction, long: "Homes under construction", short: "Under construction", explain: "A stock, at the end of the month: not a yearly rate."}
+  - {id: housing_new_single_family_home_sales, name: "New single-family home sales", group: "Homes built and sold", publisher: "Census Bureau", status: live, from: [census_home_sales], unit: homes, release: home_sales, long: "New single-family home sales", short: "New home sales", explain: "New homes sold, at a yearly rate. Sales of existing homes are not included."}
+  - {id: housing_real_residential_investment, name: "Real residential investment", group: "Residential investment", publisher: "BEA", status: live, table: T10103, line: 13, series: A011RA, unit: real, release: gdp, long: "Real residential investment", short: "Residential investment", explain: "Homes built and improved, and brokers’ commissions."}
+  - {id: housing_purchase_only_house_price_index, name: "Purchase-only house price index", group: "House prices", publisher: "Federal Housing Finance Agency", status: live, from: [fhfa_hpi], unit: nominal, release: hpi, long: "House prices, FHFA purchase-only index", short: "House prices", explain: "Repeat sales of the same single-family homes, with mortgages owned or backed by Fannie Mae or Freddie Mac."}
+  - {id: housing_30_year_fixed_mortgage_rate, name: "30-year fixed mortgage rate", group: "Mortgage rate", publisher: "Freddie Mac", status: left_out, why: "Its content policy allows automatically updated data under syndication terms the site does not give, and its terms of use forbid publishing data without a written agreement."}
 
   # Real business investment (5)
-  - {id: investment_nonresidential_fixed_investment, name: "Nonresidential fixed investment", group: "Real business investment", publisher: "BEA", status: planned}
-  - {id: investment_equipment, name: "Equipment", group: "Real business investment", publisher: "BEA", status: planned}
-  - {id: investment_structures, name: "Structures", group: "Real business investment", publisher: "BEA", status: planned}
-  - {id: investment_data_centers, name: "Data centers", group: "Real business investment", publisher: "BEA", status: planned}
-  - {id: investment_intellectual_property_products, name: "Intellectual property products", group: "Real business investment", publisher: "BEA", status: planned}
+  - {id: investment_nonresidential_fixed_investment, name: "Total", group: "Real business investment", publisher: "BEA", status: live, table: T10103, line: 9, series: A008RA, unit: real, release: gdp, long: "Real business investment", short: "Business investment", explain: "Private fixed investment other than in homes."}
+  - {id: investment_equipment, name: "Equipment", group: "Real business investment", publisher: "BEA", status: live, table: T10103, line: 11, series: Y033RA, unit: real, release: gdp, depth: 1, long: "Real business investment, equipment", short: "Investment, equipment", explain: "Computers, machinery, vehicles and others."}
+  - {id: investment_structures, name: "Structures", group: "Real business investment", publisher: "BEA", status: live, table: T10103, line: 10, series: B009RA, unit: real, release: gdp, depth: 1, long: "Real business investment, structures", short: "Investment, structures", explain: "Offices, factories, power plants, wells and others."}
+  - {id: investment_data_centers, name: "Data centers", group: "Real business investment", publisher: "BEA", status: live, table: U50406, line: 5, series: LB001282, unit: real, release: gdp_detail, depth: 2, long: "Real business investment, data centers", short: "Investment, data centers", explain: "Buildings only, part of structures; the computers in them are equipment. From 2020."}
+  - {id: investment_intellectual_property_products, name: "Intellectual property products", group: "Real business investment", publisher: "BEA", status: live, table: T10103, line: 12, series: Y001RA, unit: real, release: gdp, depth: 1, long: "Real business investment, intellectual property", short: "Investment, intellectual property", explain: "Software, research and development, and artistic originals."}
 
-  # Manufacturing and trade sales (1)
-  - {id: sales_real_manufacturing_and_trade_sales, name: "Real manufacturing and trade sales", group: "Manufacturing and trade sales", publisher: "BEA", status: planned}
-
-  # Shipments and orders (7)
-  - {id: m3_shipments_total_manufacturing, name: "Shipments, total manufacturing", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
-  - {id: m3_shipments_durable_goods, name: "Shipments, durable goods", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
-  - {id: m3_shipments_nondefense_capital_goods_excluding_aircraft, name: "Shipments, nondefense capital goods excluding aircraft", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
-  - {id: m3_new_orders_total_manufacturing, name: "New orders, total manufacturing", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
-  - {id: m3_new_orders_durable_goods, name: "New orders, durable goods", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
-  - {id: m3_new_orders_durable_goods_excluding_transportation, name: "New orders, durable goods excluding transportation", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
-  - {id: m3_new_orders_nondefense_capital_goods, name: "New orders, nondefense capital goods", group: "Shipments and orders", publisher: "Census Bureau", status: planned}
+  # Shipments and orders (7), and those with a matching BLS producer price after inflation (4 more lines, our calculation)
+  - {id: m3_new_orders_durable_goods, name: "New orders, durable goods", group: "Orders and shipments", publisher: "Census Bureau", status: live, from: [census_m3_orders_durable], unit: nominal, release: durable, long: "New orders, durable goods", short: "Orders, durable", explain: "Goods made to last three years or more."}
+  - {id: m3_new_orders_durable_goods_excluding_transportation, name: "New orders, durable goods excluding transportation", group: "Orders and shipments", publisher: "Census Bureau", status: live, from: [census_m3_orders_durable_ex_transport], unit: nominal, release: durable, long: "New orders, durable goods excluding transportation", short: "Orders, ex transportation", explain: "Without aircraft, motor vehicles and others."}
+  - {id: m3_new_orders_nondefense_capital_goods, name: "New orders, nondefense capital goods", group: "Orders and shipments", publisher: "Census Bureau", status: live, from: [census_m3_orders_capital], unit: nominal, release: durable, long: "New orders, nondefense capital goods", short: "Orders, capital goods", explain: "Machinery, computers, aircraft and others, for business."}
+  - {id: m3_new_orders_total_manufacturing, name: "New orders, total manufacturing", group: "Orders and shipments", publisher: "Census Bureau", status: live, from: [census_m3_orders_total], unit: nominal, release: factory, long: "New orders, total manufacturing", short: "Orders, total", explain: "All factories. For nondurable goods, shipments stand for orders."}
+  - {id: m3_shipments_durable_goods, name: "Shipments, durable goods", group: "Orders and shipments", publisher: "Census Bureau", status: live, from: [census_m3_shipments_durable], unit: nominal, release: durable, long: "Shipments, durable goods", short: "Shipments, durable", explain: "What factories sent out."}
+  - {id: m3_shipments_nondefense_capital_goods_excluding_aircraft, name: "Shipments, nondefense capital goods excluding aircraft", group: "Orders and shipments", publisher: "Census Bureau", status: live, from: [census_m3_shipments_core_capital], unit: nominal, release: durable, long: "Shipments, nondefense capital goods excluding aircraft", short: "Shipments, capital goods ex aircraft", explain: "Machinery, computers and others, for business."}
+  - {id: m3_shipments_total_manufacturing, name: "Shipments, total manufacturing", group: "Orders and shipments", publisher: "Census Bureau", status: live, from: [census_m3_shipments_total], unit: nominal, release: factory, long: "Shipments, total manufacturing", short: "Shipments, total", explain: "All factories."}
+  - {id: m3_new_orders_nondefense_capital_goods_real, name: "New orders, nondefense capital goods", group: "Real orders and shipments", publisher: "Our calculation", status: live, from: [census_m3_orders_capital], price: "WPSFD41312", unit: real, release: durable, long: "Real new orders, nondefense capital goods", short: "Real orders, capital goods", explain: "Our calculation: divided by the PPI for private capital equipment."}
+  - {id: m3_new_orders_total_manufacturing_real, name: "New orders, total manufacturing", group: "Real orders and shipments", publisher: "Our calculation", status: live, from: [census_m3_orders_total], price: "PCUOMFG--OMFG--", unit: real, release: factory, long: "Real new orders, total manufacturing", short: "Real orders, total", explain: "Our calculation: divided by the PPI for total manufacturing."}
+  - {id: m3_shipments_nondefense_capital_goods_excluding_aircraft_real, name: "Shipments, nondefense capital goods excluding aircraft", group: "Real orders and shipments", publisher: "Our calculation", status: live, from: [census_m3_shipments_core_capital], price: "WPSFD41312", unit: real, release: durable, long: "Real shipments, nondefense capital goods excluding aircraft", short: "Real shipments, capital goods ex aircraft", explain: "Our calculation: divided by the PPI for private capital equipment."}
+  - {id: m3_shipments_total_manufacturing_real, name: "Shipments, total manufacturing", group: "Real orders and shipments", publisher: "Our calculation", status: live, from: [census_m3_shipments_total], price: "PCUOMFG--OMFG--", unit: real, release: factory, long: "Real shipments, total manufacturing", short: "Real shipments, total", explain: "Our calculation: divided by the PPI for total manufacturing."}
 
   # Industrial production (12)
-  - {id: ip_total, name: "Total", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_manufacturing, name: "Manufacturing", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_durable_goods_manufacturing, name: "Durable goods manufacturing", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_motor_vehicles_and_parts, name: "Motor vehicles and parts", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_nondurable_goods_manufacturing, name: "Nondurable goods manufacturing", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_mining, name: "Mining", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_utilities, name: "Utilities", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_consumer_goods, name: "Consumer goods", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_business_equipment, name: "Business equipment", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_defense_and_space_equipment, name: "Defense and space equipment", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_construction_supplies, name: "Construction supplies", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
-  - {id: ip_materials, name: "Materials", group: "Industrial production", publisher: "Federal Reserve Board", status: planned}
+  - {id: ip_total, name: "Total", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_total], unit: real, release: ip, long: "Industrial production", short: "Industrial production", explain: "Output of factories, mines and utilities."}
+  - {id: ip_manufacturing, name: "Manufacturing", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_manufacturing], unit: real, release: ip, depth: 1, long: "Industrial production, manufacturing", short: "Production, manufacturing", explain: "Factories, and publishing and logging."}
+  - {id: ip_durable_goods_manufacturing, name: "Durable goods manufacturing", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_durable_goods_manufacturing], unit: real, release: ip, depth: 2, long: "Industrial production, durable goods manufacturing", short: "Production, durable goods manufacturing", explain: "Machinery, vehicles, metals and others."}
+  - {id: ip_motor_vehicles_and_parts, name: "Motor vehicles and parts", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_motor_vehicles_and_parts], unit: real, release: ip, depth: 3, long: "Industrial production, motor vehicles and parts", short: "Production, motor vehicles and parts", explain: "Cars, trucks, bodies and parts."}
+  - {id: ip_nondurable_goods_manufacturing, name: "Nondurable goods manufacturing", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_nondurable_goods_manufacturing], unit: real, release: ip, depth: 2, long: "Industrial production, nondurable goods manufacturing", short: "Production, nondurable goods manufacturing", explain: "Food, chemicals, fuels, paper and others."}
+  - {id: ip_mining, name: "Mining", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_mining], unit: real, release: ip, depth: 1, long: "Industrial production, mining", short: "Production, mining", explain: "Oil and gas drilling and extraction included."}
+  - {id: ip_utilities, name: "Utilities", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_utilities], unit: real, release: ip, depth: 1, long: "Industrial production, utilities", short: "Production, utilities", explain: "Electricity and natural gas."}
+  - {id: ip_consumer_goods, name: "Consumer goods", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_consumer_goods], unit: real, release: ip, long: "Industrial production, consumer goods", short: "Production, consumer goods", explain: "Output of goods for households."}
+  - {id: ip_business_equipment, name: "Business equipment", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_business_equipment], unit: real, release: ip, long: "Industrial production, business equipment", short: "Production, business equipment", explain: "Output of equipment for business."}
+  - {id: ip_defense_and_space_equipment, name: "Defense and space equipment", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_defense_and_space_equipment], unit: real, release: ip, long: "Industrial production, defense and space equipment", short: "Production, defense and space equipment", explain: "Output for defense and space."}
+  - {id: ip_construction_supplies, name: "Construction supplies", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_construction_supplies], unit: real, release: ip, long: "Industrial production, construction supplies", short: "Production, construction supplies", explain: "Output for builders."}
+  - {id: ip_materials, name: "Materials", group: "Industrial production", publisher: "Federal Reserve Board", status: live, from: [ip_materials], unit: real, release: ip, long: "Industrial production, materials", short: "Production, materials", explain: "Output used to make other goods, energy included."}
 
   # Capacity utilization (4)
-  - {id: cu_total_industry, name: "Total industry", group: "Capacity utilization", publisher: "Federal Reserve Board", status: planned}
-  - {id: cu_manufacturing, name: "Manufacturing", group: "Capacity utilization", publisher: "Federal Reserve Board", status: planned}
-  - {id: cu_mining, name: "Mining", group: "Capacity utilization", publisher: "Federal Reserve Board", status: planned}
-  - {id: cu_utilities, name: "Utilities", group: "Capacity utilization", publisher: "Federal Reserve Board", status: planned}
+  - {id: cu_total_industry, name: "Total industry", group: "Capacity utilization", publisher: "Federal Reserve Board", status: live, from: [cu_total_industry], unit: percent, release: ip, long: "Capacity utilization, total industry", short: "Capacity, total industry", explain: "Output as a percent of what factories, mines and utilities could keep producing."}
+  - {id: cu_manufacturing, name: "Manufacturing", group: "Capacity utilization", publisher: "Federal Reserve Board", status: live, from: [cu_manufacturing], unit: percent, release: ip, depth: 1, long: "Capacity utilization, manufacturing", short: "Capacity, manufacturing", explain: "Factories, and publishing and logging."}
+  - {id: cu_mining, name: "Mining", group: "Capacity utilization", publisher: "Federal Reserve Board", status: live, from: [cu_mining], unit: percent, release: ip, depth: 1, long: "Capacity utilization, mining", short: "Capacity, mining", explain: "Oil and gas drilling and extraction included."}
+  - {id: cu_utilities, name: "Utilities", group: "Capacity utilization", publisher: "Federal Reserve Board", status: live, from: [cu_utilities], unit: percent, release: ip, depth: 1, long: "Capacity utilization, utilities", short: "Capacity, utilities", explain: "Electricity and natural gas."}
+
+  # Manufacturing and trade sales (1)
+  - {id: sales_real_manufacturing_and_trade_sales, name: "Real manufacturing and trade sales", group: "Manufacturing and trade sales", publisher: "BEA", status: live, table: U002BU, line: 1, series: KPMT, unit: real, release: trade_sales, long: "Real manufacturing and trade sales", short: "Manufacturing and trade sales", explain: "Sales of factories, merchant wholesalers and stores."}
 
   # Labor productivity (3)
-  - {id: productivity_nonfarm_business, name: "Nonfarm business", group: "Labor productivity", publisher: "BLS", status: planned}
-  - {id: productivity_business, name: "Business", group: "Labor productivity", publisher: "BLS", status: planned}
-  - {id: productivity_manufacturing, name: "Manufacturing", group: "Labor productivity", publisher: "BLS", status: planned}
+  - {id: productivity_nonfarm_business, name: "Nonfarm business", group: "Labor productivity", publisher: "BLS", status: live, from: [PRS85006093], unit: real, release: productivity, long: "Labor productivity, nonfarm business", short: "Productivity, nonfarm business", explain: "Output per hour of the business sector without farms."}
+  - {id: productivity_business, name: "Business", group: "Labor productivity", publisher: "BLS", status: live, from: [PRS84006093], unit: real, release: productivity, long: "Labor productivity, business", short: "Productivity, business", explain: "Output per hour, farms included."}
+  - {id: productivity_manufacturing, name: "Manufacturing", group: "Labor productivity", publisher: "BLS", status: live, from: [PRS30006093], unit: real, release: productivity, long: "Labor productivity, manufacturing", short: "Productivity, manufacturing", explain: "Output per hour in factories."}
 
   # Total factor productivity (2)
-  - {id: tfp_unadjusted, name: "Unadjusted", group: "Total factor productivity", publisher: "Federal Reserve Bank of San Francisco", status: planned}
-  - {id: tfp_utilization_adjusted, name: "Utilization-adjusted", group: "Total factor productivity", publisher: "Federal Reserve Bank of San Francisco", status: planned}
+  - {id: tfp_unadjusted, name: "Unadjusted", group: "Total factor productivity", publisher: "Federal Reserve Bank of San Francisco", status: live, from: [tfp_unadjusted], unit: pace, release: tfp, long: "Total factor productivity, unadjusted", short: "TFP, unadjusted", explain: "Growth of business output beyond that of labor and capital."}
+  - {id: tfp_utilization_adjusted, name: "Utilization-adjusted", group: "Total factor productivity", publisher: "Federal Reserve Bank of San Francisco", status: live, from: [tfp_utilization_adjusted], unit: pace, release: tfp, long: "Total factor productivity, utilization-adjusted", short: "TFP, utilization-adjusted", explain: "Without changes in how hard labor and capital are used, as the Bank estimates them."}
 
   # Real government purchases (5)
   - {id: government_total, name: "Total", group: "Real government purchases", publisher: "BEA", status: live, table: T10103, line: 22, series: B822RA, unit: real, release: gdp, long: "Real government purchases", short: "Government", explain: "Consumption and investment of all levels of government. Benefits are not included."}
@@ -201,5 +230,5 @@ indicators:
   - {id: trade_imports_services, name: "Imports, services", group: "Real trade", publisher: "BEA", status: live, table: T10103, line: 21, series: B656RA, unit: real, release: gdp, depth: 1, long: "Real imports, services", short: "Imports, services", explain: "Services bought abroad, Americans’ spending abroad included."}
 
   # Plant capacity survey (2)
-  - {id: plant_insufficient_supply_of_materials, name: "Insufficient supply of materials", group: "Plant capacity survey", publisher: "Census Bureau", status: planned}
-  - {id: plant_insufficient_orders, name: "Insufficient orders", group: "Plant capacity survey", publisher: "Census Bureau", status: planned}
+  - {id: plant_insufficient_supply_of_materials, name: "Insufficient supply of materials", group: "Plant capacity survey", publisher: "Census Bureau", status: live, from: [plant_materials], unit: percent, release: plant, long: "Plants short of materials", short: "Short of materials", explain: "Percent of plants running below full capacity that name it. Not seasonally adjusted."}
+  - {id: plant_insufficient_orders, name: "Insufficient orders", group: "Plant capacity survey", publisher: "Census Bureau", status: live, from: [plant_orders], unit: percent, release: plant, long: "Plants short of orders", short: "Short of orders", explain: "Percent of plants running below full capacity that name it. Not seasonally adjusted."}

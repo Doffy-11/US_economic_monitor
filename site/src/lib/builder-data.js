@@ -46,7 +46,8 @@ function addMonitor(catalog, files, prefix, { file, history }, units) {
     const points = r.unit === "ratio" ? "" : ", points";
     const all = r.unit === "jobs" ? { val: ["Added in the month", "d1"], a3: ["Average per month, 3 months", "d3"], a12: ["Average per month, 12 months", "d12"], lvl: ["Level", "lv"] }
       : r.unit === "change" ? { val: ["Added in the month", "d1"] }
-        : ["index", "wage", "real"].includes(r.unit) ? { yy: ["y/y", "d12"], "6m": ["6m ann.", "d6"], "3m": [quarterly ? "q/q ann." : "3m ann.", "d3"], mm: ["m/m", "d1"] }
+        : r.unit === "homes" ? { val: ["Level", "lv"], yy: ["y/y", "d12"], mm: ["m/m", "d1"] }
+        : ["index", "wage", "real", "nominal", "pace"].includes(r.unit) ? { yy: ["y/y", "d12"], "6m": ["6m ann.", "d6"], "3m": [quarterly ? "q/q ann." : "3m ann.", "d3"], mm: ["m/m", "d1"] }
           : r.unit === "nowcast" ? { val: ["Estimate, q/q ann.", "lv"] } : { val: [own ? "Level, our calculation" : "As published", "lv"], c1: [`Change in 1 month${points}`, "d1"], c3: [`Change in ${quarterly ? "1 quarter" : "3 months"}${points}`, "d3"], c12: [`Change in 12 months${points}`, "d12"] };
     const ways = Object.fromEntries(Object.entries(all).filter(([, [, k]]) => row[k]?.some((v) => v !== null))); // only what the series has
     const columns = Object.values(ways).map(([, k]) => row[k]);
@@ -55,14 +56,16 @@ function addMonitor(catalog, files, prefix, { file, history }, units) {
     const data = { from: history.months[a], ...Object.fromEntries(Object.entries(ways).map(([key, [, k]]) => [key, row[k].slice(a, b + 1)])) };
     if (r.download !== false) files[r.id] = data; // the page carries the values of a series that is in no file
     catalog.push({
-      id: r.id, name: r.long, line: r.short ?? undefined, group: `${prefix}: ${g.label}`, explain: r.explain, family: r.family, unit: units[r.unit], own, ...(r.download === false ? { download: false, data } : {}),
-      digits: ["percent", "growth", "nowcast"].includes(r.unit) ? 1 : r.unit === "wage" || r.unit === "real" ? undefined : 2, labels: Object.fromEntries(Object.entries(ways).map(([key, [label]]) => [key, label])),
+      id: r.id, name: r.long, line: r.short ?? undefined, group: `${prefix}: ${g.label}`, explain: r.explain, family: r.family, unit: typeof units === "function" ? units(r, g) : units[r.unit], own, ...(r.download === false ? { download: false, data } : {}),
+      digits: ["percent", "growth", "nowcast"].includes(r.unit) ? 1 : r.unit === "homes" ? 0 : ["wage", "real", "nominal", "pace"].includes(r.unit) ? undefined : 2, labels: Object.fromEntries(Object.entries(ways).map(([key, [label]]) => [key, label])),
       rates: { ...Object.fromEntries([...MONTHLY, "qq", "idx", "val"].map((k) => [k, "not used for this series"])), ...Object.fromEntries(Object.keys(ways).map((k) => [k, null])) },
       gaps: Object.keys(r.gaps ?? {}).length ? r.gaps : undefined, published: quarterly ? "quarterly" : undefined, first: history.months[a], last: history.months[b],
-      source: r.source, origin: from.text, anchor: from.anchor, credit: r.credit, retrieved: r.credit ? r.retrieved : undefined, stale: r.status === "stale" || undefined, page: r.page,
+      source: r.source, origin: from.text, anchor: from.anchor, credit: r.credit, retrieved: r.credit ? r.retrieved : undefined, stale: r.status === "stale" || undefined, advance: r.advance ? true : undefined, page: r.page,
     });
   }
 }
+/** Real activity: a stock of homes never shares a chart with yearly rates, nor percents of different things. */
+const activityUnit = (r, g) => ({ homes: r.id === "housing_homes_under_construction" ? "homestock" : "homes", nominal: "nominal", pace: "real", percent: { capacity: "capacity", plants: "plants" }[g.id] ?? "saving" })[r.unit] ?? LABOR_UNITS[r.unit];
 
 /** The industries of the payroll survey that are not in the Compare table, the totals we calculate from them,
  * and the diffusion indexes (config/industries.yaml). */
@@ -176,7 +179,7 @@ function build() {
   addMonitor(catalog, files, "Labor market", laborMeasures(), LABOR_UNITS);
   addIndustries(catalog, files);
   const { file, history } = activityMeasures();
-  addMonitor(catalog, files, "Real activity", { file, history: compareView(COMPARE.activity).ready(file, history) }, { ...LABOR_UNITS, percent: "saving" });
+  addMonitor(catalog, files, "Real activity", { file, history: compareView(COMPARE.activity).ready(file, history) }, activityUnit);
   const short = shortNames(catalog);
   for (const e of catalog) if (short.get(e.id) !== e.name) e.short = short.get(e.id);
   cache = { catalog, files, alias: extra.alias, goal: tree.goal, pace: tree.reference.mm };

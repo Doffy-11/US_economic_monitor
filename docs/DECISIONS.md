@@ -6,6 +6,28 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**Each group's heading on Compare real activity measures says what its numbers are** · 23 Dec 2026
+After inflation, in current dollars, a count, an index or a rate (`basis` in `config/activity.yaml`). Why: asked for by the owner; prices, orders in dollars and
+numbers of homes joined the table. Replaced "All changes are after inflation" above it.
+
+**Durable goods: the newest month comes from the advance report** · 23 Dec 2026
+With the month before as that report revised it, so that the change over the month is the one it publishes. Marked "advance" until the full report. Why: asked for
+by the owner; it is out a week or more earlier.
+
+**Orders and shipments after inflation, only where a producer price matches** · 23 Dec 2026
+All factories (PPI, total manufacturing industries) and nondefense capital goods (PPI, private capital equipment, the closest match). Durable goods stay in
+current dollars: BLS publishes no producer price for them. Why: asked for by the owner.
+
+**The 30-year mortgage rate is left out** · 23 Dec 2026
+Why: Freddie Mac's content policy allows automatically updated data under "terms and conditions for syndication" that its site does not give, and its terms of use
+forbid publishing data without a written agreement. Unclear terms leave a series out.
+
+**Business investment opens on y/y** · 23 Dec 2026
+Why: q/q ann. of data centers is so large that the other lines lie flat; its line can also be switched off.
+
+**A stock of homes and yearly rates never share a chart** · 23 Dec 2026
+Homes under construction have a view, and a unit in Build a chart, of their own. Why: asked for by the owner.
+
 **Each topic gets the pages it needs** · 23 Dec 2026
 The look, the controls and the components are shared; the menus do not have to match. Real activity has one list of pages without groups, and its GDP
 page holds contributions over time, every component and the latest quarter. Why: asked for by the owner. Replaced "the same groups for each", and step 7 of the

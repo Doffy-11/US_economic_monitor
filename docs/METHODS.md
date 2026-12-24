@@ -563,6 +563,15 @@ The readers' version, with every formula and the months lost to October 2025, is
   most 0.04% (March 2021).
 - **Retail sales** come from the Advance Monthly Retail Trade zip file (`census_retail` in `pipeline/fetch/external.py`): category 44X72, type SM, adjusted. It
   equals the monthly survey's file in every month both have.
+- **Housing and industry** (parsers in `pipeline/fetch/external.py`): the Bureau's zip files RESCONST, RESSALES, M3 and M3ADV (`_census`: adjusted, United States);
+  the Board's `ip_sa.txt` and `utl_sa.txt` (manufacturing is B00004, the headline series, not the NAICS one); FHFA's monthly file, column "USA (SA)"; the San
+  Francisco Fed's workbook, sheet `quarterly`, reading the date, `dtfp` and `dtfp_util` only. `plant_capacity` reads the files `census_qpc` downloads (`reuse`).
+- **Advance report:** while M3ADV has a month that M3 lacks, that month and the one before come from M3ADV, because the change it publishes uses its own revision
+  of the month before; the new month is `preliminary` in `external.json` and `advance` in `compare.json`.
+- **Orders and shipments after inflation:** current dollars ÷ the producer price in `price` (`bls.prices` in `config/activity.yaml`): PCUOMFG--OMFG-- (not
+  seasonally adjusted; BLS has no adjusted one) for all factories, WPSFD41312 for nondefense capital goods. Reason: the brief asks for matching prices only.
+- **Data centers and trade sales:** Tables 5.4.6U (line 5) and 2BU (line 1), with releases of their own (`gdp_detail`, `trade_sales`), so that a later detail
+  table does not stop GDP or consumer spending.
 - **Nowcasts:** GDPNow from the Bank's workbook, three sheets, reading the date, the quarter and the estimate only: the workbook holds third
   parties' numbers, which are never read, stored or shown. New York Fed from its two files; its column of quarters before 2016 holds estimates rebuilt
   afterwards, and is left out. "Last estimate" is the last one dated before the day of BEA's first (`bea_first`, BEA's file of every estimate).
@@ -571,7 +580,10 @@ The readers' version, with every formula and the months lost to October 2025, is
   them, and absent from every CSV and data file, with a note beside the download.
 - **Checks** (`pipeline/validate/activity.py`; tolerances in `config/sources.yaml`, `checks.activity`): licenses; every line has the code
   the settings name, ends with its release and lacks no month; q/q ann. of real GDP and its components against Table 1.1.1, last 24 quarters; both splits
-  against published growth, every quarter, within the rounding of BEA's decimals; retail sales and BEA's first estimates lack no month.
+  against published growth, every quarter, within the rounding of BEA's decimals; the outside series and BEA's first estimates lack no month;
+  labor productivity against BLS's own q/q ann. and y/y (series ending 092 and 091), last 24 quarters; industrial production against Table 1 of the Board's
+  release, which holds the last six months and y/y: the Board publishes no longer history of changes in this form. FHFA publishes its monthly changes in PDF
+  reports only, so they were compared by hand on 23 December 2026 (six months and y/y, equal).
 - **Files:** `data/processed/activity/`: `compare.json`, `history.json`, `measures.csv`, `series.csv` (levels), `gdp.json` and `gdp.csv`,
   `nowcasts.json` and `nowcasts.csv` (without GDPNow), `display_only.json`, `external.json`, `release.json`. In the browser: `site/test/activity.test.js`.
 

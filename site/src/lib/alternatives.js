@@ -242,8 +242,9 @@ function draw() {
       // opens every heading that holds a match
       const own = mixed && lines[lines.indexOf(line) + 1].row; // a row of the group: all have its unit
       const unit = own && (months ? mixed.figureOf(own, key) : mixed.headsOf(own).title ?? mixed.headsOf(own).unit);
+      const basis = own && data.groups.find((g) => g.section === line.id).basis; // what the numbers are, where the monitor says it
       const whole = own && data.groups.find((g) => g.section === line.id).rows.every((r) => r.publisher === own.publisher); // one publisher for the group
-      const words = [el("span", { class: "head-name", text: own ? (unit === "ratio" ? `${line.label}, ratio` : `${line.label}, ${settings.quarters && / rate$/.test(line.label) ? unit.replace(/^rate, /, "") : unit}`) : line.label }),
+      const words = [el("span", { class: basis ? "head-name full" : "head-name", text: own ? (basis ? `${line.label}, ${basis}: ${unit.replace(/^(rate|level), /, "")}` : unit === "ratio" ? `${line.label}, ratio` : `${line.label}, ${unit}`) : line.label }),
         el("span", { class: "count", text: `${own?.publisher && whole ? `${data.publishers[own.publisher]} · ` : ""}${searching ? `${line.found} of ` : ""}${line.count} ${line.count === 1 ? "measure" : "measures"}` })];
       if (mixed && !months) words.splice(0, 2, el("span", { class: "head-words" }, ...words)); // the second under the first
       const fixed = searching || !line.more;
@@ -472,7 +473,7 @@ const has = (row, k) => mixed.columnsOf(row).some(([x]) => x === k) && !(row.uni
 const panelKey = (row) => (state.rate !== settings.rate && has(row, state.rate) ? state.rate : mixed.mainOf(row));
 const panelRate = (row, k) => mixed.nameOf(row, k);
 const PERCENT = { d1: "mm", d3: "3m", d6: "6m", d12: "yy" };
-const BUILDER = { jobs: { lv: "lvl", d1: "val", d3: "a3", d12: "a12" }, change: { d1: "val" }, index: PERCENT, wage: PERCENT, real: PERCENT };
+const BUILDER = { jobs: { lv: "lvl", d1: "val", d3: "a3", d12: "a12" }, change: { d1: "val" }, index: PERCENT, wage: PERCENT, real: PERCENT, nominal: PERCENT, pace: PERCENT, homes: { ...PERCENT, lv: "val" } };
 let panelDates = null; // the first and last month of the measure on show
 const showDates = dateControl("alt-dates", () => panelDates, (value) => {
   state.range = value;

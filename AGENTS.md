@@ -123,7 +123,7 @@ All our own measures are arithmetic on published indexes and weights. No models 
 | Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist; CPI services ex shelter is derived (docs/METHODS.md) |
 | Labor market: changes in jobs, percentages, hours, wages and labor costs, flow rates, openings per unemployed person, Sahm rule | measures/labor.py | Changes match those BLS publishes; industries add up to total nonfarm; rates and ratios match the published ones |
 | Jobs by industry: changes, shares, contributions, the calculated "Other" | measures/industries.py | Changes match those BLS publishes; the parts of each industry add up to it within rounding |
-| Real activity: growth rates of BEA's real series; real retail sales and real personal income (a published amount divided by a price index) | measures/activity.py | q/q ann. of real GDP and its components matches BEA's, last 24 quarters |
+| Real activity: growth rates of BEA's real series; real retail sales, real personal income, real orders and shipments (a published amount divided by a price index) | measures/activity.py | q/q ann. of real GDP and its components matches BEA's, last 24 quarters; labor productivity matches BLS's, last 24 quarters; industrial production matches the changes in the Board's release |
 | Contributions to real GDP growth, as BEA publishes them, summed into two splits | measures/activity.py | Each split adds up to the published growth within BEA's rounding |
 | Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/trimmed.py | Compared internally with the Cleveland Fed series, which is never displayed; gaps reported |
 

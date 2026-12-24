@@ -13,6 +13,7 @@ import { showFailed, showLoading } from "./table-ui.js";
 import { show } from "./time-figure.js";
 import { toolbar } from "./toolbar.js";
 import * as url from "./url.js";
+import { statusOf } from "./status.js";
 import * as view from "./labor-view.js";
 
 const data = JSON.parse(document.getElementById("labor-data").textContent);
@@ -30,27 +31,33 @@ const PLACES = view.MOST_LINES;
 const picker = byId("labor-lines");
 const PICK = view.PAGES[data.page].pick;
 let picked = !PICK ? [] : url.get(PICK, (v) => /^[a-z0-9_.]+$/.test(v ?? ""), "").split(".");
+const opening = (c) => { const ids = c.open ?? c.lines.map(([id]) => id); return Array.from({ length: PLACES }, (_, i) => ids[i] ?? ""); };
 function now() {
   const c = view.chart(data.page, state);
   if (!c.choose) return c;
-  const known = c.lines.map(([id]) => id);
+  // the measures of the picker; in a view that has only some of them (after inflation), the others keep their places
+  const known = c.known ?? c.lines.map(([id]) => id);
+  const drawn = (id) => c.lines.find(([x]) => x === `${id}${c.suffix ?? ""}`);
   picked = Array.from({ length: PLACES }, (_, i) => (known.includes(picked[i]) && picked.indexOf(picked[i]) === i ? picked[i] : ""));
-  if (!picked.some(Boolean)) picked = known.slice(0, PLACES);
-  const on = picked.map((id, i) => [id, i]).filter(([id]) => id);
-  return { ...c, all: c.lines, lines: on.map(([id]) => c.lines.find(([x]) => x === id)), looks: on.map(([, i]) => fig.SERIES[i]) };
+  if (!picked.some((id) => id && drawn(id))) picked = opening(c);
+  const on = picked.map((id, i) => [id, i]).filter(([id]) => id && drawn(id));
+  return { ...c, all: c.lines, lines: on.map(([id]) => drawn(id)), looks: on.map(([, i]) => fig.SERIES[i]) };
 }
 function choices(c) {
   if (!picker) return;
   picker.hidden = !c.choose;
-  url.set(PICK, c.choose && picked.join(".") !== c.all.slice(0, PLACES).map(([id]) => id).join(".") ? picked.join(".") : "", "");
+  url.set(PICK, c.choose && picked.join(".") !== opening(c).join(".") ? picked.join(".").replace(/\.+$/, "") : "", "");
   if (!c.choose) return;
-  const full = picked.every(Boolean);
+  const has = (id) => c.all.some(([x]) => x === `${id}${c.suffix ?? ""}`);
+  const free = () => { const i = picked.indexOf(""); return i < 0 ? picked.findIndex((id) => !has(id)) : i; };
   const focus = document.activeElement?.value;
-  picker.querySelector(".line-choices").replaceChildren(...c.all.map(([id, , name]) => {
+  picker.querySelector(".line-choices").replaceChildren(...c.all.map(([line, , name]) => {
+    const id = c.suffix ? line.slice(0, -c.suffix.length) : line;
     const box = Object.assign(document.createElement("input"), { type: "checkbox", value: id, checked: picked.includes(id) });
-    box.disabled = !box.checked && full;
+    box.disabled = !box.checked && free() < 0;
     box.addEventListener("change", () => {
-      picked = box.checked ? picked.map((x, i) => (x || i !== picked.indexOf("") ? x : id)) : picked.map((x) => (x === id ? "" : x));
+      const place = free();
+      picked = box.checked ? picked.map((x, i) => (i === place ? id : x)) : picked.map((x) => (x === id ? "" : x));
       redraw();
     });
     const label = document.createElement("label");
@@ -73,6 +80,7 @@ let turn = 0;
 function draw(span) {
   const c = now();
   const mine = ++turn;
+  if (c.choose) state.lines = picked.filter(Boolean); // a setting can depend on them
   for (const [k, s] of settings) {
     const on = !s.when || s.when(state);
     byId("labor-settings").querySelector(`[data-setting="${k}"]`).hidden = !on;
@@ -109,12 +117,13 @@ function draw(span) {
   const goal = c.reference && data.reference;
   byId("labor-note").textContent = `${c.note}${goal ? ` The gray line is ${number(goal.value, entry(0), "val")}%, the median of the Federal Reserve’s projections of ${c.reference} in the longer run (${month(goal.month)}).` : ""}`;
   const source = [...new Set(all.map(([id]) => data.series[id].source))].join("; ") + (goal ? `. ${goal.credit}` : "");
-  const csv = { name: `${c.id}-${span.from}-to-${span.to}`, unit: c.kind === "bars" ? "thousands" : c.at ? "index" : { ratio: "ratio", rule: "pp" }[c.scale] ?? "%", source };
+  const csv = { name: `${c.id}-${span.from}-to-${span.to}`, unit: c.kind === "bars" ? "thousands" : c.at ? "index" : { ratio: "ratio", rule: "pp", homes: "thousands of homes at a yearly rate", homestock: "thousands of homes" }[c.scale] ?? "%", source };
   if (c.kind === "scatter") return scatter(c, months.map((m) => ({ month: m, x: at(c.lines[0], m), y: at(c.lines[1], m) })), csv);
   show("labor-chart", {
     kind: c.kind === "bars" ? "stack" : "lines", title: c.title, unit: c.unit, names: c.lines.map(([, , n]) => n), line: c.line?.[2] ?? null, lineUnit: csv.unit,
     scale: c.scale, write, cell, tick: c.kind === "bars" ? (v) => whole(v) : undefined, gaps: Object.assign({}, ...c.lines.map((l, i) => entry(i).gaps ?? {})),
     reference: goal ? { value: goal.value, label: `FOMC longer run${goal.dated ? `, ${month(goal.month)}` : ""}: ${number(goal.value, entry(0), "val")}%`, free: true } : c.at ?? null,
+    status: (i, m) => statusOf(entry(i), entry(i).last, m),
     gapsOf: c.lines.map((_, i) => entry(i).gaps), ...quarters(c, entry), looks: c.looks,
     rows: months.map((m) => ({ month: m, values: c.lines.map((l) => at(l, m)), line: c.line ? at(c.line, m) : null })), csv,
   });

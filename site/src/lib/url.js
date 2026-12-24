@@ -20,7 +20,9 @@ export const NAMES = [
   "labor-show", "labor-range", "people-show", "people-group", "people-range", "openings-show", "openings-from", "openings-range",
   "jobs-split", "jobs-figure", "jobs-range", "hiring-scope", "hiring-span",
   "wages-show", "wages-who", "wages-rate", "wages-for", "wages-cut", "wages-category", "wages-lines", "wages-range",
-  "activity-show", "activity-growth", "activity-rate", "activity-range", "consumers-show", "consumers-rate", "consumers-lines", "consumers-range",
+  "activity-show", "activity-growth", "activity-rate", "activity-figure", "activity-range", "consumers-show", "consumers-rate", "consumers-lines", "consumers-range",
+  "housing-show", "housing-figure", "housing-growth", "housing-rate", "housing-range",
+  "business-show", "business-dollars", "business-of", "business-growth", "business-rate", "business-lines", "business-range",
   "gdp-show", "gdp-split", "gdp-range", "gdp-view", "gdp-quarter", "gdp-to", "gdp-rate", "gdp-color", "gdp-row", "gdp-figure", "gdp-dates", "nowcast-show", "nowcast-quarter", "nowcast-range",
 ];
 

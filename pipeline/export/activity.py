@@ -9,18 +9,21 @@ from pipeline.measures.activity import MODELS, QUARTERLY, by_month
 from pipeline.measures.labor import live, shift
 
 KEYS = ("lv", "d1", "d3", "d6", "d12")
-RELEASES = {"gdp": "gdp_real_gdp", "pce": "pce_total", "retail": "retail_real_retail_and_food_services_sales"}
-QUARTER_RELEASES = ("gdp",)
+RELEASES = {"gdp": "gdp_real_gdp", "pce": "pce_total", "retail": "retail_real_retail_and_food_services_sales", "construction": "housing_housing_starts", "home_sales": "housing_new_single_family_home_sales",
+            "durable": "m3_new_orders_durable_goods", "factory": "m3_new_orders_total_manufacturing", "ip": "ip_total", "hpi": "housing_purchase_only_house_price_index", "productivity": "productivity_nonfarm_business"}
+QUARTER_RELEASES = ("gdp", "productivity")
+MOVES = ("real", "nominal", "homes", "pace")  # shown as percent changes
+BASIS = {"real": "after inflation", "nominal": "not adjusted for inflation", "homes": "count", "percent": "rate", "nowcast": "after inflation", "pace": "after inflation, as published"}
 # The download: a column for each kind of figure, named with its unit as on the page. {column: (units, key, quarterly)}
 COLUMNS = {
-    "m/m, percent": (("real",), "d1", None), "3m ann., percent": (("real",), "d3", False), "6m ann., percent": (("real",), "d6", None),
-    "q/q ann., percent": (("real",), "d3", True), "y/y, percent": (("real",), "d12", None), "rate, percent": (("percent",), "lv", None),
+    "m/m, percent": (MOVES, "d1", None), "3m ann., percent": (MOVES, "d3", False), "6m ann., percent": (MOVES, "d6", None),
+    "q/q ann., percent": (MOVES, "d3", True), "y/y, percent": (MOVES, "d12", None), "rate, percent": (("percent",), "lv", None),
     "change in 1 month, points": (("percent",), "d1", None), "change in 3 months, points": (("percent",), "d3", None), "change in 12 months, points": (("percent",), "d12", None),
-    "estimate of real GDP growth, q/q ann., percent": (("nowcast",), "lv", None),
+    "estimate of real GDP growth, q/q ann., percent": (("nowcast",), "lv", None), "level, thousands of homes": (("homes",), "lv", None),
 }
 
 
-def series_rows(cfg: dict, bea: dict, cpi: dict, outside: dict) -> list[list]:
+def series_rows(cfg: dict, bea: dict, bls: dict, outside: dict) -> list[list]:
     """The published numbers we use, for the file and the revision log: {table and code: values}."""
     first, out = cfg["first_month"], {}
     for r in live(cfg):
@@ -32,18 +35,24 @@ def series_rows(cfg: dict, bea: dict, cpi: dict, outside: dict) -> list[list]:
                 code = bea[table]["lines"][c["line"]][0]
                 out[f"{table}:{code}"] = by_month(bea[table]["data"][code])
     out["T20804:DPCERG"] = by_month(bea["T20804"]["data"]["DPCERG"])
-    out[cfg["bls"]["series"]] = cpi
-    if sales := outside["series"].get("census_retail"):
-        out["census_retail"] = {m: v["value"] for m, v in sales["months"].items()}
+    out |= {s: bls[s] for s in (cfg["bls"]["series"], *cfg["bls"]["prices"], *cfg["bls"]["productivity"])}
+    for name in {r["from"][0] for r in live(cfg) if not r.get("table") and r["unit"] not in ("nowcast", "pace")}:  # US government files
+        if found := outside["series"].get(name):
+            out[name] = {m: v["value"] for m, v in found["months"].items()}
     return [[s, m, f"{v:.10g}"] for s in sorted(out) for m, v in out[s].items() if m >= first]
 
 
-def source_of(r: dict, cfg: dict, sources: dict) -> str:
+def source_of(r: dict, cfg: dict, sources: dict, outside: dict) -> str:
     number = {t["table"]: t["number"] for t in cfg["bea"]["tables"]}
     if r["unit"] == "nowcast":
         return sources["licences"][next(s["licence"] for s in sources["activity_external"] if s["id"] == r["from"][0])]["attribution"].removeprefix("Source: ")
     if r["release"] == "retail":
         return f"Our calculation from U.S. Census Bureau, Advance Monthly Retail Trade Survey, and BLS series {cfg['bls']['series']}"
+    if r["release"] == "productivity":
+        return f"BLS series {r['from'][0]}"
+    if not r.get("table"):
+        text = sources["licences"][next(s["licence"] for s in sources["activity_external"] if s["id"] == outside["series"][r["from"][0]]["source"])]["attribution"].removeprefix("Source: ")
+        return f"Our calculation from {text}, and BLS series {r['price']} ({cfg['bls']['prices'][r['price']]})" if r.get("price") else text
     if r.get("from"):
         return f"Our calculation from BEA Table {number[r['table']]}, line {r['line']}, and Table {number['T20804']}, line 1"
     return f"BEA Table {number[r['table']]}, line {r['line']}"
@@ -80,16 +89,16 @@ def estimates_of(model: str, now: dict) -> dict:
     return {"now": {q: sorted(p.items()) for q, p in now["now"].get(model, {}).items()}, "last": {q: [v["day"], v["value"]] for q, v in now["last"].get(model, {}).items()}}
 
 
-def export(cfg: dict, sources: dict, page: dict, bea: dict, cpi: dict, inputs: list, measures: dict, gdp: dict, now: dict, outside: dict, calendar: dict, folder: Path, log: Path, at) -> int:
+def export(cfg: dict, sources: dict, page: dict, bea: dict, bls: dict, inputs: list, measures: dict, gdp: dict, now: dict, outside: dict, calendar: dict, folder: Path, log: Path, at) -> int:
     stamp = {"generated": at.isoformat(timespec="seconds"), "inputs": inputs}
-    levels_ = series_rows(cfg, bea, cpi, outside)
+    specs = {s["id"]: s for s in sources["activity_external"]}
+    levels_ = series_rows(cfg, bea, bls, outside)
     count = append_log(log, revisions(read(folder / "series.csv"), levels_, at.date().isoformat()))
     write(folder / "series.csv", to_csv(["series", "month", "value"], levels_))
     write_gdp(cfg, gdp, folder, stamp)
 
-    groups = {t["group"]: {"id": t["id"], "label": t["group"], "section": t["id"], "heads": t["heads"], "rows": []} for t in cfg["table"]}
+    groups = {t["group"]: {"id": t["id"], "label": t["group"], "section": t["id"], "heads": t["heads"], "basis": t["basis"], "rows": []} for t in cfg["table"]}
     months = months_between(cfg["first_month"], max(max(v) for r in measures.values() for v in r.values() if v))
-    specs = {s["id"]: s for s in sources["activity_external"]}
     free = {i: sources["licences"][s["licence"]].get("download", True) for i, s in specs.items()}
     history, csv_rows = {}, []
     # a source shown but never offered as a file goes to display_only.json alone (config/sources.yaml, `download: false`)
@@ -98,18 +107,25 @@ def export(cfg: dict, sources: dict, page: dict, bea: dict, cpi: dict, inputs: l
         if r["id"] not in measures:
             continue
         values = measures[r["id"]]
-        shown = {**values, "lv": {}} if r["unit"] == "real" else values
-        as_of = max(values["lv"])
-        spec = specs.get(r["from"][0]) if r["unit"] == "nowcast" else None
+        shown = {**values, "lv": {}} if r["unit"] in ("real", "nominal") else values
+        main = values["d3" if r["unit"] == "pace" else "lv"]
+        as_of = max(main)
+        found = outside["series"].get(r["from"][0]) if r.get("from") else None
+        spec = specs.get(r["from"][0] if r["unit"] == "nowcast" else found["source"]) if r["unit"] in ("nowcast", "pace") else None  # a Bank's own estimates
         row = {
             "id": r["id"], "name": r["name"], "long": r["long"], "short": r.get("short"), "explain": r["explain"], "unit": r["unit"], "family": r["release"],
-            "frequency": "quarterly" if r["release"] in QUARTERLY else "monthly", "as_of": as_of, "first": min(values["lv"]), "rate": {k: shown[k].get(as_of) for k in KEYS},
-            "source": source_of(r, cfg, sources), "gaps": dict(cfg["known_gaps"].get(r.get("survey"), {})), "depth": r.get("depth", 0),
+            "frequency": "quarterly" if r["release"] in QUARTERLY else "monthly", "as_of": as_of, "first": min(main), "rate": {k: shown[k].get(as_of) for k in KEYS},
+            "source": source_of(r, cfg, sources, outside), "gaps": dict(cfg["known_gaps"].get(r.get("survey"), {})), "depth": r.get("depth", 0),
         }
         if spec:
             state = outside["sources"][spec["id"]]
-            path = now["now"][spec["id"]].get(as_of, {})
+            path = now["now"].get(spec["id"], {}).get(as_of, {})
             row |= {"credit": sources["licences"][spec["licence"]]["attribution"], "publisher": spec["id"], "page": spec["page"], "retrieved": state["retrieved"], "status": state["status"], "day": max(path, default=None)}
+        elif found and r["release"] != "retail":
+            state = outside["sources"][found["source"]]
+            row |= {"page": specs[found["source"]]["page"], "retrieved": state["retrieved"], "status": state["status"]}
+            if found["months"].get(as_of, {}).get("preliminary"):
+                row["advance"] = as_of  # from the advance report on durable goods
         cells = {k: [shown[k].get(x) for x in months] for k in KEYS if shown[k]}
         rows = groups[r["group"]]["rows"]
         if spec and not free[spec["id"]]:
@@ -120,16 +136,16 @@ def export(cfg: dict, sources: dict, page: dict, bea: dict, cpi: dict, inputs: l
         history[r["id"]] = cells
         quarterly = r["release"] in QUARTERLY
         keys = [k if r["unit"] in units and only in (None, quarterly) else None for units, k, only in COLUMNS.values()]
-        csv_rows += [[r["long"], x, *("" if k is None or (v := shown[k].get(x)) is None else v for k in keys)] for x in months if any(x in shown[k] for k in KEYS)]
+        csv_rows += [[r["long"], x, *("" if k is None or (v := shown[k].get(x)) is None else v for k in keys), BASIS[r["unit"]], "advance" if row.get("advance") == x else ""] for x in months if any(x in shown[k] for k in KEYS)]
     long_run = outside["series"].get("fomc_gdp_long", {}).get("months", {})
     write(folder / "compare.json", json.dumps({
         **stamp, "as_of": max(measures[RELEASES["pce"]]["d1"]), "sections": {g["id"]: g["label"] for g in groups.values()}, "groups": list(groups.values()),
         "key_rows": {t["id"]: [k for k in t["key"] if k in measures] for t in cfg["table"]}, "publishers": {s["id"]: s["publisher"] for s in specs.values()},
-        "units": "real: percent change after inflation, over 1 month, over 3 and 6 months (3 for a quarter) at a yearly rate, and over 12 months; percent: level, and difference over 1, 3 and 12 months; nowcast: estimated growth of real GDP, q/q ann., percent",
+        "units": "nominal: as real, not adjusted for inflation; homes: thousands of homes, and percent change over 1 and 12 months; pace: growth at a yearly rate as published; real: percent change after inflation, over 1 month, over 3 and 6 months (3 for a quarter) at a yearly rate, and over 12 months; percent: level, and difference over 1, 3 and 12 months; nowcast: estimated growth of real GDP, q/q ann., percent",
         "longer_run_gdp": {"month": max(long_run), "value": long_run[max(long_run)]["value"], "credit": sources["licences"]["federal_reserve_board"]["attribution"]} if long_run else None,
     }, separators=(",", ":")) + "\n")
     write(folder / "history.json", json.dumps({**stamp, "months": months, "rows": history}, separators=(",", ":")) + "\n")
-    write(folder / "measures.csv", to_csv(["measure", "month", *COLUMNS], csv_rows))
+    write(folder / "measures.csv", to_csv(["measure", "month", *COLUMNS, "basis", "status"], csv_rows))
 
     shown_models = {m: estimates_of(m, now) for m in MODELS if m in now["now"]}
     held["nowcasts"] = {m: v for m, v in shown_models.items() if not free[m]}

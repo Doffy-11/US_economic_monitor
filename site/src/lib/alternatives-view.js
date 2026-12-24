@@ -195,6 +195,9 @@ export function origin(row, publishers = {}) {
     return { text: `Published by the ${publishers[row.publisher] ?? src.split(";")[0]}`.replace("the the ", "the ").replace("the Indeed", "Indeed"), anchor: "series-from-other-publishers" };
   }
   if (/^Our calculation/i.test(src)) return { text: "Our calculation", anchor: row.unit === "real" ? "real-activity" : row.gaps ? "labor-market" : "our-calculations-page-by-page" };
+  if (/^FHFA/.test(src)) return { text: "Published by the Federal Housing Finance Agency. This product uses FHFA data but is neither endorsed nor certified by FHFA", anchor: "real-activity" };
+  if (/^U\.S\. Census Bureau/.test(src)) return { text: "Published by the U.S. Census Bureau", anchor: "real-activity" };
+  if (/^Board of Governors/.test(src)) return { text: "Published by the Federal Reserve Board", anchor: "real-activity" };
   if (/^BEA|Bureau of Economic Analysis/.test(src)) return { text: "Published by the U.S. Bureau of Economic Analysis", anchor: "data-sources" };
   if (/^BLS|Bureau of Labor Statistics/.test(src)) return { text: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources" };
   return { text: "Our calculation", anchor: "our-calculations-page-by-page" };

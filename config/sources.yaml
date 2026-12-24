@@ -73,6 +73,47 @@ licences:
     url: https://www.census.gov/about/policies/citation.html
     checked: 2026-12-23
     attribution: "Source: U.S. Census Bureau, Advance Monthly Retail Trade Survey"
+  census_construction:
+    status: confirmed
+    raw_archive: true
+    terms: "Works of the US government, in the public domain (17 U.S.C. 105); the Bureau asks users to cite it as the source of the data."
+    url: https://www.census.gov/about/policies/citation.html
+    checked: 2026-12-23
+    attribution: "Source: U.S. Census Bureau and U.S. Department of Housing and Urban Development, New Residential Construction"
+  census_home_sales:
+    status: confirmed
+    raw_archive: true
+    terms: "As for the Bureau's other surveys."
+    url: https://www.census.gov/about/policies/citation.html
+    checked: 2026-12-23
+    attribution: "Source: U.S. Census Bureau and U.S. Department of Housing and Urban Development, New Residential Sales"
+  census_m3:
+    status: confirmed
+    raw_archive: true
+    terms: "As for the Bureau's other surveys."
+    url: https://www.census.gov/about/policies/citation.html
+    checked: 2026-12-23
+    attribution: "Source: U.S. Census Bureau, Manufacturers’ Shipments, Inventories, and Orders"
+  frb_g17:
+    status: confirmed
+    raw_archive: true
+    terms: "Unless otherwise indicated, information on the Board's website is in the public domain and may be copied and distributed without permission; cite the Board as the source. No other notice beside the release."
+    url: https://www.federalreserve.gov/disclaimer.htm
+    checked: 2026-12-23
+    attribution: "Source: Board of Governors of the Federal Reserve System, G.17 Industrial Production and Capacity Utilization"
+  fhfa:
+    status: confirmed
+    raw_archive: true
+    terms: "Information produced by FHFA is in the public domain and may be copied and distributed without permission. Services that use its data must show the notice in the attribution; the index is cited as FHFA HPI."
+    url: https://www.fhfa.gov/about/fhfa-policies/website-privacy-policy
+    checked: 2026-12-23
+    attribution: "Source: FHFA HPI® (Purchase-Only, seasonally adjusted, nominal). This product uses FHFA data but is neither endorsed nor certified by FHFA"
+  sf_fed_tfp:
+    status: confirmed
+    terms: "Reproduction may be made without limitation as to number, provided it is not distributed for the purpose of private gain and is appropriately credited to the Federal Reserve Bank of San Francisco. The file asks users to cite the paper behind it."
+    url: https://www.frbsf.org/site-policies/
+    checked: 2026-12-23
+    attribution: "Source: Federal Reserve Bank of San Francisco, Total Factor Productivity; John G. Fernald, A Quarterly, Utilization-Adjusted Series on Total Factor Productivity, FRBSF Working Paper 2012-19"
   sf_fed_weather:
     status: confirmed
     terms: "Reproduction may be made without limitation as to number, provided it is not distributed for the purpose of private gain and is appropriately credited to the Federal Reserve Bank of San Francisco. The file asks users to cite the paper behind it."
@@ -174,6 +215,12 @@ terms_checked:
     checked: 2026-12-23
     terms: "The legal notices cover non-commercial copies of written materials only, ask for written permission to republish or distribute, and do not mention data."
     status: left out
+  freddie_mac:
+    series: ["Primary Mortgage Market Survey: 30-year fixed mortgage rate, weekly"]
+    url: https://www.freddiemac.com/terms/linking
+    checked: 2026-12-23
+    terms: "The content use policy lets websites publish automatically updated data, the survey named, without written consent, under 'the terms and conditions for syndication', which the site does not give or link to. The terms of use (https://www.freddiemac.com/terms, Data Use) limit data to internal business or personal use and forbid publishing them without a written agreement."
+    status: left out
   labor_department_claims:
     series: ["Weekly initial claims for unemployment insurance"]
     url: https://oui.doleta.gov/unemploy/claims.asp
@@ -270,6 +317,10 @@ checks:
     # Contributions have two decimals and GDP growth one: half of the last decimal for each part and for the sum.
     contribution_rounding: 0.005
     growth_rounding: 0.05
+    window_months: 24
+    # Published with one decimal, from indexes with four (industrial production, capacity in the same release) or three (productivity).
+    industrial_production: 0.051
+    productivity: 0.055
   labor:
     window_months: 24
     # Our changes against those BLS publishes, which it computes from the same rounded numbers.
@@ -1614,7 +1665,7 @@ series:
 # Outside files of the Labor market monitor (config/labor.yaml names the BLS series). `folder`: files
 # shared with another entry. `keeps_history`: earlier values stay from our last good data, so only
 # the newest years are read again.
-activity_external:
+activity_external:   # `first`: months before it are not kept. `reuse`: files another monitor downloads
   # one series for each quarter estimated: {date of the estimate: value}. Only the dates, the quarters and the GDP estimate are read
   - {id: gdpnow, publisher: "Federal Reserve Bank of Atlanta", licence: atlanta_fed_gdpnow, url: "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/gdpnow/GDPTrackingModelDataAndForecasts.xlsx", format: xlsx, page: "https://www.atlantafed.org/research-and-data/data/gdpnow"}
   - id: ny_nowcast
@@ -1628,6 +1679,32 @@ activity_external:
       before: {url: "https://www.newyorkfed.org/medialibrary/media/research/policy/nowcast/new-york-fed-staff-nowcast_data_2002-present.xlsx", format: xlsx}   # to August 2021
   - {id: bea_first, publisher: "U.S. Bureau of Economic Analysis", licence: bea, url: "https://apps.bea.gov/national/xls/gdp-gdi-vintage-history.xlsx", format: xlsx, page: "https://www.bea.gov/data/gdp/gross-domestic-product"}
   - {id: census_retail, publisher: "U.S. Census Bureau", licence: census_retail, url: "https://www.census.gov/econ_getzippedfile/?programCode=MARTS", format: zip, page: "https://www.census.gov/retail/index.html"}
+  - {id: census_construction, first: "1998-01", publisher: "U.S. Census Bureau", licence: census_construction, url: "https://www.census.gov/econ_getzippedfile/?programCode=RESCONST", format: zip, page: "https://www.census.gov/construction/nrc/index.html"}
+  - {id: census_home_sales, first: "1998-01", publisher: "U.S. Census Bureau", licence: census_home_sales, url: "https://www.census.gov/econ_getzippedfile/?programCode=RESSALES", format: zip, page: "https://www.census.gov/construction/nrs/index.html"}
+  - id: census_m3
+    first: "1998-01"
+    publisher: "U.S. Census Bureau"
+    licence: census_m3
+    format: files
+    url: "https://www.census.gov/manufacturing/m3/index.html"
+    page: "https://www.census.gov/manufacturing/m3/index.html"
+    files:
+      full: {url: "https://www.census.gov/econ_getzippedfile/?programCode=M3", format: zip}
+      advance: {url: "https://www.census.gov/econ_getzippedfile/?programCode=M3ADV", format: zip}   # durable goods, before the full report
+  - {id: plant_capacity, folder: census_qpc, reuse: true, publisher: "U.S. Census Bureau", licence: census, format: qpc, keeps_history: true, url: "https://www.census.gov/programs-surveys/qpc/data/tables.html", page: "https://www.census.gov/programs-surveys/qpc/data/tables.html"}   # the files of labor_external's census_qpc
+  - id: frb_g17
+    first: "1998-01"
+    publisher: "Federal Reserve Board"
+    licence: frb_g17
+    format: files
+    url: "https://www.federalreserve.gov/releases/g17/"
+    page: "https://www.federalreserve.gov/releases/g17/"
+    files:
+      ip: {url: "https://www.federalreserve.gov/releases/g17/ipdisk/ip_sa.txt", format: txt}
+      utilization: {url: "https://www.federalreserve.gov/releases/g17/ipdisk/utl_sa.txt", format: txt}
+      release: {url: "https://www.federalreserve.gov/releases/g17/Current/g17.txt", format: txt}   # the changes the Board publishes, for the check
+  - {id: fhfa_hpi, first: "1998-01", publisher: "Federal Housing Finance Agency", licence: fhfa, url: "https://www.fhfa.gov/hpi/download/monthly/hpi_po_monthly_hist.xlsx", format: xlsx, page: "https://www.fhfa.gov/data/hpi"}
+  - {id: sf_tfp, first: "1998-01", publisher: "Federal Reserve Bank of San Francisco", licence: sf_fed_tfp, url: "https://www.frbsf.org/wp-content/uploads/quarterly_tfp.xlsx", format: xlsx, page: "https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/"}
   - id: fomc_gdp
     folder: fomc_sep
     publisher: "Federal Reserve Board, FOMC Summary of Economic Projections"

@@ -20,40 +20,46 @@ BEA, BLS = "bea_activity", "bls_activity"
 FOLDER = config.PROCESSED_DIR / "activity"
 
 
+def bls_series(cfg: dict) -> list[str]:
+    b = cfg["bls"]
+    return [b["series"], *b["prices"], *(s for own, theirs in b["productivity"].items() for s in (own, *theirs))]
+
+
 def fetch(sources: dict, cfg: dict, refresh: bool) -> None:
     paths = bea.fetch({**sources["sources"]["bea"], **cfg["bea"]}, RawStore(config.RAW_DIR, BEA), os.environ.get("BEA_API_KEY"), refresh)
     api = {**sources["sources"]["bls"], "history_start": cfg["bls"]["history_start"]}
-    paths += bls.fetch(api, [cfg["bls"]["series"]], RawStore(config.RAW_DIR, BLS), os.environ.get("BLS_API_KEY"), refresh)
+    paths += bls.fetch(api, bls_series(cfg), RawStore(config.RAW_DIR, BLS), os.environ.get("BLS_API_KEY"), refresh)
     print(f"fetch: {len(paths)} raw files in use")
 
 
 def load(cfg: dict) -> tuple[dict, dict, list]:
-    """BEA's tables ({table: {"data", "lines"}}, the newest file of each), the CPI and the files they come from."""
-    tables, cpi, inputs = {}, {}, []
+    """BEA's tables ({table: {"data", "lines"}}, the newest file of each), the BLS series and the files they come from."""
+    tables, series, inputs = {}, {}, []
     for path in RawStore(config.RAW_DIR, BEA).latest():  # oldest first, so the newest wins, table by table
         payload = json.loads(path.read_bytes())
         table = next(t["table"] for t in cfg["bea"]["tables"] if path.name.startswith(f"{t['table']}_"))
         tables[table] = {"data": bea.parse(payload), "lines": bea.lines(payload)}
         inputs.append({"file": str(path.relative_to(config.RAW_DIR)), "retrieved": retrieved_on(path)})
     for path in RawStore(config.RAW_DIR, BLS).latest():
-        for months in bls.parse(json.loads(path.read_bytes())).values():
-            cpi.update(months)
+        for name, months in bls.parse(json.loads(path.read_bytes())).items():
+            series.setdefault(name, {}).update(months)
         inputs.append({"file": str(path.relative_to(config.RAW_DIR)), "retrieved": retrieved_on(path)})
-    return tables, levels({"cpi": cpi}, "cpi"), inputs
+    return tables, {name: levels(series, name) for name in series}, inputs
 
 
 def validate(export: bool = False) -> bool:
     sources, cfg = config.load("sources"), config.load("activity")
-    tables, cpi, inputs = load(cfg)
-    done, found, gdp, estimates, outside = [checks.licences(sources), checks.coverage(cfg, tables, cpi)], None, None, None, None
+    tables, prices, inputs = load(cfg)
+    cpi = prices.get(cfg["bls"]["series"], {})
+    done, found, gdp, estimates, outside = [checks.licences(sources), checks.coverage(cfg, tables, prices)], None, None, None, None
     if done[1]["status"] == "pass":
         outside = ext_measures.collect({"external": sources["activity_external"]}, config.RAW_DIR, FOLDER / "external.json", FOLDER / "display_only.json")
         for sid, src in outside["sources"].items():
             if src["status"] != "ok":
                 print(f"external: {sid} {src['status']} (data of {src['retrieved']}): {src['problem']}", file=sys.stderr)
         estimates = measures.nowcasts(outside, cfg["known_gaps"])
-        found, gdp = measures.compute(cfg, tables, cpi, outside, estimates), measures.gdp(cfg, tables)
-        done += checks.run(cfg, sources, tables, gdp, outside)
+        found, gdp = measures.compute(cfg, tables, prices, cpi, outside, estimates), measures.gdp(cfg, tables)
+        done += checks.run(cfg, sources, tables, prices, gdp, found, outside)
     good, now = all(c["status"] == "pass" for c in done), datetime.now(UTC)
     config.VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
     path = config.VALIDATION_DIR / f"{now:%Y-%m-%dT%H%M%S}Z-activity.json"
@@ -66,7 +72,7 @@ def validate(export: bool = False) -> bool:
         if "gaps" in check:
             print("        largest gaps: " + ", ".join(f"{k} {v:g}" for k, v in check["gaps"].items()))
     if export and good:
-        logged = output.export(cfg, sources, config.load("page"), tables, cpi, inputs, found, gdp, estimates, outside, config.load("release_calendar"), FOLDER, config.VALIDATION_DIR / "revisions.csv", now)
+        logged = output.export(cfg, sources, config.load("page"), tables, prices, inputs, found, gdp, estimates, outside, config.load("release_calendar"), FOLDER, config.VALIDATION_DIR / "revisions.csv", now)
         print(f"export: data/processed/activity/ written, {logged} rows added to the revision log")
     print(f"report: {path.relative_to(config.ROOT)}")
     return good

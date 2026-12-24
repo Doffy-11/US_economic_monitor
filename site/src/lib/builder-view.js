@@ -29,6 +29,9 @@ export const READY = [
   ["gdp", "Real GDP and private domestic demand", ["gdp_real_gdp*3m", "gdp_final_sales_to_private_domestic_purchasers*3m"]],
   ["consumers", "Real consumer spending and disposable income", ["pce_total*yy", "income_real_disposable_personal_income*yy"]],
   ["retail", "Real retail sales and goods spending", ["retail_real_retail_and_food_services_sales*yy", "pce_goods*yy"]],
+  ["homes", "Housing starts and permits", ["housing_housing_starts*val", "housing_building_permits*val"]],
+  ["production", "Industrial production and manufacturing", ["ip_total*yy", "ip_manufacturing*yy"]],
+  ["investment", "Business investment in equipment and intellectual property", ["investment_equipment*yy", "investment_intellectual_property_products*yy"]],
 ];
 /** The page opens on the measure the Fed's 2% target refers to, alone (docs/DECISIONS.md). */
 export const DEFAULT = "pce*yy";
@@ -72,11 +75,19 @@ export const UNITS = {
   // Real activity
   real: { title: "Real growth", unit: "Percent a year, after inflation", suffix: "%" },
   realmm: { title: "Real growth, monthly changes", unit: "Percent, m/m, after inflation, not annualized", suffix: "%" },
+  nominal: { title: "Growth, not adjusted for inflation", unit: "Percent a year, not adjusted for inflation", suffix: "%" },
+  nominalmm: { title: "Growth, not adjusted for inflation, monthly changes", unit: "Percent, m/m, not adjusted for inflation, not annualized", suffix: "%" },
+  homes: { title: "Homes, at a yearly rate", unit: "Thousands of homes, at a yearly rate", suffix: " thousand" },
+  homestock: { title: "Homes under construction", unit: "Thousands of homes, at the end of the month", suffix: " thousand" },
+  homesyy: { title: "Changes in the number of homes", unit: "Percent a year", suffix: "%" },
+  homesmm: { title: "Changes in the number of homes, monthly", unit: "Percent, m/m, not annualized", suffix: "%" },
+  capacity: { title: "Capacity utilization", unit: "Percent of capacity", suffix: "%" },
+  plants: { title: "Plant capacity survey", unit: "Percent of plants below full capacity", suffix: "%" },
   saving: { title: "Saving rate", unit: "Percent of disposable personal income", suffix: "%" },
   hoursmm: { title: "Hours worked, monthly changes", unit: "Percent, m/m, not annualized", suffix: "%" },
 };
 const isChange = (key) => /^c\d+$/.test(key);
-export const unitOf = (entry, key) => (isChange(key) ? (entry.unit === "ratio" ? "ratiochange" : "pts") : entry.unit === "jobs" ? (key === "lvl" ? "joblevel" : "jobs") : entry.unit === "hours" || entry.unit === "real" ? (key === "mm" ? `${entry.unit}mm` : entry.unit) : key === "mm" || key === "idx" ? key : entry.unit);
+export const unitOf = (entry, key) => (isChange(key) ? (entry.unit === "ratio" ? "ratiochange" : "pts") : entry.unit === "jobs" ? (key === "lvl" ? "joblevel" : "jobs") : entry.unit.startsWith("home") ? (key === "val" ? entry.unit : key === "mm" ? "homesmm" : "homesyy") : ["hours", "real", "nominal"].includes(entry.unit) ? (key === "mm" ? `${entry.unit}mm` : entry.unit) : key === "mm" || key === "idx" ? key : entry.unit);
 
 /* ---- The series list in the address: "core*yy.pce*yy*2.cpi*idx*h" ---- */
 
@@ -224,7 +235,7 @@ export function text(value, entry, key) {
   const unit = unitOf(entry, key);
   return `${number(value, entry, key)}${UNITS[unit].suffix}`;
 }
-export const number = (value, entry, key) => (value === null || value === undefined ? "–" : entry.unit === "jobs" ? count(value, entry.digits ?? 0, key !== "lvl") : isChange(key) ? signed(value, entry.digits ?? 1) : rate(value, key === "val" ? entry.digits ?? 1 : digitsOf(key)));
+export const number = (value, entry, key) => (value === null || value === undefined ? "–" : entry.unit === "jobs" ? count(value, entry.digits ?? 0, key !== "lvl") : entry.unit.startsWith("home") && key === "val" ? count(value) : isChange(key) ? signed(value, entry.digits ?? 1) : rate(value, key === "val" ? entry.digits ?? 1 : digitsOf(key)));
 
 /** The lines on show, by chart: [{unit, lines}], in the order of UNITS. */
 export function charts(lines) {
@@ -321,7 +332,7 @@ export function table(all, freq, span) {
 export const unitLabel = (entry, key, freq, base) => {
   const unit = unitOf(entry, key);
   if (unit === "idx") return `index, ${freq === "q" ? quarterName(quarterOf(base)) : month(base)} = 100`;
-  if (entry.labels) return [told({ entry, rate: key }) ? rateLabel(entry, key, freq) : "", { jobs: "thousands", joblevel: "thousands", ratio: "ratio", rule: "pp", hiring: "index", pts: "", ratiochange: "" }[unit] ?? "%"].filter(Boolean).join(", ");
+  if (entry.labels) return [told({ entry, rate: key }) ? rateLabel(entry, key, freq) : "", { jobs: "thousands", joblevel: "thousands", homes: "thousands", homestock: "thousands", ratio: "ratio", rule: "pp", hiring: "index", pts: "", ratiochange: "" }[unit] ?? "%"].filter(Boolean).join(", ");
   if (key === "val" && entry.own && unit !== "share") return "level, our calculation, %";
   return key === "val" ? { pct: "%", cost: "unit costs, %", own: "own prices, %", diffusion: "index", share: "share, %", pp: "pp", points: "index" }[unit] : `${rateLabel(entry, key, freq)}, %`;
 };

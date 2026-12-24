@@ -13,7 +13,7 @@ import { PAGES as ACTIVITY } from "../lib/activity-view.js";
 const { page } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const ids = new Set(view.everyView(page).flatMap((s) => view.seriesOf(view.chart(page, s)).map(([id]) => id)));
-const series = Object.fromEntries(catalog().filter((e) => ids.has(e.id)).map(({ id, name, unit, digits, labels, gaps, published, first, last, source }) => [id, { name, unit, digits, labels, gaps, published, first, last, source }]));
+const series = Object.fromEntries(catalog().filter((e) => ids.has(e.id)).map(({ id, name, unit, digits, labels, gaps, published, first, last, source, advance }) => [id, { name, unit, digits, labels, gaps, published, first, last, source, advance }]));
 const open = view.chart(page, view.defaults(page));
 const payload = { page, base, monitor: ACTIVITY[page] ? "activity" : "labor", range: view.PAGES[page].range.name, reference: ACTIVITY[page] ? { ...activity().file.longer_run_gdp, dated: true } : measures().file.longer_run_unemployment, series,
   files: Object.fromEntries(view.seriesOf(open).map(([id]) => [id, files()[id]])) };

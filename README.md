@@ -20,11 +20,13 @@ The home page has the latest figures of each monitor. Labor market (`/labor/`):
 
 Real activity (`/activity/`):
 
-- **Overview:** the latest figures, the two GDP nowcasts, and real GDP, consumer spending or retail sales over any dates.
-- **Compare real activity measures:** 38 measures in one table, for one period or by month or quarter.
+- **Overview:** the latest figures, the two GDP nowcasts, and one chart with a switch.
+- **Compare real activity measures:** 85 measures in one table, for one period or by month or quarter.
 - **GDP:** contributions to real GDP growth, and every component by quarter, with its history.
 - **GDP nowcasts:** the Atlanta Fed's and the New York Fed's estimates of this quarter, and of past quarters beside BEA's first estimate.
 - **Consumers:** real spending, by category too, retail sales, income and the saving rate.
+- **Housing:** permits, starts, completions, homes under construction, new home sales, residential investment and house prices.
+- **Business and industry:** investment, orders and shipments, industrial production, capacity utilization, sales, productivity and the plant capacity survey.
 
 Inflation (`/inflation/`), and Build a chart and Methods, which every monitor shares:
 
@@ -65,11 +67,11 @@ A failed check stops `make update`, and nothing is exported.
 ## Data and updates
 
 Updates are automatic. `.github/workflows/update.yml` runs in GitHub Actions with the repository secrets
-`BLS_API_KEY` and `BEA_API_KEY`: on the mornings of CPI, PPI, import price, GDP, PCE, jobs, job openings, retail sales, employment cost, weekly earnings and productivity releases
+`BLS_API_KEY` and `BEA_API_KEY`: on the mornings of CPI, PPI, import price, GDP, PCE, jobs, job openings, retail sales, housing, factory orders, industrial production, house prices, employment cost, weekly earnings and productivity releases
 (`config/release_calendar.yaml`), and every weekday evening for every source. It checks and tests the
 new data, then commits and publishes only if a number or a month changed; if anything fails, the site
 keeps its last good data and a GitHub issue says so (each monitor is checked on its own). When BLS or BEA data change, their raw files and those of
-the Census Bureau, the Treasury and the Federal Reserve Board go in a GitHub release (API keys removed), with the validation
+the Census Bureau, the Treasury, the Federal Reserve Board and the FHFA go in a GitHub release (API keys removed), with the validation
 report; `data/raw_manifest.csv` lists them with their SHA-256. `.github/workflows/deploy.yml`
 builds `site/` from the committed data and publishes it to GitHub Pages (Settings > Pages >
 Source: "GitHub Actions"). For a custom domain, set `domain` in `config/page.yaml`, add a DNS

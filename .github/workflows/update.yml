@@ -123,7 +123,7 @@ jobs:
           if [ ! -f "data/archive/$TAG.tar.gz" ]; then echo "No new raw file."; exit 0; fi
           gh release create "$TAG" "data/archive/$TAG.tar.gz" data/validation/*.json --latest=false \
             --title "Raw data, $(TZ=America/New_York date +%F)" \
-            --notes "US government files only, as received, API keys removed: BLS, BEA, the Census Bureau, the Treasury and the Federal Reserve Board. Checksums: data/raw_manifest.csv."
+            --notes "US government files only, as received, API keys removed: BLS, BEA, the Census Bureau, the Treasury, the Federal Reserve Board and the FHFA. Checksums: data/raw_manifest.csv."
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Keep the evidence of a failed run
