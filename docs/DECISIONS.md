@@ -6,6 +6,31 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**Percent changes of different things share a chart in Build a chart** · 23 Dec 2026
+Jobs and GDP, or goods spending and goods prices, on one axis: percent a year. Its title names the series, or says "Percent changes" beyond three, and it has no 2%
+line. Levels, counts, ratios and m/m stay apart. Why: asked for by the owner: one chart per unit, with topics mixed. Replaced charts of their own for changes after
+inflation and changes not adjusted for it.
+
+**Build a chart lists series by monitor, then by topic, with a menu to browse** · 23 Dec 2026
+PCE price names say "prices" and real spending says "Real", in the list, at the line ends and in the CSV. Ready-made charts are grouped by monitor, with a group
+"Across topics". Why: asked for by the owner. Replaced one list without monitors, and line ends such as "Goods" for real spending.
+
+**No chart of the first and latest estimates of jobs** · 23 Dec 2026
+Why: BLS refuses automated downloads of its vintage data files (www.bls.gov/web/empsit/, HTTP 403). It is not worked around.
+
+**Business investment opens without data centers** · 23 Dec 2026
+Their checkbox stays. Why: asked for by the owner; the other four lines could not be read.
+
+**A period shared by all lines is given once** · 23 Dec 2026
+Each line has its own only where they differ. Why: asked for by the owner.
+
+**The home page shows the next six releases** · 23 Dec 2026
+A button opens the rest. Why: asked for by the owner; there are sixteen.
+
+**One credit line on every page** · 23 Dec 2026
+It names the main publishers, has the wording FHFA asks for, and links to Methods for the full list. Why: asked for by the owner. Replaced a line that named only BLS,
+BEA and the plant capacity survey.
+
 **Each group's heading on Compare real activity measures says what its numbers are** · 23 Dec 2026
 After inflation, in current dollars, a count, an index or a rate (`basis` in `config/activity.yaml`). Why: asked for by the owner; prices, orders in dollars and
 numbers of homes joined the table. Replaced "All changes are after inflation" above it.
@@ -20,7 +45,7 @@ current dollars: BLS publishes no producer price for them. Why: asked for by the
 
 **The 30-year mortgage rate is left out** · 23 Dec 2026
 Why: Freddie Mac's content policy allows automatically updated data under "terms and conditions for syndication" that its site does not give, and its terms of use
-forbid publishing data without a written agreement. Unclear terms leave a series out.
+forbid publishing data without a written agreement. Unclear terms leave a series out. Dropped for good, by the owner.
 
 **Business investment opens on y/y** · 23 Dec 2026
 Why: q/q ann. of data centers is so large that the other lines lie flat; its line can also be switched off.

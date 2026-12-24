@@ -155,7 +155,8 @@ test("a link restores the chart: series, rates, line styles and hidden lines", (
 
 test("the default is headline PCE at y/y; ready-made charts name themselves; old Inflation rates links translate", () => {
   assert.equal(view.DEFAULT, "pce*yy");
-  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Cyclical and acyclical core PCE", "Producer and import prices", "Inflation expectations", "Payroll jobs", "Health care and other private jobs", "Goods and private services jobs", "Unemployment rate and U-6", "Wage measures", "Openings, hires and quits", "Real GDP and private domestic demand", "Real consumer spending and disposable income", "Real retail sales and goods spending", "Housing starts and permits", "Industrial production and manufacturing", "Business investment in equipment and intellectual property"]);
+  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Cyclical and acyclical core PCE", "Producer and import prices", "Inflation expectations", "Payroll jobs", "Health care and other private jobs", "Goods and private services jobs", "Unemployment rate and U-6", "Wage measures", "Openings, hires and quits", "Real GDP and private domestic demand", "Real consumer spending and disposable income", "Real retail sales and goods spending", "Housing starts and permits", "Industrial production and manufacturing", "Business investment in equipment and intellectual property", "Wages and services prices", "Unemployment and core inflation", "Jobs and GDP", "Real pay and real spending", "Pay, productivity and unit labor costs", "House prices and rents", "Goods spending and goods prices", "Job openings and wages"]);
+  assert.deepEqual(view.readyGroups().map(([group, charts]) => [group, charts.length]), [["Inflation", 7], ["Labor market", 6], ["Real activity", 6], ["Across topics", 8]]);
   for (const [id, , series] of view.READY) assert.equal(view.readyFor(series.join(".")), id);
   assert.equal(view.readyFor(view.DEFAULT), "", "headline PCE alone is no ready-made chart");
   assert.equal(view.FORMER_DEFAULT, view.READY[0][2].join("."));
@@ -235,7 +236,7 @@ test("the CSV holds the lines and months shown, with their sources", () => {
   const bank = catalog.get("ny_mct");
   const lines = [[e, "yy"], [bank, "val"]].map(([entry, rate]) => ({ entry, rate, points: view.points(entry, files[entry.id], rate, "m"), unitLabel: view.unitLabel(entry, rate, "m") }));
   const t = view.table(lines, "m", { from: "2024-01", to: "2024-12" });
-  assert.deepEqual(t.columns, ["month", "Core PCE, y/y, %", `${bank.name}, %`]);
+  assert.deepEqual(t.columns, ["month", "Core PCE prices, y/y, %", `${bank.name}, %`]);
   const [months, rows] = published("core");
   assert.equal(t.rows[0][1], rows.yy[months.indexOf("2024-01")]);
   assert.deepEqual(t.rows[12], []);
@@ -254,7 +255,7 @@ test("search: names, everyday words and sources, grouped, best first", () => {
   assert.ok(names("airfare").some((n) => /[Aa]ir/.test(n)));
   assert.ok(view.search(list, "san francisco").flatMap((g) => g.entries).every((e) => /San Francisco/.test(e.credit ?? e.origin)));
   assert.deepEqual(view.search(list, "zzzz"), []);
-  const groups = view.search(list, "").map((g) => g.group);
+  const groups = view.search(list, "").map((g) => view.topicOf(g));
   assert.equal(new Set(groups).size, groups.length);
 });
 
@@ -284,4 +285,39 @@ test("surveys keep their own dates, and price indexes never share a chart with p
   assert.ok(got.length > 5 && got.every((p) => p.value !== null && p.month.endsWith("-10")));
   const line = (id) => ({ entry: catalog.get(id), rate: "val", unit: view.unitOf(catalog.get(id), "val"), rateLabel: "" });
   assert.deepEqual(view.charts(["esms_paid_now", "ric_mfg_paid_next", "atl_bie", "sf_ismi", "sofie_1y"].map(line)).map((c) => c.unit).sort(), ["cost", "diffusion", "own", "pct", "points"]);
+});
+
+test("the list goes by monitor, then by topic; every series is found by its name and by its topic", () => {
+  const groups = view.search(list, "");
+  assert.deepEqual([...new Set(groups.map((g) => g.monitor))], ["Inflation", "Labor market", "Real activity"]);
+  assert.equal(groups.findLastIndex((g) => g.monitor === "Inflation") + 1, groups.findIndex((g) => g.monitor === "Labor market")); // each monitor in one piece
+  for (const g of groups) assert.deepEqual(view.search(list, "", view.topicOf(g)).flatMap((x) => x.entries), g.entries);
+  for (const e of list) assert.ok(view.search(list, e.name).flatMap((g) => g.entries).slice(0, 10).includes(e), e.name);
+  assert.equal(new Set(list.map((e) => e.name)).size, list.length);
+  assert.equal(view.search(list, "consumer spending")[0].entries[0].id, "pce_total");
+  assert.equal(view.search(list, "house prices")[0].entries[0].id, "housing_purchase_only_house_price_index");
+  // real spending and PCE prices of the same thing: neither the name nor the label at the line's end can be taken for the other
+  for (const e of list.filter((x) => x.id.startsWith("pce_") && x.monitor === "Real activity")) assert.ok(/^Real/.test(e.name) && /^Real/.test(e.short ?? e.name), e.name);
+  assert.ok(list.filter((e) => e.id.startsWith("pce-") || ["pce", "core", "goods", "services", "core_goods"].includes(e.id)).every((e) => /PCE prices/.test(e.name)));
+});
+
+test("the charts across topics: every line, one chart per unit, titles that fit, the link kept", () => {
+  const show = (id) => {
+    const [, , series] = view.READY.find(([x]) => x === id);
+    const items = view.decode(series.join("."), catalog);
+    assert.deepEqual(items.map((x) => `${x.id}*${x.rate}`), series);
+    assert.equal(view.readyFor(view.encode(items)), id);
+    const lines = items.map((x) => { const e = catalog.get(x.id); return { entry: e, rate: x.rate, slot: x.slot, unit: view.unitOf(e, x.rate), rateLabel: view.rateLabel(e, x.rate, "m"), points: view.points(e, files[x.id], x.rate, "m") }; });
+    assert.ok(lines.every((l) => l.points.filter((p) => p.value !== null).length > 40), id);
+    return view.charts(lines);
+  };
+  const shape = Object.fromEntries(view.READY.filter(([, , , g]) => g === "Across topics").map(([id]) => [id, show(id).map((c) => [c.unit, c.lines.length])]));
+  assert.deepEqual(shape, { "wages-prices": [["pct", 2]], "unemployment-inflation": [["pct", 1], ["level", 1]], "jobs-gdp": [["growth", 2]], "pay-spending": [["growth", 2]], productivity: [["growth", 3]],
+    "house-prices": [["growth", 2]], "goods-prices": [["growth", 2]], "openings-wages": [["pct", 1], ["ratio", 1]] });
+  const [chart] = show("jobs-gdp");
+  assert.equal(view.title(chart), "Payroll jobs, total nonfarm; Real GDP: y/y");
+  assert.match(view.subtitle(chart, { freq: "m" }, { from: "2020-01", to: "2026-11" }), /^Percent a year, monthly and quarterly,/);
+  assert.equal(view.reference(chart.unit, { goal: 2 }, chart.lines), null);
+  const many = view.charts([...chart.lines, ...show("goods-prices")[0].lines]);
+  assert.deepEqual(many.map((c) => view.title(c)), ["Percent changes, 4 series: y/y"]); // never "Inflation rates"
 });

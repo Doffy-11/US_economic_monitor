@@ -7,18 +7,20 @@ import { catalog, files } from "../src/lib/builder-data.js";
 import * as builder from "../src/lib/builder-view.js";
 import { COMPARE } from "../src/lib/compare-settings.js";
 import { shift, whole } from "../src/lib/format.js";
+import { industries } from "../src/lib/jobs-data.js";
 import { measures } from "../src/lib/labor-data.js";
 import { HEADS, cell, figureOf, fileName, headsOf, mainOf, reason } from "../src/lib/labor-format.js";
 import * as view from "../src/lib/labor-view.js";
 import { colorer } from "../src/lib/tones.js";
 
 const { file, history } = measures();
+const { file: jobsFile, history: jobsHistory } = industries();
 const alt = compareView(COMPARE.labor);
 const rows = alt.rows(file);
 const every = new Map(catalog().map((e) => [e.id, e]));
 const entries = new Map(catalog().filter((e) => rows.some((r) => r.id === e.id)).map((e) => [e.id, e])); // the industries: jobs.test.js
 const PERCENT = { mm: "d1", "3m": "d3", "6m": "d6", yy: "d12" };
-const COLUMNS = { jobs: { val: "d1", a3: "d3", a12: "d12", lvl: "lv" }, change: { val: "d1" }, index: PERCENT, wage: PERCENT };
+const COLUMNS = { jobs: { val: "d1", a3: "d3", a12: "d12", yy: "yy", lvl: "lv" }, change: { val: "d1" }, index: PERCENT, wage: PERCENT };
 const RATE = { val: "lv", c1: "d1", c3: "d3", c12: "d12" };
 
 test("Build a chart draws every labor series exactly as the pipeline has it", () => {
@@ -29,7 +31,8 @@ test("Build a chart draws every labor series exactly as the pipeline has it", ()
     for (const { key, why } of builder.options(e, "m")) {
       assert.equal(why, null);
       const got = new Map(builder.points(e, files()[r.id], key, "m").map((p) => [p.month, p.value]));
-      history.rows[r.id][(COLUMNS[r.unit] ?? RATE)[key]].forEach((v, i) => {
+      const from = key === "yy" && r.unit === "jobs" ? jobsHistory.rows[jobsFile.rows.find((x) => x.alias === r.id).id] : history.rows[r.id]; // it comes with the industries
+      from[(COLUMNS[r.unit] ?? RATE)[key]].forEach((v, i) => {
         assert.equal(got.get(history.months[i]) ?? null, v, `${r.id} ${key} ${history.months[i]}`);
         if (v !== null) compared++;
       });
@@ -39,7 +42,7 @@ test("Build a chart draws every labor series exactly as the pipeline has it", ()
     const unit = builder.unitOf(e, key);
     assert.equal(unit === "pct", ["wage", "growth"].includes(r.unit), r.id);
     if (unit === "pct") assert.equal(builder.reference("pct", { goal: 2 }, [{ entry: e, rate: key }]), null);
-    assert.equal(Object.keys(e.labels).length, Object.keys(history.rows[r.id]).length, `${r.id}: only the rates it has`);
+    assert.equal(Object.keys(e.labels).length, Object.keys(history.rows[r.id]).length + (jobsFile.rows.some((x) => x.alias === r.id) ? 1 : 0), `${r.id}: only the rates it has`);
   }
   assert.ok(compared > 30000, String(compared));
 });

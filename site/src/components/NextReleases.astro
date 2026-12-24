@@ -5,7 +5,7 @@ import { measures } from "../lib/labor-data.js";
 import { readJson } from "../lib/data.js";
 import { day, list, month } from "../lib/format.js";
 
-const { monitors } = Astro.props;
+const { monitors, first = Infinity } = Astro.props; // `first`: how many to show before the button that opens the rest
 // one BEA release holds PCE inflation, spending and income: beside another monitor it is listed once
 const both = monitors.includes("inflation") && monitors.includes("activity");
 const all = { inflation: [readJson("release.json").next, [["cpi", "CPI"], ["pce", both ? "Personal income and spending (PCE)" : "PCE"]]], labor: [measures().release.next, [["jobs", "Jobs report"], ["jolts", "Job openings (JOLTS)"], ["productivity", "Productivity and labor costs"], ["eci", "Employment cost index"], ["weekly", "Usual weekly earnings"], ["real_earnings", "Real earnings"]]],
@@ -18,8 +18,9 @@ const period = (r) => (r.quarterly ? `Q${Number(r.next.reference.slice(5)) / 3} 
 ---
 <div class="table-panel">
   <h3 class="panel-title">Next releases</h3>
-  <dl class="next-list">
-    {rows.map((r) => <><dt>{r.name}{r.next ? `, ${period(r)}` : ""}</dt><dd>{r.next ? day(r.next.date) : "not yet scheduled"}</dd></>)}
-  </dl>
+  {[rows.slice(0, first), rows.slice(first)].filter((part) => part.length).map((part, i) => {
+    const items = <dl class="next-list">{part.map((r) => <><dt>{r.name}{r.next ? `, ${period(r)}` : ""}</dt><dd>{r.next ? day(r.next.date) : "not yet scheduled"}</dd></>)}</dl>;
+    return i ? <details><summary>{part.length} more releases</summary>{items}</details> : items;
+  })}
   <p class="subtitle">From the {list(from)} release schedules.</p>
 </div>

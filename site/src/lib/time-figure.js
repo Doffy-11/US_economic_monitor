@@ -18,7 +18,7 @@ const node = (tag, props = {}, ...kids) => {
  *  - names: one per value (as in the readout and the CSV); short: the names at the line ends
  *  - rows: [{month, values, line}] in the period shown, oldest first; line: the name of the total
  *  - own: series with values at their own dates (`published`, one per line: "quarterly" or null).
- *    Months with no value at all are left out, and the readout at rest gives each its own latest
+ *    Months with no value at all are left out, and the readout at rest gives each its own latest when they differ
  *    `breaks`: quarterly lines stop at a quarter without a value; rhythm: the words for the dates;
  *    nameOf(month, i): a month's name, for series i or for them all
  *  - reference: a level to mark (2, for the 2% goal); csv: null when the view is not offered as a file
@@ -82,11 +82,13 @@ export function show(id, spec) {
   const readout = root.querySelector(".chart-readout");
   // months at the end with no value yet (series end in different months) are not the latest
   const latest = drawn.rows.findLast((r) => r.values.some((v) => v !== null && v !== undefined));
-  const eachLatest = () => names.map((n, i) => { const r = rows.findLast((x) => has(x.values[i])); return r ? `${n} ${val(r.values[i], i)} (${named(r.month, i)}${state(r.values[i], i, r.month)})` : null; }).filter(Boolean).join("; ");
-  const rest = spec.own ? `Latest: ${eachLatest()}` : say(latest);
+  // one period for all the lines is given once; each line's own only where they differ
+  const ends = names.map((n, i) => ({ n, i, r: rows.findLast((x) => has(x.values[i])) })).filter((e) => e.r);
+  const apart = spec.own && new Set(ends.map((e) => named(e.r.month, e.i))).size > 1;
+  const rest = apart ? `Latest: ${ends.map(({ n, i, r }) => `${n} ${val(r.values[i], i)} (${named(r.month, i)}${state(r.values[i], i, r.month)})`).join("; ")}` : say(latest);
   fig.crosshair(drawn.figure, drawn.rows, say, readout, (r) => r.month, rest);
   const cell = (v) => (v === null || v === undefined ? "–" : spec.cell ? spec.cell(v) : spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits));
-  fig.describe(plot, drawn.figure, `${spec.kind === "stack" ? "Stacked bar" : "Line"} chart: ${spec.title}, ${rhythm}, from ${spec.quarterly ? named(first) : month(first)} to ${spec.quarterly ? named(last) : month(last)}. ${spec.own ? rest : `Latest, ${say(latest)}`}.`,
+  fig.describe(plot, drawn.figure, `${spec.kind === "stack" ? "Stacked bar" : "Line"} chart: ${spec.title}, ${rhythm}, from ${spec.quarterly ? named(first) : month(first)} to ${spec.quarterly ? named(last) : month(last)}. ${apart ? rest : `Latest, ${rest}`}.`,
     [spec.quarterly ? "Quarter" : "Month", ...(spec.line ? [`${spec.line}, ${spec.lineUnit ?? "%"}`] : []), ...names, ...(spec.extra ? [spec.extra.name] : [])],
     rows.map((r) => [named(r.month), ...(spec.line ? [r.line === null ? "–" : spec.lineCell ? spec.lineCell(r.line) : spec.cell ? spec.cell(r.line) : rate(r.line, spec.digits)] : []), ...names.map((_, i) => `${cell(r.values[i])}${state(r.values[i], i, r.month)}`), ...(spec.extra ? [cell(spec.extra.of(r))] : [])]));
   // in the file, a column names the series whose value is not final, when one is shown

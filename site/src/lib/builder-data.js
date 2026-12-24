@@ -30,21 +30,21 @@ const UNITS = { "%": "pct", pp: "pp", index: "points" };
 const TAG = { pce: "PCE", cpi: "CPI", ppi: "PPI" };
 
 // next to core, the total is called headline
-const HEADLINE = { pce: "Headline PCE", cpi: "Headline CPI" };
-/** A name that says which index it belongs to: "Energy (CPI)". */
-const named = (name, section) => (!TAG[section] || name.includes(TAG[section]) || /Fed\)$/.test(name) ? name : `${name} (${TAG[section]})`);
+const HEADLINE = { pce: "Headline PCE prices", core: "Core PCE prices", cpi: "Headline CPI" };
+/** A name that says which index it belongs to: "Energy (CPI)"; PCE names say "prices", as real consumer spending is here too. */
+const named = (name, section) => (!TAG[section] || name.includes(TAG[section]) || /Fed\)$/.test(name) ? name : `${name} (${section === "pce" ? "PCE prices" : TAG[section]})`);
 
 /* Labor market and Real activity: each series by its unit, in the few ways it has (docs/METHODS.md) */
 const LABOR_UNITS = { real: "real", nowcast: "real", jobs: "jobs", change: "jobs", percent: "level", growth: "pct", ratio: "ratio", pp: "rule", index: "hours", wage: "pct" };
-function addMonitor(catalog, files, prefix, { file, history }, units) {
+function addMonitor(catalog, files, monitor, { file, history }, units, more = {}) {
   for (const g of file.groups) for (const r of g.rows) {
     const quarterly = r.frequency === "quarterly";
     const from = origin(r, file.publishers);
     const own = from.text.startsWith("Our calculation") || undefined;
     // the page's name for a way to be shown, and the column of the history that holds it
-    const row = history.rows[r.id];
+    const row = { ...history.rows[r.id], ...more[r.id] };
     const points = r.unit === "ratio" ? "" : ", points";
-    const all = r.unit === "jobs" ? { val: ["Added in the month", "d1"], a3: ["Average per month, 3 months", "d3"], a12: ["Average per month, 12 months", "d12"], lvl: ["Level", "lv"] }
+    const all = r.unit === "jobs" ? { val: ["Added in the month", "d1"], a3: ["Average per month, 3 months", "d3"], a12: ["Average per month, 12 months", "d12"], yy: ["y/y", "yy"], lvl: ["Level", "lv"] }
       : r.unit === "change" ? { val: ["Added in the month", "d1"] }
         : r.unit === "homes" ? { val: ["Level", "lv"], yy: ["y/y", "d12"], mm: ["m/m", "d1"] }
         : ["index", "wage", "real", "nominal", "pace"].includes(r.unit) ? { yy: ["y/y", "d12"], "6m": ["6m ann.", "d6"], "3m": [quarterly ? "q/q ann." : "3m ann.", "d3"], mm: ["m/m", "d1"] }
@@ -56,7 +56,7 @@ function addMonitor(catalog, files, prefix, { file, history }, units) {
     const data = { from: history.months[a], ...Object.fromEntries(Object.entries(ways).map(([key, [, k]]) => [key, row[k].slice(a, b + 1)])) };
     if (r.download !== false) files[r.id] = data; // the page carries the values of a series that is in no file
     catalog.push({
-      id: r.id, name: r.long, line: r.short ?? undefined, group: `${prefix}: ${g.label}`, explain: r.explain, family: r.family, unit: typeof units === "function" ? units(r, g) : units[r.unit], own, ...(r.download === false ? { download: false, data } : {}),
+      id: r.id, name: r.long, line: r.short ?? undefined, monitor, group: g.label, words: r.id.startsWith("pce_") ? "real PCE personal consumption expenditures" : undefined, explain: r.explain, family: r.family, unit: typeof units === "function" ? units(r, g) : units[r.unit], own, ...(r.download === false ? { download: false, data } : {}),
       digits: ["percent", "growth", "nowcast"].includes(r.unit) ? 1 : r.unit === "homes" ? 0 : ["wage", "real", "nominal", "pace"].includes(r.unit) ? undefined : 2, labels: Object.fromEntries(Object.entries(ways).map(([key, [label]]) => [key, label])),
       rates: { ...Object.fromEntries([...MONTHLY, "qq", "idx", "val"].map((k) => [k, "not used for this series"])), ...Object.fromEntries(Object.keys(ways).map((k) => [k, null])) },
       gaps: Object.keys(r.gaps ?? {}).length ? r.gaps : undefined, published: quarterly ? "quarterly" : undefined, first: history.months[a], last: history.months[b],
@@ -78,12 +78,12 @@ function addIndustries(catalog, files) {
     const [a, b] = [months.findIndex((_, i) => columns.some(([, , c]) => c[i] !== null)), months.length];
     files[entry.id] = { from: months[a], ...Object.fromEntries(columns.map(([key, , c]) => [key, c.slice(a, b)])) };
     const from = origin({ source: entry.source, gaps: {} }, publishers);
-    catalog.push({ family: "jobs", ...entry, own: from.text.startsWith("Our calculation") || undefined, labels: Object.fromEntries(columns.map(([key, label]) => [key, label])),
+    catalog.push({ family: "jobs", monitor: "Labor market", ...entry, own: from.text.startsWith("Our calculation") || undefined, labels: Object.fromEntries(columns.map(([key, label]) => [key, label])),
       rates: { ...Object.fromEntries([...MONTHLY, "qq", "idx", "val"].map((k) => [k, "not used for this series"])), ...Object.fromEntries(columns.map(([key]) => [key, null])) },
       first: months[a], last: months[b - 1], origin: from.text, anchor: from.anchor });
   };
-  const jobs = (id) => [["val", "Added in the month", "d1"], ["a3", "Average per month, 3 months", "d3"], ["a12", "Average per month, 12 months", "d12"], ["lvl", "Level", "lv"]].map(([key, label, k]) => [key, label, history.rows[id][k]]);
-  const group = "Labor market: Jobs by industry";
+  const jobs = (id) => [["val", "Added in the month", "d1"], ["a3", "Average per month, 3 months", "d3"], ["a12", "Average per month, 12 months", "d12"], ["yy", "y/y", "yy"], ["lvl", "Level", "lv"]].map(([key, label, k]) => [key, label, history.rows[id][k]]);
+  const group = "Jobs by industry";
   for (const r of file.rows.filter((x) => !x.alias)) {
     const top = [];
     for (let p = byId.get(r.parent); p?.parent; p = byId.get(p.parent)) top.unshift(p.name);
@@ -92,7 +92,7 @@ function addIndustries(catalog, files) {
   }
   for (const d of file.derived) add({ id: chartId(d), name: d.name, group, explain: d.explain, unit: "jobs", digits: d.digits,
     source: `Our calculation from BLS series ${[d.of, ...d.less].map((c) => byId.get(c).series).join(", ")}` }, jobs(d.id));
-  const breadth = "Labor market: Breadth of hiring";
+  const breadth = "Breadth of hiring";
   for (const d of file.diffusion) add({ id: d.id, name: d.name, group: breadth, explain: `Above 50, more industries add jobs than cut them${d.adjusted ? "" : "; not seasonally adjusted"}`, unit: "hiring", digits: 1, source: `BLS series ${d.series}` }, [["val", "As published", history.diffusion[d.id]]]);
 }
 
@@ -133,7 +133,7 @@ function build() {
     if (more) Object.assign(file, { level_from: more.from, level: more.level, q_from: more.q_from, q_level: more.q_level, qq: more.qq, q_yy: more.yy });
     // a series that is in no file: the page carries its values
     if (entry.download !== false) files[entry.id] = file;
-    catalog.push({ ...entry, first: months[a], last: months[b], rates, ...(entry.download === false ? { data: file } : {}) });
+    catalog.push({ monitor: "Inflation", ...entry, first: months[a], last: months[b], rates, ...(entry.download === false ? { data: file } : {}) });
   };
 
   const only = (g) => measures.groups.filter((x) => x.section === g.section).length === 1;
@@ -176,7 +176,9 @@ function build() {
       origin: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources",
     }, cpiHistory.rows[r.id], cpiHistory.months, "rate");
   }
-  addMonitor(catalog, files, "Labor market", laborMeasures(), LABOR_UNITS);
+  // the y/y of payroll jobs comes with the industries
+  const { file: jobs, history: jobsHistory } = industries();
+  addMonitor(catalog, files, "Labor market", laborMeasures(), LABOR_UNITS, Object.fromEntries(jobs.rows.filter((r) => r.alias).map((r) => [r.alias, { yy: jobsHistory.rows[r.id].yy }])));
   addIndustries(catalog, files);
   const { file, history } = activityMeasures();
   addMonitor(catalog, files, "Real activity", { file, history: compareView(COMPARE.activity).ready(file, history) }, activityUnit);

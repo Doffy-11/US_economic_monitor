@@ -231,6 +231,8 @@ function block(chart, shown, at) {
   const s = { freq: state.freq, base: at };
   const holder = el("div", { class: "plot", id });
   const readout = el("p", { class: "chart-readout", "aria-live": "polite" });
+  const quarters = state.freq !== "q" && chart.lines.every((l) => view.byQuarter(l.entry)); // then a period is a quarter
+  const periodName = (m) => (state.freq === "q" || quarters ? quarterName(view.quarterOf(m)) : month(m));
   const node = el("section", { class: "builder-chart", "aria-label": view.title(chart) },
     el("h3", { text: view.title(chart) }), el("p", { class: "subtitle", text: view.subtitle(chart, s, shown) }), readout, holder);
   return { node, holder, readout, finish(width) {
@@ -240,20 +242,21 @@ function block(chart, shown, at) {
     holder.replaceChildren(figure);
     const named = (l) => `${l.entry.name}${!view.told(l) || l.rate === "idx" ? "" : `${l.entry.labels ? "," : ""} ${l.rateLabel}`}`;
     const state = (l, m) => { const s = view.statusAt(l.entry, m); return s && `, ${s}`; };
-    const say = (r) => `${periodName(r.month)}: ${lines.map((l, i) => (r.values[i] === undefined ? null : `${named(l)} ${view.text(r.values[i], l.entry, l.rate)}${r.values[i] === null ? "" : state(l, r.month)}`)).filter(Boolean).join("; ")}`;
-    const when = (l, m) => (l.entry.labels && l.entry.published === "quarterly" ? view.gapName([l])(m, true) : periodName(m)); // a quarter by its name
+    const when = (l, m) => (view.byQuarter(l.entry) ? quarterName(view.quarterOf(m)) : periodName(m)); // a quarter by its name
+    const of = (l, m) => (when(l, m) === periodName(m) ? "" : ` (${when(l, m)})`); // beside months
+    const say = (r) => `${periodName(r.month)}: ${lines.map((l, i) => (r.values[i] === undefined ? null : `${named(l)} ${view.text(r.values[i], l.entry, l.rate)}${r.values[i] === null ? "" : `${of(l, r.month)}${state(l, r.month)}`}`)).filter(Boolean).join("; ")}`;
     // at rest, each series at its own latest month: indexes are released on different days
     const ends = lines.map((l) => ({ l, p: l.shown.findLast((p) => p.value !== null) }));
-    const same = new Set(ends.map((e) => e.p.month)).size === 1;
-    const rest = `${same ? `${periodName(ends[0].p.month)}: ` : ""}${ends.map(({ l, p }) => `${named(l)} ${view.text(p.value, l.entry, l.rate)}${same ? state(l, p.month) : ` (${when(l, p.month)}${state(l, p.month)})`}`).join("; ")}`;
+    const same = new Set(ends.map((e) => when(e.l, e.p.month))).size === 1;
+    const rest = `${same ? `${when(ends[0].l, ends[0].p.month)}: ` : ""}${ends.map(({ l, p }) => `${named(l)} ${view.text(p.value, l.entry, l.rate)}${same ? state(l, p.month) : ` (${when(l, p.month)}${state(l, p.month)})`}`).join("; ")}`;
     if (many()) {
       for (const { l, p } of ends) values.set(l.slot, { text: view.text(p.value, l.entry, l.rate), month: `${when(l, p.month)}${state(l, p.month)}` });
       // the list above the charts shows the values, so the line here names only the month
-      const point = (r) => showValues(r && new Map(lines.map((l, i) => [l.slot, { text: r.values[i] === undefined || r.values[i] === null ? "–" : view.text(r.values[i], l.entry, l.rate), month: `${periodName(r.month)}${(r.values[i] ?? null) === null ? "" : state(l, r.month)}` }])));
+      const point = (r) => showValues(r && new Map(lines.map((l, i) => [l.slot, { text: r.values[i] === undefined || r.values[i] === null ? "–" : view.text(r.values[i], l.entry, l.rate), month: `${when(l, r.month)}${(r.values[i] ?? null) === null ? "" : state(l, r.month)}` }])));
       fig.crosshair(figure, rows, (r) => `${periodName(r.month)}: values in the list above.`, readout, undefined, "Latest values are in the list above.", point);
     } else fig.crosshair(figure, rows, say, readout, undefined, rest);
     fig.describe(holder, figure, `Line chart: ${view.title(chart)}. ${view.subtitle(chart, s, shown)} Latest, ${rest}.`,
-      [state.freq === "q" ? "Quarter" : "Month", ...lines.map((l) => `${l.entry.name}, ${l.unitLabel}`)],
+      [state.freq === "q" || quarters ? "Quarter" : "Month", ...lines.map((l) => `${l.entry.name}, ${l.unitLabel}`)],
       rows.map((r) => [periodName(r.month), ...r.values.map((v, i) => (v === undefined ? "" : `${view.number(v, lines[i].entry, lines[i].rate)}${v === null ? "" : state(lines[i], r.month)}`))]));
     const table = byId(`${id}-numbers`);
     table.open = open.has(chart.key);
@@ -350,14 +353,15 @@ function draw() {
 
 const input = byId("builder-search");
 const list = byId("builder-list");
+const topic = byId("builder-topic");
 let options = [];
 let active = -1;
 function openList() {
   const full = state.items.length >= data.most;
-  const groups = view.search(data.catalog, input.value);
+  const groups = view.search(data.catalog, input.value, topic.value);
   options = [];
   const parts = groups.map((g, n) => {
-    const box = el("div", { role: "group", "aria-labelledby": `builder-group-${n}` }, el("div", { class: "finder-group", id: `builder-group-${n}`, role: "presentation", text: g.group }));
+    const box = el("div", { role: "group", "aria-labelledby": `builder-group-${n}` }, el("div", { class: "finder-group", id: `builder-group-${n}`, role: "presentation", text: view.topicOf(g) }));
     for (const e of g.entries) {
       const has = state.items.some((x) => x.id === e.id);
       const option = el("div", { role: "option", id: `builder-option-${options.length}`, class: "finder-option", "aria-selected": "false" },
@@ -402,7 +406,15 @@ function choose(entry) {
   draw();
   input.focus();
 }
-input.addEventListener("input", openList);
+input.addEventListener("input", () => {
+  topic.value = ""; // a search looks everywhere
+  openList();
+});
+topic.addEventListener("change", () => {
+  input.value = "";
+  input.focus();
+  openList();
+});
 input.addEventListener("click", () => (list.hidden ? openList() : null));
 input.addEventListener("keydown", (e) => {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
