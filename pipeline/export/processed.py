@@ -526,6 +526,8 @@ def export(
                 for f in ("cpi", "pce", "import")
             },
             "author": page["author"],
+            "author_url": page["author_url"],
+            "copyright_year": page["copyright_year"],
             "repository": page["repository"],
             "disclaimer": page["disclaimer"],
             "domain": page["domain"],

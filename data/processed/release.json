@@ -115,8 +115,10 @@
     }
   },
   "author": "Zo Andriantomanga",
+  "author_url": "https://www.zoandriantomanga.com",
+  "copyright_year": 2026,
   "repository": "https://github.com/Doffy-11/US_economic_monitor",
-  "disclaimer": "Views are my own and do not represent the Bank of Canada.",
+  "disclaimer": "This is a free, noncommercial site. Views are my own and do not represent the Bank of Canada.",
   "domain": null,
   "attribution": {
     "bls": "Source: U.S. Bureau of Labor Statistics",

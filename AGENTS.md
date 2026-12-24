@@ -57,7 +57,6 @@ docs/
   DESIGN.md              # design system: type, colours, layout, shared parts
   PLAYBOOK.md            # what worked, what did not, what to reuse for a new page
   DECISIONS.md           # each choice: what, why, what it replaced
-  permission-requests.md # drafts, not sent
 .github/workflows/
   update.yml             # automatic: BLS and BEA on release mornings, every source on weekday evenings; or by hand
   checks.yml             # on every pull request and push to main: `make check`, all tests and the site build

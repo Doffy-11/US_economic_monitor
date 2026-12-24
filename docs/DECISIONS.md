@@ -6,6 +6,9 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**The footer names the author** · 24 Dec 2026
+With a link, the year and "a free, noncommercial site", from `config/page.yaml`. Why: asked for by the owner. Replaced the disclaimer alone.
+
 **Source dates above the footer** · 24 Dec 2026
 A box with the latest data, release and next date of each source of the page. Why: asked for by the owner. Replaced "Data retrieved ..." in the menus and the footer.
 
@@ -282,7 +285,7 @@ says costs are not inflation. In Build a chart they stay apart.
 
 **The Philadelphia Fed survey is shown without a download** · 22 Dec 2026
 The owner's decision: its terms allow informational, educational and research use, and this site is
-free, educational and noncommercial. A permission request is drafted, not sent. Its values are in
+free, educational and noncommercial. Its values are in
 `data/processed/display_only.json`, because the site is built from the public repository.
 
 **University of Michigan and Richmond Fed surveys are used** · 22 Dec 2026
@@ -494,8 +497,6 @@ Replaced a rule that kept all Fed series off the page.
 - FRED: its terms forbid storing its data, and the pipeline archives every download.
 - ISM, University of Michigan, Manheim, S&P/Case-Shiller, Zillow, Apartment List, Kalshi,
   Bloomberg: licensed; they need written permission.
-- Cleveland Fed expectations, Michigan expectations, Zillow rents: requests drafted, not sent
-  (`docs/permission-requests.md`).
 - Philadelphia Fed forecasts and the St. Louis Fed's Price Pressures Measure: the terms give no
   clear right to reproduce them. The second is distributed through FRED.
 - EIA oil prices: EIA credits them to Thomson Reuters, so the right to show them is unconfirmed.
