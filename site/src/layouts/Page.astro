@@ -11,11 +11,11 @@ import { MONITORS, SITE, TOPICS, groups, nameOf, shared } from "../lib/topics.js
 
 const { topic } = Astro.props;
 const here = TOPICS.find((t) => t.id === topic);
-const { description = here?.monitor === "labor" ? "US jobs, unemployment, participation, openings and hiring, from BLS data and other publishers." : "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
+const { description = here?.monitor === "activity" ? "US real GDP, its components and nowcasts, consumer spending, retail sales, income and saving, from the BEA, the Census Bureau and two Federal Reserve Banks." : here?.monitor === "labor" ? "US jobs, unemployment, participation, openings and hiring, from BLS data and other publishers." : "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
 const { title = here ? nameOf(topic) : null } = Astro.props;
 const release = readJson("release.json");
-// a labor market page gives the date of its own data, the shared pages the latest of all
-const inputs = { inflation: readJson("rates.json").inputs, labor: readJson("labor/release.json").inputs };
+// a page of another monitor gives the date of its own data, the shared pages the latest of all
+const inputs = { inflation: readJson("rates.json").inputs, labor: readJson("labor/release.json").inputs, activity: readJson("activity/release.json").inputs };
 const retrieved = `Data retrieved ${day((inputs[here?.monitor] ?? Object.values(inputs).flat()).map((i) => i.retrieved).sort().at(-1))}.`;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const pages = here?.monitor ? groups(here.monitor) : [];

@@ -1,4 +1,4 @@
-// The main chart of a Labor market page: its switch, its dates and its downloads. What each choice
+// The main chart of a Labor market or Real activity page: its switch, its dates and its downloads. What each choice
 // shows is in labor-view.js. The page carries the series it opens on; the others load when chosen.
 import * as fig from "./figure.js";
 import { number, text } from "./builder-view.js";
@@ -28,7 +28,8 @@ const load = (id) => {
 /* A view with more lines than fit: five places, each with its color; a line keeps its place */
 const PLACES = view.MOST_LINES;
 const picker = byId("labor-lines");
-let picked = url.get(view.PICK, (v) => /^[a-z0-9_.]+$/.test(v ?? ""), "").split(".");
+const PICK = view.PAGES[data.page].pick;
+let picked = !PICK ? [] : url.get(PICK, (v) => /^[a-z0-9_.]+$/.test(v ?? ""), "").split(".");
 function now() {
   const c = view.chart(data.page, state);
   if (!c.choose) return c;
@@ -41,7 +42,7 @@ function now() {
 function choices(c) {
   if (!picker) return;
   picker.hidden = !c.choose;
-  url.set(view.PICK, c.choose && picked.join(".") !== c.all.slice(0, PLACES).map(([id]) => id).join(".") ? picked.join(".") : "", "");
+  url.set(PICK, c.choose && picked.join(".") !== c.all.slice(0, PLACES).map(([id]) => id).join(".") ? picked.join(".") : "", "");
   if (!c.choose) return;
   const full = picked.every(Boolean);
   const focus = document.activeElement?.value;
@@ -58,12 +59,14 @@ function choices(c) {
   }));
   if (focus) picker.querySelector(`input[value="${focus}"]`)?.focus();
 }
+/** Real activity names quarters where every line is quarterly. */
+const byQuarter = () => data.monitor === "activity" && now().lines.every(([id]) => data.series[id].published);
 const bounds = () => {
   const c = now();
   const on = view.seriesOf(c).map(([id]) => data.series[id]);
   const [first, last] = [on.map((s) => s.first).sort(), on.map((s) => s.last).sort()];
   // one series against another: the months that have both
-  return c.kind === "scatter" ? { first: first.at(-1), last: last[0] } : { first: first[0], last: last.at(-1) };
+  return c.kind === "scatter" ? { first: first.at(-1), last: last[0] } : { first: first[0], last: last.at(-1), quarterly: byQuarter() };
 };
 
 let turn = 0;
@@ -76,7 +79,8 @@ function draw(span) {
     url.set(s.name, on ? state[k] : s.fallback, s.fallback);
   }
   choices(c);
-  sync([`${month(span.from)} to ${month(span.to)}`]);
+  const name = byQuarter() ? quarterLabel : month;
+  sync([`${name(span.from)} to ${name(span.to)}`]);
   const all = view.seriesOf(c);
   byId("labor-builder").href = `${data.base}chart-builder/?chart-series=${all.map(([id, k]) => `${id}*${k}`).join(".")}&chart-range=${span.id}`;
   const root = byId("labor-chart");
@@ -98,19 +102,19 @@ function draw(span) {
   };
   const { first, last } = bounds();
   const months = [];
-  for (let m = first; m <= last; m = shift(m, 1)) if (within(span)(m)) months.push(m);
+  for (let m = first; m <= last; m = shift(m, byQuarter() ? 3 : 1)) if (within(span)(m)) months.push(m);
   const entry = (i) => data.series[c.lines[i][0]];
   let [write, cell] = [(v, i = 0) => text(v, entry(i), c.lines[i][1]), (v) => number(v, entry(0), c.lines[0][1])];
   if (c.decimals !== undefined) [write, cell] = [(v) => `${count(v, c.decimals, true)} thousand`, (v) => count(v, c.decimals, true)];
   const goal = c.reference && data.reference;
-  byId("labor-note").textContent = `${c.note}${goal ? ` The gray line is ${number(goal.value, entry(0), "val")}%, the median of the Federal Reserve’s projections of the rate in the longer run (${month(goal.month)}).` : ""}`;
+  byId("labor-note").textContent = `${c.note}${goal ? ` The gray line is ${number(goal.value, entry(0), "val")}%, the median of the Federal Reserve’s projections of ${c.reference} in the longer run (${month(goal.month)}).` : ""}`;
   const source = [...new Set(all.map(([id]) => data.series[id].source))].join("; ") + (goal ? `. ${goal.credit}` : "");
   const csv = { name: `${c.id}-${span.from}-to-${span.to}`, unit: c.kind === "bars" ? "thousands" : c.at ? "index" : { ratio: "ratio", rule: "pp" }[c.scale] ?? "%", source };
   if (c.kind === "scatter") return scatter(c, months.map((m) => ({ month: m, x: at(c.lines[0], m), y: at(c.lines[1], m) })), csv);
   show("labor-chart", {
     kind: c.kind === "bars" ? "stack" : "lines", title: c.title, unit: c.unit, names: c.lines.map(([, , n]) => n), line: c.line?.[2] ?? null, lineUnit: csv.unit,
     scale: c.scale, write, cell, tick: c.kind === "bars" ? (v) => whole(v) : undefined, gaps: Object.assign({}, ...c.lines.map((l, i) => entry(i).gaps ?? {})),
-    reference: goal ? { value: goal.value, label: `FOMC longer run: ${number(goal.value, entry(0), "val")}%`, free: true } : c.at ?? null,
+    reference: goal ? { value: goal.value, label: `FOMC longer run${goal.dated ? `, ${month(goal.month)}` : ""}: ${number(goal.value, entry(0), "val")}%`, free: true } : c.at ?? null,
     gapsOf: c.lines.map((_, i) => entry(i).gaps), ...quarters(c, entry), looks: c.looks,
     rows: months.map((m) => ({ month: m, values: c.lines.map((l) => at(l, m)), line: c.line ? at(c.line, m) : null })), csv,
   });
@@ -121,7 +125,7 @@ function quarters(c, entry) {
   const published = c.lines.map((_, i) => entry(i).published ?? null);
   if (!published.some(Boolean)) return {};
   const every = published.every(Boolean);
-  return { own: true, breaks: true, published, rhythm: every ? "quarterly" : "monthly and quarterly",
+  return { own: true, breaks: true, published, quarterly: byQuarter(), rhythm: every ? "quarterly" : "monthly and quarterly",
     nameOf: (m, i) => (every || (i !== undefined && published[i]) ? quarterLabel(m) : month(m)) };
 }
 

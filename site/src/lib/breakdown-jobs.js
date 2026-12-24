@@ -13,12 +13,12 @@ export const COLORS = COMPARE.labor.colors; // by its own history, as on the Com
 export const JOBS = { label: "total nonfarm", root: "00000000", core: "00000000", starts: ["00000000", "05000000", "06000000", "08000000", "90000000"],
   open: ["00000000", "05000000", "06000000", "08000000"], agency: "BLS", all: "Total nonfarm" };
 
-/** The table's columns: [key, heading, full meaning, left out on phones]. The last one is the bar. */
+/** The table's columns: [key, heading, full meaning, left out on phones]. Shares and contributions are in the panel
+ * and the files, so that the table fits beside the open panel. */
 export const COLUMNS = [
-  ["lv", "Jobs", "Payroll jobs, thousands", true], ["share", "Share, %", "Share of total nonfarm jobs, percent", true],
+  ["lv", "Jobs", "Payroll jobs, thousands", true],
   ["d1", "1m change", "Change from the month before, thousands", false], ["d3", "3m avg", "Average change per month over 3 months, thousands", true],
-  ["d12", "12m avg", "Average change per month over 12 months, thousands", true], ["yy", "y/y, %", "Change from a year earlier, percent", true],
-  ["cy", "Contribution to y/y, pp", "Contribution to the y/y of total nonfarm jobs, percentage points", false],
+  ["d12", "12m avg", "Average change per month over 12 months, thousands", true], ["yy", "y/y, %", "Change from a year earlier, percent", false],
 ];
 const NAMES = { lv: "Jobs", share: "Share of all jobs", d1: "1m change", d3: "3m avg", d12: "12m avg", yy: "y/y", cy: "Contribution to y/y" };
 export const RATES = { d1: "1m change", d3: "3m avg", d12: "12m avg", yy: "y/y" }; // By month

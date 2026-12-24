@@ -4,7 +4,7 @@
 // published PCE, or PCE excluding food, energy or both when those are left out, then take the
 // other ticked categories out by spending share at the start of each window. Tests check it
 // gives the pipeline's numbers (AGENTS.md rule 9).
-import { shift, shortMonth } from "./format.js";
+import { quarter, shift, shortMonth } from "./format.js";
 import { statusOf } from "./status.js";
 
 /* ---- Make your own (Inflation only) ---- */
@@ -184,7 +184,7 @@ export function layout(data, list, open, searching = false, tree = null) {
 }
 
 /** Quarterly rows: their month is the quarter's last month, written "Q3 2026". */
-export const quarterLabel = (key) => `Q${Math.ceil(Number(key.slice(5, 7)) / 3)} ${key.slice(0, 4)}`;
+export const quarterLabel = quarter;
 
 /** Where a measure's numbers come from, for its panel: published by an agency or a Bank, or our
  * calculation; with the Methods section that explains it. {text, anchor} */
@@ -194,7 +194,7 @@ export function origin(row, publishers = {}) {
     if (/(breakeven|forward rate) is our calculation/i.test(src)) return { text: "Our calculation, from U.S. Department of the Treasury yields", anchor: "series-from-other-publishers" };
     return { text: `Published by the ${publishers[row.publisher] ?? src.split(";")[0]}`.replace("the the ", "the ").replace("the Indeed", "Indeed"), anchor: "series-from-other-publishers" };
   }
-  if (/^Our calculation/i.test(src)) return { text: "Our calculation", anchor: row.gaps ? "labor-market" : "our-calculations-page-by-page" };
+  if (/^Our calculation/i.test(src)) return { text: "Our calculation", anchor: row.unit === "real" ? "real-activity" : row.gaps ? "labor-market" : "our-calculations-page-by-page" };
   if (/^BEA|Bureau of Economic Analysis/.test(src)) return { text: "Published by the U.S. Bureau of Economic Analysis", anchor: "data-sources" };
   if (/^BLS|Bureau of Labor Statistics/.test(src)) return { text: "Published by the U.S. Bureau of Labor Statistics", anchor: "data-sources" };
   return { text: "Our calculation", anchor: "our-calculations-page-by-page" };
@@ -204,7 +204,7 @@ export function origin(row, publishers = {}) {
 
 export function compareView(settings) {
   const RATES = settings.rates;
-  const VIEWS = { rates: settings.mixed ? "One month" : "Rates", months: "By month" };
+  const VIEWS = { rates: settings.quarters ? "One period" : settings.mixed ? "One month" : "Rates", months: "By month", ...(settings.quarters ? { quarters: "By quarter" } : {}) };
   const MONTH_RATES = settings.monthRates;
   const SORTS = { groups: "By group", release: "Latest release first" };
   /** The controls' settings in the address. */
@@ -255,8 +255,9 @@ export function compareView(settings) {
   const ready = (data, history) => {
     if (!settings.mixed) return withHeld(history, data.held);
     const none = history.months.map(() => null); // a figure the row does not have
+    const own = (id) => (data.held?.[id] ? { lv: history.months.map((m) => data.held[id][m] ?? null) } : history.rows[id]);
     return { ...history, rows: Object.fromEntries(rows(data).map((r) => {
-      const has = { ...Object.fromEntries(Object.keys(RATES).map((k) => [k, none])), ...history.rows[r.id] };
+      const has = { ...Object.fromEntries(Object.keys(RATES).map((k) => [k, none])), ...own(r.id) };
       return [r.id, { ...has, ...Object.fromEntries(Object.entries(settings.mixed.FIGURES).map(([id, key]) => [id, has[key(r)]])) }];
     })) };
   };
@@ -359,7 +360,7 @@ export function compareView(settings) {
   const indexOf = (row) => settings.tags[row.section];
 
   /** The latest month of the main groups (`settings.anchor`): the newest month of their own rows. */
-  const lastCoreMonth = (data) => rows(data).filter((r) => settings.anchor.includes(r.section) && !r.publisher && r.as_of).map((r) => r.as_of).sort().at(-1) ?? data.all_months.at(-1);
+  const lastCoreMonth = (data, groups = settings.anchor) => rows(data).filter((r) => groups.includes(r.section) && !r.publisher && r.as_of).map((r) => r.as_of).sort().at(-1) ?? data.all_months.at(-1);
 
   return {
     settings,

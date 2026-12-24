@@ -5,7 +5,7 @@
 // the readout gives month, value and unit; the legend shows only when comparing.
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
-import { month, rate, scale, whole } from "./format.js";
+import { month as monthName, rate, scale, whole } from "./format.js";
 
 // m/m (drawn as columns) with two decimals, the other rates with one
 let fmtRate = (v) => rate(v);
@@ -21,6 +21,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 export function drawSeries(holder, keyNode, model) {
+  const month = model.when ?? monthName; // "Q3 2026" where the periods are quarters
   fmtRate = model.write ?? ((v) => rate(v, model.digits ?? (model.kind === "columns" ? 2 : 1)));
   const unit_ = model.unit ?? "%"; // a level can be an index or percentage points
   const width = Math.max(240, Math.floor(holder.clientWidth));
@@ -41,7 +42,7 @@ export function drawSeries(holder, keyNode, model) {
   // the panel is narrow: tick labels sit left of the plot, and dates are short
   const years = (dates[1] - dates[0]) / 31557600000;
   const xAxis = Plot.axisX({ ticks: years < 3 ? "6 months" : years < 9 ? "1 year" : "5 years", tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT,
-    tickFormat: years < 3 ? (d) => `${month(d.toISOString().slice(0, 7)).slice(0, 3)} ${String(d.getUTCFullYear()).slice(2)}` : "%Y" });
+    tickFormat: years < 3 ? (d) => `${monthName(d.toISOString().slice(0, 7)).slice(0, 3)} ${String(d.getUTCFullYear()).slice(2)}` : "%Y" });
   const marks = [
     Plot.gridY({ ticks: 4, stroke: "var(--grid)", strokeOpacity: 1 }), fig.baseline(),
     Plot.axisY({ ticks: 4, tickSize: 0, tickFormat: tick, fill: "var(--muted)", fontSize: fig.TEXT, label: null }),
@@ -73,8 +74,8 @@ export function drawSeries(holder, keyNode, model) {
     fig.crosshair(chart, pts, say, readout);
     const unit = model.kind === "columns" && !model.write ? "m/m" : model.label;
     fig.describe(holder, chart,
-      `${model.kind === "columns" ? "Column" : "Line"} chart of ${model.title.endsWith(unit) ? model.title : `${model.title}, ${unit}`}, ${model.dots ? "at its own dates" : "monthly"}, from ${month(pts[0].month)} to ${month(pts.at(-1).month)}${model.reference === null || model.reference === undefined ? "" : `, with a gray line at ${model.referenceLabel}`}${model.compare ? `, compared with ${model.compare.name}` : ""}. In ${month(pts.at(-1).month)}, ${fmtRate(pts.at(-1).value)}${unit_}.`,
-      ["Month", `${model.label}, ${unit_.trim()}`, ...(model.compare ? [`${model.compare.name}, %`] : [])],
+      `${model.kind === "columns" ? "Column" : "Line"} chart of ${model.title.endsWith(unit) ? model.title : `${model.title}, ${unit}`}, ${model.when ? "quarterly" : model.dots ? "at its own dates" : "monthly"}, from ${month(pts[0].month)} to ${month(pts.at(-1).month)}${model.reference === null || model.reference === undefined ? "" : `, with a gray line at ${model.referenceLabel}`}${model.compare ? `, compared with ${model.compare.name}` : ""}. In ${month(pts.at(-1).month)}, ${fmtRate(pts.at(-1).value)}${unit_}.`,
+      [model.when ? "Quarter" : "Month", `${model.label}, ${unit_.trim()}`, ...(model.compare ? [`${model.compare.name}, %`] : [])],
       pts.map((p) => [month(p.month), p.value === null ? "–" : `${fmtRate(p.value)}${state(p)}`, ...(model.compare ? [byMonth.get(p.month) == null ? "–" : fmtRate(byMonth.get(p.month))] : [])]));
   }
   keyNode.replaceChildren(...(model.compare ? [

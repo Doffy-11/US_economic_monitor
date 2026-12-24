@@ -8,6 +8,8 @@ import NextReleases from "../components/NextReleases.astro";
 import { readJson } from "../lib/data.js";
 import { measures as inflation } from "../lib/measures-data.js";
 import { measures as labor } from "../lib/labor-data.js";
+import { measures as activity } from "../lib/activity-data.js";
+import * as real from "../lib/activity-view.js";
 import { latest, latestRates, missingNote } from "../lib/latest.js";
 import { HOME, MAIN } from "../lib/labor-view.js";
 import { MONITORS, SITE, nameOf, pathOf } from "../lib/topics.js";
@@ -18,11 +20,13 @@ const count = (file) => file.groups.reduce((n, g) => n + g.rows.length, 0);
 const tracked = [
   { id: "inflation", compare: "alternatives", count: count(inflation().file), what: "PCE, CPI, producer and import prices, GDP prices and expected inflation" },
   { id: "labor", compare: "labor_compare", count: count(labor().file), what: "Jobs, unemployment, participation, openings, hiring, flows, wages, labor costs and hours" },
+  { id: "activity", compare: "activity_compare", count: count(activity().file), what: "GDP and its nowcasts, consumer spending, retail sales, income, saving, government purchases and trade" },
 ].map((t) => ({ ...t, ...MONITORS.find((m) => m.id === t.id) }));
 // one section a monitor, with the same columns
 const sections = [
   { title: "Inflation", href: url("overview"), rows: latestRates(inflation().file, readJson("pce_alternatives_history.json"), readJson("release.json").unpublished) },
   { title: "Labor market", href: url("labor"), rows: latest(labor(), HOME.map((id) => MAIN.find(([x]) => x === id))) },
+  { title: "Real activity", href: url("activity"), rows: latest(activity(), real.HOME.map((id) => real.MAIN.find(([x]) => x === id))) },
 ];
 const tools = [
   [nameOf("builder"), url("builder"), "Any series of the site together, over any dates, with a link and a download"],
@@ -31,14 +35,14 @@ const tools = [
   [nameOf("methods"), url("methods"), "How every number is calculated"],
 ];
 ---
-<Page topic="home" description="US inflation and labor market data from the BLS, the BEA, the Federal Reserve and other publishers.">
+<Page topic="home" description="US inflation, labor market and real activity data from the BLS, the BEA, the Federal Reserve and other publishers.">
   <section id="home" class="topic-page">
     <h2>{SITE}</h2>
-    <p class="tagline">US inflation and labor market data from official publishers, in clear tables and charts, updated after each release.</p>
+    <p class="tagline">US inflation, labor market and real activity data from official publishers, in clear tables and charts, updated after each release.</p>
     <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
-    <LatestTable sections={sections} /></div>
-    <p class="table-note">y/y: change from the same month a year earlier. Each measure is at its own latest month and opens in {nameOf("builder")}; each heading opens its monitor.{missingNote(sections.flatMap((s) => s.rows))}</p>
-    <NextReleases monitors={["inflation", "labor"]} />
+    <LatestTable sections={sections} periods /></div>
+    <p class="table-note">y/y: change from a year earlier; m/m: from the month before, not annualized; q/q ann.: from the quarter before, at a yearly rate. Each measure is at its own latest month or quarter and opens in {nameOf("builder")}; each heading opens its monitor.{missingNote(sections.flatMap((s) => s.rows))}</p>
+    <NextReleases monitors={["inflation", "labor", "activity"]} />
     <div class="site-lists after">
       <div>
         <h3>What we track</h3>

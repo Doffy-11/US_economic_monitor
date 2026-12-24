@@ -6,7 +6,7 @@ Dec 20, 2026, updated Dec 23, 2026 · Zo Andriantomanga
 
 The US Economic Monitor is one public site with three monitors, Inflation, Labor market and Real activity. It turns published data into a few clear measures explained in plain words, and updates itself after each release. Our own numbers are arithmetic on published data, with no statistical models; series of the Federal Reserve Banks and other publishers are shown beside them, as published and credited.
 
-- **Inflation** is live. **Labor market** is live, with 232 of its 233 indicators and jobs by industry; **Real activity** (85 indicators) comes next, step by step. Their indicators are listed in `config/labor.yaml` and `config/activity.yaml`: topics only, with every number from its original publisher.
+- **Inflation** is live. **Labor market** is live, with 232 of its 233 indicators and jobs by industry. **Real activity** is live with 38 of its 85 indicators; 44 come in step 6, and the Chicago Fed’s 3 are left out. Their indicators are listed in `config/labor.yaml` and `config/activity.yaml`: topics only, with every number from its original publisher.
 - **Not used:** ADP, CBO, ISM, the Conference Board, consensus forecasts, FRED, and any source whose terms are unclear after a short look. Such a series is left out and reported.
 - **Out of scope:** our own models and driver decompositions, forecasts, other countries.
 - **Text:** no verdicts, active titles, gauges or KPI tiles. Notes explain the calculation.
@@ -55,6 +55,10 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 | BLS, labor market | Payroll jobs, household survey, JOLTS, labor force flows, hours, hourly and weekly earnings, employment cost index, real earnings, labor costs | Public domain (US government) | BLS API v2, same key |
 | Census Bureau; San Francisco Fed; Federal Reserve Board | Plant capacity survey; weather-adjusted payrolls; longer-run unemployment rate | Public domain; the Bank's terms, with credit; public domain | Each publisher's own files |
 | Atlanta Fed Wage Growth Tracker; Indeed Wage Tracker | Wage growth of the same people; wages in job ads | The Bank's terms, with credit; CC BY 4.0, credit Indeed Hiring Lab | Each publisher's own files |
+| BEA, real activity | Real GDP and its components, contributions, real consumer spending, income, saving, government, trade; first estimates of GDP | Public domain (US government) | BEA API, same key; BEA's file of every estimate |
+| Census Bureau, retail sales | Retail and food services sales, divided by the CPI | Public domain (US government) | Zip file |
+| Atlanta Fed GDPNow; New York Fed Staff Nowcast | Estimates of real GDP growth | The Banks' terms, with credit; GDPNow is shown without a download | Each Bank's own files |
+| Chicago Fed National Activity Index | | Not used: the Bank's legal notices cover copies of written materials only and do not mention data | |
 | Department of Labor | Weekly initial claims | Not used: its site refuses automated downloads | |
 | BEA | Detailed PCE price indexes and nominal spending by category | Public domain (US government) | BEA API, free key |
 | US Treasury | Nominal and TIPS yields, used to compute breakevens ourselves | Public domain (US government) | Treasury site |
@@ -68,13 +72,13 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 
 ## Page structure
 
-A top bar on every page: the site's name, the monitors with live pages, Build a chart, Methods and the theme button. The left menu shows the active monitor's pages, in the same groups for each. On phones, one Menu button. Addresses are `/inflation/…`, `/labor/…`, `/activity/…`, with `/chart-builder/` and `/methods/` at the top; every old address redirects and keeps its settings. The home page holds the latest main figures of each live monitor, the next releases, what is tracked and the tools.
+A top bar on every page: the site's name, the monitors with live pages, Build a chart, Methods and the theme button. The left menu shows the active monitor's pages. Each topic gets the pages it needs: the look, the controls and the components are shared, the menus do not have to match. On phones, one Menu button. Addresses are `/inflation/…`, `/labor/…`, `/activity/…`, with `/chart-builder/` and `/methods/` at the top; every old address redirects and keeps its settings. The home page holds the latest main figures of each live monitor, the next releases, what is tracked and the tools.
 
 | Monitor | Data | Breakdown | Tools |
 | --- | --- | --- | --- |
 | Inflation: Overview | Compare inflation measures, Inflation expectations | By category, Contributions over time, What moved this month, Inflation breadth | Path to 2% |
-| Labor market: Overview | Compare labor market measures, Unemployment and participation, Openings, hiring and quits, Wages and labor costs | By industry, Contributions over time, What moved this month, Breadth of hiring | |
-| Real activity: Overview | Compare real activity measures, GDP nowcasts, Consumers, Housing, Business and industry | By GDP component, Contributions over time, What moved this quarter, Breadth of growth | |
+| Labor market: Overview | Compare labor market measures, Unemployment and participation, Openings, hiring and quits, Wages and labor costs | By industry, Contributions over time, What moved this month | |
+| Real activity: Overview | Compare real activity measures, GDP, GDP nowcasts, Consumers, Housing, Business and industry: one list, without groups | | |
 
 **Rules for every page**
 
@@ -118,9 +122,19 @@ A top bar on every page: the site's name, the monitors with live pages, Build a 
 | | Openings, hiring and quits | One chart with a switch: openings, openings per unemployed person, hires, quits and layoffs, labor force flows, openings against unemployment |
 | | Wages and labor costs | One chart with a switch: main wage measures, hourly earnings, employment cost index, Atlanta Fed tracker, posted wages, real earnings, weekly earnings distribution, labor costs |
 | Breakdown | Jobs by industry | Every industry of the jobs report, nested, with jobs, share, changes, y/y, contribution, history, By month, and Change between two dates |
-| | Contributions to job growth | Jobs added, split into goods, private services and government, or health care, other private and government |
+| | Contributions to job growth | One chart with a switch: jobs added, split into goods, private services and government, or health care, other private and government; or the breadth of hiring, the BLS diffusion index |
 | | What moved in jobs this month | Each industry's change against its prior 12 months, for any month |
-| | Breadth of hiring | One chart with a switch: the BLS diffusion index, or the share of jobs in growing industries |
+
+**The Real activity monitor**
+
+| Page | What it shows | State |
+| --- | --- | --- |
+| Overview | Latest main figures, the two nowcasts, real GDP, consumer spending or retail sales over any dates, what is tracked, next releases | Live |
+| Compare real activity measures | All 38 measures in one table, for one period or by month or quarter, colored by each one's own history | Live |
+| GDP | One page with a switch: contributions to real GDP growth over time, split two ways; or every component, nested, for one quarter or by quarter, with its history | Live |
+| GDP nowcasts | One page with a switch: how the Atlanta Fed's and New York Fed's estimates of the current quarter moved; or their last estimates of past quarters beside BEA's first | Live |
+| Consumers | One chart with a switch: real spending, spending by category, real retail sales, real income, saving rate | Live |
+| Housing; Business and industry | | Step 6 |
 
 **Interactivity for analysts:** every setting saved in the link; CSV of exactly what is shown; numbers computed in the browser are tested against the pipeline. Larger data load on first use. The default view tells the whole story without a click.
 
@@ -179,10 +193,10 @@ Each step is one pull request, checked and live before the next begins. The owne
 | 1 · One site | New name and address, top bar and per-monitor menus, Inflation pages under `/inflation/`, monitors run on their own, the Compare table reads its settings | Done, 23 Dec 2026 |
 | 2 · Labor market opens | Its data except wages. Overview, Compare, Unemployment and participation, Openings, hiring and quits (with openings against unemployment as one of the charts). The home page: latest main figures of each live monitor, next releases, what is tracked, the tools | Done, 23 Dec 2026, without initial claims |
 | 3 · Wages and labor costs | Data, page, rows in Compare. Indeed's posted wages only if the license with the wage tracker data itself is CC BY 4.0; credit Indeed Hiring Lab | Done, 23 Dec 2026 |
-| 4 · Labor breakdown | By industry (nested: change, average change, share of jobs), Contributions over time (goods, private services, government), What moved this month (each industry against its prior 12 months), Breadth of hiring (the diffusion indexes BLS publishes) | Done, 23 Dec 2026 |
-| 5 · Real activity opens | GDP, consumers, government, trade, nowcasts, and the Chicago Fed index if its terms allow. Overview, Compare, GDP nowcasts, Consumers | Next |
-| 6 · Housing, and Business and industry | Data, pages, rows in Compare. Mortgage rate: Freddie Mac's content use policy, no download if the terms do not cover one. Shipments and orders: nominal, and price-adjusted where a matching BLS producer price exists, naming it | |
-| 7 · Real activity breakdown | By GDP component (nested, rates and contributions), Contributions over time (as BEA publishes them), What moved this quarter, Breadth of growth (share of real consumer spending categories growing) | |
+| 4 · Labor breakdown | By industry (nested: change, average change, share of jobs), Contributions over time (goods, private services, government), What moved this month (each industry against its prior 12 months), breadth of hiring (the diffusion indexes BLS publishes; a view of Contributions over time since step 5) | Done, 23 Dec 2026 |
+| 5 · Real activity opens | GDP, consumers, government, trade, nowcasts. Overview, Compare, GDP (contributions over time, by component), GDP nowcasts, Consumers | Done, 23 Dec 2026, without the Chicago Fed index |
+| 6 · Housing, and Business and industry | Data, pages, rows in Compare. Mortgage rate: Freddie Mac's content use policy, no download if the terms do not cover one. Shipments and orders: nominal, and price-adjusted where a matching BLS producer price exists, naming it | Next |
+| 7 · Real activity breakdown | By GDP component, Contributions over time and What moved this quarter are on the GDP page; there is no page on the breadth of growth | Dropped, covered by step 5 |
 | 8 · Across the three | Build a chart with every series and ready-made charts mixing topics (wages and services inflation; unemployment and core inflation; jobs and GDP); jobs as first reported against the latest estimate, if BLS's file can be downloaded | |
 | 9 · Cleanup and public launch | GitHub cleanup, search listing on. Only when the owner says so | |
 
@@ -194,7 +208,8 @@ New series join Build a chart in the step that adds them. Our own calculations i
 
 **Done.**
 - Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI and PCE).
-- Labor market: nine pages, 232 measures and 176 industries, with their own downloads and 8 checks; the home page; the labor series in Build a chart.
+- Real activity: five pages, 38 measures and 26 GDP components, with their own downloads and 6 checks.
+- Labor market: eight pages, 232 measures and 176 industries, with their own downloads and 8 checks; the home page; the labor series in Build a chart.
 - Live, with search listing off: Overview, Build a chart, Compare inflation measures (with Make your own), Inflation by category (PCE and CPI), Contributions over time, What moved this month, Inflation breadth, Inflation expectations, Path to 2%, Methods and glossary.
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.
 - Browser tests in Chrome, Firefox and WebKit at seven widths, run before launch or on request; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Build a chart on headline PCE.

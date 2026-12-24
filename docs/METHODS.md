@@ -531,7 +531,7 @@ The readers' version, with every formula and the months lost to October 2025, is
   report's month on the day of the report. What moved: `describe` and `marked` of `measures/contributions.py`, marker `marker_jobs`.
   Checks: every series complete to the same month; each industry's 1, 3 and 12-month net changes and 12-month percent change against BLS's own,
   24 months; the parts of each industry, and the items against total nonfarm, within half the last published decimal of each number added
-  (`industry_rounding`), from the first month shown; no `rest` below zero; diffusion indexes and the growing share between 0 and 100. Files:
+  (`industry_rounding`), from the first month shown; no `rest` below zero; diffusion indexes between 0 and 100. Files:
   `industries.json`, `industries_history.json`, `industries_moved.json`. In the browser: `site/test/jobs.test.js`.
 - **San Francisco Fed:** the Bank's long file gives the official change and the weather effect; its file of recent months gives the
   adjusted change. The two must agree over the last six months; older months of the recent file hold earlier estimates.
@@ -544,6 +544,36 @@ The readers' version, with every formula and the months lost to October 2025, is
 - **Files:** `data/processed/labor/`: `compare.json` (rows at their latest month), `history.json`, `measures.csv` (the download), `series.csv` (BLS levels),
   `external.json`, `release.json`.
 - **In the browser** (`site/test/labor.test.js`): numbers are read, not calculated, except the thresholds of the By month colors.
+
+## Real activity
+
+The readers' version, with every formula and the months lost to October 2025, is "Real activity" in
+`site/content/methods.md`. Here: files, settings and checks.
+
+- **Settings:** `config/activity.yaml`, one line per indicator: BEA `table`, `line` and `series`, or `from` for our calculations and
+  outside files; `components` (Tables 1.1.1 to 1.1.3, lines 1 to 26) and `splits` for the GDP page.
+- **Data:** BEA files in `data/raw/bea_activity/`, the CPI in `bls_activity/`, apart from the other monitors'. Asked from 1998, shown from
+  2000. A quarter is dated to its last month. Outside files: `activity_external` in `config/sources.yaml`.
+- **Measures** (`pipeline/measures/activity.py`): m/m, 3m ann., 6m ann. and y/y of a level; q/q ann. for quarters. Levels: chained dollars
+  for the aggregates (Tables 1.17.6, 1.4.6, 7.1, 2.6) and quantity indexes for the components of GDP (1.1.3) and of consumer
+  spending (2.8.3), because BEA's chained dollars of components start in 2007. Contributions: Table 1.1.2, as published; a split adds
+  the contributions of its lines. Private domestic demand = lines 2 + 8; trade and inventories = 14 + 15.
+- **Our calculations:** real retail sales = Census sales, seasonally adjusted, ÷ CUSR0000SA0. Real personal income = Table 2.6 line 1 ÷ the PCE
+  price index (Table 2.8.4): BEA has no such line. The same division of disposable income differs from BEA's own real line by at
+  most 0.04% (March 2021).
+- **Retail sales** come from the Advance Monthly Retail Trade zip file (`census_retail` in `pipeline/fetch/external.py`): category 44X72, type SM, adjusted. It
+  equals the monthly survey's file in every month both have.
+- **Nowcasts:** GDPNow from the Bank's workbook, three sheets, reading the date, the quarter and the estimate only: the workbook holds third
+  parties' numbers, which are never read, stored or shown. New York Fed from its two files; its column of quarters before 2016 holds estimates rebuilt
+  afterwards, and is left out. "Last estimate" is the last one dated before the day of BEA's first (`bea_first`, BEA's file of every estimate).
+  `known_gaps` lists the quarters the New York Fed did not publish.
+- **GDPNow is not offered as a file:** its licence has `download: false`. Its values are in `display_only.json` alone, embedded in the pages that draw
+  them, and absent from every CSV and data file, with a note beside the download.
+- **Checks** (`pipeline/validate/activity.py`; tolerances in `config/sources.yaml`, `checks.activity`): licenses; every line has the code
+  the settings name, ends with its release and lacks no month; q/q ann. of real GDP and its components against Table 1.1.1, last 24 quarters; both splits
+  against published growth, every quarter, within the rounding of BEA's decimals; retail sales and BEA's first estimates lack no month.
+- **Files:** `data/processed/activity/`: `compare.json`, `history.json`, `measures.csv`, `series.csv` (levels), `gdp.json` and `gdp.csv`,
+  `nowcasts.json` and `nowcasts.csv` (without GDPNow), `display_only.json`, `external.json`, `release.json`. In the browser: `site/test/activity.test.js`.
 
 ## Words on the page
 

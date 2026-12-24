@@ -14,7 +14,7 @@ const node = (tag, props = {}, ...kids) => {
 
 /**
  * Draw into the figure `id` (TimeFigure.astro). `spec`:
- *  - kind: "stack" or "lines"; title; unit ("Percent"); csv: {name, columns, source}
+ *  - kind: "stack" (quarterly: one bar a quarter) or "lines"; title; unit ("Percent"); csv: {name, columns, source}
  *  - names: one per value (as in the readout and the CSV); short: the names at the line ends
  *  - rows: [{month, values, line}] in the period shown, oldest first; line: the name of the total
  *  - own: series with values at their own dates (`published`, one per line: "quarterly" or null).
@@ -23,7 +23,7 @@ const node = (tag, props = {}, ...kids) => {
  *    nameOf(month, i): a month's name, for series i or for them all
  *  - reference: a level to mark (2, for the 2% goal); csv: null when the view is not offered as a file
  *  - status: (i, month) => "to date", "preliminary" or "" for a value of series i
- *  - write: a value with its unit, where it is not a percentage; lineUnit: the unit of `line`; scale: the
+ *  - write: a value with its unit, where it is not a percentage; lineCell: the total in the numbers table; lineUnit: the unit of `line`; scale: the
  *    unit of lib/builder-view.js whose axis the lines have ("pct"). reference can be {value, label}
  *  - digits; signedValues; suffix ("%", " pp"); looks: a style per line; gaps: months never published
  */
@@ -56,9 +56,9 @@ export function show(id, spec) {
   const total = (v) => (v === null || v === undefined ? "no value" : spec.write ? spec.write(v) : `${rate(v, spec.digits)}%`);
   const named = (m, i) => (spec.nameOf ? spec.nameOf(m, i) : month(m));
   const say = (r) => `${named(r.month)}: ${[...(spec.line ? [`${spec.line} ${total(r.line)}`] : []), ...names.map((n, i) => (spec.own && !has(r.values[i]) ? null : `${spec.line ? n[0].toLowerCase() + n.slice(1) : n} ${val(r.values[i], i)}${state(r.values[i], i, r.month)}`)).filter(Boolean)].join("; ") || "no value"}${spec.also ? spec.also(r) : ""}`;
-  const rhythm = spec.rhythm ? spec.rhythm : spec.published?.every(Boolean) ? "at the dates of the source" : spec.published?.some(Boolean) ? "monthly or at the dates of the source" : "monthly";
+  const rhythm = spec.rhythm ? spec.rhythm : spec.quarterly ? "quarterly" : spec.published?.every(Boolean) ? "at the dates of the source" : spec.published?.some(Boolean) ? "monthly or at the dates of the source" : "monthly";
   root.querySelector(".figure-title").textContent = spec.title;
-  root.querySelector(".figure-unit").textContent = `${spec.unit}, ${rhythm}, ${month(first)} to ${month(last)}.`;
+  root.querySelector(".figure-unit").textContent = `${spec.unit}, ${rhythm}, ${spec.quarterly ? named(first) : month(first)} to ${spec.quarterly ? named(last) : month(last)}.`;
   const legend = root.querySelector(".figure-legend");
   legend.hidden = spec.kind !== "stack";
   let drawn;
@@ -68,7 +68,7 @@ export function show(id, spec) {
       box.style.background = PARTS[i];
       return node("span", { className: "legend-item" }, box, ` ${n}`);
     }), ...(spec.line ? [node("span", { className: "legend-item" }, node("span", { className: "swatch-line" }), ` ${spec.line}`)] : []));
-    drawn = drawStack(rows, { width, parts: names, line: spec.line, label: spec.title, gaps: spec.gaps, tick: spec.tick });
+    drawn = drawStack(rows, { width, parts: names, line: spec.line, label: spec.title, gaps: spec.gaps, tick: spec.tick, quarterly: spec.quarterly });
   } else {
     const lines = names.map((n, i) => ({ entry: { name: spec.short?.[i] ?? n, published: spec.published?.[i], gaps: spec.gapsOf?.[i] }, rate: "val", rateLabel: "", slot: i, look: spec.looks?.[i], points: rows.map((r) => ({ month: r.month, value: r.values[i] ?? null })).filter((p) => !spec.published?.[i] || p.value !== null || (spec.breaks && /-(03|06|09|12)$/.test(p.month))) }));
     // on a phone, long names at the line ends would leave the lines no room: letters there, names above
@@ -86,14 +86,14 @@ export function show(id, spec) {
   const rest = spec.own ? `Latest: ${eachLatest()}` : say(latest);
   fig.crosshair(drawn.figure, drawn.rows, say, readout, (r) => r.month, rest);
   const cell = (v) => (v === null || v === undefined ? "–" : spec.cell ? spec.cell(v) : spec.signedValues ? signed(v, spec.digits) : rate(v, spec.digits));
-  fig.describe(plot, drawn.figure, `${spec.kind === "stack" ? "Stacked bar" : "Line"} chart: ${spec.title}, ${rhythm}, from ${month(first)} to ${month(last)}. ${spec.own ? rest : `Latest, ${say(latest)}`}.`,
-    ["Month", ...(spec.line ? [`${spec.line}, ${spec.lineUnit ?? "%"}`] : []), ...names, ...(spec.extra ? [spec.extra.name] : [])],
-    rows.map((r) => [named(r.month), ...(spec.line ? [r.line === null ? "–" : spec.cell ? spec.cell(r.line) : rate(r.line, spec.digits)] : []), ...names.map((_, i) => `${cell(r.values[i])}${state(r.values[i], i, r.month)}`), ...(spec.extra ? [cell(spec.extra.of(r))] : [])]));
+  fig.describe(plot, drawn.figure, `${spec.kind === "stack" ? "Stacked bar" : "Line"} chart: ${spec.title}, ${rhythm}, from ${spec.quarterly ? named(first) : month(first)} to ${spec.quarterly ? named(last) : month(last)}. ${spec.own ? rest : `Latest, ${say(latest)}`}.`,
+    [spec.quarterly ? "Quarter" : "Month", ...(spec.line ? [`${spec.line}, ${spec.lineUnit ?? "%"}`] : []), ...names, ...(spec.extra ? [spec.extra.name] : [])],
+    rows.map((r) => [named(r.month), ...(spec.line ? [r.line === null ? "–" : spec.lineCell ? spec.lineCell(r.line) : spec.cell ? spec.cell(r.line) : rate(r.line, spec.digits)] : []), ...names.map((_, i) => `${cell(r.values[i])}${state(r.values[i], i, r.month)}`), ...(spec.extra ? [cell(spec.extra.of(r))] : [])]));
   // in the file, a column names the series whose value is not final, when one is shown
   const notFinal = rows.map((r) => names.map((n, i) => (state(r.values[i], i, r.month) ? `${n}: ${spec.status(i, r.month)}` : "")).filter(Boolean).join("; "));
   const status = notFinal.some(Boolean);
   if (spec.csv) register(id, () => ({
-    name: spec.csv.name, columns: ["month", ...(spec.line ? [`${spec.line}, ${spec.lineUnit ?? "%"}`] : []), ...names.map((n) => `${n}, ${spec.csv.unit}`), ...(spec.extra ? [`${spec.extra.name}, ${spec.csv.unit}`] : []), ...(status ? ["status"] : []), "source"],
-    rows: rows.map((r, n) => [r.month, ...(spec.line ? [r.line] : []), ...r.values, ...(spec.extra ? [spec.extra.of(r)] : []), ...(status ? [notFinal[n]] : []), spec.csv.source]),
+    name: spec.csv.name, columns: [spec.quarterly ? "quarter" : "month", ...(spec.line ? [`${spec.line}, ${spec.lineUnit ?? "%"}`] : []), ...names.map((n) => `${n}, ${spec.csv.unit}`), ...(spec.extra ? [`${spec.extra.name}, ${spec.csv.unit}`] : []), ...(status ? ["status"] : []), "source"],
+    rows: rows.map((r, n) => [spec.quarterly ? named(r.month) : r.month, ...(spec.line ? [r.line] : []), ...r.values, ...(spec.extra ? [spec.extra.of(r)] : []), ...(status ? [notFinal[n]] : []), spec.csv.source]),
   }));
 }

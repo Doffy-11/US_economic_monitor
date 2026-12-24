@@ -18,9 +18,9 @@ from pathlib import Path
 from pipeline import config
 from pipeline.fetch.common import EASTERN, http, parse_json
 
-NAMES = {"cpi": "CPI", "ppi": "PPI", "imports": "Import prices", "gdp": "GDP prices", "pce": "PCE",
+NAMES = {"cpi": "CPI", "ppi": "PPI", "imports": "Import prices", "gdp": "GDP", "pce": "PCE",
          "jobs": "Jobs report", "jolts": "Job openings", "productivity": "Productivity",
-         "eci": "Employment cost index", "weekly": "Usual weekly earnings", "real_earnings": "Real earnings"}
+         "eci": "Employment cost index", "weekly": "Usual weekly earnings", "real_earnings": "Real earnings", "retail": "Retail sales"}
 ROWS = {"ppi": "ppi_fd", "imports": "import_all", "gdp": "gdp_price"}  # rows of the comparison table
 BEA_NAMES = {"gdp": "Gross Domestic Product", "pce": "Personal Income and Outlays"}
 RELEASED = time(8, 30)
@@ -33,8 +33,11 @@ def published(folder: Path) -> dict[str, str]:
     out = dict(json.loads((folder / "release.json").read_text())["as_of"])
     rows = {r["id"]: r["as_of"] for g in json.loads((folder / "pce_alternatives.json").read_text())["groups"] for r in g["rows"]}
     out |= {name: rows[row] for name, row in ROWS.items()}
-    labor = folder / "labor" / "release.json"
-    return out | (json.loads(labor.read_text())["as_of"] if labor.exists() else {})
+    for part in ("labor", "activity"):
+        path = folder / part / "release.json"
+        for name, month in (json.loads(path.read_text())["as_of"] if path.exists() else {}).items():
+            out[name] = min(out.get(name, month), month)  # a release two monitors read is in when both have it
+    return out
 
 
 def on_day(calendar: dict, day: date) -> list[dict]:
@@ -75,7 +78,7 @@ def ending(calendar: dict, today: date) -> list[str]:
 def failing(folder: Path, today: date) -> list[str]:
     """Outside sources that could not be read for a week or more."""
     out = []
-    for path in (folder / "external.json", folder / "display_only.json", folder / "labor" / "external.json"):
+    for path in (folder / "external.json", folder / "display_only.json", folder / "labor" / "external.json", folder / "activity" / "external.json", folder / "activity" / "display_only.json"):
         if not path.exists():
             continue
         for name, s in json.loads(path.read_text())["sources"].items():

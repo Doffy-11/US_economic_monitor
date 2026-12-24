@@ -59,7 +59,7 @@ test("What moved: a past month from the history is the change of that month, and
   assert.ok(chartRows(file, { all: true }));
 });
 
-test("Build a chart: every industry, the diffusion indexes and the share of growing industries", () => {
+test("Build a chart: every industry and the diffusion indexes", () => {
   const entries = new Map(catalog().map((e) => [e.id, e]));
   for (const r of list.rows) {
     const e = entries.get(jobs.chartId(r));
@@ -69,11 +69,11 @@ test("Build a chart: every industry, the diffusion indexes and the share of grow
       months.forEach((m, i) => assert.equal(got.get(m) ?? null, rows[r.id][k][i], `${r.name} ${key} ${m}`));
     }
   }
-  for (const [id, values] of [...Object.entries(history.diffusion), ["jobs-in-growing-industries", history.growing]]) {
+  for (const [id, values] of Object.entries(history.diffusion)) {
     const got = new Map(builder.points(entries.get(id), files()[id], "val", "m").map((p) => [p.month, p.value]));
     months.forEach((m, i) => assert.equal(got.get(m) ?? null, values[i], `${id} ${m}`));
   }
-  assert.equal(list.rows.filter((r) => !r.alias).length + list.derived.length + list.diffusion.length + 1, [...entries.keys()].filter((id) => /^(jobs-|diffusion_)/.test(id)).length);
+  assert.equal(list.rows.filter((r) => !r.alias).length + list.derived.length + list.diffusion.length, [...entries.keys()].filter((id) => /^(jobs-|diffusion_)/.test(id)).length);
 });
 
 test("the download has every industry and month", () => {

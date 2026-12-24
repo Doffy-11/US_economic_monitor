@@ -26,6 +26,9 @@ export const READY = [
   ["unemployment", "Unemployment rate and U-6", ["unemployment_unemployment_rate_u_3*val", "unemployment_u_6*val"]],
   ["wages", "Wage measures", ["ahe_total_private*yy", "eci_wages_and_salaries_private_industry*yy", "wgt_overall*val", "indeed_overall_3_month_average*val"]],
   ["jolts", "Openings, hires and quits", ["jolts_openings_rate_total_nonfarm*val", "jolts_hires_rate*val", "jolts_quits_rate*val"]],
+  ["gdp", "Real GDP and private domestic demand", ["gdp_real_gdp*3m", "gdp_final_sales_to_private_domestic_purchasers*3m"]],
+  ["consumers", "Real consumer spending and disposable income", ["pce_total*yy", "income_real_disposable_personal_income*yy"]],
+  ["retail", "Real retail sales and goods spending", ["retail_real_retail_and_food_services_sales*yy", "pce_goods*yy"]],
 ];
 /** The page opens on the measure the Fed's 2% target refers to, alone (docs/DECISIONS.md). */
 export const DEFAULT = "pce*yy";
@@ -66,10 +69,14 @@ export const UNITS = {
   pts: { title: "Changes in rates", unit: "Percentage points", suffix: " pp" },
   ratiochange: { title: "Changes in ratios", unit: "Change in the ratio", suffix: "" },
   hours: { title: "Hours worked", unit: "Percent a year", suffix: "%" },
+  // Real activity
+  real: { title: "Real growth", unit: "Percent a year, after inflation", suffix: "%" },
+  realmm: { title: "Real growth, monthly changes", unit: "Percent, m/m, after inflation, not annualized", suffix: "%" },
+  saving: { title: "Saving rate", unit: "Percent of disposable personal income", suffix: "%" },
   hoursmm: { title: "Hours worked, monthly changes", unit: "Percent, m/m, not annualized", suffix: "%" },
 };
 const isChange = (key) => /^c\d+$/.test(key);
-export const unitOf = (entry, key) => (isChange(key) ? (entry.unit === "ratio" ? "ratiochange" : "pts") : entry.unit === "jobs" ? (key === "lvl" ? "joblevel" : "jobs") : entry.unit === "hours" ? (key === "mm" ? "hoursmm" : "hours") : key === "mm" || key === "idx" ? key : entry.unit);
+export const unitOf = (entry, key) => (isChange(key) ? (entry.unit === "ratio" ? "ratiochange" : "pts") : entry.unit === "jobs" ? (key === "lvl" ? "joblevel" : "jobs") : entry.unit === "hours" || entry.unit === "real" ? (key === "mm" ? `${entry.unit}mm` : entry.unit) : key === "mm" || key === "idx" ? key : entry.unit);
 
 /* ---- The series list in the address: "core*yy.pce*yy*2.cpi*idx*h" ---- */
 
@@ -287,6 +294,9 @@ export const sourceText = (s) => `${s.names.join("; ")}: ${creditText(s) || `${s
 
 /** "to date", "preliminary" or "" for a series' value at a month. */
 export const statusAt = (entry, m) => statusOf(entry, entry.last, m);
+
+/** The names, in the note under a chart, of the series shown but in no file. */
+export const NO_FILE = { gdpnow: "The Atlanta Fed’s GDPNow", other: "The Philadelphia Fed survey" };
 
 /* ---- CSV: exactly the lines and periods shown ---- */
 

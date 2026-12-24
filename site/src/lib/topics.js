@@ -11,6 +11,7 @@ export const SITE = "US Economic Monitor";
 export const MONITORS = [
   { id: "inflation", label: "Inflation", path: "inflation/" },
   { id: "labor", label: "Labor market", path: "labor/" },
+  { id: "activity", label: "Real activity", path: "activity/" },
 ];
 
 const DATA = "Data";
@@ -36,16 +37,23 @@ const LABOR = [
   { id: "wages", label: "Wages and labor costs", path: "labor/wages-and-labor-costs/", prefix: "wages-", group: DATA },
   // the first and the third share their settings with Inflation's pages ("breakdown-", "moved-")
   { id: "industries", label: "By industry", name: "Jobs by industry", path: "labor/by-industry/", group: PARTS },
-  { id: "jobs_parts", label: "Contributions over time", name: "Contributions to job growth", path: "labor/contributions-over-time/", prefix: "jobs-", group: PARTS },
+  { id: "jobs_parts", label: "Contributions over time", name: "Contributions to job growth", path: "labor/contributions-over-time/", prefix: "jobs-", was: "hiring-", group: PARTS, old: [["labor/breadth-of-hiring/", "jobs-split=hiring"]] }, // took in Breadth of hiring
   { id: "jobs_moved", label: "What moved this month", name: "What moved in jobs this month", path: "labor/what-moved-this-month/", group: PARTS },
-  { id: "hiring", label: "Breadth of hiring", path: "labor/breadth-of-hiring/", prefix: "hiring-", group: PARTS },
+];
+// one list, without headings: each monitor has the pages its topic needs
+const ACTIVITY = [
+  { id: "activity", label: "Overview", name: "Real activity overview", path: "activity/", prefix: "activity-" },
+  { id: "activity_compare", label: "Compare real activity measures", path: "activity/all-measures/" }, // the shared table's settings ("alt-")
+  { id: "gdp", label: "GDP", path: "activity/gdp/", prefix: "gdp-" },
+  { id: "nowcasts", label: "GDP nowcasts", path: "activity/gdp-nowcasts/", prefix: "nowcast-" },
+  { id: "consumers", label: "Consumers", path: "activity/consumers/", prefix: "consumers-" },
 ];
 const SHARED = [
   // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed
   { id: "builder", label: "Build a chart", path: "chart-builder/", section: "pulse", prefix: "chart-", was: "pulse-", old: ["inflation-rates/", "pulse/"] },
   { id: "methods", label: "Methods", name: "Methods and glossary", path: "methods/" },
 ];
-export const TOPICS = [...INFLATION.map((t) => ({ monitor: "inflation", ...t })), ...LABOR.map((t) => ({ monitor: "labor", ...t })), ...SHARED];
+export const TOPICS = [...INFLATION.map((t) => ({ monitor: "inflation", ...t })), ...LABOR.map((t) => ({ monitor: "labor", ...t })), ...ACTIVITY.map((t) => ({ monitor: "activity", ...t })), ...SHARED];
 export const shared = () => TOPICS.filter((t) => !t.monitor);
 export const pathOf = (id) => TOPICS.find((t) => t.id === id).path;
 /** Every former address: [{ from, to, add }]. */

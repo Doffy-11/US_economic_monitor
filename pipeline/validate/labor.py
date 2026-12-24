@@ -162,7 +162,7 @@ def industry_changes(ind: dict, bls: dict, found: dict, limits: dict) -> dict:
                 compared += 1
                 if a is None or b is None or abs(a * times - b) > limit:
                     problems.append(f"{r['name']} {key} {m}: ours {a}, published {b}")
-    problems += [f"{k} {m}: {v} is not between 0 and 100" for k, s in {**found["diffusion"], "growing": found["growing"]}.items() for m, v in s.items() if not 0 <= v <= 100]
+    problems += [f"{k} {m}: {v} is not between 0 and 100" for k, s in found["diffusion"].items() for m, v in s.items() if not 0 <= v <= 100]
     return result("labor industries, published changes", problems, compared=compared)
 
 

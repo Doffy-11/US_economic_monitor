@@ -6,17 +6,36 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**Each topic gets the pages it needs** · 23 Dec 2026
+The look, the controls and the components are shared; the menus do not have to match. Real activity has one list of pages without groups, and its GDP
+page holds contributions over time, every component and the latest quarter. Why: asked for by the owner. Replaced "the same groups for each", and step 7 of the
+plan (By GDP component, Contributions over time, What moved this quarter, Breadth of growth).
+
+**Breadth of hiring is a view of Contributions over time** · 23 Dec 2026
+The third choice of its switch, with the BLS diffusion index. The old address opens it with its settings. Why: asked for by the owner. Replaced a page of its
+own and our share of jobs in growing industries, which is dropped.
+
+**Jobs by industry, One month, has no bars** · 23 Dec 2026
+Jobs, three changes and y/y; share and contribution are in the panel and the file. Why: asked for by the owner; beside the open panel the table scrolled sideways
+and hid the bars. Change keeps its bar, which is what that view is about.
+
+**By month and By quarter are two views** · 23 Dec 2026
+On Compare real activity measures. Why: in one table, two thirds of the cells of a quarterly measure would be empty.
+
+**Quarterly charts of Real activity name quarters** · 23 Dec 2026
+In the date menus, the table and the file. Why: "Sep 2026" for a quarter reads as a month. The Labor market keeps its months for now.
+
+**The first chart of the Overview opens on q/q ann. for real GDP** · 23 Dec 2026
+y/y is one click away and carries the FOMC line; spending and sales open on y/y. Why: it is the figure of the table above it, and the one BEA leads with.
+
 **The labor breakdown has four pages, on the parts Inflation uses** · 23 Dec 2026
-By industry, Contributions over time, What moved this month, Breadth of hiring. The table and the What moved chart read their columns, words and
+By industry, Contributions over time, What moved this month, Breadth of hiring (a view since step 5). The table and the What moved chart read their columns, words and
 units from a settings file per monitor (`lib/breakdown-jobs.js`, `lib/moved-settings.js`). Why: asked for by the owner; one part, two
 monitors. Replaced parts written for prices alone.
 
 **The industry list is what BLS publishes with the jobs report** · 23 Dec 2026
 173 industries of Table B-1 and three calculated "Other". Finer industries, which come a month later, are left out: a row without the
 latest month cannot be compared. They stay out of the Compare table and its count, and can be searched in Build a chart. Why: asked for by the owner.
-
-**The share of jobs in growing industries uses the industries of What moved** · 23 Dec 2026
-They hold every job once, government included, and an industry counts when it has more jobs than 12 months before. Why: any finer list leaves jobs out.
 
 **A "not published" label names its series** · 23 Dec 2026
 When the gap concerns only some lines of the chart. Why: asked for by the owner; it read as if every line had the gap.
@@ -259,6 +278,10 @@ Pages with a PCE / CPI switch open on PCE. Why: the Fed's 2% target is for PCE i
 
 ## Reference values and colors
 
+**A fourth part color** · 23 Dec 2026
+#C2A000 light, #E6D36A dark, for net exports. Why: the split of GDP asked for by the owner has four parts; checked for color blindness against the other three in both
+themes.
+
 **Three color steps in By month: above 2, 3 and 5%** · 22 Dec 2026 (`71077cf`)
 Three oranges; for m/m, the monthly paces that compound to each (`shade_percent` in
 `config/page.yaml`). Why: so that faster rates stand out (METHODS.md). Why 3 and 5: round
@@ -273,6 +296,16 @@ optional column, off at first (`90fb949`); why it was kept: some readers
 want a pre-pandemic comparison; it is off so that it does not read as a norm.
 
 ## Data and methods
+
+**GDPNow is shown without a download; the Chicago Fed index is left out** · 23 Dec 2026
+The Atlanta Fed's page allows personal and educational use only, so GDPNow has credit, a link and no file, as the Philadelphia survey. The Chicago Fed's notices cover
+copies of written materials and do not mention data. Why: asked for by the owner.
+
+**Only nowcasts made at the time** · 23 Dec 2026
+The New York Fed's rebuilt estimates of 2002 to 2015 are left out. Why: a comparison with BEA's first estimate needs what was known then.
+
+**Real components from quantity indexes** · 23 Dec 2026
+Why: BEA's chained dollars of components start in 2007, its indexes in 2000 and earlier; the growth rates are the same.
 
 **Every line breaks at a month never published** · 23 Dec 2026
 On the Inflation charts too, at October 2025 for the CPI. No number changes. Why: asked for by the owner; a gap is never filled. Replaced a line
@@ -326,6 +359,10 @@ Replaced a rule that kept all Fed series off the page.
 - 1-year breakeven: the Treasury's real curve starts at 5 years.
 
 ## Working
+
+**A crash in any part of an automatic step now fails the run** · 23 Dec 2026
+The step "What changed" sent its output through another command, so its error was hidden: the first three automatic runs downloaded and checked the data, then
+stopped there, reported success and published nothing. The error itself (a renamed field) is fixed and has a test on the real file. The schedule is unchanged.
 
 **Each monitor is downloaded, checked and exported on its own** · 23 Dec 2026
 If a check or download fails in one, it keeps its last good data and the others still update; the command

@@ -1,12 +1,18 @@
 ---
 // The next releases of one monitor or more, from each one's release.json.
+import { measures as activity } from "../lib/activity-data.js";
 import { measures } from "../lib/labor-data.js";
 import { readJson } from "../lib/data.js";
-import { day, month } from "../lib/format.js";
+import { day, list, month } from "../lib/format.js";
 
 const { monitors } = Astro.props;
-const all = { inflation: [readJson("release.json").next, [["cpi", "CPI"], ["pce", "PCE"]]], labor: [measures().release.next, [["jobs", "Jobs report"], ["jolts", "Job openings (JOLTS)"], ["productivity", "Productivity and labor costs"], ["eci", "Employment cost index"], ["weekly", "Usual weekly earnings"], ["real_earnings", "Real earnings"]]] };
-const rows = monitors.flatMap((m) => all[m][1].map(([k, name]) => ({ name, next: all[m][0][k], quarterly: ["productivity", "eci", "weekly"].includes(k) })))
+// one BEA release holds PCE inflation, spending and income: beside another monitor it is listed once
+const both = monitors.includes("inflation") && monitors.includes("activity");
+const all = { inflation: [readJson("release.json").next, [["cpi", "CPI"], ["pce", both ? "Personal income and spending (PCE)" : "PCE"]]], labor: [measures().release.next, [["jobs", "Jobs report"], ["jolts", "Job openings (JOLTS)"], ["productivity", "Productivity and labor costs"], ["eci", "Employment cost index"], ["weekly", "Usual weekly earnings"], ["real_earnings", "Real earnings"]]],
+  activity: [activity().release.next, [["gdp", "GDP"], ...(both ? [] : [["pce", "Personal income and spending"]]), ["retail", "Retail sales"]]] };
+const AGENCIES = { inflation: ["BLS", "BEA"], labor: ["BLS"], activity: ["BEA", "Census Bureau"] };
+const from = [...new Set(monitors.flatMap((m) => AGENCIES[m]))];
+const rows = monitors.flatMap((m) => all[m][1].map(([k, name]) => ({ name, next: all[m][0][k], quarterly: ["productivity", "eci", "weekly", "gdp"].includes(k) })))
   .sort((a, b) => (a.next?.date ?? "9").localeCompare(b.next?.date ?? "9"));
 const period = (r) => (r.quarterly ? `Q${Number(r.next.reference.slice(5)) / 3} ${r.next.reference.slice(0, 4)}` : month(r.next.reference));
 ---
@@ -15,5 +21,5 @@ const period = (r) => (r.quarterly ? `Q${Number(r.next.reference.slice(5)) / 3} 
   <dl class="next-list">
     {rows.map((r) => <><dt>{r.name}{r.next ? `, ${period(r)}` : ""}</dt><dd>{r.next ? day(r.next.date) : "not yet scheduled"}</dd></>)}
   </dl>
-  <p class="subtitle">From the {monitors.includes("inflation") ? "BLS and BEA" : "BLS"} release schedules.</p>
+  <p class="subtitle">From the {list(from)} release schedules.</p>
 </div>

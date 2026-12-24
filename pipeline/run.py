@@ -33,7 +33,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.only:
         sources = config.load("sources")
-        unknown = set(args.only) - {s["id"] for part in ("external", "labor_external") for s in sources[part]}
+        unknown = set(args.only) - {s["id"] for part in ("external", "labor_external", "activity_external") for s in sources[part]}
         if unknown:
             parser.error(f"not in config/sources.yaml: {', '.join(sorted(unknown))}")
     done = {}

@@ -269,6 +269,12 @@ function downloads(on, csv = on) {
     else b.setAttribute("aria-describedby", on ? "builder-nofile" : "builder-charts");
   }
 }
+/** The note beside the button: what is shown but in no file, by its publisher, with the publisher's page. */
+function noFile(lines) {
+  const out = [...Map.groupBy(lines.filter((l) => l.entry.download === false).map((l) => l.entry), (e) => e.page)];
+  byId("builder-nofile").hidden = !out.length;
+  byId("builder-nofile").replaceChildren(...out.flatMap(([page, entries], i) => [`${i ? " " : ""}${view.NO_FILE[entries[0].family] ?? view.NO_FILE.other} is shown but not in the CSV. `, el("a", { href: page, text: "Get it from the Bank" }), "."]));
+}
 const NO_QUARTERS = "Quarterly is off: these series are shown at their own dates, never averaged to quarters.";
 let asked = 0; // the latest request for files: an older one never draws, nor says it failed
 let current = null; // {lines, charts, shown, at}: what is on show, for the downloads
@@ -326,7 +332,7 @@ function draw() {
   current = { lines, charts, shown, at };
   values.clear();
   downloads(charts.length > 0, view.inFiles(lines).length > 0);
-  byId("builder-nofile").hidden = view.inFiles(lines).length === lines.length;
+  noFile(lines);
   if (!charts.length) box.replaceChildren(el("p", { class: "state-empty", text: state.items.length ? "No line to show. Show a hidden series, or change the rate, the frequency or the dates." : "No series yet. Search for one above, or start from a ready-made chart." }));
   else {
     const blocks = charts.map((c) => block(c, shown, at));

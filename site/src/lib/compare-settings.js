@@ -62,4 +62,20 @@ const LABOR = {
   average: false,
 };
 
-export const COMPARE = { inflation: INFLATION, labor: LABOR };
+/** Real activity. As for the Labor market, with monthly and quarterly groups: each kind has its own view over time. */
+const ACTIVITY = {
+  ...LABOR,
+  id: "activity",
+  files: { history: "activity-history.json", csv: "data/activity-measures.csv", name: "real-activity-measures" },
+  monthRates: { main: "y/y, rates and estimates", one: "m/m or q/q ann." },
+  compare: { id: "none", label: "Nothing", when: () => false },
+  family: "pce",
+  anchor: ["spending"],
+  quarters: ["total"], // By quarter, which ends at the latest quarter of these groups
+  title: "Real activity measures",
+  headings: "All changes are after inflation.",
+  // a line in the panel, with its own row, figure and value (compare.json): the FOMC's longer-run growth
+  mark: { id: "gdp_real_gdp", key: "d12", field: "longer_run_gdp" },
+};
+
+export const COMPARE = { inflation: INFLATION, labor: LABOR, activity: ACTIVITY };

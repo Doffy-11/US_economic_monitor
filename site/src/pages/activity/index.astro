@@ -1,0 +1,50 @@
+---
+import Page from "../../layouts/Page.astro";
+import LaborChart from "../../components/LaborChart.astro";
+import LatestTable from "../../components/LatestTable.astro";
+import MyRead from "../../components/MyRead.astro";
+import NextReleases from "../../components/NextReleases.astro";
+import { measures, nowcasts } from "../../lib/activity-data.js";
+import { MAIN } from "../../lib/activity-view.js";
+import { quarterLabel } from "../../lib/alternatives-view.js";
+import { day, rate } from "../../lib/format.js";
+import { latest, missingNote } from "../../lib/latest.js";
+import { latest as estimates } from "../../lib/nowcast-view.js";
+import { groups, nameOf, pathOf } from "../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const { file, history, release } = measures();
+const rows = latest({ file, history }, MAIN);
+const now = estimates(nowcasts());
+const tracked = file.groups.map((g) => ({ label: g.label, count: g.rows.length, href: `${base}${pathOf("activity_compare")}?alt-open=${g.id}#${g.id}` }));
+const SHOWS = {
+  activity_compare: "Every real activity measure in one table, by month or by quarter",
+  gdp: "Contributions to the growth of real GDP, and every component by quarter",
+  nowcasts: "The Atlanta Fed’s and the New York Fed’s estimates of the current quarter, and of past ones beside BEA’s first",
+  consumers: "Real spending, retail sales, income and the saving rate",
+};
+---
+<Page topic="activity">
+  <section id="activity" class="topic-page">
+    <h2>{nameOf("activity")}</h2>
+    <p class="tagline">The Real activity monitor tracks US production, spending, income and trade after inflation, with data from the BEA, the Census Bureau and two Federal Reserve Banks. It is updated after every release of GDP, personal income and spending, and retail sales.</p>
+    <MyRead section="activity" release={release} />
+    <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
+    <LatestTable sections={[{ rows }]} periods />
+    {now.length > 0 && <p class="nowcast-line"><a href={`${base}${pathOf("nowcasts")}`}>{nameOf("nowcasts")}</a>, real GDP in {quarterLabel(now[0].quarter)}, q/q ann.: {now.map((e, i) => <>{i > 0 && "; "}{e.name} <b>{rate(e.value, 1)}%</b> ({day(e.day)})</>)}.</p>}
+    <p class="table-note">q/q ann.: change from the quarter before, at a yearly rate. m/m: change from the month before, not annualized. y/y: change from a year earlier. Final sales to private domestic purchasers are consumer spending and private fixed investment. Real retail sales are our calculation.{missingNote(rows)}</p></div>
+    <LaborChart page="activity" />
+    <div class="site-lists after">
+      <div>
+        <h3>What we track</h3>
+        <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} {t.count === 1 ? "measure" : "measures"}</span></li>)}</ul>
+      </div>
+      <div>
+        <h3>Pages</h3>
+        <ul class="page-links">{groups("activity").flatMap((g) => g.items).filter((t) => SHOWS[t.id]).map((t) => <li><a href={`${base}${t.path}`}>{nameOf(t.id)}</a><span>{SHOWS[t.id]}</span></li>)}</ul>
+        <NextReleases monitors={["activity"]} />
+      </div>
+    </div>
+    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, retail sales, and U.S. Bureau of Labor Statistics, CPI (real retail sales are our calculation); Federal Reserve Bank of Atlanta, GDPNow; Federal Reserve Bank of New York, Staff Nowcast; Federal Reserve Board, Summary of Economic Projections. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></div></div>
+  </section>
+</Page>

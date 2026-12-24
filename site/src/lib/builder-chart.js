@@ -55,11 +55,11 @@ export function drawLines(chart, span, o) {
   let [low, high] = [Math.min(...values), Math.max(...values)];
   if (chart.unit !== "idx") [low, high] = [Math.min(0, low), Math.max(0, high, o.reference?.value ?? 0)];
   // a level far from zero, such as a participation rate, is drawn around its values
-  if (chart.unit === "level" || chart.unit === "joblevel") [low, high] = scale([...values, ...(o.reference ? [o.reference.value] : [])]);
+  if (chart.unit === "level" || chart.unit === "saving" || chart.unit === "joblevel") [low, high] = scale([...values, ...(o.reference ? [o.reference.value] : [])]);
   const pad = (high - low || 1) * 0.06;
   const domain = [low < 0 || chart.unit === "idx" ? low - pad : low, high + pad];
   const dates = [toDate(span.from), toDate(span.to)];
-  const tick = (d) => chart.unit.startsWith("job") ? whole(d) : rate(d, chart.unit === "mm" ? 2 : 1).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  const tick = (d) => chart.unit.startsWith("job") ? whole(d) : rate(d, chart.unit.endsWith("mm") ? 2 : 1).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   const keep = Math.max(1, Math.round(lines[0].shown.length / 12));
   const longest = Math.max(...names.map((n) => n.length));
   // the name of a reference sits at the right, or at the left where the lines cross it at the right

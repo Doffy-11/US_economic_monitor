@@ -15,12 +15,13 @@ function row({ name, href, last, step, at, write, why }) {
     missing: months.filter((m) => at(m) === null).map((m) => ({ month: m, why: why(m) })) };
 }
 
-/** Rows of the Labor market: `list` holds [series, name, Build a chart's key]. */
+/** Rows of the Labor market and of Real activity: `list` holds [series, name, Build a chart's key, the figure
+ * where it is not the one people quote]. */
 export function latest({ file, history }, list) {
   const byId = new Map(file.groups.flatMap((g) => g.rows).map((r) => [r.id, r]));
-  return list.map(([id, name, key]) => {
+  return list.map(([id, name, key, figure]) => {
     const r = byId.get(id);
-    const k = mainOf(r);
+    const k = figure ?? mainOf(r);
     return row({ name, href: chart(id, key), last: r.as_of, step: r.frequency === "quarterly" ? 3 : 1, at: (m) => history.rows[id][k][history.months.indexOf(m)] ?? null, write: (v) => cell(r, v, k), why: (m) => reason(r, m, k) });
   });
 }

@@ -337,15 +337,15 @@ export function monthRange(months, from, to) {
  * From and To of By month: the end just chosen stands, and the other follows when they cross or
  * are more than twelve months apart. Call the returned function on each change of a setting.
  */
-export function monthEnds(state) {
-  let last = [state.pfrom, state.pto];
+export function monthEnds(state, from = "pfrom", to = "pto") {
+  let last = [state[from], state[to]];
   return (months) => {
-    const [a, b] = [state.pfrom, state.pto].map((m) => months.indexOf(m));
+    const [a, b] = [state[from], state[to]].map((m) => months.indexOf(m));
     if (a >= 0 && b >= 0 && (a > b || b - a >= MAX_MONTHS)) {
-      if (state.pfrom !== last[0]) state.pto = months[Math.min(a + MAX_MONTHS - 1, months.length - 1)];
-      else state.pfrom = months[Math.max(b - MAX_MONTHS + 1, 0)];
+      if (state[from] !== last[0]) state[to] = months[Math.min(a + MAX_MONTHS - 1, months.length - 1)];
+      else state[from] = months[Math.max(b - MAX_MONTHS + 1, 0)];
     }
-    last = [state.pfrom, state.pto];
+    last = [state[from], state[to]];
   };
 }
 

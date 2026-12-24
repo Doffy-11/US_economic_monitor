@@ -4,7 +4,7 @@
 #   code      the eight digits of the BLS series CES<code>01, jobs in thousands
 #   depth     how far it is nested: a row belongs to the last one above it that is one step less deep
 #   name      our short name; `official` is the one BLS uses, where it differs
-#   item      one of the industries of What moved this month and of the share of jobs in growing industries;
+#   item      one of the industries of What moved this month;
 #             together they are every payroll job once
 #   rest      not published: what is left of the row above after its published parts (our calculation)
 marker_jobs: 1   # What moved: a dot is solid when it is outside the range and more than this many thousand from the average

@@ -1,11 +1,12 @@
-// How the Labor market's numbers are named and written: each row has its own unit (docs/METHODS.md,
-// "Labor market"), and each group of the Compare table its own column headings.
+// How the numbers of the Labor market and Real activity are named and written: each row has its own unit
+// (docs/METHODS.md, "Labor market" and "Real activity"), and each group of the Compare table its own column headings.
 // `unit`: jobs and change (thousands of jobs), percent, growth (a yearly growth rate, as published), pp,
-// ratio, index (hours) and wage (pay and labor costs), both as percent changes.
+// ratio, index (hours), wage (pay and labor costs) and real (spending, income, GDP after inflation), all three as
+// percent changes, and nowcast (an estimate of growth, as published).
 // `k`: lv (level), d1, d3, d6, d12 (over 1, 3, 6 and 12 months), or main, the number people quote.
 import { month, rate, shift, signed, whole } from "./format.js";
 
-/* ---- The column headings, by kind of group (`heads` in config/labor.yaml) ---- */
+/* ---- The column headings, by kind of group (`heads` in config/labor.yaml and activity.yaml) ---- */
 
 const changes = (level) => [["lv", level, level], ["d1", "Change in 1 month", "1m change"], ["d3", "Change in 3 months", "3m change"], ["d12", "Change in 12 months", "12m change"]];
 /** {unit, title: the unit in the group's title, where it says more; columns: four of [key, full meaning, heading] or
@@ -17,12 +18,13 @@ export const HEADS = {
   ratio: { unit: "ratio", columns: changes("Ratio") },
   points: { unit: "percentage points", columns: changes("Level") },
   month: { unit: "percent", columns: [["d1", "m/m", "m/m"], ["d3", "3m ann.", "3m ann."], ["d6", "6m ann.", "6m ann."], ["d12", "y/y", "y/y"]] },
+  nowcast: { unit: "percent, q/q ann.", columns: [["lv", "Latest estimate", "Estimate"], null, null, null] },
   quarter: { unit: "percent", columns: [null, ["d3", "q/q ann.", "q/q ann."], null, ["d12", "y/y", "y/y"]] },
 };
 /** A heading in full: with "points" where the group's unit is percent and the column holds a difference. */
 export const headOf = (heads, [k, name]) => (heads.points && k !== "lv" ? `${name}, points` : name);
 /** The headings of one row: those of its unit. */
-export const headsOf = (r) => HEADS[{ jobs: "jobs", change: "change", percent: "rate", growth: "rate", ratio: "ratio", pp: "points" }[r.unit] ?? (r.frequency === "quarterly" ? "quarter" : "month")];
+export const headsOf = (r) => HEADS[{ jobs: "jobs", change: "change", percent: "rate", growth: "rate", ratio: "ratio", pp: "points", nowcast: "nowcast" }[r.unit] ?? (r.frequency === "quarterly" ? "quarter" : "month")];
 export const columnsOf = (r) => headsOf(r).columns.filter(Boolean);
 /** A figure by its name on its own, away from the heading row: "Added in the month", "Change in 1 quarter". */
 export function nameOf(r, k) {
@@ -34,12 +36,12 @@ export const shortOf = (r, k) => (k === "d3" && r.frequency === "quarterly" && r
 
 /* ---- By month: one figure for each row, by what the reader chose ---- */
 
-/** The number people quote: jobs added, the level of a rate, the y/y of pay, costs and hours. */
-export const mainOf = (r) => ({ jobs: "d1", change: "d1", index: "d12", wage: "d12" })[r.unit] ?? "lv";
+/** The number people quote: jobs added, the level of a rate, the y/y of pay, costs, hours, spending and GDP. */
+export const mainOf = (r) => ({ jobs: "d1", change: "d1", index: "d12", wage: "d12", real: "d12" })[r.unit] ?? "lv";
 /** The choices of By month: {id: row => key}. A quarterly series has no change over one month. */
 export const FIGURES = {
   main: mainOf,
-  one: (r) => (r.frequency === "quarterly" ? "d3" : "d1"),
+  one: (r) => (r.unit === "nowcast" ? "lv" : r.frequency === "quarterly" ? "d3" : "d1"),
   year: () => "d12",
 };
 /** What a group's rows hold By month: "added in the month, thousands", "y/y, percent". */
@@ -62,20 +64,20 @@ export function fileName(r, k) {
 /* ---- Values ---- */
 
 const at = (r, k) => FIGURES[k]?.(r) ?? k;
-const isChange = (r) => r.unit === "index" || r.unit === "wage"; // percent changes of a published level
+const isChange = (r) => ["index", "wage", "real"].includes(r.unit); // percent changes of a published level
 
 /** A value without its unit. */
 export function cell(r, v, k) {
   const key = at(r, k);
   if (r.unit === "jobs" || r.unit === "change") return whole(v, key !== "lv");
-  if (isChange(r)) return r.unit === "wage" ? rate(v, key === "d1" ? 2 : 1) : signed(v, key === "d1" ? 2 : 1);
-  const digits = r.unit === "percent" || r.unit === "growth" ? 1 : 2;
+  if (isChange(r)) return r.unit !== "index" ? rate(v, key === "d1" ? 2 : 1) : signed(v, key === "d1" ? 2 : 1);
+  const digits = ["percent", "growth", "nowcast"].includes(r.unit) ? 1 : 2;
   return key === "lv" ? rate(v, digits) : signed(v, digits);
 }
 /** The unit of a value, to write after it: "%", " pp", " thousand", "". */
 export function unitText(r, k) {
   if (r.unit === "jobs" || r.unit === "change") return " thousand";
-  if (isChange(r) || ((r.unit === "percent" || r.unit === "growth") && at(r, k) === "lv")) return "%";
+  if (isChange(r) || (["percent", "growth", "nowcast"].includes(r.unit) && at(r, k) === "lv")) return "%";
   return r.unit === "ratio" ? "" : " pp";
 }
 /** A value with its unit: "−6 thousand", "4.0%", "−0.1 pp". */

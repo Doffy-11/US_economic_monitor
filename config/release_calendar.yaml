@@ -1,4 +1,4 @@
-# BLS and BEA release dates for 2027 and the last ones of 2026, copied from the official schedules and
+# BLS, BEA and Census release dates for 2027 and the last ones of 2026, copied from the official schedules and
 # checked on 2026-12-23. pipeline/due.py reads them to decide when to update. BEA's dates are compared
 # with its own file on every check. BLS does not allow programs on its website: if it moves a date, the
 # weekday run still finds the new month, and the date here is corrected by hand.
@@ -17,6 +17,7 @@ sources:
   imports: https://www.bls.gov/schedule/news_release/ximpim.htm
   pce: https://www.bea.gov/news/schedule/next-year
   gdp: https://www.bea.gov/news/schedule/next-year
+  retail: https://www.census.gov/retail/release_schedule.html
   bea_file: https://apps.bea.gov/API/signup/release_dates.json
 cpi:
   - {reference: "2026-11", date: 2026-12-10}
@@ -149,3 +150,17 @@ real_earnings:   # Real Earnings: the days of the CPI
   - {reference: "2027-09", date: 2027-10-14}
   - {reference: "2027-10", date: 2027-11-10}
   - {reference: "2027-11", date: 2027-12-10}
+retail:   # Advance Monthly Sales for Retail and Food Services
+  - {reference: "2026-11", date: 2026-12-16}
+  - {reference: "2026-12", date: 2027-01-15}
+  - {reference: "2027-01", date: 2027-02-17}
+  - {reference: "2027-02", date: 2027-03-16}
+  - {reference: "2027-03", date: 2027-04-16}
+  - {reference: "2027-04", date: 2027-05-14}
+  - {reference: "2027-05", date: 2027-06-16}
+  - {reference: "2027-06", date: 2027-07-16}
+  - {reference: "2027-07", date: 2027-08-16}
+  - {reference: "2027-08", date: 2027-09-16}
+  - {reference: "2027-09", date: 2027-10-15}
+  - {reference: "2027-10", date: 2027-11-16}
+  - {reference: "2027-11", date: 2027-12-15}

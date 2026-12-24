@@ -1,7 +1,7 @@
 # US Economic Monitor
 
-A public, static site with monitors of the US economy: Inflation and the Labor market (live), and
-Real activity (planned). Inflation is tracked from BLS and BEA component data, with credited Federal Reserve Bank
+A public, static site with three monitors of the US economy: Inflation, the Labor market and
+Real activity. Inflation is tracked from BLS and BEA component data, with credited Federal Reserve Bank
 and Treasury series shown as published. The site uses arithmetic on published indexes and weights
 only: no models, no forecasts. It updates itself after each release. Address:
 https://doffy-11.github.io/US_economic_monitor/. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design:
@@ -16,7 +16,15 @@ The home page has the latest figures of each monitor. Labor market (`/labor/`):
 - **Unemployment and participation**, **Openings, hiring and quits**, and **Wages and labor costs:** one chart each, with a switch.
 - **Jobs by industry:** every industry of the BLS jobs report, nested, with its jobs, changes and contribution, by month or
   between two dates, and its history.
-- **Contributions to job growth**, **What moved in jobs this month** and **Breadth of hiring:** which industries add or cut jobs, and how many do.
+- **Contributions to job growth** and **What moved in jobs this month:** which industries add or cut jobs, and the breadth of hiring.
+
+Real activity (`/activity/`):
+
+- **Overview:** the latest figures, the two GDP nowcasts, and real GDP, consumer spending or retail sales over any dates.
+- **Compare real activity measures:** 38 measures in one table, for one period or by month or quarter.
+- **GDP:** contributions to real GDP growth, and every component by quarter, with its history.
+- **GDP nowcasts:** the Atlanta Fed's and the New York Fed's estimates of this quarter, and of past quarters beside BEA's first estimate.
+- **Consumers:** real spending, by category too, retail sales, income and the saving rate.
 
 Inflation (`/inflation/`), and Build a chart and Methods, which every monitor shares:
 
@@ -38,7 +46,7 @@ Inflation (`/inflation/`), and Build a chart and Methods, which every monitor sh
 - **Path to 2%:** the monthly pace that brings 12-month inflation to a target, as scenarios.
 - **Methods and glossary.**
 
-Every view is stored in the link and can be downloaded as CSV (except the Philadelphia Fed survey). Numbers computed in the browser
+Every view is stored in the link and can be downloaded as CSV (except the Philadelphia Fed survey and GDPNow). Numbers computed in the browser
 are tested against the pipeline.
 
 ## Run it
@@ -57,7 +65,7 @@ A failed check stops `make update`, and nothing is exported.
 ## Data and updates
 
 Updates are automatic. `.github/workflows/update.yml` runs in GitHub Actions with the repository secrets
-`BLS_API_KEY` and `BEA_API_KEY`: on the mornings of CPI, PPI, import price, GDP, PCE, jobs, job openings, employment cost, weekly earnings and productivity releases
+`BLS_API_KEY` and `BEA_API_KEY`: on the mornings of CPI, PPI, import price, GDP, PCE, jobs, job openings, retail sales, employment cost, weekly earnings and productivity releases
 (`config/release_calendar.yaml`), and every weekday evening for every source. It checks and tests the
 new data, then commits and publishes only if a number or a month changed; if anything fails, the site
 keeps its last good data and a GitHub issue says so (each monitor is checked on its own). When BLS or BEA data change, their raw files and those of
