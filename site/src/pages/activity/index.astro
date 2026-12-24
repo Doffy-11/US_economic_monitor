@@ -19,31 +19,31 @@ const rows = latest({ file, history }, MAIN);
 const now = estimates(nowcasts());
 const tracked = file.groups.map((g) => ({ label: g.label, count: g.rows.length, href: `${base}${pathOf("activity_compare")}?alt-open=${g.id}#${g.id}` }));
 const moved = topMoved();
-const sides = [["Added the most", moved.up], ["Took away the most", moved.down]];
+const sides = [["Contributed the most", moved.up], ["Subtracted the most", moved.down]];
 ---
 <Page topic="activity">
   <section id="activity" class="topic-page">
-    <h2>{nameOf("activity")}</h2>
-    <p class="tagline">The Real activity monitor tracks US production, spending, income, housing, business investment and trade, with data from the BEA, the Census Bureau and other publishers. It is updated after each release.</p>
+    <h1>{nameOf("activity")}</h1>
+    <p class="tagline">This monitor follows what the US economy produces, spends and builds. Most series are adjusted for inflation, so that changes reflect volumes rather than prices.</p>
     <MyRead section="activity" release={release} />
-    <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
+    <div class="overview-latest"><h2 class="section-title">Latest figures</h2>
     <LatestTable sections={[{ rows }]} periods />
     {now.length > 0 && <p class="nowcast-line"><a href={`${base}${pathOf("nowcasts")}`}>{nameOf("nowcasts")}</a>, real GDP in {quarterLabel(now[0].quarter)}, q/q ann.: {now.map((e, i) => <>{i > 0 && "; "}{e.name} <b>{rate(e.value, 1)}%</b> ({day(e.day)})</>)}.</p>}
-    <p class="table-note">q/q ann.: change from the quarter before, at a yearly rate. m/m: change from the month before, not annualized. y/y: change from a year earlier. Final sales to private domestic purchasers are consumer spending and private fixed investment. Real retail sales are our calculation. Housing starts are the month’s number times 12, after seasonal adjustment.{missingNote(rows)}</p></div>
+    <p class="table-note">Note: Seasonally adjusted. q/q ann. is the change from the previous quarter at an annual rate, m/m the change from the previous month, not annualized, and y/y the change from a year earlier. Final sales to private domestic purchasers are the sum of consumer spending and private fixed investment.{missingNote(rows)}</p></div>
     <LaborChart page="activity" />
     <div class="table-panel moved-jobs">
-      <h3 class="panel-title">What moved in consumer spending, {month(moved.as_of)}</h3>
-      <p class="subtitle">Largest contributions to the m/m of real consumer spending ({rateOf("mm", moved.total)}%), percentage points.</p>
-      <div class="moved-sides">{sides.map(([title, rows]) => <div><h4>{title}</h4><ol class="moved-list">{rows.map((r) => <li><span>{r.name}</span><span class="num">{points(r.now, true)}</span></li>)}</ol></div>)}</div>
+      <h2 class="panel-title">What moved in consumer spending, {month(moved.as_of)}</h2>
+      <p class="subtitle">Largest contributions to the m/m change in real consumer spending ({rateOf("mm", moved.total)}%), percentage points.</p>
+      <div class="moved-sides">{sides.map(([title, rows]) => <div><h3>{title}</h3><ol class="moved-list">{rows.map((r) => <li><span>{r.name}</span><span class="num">{points(r.now, true)}</span></li>)}</ol></div>)}</div>
       <p class="more"><a href={`${base}${pathOf("spending_moved")}`}>All categories</a></p>
     </div>
     <div class="site-lists after halves">
       <div>
-        <h3>What we track</h3>
+        <h2>What we track</h2>
         <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} {t.count === 1 ? "measure" : "measures"}</span></li>)}</ul>
       </div>
       <NextReleases monitors={["activity"]} first={6} />
     </div>
-    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, housing starts and retail sales, and U.S. Bureau of Labor Statistics, CPI (real retail sales are our calculation); Federal Reserve Bank of Atlanta, GDPNow; Federal Reserve Bank of New York, Staff Nowcast; Federal Reserve Board, G.17 Industrial Production and Capacity Utilization, and Summary of Economic Projections. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></div></div>
+    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, housing starts and retail sales, and U.S. Bureau of Labor Statistics, CPI (real retail sales: author’s calculations); Federal Reserve Bank of Atlanta, GDPNow; Federal Reserve Bank of New York, Staff Nowcast; Federal Reserve Board, G.17 Industrial Production and Capacity Utilization, and Summary of Economic Projections. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></div></div>
   </section>
 </Page>

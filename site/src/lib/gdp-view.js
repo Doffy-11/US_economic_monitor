@@ -11,8 +11,8 @@ export const SETTINGS = {
   rate: { name: "gdp-rate", label: "Figure", options: { q: "q/q ann.", c: "Contribution", y: "y/y" }, fallback: "q", when: (s) => s.show === "components" && s.view === "quarters" },
   color: { name: "gdp-color", label: "Colors", options: { on: "Colors", off: "No colors" }, fallback: "on", when: (s) => s.show === "components" && s.view === "quarters" },
 };
-export const COLUMNS = [["q", "q/q ann., %", "Change from the quarter before, at a yearly rate, percent"], ["c", "Contribution, pp", "Contribution to the growth of real GDP, q/q ann., percentage points"],
-  ["before", "Contribution, quarter before, pp", "The same, one quarter earlier"], ["y", "y/y, %", "Change from a year earlier, percent"]];
+export const COLUMNS = [["q", "q/q ann., %", "Change from the previous quarter, annual rate, percent"], ["c", "Contribution, pp", "Contribution to real GDP growth, q/q ann., percentage points"],
+  ["before", "Contribution, previous quarter, pp", "Contribution to real GDP growth in the previous quarter, percentage points"], ["y", "y/y, %", "Change from a year earlier, percent"]];
 export const FIGURES = { q: "q/q ann.", c: "Contribution to GDP growth", y: "y/y" };
 export const QUARTERS = 8; // By quarter
 const COLORS = { since: "2000-01", years: 10 };
@@ -35,12 +35,12 @@ export function colors(gdp) {
  * contributions is the growth of real GDP, which BEA publishes with one. */
 export const cell = (r, k, v) => (v === null || v === undefined ? "–" : k === "q" || k === "y" || r.line === 1 ? rate(v, 1) : signed(v, 2));
 export const text = (r, k, v) => (v === null || v === undefined ? "–" : `${cell(r, k, v)}${k === "q" || k === "y" || r.line === 1 ? "%" : " pp"}`);
-export const why = (r, k) => (r.signs && (k === "q" || k === "y") ? "can be above or below zero, so it has no growth rate" : "before the series starts");
+export const why = (r, k) => (r.signs && (k === "q" || k === "y") ? "no growth rate, because the level can be negative" : "not available before the series starts");
 /** Where a component's numbers come from. */
 export function source(gdp, r) {
   const t = gdp.tables;
   const level = r.line === 1 ? `Table ${t.T11706}, line 1` : `Table ${t.T10103}, line ${r.line}`;
-  return r.signs ? `BEA Table ${t.T10102}, line ${r.line}.` : r.line === 1 ? `Calculated from BEA ${level}; contributions add up to Table ${t.T10101}, line 1.` : `Growth calculated from BEA ${level}; contribution from Table ${t.T10102}, line ${r.line}, as published.`;
+  return r.signs ? `BEA Table ${t.T10102}, line ${r.line}.` : r.line === 1 ? `BEA ${level}, and Table ${t.T10101}, line 1; author’s calculations.` : `BEA ${level}, for growth (author’s calculations), and Table ${t.T10102}, line ${r.line}, for contributions.`;
 }
 
 /* ---- "Download this view" ---- */
@@ -49,7 +49,7 @@ const sourceOf = (gdp) => `U.S. Bureau of Economic Analysis, Tables ${gdp.tables
 export function table(gdp, s, quarters) {
   if (s.view === "one") {
     const i = gdp.quarters.indexOf(quarters.at(-1));
-    return { name: `gdp-by-component-${quarterLabel(quarters.at(-1)).replace(" ", "-").toLowerCase()}`, columns: ["component", "level of detail", "quarter", "q/q ann., %", "contribution to real GDP growth, pp", "contribution, quarter before, pp", "y/y, %", "source"],
+    return { name: `gdp-by-component-${quarterLabel(quarters.at(-1)).replace(" ", "-").toLowerCase()}`, columns: ["component", "level of detail", "quarter", "q/q ann., %", "contribution to real GDP growth, pp", "contribution, previous quarter, pp", "y/y, %", "source"],
       rows: oneQuarter(gdp, i).map((r) => [r.long, r.depth, quarterLabel(quarters.at(-1)), r.q, r.c, r.before, r.y, sourceOf(gdp)]) };
   }
   return { name: `gdp-by-component-${s.rate}-by-quarter`, columns: ["component", "level of detail", "figure", ...quarters.map(quarterLabel), "source"],

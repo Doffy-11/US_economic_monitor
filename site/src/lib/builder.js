@@ -234,7 +234,7 @@ function block(chart, shown, at) {
   const quarters = state.freq !== "q" && chart.lines.every((l) => view.byQuarter(l.entry)); // then a period is a quarter
   const periodName = (m) => (state.freq === "q" || quarters ? quarterName(view.quarterOf(m)) : month(m));
   const node = el("section", { class: "builder-chart", "aria-label": view.title(chart) },
-    el("h3", { text: view.title(chart) }), el("p", { class: "subtitle", text: view.subtitle(chart, s, shown) }), readout, holder);
+    el("h2", { text: view.title(chart) }), el("p", { class: "subtitle", text: view.subtitle(chart, s, shown) }), readout, holder);
   return { node, holder, readout, finish(width) {
     const made = drawLines(chart, shown, { width, letters: width < 560, reference: view.reference(chart.unit, data, chart.lines), gaps: gapsOf(chart.lines), hasGap, label: view.title(chart) });
     if (!made) return;
@@ -276,9 +276,9 @@ function downloads(on, csv = on) {
 function noFile(lines) {
   const out = [...Map.groupBy(lines.filter((l) => l.entry.download === false).map((l) => l.entry), (e) => e.page)];
   byId("builder-nofile").hidden = !out.length;
-  byId("builder-nofile").replaceChildren(...out.flatMap(([page, entries], i) => [`${i ? " " : ""}${view.NO_FILE[entries[0].family] ?? view.NO_FILE.other} is shown but not in the CSV. `, el("a", { href: page, text: "Get it from the Bank" }), "."]));
+  byId("builder-nofile").replaceChildren(...out.flatMap(([page, entries], i) => [`${i ? " " : ""}${view.NO_FILE[entries[0].family] ?? view.NO_FILE.other} is shown but not in the CSV. `, el("a", { href: page, text: "Available from the Bank" }), "."]));
 }
-const NO_QUARTERS = "Quarterly is off: these series are shown at their own dates, never averaged to quarters.";
+const NO_QUARTERS = "Quarterly averages are not available for these series, which are shown at their own dates.";
 let asked = 0; // the latest request for files: an older one never draws, nor says it failed
 let current = null; // {lines, charts, shown, at}: what is on show, for the downloads
 function draw() {
@@ -287,7 +287,7 @@ function draw() {
   if (state.freq === "q" && !quarters) {
     state.freq = lastFreq = "m";
     state.items = view.toFrequency(state.items, "m", catalog);
-    message = [message, "Shown monthly: these series have no quarterly values."].filter(Boolean).join(" ");
+    message = [message, "The chart is monthly because these series have no quarterly values."].filter(Boolean).join(" ");
   }
   const { first, last, shown } = period();
   state.rate = view.commonRate(state.items);
@@ -336,7 +336,7 @@ function draw() {
   values.clear();
   downloads(charts.length > 0, view.inFiles(lines).length > 0);
   noFile(lines);
-  if (!charts.length) box.replaceChildren(el("p", { class: "state-empty", text: state.items.length ? "No line to show. Show a hidden series, or change the rate, the frequency or the dates." : "No series yet. Search for one above, or start from a ready-made chart." }));
+  if (!charts.length) box.replaceChildren(el("p", { class: "state-empty", text: state.items.length ? "No data for this selection." : "No series selected." }));
   else {
     const blocks = charts.map((c) => block(c, shown, at));
     box.replaceChildren(...blocks.map((b) => b.node));
@@ -443,7 +443,7 @@ const sync = toolbar("builder-settings", state, () => {
     const before = state.items.length;
     state.items = view.rateForAll(state.items, state.rate, catalog, state.freq);
     said = [stay.length ? `${view.RATES[state.rate]} for the series that have it. ${stay.map((x) => `${x.name} stayed ${x.shown}${x.rate === "val" ? "" : ` (${x.why})`}`).join("; ")}.` : "",
-      state.items.length < before ? "A series now twice at the same rate is shown once." : ""].filter(Boolean).join(" ");
+      state.items.length < before ? "Series selected twice at the same rate are shown once." : ""].filter(Boolean).join(" ");
   }
   lastFreq = state.freq;
   message = said;
@@ -486,7 +486,7 @@ byId("builder-copy").addEventListener("click", async (e) => {
     await navigator.clipboard.writeText(location.href);
     flash(e.target, "Link copied");
   } catch {
-    flash(e.target, "Copy failed: use the address bar");
+    flash(e.target, "Copy failed. Use the address bar");
   }
 });
 byId("builder-png").addEventListener("click", async (e) => {

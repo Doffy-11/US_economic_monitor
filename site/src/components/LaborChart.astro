@@ -1,6 +1,7 @@
 ---
 // The main chart of a Labor market or Real activity page, with its settings, dates, note and downloads.
 // `page`: its id in lib/labor-view.js or activity-view.js. `view`: the switch of a page with two views (Toolbar.astro).
+// `note`: false where the page has the note (#labor-note) above its Source.
 import Dates from "./Dates.astro";
 import TimeFigure from "./TimeFigure.astro";
 import Toolbar from "./Toolbar.astro";
@@ -10,7 +11,7 @@ import { measures } from "../lib/labor-data.js";
 import { measures as activity } from "../lib/activity-data.js";
 import { PAGES as ACTIVITY } from "../lib/activity-view.js";
 
-const { page, view: pageView = null } = Astro.props;
+const { page, view: pageView = null, note = true } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const ids = new Set(view.everyView(page).flatMap((s) => view.seriesOf(view.chart(page, s)).map(([id]) => id)));
 const series = Object.fromEntries(catalog().filter((e) => ids.has(e.id)).map(({ id, name, unit, digits, labels, gaps, published, first, last, source, advance }) => [id, { name, unit, digits, labels, gaps, published, first, last, source, advance }]));
@@ -23,8 +24,8 @@ const controls = view.settingsOf(page).map(([key, s]) => ({ key, label: s.label,
   <Toolbar id="labor-settings" selected={view.defaults(page)} controls={controls} view={pageView}><Dates id="labor-dates" slot="dates" /></Toolbar>
   {view.everyView(page).some((s) => view.chart(page, s).choose) && <fieldset class="line-picker" id="labor-lines" hidden><legend>Lines, up to {view.MOST_LINES}</legend><div class="line-choices"></div></fieldset>}
   <TimeFigure id="labor-chart" title={open.title} />
-  <p class="figure-note" id="labor-note"></p>
   <p class="figure-note"><a id="labor-builder" href={`${base}chart-builder/`}>Open in Build a chart</a> · <button type="button" class="link" data-csv-view="labor-chart" id="labor-csv">Download this view (CSV)</button></p>
+  {note && <p class="figure-note" id="labor-note"></p>}
 </div>
 <script type="application/json" id="labor-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
 <script>

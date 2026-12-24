@@ -41,5 +41,5 @@ export function missingNote(rows) {
     const key = why.startsWith(month(m)) ? why : `${month(m)}: ${why}`;
     by.set(key, [...(by.get(key) ?? []), r.name.split(",")[0]]);
   }
-  return [...by].map(([why, names]) => ` No value for ${names.join(" and ")} in ${why}.`).join("");
+  return [...by].map(([why, names]) => ` ${names.join(" and ")}, ${why}.`).join("");
 }

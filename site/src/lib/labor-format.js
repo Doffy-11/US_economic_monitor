@@ -1,7 +1,7 @@
 // How the numbers of the Labor market and Real activity are named and written: each row has its own unit
 // (docs/METHODS.md, "Labor market" and "Real activity"), and each group of the Compare table its own column headings.
 // `unit`: jobs and change (thousands of jobs), percent, growth (a yearly growth rate, as published), pp,
-// ratio, index (hours), wage (pay and labor costs) and real (spending, income, GDP after inflation), all three as
+// ratio, index (hours), wage (pay and labor costs) and real (inflation-adjusted spending, income and GDP), all three as
 // percent changes, nominal (the same, not adjusted for inflation), homes (a count, with percent changes), pace (a
 // growth rate, as published) and nowcast (an estimate of growth, as published).
 // `k`: lv (level), d1, d3, d6, d12 (over 1, 3, 6 and 12 months), or main, the number people quote.
@@ -13,8 +13,8 @@ const changes = (level) => [["lv", level, level], ["d1", "Change in 1 month", "1
 /** {unit, title: the unit in the group's title, where it says more; columns: four of [key, full meaning, heading] or
  * null, so that the columns of all groups line up}. The meaning shows when pointing at a heading. */
 export const HEADS = {
-  jobs: { unit: "thousands", columns: [["lv", "Level", "Level"], ["d1", "Added this month", "1m change"], ["d3", "Average per month, 3 months", "3m avg"], ["d12", "Average per month, 12 months", "12m avg"]] },
-  change: { unit: "thousands", columns: [null, ["d1", "Added this month", "1m change"], null, null] },
+  jobs: { unit: "thousands", columns: [["lv", "Level", "Level"], ["d1", "Change in 1 month", "1m change"], ["d3", "Average per month, 3 months", "3m avg"], ["d12", "Average per month, 12 months", "12m avg"]] },
+  change: { unit: "thousands", columns: [null, ["d1", "Change in 1 month", "1m change"], null, null] },
   rate: { unit: "percent", title: "percent; changes in points", points: true, columns: changes("Rate") },
   ratio: { unit: "ratio", columns: changes("Ratio") },
   points: { unit: "percentage points", columns: changes("Level") },
@@ -29,10 +29,10 @@ export const headOf = (heads, [k, name]) => (heads.points && k !== "lv" ? `${nam
 /** The headings of one row: those of its unit. */
 export const headsOf = (r) => HEADS[{ jobs: "jobs", change: "change", percent: "rate", growth: "rate", ratio: "ratio", pp: "points", nowcast: "nowcast", homes: "homes", pace: "pace" }[r.unit] ?? (r.frequency === "quarterly" ? "quarter" : "month")];
 export const columnsOf = (r) => headsOf(r).columns.filter(Boolean);
-/** A figure by its name on its own, away from the heading row: "Added in the month", "Change in 1 quarter". */
+/** A figure by its name on its own, away from the heading row: "Change in 1 month", "Change in 1 quarter". */
 export function nameOf(r, k) {
   if (k === "d3" && r.frequency === "quarterly" && r.unit === "percent") return "Change in 1 quarter";
-  return (columnsOf(r).find(([key]) => key === k)?.[1] ?? "").replace("this month", "in the month");
+  return columnsOf(r).find(([key]) => key === k)?.[1] ?? "";
 }
 /** The same, short, for a button. */
 export const shortOf = (r, k) => (k === "d3" && r.frequency === "quarterly" && r.unit === "percent" ? "1q change" : columnsOf(r).find(([key]) => key === k)?.[2] ?? "");
@@ -47,7 +47,7 @@ export const FIGURES = {
   one: (r) => (r.unit === "nowcast" ? "lv" : r.frequency === "quarterly" ? "d3" : "d1"),
   year: () => "d12",
 };
-/** What a group's rows hold By month: "added in the month, thousands", "y/y, percent". */
+/** What a group's rows hold By month: "change in 1 month, thousands", "y/y, percent". */
 export function figureOf(r, choice) {
   const k = FIGURES[choice](r);
   return withUnit(nameOf(r, k) || "Change in 12 months", r, k);
@@ -57,7 +57,7 @@ function withUnit(name, r, k) {
   const unit = k !== "lv" && ["percent", "growth", "ratio", "pp"].includes(r.unit) ? "points" : k !== "lv" && r.unit === "homes" ? "percent" : headsOf(r).unit;
   return words === unit ? unit : `${words}, ${unit}`;
 }
-/** A column's name with its unit, as in the files: "added in the month, thousands", "change in 1 month, points". */
+/** A column's name with its unit, as in the files: "change in 1 month, thousands", "change in 1 month, points". */
 export function fileName(r, k) {
   if (k === "d3" && r.unit === "jobs") return "average per month over 3 months, thousands";
   if (k === "d12" && r.unit === "jobs") return "average per month over 12 months, thousands";
@@ -91,18 +91,21 @@ export const text = (r, v, k) => (v === null || v === undefined ? "–" : `${cel
 /** A period's name: "Oct 2025", or "Q4 2025" for a quarterly series. */
 const named = (r, m) => (r.frequency === "quarterly" ? `Q${Math.ceil(Number(m.slice(5, 7)) / 3)} ${m.slice(0, 4)}` : month(m));
 
+/** Why a change cannot be calculated: the period it starts from, `name`, has no value for the reason `why`. */
+export const lacking = (name, why) => (/^not available/i.test(why) ? `requires data for ${name}, which are ${why[0].toLowerCase()}${why.slice(1)}` : why);
+
 /** Why a value is missing, in a few words. */
 export function reason(r, m, k, first = null) {
   const key = at(r, k);
-  if (r.unit === "change" && key !== "d1") return "published as a change over one month only";
-  if (r.frequency === "quarterly" && (key === "d1" || key === "d6")) return "quarterly series: no change over one month";
-  if (r.frequency === "quarterly" && !/-(03|06|09|12)$/.test(m)) return "quarterly series: values at quarter ends";
-  if (r.unadjusted && key === "d3") return "not seasonally adjusted: y/y only";
+  if (r.unit === "change" && key !== "d1") return "published as a one-month change only";
+  if (r.frequency === "quarterly" && (key === "d1" || key === "d6")) return "quarterly series, with no change over one month";
+  if (r.frequency === "quarterly" && !/-(03|06|09|12)$/.test(m)) return "quarterly series, dated to the last month of the quarter";
+  if (r.unadjusted && key === "d3") return "not seasonally adjusted, y/y only";
   if (m > r.as_of) return "not yet released";
   const gaps = r.gaps ?? {};
-  if (gaps[m]) return `${named(r, m)}: ${gaps[m]}`;
+  if (gaps[m]) return gaps[m];
   const needed = shift(m, -{ lv: 0, d1: 1, d3: 3, d6: 6, d12: 12 }[key]);
-  if (gaps[needed]) return `needs ${named(r, needed)} (${gaps[needed]})`;
-  if (first && m < first) return "before the series starts";
+  if (gaps[needed]) return lacking(named(r, needed), gaps[needed]);
+  if (first && m < first) return "not available before the series starts";
   return "not available";
 }

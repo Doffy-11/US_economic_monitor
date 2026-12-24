@@ -145,10 +145,10 @@ def _source(row: dict) -> str:
     if "line" in row:
         return f"BEA Table 2.4.4U, line {row['line']}"
     if "base" in row:
-        return f"Our calculation: Table 2.4.4U line {row['base']} without line{'s' if len(row['out']) > 1 else ''} {' and '.join(map(str, row['out']))}, by spending share"
+        return f"Author’s calculations: Table 2.4.4U line {row['base']} without line{'s' if len(row['out']) > 1 else ''} {' and '.join(map(str, row['out']))}, by spending share"
     if "split" in row:
         return ("BEA Table 2.8.4 (PCE services excluding energy and housing)" if row["split"].startswith("pce")
-                else "Our calculation from BLS core services and shelter, with their relative importance")
+                else "Author’s calculations from BLS core services and shelter, with their relative importance")
     if "bls" in row:
         ids = row["bls"]
         return f"U.S. Bureau of Labor Statistics, series {ids['sa'] + ' (m/m, 3m, 6m) and ' if ids.get('sa') else ''}{ids['nsa']}{' (y/y)' if ids.get('sa') else ''}"
@@ -156,11 +156,11 @@ def _source(row: dict) -> str:
         return f"U.S. Bureau of Economic Analysis, Table {row['bea_q']['table'][1]}.{int(row['bea_q']['table'][2:4])}.{int(row['bea_q']['table'][4:])}, line {row['bea_q']['line']}"
     if "external" in row:
         name = row.get("publisher_name", "Published by its source")
-        return name if name.endswith("is our calculation") else f"{name}; shown as published"
+        return name if name.endswith("author’s calculations") else f"{name}; shown as published"
     if "breadth" in row:
-        return f"Our calculation from {'BLS' if row['breadth']['family'] == 'cpi' else 'BEA'} components (Inflation breadth page)"
+        return f"Author’s calculations from {'BLS' if row['breadth']['family'] == 'cpi' else 'BEA'} components (Inflation breadth page)"
     agency = "BLS CPI" if row.get("trimmed", "").startswith("cpi") else "BEA PCE"
-    return f"Our calculation from {agency} components (see Methods)"
+    return f"Author’s calculations from {agency} components (see Methods)"
 
 
 def custom_inputs(data: RawData, categories: dict, latest: str) -> dict:

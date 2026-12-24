@@ -153,7 +153,7 @@ function draw() {
   if (state.month && !months.includes(state.month)) {
     // the month asked for, by a link or before a change of index, is not here: say which one is shown
     const asked = /^\d{4}-(0[1-9]|1[0-2])$/.test(state.month) ? monthName(state.month) : `“${state.month}”`;
-    byId("moved-message").textContent = `${asked} is not on this page${words.id === "inflation" ? ` for ${state.index.toUpperCase()}` : ""}: ${monthName(base.as_of)} is shown.`;
+    byId("moved-message").textContent = `${asked} is not available${words.id === "inflation" ? ` for ${state.index.toUpperCase()}` : ""}. The data shown are for ${monthName(base.as_of)}.`;
     state.month = null;
   }
   monthSelect.replaceChildren(...months.map((mk) => option(mk, monthName(mk), mk === (state.month ?? base.as_of))));
@@ -186,7 +186,7 @@ function draw() {
   const few = text.fewRows(m, page.few);
   const box = byId("moved-few");
   box.hidden = !few.length;
-  box.querySelector("summary").textContent = `Items averaged over fewer months (${few.length})`;
+  box.querySelector("summary").textContent = `Averages covering fewer months (${few.length})`;
   fillRows(box.querySelector("tbody"), few);
   if (m.attribution) byId("moved-source").textContent = m.attribution.replace(/^Source: /, "");
   if (words.gap) byId("moved-gap").textContent = words.gap(m, page.gap, monthName);
@@ -256,7 +256,7 @@ function drawHistory() {
   const rows = all.filter((r) => within(shown)(r.month)).map((r) => ({ ...r, date: new Date(`${r.month}-01T00:00:00Z`) }));
   const values = rows.flatMap((r) => [r.now, r.usual]).filter((v) => v !== null);
   const domain = [Math.min(0, ...values), Math.max(0, ...values)];
-  const say = (r) => `${monthName(r.month)}: ${r.now === null ? "no value" : `${points(r.now)} ${words.unit}`}${r.usual === null ? "" : `, average of the prior 12 months ${points(r.usual)} ${words.unit}`}`;
+  const say = (r) => `${monthName(r.month)}: ${r.now === null ? "not available" : `${points(r.now)} ${words.unit}`}${r.usual === null ? "" : `, average of the previous 12 months ${points(r.usual)} ${words.unit}`}`;
   const latest = rows.findLast((r) => r.now !== null) ?? rows.at(-1);
   const width = Math.max(280, Math.floor(holder.clientWidth));
   const tick = (d) => String(Number(d.toFixed(3))).replace("-", "−");
@@ -279,9 +279,9 @@ function drawHistory() {
   readout.textContent = say(latest);
   holder.replaceChildren(figure);
   fig.crosshair(figure, rows, say, readout);
-  fig.describe(holder, figure, `Column chart: ${state.item}, ${words.history}, in ${words.unitLong}, with the average of the prior 12 months as a tick. Latest, ${say(latest)}.`,
-    ["Month", `${words.what}, ${words.unit}`, `Average of the prior 12 months, ${words.unit}`], rows.map((r) => [monthName(r.month), r.now === null ? "–" : points(r.now), r.usual === null ? "–" : points(r.usual)]));
-  byId("moved-history-subtitle").textContent = `${words.history[0].toUpperCase()}${words.history.slice(1)}, ${words.unit}; blue bars are months marked solid in the chart above. Tick: average of the prior 12 months. ${monthName(rows[0].month)} to ${monthName(rows.at(-1).month)}; this history starts in ${monthName(period.months.first)}. ${rows.filter((r) => r.now === null).length ? words.missing : ""}`;
+  fig.describe(holder, figure, `Column chart: ${state.item}, ${words.history}, in ${words.unitLong}, with the average of the previous 12 months as a tick. Latest, ${say(latest)}.`,
+    ["Month", `${words.what}, ${words.unit}`, `Average of the previous 12 months, ${words.unit}`], rows.map((r) => [monthName(r.month), r.now === null ? "–" : points(r.now), r.usual === null ? "–" : points(r.usual)]));
+  byId("moved-history-subtitle").textContent = `${words.history[0].toUpperCase()}${words.history.slice(1)}, ${words.unit}; ${monthName(rows[0].month)} to ${monthName(rows.at(-1).month)}. The tick is the average of the previous 12 months, and blue bars are months with a solid dot. Data start in ${monthName(period.months.first)}. ${rows.filter((r) => r.now === null).length ? words.missing : ""}`;
 }
 
 const sync = toolbar("moved-settings", state, () => {

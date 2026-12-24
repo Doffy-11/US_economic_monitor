@@ -3,6 +3,7 @@
 // what is tracked, and the tools. Links to the one-page site of 2026 ("?breadth-index=cpi#breadth")
 // still go to the page that now holds that section.
 import Page from "../layouts/Page.astro";
+import HomeCharts from "../components/HomeCharts.astro";
 import LatestTable from "../components/LatestTable.astro";
 import NextReleases from "../components/NextReleases.astro";
 import { readJson } from "../lib/data.js";
@@ -29,27 +30,28 @@ const sections = [
   { title: "Real activity", href: url("activity"), rows: latest(activity(), real.HOME.map((id) => real.MAIN.find(([x]) => x === id))) },
 ];
 const tools = [
-  [nameOf("builder"), url("builder"), "Any series of the site together, over any dates, with a link and a download"],
-  [nameOf("path"), url("path"), "The monthly pace that would bring core inflation to 2%, as arithmetic scenarios"],
-  [nameOf("own"), url("own"), "PCE inflation without the categories you leave out"],
-  [nameOf("methods"), url("methods"), "How every number is calculated"],
+  [nameOf("builder"), url("builder"), "Up to eight series together, over any period"],
+  [nameOf("path"), url("path"), "The monthly pace that would bring core inflation back to 2%"],
+  [nameOf("own"), url("own"), "PCE inflation excluding any category"],
+  [nameOf("methods"), url("methods"), "Definitions, sources and calculations"],
 ];
 ---
 <Page topic="home" description="US inflation, labor market and real activity data from the BLS, the BEA, the Federal Reserve and other publishers.">
   <section id="home" class="topic-page">
-    <h2>{SITE}</h2>
-    <p class="tagline">US inflation, labor market and real activity data from official publishers, in clear tables and charts, updated after each release.</p>
-    <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
+    <h1>{SITE}</h1>
+    <p class="tagline">The US economy in data: inflation, the labor market and real activity. Figures come directly from their publishers, mainly the statistical agencies and the Federal Reserve, and are updated as new data are released.</p>
+    <HomeCharts />
+    <div class="overview-latest"><h2 class="section-title">Latest figures</h2>
     <LatestTable sections={sections} periods /></div>
-    <p class="table-note">y/y: change from a year earlier; m/m: from the month before, not annualized; q/q ann.: from the quarter before, at a yearly rate. Each measure is at its own latest month or quarter and opens in {nameOf("builder")}; each heading opens its monitor.{missingNote(sections.flatMap((s) => s.rows))}</p>
+    <p class="table-note">Note: y/y is the change from a year earlier, m/m the change from the previous month, not annualized, and q/q ann. the change from the previous quarter at an annual rate. Each figure is for the latest month or quarter available.{missingNote(sections.flatMap((s) => s.rows))}</p>
     <NextReleases monitors={["inflation", "labor", "activity"]} first={6} />
     <div class="site-lists after">
       <div>
-        <h3>What we track</h3>
+        <h2>What we track</h2>
         <ul class="page-links">{tracked.map((t) => <li><a href={url(t.compare)}>{t.label}: {t.count} measures</a><span>{t.what}</span></li>)}</ul>
       </div>
       <div>
-        <h3>Tools</h3>
+        <h2>Tools</h2>
         <ul class="page-links">{tools.map(([name, href, does]) => <li><a href={href}>{name}</a><span>{does}</span></li>)}</ul>
       </div>
     </div>

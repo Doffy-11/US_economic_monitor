@@ -28,24 +28,24 @@ const movedPage = TOPICS.find((t) => t.id === "moved");
 ---
 <Page topic="overview">
   <section id="overview" class="topic-page">
-    <h2>{nameOf("overview")}</h2>
-    <p class="tagline">The Inflation monitor tracks US inflation with data from the BLS, the BEA, the Federal Reserve and other publishers. It is updated after each release.</p>
+    <h1>{nameOf("overview")}</h1>
+    <p class="tagline">The Federal Reserve aims for inflation of 2 percent over the longer run, measured by the PCE price index. This monitor follows that index alongside the CPI, producer and import prices, and the inflation that households, firms and investors expect.</p>
     <div class="overview-latest">
-    <h3 class="section-title">Latest rates</h3>
+    <h2 class="section-title">Latest rates</h2>
     <RatesTable />
-    <p class="more">What changed over the last 12 months: <a href={`${url("pce")}?pce-show=categories&breakdown-view=change`}>PCE</a>, <a href={`${url("cpi")}?cpi-show=categories&breakdown-view=change`}>CPI</a></p>
+    <p class="more">Changes in contributions over the past 12 months: <a href={`${url("pce")}?pce-show=categories&breakdown-view=change`}>PCE</a>, <a href={`${url("cpi")}?cpi-show=categories&breakdown-view=change`}>CPI</a></p>
     </div>
 
     <div class="chart-panel overview-chart">
       <Toolbar id="overview-settings"><Dates id="overview-dates" slot="dates" /></Toolbar>
-      <h3>Core and headline PCE, y/y</h3>
-      <p class="subtitle">Percent, monthly, <span id="overview-span"></span>; the gray line is {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
+      <h2>Core and headline PCE inflation, y/y</h2>
+      <p class="subtitle">Percent, monthly, <span id="overview-span"></span>. The horizontal line marks {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
       <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
       <p class="more"><a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in {nameOf("builder")}</a></p>
     </div>
     <div class="table-panel moved-jobs">
-      <h3 class="panel-title">What moved in prices, {month(moved.as_of)}</h3>
-      <p class="subtitle">Largest contributions to headline PCE m/m ({rateOf("mm", moved.total)}%), percentage points.</p>
+      <h2 class="panel-title">What moved in prices, {month(moved.as_of)}</h2>
+      <p class="subtitle">Largest contributions to headline PCE inflation ({rateOf("mm", moved.total)}% m/m), percentage points</p>
       <ol class="moved-list">
         {moved.items.map((c) => <li><span>{c.name}</span><span class="num">{points(c.now, true)}</span></li>)}
       </ol>
@@ -53,7 +53,7 @@ const movedPage = TOPICS.find((t) => t.id === "moved");
     </div>
     <div class="site-lists after halves">
       <div>
-        <h3>What we track</h3>
+        <h2>What we track</h2>
         <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} {t.count === 1 ? "measure" : "measures"}</span></li>)}</ul>
       </div>
       <NextReleases monitors={["inflation"]} first={6} />

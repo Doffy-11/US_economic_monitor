@@ -49,14 +49,14 @@ def source_of(r: dict, cfg: dict, sources: dict, outside: dict) -> str:
     if r["unit"] == "nowcast":
         return sources["licences"][next(s["licence"] for s in sources["activity_external"] if s["id"] == r["from"][0])]["attribution"].removeprefix("Source: ")
     if r["release"] == "retail":
-        return f"Our calculation from U.S. Census Bureau, Advance Monthly Retail Trade Survey, and BLS series {cfg['bls']['series']}"
+        return f"Author’s calculations from U.S. Census Bureau, Advance Monthly Retail Trade Survey, and BLS series {cfg['bls']['series']}"
     if r["release"] == "productivity":
         return f"BLS series {r['from'][0]}"
     if not r.get("table"):
         text = sources["licences"][next(s["licence"] for s in sources["activity_external"] if s["id"] == outside["series"][r["from"][0]]["source"])]["attribution"].removeprefix("Source: ")
-        return f"Our calculation from {text}, and BLS series {r['price']} ({cfg['bls']['prices'][r['price']]})" if r.get("price") else text
+        return f"Author’s calculations from {text}, and BLS series {r['price']} ({cfg['bls']['prices'][r['price']]})" if r.get("price") else text
     if r.get("from"):
-        return f"Our calculation from BEA Table {number[r['table']]}, line {r['line']}, and Table {number['T20804']}, line 1"
+        return f"Author’s calculations from BEA Table {number[r['table']]}, line {r['line']}, and Table {number['T20804']}, line 1"
     return f"BEA Table {number[r['table']]}, line {r['line']}"
 
 

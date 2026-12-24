@@ -37,7 +37,7 @@ function months(from, to) {
 function sourcesOf(list) {
   byId("expect-sources").replaceChildren(...list.map((s) => {
     const li = document.createElement("li");
-    li.append(Object.assign(document.createElement("a"), { href: s.page, textContent: s.name }), `. ${s.credit} Retrieved ${s.retrieved}${s.stale ? "; the latest update could not be read, so these are the last good data" : ""}.`);
+    li.append(Object.assign(document.createElement("a"), { href: s.page, textContent: s.name }), `. ${s.credit} Retrieved ${s.retrieved}${s.stale ? "; the latest update could not be retrieved, and these are the most recent data available" : ""}.`);
     return li;
   }));
 }
@@ -92,7 +92,7 @@ function drawHistory(span) {
   const { first, last } = bounds();
   const early = on.find((s) => s.preliminary);
   const running = on.find((s) => s.through);
-  byId("expect-note").textContent = `${c.note}${early ? ` The ${month(early.last)} value is preliminary.` : ""}${running ? ` The latest month is an average of the days to ${running.through}.` : ""}`;
+  byId("expect-note").textContent = `Note: ${c.note}${early ? ` The estimate for ${month(early.last)} is preliminary.` : ""}${running ? ` The latest month is the average through ${running.through}.` : ""}`;
   const credits = [...new Set(on.map((s) => s.source))].map((i) => page.sources[i].credit);
   show("expect-chart", {
     kind: "lines", title: c.title, unit: c.unit, names: c.lines.map(([, n]) => n), digits: c.digits ?? 1, suffix: c.index ? "" : "%", line: null,

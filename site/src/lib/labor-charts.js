@@ -3,7 +3,7 @@
 import * as fig from "./figure.js";
 import { number, text } from "./builder-view.js";
 import { register } from "./csv.js";
-import { count, month, shift, whole } from "./format.js";
+import { count, longMonth, month, shift, whole } from "./format.js";
 import { getData } from "./load.js";
 import { dates, within } from "./ranges.js";
 import { quarterLabel } from "./alternatives-view.js";
@@ -35,7 +35,7 @@ const opening = (c) => { const ids = c.open ?? c.lines.map(([id]) => id); return
 function now() {
   const c = view.chart(data.page, state);
   if (!c.choose) return c;
-  // the measures of the picker; in a view that has only some of them (after inflation), the others keep their places
+  // the measures of the picker; in a view that has only some of them (inflation-adjusted), the others keep their places
   const known = c.known ?? c.lines.map(([id]) => id);
   const drawn = (id) => c.lines.find(([x]) => x === `${id}${c.suffix ?? ""}`);
   picked = Array.from({ length: PLACES }, (_, i) => (known.includes(picked[i]) && picked.indexOf(picked[i]) === i ? picked[i] : ""));
@@ -115,9 +115,9 @@ function draw(span) {
   let [write, cell] = [(v, i = 0) => text(v, entry(i), c.lines[i][1]), (v) => number(v, entry(0), c.lines[0][1])];
   if (c.decimals !== undefined) [write, cell] = [(v) => `${count(v, c.decimals, true)} thousand`, (v) => count(v, c.decimals, true)];
   const goal = c.reference && data.reference;
-  byId("labor-note").textContent = `${c.note}${goal ? ` The gray line is ${number(goal.value, entry(0), "val")}%, the median of the Federal Reserve’s projections of ${c.reference} in the longer run (${month(goal.month)}).` : ""}`;
+  byId("labor-note").replaceChildren(Object.assign(document.createElement("b"), { textContent: "Note:" }), ` ${c.note}${goal ? ` The horizontal line is the median longer-run projection of FOMC participants, ${longMonth(goal.month)}.` : ""}`);
   const source = [...new Set(all.map(([id]) => data.series[id].source))].join("; ") + (goal ? `. ${goal.credit}` : "");
-  const csv = { name: `${c.id}-${span.from}-to-${span.to}`, unit: c.kind === "bars" ? "thousands" : c.at ? "index" : { ratio: "ratio", rule: "pp", homes: "thousands of homes at a yearly rate", homestock: "thousands of homes" }[c.scale] ?? "%", source };
+  const csv = { name: `${c.id}-${span.from}-to-${span.to}`, unit: c.kind === "bars" ? "thousands" : c.at ? "index" : { ratio: "ratio", rule: "pp", homes: "thousands of homes, annual rate", homestock: "thousands of homes" }[c.scale] ?? "%", source };
   if (c.kind === "scatter") return scatter(c, months.map((m) => ({ month: m, x: at(c.lines[0], m), y: at(c.lines[1], m) })), csv);
   show("labor-chart", {
     kind: c.kind === "bars" ? "stack" : "lines", title: c.title, unit: c.unit, names: c.lines.map(([, , n]) => n), line: c.line?.[2] ?? null, lineUnit: csv.unit,
@@ -149,7 +149,7 @@ function scatter(c, all, csv) {
   root.querySelector(".figure-title").textContent = c.title;
   root.querySelector(".figure-legend").hidden = true;
   byId("labor-csv").disabled = !rows.some(has);
-  if (!rows.some(has)) return void plot.replaceChildren(Object.assign(document.createElement("p"), { className: "state-empty", textContent: "No value published in this period. Choose other dates above." }));
+  if (!rows.some(has)) return void plot.replaceChildren(Object.assign(document.createElement("p"), { className: "state-empty", textContent: "No data for this period." }));
   root.querySelector(".figure-unit").textContent = `${c.unit}, monthly, ${month(rows[0].month)} to ${month(rows.at(-1).month)}.`;
   const figure = drawScatter(rows, { width: Math.max(260, Math.floor(root.clientWidth)), label: c.title, xName: x, yName: y });
   plot.replaceChildren(figure);

@@ -18,7 +18,7 @@ export const spelled = (key) => `${LABELS[key].long} (${LABELS[key].short})`;
 /** One short line of help for a setting's chosen option, shown under the settings bar. The same
  * words everywhere; keyed by setting name, then option value. */
 export const SETTING_HELP = {
-  weight: { spending: "Larger spending categories count more.", equal: "Every category counts the same." },
-  show: { share: "How much is rising at least this fast.", contribution: "How much of inflation comes from those categories." },
-  bar: { contribution: "The category's weight times its price change.", change: "This month's contribution minus last month's." },
+  weight: { spending: "Categories are weighted by their share of spending.", equal: "Every category has the same weight." },
+  show: { share: "Share of spending at or above each threshold.", contribution: "Contribution of those categories to inflation." },
+  bar: { contribution: "The category’s weight times its price change.", change: "The contribution less that of the previous month." },
 };

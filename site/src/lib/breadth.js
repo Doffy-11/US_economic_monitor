@@ -26,7 +26,7 @@ export const WEIGHTS = { spending: "Weighted by spending", equal: "Counted equal
 export const SHOWS = { share: "Share at or above", contribution: "Contribution" };
 /** "Counted equally" applies to shares only: a contribution is always weighted by spending. */
 export const settings = (s) => (s.view === "above" && s.show === "contribution" ? { ...s, weight: "spending" } : s);
-export const EQUAL_OFF = "Counted equally applies to shares only.";
+export const EQUAL_OFF = "Contributions are always weighted by spending.";
 /** Which values the settings pick for each threshold of a row. */
 export function pick(row, s) {
   const equal = s.weight === "equal";
@@ -41,7 +41,7 @@ const points = (v) => (v === null || v === undefined ? "–" : `${rate(v, 1)} pp
 export const valueText = (v, s) => (s.view === "above" && s.show === "contribution" ? points(v) : percent(v));
 export function wording(m, s) {
   const lower = name(m).replace("Core", "core");
-  if (s.view === "above" && s.show === "contribution") return { unit: `Percentage points of ${lower} y/y, monthly` };
+  if (s.view === "above" && s.show === "contribution") return { unit: `Percentage points of ${lower} inflation, y/y, monthly` };
   return { unit: s.weight === "equal" ? `Percent of ${lower} categories, monthly` : "Percent of core spending, monthly" };
 }
 
@@ -60,22 +60,22 @@ export function facts(file) {
 
 /** Figure titles; a reader's own threshold is named after the fixed ones. */
 export const titles = (thresholds, custom = null) => ({
-  above: `Share of core spending with y/y inflation at or above ${list([...thresholds, ...(custom === null ? [] : [custom])].map((t) => `${t}%`))}`,
-  faster: "Share of core spending with 3m ann. above y/y",
+  above: `Share of core spending with inflation at or above ${list([...thresholds, ...(custom === null ? [] : [custom])].map((t) => `${t}%`))}`,
+  faster: "Share of core spending with accelerating prices",
 });
 
 /** Category counts, stand-ins and gaps for one measure, as facts. */
 export function counts(m, kind) {
   const used = kind === "faster" ? m.paired : m.with_year;
   const parts = [`${name(m)}: ${m.listed} categories; ${used} used in ${month(m.as_of)}.`];
-  if (m.parents.length) parts.push(`${m.parents.length === 1 ? "One parent class stands" : `${m.parents.length} parent classes stand`} in for missing categories: ${list(m.parents.map(inline))}.`);
-  if (m.without_year.length) parts.push(`Left out, not published: ${list(m.without_year.map(inline))}.`);
+  if (m.parents.length) parts.push(`${m.parents.length === 1 ? "One broader category replaces" : `${m.parents.length} broader categories replace`} missing categories: ${list(m.parents.map(inline))}.`);
+  if (m.without_year.length) parts.push(`Excluded because not published: ${list(m.without_year.map(inline))}.`);
   return parts.join(" ");
 }
 
 export function gaps(m, thresholds, from, kind, to = "9999-12") {
   const none = rows(m, thresholds).filter((r) => r.month >= from && r.month <= to && (kind === "faster" ? r.above : r.shares[0]) === null);
-  return none.length ? `${name(m)} has no value for ${list(none.map((r) => month(r.month)))}.` : "";
+  return none.length ? `${name(m)} is not available for ${list(none.map((r) => month(r.month)))}.` : "";
 }
 
 /** Collapsible table under Figure 1: categories used, stand-ins, gaps in the period shown. [what, detail] */
@@ -84,10 +84,10 @@ export function coverageRows(m, thresholds, from, to = "9999-12", top = m.top) {
   const out = [
     ["Categories", `${m.listed} listed; ${m.with_year} with y/y and ${m.paired} with both 3m ann. and y/y in ${month(m.as_of)}`],
   ];
-  if (m.parents.length) out.push(["Parent classes standing in for missing categories", list(m.parents)]);
-  if (m.without_year.length) out.push(["Left out, not published", list(m.without_year)]);
-  if (none("above").length) out.push(["Months with no y/y share", list(none("above"))]);
-  if (none("faster").length) out.push(["Months with no 3m ann. above y/y share", list(none("faster"))]);
+  if (m.parents.length) out.push(["Broader categories that replace missing ones", list(m.parents)]);
+  if (m.without_year.length) out.push(["Excluded because not published", list(m.without_year)]);
+  if (none("above").length) out.push(["Months for which the share is not available", list(none("above"))]);
+  if (none("faster").length) out.push(["Months for which the accelerating share is not available", list(none("faster"))]);
   if (top) out.push(["Largest category", `${top.name}, ${percent(top.share)} of spending covered`]);
   if (m.family === "cpi" && m.rent_share) out.push(["Owners’ equivalent rent, split into four regions", `${percent(m.rent_share)} of spending covered`]);
   return out;
@@ -129,25 +129,25 @@ export const VIEWS = { above: "Categories at or above thresholds", faster: "Shar
 export function viewTitle(m, view, thresholds, custom = null, s = { weight: "spending", show: "share" }) {
   const all = list([...thresholds, ...(custom === null ? [] : [custom])].map((t) => `${t}%`));
   const equal = s.weight === "equal";
-  if (view === "faster") return `${name(m)}: share of ${equal ? "categories" : "core spending"} with 3m ann. above y/y`;
-  if (s.show === "contribution") return `${name(m)}: contribution to y/y of categories with y/y at or above ${all}`;
-  return equal ? `${name(m)}: share of categories with y/y inflation at or above ${all}` : `${name(m)}: ${titles(thresholds, custom).above.replace("Share of core spending", "share of core spending")}`;
+  if (view === "faster") return `Share of ${equal ? "categories" : "spending"} with accelerating prices, ${name(m).replace("Core", "core")}`;
+  if (s.show === "contribution") return `Contribution to ${name(m).replace("Core", "core")} inflation of categories with inflation at or above ${all}, y/y`;
+  return `Share of ${name(m).replace("Core", "core")} ${equal ? "categories" : "spending"} with inflation at or above ${all}, y/y`;
 }
 
 export function viewHowto(view, s = { show: "share" }) {
-  if (view === "above" && s.show === "contribution") return "Each line is how many percentage points of the y/y came from categories at or above that threshold. The gap between a line and the y/y is what the other categories contributed.";
+  if (view === "above" && s.show === "contribution") return "Each line is the sum of the contributions of all categories with 12-month inflation at or above the threshold.";
   return view === "faster"
-    ? "Above the gray 50% line, more than half of core spending has a 3m ann. above its y/y, that is, is speeding up."
-    : "A higher line means a larger share of core spending had y/y inflation at or above that threshold.";
+    ? "Prices in a category are accelerating when their 3-month annualized change exceeds their 12-month change."
+    : "The thresholds overlap: a category with inflation of 6 percent is included at 3 percent and at 5 percent.";
 }
 
 export function viewNote(view, s = { weight: "spending", show: "share" }) {
   const how = [];
-  if (s.weight === "equal") how.push("Counted equally: each category counts once, whatever its spending, so the share is the number of categories at or above the threshold out of all categories with a value that month.");
-  if (view === "above" && s.show === "contribution") how.push("Contribution: each category at or above the threshold adds its share of the spending covered times its y/y; together, all categories give the spending-weighted y/y of the categories covered, close to the published one. Contributions are always weighted by spending.");
+  if (s.weight === "equal") how.push("When categories are counted equally, the share is the number of categories at or above the threshold divided by the number of categories with data for the month.");
+  if (view === "above" && s.show === "contribution") how.push("A category’s contribution is its share of the spending covered times its 12-month rate. The contributions of all categories sum to the spending-weighted rate of the categories covered, which is close to the published rate.");
   const base = view === "faster"
-    ? "Each category’s 3m ann. is compared with its own y/y, and the spending weights of those above are added up, with the same categories, stand-ins and gaps as the threshold view. 3m ann. uses seasonally adjusted indexes where one exists; CPI y/y does not. The share by number of categories is in the table under the chart."
-    : "Each category’s y/y is compared with each threshold, and the spending weights of the categories at or above it are added up, as a share of the weight of all categories with a y/y that month. Categories are the finest BLS or BEA publish; a published parent class stands in where a category is missing, categories never published are left out, and CPI owners’ equivalent rent is split into its four regional indexes. CPI y/y is not seasonally adjusted, as BLS publishes it.";
+    ? "The share is the sum of the spending weights of the categories whose 3-month annualized rate exceeds their 12-month rate. The 3-month rates use seasonally adjusted indexes where they exist, while 12-month CPI rates use unadjusted indexes. The categories covered are the same as for the thresholds."
+    : "The share is the spending weight of the categories with 12-month inflation at or above the threshold, divided by the weight of all categories with data for the month. The categories are the most detailed that BLS or BEA publishes. Where one is missing, the broader published category replaces it, and categories that are not published are excluded. Owners’ equivalent rent in the CPI is split into its four regional indexes. The 12-month CPI rates are not seasonally adjusted.";
   return [base, ...how].join(" ");
 }
 

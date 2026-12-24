@@ -35,13 +35,13 @@ later revised go to the revision log and never fail the check.
 
 ## Rates
 
-m/m and y/y are plain percent changes; 3m ann. and 6m ann. are compounded to a yearly rate,
+m/m and y/y are plain percent changes; 3m ann. and 6m ann. are compounded to an annual rate,
 `(index now / index n months ago) ^ (12 / n) - 1`. The exported m/m and y/y are checked against
 the published changes. Until 2026-12-21 the 1-month change was exported annualized; it is now
 m/m, not annualized, to match the BLS and BEA releases.
 
 Quarterly rates use the average index of the quarter's three months, and only quarters with
-all three months published: CPI has no 2025Q4, because October 2025 was never published, so it
+all three months published: CPI has no 2025Q4, because October 2025 is not available, so it
 has no q/q ann. for 2025Q4 or 2026Q1.
 
 The 2015–2019 average once shown beside each measure was removed in December 2026: the page
@@ -245,7 +245,7 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
 - **Category panel.** Every month of the row at the table's rate, with the 2% reference.
 - **Any month.** The table can show any past month. The page rebuilds it from the history file
   (each row's rates and share of PCE spending by month, six decimals): rate, share at the start
-  of the window, contribution (share × rate) and change from the month before, the pipeline's
+  of the window, contribution (share × rate) and change from the previous month, the pipeline's
   arithmetic. Tests check the result equals the pipeline's at the latest month for every row and
   rate, as displayed. Contributions and shares are exported with six decimals so that the page
   rounds them only once. "By month" shows any period of up to twelve months.
@@ -255,7 +255,7 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
   has its own target.
 - **Core services excluding housing.** The rate shown is BEA's published index for PCE
   services excluding energy and housing (Table 2.8.4), as on Compare inflation measures. Its contribution is
-  our calculation: core services' change (line 376) with housing (153) taken out by spending
+  author's calculation: core services' change (line 376) with housing (153) taken out by spending
   share at the start of the window, (change of 376 − s × change of 153) / (1 − s), times its
   share, so that the parts of core still add up. For this row only, share times the rate shown
   differs slightly from the contribution.
@@ -345,8 +345,8 @@ code, December 2026.
 Added December 2026, asked for by the owner.
 
 - **PCE, y/y:** the sum of the rows of By category: food and drink at home plus energy, core goods, housing, core services excluding housing.
-- **PCE, 3m ann.:** share × the part's change over three months, times (yearly rate of the total ÷ change of the total). Reason: with
-  each part at its own yearly rate, the sum is far from the total when energy prices move fast.
+- **PCE, 3m ann.:** share × the part's change over three months, times (annual rate of the total ÷ change of the total). Reason: with
+  each component at its own annual rate, the sum is far from the total when energy prices move fast.
 - **CPI:** the arithmetic of the CPI breakdown, food plus energy (SAF1, SA0E), SACL1E, SAH1, and SASLE less SAH1.
 - **Limits:** `headline_parts` in `config/sources.yaml`. Largest gaps, December 2026: PCE 0.061 (y/y, September 2009) and 0.305 (3m ann.,
   December 2008); CPI 0.001 and 0.148 (February 2020).
@@ -371,7 +371,7 @@ expectations), each from its original source and listed with it in `config/categ
 - **PCE:** BEA Table 2.4.4U lines (PCE, core, excluding food or energy, market-based, goods,
   services, core services, housing, health care, food and drink at home, energy); core services
   excluding housing as BEA publishes it (Table 2.8.4); core with housing, health care or used
-  vehicles left out (our calculation, below); our median and trimmed mean.
+  vehicles left out (author's calculations, below); our median and trimmed mean.
 - **CPI:** BLS series: all items, core, all items less shelter, core goods, services less energy,
   food, energy, shelter, rent, owners' equivalent rent; core services excluding shelter
   (derived, see Underlying gauges); our median and 16% trimmed mean (Cleveland Fed method).
@@ -435,7 +435,7 @@ rates):
   a threshold, or below zero (see "Inflation breadth").
 - CPI services excluding shelter is derived, as BLS publishes no such index. The median and 16%
   trimmed-mean CPI follow the Cleveland Fed's method; the PCE median and trimmed mean cover all of
-  PCE and follow the Dallas Fed's method (above). All four are our calculation.
+  PCE and follow the Dallas Fed's method (above). All four are the author's calculations.
 - Series from other publishers (Federal Reserve Banks, the Board, Michigan, Treasury) are described in the next section.
 - Main groups (PCE, CPI, producer prices, import prices, GDP prices, expectations) and their
   subheadings open and close, and all start closed. One or two key rows of each main group stay in
@@ -572,7 +572,7 @@ The readers' version, with every formula and the months lost to October 2025, is
   for the aggregates (Tables 1.17.6, 1.4.6, 7.1, 2.6) and quantity indexes for the components of GDP (1.1.3) and of consumer
   spending (2.8.3), because BEA's chained dollars of components start in 2007. Contributions: Table 1.1.2, as published; a split adds
   the contributions of its lines. Private domestic demand = lines 2 + 8; trade and inventories = 14 + 15.
-- **Our calculations:** real retail sales = Census sales, seasonally adjusted, ÷ CUSR0000SA0. Real personal income = Table 2.6 line 1 ÷ the PCE
+- **Author's calculations:** real retail sales = Census sales, seasonally adjusted, ÷ CUSR0000SA0. Real personal income = Table 2.6 line 1 ÷ the PCE
   price index (Table 2.8.4): BEA has no such line. The same division of disposable income differs from BEA's own real line by at
   most 0.04% (March 2021).
 - **Retail sales** come from the Advance Monthly Retail Trade zip file (`census_retail` in `pipeline/fetch/external.py`): category 44X72, type SM, adjusted. It
@@ -591,7 +591,7 @@ The readers' version, with every formula and the months lost to October 2025, is
   Francisco Fed's workbook, sheet `quarterly`, reading the date, `dtfp` and `dtfp_util` only. `plant_capacity` reads the files `census_qpc` downloads (`reuse`).
 - **Advance report:** while M3ADV has a month that M3 lacks, that month and the one before come from M3ADV, because the change it publishes uses its own revision
   of the month before; the new month is `preliminary` in `external.json` and `advance` in `compare.json`.
-- **Orders and shipments after inflation:** current dollars ÷ the producer price in `price` (`bls.prices` in `config/activity.yaml`): PCUOMFG--OMFG-- (not
+- **Real orders and shipments:** current dollars ÷ the producer price in `price` (`bls.prices` in `config/activity.yaml`): PCUOMFG--OMFG-- (not
   seasonally adjusted; BLS has no adjusted one) for all factories, WPSFD41312 for nondefense capital goods. Reason: the brief asks for matching prices only.
 - **Data centers and trade sales:** Tables 5.4.6U (line 5) and 2BU (line 1), with releases of their own (`gdp_detail`, `trade_sales`), so that a later detail
   table does not stop GDP or consumer spending.
@@ -622,16 +622,16 @@ rounds to zero shows no sign: "0.00", never "−0.00" or "+0.00". Months an agen
 published (for example the October 2025 CPI) are labeled on the charts, from
 `known_gaps` in `config/sources.yaml`.
 
-Generated text states facts only: names, months and numbers. A test rejects verdict words.
+Texts, titles and notes follow `docs/DESIGN.md`, Numbers and words. Generated text states facts only: names, months and numbers. A test rejects verdict words.
 Interpretation is written by hand in `notes/` and shown as "My read" only when its date is the
 date of the latest release in the data, from `config/release_calendar.yaml`.
 
 ## Missing months
 
-A change needs both of its months. If one was never published, the change is shown as a gap.
+A change needs both of its months. If one is not available, the change is shown as a gap.
 Only gaps listed in `config/sources.yaml` are accepted; any other missing month fails the run.
 
-October 2025 CPI was never published, so no CPI rate can start or end there: for example the
+CPI data for October 2025 are not available because of the federal government shutdown, so no CPI rate can start or end there: for example the
 one-month changes for October and November 2025, the three-month rate for January 2026 and the
 twelve-month changes for October 2025 and October 2026. Our median and
 trimmed-mean CPI follow a different rule, below.

@@ -17,32 +17,30 @@ const late = rows.filter((r) => r.first > rows[0].first);
 ---
 <Page topic="jobs">
   <section id="two-views" class="topic-page" data-page="jobs" data-file="jobs-breakdown.json">
-  <h2>{nameOf("jobs")}</h2>
-  <p class="intro">Payroll jobs, from the BLS survey of employers: how many each part of the economy adds, and the jobs of {rows.length - 1} industries and groups of industries.</p>
+  <h1>{nameOf("jobs")}</h1>
+  <p class="intro">Payroll employment comes from the establishment survey, a monthly survey of businesses and government agencies by the Bureau of Labor Statistics. Each month’s first estimate is revised over the following two months, and again once a year.</p>
   <MyRead section="jobs" release={release} />
   <div data-panel="contributions">
-    <LaborChart page="jobs_parts" view={{ ...VIEWS.jobs, on: "contributions" }} />
+    <LaborChart page="jobs_parts" view={{ ...VIEWS.jobs, on: "contributions" }} note={false} />
     <div class="below">
-      <p class="howto"><b>How to read this:</b> Each bar is a month, split into three parts; the line is the change in total nonfarm jobs. “3m avg” and “12m avg” are averages per month. The last two months are still being revised.</p>
       <div class="fine">
-        <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Current Employment Statistics, seasonally adjusted. The averages, and “All other private”, are our calculation.</p>
+        <p id="labor-note"></p>
+        <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Current Employment Statistics, and author’s calculations.</p>
         <p class="csv"><a href={`${base}data/jobs-by-industry.csv`} download>All jobs by industry (CSV)</a></p>
-        <Method><p>The change in a part is its jobs less those of 1, 3 or 12 months before, divided by the number of months. All other private jobs are total private jobs less health care and social assistance. Both splits use every payroll job once, so the parts add up to the total. More in <a href={`${base}methods/#jobs-by-industry`}>Methods</a>.</p></Method>
+        <Method><p>The change in each sector is its employment less that of 1, 3 or 12 months earlier, divided by the number of months. All other private employment is total private employment less health care and social assistance. In both splits, every payroll job is counted once, and the components sum to total nonfarm employment before rounding. More in <a href={`${base}methods/#jobs-by-industry`}>Methods</a>.</p></Method>
       </div>
     </div>
   </div>
   <div data-panel="industries" hidden>
   <Breakdown index="jobs" release={release}>
-    <Fragment slot="change-note">Jobs at the two dates, and the difference between them. Choose a row to see its history.</Fragment>
-    <Fragment slot="month-note">A color compares a value with the industry’s own history at the same figure, since 2000. The last two months are still being revised.</Fragment>
+    <Fragment slot="change-note">Seasonally adjusted. The change is the difference in employment between the two dates.</Fragment>
+    <Fragment slot="month-note">Seasonally adjusted. Colors compare each value with the industry’s own history since 2000. Estimates for the two most recent months are preliminary.</Fragment>
     <Fragment slot="below">
-      <p class="howto" data-view="bars"><b>How to read this:</b> Each row is an industry, and its parts add up to it. The 1m change is in thousands of jobs; “3m avg” and “12m avg” are averages per month. y/y is the change in the industry’s own jobs from a year earlier, in percent. Choose a row to see its share of all jobs, its contribution to the y/y of total nonfarm and its history.</p>
-      <p class="howto" data-view="months" hidden><b>How to read this:</b> Each row is an industry, and each column a month. Orange is high for this industry, blue is low; neither means good or bad. The key above the table gives the steps. Choose a row to see its history.</p>
-      <p class="howto" data-view="change" hidden><b>How to read this:</b> Each row is an industry, with its jobs at the two dates. The bar is the later number less the earlier one, in thousands: to the right of the line, the industry has more jobs than before; to the left, fewer. Choose a row to see its history.</p>
       <div class="fine">
-        <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Current Employment Statistics, seasonally adjusted; shares, averages, y/y and contributions are our calculation.</p>
+        <p class="howto" data-view="bars"><b>Note:</b> Seasonally adjusted. “3m avg” and “12m avg” are average changes per month. Estimates for the two most recent months are preliminary.</p>
+        <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Current Employment Statistics, and author’s calculations.</p>
         <p class="csv"><a href={`${base}data/jobs-by-industry.csv`} download>All data (CSV)</a></p>
-        <Method><p>The industries are those BLS publishes with the jobs report (Table B-1). Finer ones come out a month later and are left out. Changes are calculated from the published levels and match those BLS publishes. A share is the industry’s jobs ÷ total nonfarm jobs. A contribution is the industry’s change over 12 months ÷ total nonfarm jobs a year earlier. BLS does not publish every part of {rest.length} industries: “{rest.map((r) => r.name).join("”, “")}” are what is left, our calculation. {late.map((r) => r.name).join(" and ")} start in 2001. BLS revises the first two estimates of each month, and all of them once a year. More in <a href={`${base}methods/#jobs-by-industry`}>Methods</a>.</p></Method>
+        <Method><p>The industries are those published with the employment report (Table B-1). More detailed industries are released a month later and are not included. Changes are calculated from the published levels and match those BLS publishes. An industry’s share is its employment divided by total nonfarm employment, and its contribution is its change over 12 months divided by total nonfarm employment a year earlier. BLS does not publish every component of {rest.length} industries. The remainders, “{rest.map((r) => r.name).join("”, “")}”, are the author’s calculations. {late.map((r) => r.name).join(" and ")} start in 2001. BLS revises each month’s first estimate over the following two months, and all estimates once a year. More in <a href={`${base}methods/#jobs-by-industry`}>Methods</a>.</p><p id="breakdown-gap"></p></Method>
       </div>
     </Fragment>
   </Breakdown>

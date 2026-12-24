@@ -62,7 +62,7 @@ function chart(holder, data, lines, label, refs = [0, 100], domain = [0, 100], f
   const points = items.flatMap((s) => data.filter((r) => r[s.key] !== null).map((r) => [mid(r), r[s.key]]));
   const dates = [data[0].date, next(data.at(-1).date)];
   const ends = fig.legend(items, points, items.map((s) => [mid(latest), latest[s.key]]), fig.TEXT, 8, true);
-  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label}: ${r[l.key] === null || r[l.key] === undefined ? "no value" : fmt(r[l.key])}`).join("; ")}`;
+  const say = (r) => `${month(r.month)}: ${lines.map((l) => `${l.label}: ${r[l.key] === null || r[l.key] === undefined ? "not available" : fmt(r[l.key])}`).join("; ")}`;
   const longest = Math.max(...items.map((s) => s.label.length));
   const figure = Plot.plot({
     // axis numbers sit left of the plot, clear of the lines
@@ -158,8 +158,8 @@ function draw(span) {
   const moves = moveRows(m, span.from, span.to);
   const box = byId("breadth-moves");
   box.hidden = !above || !moves.length;
-  box.querySelector("summary").textContent = `Months when a share moved more than ${page.move_points} points (${moves.length})`;
-  byId("breadth-moves-caption").textContent = `${name(m)}: months in which the share at or above a threshold moved more than ${page.move_points} points from the previous month with a value. Category: the one that explains more than half of the move.`;
+  box.querySelector("summary").textContent = `Monthly changes of more than ${page.move_points} points (${moves.length})`;
+  byId("breadth-moves-caption").textContent = `${name(m)}: months in which the share at or above a threshold changed by more than ${page.move_points} points from the previous month for which data are available. The category named accounts for more than half of the change.`;
   fillRows(box.querySelector("tbody"), moves);
   byId("breadth-coverage-caption").textContent = `${name(m)}, period shown.`;
   fillRows(byId("breadth-coverage").querySelector("tbody"), coverageRows(m, T, span.from, span.to));

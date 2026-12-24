@@ -54,7 +54,7 @@ function drawParts(span) {
   const list = data.splits[state.split];
   const names = list.map((p) => p.name);
   show("gdp-chart", {
-    kind: "stack", quarterly: true, title: "Contributions to the growth of real GDP", unit: "Percentage points, q/q ann.", names, line: "Real GDP", lineUnit: "%", nameOf: (m) => quarterLabel(m),
+    kind: "stack", quarterly: true, title: "Contributions to real GDP growth, q/q ann.", unit: "Percentage points; real GDP in percent", names, line: "Real GDP", lineUnit: "%", nameOf: (m) => quarterLabel(m),
     write: (v, i) => (i === undefined ? `${rate(v, 1)}%` : `${signed(v, 2)} pp`), cell: (v) => signed(v, 2), lineCell: (v) => rate(v, 1),
     rows: data.quarters.map((q, i) => ({ month: q, values: list.map((p) => p.values[i]), line: data.growth[i] })).filter((r) => within(span)(r.month)),
     csv: { name: `gdp-contributions-${state.split}-${span.from}-to-${span.to}`, unit: "pp", source: data.source },
@@ -77,8 +77,8 @@ function drawTable() {
   const period = quarters ? view.period(gdp, state.to) : [state.quarter];
   const table = byId("gdp-table");
   table.classList.toggle("months", quarters);
-  byId("gdp-title").textContent = quarters ? `GDP by component and quarter: ${view.FIGURES[state.rate]}` : `GDP by component, ${quarterLabel(state.quarter)}`;
-  byId("gdp-subtitle").textContent = quarters ? `${state.rate === "c" ? "Percentage points; the first row is the growth of real GDP, percent" : "Percent"}, ${quarterLabel(period[0])} to ${quarterLabel(period.at(-1))}.` : "Percent changes after inflation; contributions in percentage points add up to the growth of real GDP.";
+  byId("gdp-title").textContent = quarters ? `GDP by component, ${view.FIGURES[state.rate][0] === "C" ? "contribution to GDP growth" : view.FIGURES[state.rate]}` : `GDP by component, ${quarterLabel(state.quarter)}`;
+  byId("gdp-subtitle").textContent = quarters ? `${state.rate === "c" ? "Percentage points; real GDP in percent" : "Percent"}, ${quarterLabel(period[0])} to ${quarterLabel(period.at(-1))}.` : "Inflation-adjusted, percent; contributions in percentage points.";
   byId("gdp-legend").hidden = !(quarters && state.color === "on");
   const heads = quarters ? period.map((q) => el("th", { scope: "col", class: "num month", text: quarterLabel(q).replace(" 20", " ") }))
     : view.COLUMNS.map(([k, text, title]) => el("th", { scope: "col", class: `num${k === "before" || k === "y" ? " wide" : ""}`, title, text }));
@@ -98,7 +98,7 @@ function drawTable() {
   fitBox(box);
   box.scrollLeft = quarters ? box.scrollWidth : 0;
   const none = quarters && state.rate === "c" ? [] : gdp.rows.filter((r) => r.signs);
-  byId("gdp-missing").textContent = none.length ? `– ${none.map((r) => r.name).join(" and ").replace("and Net", "and net")}: can be above or below zero, so they have no growth rate, only a contribution.` : "";
+  byId("gdp-missing").textContent = none.length ? `Growth rates are not calculated for ${none.map((r) => r.name).join(" and ").replace("and Net", "and net").replace(/^[A-Z]/, (c) => c.toLowerCase())}, whose levels can be negative.` : "";
   byId("gdp-count").textContent = `${gdp.rows.length} rows.`;
   register("gdp-view", () => view.table(gdp, state, period));
   if (state.row) drawPanel();
@@ -131,7 +131,7 @@ function drawPanel() {
   panel.hidden = false;
   byId("gdp-detail-title").textContent = r.long;
   byId("gdp-detail-facts").replaceChildren(el("dt", { text: "Quarter" }), el("dd", { text: quarterLabel(at) }),
-    ...[["q", "q/q ann.", now.q], ["c", r.line === 1 ? "Growth, as BEA publishes it" : "Contribution", now.c], ["c", r.line === 1 ? "The quarter before" : "Contribution, quarter before", now.before], ["y", "y/y", now.y]]
+    ...[["q", "q/q ann.", now.q], ["c", r.line === 1 ? "Growth, as published by BEA" : "Contribution", now.c], ["c", r.line === 1 ? "Previous quarter" : "Contribution, previous quarter", now.before], ["y", "y/y", now.y]]
       .flatMap(([k, name, v]) => (r.signs && k !== "c" ? [] : [el("dt", { text: name }), el("dd", { text: view.text(r, k, v) })])));
   const select = byId("gdp-detail-figure");
   for (const o of select.options) o.hidden = o.disabled = (r.signs && o.value !== "c") || (r.line === 1 && o.value === "c");

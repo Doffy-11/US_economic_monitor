@@ -8,7 +8,7 @@ import { list, month as monthName, rate, shift, signed } from "./format.js";
 /** "By month" shows at most this many months. */
 export const MAX_MONTHS = 12;
 export const RATES = { yy: "y/y", "6m": "6m ann.", "3m": "3m ann.", mm: "m/m" };
-export const BARS = { contribution: "Contribution", change: "Change from last month" };
+export const BARS = { contribution: "Contribution", change: "Change from previous month" };
 /**
  * What differs between the two indexes: the top row, core's row, the rows the table can start
  * from (their names come from the data), the rows open at first, and the words.
@@ -16,15 +16,15 @@ export const BARS = { contribution: "Contribution", change: "Change from last mo
 export const INDEXES = {
   pce: { label: "PCE", root: "1", core: "374", starts: ["1", "73", "371", "375", "153", "xh"], open: ["1", "371", "374"], agency: "BEA",
     all: "All PCE", share: "Share, %", shareOf: "share of spending", shareFact: "Share of PCE spending",
-    source: (data) => `U.S. Bureau of Economic Analysis, Tables ${data.tables.prices} and ${data.tables.spending}; our calculation` },
+    source: (data) => `U.S. Bureau of Economic Analysis, Tables ${data.tables.prices} and ${data.tables.spending}; author’s calculations` },
   cpi: { label: "CPI", root: "SA0", core: "SA0L1E", starts: ["SA0", "SAF1", "SA0E", "SACL1E", "SAH1", "SASLE"], open: ["SA0", "SA0E", "SA0L1E"], agency: "BLS",
     all: "All CPI", share: "Weight, %", shareOf: "relative importance", shareFact: "Relative importance (weight in CPI)",
-    source: () => "U.S. Bureau of Labor Statistics, Consumer Price Index; contributions are our calculation" },
+    source: () => "U.S. Bureau of Labor Statistics, Consumer Price Index; author’s calculations" },
 };
 export const indexOf = (idx) => (idx.byId.has(jobs.JOBS.root) ? jobs.JOBS : idx.byId.has("SA0") ? INDEXES.cpi : INDEXES.pce);
 export const STARTS = INDEXES.pce.starts;
 export const startName = (idx, id) => (id === indexOf(idx).root ? indexOf(idx).all : idx.byId.get(id).name);
-export const ORDERS = { bea: "Published order", bar: "Largest bar", rate: "Fastest rate", change: "Largest change from last month" };
+export const ORDERS = { bea: "Published order", bar: "Largest contribution", rate: "Fastest rate", change: "Largest change from previous month" };
 export const VIEWS = { bars: "Bars", months: "By month", change: "Change" };
 /** Change compares a month with the one this many months earlier, or with any other ("custom"). */
 export const WITH = { 1: "Previous month", 3: "3 months earlier", 6: "6 months earlier", 12: "12 months earlier", custom: "Custom" };
@@ -56,7 +56,7 @@ export function index(rows) {
 }
 
 /** Why a CPI contribution is not the weight shown times the rate shown. */
-export const WEIGHTS_CHANGE = "Weight times rate can differ from the contribution: BLS changes the weights every January, and each month counts with its own weight.";
+export const WEIGHTS_CHANGE = "The contribution can differ from the weight times the rate, because BLS updates the weights every January and each month’s own weight is used.";
 
 /** What the bar shows: the setting's value, or in Change the change in contribution between two dates. */
 export const barValue = (row, s) => (s.view === "change" ? row.diff[s.rate] : row[s.bar][s.rate]);
@@ -209,11 +209,11 @@ export const cutsFor = (data, key) => data.shades?.[key] ?? data.reference[key];
 
 /** The 2% reference line's label: "2%", or "2% a year" on m/m, where it is drawn at the monthly
  * pace that compounds to 2% a year. */
-export const referenceLabel = (data, key) => `${data.goal}%${key === "mm" ? " a year" : ""}`;
+export const referenceLabel = (data, key) => `${data.goal}%${key === "mm" ? " annual rate" : ""}`;
 
 /** The by-month legend for a rate: [above, falling, between]. */
 export function legend(data, key) {
-  const pace = key === "mm" ? `above ${rate(data.reference.mm, 2)}% m/m, the monthly pace of ${data.goal}% a year` : `above ${data.goal}%`;
+  const pace = key === "mm" ? `above ${rate(data.reference.mm, 2)}% m/m, equal to an annual rate of ${data.goal}%` : `above ${data.goal}%`;
   return { above: `Prices rising ${pace}`, falling: "Prices falling", between: `No color: 0 to ${data.goal}%`, shades: shades(data, key) };
 }
 
@@ -222,7 +222,7 @@ export function legend(data, key) {
 export function shades(data, key) {
   const pcts = data.shades?.percent ?? [data.goal];
   const cuts = data.shades?.[key] ?? [data.reference[key]];
-  return pcts.map((p, i) => ({ tone: i ? `above${i + 1}` : "above", text: key === "mm" ? `Above ${rate(cuts[i], 2)}% (${p}% a year)` : `Above ${p}%` }));
+  return pcts.map((p, i) => ({ tone: i ? `above${i + 1}` : "above", text: key === "mm" ? `Above ${rate(cuts[i], 2)}% (${p}% annual rate)` : `Above ${p}%` }));
 }
 
 /** Signed points; m/m contributions are small, so `digits` can be 3. */
@@ -274,7 +274,7 @@ export function panel(data, row, history, s, shown, other = null, otherHistory =
   const pick = (h) => history.months.map((m, i) => ({ month: m, value: h[s.rate][i] })).filter((p) => p.month >= from && p.month <= to && p.value !== null);
   const broken = (points) => (s.rate !== "mm" && !s.whole ? withGaps(points) : points);
   return {
-    title: `${row.name}: ${RATES[s.rate]}`,
+    title: `${row.name}, ${RATES[s.rate]}`,
     label: RATES[s.rate],
     kind: s.rate === "mm" ? "columns" : "line",
     reference: data.reference?.[s.rate] ?? null,
@@ -395,9 +395,9 @@ export function cannot(data, key, m) {
   if (!data.without[key].includes(m)) return "";
   const never = data.unpublished ?? {};
   const start = shift(m, -SPAN[key]);
-  if (never[m]) return "never published";
-  if (never[start]) return `needs ${monthName(start)}, never published`;
-  return `no ${RATES[key]} contributions yet`;
+  if (never[m]) return "not available";
+  if (never[start]) return `requires ${monthName(start)}, not available`;
+  return `${RATES[key]} contributions not available`;
 }
 /** The two dates: {from, to}. A preset counts back from `vto`. */
 export const changeDates = (s) => ({ from: s.versus === "custom" ? s.vfrom : shift(s.vto, -Number(s.versus)), to: s.vto });
@@ -417,7 +417,7 @@ export function changeLine(idx, s, { from, to }) {
   const root = idx.byId.get(indexOf(idx).root);
   const d = monthDigits(s.rate);
   const [a, b] = [root.was.rate[s.rate], root.rate[s.rate]];
-  const at = (v, m) => (v === null ? `no value in ${monthName(m)}` : `${rate(v, d)}% in ${monthName(m)}`);
+  const at = (v, m) => (v === null ? `not available for ${monthName(m)}` : `${rate(v, d)}% in ${monthName(m)}`);
   return `${indexOf(idx).label} ${RATES[s.rate]}: ${at(a, from)}, ${at(b, to)}.`;
 }
 /** A row's parts against the row, in the change shown: null when a part has no number. */
@@ -437,14 +437,14 @@ export function changeGapText(idx, s, shown) {
   if (gap === null) return "";
   const total = idx.byId.get(root).diff[s.rate];
   const names = kids.map((r, i) => (i ? r.name[0].toLowerCase() + r.name.slice(1) : r.name)).map((n) => n.replace(/^core (PCE|CPI)$/, "core"));
-  const out = [`The changes of ${list(names.map((n, i) => (i ? n : n[0].toLowerCase() + n.slice(1))))} add up to ${points(total + gap, d)} pp, against ${points(total, d)} for ${label}: a gap of ${Math.abs(gap) < small / 2 ? `less than ${small} pp` : `${points(gap, d)} pp`}.`];
+  const out = [`The changes in the contributions of ${list(names.map((n, i) => (i ? n : n[0].toLowerCase() + n.slice(1))))} sum to ${points(total + gap, d)} pp, compared with ${points(total, d)} pp for ${label}, a difference of ${Math.abs(gap) < small / 2 ? `less than ${small} pp` : `${points(gap, d)} pp`}.`];
   const others = shown.filter((r) => r.open && r.row.id !== root).map((r) => ({ name: r.row.name, gap: partsGap(idx, r.row.id, s.rate) }));
   const known = others.filter((x) => x.gap !== null).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
   if (known.length) {
     const most = Math.abs(known[0].gap);
-    out.push(most < small / 2 ? `The parts of the other open rows add up to their row within ${small} pp.` : `In the other open rows, the largest gap between a row and its parts is ${rate(most, d)} pp (${known[0].name}).`);
+    out.push(most < small / 2 ? `The components of the other categories shown sum to their total within ${small} pp.` : `Among the other categories shown, the largest difference between a total and the sum of its components is ${rate(most, d)} pp (${known[0].name}).`);
   }
-  if (known.length < others.length) out.push("An open row with a dash among its parts is not checked.");
+  if (known.length < others.length) out.push("Categories with a missing component are not compared.");
   return out.join(" ");
 }
 /** "Download this view" for Change. */
@@ -458,6 +458,13 @@ export function changeTable(data, rows, s, { from, to }, meta = {}) {
     rows: rows.map(({ row, level }) => [row.id, row.line ?? (ix.agency === "BLS" ? row.id : ""), row.name, level, row.was.rate[s.rate], row.rate[s.rate], row.was.share_start[s.rate], row.share_start[s.rate],
       row.was.contribution[s.rate], row.contribution[s.rate], row.diff[s.rate], ix.source(data), meta.release ?? ""]),
   };
+}
+
+/** The table’s title: what it splits, and how. `name` is the row it starts from. */
+export function title(idx, s) {
+  const { root, label } = indexOf(idx);
+  const what = `${s.from === root ? label : startName(idx, s.from)} inflation`;
+  return s.view === "change" ? `Change in contributions to ${s.from === root ? label : indexOf(idx).label} inflation by category${s.from === root ? "" : `: ${startName(idx, s.from)[0].toLowerCase()}${startName(idx, s.from).slice(1)}`}, ${RATES[s.rate]}` : `${what} by category${s.view === "months" ? " and month" : ""}, ${RATES[s.rate]}`;
 }
 
 /* ---- How far the main parts are from the total, and why a number is a dash ---- */
@@ -478,7 +485,7 @@ export function mainGapText(idx, s) {
   const d = digitsFor(s);
   const small = 10 ** -d;
   const names = g.names.map((n, i) => (i ? n[0].toLowerCase() + n.slice(1) : n)).map((n) => n.replace(/^core (PCE|CPI)$/, "core"));
-  return `${list(names)} add up to ${points(g.sum, d)} pp, against ${points(g.total, d)} for ${indexOf(idx).label}: a gap of ${Math.abs(g.gap) < small / 2 ? `less than ${small} pp` : `${points(g.gap, d)} pp`}.`;
+  return `${list(names)} sum to ${points(g.sum, d)} pp, compared with ${points(g.total, d)} pp for ${indexOf(idx).label}, a difference of ${Math.abs(g.gap) < small / 2 ? `less than ${small} pp` : `${points(g.gap, d)} pp`}.`;
 }
 
 /**
@@ -491,11 +498,11 @@ export function why(data, row, key, month, what = "rate") {
     // PCE has no gaps: a dash is a window that begins before this site's data
     if (!data.all_months) return "";
     const first = shift(data.all_months[0], -1);
-    return (what === "change" ? shift(start, -1) : start) < first ? `the PCE data on this page start in ${monthName(first)}, so there is no ${RATES[key]} yet` : "";
+    return (what === "change" ? shift(start, -1) : start) < first ? `PCE data start in ${monthName(first)}, so the ${RATES[key]} rate cannot be calculated` : "";
   }
   const never = data.unpublished ?? {};
   const absent = (m) => row.gaps.includes(m) || m > row.last;
-  const reason = (m) => (never[m] ? `BLS published no all-items index for ${monthName(m)} (2025 lapse in appropriations)` : `BLS did not publish this item for ${monthName(m)}`);
+  const reason = (m) => (never[m] ? `data for ${monthName(m)} are not available because of the federal government shutdown` : `BLS did not publish this item for ${monthName(m)}`);
   if (what !== "rate" && !row.weight_from) return "BLS publishes no weight for this item";
   if (row.last < start) return `BLS last published this item for ${monthName(row.last)}`;
   if (what === "share") return absent(start) ? reason(start) : start < row.weight_from ? `weights are available from ${monthName(row.weight_from)}` : `BLS published no weight for this item for ${monthName(start)}`;
@@ -505,7 +512,7 @@ export function why(data, row, key, month, what = "rate") {
     if (what !== "rate" && never[m]) return reason(m);
   }
   if (what === "rate") return "";
-  if (row.withheld?.[key]?.includes(month)) return "our figure differs from the effect BLS publishes, so it is not shown";
+  if (row.withheld?.[key]?.includes(month)) return "the calculated contribution differs from the effect BLS publishes and is not shown";
   if (start < row.weight_from) return `weights are available from ${monthName(row.weight_from)}`;
   if (what === "change") return why(data, row, key, shift(month, -1), "contribution");
   return row.gaps.some((m) => m > start && m < month) ? "BLS did not publish this item in every month needed" : "";

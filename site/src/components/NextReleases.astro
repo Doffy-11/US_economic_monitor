@@ -17,10 +17,10 @@ const rows = monitors.flatMap((m) => all[m][1].map(([k, name]) => ({ name, next:
 const period = (r) => (r.quarterly ? `Q${Number(r.next.reference.slice(5)) / 3} ${r.next.reference.slice(0, 4)}` : month(r.next.reference));
 ---
 <div class="table-panel">
-  <h3 class="panel-title">Next releases</h3>
+  <h2 class="panel-title">Next releases</h2>
   {[rows.slice(0, first), rows.slice(first)].filter((part) => part.length).map((part, i) => {
     const items = <dl class="next-list">{part.map((r) => <><dt>{r.name}{r.next ? `, ${period(r)}` : ""}</dt><dd>{r.next ? day(r.next.date) : "not yet scheduled"}</dd></>)}</dl>;
     return i ? <details><summary>{part.length} more releases</summary>{items}</details> : items;
   })}
-  <p class="subtitle">From the {list(from)} release schedules.</p>
+  <p class="subtitle">Release schedules of the {list(from)}.</p>
 </div>

@@ -60,7 +60,7 @@ export const movedIds = () => ({ jobs: Object.fromEntries(industries().file.rows
 
 const quote = (v) => (v === null || v === undefined ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v));
 const csv = (rows) => `${rows.map((r) => r.map(quote).join(",")).join("\n")}\n`;
-const sourceOf = (r) => (r.rest ? "Our calculation: the industry above less its published parts" : r.series ? `BLS series ${r.series}` : "Our calculation from BLS series");
+const sourceOf = (r) => (r.rest ? "Author’s calculations: the industry total less its published components" : r.series ? `BLS series ${r.series}` : "Author’s calculations from BLS series");
 /** Every industry and month, with every column of the table. */
 export function industriesCsv() {
   const { file, history } = industries();

@@ -51,8 +51,8 @@ test("a sort by a rate ranks inflation rates only, the Banks' own included", () 
     assert.equal(got.length, 63);
   }
   assert.notEqual(alt.sorted(data, "yy")[0].unit, "share");
-  assert.equal(alt.leftOut("yy", all), "105 left out, as they are not inflation rates: 24 shares, 1 index, 8 contributions in percentage points and 72 expectations.");
-  assert.equal(alt.leftOut("yy", all.filter((r) => r.id === "sf_ismi")), "1 left out, as it is not an inflation rate: 1 index.");
+  assert.equal(alt.leftOut("yy", all), "105 are not sorted, because they are not inflation rates: 24 shares, 1 index, 8 contributions in percentage points and 72 expectations.");
+  assert.equal(alt.leftOut("yy", all.filter((r) => r.id === "sf_ismi")), "1 is not sorted, because it is not an inflation rate: 1 index.");
   assert.equal(alt.leftOut("groups", all), "");
   assert.equal(alt.leftOut("release", all), "");
 });

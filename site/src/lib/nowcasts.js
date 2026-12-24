@@ -18,13 +18,13 @@ const quarters = view.choices(data);
 const state = { show: url.get("nowcast-show", ["now", "past"], "now"), quarter: url.get("nowcast-quarter", quarters, data.quarter) };
 const NAMES = view.MODELS.map(([, name]) => name);
 const all = view.past(data);
-const pct = (v) => (v === null ? "no value" : `${rate(v, 1)}%`);
+const pct = (v) => (v === null ? "not available" : `${rate(v, 1)}%`);
 
 function drawNow() {
   const root = byId("nowcast-chart");
   const rows = view.byDay(data, state.quarter).map((r) => ({ ...r, date: new Date(`${r.day}T00:00:00Z`) }));
   const lines = NAMES.map((name, i) => ({ name, look: fig.SERIES[i], points: rows.filter((r) => r.values[i] !== null).map((r) => ({ date: r.date, day: r.day, value: r.values[i] })) })).filter((l) => l.points.length);
-  const title = `Estimates of real GDP growth in ${quarterLabel(state.quarter)}, by date`;
+  const title = `Nowcasts of real GDP growth, ${quarterLabel(state.quarter)}`;
   root.querySelector(".figure-title").textContent = title;
   root.querySelector(".figure-unit").textContent = `Percent, q/q ann., ${day(rows[0].day)} to ${day(rows.at(-1).day)}.`;
   root.querySelector(".figure-legend").hidden = true;
@@ -62,7 +62,7 @@ function drawNow() {
 function drawPast(span) {
   const rows = all.filter((r) => within(span)(r.quarter));
   show("nowcast-chart", {
-    kind: "lines", scale: "real", title: "Last estimate before BEA’s first, and BEA’s first estimate", unit: "Growth of real GDP, percent, q/q ann.", names: [...NAMES, "BEA, first estimate"], short: [...NAMES, "BEA first"], suffix: "%", digits: 1,
+    kind: "lines", scale: "real", title: "Final nowcasts and BEA’s first estimate of real GDP growth", unit: "Percent, q/q ann.", names: [...NAMES, "BEA, first estimate"], short: [...NAMES, "BEA first"], suffix: "%", digits: 1,
     own: true, breaks: true, published: ["quarterly", "quarterly", "quarterly"], rhythm: "quarterly", quarterly: true, nameOf: (m) => quarterLabel(m), looks: [fig.SERIES[0], fig.SERIES[1], fig.SERIES[4]], csv: null,
     rows: monthsOf(rows).map((m) => { const r = rows.find((x) => x.quarter === m); return { month: m, values: r ? [...r.models.map((e) => e?.value ?? null), r.first.value] : [null, null, null] }; }),
   });

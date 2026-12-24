@@ -55,7 +55,7 @@ test("the line above the table and the gap come from unrounded values", () => {
   const sum = ["73", "371", "374"].reduce((a, id) => a + idx.byId.get(id).diff.yy, 0);
   const total = idx.byId.get("1").diff.yy;
   const text = view.changeGapText(idx, base, view.visible(pce.data, idx, base, view.defaultOpen(idx, "1")));
-  assert.ok(text.includes(`add up to ${signed(sum, 2)} pp, against ${signed(total, 2)} for PCE: a gap of ${Math.abs(sum - total) < 0.005 ? "less than 0.01" : signed(sum - total, 2)} pp.`), text);
+  assert.ok(text.includes(`sum to ${signed(sum, 2)} pp, compared with ${signed(total, 2)} pp for PCE, a difference of ${Math.abs(sum - total) < 0.005 ? "less than 0.01" : signed(sum - total, 2)} pp.`), text);
 });
 
 test("every level adds up within the gap stated, at every rate, for both indexes", () => {
@@ -73,12 +73,12 @@ test("every level adds up within the gap stated, at every rate, for both indexes
         return whole === null || kids.includes(null) ? null : Math.abs(kids.reduce((a, b) => a + b, 0) - whole);
       };
       if (idx.byId.get(s.from).diff[k] === null) { assert.equal(text, ""); continue; }
-      const stated = Number(/a gap of (?:less than )?[+−]?([\d.]+) pp/.exec(text)[1]);
+      const stated = Number(/a difference of (?:less than )?[+−]?([\d.]+) pp/.exec(text)[1]);
       assert.ok(gapOf(s.from) <= stated + step / 2 + 1e-9, `${index} ${k}: ${text}`);
-      const largest = Number((/largest gap between a row and its parts is ([\d.]+) pp/.exec(text) ?? /within ([\d.]+) pp/.exec(text))[1]);
+      const largest = Number((/largest difference between a total and the sum of its components is ([\d.]+) pp/.exec(text) ?? /within ([\d.]+) pp/.exec(text))[1]);
       for (const r of rows) if (r.open && r.row.id !== s.from) {
         const g = gapOf(r.row.id);
-        if (g === null) assert.match(text, /is not checked/);
+        if (g === null) assert.match(text, /are not compared/);
         else assert.ok(g <= largest + 0.05 + 1e-9, `${index} ${k} ${r.row.name}: ${g} > ${largest}`);
       }
     }
@@ -103,12 +103,12 @@ test("dates: never the same, never From after To, and the first month", () => {
 
 test("a date that cannot be used says why; October 2025 CPI is never filled in", () => {
   const { pce, cpi } = sets;
-  assert.equal(view.cannot(cpi.data, "yy", "2025-10"), "never published");
-  assert.equal(view.cannot(cpi.data, "yy", "2026-10"), "needs Oct 2025, never published");
+  assert.equal(view.cannot(cpi.data, "yy", "2025-10"), "not available");
+  assert.equal(view.cannot(cpi.data, "yy", "2026-10"), "requires Oct 2025, not available");
   assert.equal(view.cannot(cpi.data, "yy", "2026-11"), "");
   assert.equal(view.cannot(cpi.data, "yy", "2025-11"), "");
   assert.equal(view.cannot(pce.data, "yy", "2025-10"), "");
-  assert.equal(view.cannot(pce.data, "yy", pce.data.all_months[0]), "no y/y contributions yet");
+  assert.equal(view.cannot(pce.data, "yy", pce.data.all_months[0]), "y/y contributions not available");
   assert.equal(view.cannot(pce.data, "yy", shift(pce.data.as_of, 1)), "not published yet");
   assert.equal(view.cannot(pce.data, "yy", "1999-01"), "before the first month");
   // a usable month has a contribution for the total, and an unusable one has none
@@ -118,7 +118,7 @@ test("a date that cannot be used says why; October 2025 CPI is never filled in",
   }
   const idx = compare(cpi, "2025-10", "2026-11");
   for (const r of idx.byId.values()) for (const k of RATES) assert.ok(r.was.contribution[k] === null && r.diff[k] === null, r.id);
-  assert.match(view.changeLine(idx, base, { from: "2025-10", to: "2026-11" }), /no value in Oct 2025, 3\.7% in Nov 2026\.$/);
+  assert.match(view.changeLine(idx, base, { from: "2025-10", to: "2026-11" }), /not available for Oct 2025, 3\.7% in Nov 2026\.$/);
 });
 
 test("order, and the download: both dates, both weights, and the change", () => {

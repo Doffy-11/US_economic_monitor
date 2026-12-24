@@ -18,16 +18,16 @@ const start = file.measures[words.single ?? "pce_core"];
 // Only the list of months goes in the page; their numbers load when a reader picks one.
 const months = Object.fromEntries(Object.entries(history.measures).map(([k, h]) => [k, Object.keys(h.months).sort().reverse()]));
 const payload = { ...(inflation ? {} : { monitor }), gap: file.largest_gap, few: file.few_months, measures: file.measures, months, unpublished: release.unpublished, chart };
-const rest = "Point at or tap a row for its numbers; choose a row to see its history below.";
+const rest = "Select a row for its history.";
 import Method from "./Method.astro";
 import { MOVED } from "../lib/moved-settings.js";
 import { catalogIds } from "../lib/builder-data.js";
 ---
 <section id="moved" class="topic-page">
-  <h2>{nameOf(topic)}</h2>
-  <slot name="intro"><p class="intro">This page shows what each component contributed to the month’s change in prices, against its own average and range over the prior 12 months.</p>
-  <p class="page-note">For what changed between two dates, see By category in <a href={`${base}${pathOf("pce")}?pce-show=categories&breakdown-view=change`}>PCE</a> or <a href={`${base}${pathOf("cpi")}?cpi-show=categories&breakdown-view=change`}>CPI</a>.</p>
-  <p class="page-note"><a id="moved-other" href={`${base}${pathOf("spending_moved")}`}>What people bought in the same month, after inflation</a>, in Real activity.</p></slot>
+  <h1>{nameOf(topic)}</h1>
+  <slot name="intro"><p class="intro">Contributions to the monthly change in prices, by component. Each is compared with its average over the previous 12 months, which helps to separate an unusual month from a typical one.</p>
+  <p class="page-note">Contributions can also be compared between any two dates, for <a href={`${base}${pathOf("pce")}?pce-show=categories&breakdown-view=change`}>PCE</a> and for <a href={`${base}${pathOf("cpi")}?cpi-show=categories&breakdown-view=change`}>CPI</a>.</p>
+  <p class="page-note"><a id="moved-other" href={`${base}${pathOf("spending_moved")}`}>Real consumer spending in the same month</a></p></slot>
   <MyRead section={topic} release={release} />
 
   <div class="chart-panel">
@@ -41,35 +41,34 @@ import { catalogIds } from "../lib/builder-data.js";
     </Toolbar>
     <p class="finder-note" id="moved-message" role="status"></p>
     <figure class="main-figure">
-      <h3 id="moved-title">{text.componentTitle(start)}</h3>
+      <h2 id="moved-title">{text.componentTitle(start)}</h2>
       <p class="subtitle"><span id="moved-subtitle">{text.subtitle(start)}</span><span class="readout" id="moved-readout" data-rest={rest}>{rest}</span></p>
       <div class="plot" id="moved-chart"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div>
       <button type="button" class="more" id="moved-more"></button>
-      {words.gap && <p class="table-note" id="moved-gap">{words.gap(start, file.largest_gap, month)}</p>}
     </figure>
   </div>
 
   <div class="below">
-    <slot name="howto"><p class="howto"><b>How to read this:</b> each row is one item; a dot to the right of its tick means it added more to this month’s m/m than its average over the prior 12 months, and the bar shows how far its contribution ranged over those months.</p></slot>
     <div class="fine">
-      <details id="moved-few" hidden><summary></summary><div class="scroll"><table><caption class="subtitle">Items whose average uses fewer than {file.few_months} of the prior 12 months, because a change was not published.</caption><thead><tr><th scope="col">Item</th><th scope="col">Months in the average</th></tr></thead><tbody></tbody></table></div></details>
+      <slot name="howto"><p class="howto"><b>Note:</b> Seasonally adjusted. The dot is the contribution to the monthly change, the tick is the average of the previous 12 months, and the bar is their range.</p></slot>
+      <details id="moved-few" hidden><summary></summary><div class="scroll"><table><caption class="subtitle">Items whose average covers fewer than {file.few_months} of the previous 12 months, because data are not available for every month.</caption><thead><tr><th scope="col">Item</th><th scope="col">Months in the average</th></tr></thead><tbody></tbody></table></div></details>
       <details>
         <summary>All numbers</summary>
-        <div class="scroll"><table id="moved-table"><caption class="subtitle">{monitor === "labor" ? "Change in jobs, thousands" : "Contributions to m/m, pp"}. Lowest and highest are over the prior 12 months.</caption><thead></thead><tbody></tbody></table></div>
+        <div class="scroll"><table id="moved-table"><caption class="subtitle">{monitor === "labor" ? "Change in jobs, thousands" : "Contributions to m/m, pp"}. The lowest and highest values are those of the previous 12 months.</caption><thead></thead><tbody></tbody></table></div>
       </details>
-      <slot name="source"><p class="source"><b>Source:</b> <span id="moved-source">{start.attribution?.replace(/^Source: /, "")}</span>. Contributions are our calculation.</p></slot>
+      <slot name="source"><p class="source"><b>Source:</b> <span id="moved-source">{start.attribution?.replace(/^Source: /, "")}</span>; author’s calculations.</p></slot>
       <p class="csv"><button type="button" class="link" data-csv-view="moved-components">Download this view (CSV)</button> · <a href={`${base}${words.csv}`} download>All data (CSV)</a></p>
-      <slot name="method"><Method><p>A contribution is the item’s weight times its seasonally adjusted m/m, in percentage points of the index’s m/m; the components and “Not published separately” add up to the total, and each group is computed from its own published index. The bar spans the lowest to highest contribution of the prior 12 months and the tick is their average; a dot is solid when it lies outside the bar and more than {points(file.marker_points ?? file.marker)} pp from the tick. <span id="moved-average">{text.averageNote(start)}</span><span id="moved-rest">“Not published separately” is the weight with no published index of its own. </span></p></Method></slot>
+      <slot name="method"><Method><p>A contribution is the item’s weight times its seasonally adjusted monthly change, in percentage points. The components and “Not published separately” sum to the total, and each group is calculated from its own published index. A dot is solid when the contribution lies outside the range of the previous 12 months and more than {points(file.marker_points ?? file.marker)} pp from their average. <span id="moved-average">{text.averageNote(start)}</span><span id="moved-rest">“Not published separately” is the share of the index for which BLS publishes no separate index. </span></p></Method></slot>
     </div>
   </div>
 
   <div id="moved-history-block" hidden>
-  <h3 class="section-title">{monitor === "labor" ? "Industry" : "Category"} history: <span id="moved-history-name"></span></h3>
+  <h2 class="section-title">{monitor === "labor" ? "Industry" : "Category"} history: <span id="moved-history-name"></span></h2>
   <p class="subtitle" id="moved-history-full"></p>
   <p class="back-link"><a href="#moved-title">Back to the chart</a></p>
   <div class="chart-panel" id="moved-history">
     <Toolbar id="moved-history-settings" controls={[{ key: "item", label: "Item", options: [["", "Choose an item"]], kind: "select" }]}><Dates id="moved-dates" slot="dates" /></Toolbar>
-    <p class="subtitle"><span id="moved-history-subtitle">{monitor === "labor" ? "Change in jobs by month, thousands" : "Contribution to m/m by month, pp"}, with the item’s average of the prior 12 months. Loaded when you choose a row.</span><span class="readout" id="moved-history-readout"></span></p>
+    <p class="subtitle"><span id="moved-history-subtitle">{monitor === "labor" ? "Change in jobs by month, thousands" : "Contribution to m/m by month, pp"}, with the average of the previous 12 months.</span><span class="readout" id="moved-history-readout"></span></p>
     <div class="plot" id="moved-history-chart"></div>
     <p class="detail-add" id="moved-add-line" hidden><a class="secondary" id="moved-add" href={`${base}chart-builder/`}>Add to chart</a></p>
   </div>

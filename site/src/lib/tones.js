@@ -45,5 +45,5 @@ export function colorer(settings, data, history, key) {
 export function key(settings, data, rateKey) {
   if (settings.colors.kind === "steps") return { shades: legend(data, rateKey).shades, low: [{ tone: "falling", text: "Prices falling" }], none: `No color: 0 to ${rate(data.goal, 0)}%, or not a rate in percent` };
   return { shades: [{ tone: "above2", text: "Top tenth" }, { tone: "above", text: "Next 15 percent" }], low: [{ tone: "falling2", text: "Bottom tenth" }, { tone: "falling", text: "Next 15 percent" }],
-    none: "No color: the middle half", note: "Orange is high for this series, blue is low; neither means good or bad." };
+    none: "No color: the middle half", note: "Orange is high and blue is low relative to the series’ own history." };
 }

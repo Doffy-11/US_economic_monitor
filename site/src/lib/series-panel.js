@@ -38,7 +38,7 @@ export function drawSeries(holder, keyNode, model) {
   const tick = (d) => (Math.abs(d) >= 1000 ? whole(d) : String(Number(d.toFixed(model.kind === "columns" ? 2 : 1))).replace("-", "−"));
   const byMonth = new Map(cmp.map((p) => [p.month, p.value]));
   const state = (p) => { const s = p.value !== null && model.status?.(p.month); return s ? `, ${s}` : ""; }; // "to date", "preliminary"
-  const say = (p) => `${month(p.month)}: ${model.label} ${p.value === null ? "no value" : `${fmtRate(p.value)}${unit_}${state(p)}`}${model.compare ? `; ${model.compare.name} ${byMonth.get(p.month) == null ? "no value" : `${fmtRate(byMonth.get(p.month))}%`}` : ""}`;
+  const say = (p) => `${month(p.month)}: ${model.label} ${p.value === null ? "not available" : `${fmtRate(p.value)}${unit_}${state(p)}`}${model.compare ? `; ${model.compare.name} ${byMonth.get(p.month) == null ? "not available" : `${fmtRate(byMonth.get(p.month))}%`}` : ""}`;
   // the panel is narrow: tick labels sit left of the plot, and dates are short
   const years = (dates[1] - dates[0]) / 31557600000;
   const xAxis = Plot.axisX({ ticks: years < 3 ? "6 months" : years < 9 ? "1 year" : "5 years", tickSize: 0, fill: "var(--muted)", fontSize: fig.TEXT,
@@ -62,7 +62,7 @@ export function drawSeries(holder, keyNode, model) {
   const right = model.referenceLabel ? 12 + 7.5 * model.referenceLabel.length : 8;
   const chart = Plot.plot({ width, height: 220, marginLeft: Math.max(...values.map(Math.abs)) >= 1000 ? 56 : 36, marginRight: right, marginTop: 16, marginBottom: 28, style: fig.chartStyle,
     ariaLabel: `${model.kind === "columns" ? "Column" : "Line"} chart: ${model.title}`, x: { type: "utc", domain: dates, label: null }, y: { domain, label: null }, marks });
-  holder.replaceChildren(pts.length ? chart : el("p", { class: "state-empty", text: "No published value in this period." }));
+  holder.replaceChildren(pts.length ? chart : el("p", { class: "state-empty", text: "No data for this period." }));
   // the readout line above the chart: month, value and unit under the pointer or the arrow keys
   let readout = holder.parentElement.querySelector(".chart-readout");
   if (!readout) {
