@@ -14,7 +14,7 @@ RELEASES = {"gdp": "gdp_real_gdp", "pce": "pce_total", "retail": "retail_real_re
             "durable": "m3_new_orders_durable_goods", "factory": "m3_new_orders_total_manufacturing", "ip": "ip_total", "hpi": "housing_purchase_only_house_price_index", "productivity": "productivity_nonfarm_business"}
 QUARTER_RELEASES = ("gdp", "productivity")
 MOVES = ("real", "nominal", "homes", "pace")  # shown as percent changes
-BASIS = {"real": "after inflation", "nominal": "not adjusted for inflation", "homes": "count", "percent": "rate", "nowcast": "after inflation", "pace": "after inflation, as published"}
+BASIS = {"real": "inflation-adjusted", "nominal": "not adjusted for inflation", "homes": "count", "percent": "rate", "nowcast": "inflation-adjusted", "pace": "inflation-adjusted, as published"}
 # The download: a column for each kind of figure, named with its unit as on the page. {column: (units, key, quarterly)}
 COLUMNS = {
     "m/m, percent": (MOVES, "d1", None), "3m ann., percent": (MOVES, "d3", False), "6m ann., percent": (MOVES, "d6", None),
