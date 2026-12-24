@@ -39,6 +39,8 @@ def collect(sources: dict, root: Path, *previous: Path, today: str | None = None
         base = {"licence": spec["licence"], "page": spec["page"], "publisher": spec["publisher"]}
         try:
             series, retrieved, last_day = ex.parse(spec, root)
+            if first := spec.get("first"):
+                series = {k: {m: v for m, v in months.items() if m >= first} for k, months in series.items()}
             if spec.get("keeps_history"):  # only the newest years are read again
                 series = {k: {**before["series"].get(k, {}).get("months", {}), **months} for k, months in series.items()}
             if lost := shorter(series, old, before["series"]):

@@ -123,7 +123,7 @@ test("each group has one unit, its own headings and is sorted alone", () => {
 });
 
 test("every view of the pages has its series, and colors need ten years of history", () => {
-  for (const page of Object.keys(view.PAGES).filter((p) => !["activity", "consumers"].includes(p))) for (const s of view.everyView(page)) {
+  for (const page of Object.keys(view.PAGES).filter((p) => !["activity", "consumers", "housing", "business"].includes(p))) for (const s of view.everyView(page)) {
     const c = view.chart(page, s);
     assert.ok(c.lines.length <= view.MOST_LINES || c.choose || page !== "wages", c.id);
     assert.ok(c.title && c.note && c.unit, c.id);

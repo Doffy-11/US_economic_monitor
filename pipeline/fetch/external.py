@@ -537,9 +537,9 @@ def bea_first(body: bytes) -> dict:
     return {"bea_first": out}
 
 
-def census_retail(body: bytes) -> dict:
-    """Retail and food services sales, seasonally adjusted, millions of dollars, from the Bureau's zip file: a
-    table for each code (category, type of number, period), then the numbers by code."""
+def _census(body: bytes) -> dict:
+    """{(category, type of number): {month: value}}, seasonally adjusted, whole country, from one of the Bureau's zip files:
+    a table for each code (category, type of number, period), then the numbers by code."""
     with zipfile.ZipFile(io.BytesIO(body)) as z:
         text = z.read(next(n for n in z.namelist() if n.endswith("-mf.csv"))).decode("utf-8-sig", "replace")
     parts: dict = {}
@@ -548,15 +548,129 @@ def census_retail(body: bytes) -> dict:
             part = parts.setdefault(line, [])
         elif parts and line.strip():
             part.append(line)
-    code = {name: {r[1]: r[0] for r in csv.reader(parts[name])} for name in ("CATEGORIES", "DATA TYPES", "GEO LEVELS")}
-    want = {"cat_idx": code["CATEGORIES"]["44X72"], "dt_idx": code["DATA TYPES"]["SM"], "geo_idx": code["GEO LEVELS"]["US"], "et_idx": "0", "is_adj": "1"}
+    code = {name: {r[0]: r[1] for r in csv.reader(parts[name])} for name in ("CATEGORIES", "DATA TYPES", "GEO LEVELS")}
     periods = {r[0]: r[1] for r in csv.reader(parts["TIME PERIODS"])}
-    out = {}
+    out: dict = {}
     for r in csv.DictReader(parts["DATA"]):
-        if all(r[k] == v for k, v in want.items()) and (v := _number(r["val"])) is not None:
+        # `et_idx` numbers the margins of error, in the files that have them
+        if r["is_adj"] == "1" and r.get("et_idx", "0") == "0" and code["GEO LEVELS"][r["geo_idx"]] == "US" and (v := _number(r["val"])) is not None:
             name, year = periods[r["per_idx"]].split("-")
-            out[f"{year}-{MONTHS.index(name.lower()) + 1:02d}"] = {"value": v}
-    return {"census_retail": out}
+            out.setdefault((code["CATEGORIES"][r["cat_idx"]], code["DATA TYPES"][r["dt_idx"]]), {})[f"{year}-{MONTHS.index(name.lower()) + 1:02d}"] = v
+    return out
+
+
+def _values(months: dict) -> dict:
+    return {m: {"value": v} for m, v in sorted(months.items())}
+
+
+def census_retail(body: bytes) -> dict:
+    """Retail and food services sales, seasonally adjusted, millions of dollars."""
+    return {"census_retail": _values(_census(body)["44X72", "SM"])}
+
+
+def census_construction(body: bytes) -> dict:
+    """Thousands of homes: permits, starts and completions at a yearly rate, and those under construction at the end of the month."""
+    found = _census(body)
+    return {f"census_{name}": _values(found[code, "TOTAL"]) for name, code in
+            (("permits", "APERMITS"), ("starts", "ASTARTS"), ("under_construction", "UNDERCONST"), ("completions", "ACOMPLETIONS"))}
+
+
+def census_home_sales(body: bytes) -> dict:
+    """New single-family homes sold, thousands at a yearly rate."""
+    return {"census_home_sales": _values(_census(body)["ASOLD", "TOTAL"])}
+
+
+M3 = {"shipments_total": ("MTM", "VS"), "shipments_durable": ("MDM", "VS"), "shipments_core_capital": ("NXA", "VS"),
+      "orders_total": ("MTM", "NO"), "orders_durable": ("MDM", "NO"), "orders_durable_ex_transport": ("DXT", "NO"), "orders_capital": ("NDE", "NO")}
+
+
+def census_m3(bodies: dict) -> dict:
+    """Manufacturers' shipments and orders, millions of dollars. The full report covers all; the advance report on durable
+    goods comes a week or more before it, with one month more and the month before revised. Until the full report has that month,
+    both are taken from the advance report, so that the change is the one it publishes. "preliminary" marks the new month."""
+    full, advance = _census(bodies["full"]), _census(bodies["advance"])
+    out = {}
+    for name, code in M3.items():
+        months = _values(full[code])
+        early = advance.get(code, {})
+        last = max(months)
+        if early and max(early) > last:
+            months |= {m: {"value": v} | ({"preliminary": 1} if m > last else {}) for m, v in sorted(early.items()) if m >= last}
+        out[f"census_m3_{name}"] = months
+    return out
+
+
+G17 = {"ip_total": "B50001", "ip_manufacturing": "B00004", "ip_durable_goods_manufacturing": "GMFD", "ip_motor_vehicles_and_parts": "G3361T3",
+       "ip_nondurable_goods_manufacturing": "GMFN", "ip_mining": "G21", "ip_utilities": "G2211A2", "ip_consumer_goods": "B51000",
+       "ip_business_equipment": "B52100", "ip_defense_and_space_equipment": "B52300", "ip_construction_supplies": "B54100", "ip_materials": "B53000"}
+CAPACITY = {"cu_total_industry": "B50001", "cu_manufacturing": "B00004", "cu_mining": "G21", "cu_utilities": "G2211A2"}
+G17_NAMES = {"Total IP": "ip_total", "Manufacturing": "ip_manufacturing", "Durable manufacturing": "ip_durable_goods_manufacturing", "Motor vehicles and parts": "ip_motor_vehicles_and_parts",
+             "Nondurable manufacturing": "ip_nondurable_goods_manufacturing", "Mining": "ip_mining", "Utilities": "ip_utilities", "Consumer goods": "ip_consumer_goods",
+             "Business equipment": "ip_business_equipment", "Defense and space equipment": "ip_defense_and_space_equipment", "Construction supplies": "ip_construction_supplies", "Materials": "ip_materials"}
+
+
+def _g17(body: bytes, codes: dict) -> dict:
+    """The Board's text file: one line a year for each series, the code in quotes, the year and up to twelve months."""
+    found: dict = {}
+    for line in body.decode("latin-1").splitlines():
+        m = re.match(r'^"([A-Z0-9.]+)"\s+(\d{4})\s+(.+)$', line)
+        if m:
+            found.setdefault(m[1], {}).update({f"{m[2]}-{i + 1:02d}": {"value": float(v)} for i, v in enumerate(m[3].split())})
+    return {name: found[code] for name, code in codes.items()}
+
+
+def g17_changes(text: str) -> dict:
+    """{series: {month: published change from the month before, "yy": (month, change over 12 months)}} of the release's Table 1, for our check."""
+    lines = text[text.index("Industrial Production: Market and Industry Group Summary\n Percent change, seasonally adjusted"):].splitlines()
+    head = next(i for i, x in enumerate(lines) if x.strip().startswith("Item"))
+    names = [x.lower() for x in re.findall(r"([A-Z][a-z]{2})[a-z]*\.?(?:\[[rp]\])", lines[head].split("|")[5])]
+    years = re.findall(r"\d{4}", lines[head - 1].split("|")[5])
+    out: dict = {}
+    for line in lines[head + 1:]:
+        cells = line.split("|")
+        name = G17_NAMES.get(cells[0].strip())
+        if len(cells) < 7 or not name or name in out or not cells[5].strip():
+            continue
+        year, months = int(years[0]), {}
+        for i, (label, value) in enumerate(zip(names, cells[5].split(), strict=True)):
+            if i and MONTHS.index(label) < MONTHS.index(names[i - 1]):
+                year += 1
+            last = f"{year}-{MONTHS.index(label) + 1:02d}"
+            months[last] = float(value)
+        out[name] = months | {"yy": (last, float(cells[6].split()[0]))}
+    return out
+
+
+def frb_g17(bodies: dict) -> dict:
+    """Industrial production, 2022 = 100, and capacity utilization, percent, seasonally adjusted. The third file, the release, is
+    read for the check of our changes."""
+    published = {f"check_{name}": {m: {"value": v} for m, v in found.items() if m != "yy"} | {found["yy"][0]: {"value": found[found["yy"][0]], "yy": found["yy"][1]}}
+                 for name, found in g17_changes(bodies["release"].decode("latin-1").replace("\r", "")).items()}
+    if set(published) != {f"check_{n}" for n in G17}:
+        raise FetchError("frb_g17: the release's Table 1 lacks a series")
+    return _g17(bodies["ip"], G17) | _g17(bodies["utilization"], CAPACITY) | published
+
+
+def fhfa_hpi(body: bytes) -> dict:
+    """The purchase-only house price index of the United States, seasonally adjusted, January 1991 = 100."""
+    f = _excel(body, 0)
+    head = next(i for i in range(10) if str(f.iloc[i, 0]).strip() == "Month")
+    column = next(i for i, x in enumerate(f.iloc[head]) if re.sub(r"\s+", " ", str(x)).strip() == "USA (SA)")
+    return _series(f, head + 1, 0, {("fhfa_hpi", "value"): column})
+
+
+def sf_tfp(body: bytes) -> dict:
+    """Total factor productivity of the business sector, percent change at a yearly rate, as published (400 times the change in the log)."""
+    f = _excel(body, "quarterly")
+    head = next(i for i in range(10) if str(f.iloc[i, 0]).strip() == "date")
+    names = [str(x).strip() for x in f.iloc[head]]
+    out: dict = {"tfp_unadjusted": {}, "tfp_utilization_adjusted": {}}
+    for i in range(head + 1, len(f)):
+        quarter = re.match(r"^(\d{4}):Q([1-4])$", str(f.iloc[i, 0]).strip())
+        for series, name in (("tfp_unadjusted", "dtfp"), ("tfp_utilization_adjusted", "dtfp_util")):
+            if quarter and (v := _number(f.iloc[i, names.index(name)])) is not None:
+                out[series][_quarter_end(int(quarter[1]), int(quarter[2]))] = {"value": v}
+    return out
 
 
 def sf_weather(bodies: dict) -> dict:
@@ -605,28 +719,37 @@ def _qpc_files(spec: dict, store: Store) -> list[Path]:
     return paths
 
 
-def census_qpc(bodies: dict) -> dict:
-    """Share of plants below full capacity that name insufficient supply of labor, all manufacturing.
+def _qpc(bodies: dict, words: tuple[str, ...]) -> dict:
+    """Share of plants below full capacity that name one reason, all manufacturing; `words`: the reason's names.
     Until 2021 the reasons are rows and the first column is all manufacturing; since 2022 the
-    reasons are columns. The files of 2013 give the question's number (54) in place of its words."""
+    reasons are columns. The files of 2013 give the question's number in place of its words."""
     out = {}
     for quarter, body in bodies.items():
         value = None
         for name, f in pd.read_excel(io.BytesIO(body), sheet_name=None, header=None).items():
             if name == "Checkbox":
-                row = next(i for i in range(len(f)) if str(f.iloc[i, 0]).strip() in ("Insufficient supply of labor", "Insufficient supply of local labor force/skills", "54", "54.0"))
+                row = next(i for i in range(len(f)) if str(f.iloc[i, 0]).strip() in words)
                 if "All Manufacturing" not in str(f.iloc[3, 1]) + str(f.iloc[4, 1]):
                     raise FetchError(f"census_qpc: {quarter}: the first column is not all manufacturing")
                 value = _number(f.iloc[row, 1])
             elif name == "Table 3b":
-                head = next(i for i in range(len(f)) if "Insufficient supply of labor" in [str(x).strip() for x in f.iloc[i]])
-                column = [str(x).strip() for x in f.iloc[head]].index("Insufficient supply of labor")
+                head = next(i for i in range(len(f)) if words[0] in [str(x).strip() for x in f.iloc[i]])
+                column = [str(x).strip() for x in f.iloc[head]].index(words[0])
                 row = next(i for i in range(len(f)) if str(f.iloc[i, 1]).startswith("All Manufacturing"))
                 value = _number(f.iloc[row, column])
         if value is None:
             raise FetchError(f"census_qpc: {quarter}: no value")
         out[f"{quarter[:4]}-{int(quarter[5]) * 3:02d}"] = {"value": value}
-    return {"census_qpc": out}
+    return out
+
+
+def census_qpc(bodies: dict) -> dict:
+    return {"census_qpc": _qpc(bodies, ("Insufficient supply of labor", "Insufficient supply of local labor force/skills", "54", "54.0"))}
+
+
+def plant_capacity(bodies: dict) -> dict:
+    """Two other reasons, from the files the Labor market monitor downloads."""
+    return {"plant_materials": _qpc(bodies, ("Insufficient supply of materials", "52", "52.0")), "plant_orders": _qpc(bodies, ("Insufficient orders", "53", "53.0"))}
 
 
 # The Atlanta Fed's Wage Growth Tracker: {sheet: {column heading: indicator of config/labor.yaml}}.
@@ -723,13 +846,16 @@ PARSERS = {"dallas_trimmed": dallas, "sf_cyclical": sf_cyclical, "sf_supply_dema
            "ny_mct": ny_mct, "ny_sce": ny_sce, "atlanta_sticky": atlanta_sticky, "atlanta_bie": atlanta_bie,
            "michigan": michigan, "richmond": richmond, "cleveland_sofie": cleveland_sofie, "cleveland_infexp": cleveland_infexp,
            "ny_empire": ny_empire, "ny_leaders": ny_leaders, "dallas_tmos": dallas_tmos, "dallas_tssos": dallas_tssos,
-           "philly_spf": philly_spf, "fomc_sep": fomc_sep, "fomc_unemployment": fomc_unemployment, "fomc_gdp": fomc_gdp, "gdpnow": gdpnow, "ny_nowcast": ny_nowcast, "bea_first": bea_first, "census_retail": census_retail, "sf_weather": sf_weather, "census_qpc": census_qpc, "atlanta_wgt": atlanta_wgt, "indeed": indeed, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
+           "philly_spf": philly_spf, "fomc_sep": fomc_sep, "fomc_unemployment": fomc_unemployment, "fomc_gdp": fomc_gdp, "gdpnow": gdpnow, "ny_nowcast": ny_nowcast, "bea_first": bea_first, "census_retail": census_retail, "sf_weather": sf_weather, "census_qpc": census_qpc, "plant_capacity": plant_capacity, "census_construction": census_construction, "census_home_sales": census_home_sales, "census_m3": census_m3,
+           "frb_g17": frb_g17, "fhfa_hpi": fhfa_hpi, "sf_tfp": sf_tfp, "atlanta_wgt": atlanta_wgt, "indeed": indeed, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
 KINDS = {"daily_treasury_yield_curve": "nominal", "daily_treasury_real_yield_curve": "real"}
 
 
 def fetch(spec: dict, root: Path, refresh: bool = False, today: date | None = None) -> list[Path]:
     """Download one source's files (today's copy is reused unless `refresh`). Raises FetchError."""
     store = Store(root, spec.get("folder", spec["id"]), today)
+    if spec.get("reuse"):  # files another monitor downloads, read from its folder
+        return [p for p in sorted(store.dir.glob("*/*")) if p.suffix != ".meta"]
     if spec["format"] == "qpc":
         return _qpc_files(spec, store)
     if spec["format"] == "files":  # one source, several files: {name: {url, format}}

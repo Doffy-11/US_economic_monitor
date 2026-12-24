@@ -11,6 +11,7 @@ from pipeline.fetch.common import EASTERN
 CALENDAR = config.load("release_calendar")
 HAVE = {"cpi": "2026-11", "ppi": "2026-11", "imports": "2026-11", "gdp": "2026-09", "pce": "2026-11", "retail": "2099-12"}  # retail sales have their own test
 LABOR = {"jobs": "2026-11", "jolts": "2026-10", "productivity": "2026-09", "eci": "2026-09", "weekly": "2026-09", "real_earnings": "2026-11"}
+HAVE |= dict.fromkeys(("construction", "home_sales", "durable", "factory", "ip", "hpi"), "2099-12")  # so do these
 HAVE |= dict.fromkeys(LABOR, "2099-12")  # the labor market has its own test
 
 
@@ -38,6 +39,23 @@ def test_retail_sales():
     have = HAVE | {"retail": "2026-11"}
     assert due.pending(CALENDAR, have, at("2027-01-15T08:29")) == []
     assert "Retail sales for 2026-12" in due.pending(CALENDAR, have, at("2027-01-15T08:47"))
+
+
+def test_housing_and_industry_come_out_at_their_own_hours():
+    have = HAVE | dict.fromkeys(("construction", "home_sales", "durable", "ip"), "2026-11") | {"factory": "2026-10", "hpi": "2026-09"}
+    assert due.pending(CALENDAR, have, at("2026-12-29T08:59")) == []
+    assert due.pending(CALENDAR, have, at("2026-12-29T09:07")) == ["House prices for 2026-10"]
+    have["hpi"] = "2026-11"
+    assert due.pending(CALENDAR, have, at("2027-01-07T09:59")) == []
+    assert due.pending(CALENDAR, have, at("2027-01-07T10:07")) == ["Factory orders for 2026-11"]
+    have["factory"] = "2026-12"
+    assert "Industrial production for 2026-12" not in due.pending(CALENDAR, have, at("2027-01-15T09:14"))
+    assert "Industrial production for 2026-12" in due.pending(CALENDAR, have, at("2027-01-15T09:20"))
+    assert "Housing starts and permits for 2026-12" in due.pending(CALENDAR, have, at("2027-01-20T08:47"))
+    have |= {"construction": "2026-12", "ip": "2026-12"}
+    assert "Durable goods orders for 2026-12" in due.pending(CALENDAR, have, at("2027-01-27T08:47"))
+    assert "New home sales for 2026-12" not in due.pending(CALENDAR, have, at("2027-01-27T09:59"))
+    assert "New home sales for 2026-12" in due.pending(CALENDAR, have, at("2027-01-27T10:07"))
 
 
 def test_labor_market_releases():

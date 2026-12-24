@@ -8,7 +8,7 @@ nowcasts() the Banks' estimates beside BEA's first ones. A value that needs a mi
 
 from pipeline.measures.labor import PRECISION, changes, live, shift
 
-QUARTERLY = ("gdp", "gdpnow", "ny_nowcast")
+QUARTERLY = ("gdp", "gdp_detail", "productivity", "tfp", "plant", "gdpnow", "ny_nowcast")
 MODELS = ("gdpnow", "ny_nowcast")
 
 
@@ -21,11 +21,15 @@ def ratio(level: dict, price: dict) -> dict[str, float]:
     return {m: 100 * v / price[m] for m, v in level.items() if m in price}
 
 
-def level_of(r: dict, bea: dict, cpi: dict, outside: dict) -> dict[str, float] | None:
-    """The level of one indicator: BEA's own real series, or a published amount divided by a price index."""
+def level_of(r: dict, bea: dict, bls: dict, cpi: dict, outside: dict) -> dict[str, float] | None:
+    """The level of one indicator: a published series, or a published amount divided by a price index."""
     if r["release"] == "retail":
         sales = outside["series"].get(r["from"][0])
         return ratio({m: v["value"] for m, v in sales["months"].items()}, cpi) if sales else None
+    if not r.get("table"):  # an outside file, or a BLS series
+        found = outside["series"].get(r["from"][0])
+        level = {m: v["value"] for m, v in found["months"].items()} if found else bls.get(r["from"][0])
+        return ratio(level, bls[r["price"]]) if level and r.get("price") else level
     level = by_month(bea[r["table"]]["data"][r["series"]])
     return ratio(level, by_month(bea["T20804"]["data"][r["from"][1]])) if r.get("from") else level
 
@@ -56,7 +60,7 @@ def nowcasts(outside: dict, known: dict) -> dict:
     return out
 
 
-def compute(cfg: dict, bea: dict, cpi: dict, outside: dict, now: dict) -> dict[str, dict]:
+def compute(cfg: dict, bea: dict, bls: dict, cpi: dict, outside: dict, now: dict) -> dict[str, dict]:
     """{indicator: {"lv", "d1", "d3", "d6", "d12"}}, rounded and from the first month shown. An outside source
     that has never been read leaves its indicator out."""
     first, out = cfg["first_month"], {}
@@ -70,10 +74,15 @@ def compute(cfg: dict, bea: dict, cpi: dict, outside: dict, now: dict) -> dict[s
                 level[now["quarter"]] = path[max(path)]
             values = {**changes({}, "percent"), "lv": level}
         else:
-            level = level_of(r, bea, cpi, outside)
+            level = level_of(r, bea, bls, cpi, outside)
             if level is None:
                 continue
-            values = changes(level, "index" if r["unit"] == "real" else "percent", r["release"] in QUARTERLY)
+            if r["unit"] == "pace":  # its publisher gives the growth rate and no level
+                values = {**changes({}, "percent"), "d3": level}
+            else:
+                values = changes(level, "percent" if r["unit"] == "percent" else "index", r["release"] in QUARTERLY)
+            if r["unit"] == "homes":  # a yearly rate already: its changes are m/m and y/y
+                values |= {"d3": {}, "d6": {}}
         out[r["id"]] = {k: {m: round(v, PRECISION) for m, v in sorted(months.items()) if m >= first} for k, months in values.items()}
     return out
 

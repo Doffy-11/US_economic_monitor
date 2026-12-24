@@ -105,3 +105,42 @@ def test_what_is_live_is_what_the_table_holds():
     shown = {r["id"] for g in [*table["groups"], *({"rows": r} for r in only["groups"].values())] for r in g["rows"]}
     assert shown == {r["id"] for r in CFG["indicators"] if r["status"] == "live"}
     assert all(r.get("why") for r in CFG["indicators"] if r["status"] == "left_out")
+
+
+def zipped(rows, codes):
+    """One of the Census Bureau's files, with the parts the parser reads. rows: [(category, type, "Oct-2026", value)]"""
+    import io
+    import zipfile
+    cats, types, periods = (list(dict.fromkeys(r[i] for r in rows)) for i in range(3))
+    text = "CATEGORIES\ncat_idx,cat_code,cat_desc,cat_indent\n" + "".join(f"{i + 1},{c},x,0\n" for i, c in enumerate(cats))
+    text += "DATA TYPES\ndt_idx,dt_code,dt_desc,dt_unit\n" + "".join(f"{i + 1},{c},x,K\n" for i, c in enumerate(types))
+    text += "GEO LEVELS\ngeo_idx,geo_code,geo_desc\n1,US,United States\n" + "TIME PERIODS\nper_idx,per_name\n" + "".join(f"{i + 1},{p}\n" for i, p in enumerate(periods))
+    text += "DATA\nper_idx,cat_idx,dt_idx,geo_idx,is_adj,val\n" + "".join(f"{periods.index(p) + 1},{cats.index(c) + 1},{types.index(t) + 1},1,1,{v}\n" for c, t, p, v in rows)
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr(f"{codes}-mf.csv", text)
+    return out.getvalue()
+
+
+def test_the_advance_report_gives_the_newest_month_and_the_one_before_until_the_full_report():
+    from pipeline.fetch.external import M3, census_m3
+    full = [(c, t, p, v) for c, t in M3.values() for p, v in (("Sep-2026", 90), ("Oct-2026", 100))]
+    durable = [("MDM", "NO", "Sep-2026", 91), ("MDM", "NO", "Oct-2026", 99), ("MDM", "NO", "Nov-2026", 98)]
+    found = census_m3({"full": zipped(full, "M3"), "advance": zipped(durable, "M3ADV")})
+    assert found["census_m3_orders_durable"] == {"2026-09": {"value": 90}, "2026-10": {"value": 99}, "2026-11": {"value": 98, "preliminary": 1}}
+    assert max(found["census_m3_orders_total"]) == "2026-10"
+    full += [(c, t, "Nov-2026", 97) for c, t in M3.values()]
+    found = census_m3({"full": zipped(full, "M3"), "advance": zipped(durable, "M3ADV")})
+    assert found["census_m3_orders_durable"] == {"2026-09": {"value": 90}, "2026-10": {"value": 100}, "2026-11": {"value": 97}}
+
+
+def test_changes_further_off_than_the_published_ones_stop_the_export():
+    cfg = {"bls": {"productivity": {"P": ["Q", "Y"]}}, "indicators": [{"id": "p", "status": "live", "release": "productivity", "from": ["P"], "unit": "real"}, {"id": "ip", "status": "live", "release": "ip", "from": ["ip_total"], "unit": "real"}]}
+    limits = {"window_quarters": 24, "productivity": 0.055, "industrial_production": 0.051}
+    outside = {"series": {"check_ip_total": {"months": {"2026-11": {"value": -0.1, "yy": 1.8}}}}}
+    values = {"p": {"d3": {"2026-09": 4.93}, "d12": {"2026-09": 2.4}}, "ip": {"d1": {"2026-11": -0.12}, "d12": {"2026-11": 1.84}}}
+    bls = {"Q": {"2026-09": 4.9}, "Y": {"2026-09": 2.4}}
+    assert [r["status"] for r in checks.published_changes(cfg, bls, values, outside, limits)] == ["pass", "pass"]
+    values["p"]["d12"]["2026-09"] = 2.5
+    values["ip"]["d1"]["2026-11"] = 0.0
+    assert [r["status"] for r in checks.published_changes(cfg, bls, values, outside, limits)] == ["fail", "fail"]

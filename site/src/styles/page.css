@@ -716,7 +716,7 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 .builder-chart .subtitle { margin: var(--s-1) 0; }
 .builder-actions { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: var(--s-4) 0 0; padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .source-list { margin: var(--s-1) 0 0; padding-left: var(--s-4); }
-.source-list li { margin-top: 2px; }
+.source-list li { margin-top: 2px; overflow-wrap: anywhere; }
 @media (max-width: 40rem) {
   .tag-letter { display: inline; }
   .finder-box { flex-basis: 100%; }
@@ -859,3 +859,6 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 @media (min-width: 640.01px) { .breakdown-table.jobs:not(.months) .barcol { width: 24%; min-width: 8.5rem; } }
 @media (max-width: 640px) { #builder-ready { min-width: 0; max-width: 100%; flex: 1; } .tool:has(#builder-ready) { min-width: 0; max-width: 100%; } }
 @media (min-width: 64rem) { .alt-table tr.own-heads .head-toggle, .alt-table tr.own-heads .head-toggle * { overflow: visible; white-space: nowrap; } }
+/* Real activity: the heading says what the numbers are, on two lines where it needs them */
+.alt-table.mixed tr.own-heads .head-toggle .head-name.full { white-space: normal; }
+.alt-table.mixed tr.own-heads .head-toggle:has(.full) { padding-top: 6px; padding-bottom: 6px; }

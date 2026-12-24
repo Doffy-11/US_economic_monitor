@@ -22,17 +22,19 @@ const SHOWS = {
   gdp: "Contributions to the growth of real GDP, and every component by quarter",
   nowcasts: "The Atlanta Fed’s and the New York Fed’s estimates of the current quarter, and of past ones beside BEA’s first",
   consumers: "Real spending, retail sales, income and the saving rate",
+  housing: "Homes permitted, started, finished and sold, residential investment and house prices",
+  business: "Business investment, orders and shipments, industrial production, capacity, sales and productivity",
 };
 ---
 <Page topic="activity">
   <section id="activity" class="topic-page">
     <h2>{nameOf("activity")}</h2>
-    <p class="tagline">The Real activity monitor tracks US production, spending, income and trade after inflation, with data from the BEA, the Census Bureau and two Federal Reserve Banks. It is updated after every release of GDP, personal income and spending, and retail sales.</p>
+    <p class="tagline">The Real activity monitor tracks US production, spending, income, housing, business investment and trade, with data from the BEA, the Census Bureau, the BLS, the Federal Reserve Board, the FHFA and three Federal Reserve Banks. It is updated after each of the releases listed below.</p>
     <MyRead section="activity" release={release} />
     <div class="overview-latest"><h3 class="section-title">Latest figures</h3>
     <LatestTable sections={[{ rows }]} periods />
     {now.length > 0 && <p class="nowcast-line"><a href={`${base}${pathOf("nowcasts")}`}>{nameOf("nowcasts")}</a>, real GDP in {quarterLabel(now[0].quarter)}, q/q ann.: {now.map((e, i) => <>{i > 0 && "; "}{e.name} <b>{rate(e.value, 1)}%</b> ({day(e.day)})</>)}.</p>}
-    <p class="table-note">q/q ann.: change from the quarter before, at a yearly rate. m/m: change from the month before, not annualized. y/y: change from a year earlier. Final sales to private domestic purchasers are consumer spending and private fixed investment. Real retail sales are our calculation.{missingNote(rows)}</p></div>
+    <p class="table-note">q/q ann.: change from the quarter before, at a yearly rate. m/m: change from the month before, not annualized. y/y: change from a year earlier. Final sales to private domestic purchasers are consumer spending and private fixed investment. Real retail sales are our calculation. Housing starts are the month’s number times 12, after seasonal adjustment.{missingNote(rows)}</p></div>
     <LaborChart page="activity" />
     <div class="site-lists after">
       <div>
@@ -45,6 +47,6 @@ const SHOWS = {
         <NextReleases monitors={["activity"]} />
       </div>
     </div>
-    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, retail sales, and U.S. Bureau of Labor Statistics, CPI (real retail sales are our calculation); Federal Reserve Bank of Atlanta, GDPNow; Federal Reserve Bank of New York, Staff Nowcast; Federal Reserve Board, Summary of Economic Projections. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></div></div>
+    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, housing starts and retail sales, and U.S. Bureau of Labor Statistics, CPI (real retail sales are our calculation); Federal Reserve Bank of Atlanta, GDPNow; Federal Reserve Bank of New York, Staff Nowcast; Federal Reserve Board, G.17 Industrial Production and Capacity Utilization, and Summary of Economic Projections. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></div></div>
   </section>
 </Page>

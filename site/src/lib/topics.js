@@ -47,6 +47,8 @@ const ACTIVITY = [
   { id: "gdp", label: "GDP", path: "activity/gdp/", prefix: "gdp-" },
   { id: "nowcasts", label: "GDP nowcasts", path: "activity/gdp-nowcasts/", prefix: "nowcast-" },
   { id: "consumers", label: "Consumers", path: "activity/consumers/", prefix: "consumers-" },
+  { id: "housing", label: "Housing", path: "activity/housing/", prefix: "housing-" },
+  { id: "business", label: "Business and industry", path: "activity/business-and-industry/", prefix: "business-" },
 ];
 const SHARED = [
   // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed

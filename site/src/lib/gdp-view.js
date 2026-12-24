@@ -6,7 +6,7 @@ import { historyCuts, historyTone } from "./tones.js";
 
 export const SETTINGS = {
   show: { name: "gdp-show", label: "Show", options: { contributions: "Contributions over time", components: "By component" }, fallback: "contributions" },
-  split: { name: "gdp-split", label: "Split by", options: { four: "Consumers, private investment, government, net exports", private: "Private domestic demand, government, trade and inventories" }, fallback: "four", when: (s) => s.show === "contributions" },
+  split: { name: "gdp-split", label: "Split by", options: { four: "Consumers, investment, government, trade", private: "Private demand, government, trade and inventories" }, fallback: "four", when: (s) => s.show === "contributions" },
   view: { name: "gdp-view", label: "View", options: { one: "One quarter", quarters: "By quarter" }, fallback: "one", when: (s) => s.show === "components" },
   rate: { name: "gdp-rate", label: "Figure", options: { q: "q/q ann.", c: "Contribution", y: "y/y" }, fallback: "q", when: (s) => s.show === "components" && s.view === "quarters" },
   color: { name: "gdp-color", label: "Colors", options: { on: "Colors", off: "No colors" }, fallback: "on", when: (s) => s.show === "components" && s.view === "quarters" },

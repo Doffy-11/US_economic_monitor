@@ -1,0 +1,26 @@
+---
+import Page from "../../../layouts/Page.astro";
+import LaborChart from "../../../components/LaborChart.astro";
+import Method from "../../../components/Method.astro";
+import MyRead from "../../../components/MyRead.astro";
+import { measures } from "../../../lib/activity-data.js";
+import { nameOf } from "../../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<Page topic="business">
+  <section id="business" class="topic-page">
+    <h2>{nameOf("business")}</h2>
+    <p class="intro">This page shows what businesses invest, order, ship and produce: business investment, orders and shipments, industrial production, capacity utilization, sales, productivity and the plant capacity survey.</p>
+    <MyRead section="business" release={measures().release} />
+    <LaborChart page="business" />
+    <div class="below">
+      <p class="howto"><b>How to read this:</b> The line under each title says what is measured: a change after inflation or in current dollars, an index of the volume of output, or a rate. y/y compares a period with the same one a year before; q/q ann., 3m ann. and 6m ann. are changes at a yearly rate; m/m is the change from the month before, not annualized. A chart holds up to five lines.</p>
+      <div class="fine">
+        <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, Manufacturers’ Shipments, Inventories, and Orders, and Quarterly Survey of Plant Capacity Utilization; Board of Governors of the Federal Reserve System, G.17 Industrial Production and Capacity Utilization; U.S. Bureau of Labor Statistics, productivity and producer prices; Federal Reserve Bank of San Francisco, Total Factor Productivity. Orders and shipments after inflation are our calculation.</p>
+        <p class="csv"><a href={`${base}data/activity-measures.csv`} download>All data (CSV)</a></p>
+        <Method><p>Business investment is from BEA’s quantity indexes (Table 1.1.3) and data centers from its chained dollars (Table 5.4.6U). Orders and shipments after inflation are the Census Bureau’s dollars divided by a BLS producer price index: total manufacturing industries (PCUOMFG--OMFG--, not seasonally adjusted) for all factories, and private capital equipment (WPSFD41312, seasonally adjusted) for nondefense capital goods. The second is the closest match and covers aircraft too. BLS publishes no producer price for durable goods. Total factor productivity is shown as the Bank publishes it and is not under this site’s CC BY license. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></Method>
+      </div>
+    </div>
+  </section>
+</Page>

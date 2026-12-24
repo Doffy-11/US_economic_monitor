@@ -5,7 +5,7 @@ import test from "node:test";
 
 import { gdp as gdpFile, measures, nowcasts } from "../src/lib/activity-data.js";
 import * as pages from "../src/lib/activity-view.js";
-import { compareView } from "../src/lib/alternatives-view.js";
+import { compareView, dated } from "../src/lib/alternatives-view.js";
 import { catalog, files } from "../src/lib/builder-data.js";
 import * as builder from "../src/lib/builder-view.js";
 import { COMPARE } from "../src/lib/compare-settings.js";
@@ -68,6 +68,7 @@ test("the Compare table: one unit and one rhythm a group, the pipeline's numbers
   for (const g of file.groups) {
     assert.equal(new Set(g.rows.map((r) => `${r.frequency}${r.unit}`)).size, 1, g.label);
     assert.equal(headsOf(g.rows[0]), HEADS[g.heads], g.label);
+    assert.match(g.basis, /^(after inflation|in current dollars|a count|an index|a rate)/, g.label);
   }
   const at = alt.atMonth(file, ready, "2025-10");
   const retail = at.find((r) => r.id.startsWith("retail"));
@@ -76,8 +77,8 @@ test("the Compare table: one unit and one rhythm a group, the pipeline's numbers
   assert.match(alt.reason(retail, "2026-10", "d12"), /^needs Oct 2025/);
   const color = colorer(COMPARE.activity, file, ready, "main");
   for (const r of rows) {
-    assert.ok(color.has(r), r.id);
-    assert.deepEqual(ready.rows[r.id].main, r.unit === "real" ? history.rows[r.id].d12 : r.download === false ? history.months.map((m) => only.history[r.id][m] ?? null) : history.rows[r.id].lv);
+    assert.equal(color.has(r), r.id !== "investment_data_centers", r.id); // published from 2020: too short for colors
+    assert.deepEqual(ready.rows[r.id].main, ["real", "nominal"].includes(r.unit) ? history.rows[r.id].d12 : r.unit === "pace" ? history.rows[r.id].d3 : r.download === false ? history.months.map((m) => only.history[r.id][m] ?? null) : history.rows[r.id].lv);
   }
   assert.equal(cell(rows[0], 4.25, "d3"), "4.3");
   assert.equal(cell(rows.find((r) => r.id === "pce_total"), 0.339, "d1"), "0.34");
@@ -96,6 +97,24 @@ test("the Overview and Consumers: every view has its series, and the FOMC line o
     const row = latest({ file, history }, pages.MAIN)[i];
     assert.equal(row.values[0], cell(r, r.rate[k], k), id);
   }
+});
+
+test("Housing and Business and industry: a stock never with yearly rates, at most five lines at first, after inflation only where a price matches", () => {
+  const unit = (id, key) => builder.unitOf(entries.get(id), key);
+  assert.notEqual(unit("housing_homes_under_construction", "val"), unit("housing_housing_starts", "val"));
+  for (const page of ["housing", "business"]) for (const s of view.everyView(page)) {
+    const c = view.chart(page, s);
+    assert.equal(new Set(c.lines.map(([id, key]) => unit(id, key))).size, 1, c.id);
+    assert.equal(c.scale, unit(...c.lines[0]), c.id); // the axis of Build a chart
+    if (c.choose) assert.ok((c.open ?? c.lines).length <= view.MOST_LINES, c.id);
+  }
+  const priced = rows.filter((r) => r.id.startsWith("m3_") && r.id.endsWith("_real")).map((r) => r.id.slice(0, -5));
+  assert.deepEqual([...pages.REAL_ORDERS].sort(), priced.sort());
+  const { when } = pages.PAGES.business.dollars;
+  assert.equal(when({ show: "orders", dollars: "current", lines: ["m3_new_orders_durable_goods"] }), false);
+  assert.equal(when({ show: "orders", dollars: "current", lines: [pages.REAL_ORDERS[0]] }), true);
+  const durable = rows.find((r) => r.id === "m3_new_orders_durable_goods");
+  assert.equal(dated({ ...durable, advance: durable.as_of }).status, "advance");
 });
 
 test("the GDP page: the table is the pipeline's, and both splits add up to the growth BEA publishes", () => {

@@ -17,7 +17,7 @@ const LABOR = [
   ["Data", ["Compare labor market measures", "Unemployment and participation", "Openings, hiring and quits", "Wages and labor costs"]],
   ["Breakdown", ["By industry", "Contributions over time", "What moved this month"]],
 ];
-const ACTIVITY = [[null, ["Overview", "Compare real activity measures", "GDP", "GDP nowcasts", "Consumers"]]];
+const ACTIVITY = [[null, ["Overview", "Compare real activity measures", "GDP", "GDP nowcasts", "Consumers", "Housing", "Business and industry"]]];
 const TOP = [["Inflation", "Labor market", "Real activity"], ["Build a chart", "Methods"]]; // the monitors with live pages, and the pages they share
 const FULL = { "By category": "Inflation by category", Methods: "Methods and glossary" };
 const LONG = { labor: "Labor market overview", industries: "Jobs by industry", jobs_parts: "Contributions to job growth", jobs_moved: "What moved in jobs this month", activity: "Real activity overview" };

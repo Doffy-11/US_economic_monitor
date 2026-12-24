@@ -55,11 +55,11 @@ export function drawLines(chart, span, o) {
   let [low, high] = [Math.min(...values), Math.max(...values)];
   if (chart.unit !== "idx") [low, high] = [Math.min(0, low), Math.max(0, high, o.reference?.value ?? 0)];
   // a level far from zero, such as a participation rate, is drawn around its values
-  if (chart.unit === "level" || chart.unit === "saving" || chart.unit === "joblevel") [low, high] = scale([...values, ...(o.reference ? [o.reference.value] : [])]);
+  if (["level", "saving", "capacity", "plants", "joblevel", "homes", "homestock"].includes(chart.unit)) [low, high] = scale([...values, ...(o.reference ? [o.reference.value] : [])]);
   const pad = (high - low || 1) * 0.06;
   const domain = [low < 0 || chart.unit === "idx" ? low - pad : low, high + pad];
   const dates = [toDate(span.from), toDate(span.to)];
-  const tick = (d) => chart.unit.startsWith("job") ? whole(d) : rate(d, chart.unit.endsWith("mm") ? 2 : 1).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  const tick = (d) => chart.unit.startsWith("job") || ["homes", "homestock"].includes(chart.unit) ? whole(d) : rate(d, chart.unit.endsWith("mm") ? 2 : 1).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   const keep = Math.max(1, Math.round(lines[0].shown.length / 12));
   const longest = Math.max(...names.map((n) => n.length));
   // the name of a reference sits at the right, or at the left where the lines cross it at the right
@@ -84,7 +84,7 @@ export function drawLines(chart, span, o) {
       ]),
       // the reference is named on the plot, over the line, where the names at the right leave it room
       ...(o.reference ? [Plot.text([o.reference.value], { y: (d) => d, frameAnchor: atLeft ? "left" : "right", textAnchor: atLeft ? "start" : "end", dx: 4 * (atLeft ? 1 : -1), dy: -8, text: () => o.reference.label, fill: "var(--muted)", fontSize: fig.TEXT, stroke: "var(--surface)", strokeWidth: 4 })] : []),
-      ...fig.unpublished(o.gaps ?? {}, inside, (k) => new Date(`${k}-15T00:00:00Z`), view.gapName(chart.lines), dates, (m) => view.gapOwners(chart.lines, m, o.hasGap)),
+      ...fig.unpublished(o.gaps ?? {}, inside, (k) => new Date(`${k}-15T00:00:00Z`), view.gapName(chart.lines), dates, (m) => view.gapOwners(chart.lines, m, o.hasGap), o.width < 480),
       ends(lines, names),
       fig.axisLeft(tick),
     ],
