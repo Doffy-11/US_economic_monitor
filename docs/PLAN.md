@@ -68,7 +68,7 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 | BEA | Detailed PCE price indexes and nominal spending by category | Public domain (US government) | BEA API, free key |
 | US Treasury | Nominal and TIPS yields, used to compute breakevens ourselves | Public domain (US government) | Treasury site |
 | Cleveland Fed median and trimmed-mean CPI, median PCE | Internal check on our own calculation only; never displayed or committed | CC BY-SA 4.0 | CSV downloads |
-| Federal Reserve Banks and Board; University of Michigan; Treasury | Published series on Compare inflation measures, Contributions over time and Inflation expectations (`docs/METHODS.md`) | Terms or permission recorded in `config/sources.yaml`; credited, outside our CC BY license | Each publisher's own files |
+| Federal Reserve Banks and Board; University of Michigan; Treasury | Published series on Compare inflation measures, PCE and Inflation expectations (`docs/METHODS.md`) | Terms or permission recorded in `config/sources.yaml`; credited, outside our CC BY license | Each publisher's own files |
 | Regional Fed business surveys | Prices paid and received: Richmond, New York and Dallas (used); Kansas City (not used) | Recorded for those used | Each Bank's own files |
 | Surveys, forecasts and models of expected inflation | New York Fed, Michigan, Cleveland Fed, Atlanta Fed, Philadelphia Fed (shown without a download), FOMC projections, Cleveland Fed and Board models | Recorded for each; CBO and the CFO Survey left out | Each publisher's own files |
 | Release calendars | BLS and BEA schedules | Public domain | Web pages |
@@ -81,9 +81,11 @@ A top bar on every page: the site's name, the monitors with live pages, Build a 
 
 | Monitor | Data | Breakdown | Tools |
 | --- | --- | --- | --- |
-| Inflation: Overview | Compare inflation measures, Inflation expectations | By category, Contributions over time, What moved this month, Inflation breadth | Path to 2% |
-| Labor market: Overview | Compare labor market measures, Unemployment and participation, Openings, hiring and quits, Wages and labor costs | By industry, Contributions over time, What moved this month | |
-| Real activity: Overview | Compare real activity measures, GDP, GDP nowcasts, Consumers, Housing, Business and industry: one list, without groups | | |
+| Inflation: Overview | Compare inflation measures, PCE, CPI, Inflation expectations | What moved this month, Inflation breadth | Path to 2%, Make your own measure |
+| Labor market: Overview | Compare labor market measures, Jobs, Unemployment and participation, Openings, hiring and quits, Wages and labor costs | What moved this month, Breadth of hiring | |
+| Real activity: Overview | Compare real activity measures, GDP, GDP nowcasts, Consumers, Housing, Business and industry | What moved this month, Breadth of production | |
+
+What belongs under each heading is in [DESIGN.md](DESIGN.md), "Layout".
 
 **Rules for every page**
 
@@ -107,14 +109,14 @@ A top bar on every page: the site's name, the monitors with live pages, Build a 
 | Group | Page | What it shows | State |
 | --- | --- | --- | --- |
 | | Overview | What the site tracks and its tools; latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved, next releases, links to the other pages | Live |
-| Data | Compare inflation measures | Every measure in one table, by month or over a run of months; Make your own | Live |
+| Data | Compare inflation measures | Every measure in one table, by month or over a run of months | Live |
+| | PCE inflation; CPI inflation | A page each, with a switch. Contributions over time: food and energy, core goods, housing and other core services to headline; the last three to core; on PCE also supply and demand, and cyclical and acyclical, the San Francisco Fed's, exactly as published. By category: every category, nested, with rate, share, contribution, history, By month, and Change between two dates | Live |
 | | Inflation expectations | One chart with a switch, "Who": Overview of latest values, households, businesses, forecasters and the Fed, models, bond markets | Live |
-| Breakdown | Inflation by category | Every category, nested, with rate, share, contribution, history, By month, and Change between two dates; PCE or CPI | Live |
-| | Contributions over time | What each part adds to inflation, month by month, split three ways: goods, housing and services (core PCE or CPI, our calculation); supply and demand (headline or core PCE) and cyclical and acyclical (core PCE), both the San Francisco Fed's, exactly as published | Live |
-| | What moved this month | Each component's contribution against its prior 12 months | Live |
+| Breakdown | What moved this month | Each component's contribution against its prior 12 months | Live |
 | | Inflation breadth | Share of spending or categories at or above 3%, 5% and 7%, and the share speeding up | Live |
 | Shared | Build a chart | Any series of the site, up to eight at once, at any valid rate and dates; opens on headline PCE; ready-made charts by monitor and across topics | Live |
 | Tools | Path to 2% | The monthly pace that brings y/y to a target, as arithmetic scenarios | Live |
+| | Make your own inflation measure | PCE inflation without the categories the reader leaves out, beside core PCE | Live |
 | Shared | Methods and glossary | How each number is built | Live |
 
 **The Labor market monitor, live**
@@ -123,12 +125,12 @@ A top bar on every page: the site's name, the monitors with live pages, Build a 
 | --- | --- | --- |
 | | Overview | Latest main figures, jobs added or the unemployment rate over any dates, what moved, what is tracked, next releases |
 | Data | Compare labor market measures | All 232 measures in one table, for a month or a run of months, colored by each one's own history |
+| | Jobs | One page with a switch: contributions over time (goods, private services and government; or health care, other private and government); or every industry of the jobs report, nested, with jobs, share, changes, y/y, contribution, history, By month, and Change between two dates |
 | | Unemployment and participation | One chart with a switch: unemployment rate, U-1 to U-6, groups of people, long-term unemployed, participation, employment ratios, Sahm rule |
 | | Openings, hiring and quits | One chart with a switch: openings, openings per unemployed person, hires, quits and layoffs, labor force flows, openings against unemployment |
 | | Wages and labor costs | One chart with a switch: main wage measures, hourly earnings, employment cost index, Atlanta Fed tracker, posted wages, real earnings, weekly earnings distribution, labor costs |
-| Breakdown | Jobs by industry | Every industry of the jobs report, nested, with jobs, share, changes, y/y, contribution, history, By month, and Change between two dates |
-| | Contributions to job growth | One chart with a switch: jobs added, split into goods, private services and government, or health care, other private and government; or the breadth of hiring, the BLS diffusion index |
-| | What moved in jobs this month | Each industry's change against its prior 12 months, for any month |
+| Breakdown | What moved in jobs this month | Each industry's change against its prior 12 months, for any month |
+| | Breadth of hiring | The BLS diffusion index, total private or manufacturing, over 1, 3, 6 or 12 months |
 
 **The Real activity monitor**
 
@@ -141,6 +143,8 @@ A top bar on every page: the site's name, the monitors with live pages, Build a 
 | Consumers | One chart with a switch: real spending, spending by category, real retail sales, real income, saving rate | Live |
 | Housing | One chart with a switch: permits, starts and completions; homes under construction; new home sales; residential investment; house prices | Live |
 | Business and industry | One chart with a switch: business investment, orders and shipments (current dollars or after inflation), industrial production, capacity utilization, sales, productivity, plant capacity survey | Live |
+| What moved in consumer spending this month | Each category's contribution to the m/m of real consumer spending against its prior 12 months, with its own m/m in real spending and in prices, for any month | Live |
+| Breadth of production | The Federal Reserve Board's diffusion indexes, over 1, 3 or 6 months | Live |
 
 **Interactivity for analysts:** every setting saved in the link; CSV of exactly what is shown; numbers computed in the browser are tested against the pipeline. Larger data load on first use. The default view tells the whole story without a click.
 
@@ -161,7 +165,8 @@ Every measure of our own is arithmetic on published indexes and weights, with a 
 | Simple splits | Core goods, shelter, services ex shelter, from BLS and BEA aggregates | Match published aggregates where they exist |
 | Median and trimmed means | Our own median and trimmed means from BLS and BEA components, following the published Cleveland Fed and Dallas Fed methods with citation | Compared internally with the Cleveland Fed series (not displayed); gaps reported |
 | CPI breakdown | BLS's own item structure; contributions use the relative importance that applies to each window | One-month contributions against the effects BLS publishes; the gap between the sum of the main parts and the total is shown |
-| Contributions over time, by goods, housing and services | Contributions of core's three parts to the core rate | The gap between the sum and the published core rate is stated |
+| Contributions over time | Contributions of food and energy, core goods, housing and other core services to headline PCE or CPI, and of the last three to core | The gap between the sum and the published rate is stated |
+| Consumer spending contributions | Contributions of each category's real spending to the m/m of real consumer spending, with BEA's formula | They add up to BEA's m/m; the gap is stated |
 
 Our own model-based trends (DFM-SV, UCSV, survey-anchored) and driver decompositions are deferred. The Federal Reserve Banks' published ones (sticky and flexible, cyclical and acyclical, supply and demand) are shown as published, with credit.
 
@@ -204,6 +209,7 @@ Each step is one pull request, checked and live before the next begins. The owne
 | 6 · Housing, and Business and industry | Data, pages, rows in Compare. Mortgage rate: Freddie Mac's content use policy, no download if the terms do not cover one. Shipments and orders: nominal, and price-adjusted where a matching BLS producer price exists, naming it | Done, 23 Dec 2026, without the mortgage rate |
 | 7 · Real activity breakdown | By GDP component, Contributions over time and What moved this quarter are on the GDP page; there is no page on the breadth of growth | Dropped, covered by step 5 |
 | 8 · Across the three | Build a chart with every series and ready-made charts mixing topics (wages and services inflation; unemployment and core inflation; jobs and GDP); jobs as first reported against the latest estimate, if BLS's file can be downloaded | Done, 23 Dec 2026, without the first estimates of jobs: BLS refuses automated downloads |
+| Menus by topic | Data, Breakdown and Tools on the three monitors. New pages: PCE, CPI, Jobs, Breadth of hiring, What moved in consumer spending, Breadth of production, Make your own measure. Old addresses redirect with their settings | Done, 23 Dec 2026 |
 | 9 · Cleanup and public launch | GitHub cleanup, search listing on. Only when the owner says so | |
 
 **Later project, after step 9:** the inflation nowcast. It needs its own plan first.
@@ -214,9 +220,9 @@ New series join Build a chart in the step that adds them. Our own calculations i
 
 **Done.**
 - Pipeline: BLS and BEA fetchers, Federal Reserve Bank and Treasury fetchers, raw archive with checksums, one mapping file, 14 checks that stop the run on failure, revision log; data to November 2026 (CPI and PCE).
-- Real activity: seven pages, 85 measures (four of them orders and shipments after inflation) and 26 GDP components, with their own downloads and 7 checks.
+- Real activity: nine pages, 85 measures (four of them orders and shipments after inflation) and 26 GDP components, with their own downloads and 8 checks.
 - Labor market: eight pages, 232 measures and 176 industries, with their own downloads and 8 checks; the home page; the labor series in Build a chart.
-- Live, with search listing off: Overview, Build a chart, Compare inflation measures (with Make your own), Inflation by category (PCE and CPI), Contributions over time, What moved this month, Inflation breadth, Inflation expectations, Path to 2%, Methods and glossary.
+- Live, with search listing off: Overview, Build a chart, Compare inflation measures, PCE, CPI, Make your own measure, What moved this month, Inflation breadth, Inflation expectations, Path to 2%, Methods and glossary.
 - Design and usability pass: one file of design values, shared components, WCAG 2.2 AA checks on every page, light and dark, phone and laptop.
 - Browser tests in Chrome, Firefox and WebKit at seven widths, run before launch or on request; decisions recorded with their reasons (`docs/DECISIONS.md`); one date control above every chart; Build a chart on headline PCE.
 - Every view stored in the link, CSV of each view, browser numbers tested against the pipeline.

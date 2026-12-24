@@ -1,4 +1,4 @@
-// Inflation by category, PCE and CPI: which rows show, in what order, and the text around the table.
+// PCE and CPI by category: which rows show, in what order, and the text around the table.
 // Pure functions of pce_breakdown.json or cpi_breakdown.json and the settings. The browser computes no new numbers:
 // every value shown comes from the pipeline (AGENTS.md rule 9).
 import { withGaps } from "./alternatives-view.js";

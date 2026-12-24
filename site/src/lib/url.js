@@ -13,15 +13,15 @@ export const NAMES = [
   // what was closed on Compare inflation measures before December 2026: read, no longer written
   "alt-closed", "alt-shut",
   "parts-split", "parts-index", "parts-scope", "parts-rate", "parts-what", "parts-range",
-  // Inflation by supply and demand, now a split of Contributions over time: read, no longer written
+  // Inflation by supply and demand, now a split of the PCE page: read, no longer written
   "supply-scope", "supply-range",
   "expect-who", "expect-house", "expect-people", "expect-firms", "expect-sector", "expect-survey", "expect-pros", "expect-model", "expect-range",
   "path-pace", "path-target", "path-index", "path-range", "overview-range",
   "labor-show", "labor-range", "people-show", "people-group", "people-range", "openings-show", "openings-from", "openings-range",
-  "jobs-split", "jobs-figure", "jobs-range", "hiring-scope", "hiring-span",
+  "pce-show", "cpi-show", "jobs-show", "jobs-split", "jobs-figure", "jobs-range", "hiring-scope", "hiring-span", "hiring-range",
   "wages-show", "wages-who", "wages-rate", "wages-for", "wages-cut", "wages-category", "wages-lines", "wages-range",
   "activity-show", "activity-growth", "activity-rate", "activity-figure", "activity-range", "consumers-show", "consumers-rate", "consumers-lines", "consumers-range",
-  "housing-show", "housing-figure", "housing-growth", "housing-rate", "housing-range",
+  "production-span", "production-range", "housing-show", "housing-figure", "housing-growth", "housing-rate", "housing-range",
   "business-show", "business-dollars", "business-of", "business-growth", "business-rate", "business-lines", "business-range",
   "gdp-show", "gdp-split", "gdp-range", "gdp-view", "gdp-quarter", "gdp-to", "gdp-rate", "gdp-color", "gdp-row", "gdp-figure", "gdp-dates", "nowcast-show", "nowcast-quarter", "nowcast-range",
 ];
@@ -31,7 +31,6 @@ export const NAMES = [
 export const ALIASES = {
   range: "pulse-range", index: "moved-index", basis: "moved-basis", components: "moved-components",
   scope: "breadth-scope", breadth: "breadth-range",
-  "hiring-range": "jobs-range", // Breadth of hiring, now a view of Contributions over time
 };
 
 const known = (name) => {

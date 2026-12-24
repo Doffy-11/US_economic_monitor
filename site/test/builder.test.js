@@ -32,8 +32,8 @@ test("the catalog holds every measure and every PCE and CPI category once", () =
   const rows = measuresFile.groups.flatMap((g) => g.rows.map((r) => r.id));
   const categories = readJson("pce_breakdown.json").rows.map((r) => extra.alias[r.id] ?? `pce-${r.id}`);
   categories.push(...readJson("cpi_breakdown.json").rows.map((r) => extra.alias[r.id] ?? `cpi-${r.id}`));
-  assert.deepEqual([...catalog.keys()].sort(), [...new Set([...rows, ...categories, ...labor.map((r) => r.id), ...list.filter((e) => /^(jobs-|diffusion_)/.test(e.id)).map((e) => e.id)])].sort());
-  assert.equal(new Set(list.map((e) => e.name)).size, list.length, "names are unique"); // the industries are counted in jobs.test.js
+  assert.deepEqual([...catalog.keys()].sort(), [...new Set([...rows, ...categories, ...labor.map((r) => r.id), ...list.filter((e) => /^(jobs-|diffusion_|(pce|cpi)_part_|spending-|ip_diffusion_)/.test(e.id)).map((e) => e.id)])].sort());
+  assert.equal(new Set(list.map((e) => e.name)).size, list.length, "names are unique"); // the industries are counted in jobs.test.js, the parts and spending in menus.test.js
 });
 
 test("every monthly rate of every series is the pipeline's value, month by month", () => {

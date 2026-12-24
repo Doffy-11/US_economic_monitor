@@ -61,6 +61,9 @@ named, ordered and tagged.
   lines. Page, tab and link names come from the same list (`nameOf`). Under 1024 px there is one
   header with the name and a Menu button; its menu lists the monitors, the pages of the active one, then
   the shared pages. The left menu fits a window 900 px high.
+- **What each menu holds:** Overview first, alone. Data holds the topics, with Compare first and the main number second.
+  Breakdown holds pages that look across all categories or industries. Tools holds what readers play with. A heading shows
+  only if it has pages. A page exists because its data is useful, never to fill a menu.
 - **Content column** up to 1100 px, left-aligned, 48 px from the sidebar; text at most 70
   characters wide. Within a group 8 or 12 px, between groups 24, between sections 32 or 48.
 - **Addresses:** each page has its own and embeds only its own data; every old address redirects
@@ -92,6 +95,8 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
   options", which counts those not at their default and opens by itself when a link sets one.
   "Reset" appears once a setting differs from its default. `SETTING_HELP` in `lib/labels.js` holds
   the one-line help. On phones the bar is a one-line summary with a "Change settings" button.
+- **A page with two views** (GDP, PCE, CPI, Jobs): the switch comes first in the settings bar of both, and opens on contributions over
+  time (`lib/page-views.js`, `lib/two-views.js`). The second view's data load when it is first shown.
 - **Dates** (`Dates.astro`, `lib/ranges.js`): 1 year, 5 years, Since 2019, All, From and To; also
   in view on phones. In a side panel From and To sit behind "Custom", which opens when a link sets
   them. When From and To cross, the end just chosen stands. A span is stored as `2019-03_2024-06`;
@@ -123,8 +128,7 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
   to the ends); the readout gives the month, each value and its unit, separated by semicolons.
 - To assistive technology a chart is one image with a description and a numbers table. A chart
   whose rows are controls (What moved) is a group of buttons.
-- **Shared monthly chart** (`TimeFigure.astro`, `lib/time-figure.js`, `lib/stack-chart.js`): Contributions
-  over time, Inflation expectations, the Labor market and Real activity pages (`LaborChart.astro`), GDP (a bar is three months wide).
+- **Shared monthly chart** (`TimeFigure.astro`, `lib/time-figure.js`, `lib/stack-chart.js`): PCE and CPI, Inflation expectations, the Labor market and Real activity pages (`LaborChart.astro`), GDP (a bar is three months wide).
 - **Dots at their own dates:** a survey taken every quarter or year has a small dot at each date, joined
   by its line; the readout at rest gives each series its own latest month.
 - **Latest values on one axis** (`.dot-table`, Inflation expectations): a table whose rows share one
@@ -138,12 +142,12 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
   one scrolls in its own box (at most 80% of the window high), with its headings and first column
   fixed and a gray line on the side where columns are hidden. The box is a labeled region
   in the tab order (`lib/table-ui.js`, `lib/page-ui.js`).
-- **By month:** the name column narrows (to 110 px at least; 176 on Inflation by category, whose names are
+- **By month:** the name column narrows (to 110 px at least; 176 on PCE and CPI, By category, whose names are
   indented) before months are dropped, so twelve
   fit at 1280 px. The panel is closed at first and opens below the table; over the page on phones.
 - **By quarter:** a table with monthly and quarterly measures shows each kind in its own view, so no column is mostly empty.
 - **Names that open a chart** are underlined links with a small chart icon; the 14 px chevron opens
-  a row (`lib/icons.js`). On Inflation by category, from 88rem wide, the panel is open at first with PCE;
+  a row (`lib/icons.js`). On PCE and CPI, By category, from 88rem wide, the panel is open at first with the total;
   elsewhere it opens when a row is chosen.
 - **Compare inflation measures:** main groups and subheadings are closed at first; each main group keeps its
   key rows (`key_rows` in `config/categories.yaml`) under its heading, open or closed. A heading with nothing

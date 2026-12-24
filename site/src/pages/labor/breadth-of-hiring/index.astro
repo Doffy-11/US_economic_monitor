@@ -1,0 +1,25 @@
+---
+import Page from "../../../layouts/Page.astro";
+import LaborChart from "../../../components/LaborChart.astro";
+import Method from "../../../components/Method.astro";
+import MyRead from "../../../components/MyRead.astro";
+import { measures } from "../../../lib/labor-data.js";
+import { nameOf } from "../../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<Page topic="hiring">
+  <section id="hiring" class="topic-page">
+    <h2>{nameOf("hiring")}</h2>
+    <p class="intro">This page shows how widely jobs are growing across industries: the BLS diffusion index of payroll jobs, for all private industries or for manufacturing, over 1, 3, 6 or 12 months.</p>
+    <MyRead section="hiring" release={measures().release} />
+    <LaborChart page="hiring" />
+    <div class="below">
+      <p class="howto"><b>How to read this:</b> At 50, the line on the chart, as many industries add jobs as cut them. Above it, more industries add jobs; below it, more cut them. Each industry counts the same, whatever its size. The last two months are still being revised.</p>
+      <div class="fine">
+        <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Current Employment Statistics, diffusion indexes, as published.</p>
+        <Method><p>The diffusion index is the percent of industries with more jobs than 1, 3, 6 or 12 months before, plus half of the percent with no change, as BLS publishes it. Over 1, 3 and 6 months the jobs are seasonally adjusted; over 12 months they are not. More in <a href={`${base}methods/#jobs-by-industry`}>Methods</a>.</p></Method>
+      </div>
+    </div>
+  </section>
+</Page>

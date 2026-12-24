@@ -3,7 +3,13 @@ import Page from "../../../layouts/Page.astro";
 import AltMeasures from "../../../components/AltMeasures.astro";
 import { measures } from "../../../lib/measures-data.js";
 import { readJson } from "../../../lib/data.js";
+import { COMPARE_RULES, pathOf, resolve } from "../../../lib/topics.js";
+
+// "Make your own" was on this page until December 2026: the links people saved open it on its own page
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const moved = `if (/[?&]alt-out=/.test(location.search) || location.hash === "#alt-own") { const to = (${resolve})(${JSON.stringify(COMPARE_RULES)}, location.search); location.replace(${JSON.stringify(`${base}${pathOf("own")}`)} + (to.path === ${JSON.stringify(pathOf("own"))} ? to.search : "")); }`;
 ---
 <Page topic="alternatives">
-  <AltMeasures {...measures()} tree={readJson("pce_breakdown.json")} release={readJson("release.json")} />
+  <script is:inline slot="head" set:html={moved.replaceAll("</", "<\\/")} />
+  <AltMeasures {...measures()} release={readJson("release.json")} />
 </Page>

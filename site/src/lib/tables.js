@@ -9,15 +9,15 @@ const slug = (...parts) => parts.filter(Boolean).join("-").toLowerCase().replace
 
 const movedColumns = ["item", "group", "contribution to m/m, pp", "average of prior 12 months, pp", "difference, pp", "lowest of prior 12 months, pp", "highest of prior 12 months, pp", "months averaged", "marked"];
 const jobsColumns = ["industry", "group", "change in jobs, thousands", "average of prior 12 months, thousands", "difference, thousands", "lowest of prior 12 months, thousands", "highest of prior 12 months, thousands", "months averaged", "marked"];
-const movedRow = (r) => [r.full_name ?? r.name, r.tag ?? "", r.now, r.usual, r.gap, r.low ?? null, r.high ?? null, r.months ?? null, r.marked ? 1 : 0];
+export const movedRow = (r, extras = []) => [r.full_name ?? r.name, r.tag ?? "", r.now, r.usual, r.gap, r.low ?? null, r.high ?? null, r.months ?? null, r.marked ? 1 : 0, ...extras.map(([k]) => r[k] ?? null)];
 
 export function movedGroups(m) {
-  return { name: slug("moved-groups", label(m), m.as_of), columns: movedColumns, rows: [totalRow(m), ...m.groups].map(movedRow) };
+  return { name: slug("moved-groups", label(m), m.as_of), columns: movedColumns, rows: [totalRow(m), ...m.groups].map((r) => movedRow(r)) };
 }
 
 export function movedComponents(m, all) {
-  const jobs = settingsOf(m).id === "labor";
-  return { name: slug(jobs ? "jobs-moved" : "moved-components", !jobs && label(m), m.as_of, all && "all"), columns: jobs ? jobsColumns : movedColumns, rows: componentRows(m, all).map(movedRow) };
+  const { single, extras = [] } = settingsOf(m);
+  return { name: slug(single ? `${single}-moved` : "moved-components", !single && label(m), m.as_of, all && "all"), columns: [...(single === "jobs" ? jobsColumns : movedColumns), ...extras.map(([, name]) => name)], rows: componentRows(m, all).map((r) => movedRow(r, extras)) };
 }
 
 /** Exactly what the threshold view shows: spending or counted shares, or contributions. */

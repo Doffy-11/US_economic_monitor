@@ -150,7 +150,7 @@ for (const name of wanted) {
       await step("Add to chart: the panel's series joins the reader's chart", async () => {
         const page = await open("chart-builder/?chart-series=cpi_core*yy");
         await drawn(page);
-        await page.goto(`${BASE}inflation/breakdown/?breakdown-row=371`, { waitUntil: "networkidle" });
+        await page.goto(`${BASE}inflation/pce/?pce-show=categories&breakdown-row=371`, { waitUntil: "networkidle" });
         await page.click("#detail-add");
         await drawn(page);
         assert.deepEqual((await tags(page)).map(([id]) => id), ["cpi_core", "energy"]);
@@ -175,9 +175,9 @@ for (const name of wanted) {
       });
 
       await step("names look like links with a chart icon on every row; the panel is open on wide screens only, and closed on Compare inflation measures", async () => {
-        for (const [path, table, panel] of [["inflation/breakdown/", "#breakdown-table", "#breakdown-detail"], ["inflation/all-measures/", "#alt-table", "#alt-detail"]]) {
+        for (const [path, table, panel] of [["inflation/pce/?pce-show=categories", "#breakdown-table", "#breakdown-detail"], ["inflation/all-measures/", "#alt-table", "#alt-detail"]]) {
           const wide = await open(path);
-          if (path === "inflation/breakdown/") assert.ok(await wide.isVisible(panel), `${path} open`);
+          if (path === "inflation/pce/?pce-show=categories") assert.ok(await wide.isVisible(panel), `${path} open`);
           else {
             assert.ok(!(await wide.isVisible(panel)), `${path} closed at first`);
             await wide.click(`${table} tr[data-id="pce"] .pick`);
@@ -212,12 +212,12 @@ for (const name of wanted) {
           await done(page);
         }
       });
-      await step("breakdown: PCE to CPI by keyboard, the link restores it, dashes give their reason, CPI items go to the chart", async () => {
-        const page = await open("inflation/breakdown/");
-        await page.focus('#breakdown-settings button[value="cpi"]');
+      await step("breakdown: PCE to the same view of CPI by keyboard, the link restores it, dashes give their reason, CPI items go to the chart", async () => {
+        const page = await open("inflation/pce/?pce-show=categories");
+        await page.focus("#breakdown-other");
         await page.keyboard.press("Enter");
         await page.waitForSelector('#breakdown-table tr[data-id="SA0L1E"]');
-        assert.equal(await param(page, "breakdown-index"), "cpi");
+        assert.equal(await param(page, "cpi-show"), "categories");
         assert.match(await page.textContent("#breakdown-gap"), /for CPI: a gap of/);
         const file = JSON.parse(readFileSync(new URL("../../../data/processed/cpi_breakdown.json", import.meta.url)));
         const energy = file.rows.find((r) => r.id === "SA0E");
@@ -230,22 +230,22 @@ for (const name of wanted) {
         const again = await open(page.url().slice(BASE.length));
         await again.waitForFunction((x) => document.querySelector("#breakdown-table").textContent === x, before);
         await done(again);
-        await page.goto(`${BASE}inflation/breakdown/?breakdown-index=cpi&breakdown-view=months&breakdown-to=2025-12`, { waitUntil: "networkidle" });
+        await page.goto(`${BASE}inflation/cpi/?cpi-show=categories&breakdown-view=months&breakdown-to=2025-12`, { waitUntil: "networkidle" });
         await page.waitForFunction(() => /no all-items index for Oct 2025/.test(document.getElementById("breakdown-dashes").textContent));
-        await page.goto(`${BASE}inflation/breakdown/?breakdown-index=cpi&breakdown-row=SETE`, { waitUntil: "networkidle" });
+        await page.goto(`${BASE}inflation/cpi/?cpi-show=categories&breakdown-row=SETE`, { waitUntil: "networkidle" });
         await page.waitForFunction(() => /BLS did not publish this item for Nov 2025/.test(document.getElementById("breakdown-detail").textContent));
         await page.click("#detail-add");
         await drawn(page);
         assert.ok((await tags(page)).some(([id]) => id === "cpi-SETE"));
-        await page.goto(`${BASE}inflation/breakdown/?breakdown-index=cpi`, { waitUntil: "networkidle" });
-        await page.click('#breakdown-settings button[value="pce"]');
+        await page.goto(`${BASE}inflation/cpi/?cpi-show=categories`, { waitUntil: "networkidle" });
+        await page.click("#breakdown-other");
         await page.waitForSelector('#breakdown-table tr[data-id="374"]');
-        assert.equal(await param(page, "breakdown-index"), null);
+        assert.equal(await param(page, "pce-show"), "categories");
         await done(page);
       });
 
       await step("new pages: settings by keyboard, links, arrow keys on the chart, CSV, Build a chart link, 390 px in both themes", async () => {
-        const page = await open("inflation/contributions-over-time/");
+        const page = await open("inflation/pce/?parts-split=goods");
         await page.waitForSelector("#parts-chart svg");
         const file = JSON.parse(readFileSync(new URL("../../../data/processed/core_parts.json", import.meta.url)));
         const last = file.series.cpi["3m"].at(-1);
@@ -274,7 +274,7 @@ for (const name of wanted) {
         assert.deepEqual([await param(supply, "parts-split"), await param(supply, "parts-range"), await param(supply, "supply-scope")], ["supply", "1y", null]);
         await done(supply);
         for (const theme of ["light", "dark"]) {
-          for (const path of ["inflation/breakdown/?breakdown-index=cpi", "inflation/contributions-over-time/", "inflation/contributions-over-time/?parts-split=cyclical", "inflation/expectations/", "inflation/expectations/?expect-who=households"]) {
+          for (const path of ["inflation/cpi/?cpi-show=categories", "inflation/pce/?parts-split=goods", "inflation/pce/?parts-split=cyclical", "inflation/expectations/", "inflation/expectations/?expect-who=households"]) {
             const phone = await open(path, { width: 390, theme });
             assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, path);
             if (path === "inflation/expectations/") assert.ok((await phone.$$("#expect-overview tr[data-id]")).length > 20);

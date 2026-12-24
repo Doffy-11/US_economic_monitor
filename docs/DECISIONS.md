@@ -6,6 +6,36 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**Menus by topic, on the three monitors** · 23 Dec 2026
+Data holds the topics, Breakdown the pages that look across all categories or industries, Tools what readers play with (`docs/DESIGN.md`). Why: asked for by the
+owner: each menu reads the way an economist thinks. Replaced By category, By industry and Contributions over time as pages of their own, and the Real activity menu
+without headings.
+
+**PCE, CPI and Jobs have a page each, with a switch, as GDP has** · 23 Dec 2026
+They open on Contributions over time. Why: asked for by the owner. Replaced one page for both price indexes with a PCE or CPI switch; a small link goes to the same
+view of the other index.
+
+**Contributions over time opens on headline inflation, in four parts** · 23 Dec 2026
+Food and energy, core goods, housing, other core services. Contributions only: food and energy together have no price index of their own, so no rate is shown. Why:
+asked for by the owner. Replaced core inflation in three parts, which stays as a choice; links to the old page still open on it.
+
+**At 3m ann., the parts of headline PCE are scaled from their change over the window** · 23 Dec 2026
+Energy can move so fast that its own yearly rate is far from its part of the whole. The largest gap is 0.31 point (December 2008). By category keeps its arithmetic, so
+at 3m ann. the two can differ. Why: with each part at its own yearly rate, the four do not add up closely enough when energy prices move fast.
+
+**Breadth of hiring has its page again** · 23 Dec 2026
+The BLS diffusion index only; our own share of jobs in growing industries stays out. Why: asked for by the owner. Replaced a view of Contributions over time.
+
+**What moved in consumer spending: every category's contribution to real spending** · 23 Dec 2026
+The categories are those of What moved, headline PCE, so that one month can be read on both pages. Each row gives its own m/m in real spending and in prices, without
+comment. The page has the last 24 months, as in Inflation. Why: asked for by the owner. The contributions are ours because BEA publishes them for fewer, broader categories.
+
+**Breadth of production: the Board's three diffusion indexes, as published** · 23 Dec 2026
+Read from the Board's own data file, not from the table on its page. Why: asked for by the owner.
+
+**Make your own measure is a page** · 23 Dec 2026
+Why: asked for by the owner. Replaced a closed section under Compare inflation measures; links saved with a choice open the page.
+
 **Percent changes of different things share a chart in Build a chart** · 23 Dec 2026
 Jobs and GDP, or goods spending and goods prices, on one axis: percent a year. Its title names the series, or says "Percent changes" beyond three, and it has no 2%
 line. Levels, counts, ratios and m/m stay apart. Why: asked for by the owner: one chart per unit, with topics mixed. Replaced charts of their own for changes after

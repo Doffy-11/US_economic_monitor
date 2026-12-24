@@ -23,7 +23,7 @@ const tracked = sections(measures).map(({ id, label }) => ({ label: label.replac
 const tools = [
   [nameOf("builder"), url("builder"), "Any measures or categories together on one chart, over any dates"],
   [nameOf("path"), url("path"), "The monthly pace that would bring core inflation to 2%, as arithmetic scenarios"],
-  ["Make your own inflation measure", `${url("alternatives")}#alt-own`, "PCE inflation without the categories you leave out"],
+  [nameOf("own"), url("own"), "PCE inflation without the categories you leave out"],
 ];
 
 const breadthAt = readJson("breadth.json").thresholds.map((v) => `${v}%`).join(", ").replace(/, (?=[^,]*$)/, " or ");
@@ -31,8 +31,8 @@ const breadthAt = readJson("breadth.json").thresholds.map((v) => `${v}%`).join("
 // The pages the lists above do not name, in one line each, under the groups of the menu.
 const SHOWS = {
   alternatives: "Every measure of inflation, from core and median to the Fed's own, in one table by month",
-  breakdown: "PCE or CPI split into categories: each one's inflation, weight and contribution",
-  parts: "Inflation split by goods, housing and services, by supply and demand, or by cyclical and acyclical",
+  pce: "What each part adds to PCE inflation over time, and every category with its rate and weight",
+  cpi: "What each part adds to CPI inflation over time, and every category with its rate and weight",
   moved: "Each item's contribution this month, against its own prior 12 months",
   breadth: `The share of core spending with prices up at least ${breadthAt} over 12 months`,
 };
@@ -61,7 +61,7 @@ const movedPage = TOPICS.find((t) => t.id === "moved");
     <div class="overview-latest">
     <h3 class="section-title">Latest rates</h3>
     <RatesTable />
-    <p class="more"><a href={`${base}${TOPICS.find((t) => t.id === "breakdown").path}?breakdown-view=change`}>What changed over the last 12 months</a></p>
+    <p class="more">What changed over the last 12 months: <a href={`${url("pce")}?pce-show=categories&breakdown-view=change`}>PCE</a>, <a href={`${url("cpi")}?cpi-show=categories&breakdown-view=change`}>CPI</a></p>
     </div>
     </div>
 

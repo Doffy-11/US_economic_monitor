@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 const BASE = process.env.BASE ?? "http://localhost:4321/US_economic_monitor/";
 const LEAST = 95;
-const PAGES = ["inflation/", "chart-builder/", "inflation/all-measures/", "inflation/breakdown/", "inflation/contributions-over-time/", "inflation/what-moved-this-month/", "inflation/how-widespread/",
+const PAGES = ["inflation/", "chart-builder/", "inflation/all-measures/", "inflation/pce/?pce-show=categories", "inflation/pce/?parts-split=goods", "inflation/what-moved-this-month/", "inflation/how-widespread/",
   "inflation/expectations/", "inflation/path-to-2-percent/", "methods/"];
 const [command, ...first] = process.env.LIGHTHOUSE ? [process.env.LIGHTHOUSE] : ["npx", "--yes", "lighthouse@13.9.1"];
 

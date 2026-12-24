@@ -1,8 +1,0 @@
----
-import Page from "../../../layouts/Page.astro";
-import Breakdown from "../../../components/Breakdown.astro";
-import { readJson } from "../../../lib/data.js";
----
-<Page topic="breakdown">
-  <Breakdown release={readJson("release.json")} />
-</Page>

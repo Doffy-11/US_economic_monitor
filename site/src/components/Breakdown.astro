@@ -1,10 +1,10 @@
 ---
-// A nested table with a panel for the chosen row: every published category of PCE or CPI (Inflation by category;
-// the page carries the PCE table, and the CPI one loads when it is chosen), or every industry of the payroll
-// survey (By industry, `index` "jobs"). What differs is in lib/breakdown-view.js and lib/breakdown-jobs.js; the
+// A nested table with a panel for the chosen row: every published category of PCE or CPI (By category, on the page
+// of each), or every industry of the payroll survey (By industry, `index` "jobs"). The rows load the first time
+// it is shown (lib/two-views.js). What differs is in lib/breakdown-view.js and lib/breakdown-jobs.js; the
 // texts below are Inflation's, and the Labor market's page gives its own in the slots.
-import { nameOf } from "../lib/topics.js";
-import MyRead from "./MyRead.astro";
+import { pathOf } from "../lib/topics.js";
+import { VIEWS } from "../lib/page-views.js";
 import Dates from "./Dates.astro";
 import Toolbar from "./Toolbar.astro";
 import * as view from "../lib/breakdown-view.js";
@@ -15,36 +15,30 @@ import { payload as jobsPayload } from "../lib/jobs-data.js";
 import { COMPARE } from "../lib/compare-settings.js";
 import { key as toneKey } from "../lib/tones.js";
 
-const { index = "pce", topic = "breakdown" } = Astro.props;
+const { index } = Astro.props;
 const { ix, own, settings } = view.setup(index);
 
-const file = readJson("pce_breakdown.json");
+const file = readJson(index === "cpi" ? "cpi_breakdown.json" : "pce_breakdown.json");
 const cpiRows = readJson("cpi_breakdown.json").rows.length;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-// The default view carries no monthly history; it loads on first use.
-const release = own ? Astro.props.release : readJson("release.json");
-const payload = own ? jobsPayload(release) : payloadOf("pce");
+const payload = own ? jobsPayload(Astro.props.release) : payloadOf(index);
+const other = own ? null : index === "pce" ? "cpi" : "pce"; // the same view on the other page
+const on = Object.keys(VIEWS[index].options)[1];
 const key = own && toneKey(COMPARE.labor, null, "d1");
 const allMonths = payload.all_months;
 const monthOptions = [...allMonths].reverse().map((m) => [m, month(m)]);
 const s = Object.fromEntries(Object.entries(settings).map(([k, v]) => [k, v.fallback]));
-Object.assign(s, { month: payload.as_of, pto: payload.as_of, pfrom: view.monthRange(allMonths, null, payload.as_of)[0], vto: payload.as_of, vfrom: view.changeDates({ vto: payload.as_of, versus: "12" }).from });
+Object.assign(s, { from: ix.root, month: payload.as_of, pto: payload.as_of, pfrom: view.monthRange(allMonths, null, payload.as_of)[0], vto: payload.as_of, vfrom: view.changeDates({ vto: payload.as_of, versus: "12" }).from });
 const idx = view.index(payload.rows);
 const opts = (o) => Object.entries(o);
-const only = { pce: { "data-index": "pce" }, cpi: { "data-index": "cpi", hidden: true } };
 const starts = ix.starts.map((id) => [id, view.startName(idx, id)]);
 import Method from "./Method.astro";
 ---
-<section id="breakdown" class="topic-page">
-  <h2>{nameOf(topic)}</h2>
-  <slot name="intro"><p class="intro">Food, energy and core add up to PCE or CPI inflation, apart from the gap stated under the table, and open into finer categories. Bars shows what makes up inflation in one month, By month how each category’s inflation moved, and Change what changed between two dates. Open a row to see its parts, or choose one to see its history.</p></slot>
-  <MyRead section={topic} release={release} />
-
+<div id="breakdown">
   <div class="breakdown-layout">
     <div class="chart-panel breakdown-panel">
-      <Toolbar id="breakdown-settings" selected={s} more={true} controls={[
-        ...(own ? [] : [{ key: "index", label: "Index", options: Object.entries(view.INDEXES).map(([k, v]) => [k, v.label]) }]),
-        { key: "view", label: "Show", options: opts((own ?? view).VIEWS), kind: "toggle" },
+      <Toolbar id="breakdown-settings" selected={s} more={true} view={{ ...VIEWS[index], on }} controls={[
+        { key: "view", label: "View", options: opts((own ?? view).VIEWS), kind: "toggle" },
         { label: "Search", search: "breakdown-search", placeholder: own ? "Find an industry" : "Find a category" },
         { key: "rate", label: own ? "Figure" : "Rate", options: opts((own ?? view).RATES) },
         { key: "month", label: "Month", options: monthOptions, kind: "select" },
@@ -76,7 +70,7 @@ import Method from "./Method.astro";
       <p class="finder-note" id="breakdown-said" role="status"></p>
       <figure class="main-figure">
         <h3 id="breakdown-title">{own ? own.title(view.startName(idx, s.from), s) : <>{view.startName(idx, s.from)}: {view.RATES[s.rate]}, share of spending and {view.BARS[s.bar].toLowerCase()}</>}</h3>
-        <p class="subtitle"><span id="breakdown-subtitle">{own ? own.subtitle(s) : <>Percent; contributions in percentage points of PCE. {month(file.as_of)}.</>}</span></p>
+        <p class="subtitle"><span id="breakdown-subtitle">{own ? own.subtitle(s) : <>Percent; contributions in percentage points of {ix.label}. {month(file.as_of)}.</>}</span></p>
         <p class="change-line" id="breakdown-summary" aria-live="polite" hidden></p>
         {own ? <p class="legend" id="breakdown-legend" hidden>{[...key.shades, ...key.low].map((k) => <><span class="legend-item"><span class={`swatch tone-${k.tone}`}></span> {k.text}</span>{" "}</>)}<span class="legend-item"><span class="swatch tone-none"></span> {key.none}</span><span class="legend-note">{key.note}</span></p> :
         <p class="legend" id="breakdown-legend" hidden><span id="breakdown-shades">{view.shades(file, s.rate).map((x) => <><span class="legend-item"><span class={`swatch tone-${x.tone}`}></span> {x.text}</span> </>)}</span><span class="legend-item"><span class="swatch tone-falling"></span> <span id="legend-falling">{view.legend(file, s.rate).falling}</span></span> <span class="legend-item"><span class="swatch tone-none"></span> <span id="legend-between">{view.legend(file, s.rate).between}</span></span><span id="legend-above" hidden></span></p>}
@@ -88,6 +82,7 @@ import Method from "./Method.astro";
         </div>
         <p class="table-count"><span id="breakdown-count"></span> <span class="actions"><button type="button" class="link" id="breakdown-copy">Copy link</button> · <button type="button" class="link" data-csv-view="breakdown-view">Download CSV</button></span></p>
         <p class="table-note" id="breakdown-gap"></p>
+        {other && <p class="table-note"><a id="breakdown-other" href={`${base}${pathOf(other)}?${other}-show=categories`}>The same view for {view.INDEXES[other].label}</a></p>}
         <p class="table-note" id="breakdown-change-note" hidden><slot name="change-note">A contribution can change because the category’s inflation changed or because its weight did. Choose a row to see its weight at both dates.</slot></p>
         <div class="table-note" id="breakdown-dashes" hidden></div>
         <p class="table-note" id="breakdown-month-note" hidden><slot name="month-note">Orange marks rates above {file.goal}%. The Fed’s {file.goal}% target is for total PCE inflation, not for each category.</slot></p>
@@ -97,7 +92,7 @@ import Method from "./Method.astro";
     <aside class="detail" id="breakdown-detail" aria-labelledby="detail-title" hidden>
       <div class="detail-head">
         <h3 id="detail-title"></h3>
-        <p class="origin"><a id="detail-origin" href={`${base}methods/#data-sources`}>{own ? "Published by the U.S. Bureau of Labor Statistics" : "Published by the U.S. Bureau of Economic Analysis"}</a></p>
+        <p class="origin"><a id="detail-origin" href={`${base}methods/#data-sources`}>{`Published by the U.S. Bureau of ${index === "pce" ? "Economic Analysis" : "Labor Statistics"}`}</a></p>
         <button type="button" class="detail-close" id="detail-close" aria-label={own ? "Close the industry panel" : "Close the category panel"}>Close</button>
       </div>
       <p class="detail-trail" id="detail-trail"></p>
@@ -121,20 +116,15 @@ import Method from "./Method.astro";
   </div>
 
   <div class="below"><slot name="below">
-    <p class="howto" data-view="bars" {...only.pce}><b>How to read this:</b> Each row is a category of consumer spending, and its parts add up to it. A bar shows how much the category adds to PCE inflation. Choose a row to see its history.</p>
-    <p class="howto" data-view="bars" {...only.cpi}><b>How to read this:</b> Each row is a category of the CPI, made up of the rows inside it. A bar shows how much the category adds to CPI inflation. The lowest rows are published without a weight, so they have a rate but no contribution. Choose a row to see its history.</p>
+    {index === "pce" ? <p class="howto" data-view="bars"><b>How to read this:</b> Each row is a category of consumer spending, and its parts add up to it. A bar shows how much the category adds to PCE inflation. Choose a row to see its history.</p>
+    : <p class="howto" data-view="bars"><b>How to read this:</b> Each row is a category of the CPI, made up of the rows inside it. A bar shows how much the category adds to CPI inflation. The lowest rows are published without a weight, so they have a rate but no contribution. Choose a row to see its history.</p>}
     <p class="howto" data-view="months" hidden><b>How to read this:</b> Each row is a category, and each column a month. A cell’s color shows how fast the category’s prices rose: the darker the orange, the faster; blue means they fell. The key above the table gives the steps. Choose a row to see its history.</p>
     <p class="howto" data-view="change" hidden><b>How to read this:</b> Each row is a category, with its inflation and its contribution at the two dates. The bar is the later contribution minus the earlier one, in percentage points: to the right of the line, the category adds more than before; to the left, less. Changes are worked out before rounding, so they can differ from the numbers shown by one in the last digit. Choose a row to see its history.</p>
     <div class="fine">
-      <p class="source" {...only.pce}><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and {file.tables.spending}; contributions are our calculation.</p>
-      <p class="source" {...only.cpi}><b>Source:</b> U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers, indexes and relative importance; contributions are our calculation.</p>
-      <p class="csv"><a href={`${base}data/pce-breakdown.csv`} download>All PCE data (CSV)</a> · <a href={`${base}data/cpi-breakdown.csv`} download>All CPI data (CSV)</a></p>
-      <Method><p {...only.pce}>Rates come from each category’s own BEA price index; m/m and y/y are not annualized. On m/m, the {file.goal}% reference is drawn at the monthly pace that compounds to {file.goal}% a year. A contribution is the category’s share of PCE spending at the start of the window times its rate; the share column shows that share, so share times rate gives the contribution up to rounding; lines BEA labels “Less:” enter with a negative share. Core services excluding housing shows BEA's published rate (Table 2.8.4, PCE services excluding energy and housing); its contribution is our calculation, from core services with housing taken out by spending share, so for that row share times rate differs slightly from the contribution. BEA’s totals are chained indexes, so adding the parts’ contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p><p {...only.cpi}>{cpiRows} items in BLS’s own structure. m/m, 3m ann. and 6m ann. use the seasonally adjusted index where BLS publishes one; y/y uses the unadjusted index. The weight is BLS’s relative importance at the start of the window. A contribution adds up each month’s price change times that month’s own weight, so a window that crosses January uses the old weights before it and the new ones after; for that reason weight times rate is close to the contribution, not equal to it. A month BLS never published is stepped over and never filled in. One-month contributions of the current year and all 12-month contributions are checked against the effects BLS publishes; one that differs is not shown. Where BLS keeps an item unpublished, a row’s parts can add up to less than the row. More in <a href={`${base}methods/#inflation-by-category`}>Methods</a>.</p></Method>
+      {index === "pce" ? <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {file.tables.prices} and {file.tables.spending}; contributions are our calculation.</p>
+      : <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers, indexes and relative importance; contributions are our calculation.</p>}
+      <p class="csv"><a href={`${base}data/${index}-breakdown.csv`} download>All data (CSV)</a></p>
+      <Method>{index === "pce" ? <p>Rates come from each category’s own BEA price index; m/m and y/y are not annualized. On m/m, the {file.goal}% reference is drawn at the monthly pace that compounds to {file.goal}% a year. A contribution is the category’s share of PCE spending at the start of the window times its rate; the share column shows that share, so share times rate gives the contribution up to rounding; lines BEA labels “Less:” enter with a negative share. Core services excluding housing shows BEA's published rate (Table 2.8.4, PCE services excluding energy and housing); its contribution is our calculation, from core services with housing taken out by spending share, so for that row share times rate differs slightly from the contribution. BEA’s totals are chained indexes, so adding the parts’ contributions does not reproduce them exactly: the gap is small for the main groups, but a few small rows with very large price swings (fuel oil, spending in the United States by nonresidents) do not add up closely to their parts.</p> : <p>{cpiRows} items in BLS’s own structure. m/m, 3m ann. and 6m ann. use the seasonally adjusted index where BLS publishes one; y/y uses the unadjusted index. The weight is BLS’s relative importance at the start of the window. A contribution adds up each month’s price change times that month’s own weight, so a window that crosses January uses the old weights before it and the new ones after; for that reason weight times rate is close to the contribution, not equal to it. A month BLS never published is stepped over and never filled in. One-month contributions of the current year and all 12-month contributions are checked against the effects BLS publishes; one that differs is not shown. Where BLS keeps an item unpublished, a row’s parts can add up to less than the row. More in <a href={`${base}methods/#inflation-by-category`}>Methods</a>.</p>}</Method>
     </div>
   </slot></div>
-
-  <script type="application/json" id="breakdown-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
-  <script>
-    import "../lib/breakdown.js";
-  </script>
-</section>
+</div>

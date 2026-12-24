@@ -1,7 +1,7 @@
 // What differs between the monitors' "What moved this month" pages: the measures, the format and the
 // words. The chart, its table and the history of an item (moved.js, moved-charts.js, Moved.astro)
 // read these. A measure's `family` says which one it uses.
-import { count, points } from "./format.js";
+import { count, points, rate, signed } from "./format.js";
 
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 const label = (m) => `${m.measure} ${m.family.toUpperCase()}`;
@@ -26,7 +26,7 @@ const INFLATION = {
 };
 
 const LABOR = {
-  id: "labor", left: 400, numbers: [152, 82], // room for the names, wider than Inflation's
+  id: "labor", single: "jobs", left: 400, numbers: [152, 82], // room for the names, wider than Inflation's
   file: "jobs-moved-history.json", csv: "data/jobs-moved.csv",
   key: () => "jobs",
   number: (v) => (v === null || v === undefined ? "–" : count(v, 1, true)),
@@ -43,5 +43,22 @@ const LABOR = {
   missing: "",
 };
 
-export const MOVED = { inflation: INFLATION, labor: LABOR };
-export const settingsOf = (m) => (m.family === "jobs" ? LABOR : INFLATION);
+const SPENDING = {
+  ...INFLATION,
+  id: "activity", single: "spending",
+  file: "spending-moved-history.json", csv: "data/spending-moved.csv",
+  key: () => "spending",
+  total: () => "Real consumer spending",
+  title: () => "Contributions to real consumer spending by category",
+  subtitle: (m, month) => `Contributions to m/m in real consumer spending, ${month}, in pp. Real consumer spending m/m ${points(m.total.now)}%; average of the prior 12 months ${points(m.total.usual)}%.`,
+  other: "Gap to BEA’s m/m",
+  // after a row's contribution: what it did itself
+  extra: (r) => (r.real === null || r.real === undefined ? "" : ` Its own m/m: real spending ${points(r.real)}%, prices ${r.price === null ? "not published" : `${points(r.price)}%`}.`),
+  extras: [["real", "Real spending, m/m, %"], ["price", "Prices, m/m, %"]],
+  noun: "category", item: "Category", plural: "categories",
+  /** The sum of the categories against BEA's m/m, in the month shown and at most. */
+  gap: (m, largest, month) => `${month(m.as_of)}: the categories add up to ${rate(m.total.now - m.other.now, 3)}%, against ${rate(m.total.now, 3)}% from BEA: a gap of ${signed(-m.other.now, 4)} pp. Largest gap in any month since ${month(largest.from)}: ${rate(largest.value, 3)} pp.`,
+};
+
+export const MOVED = { inflation: INFLATION, labor: LABOR, activity: SPENDING };
+export const settingsOf = (m) => ({ jobs: LABOR, spending: SPENDING })[m.family] ?? INFLATION;

@@ -115,7 +115,7 @@ All our own measures are arithmetic on published indexes and weights. No models 
 | Annualized rates (1, 3, 6, 12 months) | measures/rates.py | Matches published 1 and 12-month changes |
 | Contributions to CPI and PCE | measures/contributions.py | Components add up to the aggregate within tolerance; residual shown as "other" |
 | CPI breakdown: weights, rates and contributions of every item | measures/cpi_breakdown.py | Contributions match the effects BLS publishes; a number further off than the tolerance is not shown |
-| Contributions over time, by goods, housing and services: contributions to core | measures/core_parts.py | The gap between the sum and published core stays within tolerance and is stated on the page |
+| Contributions over time on the PCE and CPI pages: food and energy, core goods, housing and other core services to headline, the last three to core | measures/core_parts.py | The gap between the sum and the published rate stays within tolerance and is stated on the page |
 | Deviation from own trend | measures/deviation.py | Component deviations add up to the aggregate's deviation |
 | Breadth above thresholds (share of core spending with 12-month inflation above 3%, 5% and 7%; thresholds in config/page.yaml) | measures/breadth.py | Shares stay between 0 and 100% and fall as the threshold rises |
 | Acceleration share (3-month pace above 12-month pace) | measures/breadth.py | Spending shares add up to 100% |
@@ -124,6 +124,7 @@ All our own measures are arithmetic on published indexes and weights. No models 
 | Labor market: changes in jobs, percentages, hours, wages and labor costs, flow rates, openings per unemployed person, Sahm rule | measures/labor.py | Changes match those BLS publishes; industries add up to total nonfarm; rates and ratios match the published ones |
 | Jobs by industry: changes, shares, contributions, the calculated "Other" | measures/industries.py | Changes match those BLS publishes; the parts of each industry add up to it within rounding |
 | Real activity: growth rates of BEA's real series; real retail sales, real personal income, real orders and shipments (a published amount divided by a price index) | measures/activity.py | q/q ann. of real GDP and its components matches BEA's, last 24 quarters; labor productivity matches BLS's, last 24 quarters; industrial production matches the changes in the Board's release |
+| Contributions to the m/m of real consumer spending, by category | measures/spending.py | They add up to BEA's m/m within tolerance, stated on the page; they match the ones BEA publishes, last 24 months |
 | Contributions to real GDP growth, as BEA publishes them, summed into two splits | measures/activity.py | Each split adds up to the published growth within BEA's rounding |
 | Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/trimmed.py | Compared internally with the Cleveland Fed series, which is never displayed; gaps reported |
 

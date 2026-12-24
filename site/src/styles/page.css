@@ -253,7 +253,7 @@ figure { margin: 0; }
   .methods-body { padding: var(--s-4); }
 }
 
-/* ---- Inflation by category: the nested table, in-cell bars, the category panel ---- */
+/* ---- By category (PCE, CPI): the nested table, in-cell bars, the category panel ---- */
 .breakdown-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-items: start; margin-top: var(--s-5); }
 .breakdown-layout .chart-panel { margin-top: 0; }
 @media (min-width: 88rem) { .breakdown-layout:has(.detail:not([hidden], .under)) { grid-template-columns: minmax(0, 1fr) 340px; } }
@@ -301,6 +301,7 @@ td.month { text-align: right; padding-right: var(--s-2); }
 .breakdown-table.change thead th.wide { width: 6.25rem; }
 .tool[data-setting="vfrom"] select, .tool[data-setting="vto"] select { width: 7.1rem; }
 .tool[data-setting="versus"] select { width: 10.5rem; }
+@media (min-width: 64rem) { #parts-settings .tool[data-setting="split"] select { max-width: 28rem; } }
 /* By month: twelve months of one width, and the names take the rest (lib/table-ui.js) */
 @media (min-width: 40.01rem) {
   #breakdown-table.months { table-layout: fixed; width: max-content; }
@@ -387,9 +388,6 @@ th[aria-sort="descending"] .sort { color: var(--accent); text-decoration: none; 
 th[aria-sort="descending"] .sort::after { content: " ▼"; font-size: var(--t-note); }
 .table-count #alt-grouped { margin-left: var(--s-2); }
 .table-count #alt-grouped[hidden] { display: none; }
-.make-own { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); }
-.make-own summary { font-size: var(--t-body); font-weight: 600; }
-.make-own .subtitle { margin-top: var(--s-2); }
 /* the result stays in view while the list scrolls */
 .own-result { position: sticky; top: 0; z-index: 2; margin: var(--s-3) 0 0; padding: var(--s-2) 0; background: var(--surface); border-bottom: 1px solid var(--line); }
 .own-result tr.yours th, .own-result tr.yours td { font-weight: 600; }
@@ -739,7 +737,7 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
   a.secondary { min-height: 44px; }
 }
 
-/* Inflation by category: the reasons for dashes, under the table and in the panel */
+/* By category: the reasons for dashes, under the table and in the panel */
 #breakdown-dashes ul { margin: var(--s-1) 0 0; padding-left: var(--s-4); }
 #breakdown-gap:empty { display: none; }
 .detail-facts .fact-why { grid-column: 1 / -1; text-align: left; font-size: var(--t-note); line-height: 18px; color: var(--muted); font-weight: 400; }

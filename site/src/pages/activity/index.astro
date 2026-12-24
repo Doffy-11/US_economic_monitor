@@ -7,9 +7,10 @@ import NextReleases from "../../components/NextReleases.astro";
 import { measures, nowcasts } from "../../lib/activity-data.js";
 import { MAIN } from "../../lib/activity-view.js";
 import { quarterLabel } from "../../lib/alternatives-view.js";
-import { day, rate } from "../../lib/format.js";
+import { day, month, points, rate, rateOf } from "../../lib/format.js";
 import { latest, missingNote } from "../../lib/latest.js";
 import { latest as estimates } from "../../lib/nowcast-view.js";
+import { topMoved } from "../../lib/spending-data.js";
 import { groups, nameOf, pathOf } from "../../lib/topics.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -24,7 +25,11 @@ const SHOWS = {
   consumers: "Real spending, retail sales, income and the saving rate",
   housing: "Homes permitted, started, finished and sold, residential investment and house prices",
   business: "Business investment, orders and shipments, industrial production, capacity, sales and productivity",
+  spending_moved: "Each category’s contribution to real consumer spending this month, against its own prior 12 months",
+  production: "The Federal Reserve Board’s diffusion indexes: how widely production is rising in factories, mines and utilities",
 };
+const moved = topMoved();
+const sides = [["Added the most", moved.up], ["Took away the most", moved.down]];
 ---
 <Page topic="activity">
   <section id="activity" class="topic-page">
@@ -36,6 +41,12 @@ const SHOWS = {
     {now.length > 0 && <p class="nowcast-line"><a href={`${base}${pathOf("nowcasts")}`}>{nameOf("nowcasts")}</a>, real GDP in {quarterLabel(now[0].quarter)}, q/q ann.: {now.map((e, i) => <>{i > 0 && "; "}{e.name} <b>{rate(e.value, 1)}%</b> ({day(e.day)})</>)}.</p>}
     <p class="table-note">q/q ann.: change from the quarter before, at a yearly rate. m/m: change from the month before, not annualized. y/y: change from a year earlier. Final sales to private domestic purchasers are consumer spending and private fixed investment. Real retail sales are our calculation. Housing starts are the month’s number times 12, after seasonal adjustment.{missingNote(rows)}</p></div>
     <LaborChart page="activity" />
+    <div class="table-panel moved-jobs">
+      <h3 class="panel-title">What moved in consumer spending, {month(moved.as_of)}</h3>
+      <p class="subtitle">Largest contributions to the m/m of real consumer spending ({rateOf("mm", moved.total)}%), percentage points.</p>
+      <div class="moved-sides">{sides.map(([title, rows]) => <div><h4>{title}</h4><ol class="moved-list">{rows.map((r) => <li><span>{r.name}</span><span class="num">{points(r.now, true)}</span></li>)}</ol></div>)}</div>
+      <p class="more"><a href={`${base}${pathOf("spending_moved")}`}>All categories</a></p>
+    </div>
     <div class="site-lists after">
       <div>
         <h3>What we track</h3>

@@ -1,4 +1,4 @@
-// The category panel's chart, shared by Inflation by category and Compare inflation measures: one
+// The category panel's chart, shared by By category and Compare inflation measures: one
 // monthly series at the chosen rate (columns for m/m, a line for the others), a thin 2% reference
 // line labeled at its end (on m/m, at the monthly pace of 2% a year), and an optional thinner
 // series to compare with (dotted gray). A vertical line follows the pointer or the arrow keys and

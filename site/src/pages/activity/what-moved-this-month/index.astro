@@ -1,0 +1,25 @@
+---
+import Page from "../../../layouts/Page.astro";
+import Method from "../../../components/Method.astro";
+import Moved from "../../../components/Moved.astro";
+import { measures } from "../../../lib/activity-data.js";
+import { points } from "../../../lib/format.js";
+import { movedFile, movedHistory, movedIds } from "../../../lib/spending-data.js";
+import { nameOf, pathOf } from "../../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const file = movedFile();
+const { components } = file.measures.spending;
+const release = { ...measures().release, unpublished: {} };
+---
+<Page topic="spending_moved">
+  <Moved monitor="activity" topic="spending_moved" file={file} release={release} history={movedHistory()} chart={movedIds()}>
+    <Fragment slot="intro">
+      <p class="intro">This page splits the monthly change in real consumer spending into the contributions of each group and category, and sets each one against its own range over the prior 12 months. The categories are those of What moved this month in Inflation. It covers consumer spending, not all of GDP: business investment, home building, government and trade are not here.</p>
+      <p class="page-note"><a id="moved-other" href={`${base}${pathOf("moved")}?moved-basis=headline`}>The same month’s prices, by category</a>, in Inflation. The path of spending over time is in <a href={`${base}${pathOf("consumers")}`}>{nameOf("consumers")}</a>.</p>
+    </Fragment>
+    <p class="howto" slot="howto"><b>How to read this:</b> each row is one category; a dot to the right of its tick means it added more to this month’s m/m in real spending than its average over the prior 12 months, and the bar shows how far its contribution ranged over those months. Point at a row for the category’s own m/m, in real spending and in prices.</p>
+    <p class="source" slot="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables 2.4.3U, 2.4.4U and 2.4.5U, seasonally adjusted. Contributions are our calculation.</p>
+    <Method slot="method"><p>A contribution is how much of the m/m of real consumer spending comes from the category, in percentage points, by the formula BEA uses for its own chained totals, from its real spending, prices and spending in dollars. The {components.length} categories cover all consumer spending; two are subtracted, as BEA does: goods sent abroad and what foreign visitors spend here. “Gap to BEA’s m/m” is what is left between their sum and the m/m BEA publishes, and is part of “All others”. The bar spans the lowest to highest contribution of the prior 12 months and the tick is their average; a dot is solid when it lies outside the bar and more than {points(file.marker)} pp from the tick. A past month is shown on today’s data, with the revisions since. More in <a href={`${base}methods/#what-moved-in-consumer-spending`}>Methods</a>.</p></Method>
+  </Moved>
+</Page>

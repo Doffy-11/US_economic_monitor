@@ -16,7 +16,7 @@ const release = { ...measures().release, unpublished: { jobs: {} } };
   <Moved monitor="labor" topic="jobs_moved" file={file} release={release} history={movedHistory()} chart={movedIds()}>
     <Fragment slot="intro">
       <p class="intro">This page sets each industry’s change in jobs against its own average and range over the prior 12 months. The total and the main groups come first, then the industries. BLS is still revising the last two months, {month(shift(as_of, -1))} and {month(as_of)}.</p>
-      <p class="page-note">This page covers the change over one month. For what changed between two dates, see <a href={`${base}${pathOf("industries")}?breakdown-view=change`}>{nameOf("industries")}</a>.</p>
+      <p class="page-note">This page covers the change over one month. For what changed between two dates, see By industry in <a href={`${base}${pathOf("jobs")}?jobs-show=industries&breakdown-view=change`}>{nameOf("jobs")}</a>.</p>
     </Fragment>
     <p class="howto" slot="howto"><b>How to read this:</b> each row is one industry; a dot to the right of its tick means it added more jobs this month (or cut fewer) than its average over the prior 12 months, and the bar shows how far its monthly changes ranged over those months.</p>
     <p class="source" slot="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Current Employment Statistics, seasonally adjusted. The averages are our calculation.</p>

@@ -1,0 +1,29 @@
+---
+import Page from "../../../layouts/Page.astro";
+import LaborChart from "../../../components/LaborChart.astro";
+import Method from "../../../components/Method.astro";
+import MyRead from "../../../components/MyRead.astro";
+import { measures } from "../../../lib/activity-data.js";
+import { day, month } from "../../../lib/format.js";
+import { productionBreadth } from "../../../lib/spending-data.js";
+import { nameOf } from "../../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const file = productionBreadth();
+---
+<Page topic="production">
+  <section id="production" class="topic-page">
+    <h2>{nameOf("production")}</h2>
+    <p class="intro">This page shows how widely industrial production is rising: the Federal Reserve Board’s diffusion indexes, over 1, 3 or 6 months. They cover factories, mines and utilities only, not services, construction or farms.</p>
+    <MyRead section="production" release={measures().release} />
+    <LaborChart page="production" />
+    <div class="below">
+      <p class="howto"><b>How to read this:</b> At 50, the line on the chart, as many parts of industrial production rise as fall. Above it, more rise; below it, more fall. Each part counts the same, whatever its size.</p>
+      <div class="fine">
+        <p class="source"><b>Source:</b> Board of Governors of the Federal Reserve System, <a href={file.page}>G.17 Industrial Production and Capacity Utilization, Table 6</a>, as published. Retrieved {day(file.retrieved)}{file.status === "stale" ? "; the latest update could not be read" : ""}.</p>
+        <p class="csv"><a href={`${base}data/production-breadth.csv`} download>All data (CSV)</a></p>
+        <Method><p>A diffusion index is the percent of the individual series of industrial production that rose over the span, plus half of the percent that did not change. The Board calculates and publishes it; this site changes nothing. The latest month is {month(file.as_of)}: the Board publishes these indexes a month behind industrial production. More in <a href={`${base}methods/#breadth-of-production`}>Methods</a>.</p></Method>
+      </div>
+    </div>
+  </section>
+</Page>

@@ -8,19 +8,23 @@ import { MONITORS, TOPICS, groups, nameOf, shared } from "../src/lib/topics.js";
 
 const MENU = [
   [null, ["Overview"]],
-  ["Data", ["Compare inflation measures", "Inflation expectations"]],
-  ["Breakdown", ["By category", "Contributions over time", "What moved this month", "Inflation breadth"]],
-  ["Tools", ["Path to 2%"]],
+  ["Data", ["Compare inflation measures", "PCE", "CPI", "Inflation expectations"]],
+  ["Breakdown", ["What moved this month", "Inflation breadth"]],
+  ["Tools", ["Path to 2%", "Make your own measure"]],
 ];
 const LABOR = [
   [null, ["Overview"]],
-  ["Data", ["Compare labor market measures", "Unemployment and participation", "Openings, hiring and quits", "Wages and labor costs"]],
-  ["Breakdown", ["By industry", "Contributions over time", "What moved this month"]],
+  ["Data", ["Compare labor market measures", "Jobs", "Unemployment and participation", "Openings, hiring and quits", "Wages and labor costs"]],
+  ["Breakdown", ["What moved this month", "Breadth of hiring"]],
 ];
-const ACTIVITY = [[null, ["Overview", "Compare real activity measures", "GDP", "GDP nowcasts", "Consumers", "Housing", "Business and industry"]]];
+const ACTIVITY = [
+  [null, ["Overview"]],
+  ["Data", ["Compare real activity measures", "GDP", "GDP nowcasts", "Consumers", "Housing", "Business and industry"]],
+  ["Breakdown", ["What moved this month", "Breadth of production"]],
+];
 const TOP = [["Inflation", "Labor market", "Real activity"], ["Build a chart", "Methods"]]; // the monitors with live pages, and the pages they share
-const FULL = { "By category": "Inflation by category", Methods: "Methods and glossary" };
-const LONG = { labor: "Labor market overview", industries: "Jobs by industry", jobs_parts: "Contributions to job growth", jobs_moved: "What moved in jobs this month", activity: "Real activity overview" };
+const FULL = { PCE: "PCE inflation", CPI: "CPI inflation", "Make your own measure": "Make your own inflation measure", Methods: "Methods and glossary" };
+const LONG = { labor: "Labor market overview", jobs_moved: "What moved in jobs this month", activity: "Real activity overview", spending_moved: "What moved in consumer spending this month" };
 const dist = new URL("../dist/", import.meta.url);
 const plain = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
@@ -50,7 +54,7 @@ test("built pages: menu, page title and tab title agree; the Overview names ever
   }
   const list = readFileSync(new URL("inflation/index.html", dist), "utf8").match(/<div class="page-groups"[\s\S]*?<\/section>/)[0];
   // the pages named in the two lists at the top are not listed again
-  const ABOVE = ["Inflation expectations", "Path to 2%"];
+  const ABOVE = ["Inflation expectations", "Path to 2%", "Make your own measure"];
   assert.deepEqual([...list.matchAll(/<h4[^>]*>([^<]*)</g)].map((m) => m[1]), ["Data", "Breakdown"]);
   const items = [...list.matchAll(/<a [^>]*>([^<]*)<\/a><span[^>]*>([^<]*)</g)];
   assert.deepEqual(items.map((m) => m[1]), MENU.slice(1).flatMap(([, x]) => x.filter((l) => !ABOVE.includes(l)).map((l) => FULL[l] ?? l)));
@@ -58,7 +62,7 @@ test("built pages: menu, page title and tab title agree; the Overview names ever
 });
 
 test("no old page name is left: in the built pages, the data they load, the scripts and the docs", () => {
-  const OLD = [/\bAll measures\b(?! of)/, /\bChart builder\b/, /\bHow widespread\b/i, /\bInflation by goods, housing\b/, /\bInflation by supply\b/, /\bBy goods, housing\b/, /\bBy supply and demand\b/, /\brelease notes?\b/i, /(?<!Consumer |Inflation |Business )\bExpectations\b/,
+  const OLD = [/\bAll measures\b(?! of)/, /\bChart builder\b/, /\bHow widespread\b/i, /\bInflation by goods, housing\b/, /\bInflation by supply\b/, /\bBy goods, housing\b/, /\bBy supply and demand\b/, /\bInflation by category\b/, /\bContributions to job growth\b/, /\brelease notes?\b/i, /(?<!Consumer |Inflation |Business )\bExpectations\b/,
     /How high is inflation\?/, /What is behind it\?/, /What could come next\?/];
   const found = [];
   const look = (where, text) => OLD.forEach((re) => re.test(text) && found.push(`${where}: ${text.match(re)[0]} … ${text.slice(Math.max(0, text.search(re) - 40), text.search(re) + 50)}`));

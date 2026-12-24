@@ -1,5 +1,5 @@
 """Payroll jobs by industry (config/industries.yaml): the breakdown pages of the Labor market monitor
-(docs/METHODS.md, "Jobs by industry"). Every number is arithmetic on the levels BLS publishes."""
+(docs/METHODS.md, "Jobs, by industry"). Every number is arithmetic on the levels BLS publishes."""
 
 from pipeline.measures.contributions import describe, marked
 from pipeline.measures.labor import PRECISION, changes, levels
