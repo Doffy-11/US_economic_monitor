@@ -1,4 +1,4 @@
-// The menu, in the order and words chosen (docs/DECISIONS.md), and the same names on every page.
+// The menu, in the order and words chosen, and the same names on every page.
 // The built pages are read with BUILT=1: `make site` does so after its build.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -180,14 +180,7 @@ test("no old page name is left: in the built pages, the data they load, the scri
         );
       } else if (/\.(js|csv|json)$/.test(f.pathname)) look(f.pathname, readFileSync(f, "utf8"));
     }
-  for (const f of [
-    "README.md",
-    "AGENTS.md",
-    "docs/PLAN.md",
-    "docs/DESIGN.md",
-    "docs/METHODS.md",
-    "site/content/methods.md",
-  ])
+  for (const f of ["README.md", "AGENTS.md", "docs/DESIGN.md", "docs/METHODS.md", "site/content/methods.md"])
     look(
       f,
       readFileSync(new URL(`../../${f}`, import.meta.url), "utf8").replace(

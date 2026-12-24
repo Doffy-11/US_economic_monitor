@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "To cite this site, please use the following."
+title: "US Economic Monitor"
+authors:
+  - family-names: Andriantomanga
+    given-names: Zo
+    website: "https://www.zoandriantomanga.com"
+date-released: "2026-12-24"
+url: "https://doffy-11.github.io/US_economic_monitor/"

@@ -6,7 +6,7 @@ does not allow programs on its website: its dates are the ones in our file, and 
 is caught by the weekday run, which downloads everything.
 
 Prints lines for GitHub Actions (`run=true|false`, `why=...`, `at=` the time); `--after` prints instead what
-the owner should know once a run is over, one line each, or nothing."""
+needs attention once a run is over, one line each, or nothing."""
 
 import argparse
 import json
@@ -162,7 +162,7 @@ def failing(folder: Path, today: date) -> list[str]:
 
 
 def main() -> int:
-    """Prints whether to update now, or with --after what the owner should know."""
+    """Prints whether to update now, or with --after what needs attention."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--everything",
@@ -172,7 +172,7 @@ def main() -> int:
     parser.add_argument(
         "--after",
         action="store_true",
-        help="print what the owner should know, once the last run of the day is over",
+        help="print what needs attention, once the last run of the day is over",
     )
     args = parser.parse_args()
     calendar, now = config.load("release_calendar"), datetime.now(EASTERN)

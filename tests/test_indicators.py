@@ -1,4 +1,4 @@
-"""The indicator lists of the Labor market and Real activity monitors (docs/PLAN.md)."""
+"""The indicator lists of the Labor market and Real activity monitors."""
 
 import pytest
 

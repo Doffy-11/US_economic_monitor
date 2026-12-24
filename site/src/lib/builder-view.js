@@ -165,7 +165,7 @@ export const READY = [
 ];
 /** The ready-made charts by group: [[group, charts]]. */
 export const readyGroups = () => [...Map.groupBy(READY, ([, , , group]) => group)];
-/** The page opens on the measure the Fed's 2% target refers to, alone (docs/DECISIONS.md). */
+/** The page opens on the measure the Fed's 2% target refers to, alone. */
 export const DEFAULT = "pce*yy";
 /** What an address with other settings but no series meant before December 2026's change. */
 export const FORMER_DEFAULT = "core*yy.pce*yy";

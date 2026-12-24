@@ -1,6 +1,6 @@
 # Methods
 
-The developer reference: files, settings, checks and the history of changes. The Methods page
+The full detail behind the numbers: files, settings and checks. The Methods page
 on the site is written for readers (`site/content/methods.md`); keep the two in step, with every
 formula and known limitation in both.
 
@@ -57,8 +57,8 @@ trimmed means and measures that leave items out have no published index, so none
 Federal Reserve Bank series are never averaged, annualized or indexed. Added in December 2026,
 when Build a chart replaced Inflation rates; no existing rate changed.
 
-The y/y of payroll jobs is the `yy` of `pipeline/measures/industries.py`, checked against the percent changes BLS publishes; it is offered since step 8, to compare
-jobs with GDP. Yearly percent changes of prices, pay, jobs and volumes are one unit and share a chart since then; levels never join them.
+The y/y of payroll jobs is the `yy` of `pipeline/measures/industries.py`, checked against the percent changes BLS publishes; it is offered to compare
+jobs with GDP. Yearly percent changes of prices, pay, jobs and volumes are one unit and share a chart; levels never join them.
 
 ## Contributions and what is unusual
 
@@ -240,7 +240,7 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
 - **By month colors.** Three shades of orange for rates above 2%, 3% and 5% a year
   (`shade_percent` in `config/page.yaml`; on m/m, the monthly paces that compound to each,
   exported as `shades`); light blue when prices fell (rate below zero); no color from 0 to 2%.
-  Each cell is compared as displayed. Changed in December 2026 from one shade (above 2%), so
+  The steps at 3% and 5% are round numbers chosen for display, not official thresholds. Each cell is compared as displayed. Changed in December 2026 from one shade (above 2%), so
   that faster rates stand out; the same on Compare inflation measures.
 - **Category panel.** Every month of the row at the table's rate, with the 2% reference.
 - **Any month.** The table can show any past month. The page rebuilds it from the history file
@@ -269,7 +269,7 @@ Every PCE subcomponent from BEA Tables 2.4.4U (price indexes) and 2.4.5U (spendi
 ## CPI breakdown
 
 Every CPI item BLS publishes for the U.S. city average, nested as in BLS's own detailed table
-(`cpi_breakdown` in `config/categories.yaml`; 336 rows). Written before the code, December 2026.
+(`cpi_breakdown` in `config/categories.yaml`; 336 rows).
 
 - **Tree.** CPI = food + energy + all items less food and energy. Core = commodities less food and
   energy commodities (core goods) + services less energy services (core services). Below these the
@@ -325,8 +325,7 @@ On the PCE and CPI pages: headline inflation in four parts and core inflation in
 demand, and cyclical and acyclical categories (the San Francisco Fed's series, under "Series from other publishers").
 
 **Core in three parts.** What core goods, housing (shelter in the CPI) and core services excluding housing each add to core
-inflation, every month, at y/y or 3m ann. (`pipeline/measures/core_parts.py`). Written before the
-code, December 2026.
+inflation, every month, at y/y or 3m ann. (`pipeline/measures/core_parts.py`).
 
 - **PCE.** The part's share of core PCE spending at the start of the window times its rate, the
   arithmetic of the PCE table By category with core instead of total PCE as the whole. Core services
@@ -342,11 +341,11 @@ code, December 2026.
 - A month whose window starts or ends in a month never published has no bar.
 
 **Headline in four parts** (`headline` in `core_parts.json`): the same three, and food and energy, with total PCE or CPI as the whole.
-Added December 2026, asked for by the owner.
 
 - **PCE, y/y:** the sum of the rows of By category: food and drink at home plus energy, core goods, housing, core services excluding housing.
 - **PCE, 3m ann.:** share × the part's change over three months, times (annual rate of the total ÷ change of the total). Reason: with
-  each component at its own annual rate, the sum is far from the total when energy prices move fast.
+  each component at its own annual rate, the sum is far from the total when energy prices move fast. By category uses each
+  component's own annual rate, so at 3m ann. its contributions can differ from these.
 - **CPI:** the arithmetic of the CPI breakdown, food plus energy (SAF1, SA0E), SACL1E, SAH1, and SASLE less SAH1.
 - **Limits:** `headline_parts` in `config/sources.yaml`. Largest gaps, December 2026: PCE 0.061 (y/y, September 2009) and 0.305 (3m ann.,
   December 2008); CPI 0.001 and 0.148 (February 2020).
@@ -498,7 +497,7 @@ Added in December 2026. Definitions are those of each publisher's own files and 
   Reserve Board with the FOMC (`raw_archive: true` in `config/sources.yaml`). The files of Michigan and of
   every regional Federal Reserve Bank stay out of the data releases and of `data/raw_manifest.csv`.
 - **Left out.** CBO's projections: its site refuses automated requests, so neither its terms nor its
-  file could be read. The CFO Survey: it has three owners, none asked yet.
+  file could be read. The CFO Survey: it has three publishers, and its use needs their written permission.
 
 Rates sit in the matching columns (3m ann., 6m ann., y/y); levels (expectations, indexes,
 contributions) sit in the last column with their own units. No average or other number is derived
@@ -549,7 +548,8 @@ The readers' version, with every formula and the months lost to October 2025, is
   (`industry_rounding`), from the first month shown; no `rest` below zero; diffusion indexes between 0 and 100. Files:
   `industries.json`, `industries_history.json`, `industries_moved.json`. In the browser: `site/test/jobs.test.js`.
 - **San Francisco Fed:** the Bank's long file gives the official change and the weather effect; its file of recent months gives the
-  adjusted change. The two must agree over the last six months; older months of the recent file hold earlier estimates.
+  adjusted change. The two must agree over the last six months; older months of the recent file hold earlier estimates. The version shown is the
+  Bank's model in which weather has the same effect in all regions.
 - **Atlanta Fed Wage Growth Tracker:** the Bank's Excel file; `WGT` in `pipeline/fetch/external.py` names each column. Cells formatted as
   dates are read back as the numbers they hold (`excel_number`).
 - **Indeed:** two CSV files of the wage tracker on GitHub, by country (United States kept) and by job category (United States only); shares × 100.
@@ -558,6 +558,9 @@ The readers' version, with every formula and the months lost to October 2025, is
 - **Revisions** of the BLS levels go to `data/validation/revisions.csv` with the Inflation ones.
 - **Files:** `data/processed/labor/`: `compare.json` (rows at their latest month), `history.json`, `measures.csv` (the download), `series.csv` (BLS levels),
   `external.json`, `release.json`.
+- **By month colors** (Labor market and Real activity, `site/src/lib/tones.js`): where a value sits in its series' own history at the same rate, since 2000 or its first
+  month. The top tenth and the next 15 percent are in two oranges, the bottom tenth and the next 15 percent in two blues, the middle half has no color, nor has a series with
+  under 10 years of history. High and low mean neither good nor bad.
 - **In the browser** (`site/test/labor.test.js`): numbers are read, not calculated, except the thresholds of the By month colors.
 
 ## Real activity
@@ -593,7 +596,8 @@ The readers' version, with every formula and the months lost to October 2025, is
 - **Advance report:** while M3ADV has a month that M3 lacks, that month and the one before come from M3ADV, because the change it publishes uses its own revision
   of the month before; the new month is `preliminary` in `external.json` and `advance` in `compare.json`.
 - **Real orders and shipments:** current dollars ÷ the producer price in `price` (`bls.prices` in `config/activity.yaml`): PCUOMFG--OMFG-- (not
-  seasonally adjusted; BLS has no adjusted one) for all factories, WPSFD41312 for nondefense capital goods. Reason: the brief asks for matching prices only.
+  seasonally adjusted; BLS has no adjusted one) for all factories, WPSFD41312 for nondefense capital goods. Other orders and shipments stay in
+  current dollars: BLS publishes no producer price that matches them.
 - **Data centers and trade sales:** Tables 5.4.6U (line 5) and 2BU (line 1), with releases of their own (`gdp_detail`, `trade_sales`), so that a later detail
   table does not stop GDP or consumer spending.
 - **Nowcasts:** GDPNow from the Bank's workbook, three sheets, reading the date, the quarter and the estimate only: the workbook holds third

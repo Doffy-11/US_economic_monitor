@@ -8,8 +8,8 @@ disclaimer: "This is a free, noncommercial site. Views are my own and do not rep
 # Custom domain for GitHub Pages, for example inflation.example.com. Empty until chosen: the
 # site is then built for https://doffy-11.github.io/US_economic_monitor/.
 domain:
-# Ask search engines not to index the site (a robots "noindex" tag on every page). On for the
-# quiet launch, while the site is reviewed online; set to false to let it be indexed.
+# Ask search engines not to index the site (a robots "noindex" tag on every page). Set to
+# false to let it be indexed.
 noindex: true
 goal_percent: 2                 # Federal Reserve goal, defined for headline PCE inflation
 # By month colors (PCE breakdown, Compare inflation measures): three shades of orange for rates above each of

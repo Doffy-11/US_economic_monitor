@@ -255,9 +255,6 @@ needs_permission:
 excluded:
   - {name: "FRED", reason: "Terms forbid storing, caching or archiving content: https://fred.stlouisfed.org/legal/"}
 
-# Later phases. Not fetched yet.
-planned:
-
 # Used only to measure how far our own series are from a published one. The data stay in
 # data/internal/ (git-ignored), are left out of release archives, and are never displayed.
 internal_comparison:

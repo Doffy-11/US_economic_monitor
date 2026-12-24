@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # issue.sh TITLE FILE: keeps one open issue in step with FILE. Text in the file: the issue is
-# opened (GitHub emails the owner) or, if the text changed, updated with a comment. An empty
+# opened (GitHub sends an email) or, if the text changed, updated with a comment. An empty
 # file: the issue is closed. The same text twice sends nothing twice.
 set -euo pipefail
 title=$1 file=$2

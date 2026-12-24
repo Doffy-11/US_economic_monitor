@@ -1,92 +1,71 @@
 # US Economic Monitor
 
-A public, static site with three monitors of the US economy: Inflation, the Labor market and
-Real activity. Inflation is tracked from BLS and BEA component data, with credited Federal Reserve Bank
-and Treasury series shown as published. The site uses arithmetic on published indexes and weights
-only: no models, no forecasts. It updates itself after each release. Address:
-https://doffy-11.github.io/US_economic_monitor/. Plan: `docs/PLAN.md`. Methods: `docs/METHODS.md`. Design:
-`docs/DESIGN.md`.
+A free website that follows the US economy through three monitors: inflation, the labor market and real activity. It covers nearly 500 measures, taken directly from the institutions that publish them and updated as new data are released.
 
-## Pages
+**[Open the site](https://doffy-11.github.io/US_economic_monitor/)** · By [Zo Andriantomanga](https://www.zoandriantomanga.com)
 
-The home page has the latest figures of each monitor. Labor market (`/labor/`):
+![Home page of the US Economic Monitor](docs/images/home.png)
 
-- **Overview:** the latest figures, jobs added and the unemployment rate, and the next releases.
-- **Compare labor market measures:** 232 measures in one table, for any month or a run of months.
-- **Unemployment and participation**, **Openings, hiring and quits**, and **Wages and labor costs:** one chart each, with a switch.
-- **Jobs:** how many jobs each part of the economy adds, month by month; or every industry of the BLS jobs report, nested, with its
-  jobs, changes and contribution, by month or between two dates, and its history.
-- **What moved in jobs this month:** each industry's change against its prior 12 months.
-- **Breadth of hiring:** the BLS diffusion index.
+## What you can do with it
 
-Real activity (`/activity/`):
+- **Read the latest figures.** Each monitor opens with an overview and the date of every number.
+- **Compare measures.** See them side by side, for any month or over time.
+- **Look behind a number.** See which categories drive inflation, which industries add jobs and which components drive GDP growth.
+- **Build a chart.** Combine up to eight series, share the link and download the data.
+- **Try your own inflation measure.** Leave out any category of PCE inflation, or see the monthly pace that would bring inflation back to 2 percent.
 
-- **Overview:** the latest figures, the two GDP nowcasts, and one chart with a switch.
-- **Compare real activity measures:** 85 measures in one table, for one period or by month or quarter.
-- **GDP:** contributions to real GDP growth, and every component by quarter, with its history.
-- **GDP nowcasts:** the Atlanta Fed's and the New York Fed's estimates of this quarter, and of past quarters beside BEA's first estimate.
-- **Consumers:** real spending, by category too, retail sales, income and the saving rate.
-- **Housing:** permits, starts, completions, homes under construction, new home sales, residential investment and house prices.
-- **Business and industry:** investment, orders and shipments, industrial production, capacity utilization, sales, productivity and the plant capacity survey.
-- **What moved in consumer spending this month:** each category's contribution to real consumer spending, with its own change in spending and in prices.
-- **Breadth of production:** the Federal Reserve Board's diffusion indexes.
+## How the numbers are made
 
-Inflation (`/inflation/`), and Build a chart and Methods, which every monitor shares:
+The site's own measures are arithmetic on published data. There are no models or forecasts of my own. Estimates made by others, such as the GDP nowcasts of the Atlanta Fed and the New York Fed, are shown as published, with credit.
 
-- **Overview:** the latest rates, core and headline PCE, what moved and the next releases.
-- **Compare inflation measures:** every measure in one table, for any month or a run of months: PCE and CPI,
-  their parts, core with more left out, our median and trimmed means, inflation
-  breadth, producer and import prices, and the GDP price indexes.
-- **PCE** and **CPI**, a page each: what each part adds to inflation, month by month, split by food and energy, core goods, housing
-  and other core services, or for core alone, and for PCE by supply and demand and by cyclical and acyclical (the last two from the
-  San Francisco Fed, as published); or every category BEA or BLS publishes, nested, with its rate, weight and contribution, as
-  bars, by month or as the change between two dates, with its history.
-- **Build a chart:** up to eight of the site's series in one view, at any rate they have, monthly
-  or quarterly, with one chart per unit, and CSV and PNG downloads.
-- **What moved in prices this month:** each component's contribution against its prior 12 months.
-- **Inflation breadth:** the share of core spending, or of categories, at or above 3%, 5% and 7%, or
-  those categories' contribution, and the share that is speeding up.
-- **Inflation expectations:** households, businesses, forecasters, Fed officials, models and bond markets: the
-  latest value of each, then the history.
-- **Path to 2%:** the monthly pace that brings 12-month inflation to a target, as scenarios.
-- **Make your own inflation measure:** PCE inflation without the categories you leave out.
-- **Methods and glossary.**
+- **Direct sources.** Data come from the publishers, not from an aggregator, and the original files are never edited.
+- **Checks before publication.** Calculations are compared with official figures at every update. If a check fails, that monitor keeps its last good data.
+- **Gaps stay gaps.** The October 2025 CPI was never published, so it is left blank and the page says why.
+- **Revisions are recorded** in `data/validation/revisions.csv`.
 
-Every view is stored in the link and can be downloaded as CSV (except the Philadelphia Fed survey and GDPNow). Numbers computed in the browser
-are tested against the pipeline.
+The [Methods page](https://doffy-11.github.io/US_economic_monitor/methods/) explains each calculation, and [docs/METHODS.md](docs/METHODS.md) has the full detail.
 
-## Run it
+## Reproduce the numbers
+
+You need Python 3.12, but no API key.
 
 ```
-python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
-export BLS_API_KEY=... BEA_API_KEY=...
-make update     # fetch, compute, validate, export (REFRESH=1 to download again today)
-make test
-make validate
-make preview    # build the site and serve it at http://localhost:4321 (needs Node)
+git clone https://github.com/Doffy-11/US_economic_monitor.git
+cd US_economic_monitor
+python3.12 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+make raw         # download the original US government files and check that they are intact
+make recompute   # rebuild the numbers and name anything that differs from the published ones
+make test        # run the tests
 ```
 
-A failed check stops `make update`, and nothing is exported.
+Files from other publishers cannot be passed on, so their last published values are used. To download new data yourself, get free API keys from BLS and BEA, set `BLS_API_KEY` and `BEA_API_KEY`, and run `make update`. To see the site on your computer, run `make preview`, which needs Node 24.
 
-## Data and updates
+## What is where
 
-Updates are automatic. `.github/workflows/update.yml` runs in GitHub Actions with the repository secrets
-`BLS_API_KEY` and `BEA_API_KEY`: on the mornings of CPI, PPI, import price, GDP, PCE, jobs, job openings, retail sales, housing, factory orders, industrial production, house prices, employment cost, weekly earnings and productivity releases
-(`config/release_calendar.yaml`), and every weekday evening for every source. It checks and tests the
-new data, then commits and publishes only if a number or a month changed; if anything fails, the site
-keeps its last good data and a GitHub issue says so (each monitor is checked on its own). When BLS or BEA data change, their raw files and those of
-the Census Bureau, the Treasury, the Federal Reserve Board and the FHFA go in a GitHub release (API keys removed), with the validation
-report; `data/raw_manifest.csv` lists them with their SHA-256. `.github/workflows/deploy.yml`
-builds `site/` from the committed data and publishes it to GitHub Pages (Settings > Pages >
-Source: "GitHub Actions"). For a custom domain, set `domain` in `config/page.yaml`, add a DNS
-CNAME record pointing to `doffy-11.github.io`, and enter the domain under Settings > Pages. `noindex: true` in `config/page.yaml` asks search engines not to index any page (on for the
-quiet launch); set it to `false` to allow indexing.
+| Folder | Contents |
+| --- | --- |
+| `pipeline/` | Downloads the data, makes the calculations and checks them |
+| `config/` | The list of series, with their sources and terms of use |
+| `data/processed/` | The numbers shown on the site |
+| `site/` | The website |
+| `tests/` | The tests |
+| `docs/` | Methods and design |
 
-Data come from BLS, BEA and the Census Bureau (public domain) and, under their publishers' own terms and with credit, from Federal
-Reserve Banks, the Federal Reserve Board, the University of Michigan, Indeed Hiring Lab and the Treasury
-(`config/sources.yaml`). The median and trimmed-mean series are our own calculation, not Federal
-Reserve series.
+GitHub Actions runs the updates on release days and every weekday evening. New figures can appear a few hours after a release. The code was written with Claude Code, an AI coding tool, under my direction, and the results are checked against official figures as described above.
 
-## License
+## Sources, terms and limits
 
-Code: MIT (`LICENSE`). Site text and charts: CC BY 4.0 (`LICENSE-CONTENT.md`).
+Most data come from the Bureau of Labor Statistics, the Bureau of Economic Analysis, the Census Bureau, the Federal Reserve Board, the Treasury and the Federal Housing Finance Agency. Other series come from the Federal Reserve Banks, the University of Michigan and Indeed Hiring Lab, with credit and under their own terms. All are listed in [config/sources.yaml](config/sources.yaml). None of these institutions endorses this site.
+
+This is not an official source. The median and trimmed-mean inflation rates are my own calculations and can differ from those of the Federal Reserve Banks.
+
+The code is under the [MIT license](LICENSE), and the site's text and charts are under [CC BY 4.0](LICENSE-CONTENT.md). Data from other publishers keep their own terms.
+
+## Contact and citation
+
+Found an error? Please [open an issue](https://github.com/Doffy-11/US_economic_monitor/issues).
+
+Andriantomanga, Zo. 2026. *US Economic Monitor*. https://doffy-11.github.io/US_economic_monitor/
+
+This site is free and noncommercial. Views are my own and do not represent the Bank of Canada.

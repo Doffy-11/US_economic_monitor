@@ -24,7 +24,7 @@ const WHY = {
   bankQuarter: "monthly series, not averaged",
   ownQuarter: "no quarterly index",
 };
-// expected inflation comes from two kinds of source, which never share a chart (docs/DECISIONS.md)
+// expected inflation comes from two kinds of source, which never share a chart
 const EXPECTS = { ny_sce: "households", michigan: "households", treasury_yields: "markets" };
 // firms' own costs and prices are not inflation: each kind has its own chart
 const OWN_PRICES = { atlanta_bie: "cost", richmond: "own" };
