@@ -2,7 +2,7 @@ PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 # REFRESH=1 downloads again even if today's copy exists (use it after a release).
 REFRESH ?=
 
-.PHONY: update outside raw recompute test validate archive site preview
+.PHONY: update outside raw recompute check format test validate archive site preview
 
 update:
 	$(PYTHON) -m pipeline.run update $(if $(REFRESH),--refresh)
@@ -20,6 +20,17 @@ raw:
 # Checks and exports from the files in data/raw, without any download, and names what differs from the last commit.
 recompute:
 	$(PYTHON) -m pipeline.run recompute
+
+# The code itself: ruff (pyproject.toml) and Prettier (site/.prettierrc.json). `make format` puts it in shape.
+check: site/node_modules
+	$(PYTHON) -m ruff check pipeline tests
+	$(PYTHON) -m ruff format --check pipeline tests
+	cd site && npm run -s check
+
+format: site/node_modules
+	$(PYTHON) -m ruff check --fix pipeline tests
+	$(PYTHON) -m ruff format pipeline tests
+	cd site && npm run -s format
 
 test:
 	$(PYTHON) -m pytest -q

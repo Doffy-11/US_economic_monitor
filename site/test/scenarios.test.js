@@ -22,7 +22,10 @@ for (const [id, m] of Object.entries(file.measures)) {
     for (const kind of ["recent", "goal"]) {
       const pace = exact[kind];
       const mine = s.scenario(adjusted, plain, m.as_of, pace, m.scenarios[kind].length);
-      assert.deepEqual(mine.map(([month]) => month), m.scenarios[kind].map(([month]) => month));
+      assert.deepEqual(
+        mine.map(([month]) => month),
+        m.scenarios[kind].map(([month]) => month),
+      );
       mine.forEach(([month, v], i) => close(v, m.scenarios[kind][i][1], `${kind} ${month}`));
     }
   });
@@ -53,9 +56,13 @@ test("the page shows the same two decimals whether it rounds the pipeline's valu
   const { two } = await import("../src/lib/path.js");
   for (const m of Object.values(file.measures)) {
     const exact = s.paces(m.levels.adjusted, m.as_of, file.goal);
-    for (const kind of ["recent", "year", "goal"]) assert.equal(two(m.paces[kind].monthly), two(exact[kind] * 100));
+    for (const kind of ["recent", "year", "goal"])
+      assert.equal(two(m.paces[kind].monthly), two(exact[kind] * 100));
     for (const [target, , monthlyPct] of m.required) {
-      assert.equal(two(monthlyPct), two(s.required(m.levels.adjusted, m.levels.plain, m.as_of, target, file.goal) * 100));
+      assert.equal(
+        two(monthlyPct),
+        two(s.required(m.levels.adjusted, m.levels.plain, m.as_of, target, file.goal) * 100),
+      );
     }
   }
 });

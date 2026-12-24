@@ -254,3 +254,9 @@ def test_bea_needs_a_key(tmp_path):
 
 def test_bea_parse():
     assert bea.parse(bea_payload()) == {"DPCERG": {"2026-10": 1234.5, "2026-09": None}}
+
+
+def test_an_error_page_is_told_in_words():
+    page = b'<!DOCTYPE HTML PUBLIC "-//W3C//DTD">\n<HTML><HEAD><TITLE>Service Unavailable</TITLE>\n<META HTTP'
+    assert common.in_words(page) == "Service Unavailable"
+    assert common.in_words(b'{"error": "a < b"}').startswith('{"error": "a')

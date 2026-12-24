@@ -6,7 +6,6 @@ import Toolbar from "./Toolbar.astro";
 import Dates from "./Dates.astro";
 import { list, rate } from "../lib/format.js";
 import * as text from "../lib/breadth.js";
-import { DEFAULT_RANGE, span } from "../lib/ranges.js";
 
 const { file, release } = Astro.props;
 const ids = Object.keys(file.measures);
@@ -15,96 +14,205 @@ const payload = {
   thresholds: file.thresholds,
   custom_range: file.custom_range,
   move_points: file.move_points,
-  measures: Object.fromEntries(ids.map((id) => {
-    const { components, attribution, months, ...rest } = file.measures[id];
-    // only the default view's columns; counted shares and contributions load when asked for
-    const cut = file.thresholds.length + 3;
-    return [id, { ...rest, months: months.map((r) => r.slice(0, cut)), top: { name: components[0].name, share: components[0].share } }];
-  })),
+  measures: Object.fromEntries(
+    ids.map((id) => {
+      const { components, attribution, months, ...rest } = file.measures[id];
+      // only the default view's columns; counted shares and contributions load when asked for
+      const cut = file.thresholds.length + 3;
+      return [
+        id,
+        {
+          ...rest,
+          months: months.map((r) => r.slice(0, cut)),
+          top: { name: components[0].name, share: components[0].share },
+        },
+      ];
+    }),
+  ),
 };
 const m = file.measures.pce_core;
-const shown = span(DEFAULT_RANGE, m.months[0][0], m.as_of);
 const choices = {
   view: Object.entries(text.VIEWS),
-  family: [["pce", "PCE"], ["cpi", "CPI"]],
-  scope: [["core", "Core"], ["core_ex_shelter", "Core excluding shelter"]],
+  family: [
+    ["pce", "PCE"],
+    ["cpi", "CPI"],
+  ],
+  scope: [
+    ["core", "Core"],
+    ["core_ex_shelter", "Core excluding shelter"],
+  ],
   weight: Object.entries(text.WEIGHTS),
   show: Object.entries(text.SHOWS),
 };
 import Method from "./Method.astro";
 ---
+
 <section id="breadth" class="topic-page">
   <h1>{nameOf("breadth")}</h1>
-  <p class="intro">Inflation is broad when prices rise quickly across many categories rather than a few. The chart shows the share of core spending in categories where prices rose at least {list(file.thresholds.map(String))} percent over 12 months.</p>
+  <p class="intro">
+    Inflation is broad when prices rise quickly across many categories rather than a few. The chart shows the
+    share of core spending in categories where prices rose at least {list(file.thresholds.map(String))}{" "}
+    percent over 12 months.
+  </p>
   <MyRead section="breadth" release={release} />
 
   <div class="chart-panel">
-    <Toolbar id="breadth-settings" selected={{ view: "above", family: "pce", scope: "core", weight: "spending", show: "share" }} more={true} controls={[
-      { key: "view", label: "View", options: choices.view, kind: "select" },
-      { key: "family", label: "Index", options: choices.family },
-      { key: "scope", label: "Spending", options: choices.scope },
-      { key: "weight", label: "Count", options: choices.weight },
-      { key: "show", label: "Show", options: choices.show },
-    ]}>
-      <p class="tool-note" id="breadth-equal-off" hidden>{text.EQUAL_OFF}</p>
+    <Toolbar
+      id="breadth-settings"
+      selected={{ view: "above", family: "pce", scope: "core", weight: "spending", show: "share" }}
+      more={true}
+      controls={[
+        { key: "view", label: "View", options: choices.view, kind: "select" },
+        { key: "family", label: "Index", options: choices.family },
+        { key: "scope", label: "Spending", options: choices.scope },
+        { key: "weight", label: "Count", options: choices.weight },
+        { key: "show", label: "Show", options: choices.show },
+      ]}
+    >
+      <p class="tool-note" id="breadth-equal-off" hidden>
+        {text.EQUAL_OFF}
+      </p>
       <div class="tool" id="breadth-custom-setting" slot="more">
-        <label class="tool-name" for="breadth-custom">Your threshold</label>
-        <input type="range" id="breadth-custom" min={file.custom_range[0]} max={file.custom_range[1]} step={file.custom_range[2]} value={file.custom_range[0]} aria-describedby="breadth-custom-value" />
-        <output id="breadth-custom-value" for="breadth-custom">not set</output>
-        <button type="button" class="link" id="breadth-custom-reset">Remove</button>
+        <label class="tool-name" for="breadth-custom">
+          Your threshold
+        </label>
+        <input
+          type="range"
+          id="breadth-custom"
+          min={file.custom_range[0]}
+          max={file.custom_range[1]}
+          step={file.custom_range[2]}
+          value={file.custom_range[0]}
+          aria-describedby="breadth-custom-value"
+        />
+        <output id="breadth-custom-value" for="breadth-custom">
+          not set
+        </output>
+        <button type="button" class="link" id="breadth-custom-reset">
+          Remove
+        </button>
       </div>
       <Dates id="breadth-dates" slot="dates" />
     </Toolbar>
     <figure class="main-figure">
       <h2 id="breadth-title">{text.viewTitle(m, "above", file.thresholds)}</h2>
-      <div id="breadth-chart"><p class="subtitle"><span id="breadth-subtitle">Percent of core spending, monthly.</span></p><div class="plot"><noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript></div></div>
+      <div id="breadth-chart">
+        <p class="subtitle">
+          <span id="breadth-subtitle">Percent of core spending, monthly.</span>
+        </p>
+        <div class="plot">
+          <noscript>The chart needs JavaScript. The numbers are in the CSV file.</noscript>
+        </div>
+      </div>
     </figure>
   </div>
 
   <div class="below">
     <div class="fine">
-      <p class="howto"><b>Note:</b> <span id="breadth-howto">{text.viewHowto("above")}</span></p>
+      <p class="howto">
+        <b>Note:</b> <span id="breadth-howto">{text.viewHowto("above")}</span>
+      </p>
       <details id="breadth-coverage">
         <summary>Categories covered and missing data</summary>
-        <div class="scroll"><table><caption class="subtitle" id="breadth-coverage-caption"></caption><tbody></tbody></table></div>
+        <div class="scroll">
+          <table>
+            <caption class="subtitle" id="breadth-coverage-caption"></caption>
+            <tbody></tbody>
+          </table>
+        </div>
       </details>
       <details id="breadth-moves">
         <summary></summary>
         <div class="scroll">
           <table>
             <caption class="subtitle" id="breadth-moves-caption"></caption>
-            <thead><tr><th scope="col">Month</th><th scope="col">Threshold</th><th scope="col">Category</th><th scope="col">Change, points</th></tr></thead>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Threshold</th>
+                <th scope="col">Category</th>
+                <th scope="col">Change, points</th>
+              </tr>
+            </thead>
             <tbody></tbody>
           </table>
         </div>
       </details>
       <details id="breadth-count" hidden>
         <summary>Share by number of categories, latest 13 months</summary>
-        <div class="scroll"><table id="breadth-count-table"><caption class="subtitle" id="breadth-count-caption"></caption><thead><tr><th scope="col">Month</th><th scope="col">Share of spending</th><th scope="col">Share of categories</th></tr></thead><tbody></tbody></table></div>
+        <div class="scroll">
+          <table id="breadth-count-table">
+            <caption class="subtitle" id="breadth-count-caption"></caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Share of spending</th>
+                <th scope="col">Share of categories</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </details>
       <details>
         <summary>All categories, latest month</summary>
         {["cpi_core", "pce_core"].map((id) => (
           <div class="scroll">
             <table>
-              <caption class="subtitle">{text.name(file.measures[id])}, latest month. Share of spending covered, and rates, in percent.</caption>
-              <thead><tr><th scope="col">Category</th><th scope="col">Group</th><th scope="col">Share</th><th scope="col">y/y</th><th scope="col">3m ann.</th></tr></thead>
+              <caption class="subtitle">
+                {text.name(file.measures[id])}, latest month. Share of spending covered, and rates, in
+                percent.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Category</th>
+                  <th scope="col">Group</th>
+                  <th scope="col">Share</th>
+                  <th scope="col">y/y</th>
+                  <th scope="col">3m ann.</th>
+                </tr>
+              </thead>
               <tbody>
                 {file.measures[id].components.map((c) => (
-                  <tr><th scope="row">{c.name}</th><td>{c.tag}</td><td>{rate(c.share)}</td><td>{rate(c.year)}</td><td>{rate(c.short)}</td></tr>
+                  <tr>
+                    <th scope="row">{c.name}</th>
+                    <td>{c.tag}</td>
+                    <td>{rate(c.share)}</td>
+                    <td>{rate(c.year)}</td>
+                    <td>{rate(c.short)}</td>
+                  </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ))}
       </details>
-      <p class="source"><b>Source:</b> <span id="breadth-source">U.S. Bureau of Economic Analysis</span>; author’s calculations.</p>
-      <p class="csv"><button type="button" class="link" data-csv-view="breadth-view">Download this view (CSV)</button> · <a href={`${base}data/breadth.csv`} download>All data (CSV)</a></p>
-      <Method><p><span id="breadth-note">{text.viewNote("above")}</span></p></Method>
+      <p class="source">
+        <b>Source:</b> <span id="breadth-source">U.S. Bureau of Economic Analysis</span>; author’s
+        calculations.
+      </p>
+      <p class="csv">
+        <button type="button" class="link" data-csv-view="breadth-view">
+          Download this view (CSV)
+        </button>{" "}
+        ·{" "}
+        <a href={`${base}data/breadth.csv`} download>
+          All data (CSV)
+        </a>
+      </p>
+      <Method>
+        <p>
+          <span id="breadth-note">{text.viewNote("above")}</span>
+        </p>
+      </Method>
     </div>
   </div>
 
-  <script type="application/json" id="breadth-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script
+    type="application/json"
+    id="breadth-data"
+    set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")}
+  />
   <script>
     import "../lib/breadth-charts.js";
   </script>

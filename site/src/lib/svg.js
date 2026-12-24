@@ -26,8 +26,10 @@ export function reports(node, readout, text) {
   node.setAttribute("role", "img");
   node.setAttribute("aria-label", text);
   const rest = readout.dataset.rest;
-  for (const event of ["pointerenter", "focus"]) node.addEventListener(event, () => (readout.textContent = text));
-  for (const event of ["pointerleave", "blur"]) node.addEventListener(event, () => (readout.textContent = rest));
+  for (const event of ["pointerenter", "focus"])
+    node.addEventListener(event, () => (readout.textContent = text));
+  for (const event of ["pointerleave", "blur"])
+    node.addEventListener(event, () => (readout.textContent = rest));
 }
 
 /** Labels in the right margin, pushed apart where they would touch. */

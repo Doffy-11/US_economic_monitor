@@ -8,18 +8,44 @@ import { nameOf } from "../../../lib/topics.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
+
 <Page topic="business">
   <section id="business" class="topic-page">
     <h1>{nameOf("business")}</h1>
-    <p class="intro">Business investment, factory orders and industrial production tend to swing more over the business cycle than consumer spending does. They are shown here with capacity utilization and productivity.</p>
+    <p class="intro">
+      Business investment, factory orders and industrial production tend to swing more over the business cycle
+      than consumer spending does. They are shown here with capacity utilization and productivity.
+    </p>
     <MyRead section="business" release={measures().release} />
     <LaborChart page="business" note={false} />
     <div class="below">
       <div class="fine">
         <p id="labor-note"></p>
-        <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, Manufacturers’ Shipments, Inventories, and Orders, and Quarterly Survey of Plant Capacity Utilization; Board of Governors of the Federal Reserve System, G.17 Industrial Production and Capacity Utilization; U.S. Bureau of Labor Statistics, productivity and producer prices; Federal Reserve Bank of San Francisco, Total Factor Productivity; author’s calculations.</p>
-        <p class="csv"><a href={`${base}data/activity-measures.csv`} download>All data (CSV)</a></p>
-        <Method><p>Business investment is from BEA’s quantity indexes (Table 1.1.3) and data centers from its chained dollars (Table 5.4.6U). Real orders and shipments are the Census Bureau’s current-dollar amounts divided by a BLS producer price index. The index for total manufacturing (PCUOMFG--OMFG--, not seasonally adjusted) is used for total manufacturing, and the index for private capital equipment (WPSFD41312, seasonally adjusted) for nondefense capital goods. The latter is the closest available match and also covers aircraft. BLS publishes no producer price index for durable goods as a whole. The San Francisco Fed publishes total factor productivity growth as 400 times the change in the logarithm and revises it with every release. That series is not covered by this site’s CC BY license. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></Method>
+        <p class="source">
+          <b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, Manufacturers’ Shipments,
+          Inventories, and Orders, and Quarterly Survey of Plant Capacity Utilization; Board of Governors of
+          the Federal Reserve System, G.17 Industrial Production and Capacity Utilization; U.S. Bureau of
+          Labor Statistics, productivity and producer prices; Federal Reserve Bank of San Francisco, Total
+          Factor Productivity; author’s calculations.
+        </p>
+        <p class="csv">
+          <a href={`${base}data/activity-measures.csv`} download>
+            All data (CSV)
+          </a>
+        </p>
+        <Method>
+          <p>
+            Business investment is from BEA’s quantity indexes (Table 1.1.3) and data centers from its chained
+            dollars (Table 5.4.6U). Real orders and shipments are the Census Bureau’s current-dollar amounts
+            divided by a BLS producer price index. The index for total manufacturing (PCUOMFG--OMFG--, not
+            seasonally adjusted) is used for total manufacturing, and the index for private capital equipment
+            (WPSFD41312, seasonally adjusted) for nondefense capital goods. The latter is the closest
+            available match and also covers aircraft. BLS publishes no producer price index for durable goods
+            as a whole. The San Francisco Fed publishes total factor productivity growth as 400 times the
+            change in the logarithm and revises it with every release. That series is not covered by this
+            site’s CC BY license. More in <a href={`${base}methods/#real-activity`}>Methods</a>.
+          </p>
+        </Method>
       </div>
     </div>
   </section>

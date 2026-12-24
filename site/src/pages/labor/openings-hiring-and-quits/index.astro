@@ -8,18 +8,39 @@ import { nameOf } from "../../../lib/topics.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
+
 <Page topic="openings">
   <section id="openings" class="topic-page">
     <h1>{nameOf("openings")}</h1>
-    <p class="intro">Total employment can be stable while many workers change jobs. Openings, hires, quits and layoffs describe that turnover, along with monthly movements between employment, unemployment and nonparticipation.</p>
+    <p class="intro">
+      Total employment can be stable while many workers change jobs. Openings, hires, quits and layoffs
+      describe that turnover, along with monthly movements between employment, unemployment and
+      nonparticipation.
+    </p>
     <MyRead section="openings" release={measures().release} />
     <LaborChart page="openings" note={false} />
     <div class="below">
       <div class="fine">
         <p id="labor-note"></p>
-        <p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics, Job Openings and Labor Turnover Survey and Current Population Survey; author’s calculations.</p>
-        <p class="csv"><a href={`${base}data/labor-measures.csv`} download>All data (CSV)</a></p>
-        <Method><p>Openings, hires, quits and layoffs are shown as published. Each flow rate is a published flow divided by the sum of the three flows that start in the same labor force status. The number of unemployed people is not available for October 2025 because of the federal government shutdown, so openings per unemployed person cannot be calculated for that month. The labor force flows are missing for October and November 2025. More in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></Method>
+        <p class="source">
+          <b>Source:</b> U.S. Bureau of Labor Statistics, Job Openings and Labor Turnover Survey and Current
+          Population Survey; author’s calculations.
+        </p>
+        <p class="csv">
+          <a href={`${base}data/labor-measures.csv`} download>
+            All data (CSV)
+          </a>
+        </p>
+        <Method>
+          <p>
+            Openings, hires, quits and layoffs are shown as published. Each flow rate is a published flow
+            divided by the sum of the three flows that start in the same labor force status. The number of
+            unemployed people is not available for October 2025 because of the federal government shutdown, so
+            openings per unemployed person cannot be calculated for that month. The labor force flows are
+            missing for October and November 2025. More in{" "}
+            <a href={`${base}methods/#labor-market`}>Methods</a>.
+          </p>
+        </Method>
       </div>
     </div>
   </section>

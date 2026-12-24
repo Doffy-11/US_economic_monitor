@@ -12,9 +12,22 @@ export function bankSeries(ids) {
   const [a, b] = [has.indexOf(true), has.lastIndexOf(true) + 1];
   return {
     months: history.months.slice(a, b),
-    rows: Object.fromEntries(ids.map((id) => {
-      const r = found.get(id);
-      return [id, { name: r.name, credit: r.credit, source: r.source, through: r.through ?? null, retrieved: r.retrieved ?? null, stale: r.status === "stale", values: history.rows[id].yy.slice(a, b) }];
-    })),
+    rows: Object.fromEntries(
+      ids.map((id) => {
+        const r = found.get(id);
+        return [
+          id,
+          {
+            name: r.name,
+            credit: r.credit,
+            source: r.source,
+            through: r.through ?? null,
+            retrieved: r.retrieved ?? null,
+            stale: r.status === "stale",
+            values: history.rows[id].yy.slice(a, b),
+          },
+        ];
+      }),
+    ),
   };
 }

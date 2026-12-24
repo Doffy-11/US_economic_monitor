@@ -12,22 +12,62 @@ import { pathOf } from "../lib/topics.js";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 /** The last five years of one series, up to its own latest value; a month without a value stays a gap. */
 function chart({ id, title, unit, page, history, row, key, step = 1, goal = null }) {
-  const all = history.months.map((m, i) => [m, history.rows[row][key][i] ?? null]).filter(([m]) => Number(m.slice(5)) % step === 0);
+  const all = history.months
+    .map((m, i) => [m, history.rows[row][key][i] ?? null])
+    .filter(([m]) => Number(m.slice(5)) % step === 0);
   const last = all.findLast(([, v]) => v !== null);
   const own = span(DEFAULT_RANGE, all.find(([, v]) => v !== null)[0], last[0]);
-  return { id, title, unit, goal, quarterly: step === 3, href: `${base}${pathOf(page)}`, latest: `${rate(last[1])}%`, when: step === 3 ? quarterLabel(last[0]) : month(last[0]),
-    rows: all.filter(([m]) => m >= own.from && m <= own.to) };
+  return {
+    id,
+    title,
+    unit,
+    goal,
+    quarterly: step === 3,
+    href: `${base}${pathOf(page)}`,
+    latest: `${rate(last[1])}%`,
+    when: step === 3 ? quarterLabel(last[0]) : month(last[0]),
+    rows: all.filter(([m]) => m >= own.from && m <= own.to),
+  };
 }
 const charts = [
-  chart({ id: "home-inflation", title: "Core PCE inflation, y/y", unit: "Percent change from a year earlier", page: "overview", history: readJson("pce_alternatives_history.json"), row: "core", key: "yy", goal: readJson("rates.json").goal }),
-  chart({ id: "home-labor", title: "Unemployment rate", unit: "Percent of the labor force", page: "labor", history: labor().history, row: "unemployment_unemployment_rate_u_3", key: "lv" }),
-  chart({ id: "home-activity", title: "Real GDP, q/q ann.", unit: "Percent change, annual rate", page: "activity", history: activity().history, row: "gdp_real_gdp", key: "d3", step: 3 }),
+  chart({
+    id: "home-inflation",
+    title: "Core PCE inflation, y/y",
+    unit: "Percent change from a year earlier",
+    page: "overview",
+    history: readJson("pce_alternatives_history.json"),
+    row: "core",
+    key: "yy",
+    goal: readJson("rates.json").goal,
+  }),
+  chart({
+    id: "home-labor",
+    title: "Unemployment rate",
+    unit: "Percent of the labor force",
+    page: "labor",
+    history: labor().history,
+    row: "unemployment_unemployment_rate_u_3",
+    key: "lv",
+  }),
+  chart({
+    id: "home-activity",
+    title: "Real GDP, q/q ann.",
+    unit: "Percent change, annual rate",
+    page: "activity",
+    history: activity().history,
+    row: "gdp_real_gdp",
+    key: "d3",
+    step: 3,
+  }),
 ];
 ---
+
 <div class="home-charts">
   {charts.map((c) => (
     <figure class="home-chart">
-      <h2><a href={c.href}>{c.title}</a></h2>
+      <h2>
+        <a href={c.href}>{c.title}</a>
+      </h2>
       <p class="home-latest">{c.latest}</p>
       <p class="subtitle">{c.unit}</p>
       <p class="subtitle home-when">{c.when}</p>
@@ -35,7 +75,13 @@ const charts = [
     </figure>
   ))}
 </div>
-<script type="application/json" id="home-charts" set:html={JSON.stringify(charts.map(({ id, title, goal, quarterly, rows }) => ({ id, title, goal, quarterly, rows }))).replaceAll("<", "\\u003c")} />
+<script
+  type="application/json"
+  id="home-charts"
+  set:html={JSON.stringify(
+    charts.map(({ id, title, goal, quarterly, rows }) => ({ id, title, goal, quarterly, rows })),
+  ).replaceAll("<", "\\u003c")}
+/>
 <script>
   import "../lib/home-charts.js";
 </script>

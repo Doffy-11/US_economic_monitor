@@ -7,15 +7,50 @@ import { nameOf, pathOf } from "../lib/topics.js";
 const { file, held, release } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
-<CompareTable monitor="inflation" topic="alternatives" file={file} history={readJson("pce_alternatives_history.json")} release={release}
+
+<CompareTable
+  monitor="inflation"
+  topic="alternatives"
+  file={file}
+  history={readJson("pce_alternatives_history.json")}
+  release={release}
   extra={{ held, release: release.released.pce }}
-  intro="Economists rarely rely on a single index. This table sets headline and core inflation beside trimmed means, medians, producer prices and measures of expectations.">
-  <Fragment slot="nofile">The Survey of Professional Forecasters is not included in the CSV files and is available from the <a href={file.pages.philly_spf}>Philadelphia Fed</a>.</Fragment>
-  <p class="table-note" slot="own"><a href={`${base}${pathOf("own")}`}>{nameOf("own")}</a> excludes any category from the PCE index.</p>
-  <Fragment slot="reference">Note: The horizontal line marks {file.goal}%, the Federal Reserve’s goal for headline PCE inflation over the longer run.</Fragment>
-  <Fragment slot="how-rates">Percent changes unless a unit is given. Quarterly price indexes show q/q ann. in the 3m ann. column and two quarters annualized in the 6m ann. column.</Fragment>
-  <Fragment slot="how-months">Colors apply to rates of inflation only, not to shares, indexes, contributions or expectations.</Fragment>
-  <Fragment slot="source">U.S. Bureau of Economic Analysis (PCE Tables 2.4.4U, 2.4.5U and 2.8.4; GDP Tables 1.1.4 and 1.6.4) and U.S. Bureau of Labor Statistics (CPI, PPI, import prices); author’s calculations. Other publishers are credited with each measure.</Fragment>
+  intro="Economists rarely rely on a single index. This table sets headline and core inflation beside trimmed means, medians, producer prices and measures of expectations."
+>
+  <Fragment slot="nofile">
+    The Survey of Professional Forecasters is not included in the CSV files and is available from the{" "}
+    <a href={file.pages.philly_spf}>Philadelphia Fed</a>.
+  </Fragment>
+  <p class="table-note" slot="own">
+    <a href={`${base}${pathOf("own")}`}>{nameOf("own")}</a> excludes any category from the PCE index.
+  </p>
+  <Fragment slot="reference">
+    Note: The horizontal line marks {file.goal}%, the Federal Reserve’s goal for headline PCE inflation over
+    the longer run.
+  </Fragment>
+  <Fragment slot="how-rates">
+    Percent changes unless a unit is given. Quarterly price indexes show q/q ann. in the 3m ann. column and
+    two quarters annualized in the 6m ann. column.
+  </Fragment>
+  <Fragment slot="how-months">
+    Colors apply to rates of inflation only, not to shares, indexes, contributions or expectations.
+  </Fragment>
+  <Fragment slot="source">
+    U.S. Bureau of Economic Analysis (PCE Tables 2.4.4U, 2.4.5U and 2.8.4; GDP Tables 1.1.4 and 1.6.4) and
+    U.S. Bureau of Labor Statistics (CPI, PPI, import prices); author’s calculations. Other publishers are
+    credited with each measure.
+  </Fragment>
   <Fragment slot="csv">, excluding the Survey of Professional Forecasters</Fragment>
-  <Fragment slot="method"><p>Rates are calculated from published BEA and BLS indexes, and m/m and y/y changes are not annualized. The measures that exclude categories, the medians, the trimmed means and the inflation breadth shares are the author’s calculations, as are the breakevens, which use Treasury yields. The surveys, forecasts, model estimates and other series of the Federal Reserve Banks, the Federal Reserve Board and the University of Michigan are shown as published. Third-party data are credited with each measure and in the CSV file, and are not covered by this site’s CC BY license. The construction of each measure, including the breakeven formula and the reason there is no 1-year breakeven, is described in <a href={`${base}methods/#compare-inflation-measures`}>Methods</a>.</p></Fragment>
+  <Fragment slot="method">
+    <p>
+      Rates are calculated from published BEA and BLS indexes, and m/m and y/y changes are not annualized. The
+      measures that exclude categories, the medians, the trimmed means and the inflation breadth shares are
+      the author’s calculations, as are the breakevens, which use Treasury yields. The surveys, forecasts,
+      model estimates and other series of the Federal Reserve Banks, the Federal Reserve Board and the
+      University of Michigan are shown as published. Third-party data are credited with each measure and in
+      the CSV file, and are not covered by this site’s CC BY license. The construction of each measure,
+      including the breakeven formula and the reason there is no 1-year breakeven, is described in{" "}
+      <a href={`${base}methods/#compare-inflation-measures`}>Methods</a>.
+    </p>
+  </Fragment>
 </CompareTable>

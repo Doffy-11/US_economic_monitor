@@ -9,12 +9,17 @@ import { nameOf } from "../lib/topics.js";
 const { index } = Astro.props;
 const release = readJson("release.json");
 ---
+
 <section id="two-views" class="topic-page" data-page={index} data-file={`${index}-breakdown.json`}>
   <h1>{nameOf(index)}</h1>
   <slot />
   <MyRead section={index} release={release} />
-  <div data-panel="contributions"><Parts index={index} /></div>
-  <div data-panel="categories" hidden><Breakdown index={index} /></div>
+  <div data-panel="contributions">
+    <Parts index={index} />
+  </div>
+  <div data-panel="categories" hidden>
+    <Breakdown index={index} />
+  </div>
   <script>
     import "../lib/two-views.js";
   </script>

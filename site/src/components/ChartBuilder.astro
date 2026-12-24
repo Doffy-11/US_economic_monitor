@@ -14,26 +14,62 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const list = catalog();
 const payload = { ...settings(), unpublished: release.unpublished, most: view.MOST, catalog: list };
 const count = list.length;
-const spell = (n) => ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] ?? String(n);
-const topics = [...Map.groupBy(new Map(list.map((e) => [view.topicOf(e), e])).entries(), ([, e]) => e.monitor)].map(([monitor, all]) => [monitor, all.map(([topic, e]) => [topic, e.group])]);
+const spell = (n) =>
+  ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] ?? String(n);
+const topics = [
+  ...Map.groupBy(new Map(list.map((e) => [view.topicOf(e), e])).entries(), ([, e]) => e.monitor),
+].map(([monitor, all]) => [monitor, all.map(([topic, e]) => [topic, e.group])]);
 ---
+
 <section id="builder" class="topic-page">
   <h1>{nameOf("builder")}</h1>
-  <p class="intro">Chart any of the {whole(count)} series on this site, up to {spell(view.MOST)} at a time. Search for a series, browse by topic, or start from a ready-made chart.</p>
+  <p class="intro">
+    Chart any of the {whole(count)} series on this site, up to {spell(view.MOST)} at a time. Search for a
+    series, browse by topic, or start from a ready-made chart.
+  </p>
   <MyRead section="builder" release={release} />
 
   <div class="chart-panel builder">
     <div class="finder">
-      <label class="tool"><span class="tool-name">Ready-made charts</span><select id="builder-ready">
-        <option value="">Choose a chart</option>
-        {view.readyGroups().map(([group, charts]) => <optgroup label={group}>{charts.map(([id, name]) => <option value={id}>{name}</option>)}</optgroup>)}
-      </select></label>
-      <label class="tool"><span class="tool-name">Browse</span><select id="builder-topic">
-        <option value="">All topics</option>
-        {topics.map(([monitor, list]) => <optgroup label={monitor}>{list.map(([topic, group]) => <option value={topic}>{group}</option>)}</optgroup>)}
-      </select></label>
+      <label class="tool">
+        <span class="tool-name">Ready-made charts</span>
+        <select id="builder-ready">
+          <option value="">Choose a chart</option>
+          {view.readyGroups().map(([group, charts]) => (
+            <optgroup label={group}>
+              {charts.map(([id, name]) => (
+                <option value={id}>{name}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <label class="tool">
+        <span class="tool-name">Browse</span>
+        <select id="builder-topic">
+          <option value="">All topics</option>
+          {topics.map(([monitor, list]) => (
+            <optgroup label={monitor}>
+              {list.map(([topic, group]) => (
+                <option value={topic}>{group}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
       <div class="finder-box">
-        <input type="text" id="builder-search" role="combobox" aria-label="Add a series to compare" aria-expanded="false" aria-controls="builder-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Add a series to compare" />
+        <input
+          type="text"
+          id="builder-search"
+          role="combobox"
+          aria-label="Add a series to compare"
+          aria-expanded="false"
+          aria-controls="builder-list"
+          aria-autocomplete="list"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Add a series to compare"
+        />
         <div id="builder-list" class="finder-list" role="listbox" aria-label="Series" hidden></div>
       </div>
       <p class="finder-count" id="builder-count" aria-live="polite"></p>
@@ -41,32 +77,100 @@ const topics = [...Map.groupBy(new Map(list.map((e) => [view.topicOf(e), e])).en
     <p class="finder-note" id="builder-message" role="status"></p>
     <ul class="series-tags" id="builder-tags" aria-label="Series in the chart"></ul>
 
-    <Toolbar id="builder-settings" selected={{ rate: "yy", freq: "m", base: "" }} controls={[
-      { key: "rate", label: "Rate for all", options: [["", "Each its own"], ["yy", "y/y"], ["6m", "6m ann."], ["3m", "3m ann."], ["mm", "m/m"], ["qq", "q/q ann."], ["idx", "Index"]], kind: "select" },
-      { key: "freq", label: "Frequency", options: [["m", "Monthly"], ["q", "Quarterly"]] },
-      { key: "base", label: "Index = 100 in", options: [["", "First month shown"]], kind: "select" },
-    ]}><Dates id="builder-dates" slot="dates" /><p class="tool-note" id="builder-off" hidden></p></Toolbar>
+    <Toolbar
+      id="builder-settings"
+      selected={{ rate: "yy", freq: "m", base: "" }}
+      controls={[
+        {
+          key: "rate",
+          label: "Rate for all",
+          options: [
+            ["", "Each its own"],
+            ["yy", "y/y"],
+            ["6m", "6m ann."],
+            ["3m", "3m ann."],
+            ["mm", "m/m"],
+            ["qq", "q/q ann."],
+            ["idx", "Index"],
+          ],
+          kind: "select",
+        },
+        {
+          key: "freq",
+          label: "Frequency",
+          options: [
+            ["m", "Monthly"],
+            ["q", "Quarterly"],
+          ],
+        },
+        { key: "base", label: "Index = 100 in", options: [["", "First month shown"]], kind: "select" },
+      ]}
+    >
+      <Dates id="builder-dates" slot="dates" />
+      <p class="tool-note" id="builder-off" hidden></p>
+    </Toolbar>
 
-    <div id="builder-charts" class="builder-charts"><noscript>The chart needs JavaScript. The numbers are in the CSV files below.</noscript></div>
+    <div id="builder-charts" class="builder-charts">
+      <noscript>The chart needs JavaScript. The numbers are in the CSV files below.</noscript>
+    </div>
 
     <p class="actions builder-actions">
-      <button type="button" class="link" id="builder-copy">Copy link</button>
-      <button type="button" class="link" data-csv-view="builder-view">Download this view (CSV)</button>
-      <button type="button" class="link" id="builder-png">Download image (PNG)</button>
+      <button type="button" class="link" id="builder-copy">
+        Copy link
+      </button>
+      <button type="button" class="link" data-csv-view="builder-view">
+        Download this view (CSV)
+      </button>
+      <button type="button" class="link" id="builder-png">
+        Download image (PNG)
+      </button>
     </p>
     <p class="figure-note" id="builder-nofile" hidden></p>
   </div>
 
   <div class="below">
     <div class="fine">
-      <p class="howto"><b>Note:</b> Series in different units are shown in separate charts over the same dates. On charts of inflation, the horizontal line marks {payload.goal}%.</p>
-      <div class="source"><b>Sources:</b><ul class="source-list" id="builder-sources"></ul></div>
-      <p class="csv">Headline and core CPI and PCE, monthly: <a href={`${base}data/rates.csv`} download>All data (CSV)</a> · quarterly: <a href={`${base}data/rates-quarterly.csv`} download>All data (CSV)</a></p>
-      <Method><p>The m/m and y/y rates are simple percent changes, while 3m ann., 6m ann. and q/q ann. are compounded to an annual rate. CPI and producer price inflation is calculated from the seasonally adjusted index where BLS publishes one, and from the unadjusted index for y/y. An index is the published price index divided by its value in the base month, times 100. Quarterly rates use the average index of the quarter’s three months, when all three are available. Annual rates of change share a chart, whether they refer to prices, pay, jobs, spending or output, and monthly changes have a chart of their own. Levels, such as the unemployment rate or the number of homes, are shown separately, as are household surveys and breakevens. Monthly and quarterly series can share a chart, each at its own dates. Series from other publishers are shown only as published and are never averaged, annualized or converted to an index. Quarterly and annual surveys keep their own dates, marked with dots. More in <a href={`${base}methods/#build-a-chart`}>Methods</a>.</p></Method>
+      <p class="howto">
+        <b>Note:</b> Series in different units are shown in separate charts over the same dates. On charts of
+        inflation, the horizontal line marks {payload.goal}%.
+      </p>
+      <div class="source">
+        <b>Sources:</b>
+        <ul class="source-list" id="builder-sources"></ul>
+      </div>
+      <p class="csv">
+        Headline and core CPI and PCE, monthly:{" "}
+        <a href={`${base}data/rates.csv`} download>
+          All data (CSV)
+        </a>{" "}
+        · quarterly:{" "}
+        <a href={`${base}data/rates-quarterly.csv`} download>
+          All data (CSV)
+        </a>
+      </p>
+      <Method>
+        <p>
+          The m/m and y/y rates are simple percent changes, while 3m ann., 6m ann. and q/q ann. are compounded
+          to an annual rate. CPI and producer price inflation is calculated from the seasonally adjusted index
+          where BLS publishes one, and from the unadjusted index for y/y. An index is the published price
+          index divided by its value in the base month, times 100. Quarterly rates use the average index of
+          the quarter’s three months, when all three are available. Annual rates of change share a chart,
+          whether they refer to prices, pay, jobs, spending or output, and monthly changes have a chart of
+          their own. Levels, such as the unemployment rate or the number of homes, are shown separately, as
+          are household surveys and breakevens. Monthly and quarterly series can share a chart, each at its
+          own dates. Series from other publishers are shown only as published and are never averaged,
+          annualized or converted to an index. Quarterly and annual surveys keep their own dates, marked with
+          dots. More in <a href={`${base}methods/#build-a-chart`}>Methods</a>.
+        </p>
+      </Method>
     </div>
   </div>
 
-  <script type="application/json" id="builder-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+  <script
+    type="application/json"
+    id="builder-data"
+    set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")}
+  />
   <script>
     import "../lib/builder.js";
   </script>

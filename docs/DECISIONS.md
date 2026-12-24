@@ -503,6 +503,13 @@ Replaced a rule that kept all Fed series off the page.
 
 ## Working
 
+**The code is checked on every pull request and every push to main** · 24 Dec 2026
+ruff for Python and Prettier for the site, lines of at most 110 characters (sentences shown on the site stay on one line), all tests and the site build. The automatic
+data commits do not wait for it: the update runs the same tests itself. Why: asked for by the owner. Replaced checks run by hand only.
+
+**Three packages used to build the site are set to newer versions than svgo asks for** · 24 Dec 2026
+css-select, css-what and domutils, under `overrides` in `site/package.json`. Why: the versions svgo 4.1.0 asks for have known problems. Remove the lines once svgo asks for the new ones.
+
 **Anyone can recompute the numbers without an API key** · 24 Dec 2026
 `make raw` downloads the US government files from our releases and checks their SHA-256; `make recompute` exports from them and names
 what differs from the last commit. The manifest names the release of each file. Why: asked for by the owner. New.

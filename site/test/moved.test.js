@@ -11,8 +11,14 @@ const file = readJson("contributions.json");
 
 test("facts line", () => {
   const m = {
-    family: "cpi", measure: "core", as_of: "2026-11", total: { now: 0.245, usual: 0.2404 },
-    groups: [{ tag: "core goods", now: -0.027 }, { tag: "shelter", now: 0.182 }],
+    family: "cpi",
+    measure: "core",
+    as_of: "2026-11",
+    total: { now: 0.245, usual: 0.2404 },
+    groups: [
+      { tag: "core goods", now: -0.027 },
+      { tag: "shelter", now: 0.182 },
+    ],
   };
   assert.match(
     moved.facts({ cpi_core: m, pce_core: { ...m, family: "pce", as_of: "2026-10" } }),
@@ -21,8 +27,17 @@ test("facts line", () => {
 });
 
 test("the note names items averaged over few months", () => {
-  const m = { total: { months: 11 }, components: [{ name: "Car insurance", months: 10 }, { name: "Rent", months: 11 }] };
-  assert.equal(moved.averageNote(m), "Averages cover the 11 of the previous 12 months for which data are available. ");
+  const m = {
+    total: { months: 11 },
+    components: [
+      { name: "Car insurance", months: 10 },
+      { name: "Rent", months: 11 },
+    ],
+  };
+  assert.equal(
+    moved.averageNote(m),
+    "Averages cover the 11 of the previous 12 months for which data are available. ",
+  );
   assert.equal(moved.averageNote({ total: { months: 12 }, components: [{ name: "Rent", months: 12 }] }), "");
   assert.deepEqual(moved.fewRows(m, 11), [["Car insurance", "10"]]);
 });
@@ -37,7 +52,9 @@ test("rows shown add up to the total, in both views", () => {
       }
     }
     assert.equal(moved.componentRows(m, false).length, 13);
-    assert.ok(m.components.every((c) => ["shelter", "core goods", "core services", "energy", "food"].includes(c.tag)));
+    assert.ok(
+      m.components.every((c) => ["shelter", "core goods", "core services", "energy", "food"].includes(c.tag)),
+    );
   }
 });
 
@@ -49,11 +66,24 @@ test("generated text holds no verdicts", () => {
   const rates = pulse.readings(readJson("rates.json"));
   const data = readJson("breadth.json");
   const text = [
-    pulse.facts(rates), moved.facts(file.measures),
-    ...Object.values(file.measures).flatMap((m) => [moved.groupTitle(m), moved.componentTitle(m), moved.subtitle(m), moved.averageNote(m)]),
-    breadth.facts(data), ...Object.values(breadth.titles(data.thresholds)), breadth.largest(data.measures.pce_core, data.measures.pce_core.components[0]), ...Object.values(data.measures).map((m) => breadth.counts(m, "above") + breadth.gaps(m, data.thresholds, "2021-01", "faster")),
+    pulse.facts(rates),
+    moved.facts(file.measures),
+    ...Object.values(file.measures).flatMap((m) => [
+      moved.componentTitle(m),
+      moved.subtitle(m),
+      moved.averageNote(m),
+    ]),
+    breadth.facts(data),
+    ...Object.values(breadth.titles(data.thresholds)),
+    breadth.largest(data.measures.pce_core, data.measures.pce_core.components[0]),
+    ...Object.values(data.measures).map(
+      (m) => breadth.counts(m, "above") + breadth.gaps(m, data.thresholds, "2021-01", "faster"),
+    ),
   ].join(" ");
-  assert.doesNotMatch(text, /building|fading|mixed|steady|close to|soft|firm|faster|slower|strong|weak|usual|stood out|excess|shortfall|momentum|pickup|only/i);
+  assert.doesNotMatch(
+    text,
+    /building|fading|mixed|steady|close to|soft|firm|faster|slower|strong|weak|usual|stood out|excess|shortfall|momentum|pickup|only/i,
+  );
 });
 
 test("what moved: an earlier month from the history file has the pipeline's numbers", () => {
@@ -62,8 +92,12 @@ test("what moved: an earlier month from the history file has the pipeline's numb
   for (const [key, m] of Object.entries(file.measures)) {
     const same = moved.fromHistory(history, key, m.as_of, m);
     const r5 = (v) => (v === null || v === undefined ? null : Number(v.toFixed(5)));
-    for (const f of ["now", "usual", "gap", "low", "high"]) assert.equal(r5(same.total[f]), r5(m.total[f]), `${key} total ${f}`);
-    assert.deepEqual(same.components.map((c) => [c.full_name, r5(c.now), c.marked]), m.components.map((c) => [c.full_name, r5(c.now), c.marked]));
+    for (const f of ["now", "usual", "gap", "low", "high"])
+      assert.equal(r5(same.total[f]), r5(m.total[f]), `${key} total ${f}`);
+    assert.deepEqual(
+      same.components.map((c) => [c.full_name, r5(c.now), c.marked]),
+      m.components.map((c) => [c.full_name, r5(c.now), c.marked]),
+    );
     const months = Object.keys(history.measures[key].months);
     assert.ok(months.length >= 20, key);
     const earlier = moved.fromHistory(history, key, months.sort()[0], m);
@@ -81,9 +115,15 @@ test("what moved: sort, group filter, reading and item history", () => {
   assert.ok(shelter.length > 0 && shelter.every((r) => r.tag === "shelter"));
   assert.ok(shelter.every((r, i) => i === 0 || shelter[i - 1].now >= r.now));
   const byName = moved.chartRows(m, { sort: "name", all: true }).filter((r) => !r.rest);
-  assert.deepEqual(byName.map((r) => r.name), [...byName.map((r) => r.name)].sort((a, b) => a.localeCompare(b)));
+  assert.deepEqual(
+    byName.map((r) => r.name),
+    [...byName.map((r) => r.name)].sort((a, b) => a.localeCompare(b)),
+  );
   // the 12-month average m/m, once in the "Latest reading" box, is in the chart subtitle
-  assert.equal(moved.subtitle(m), `Percentage points, ${month(m.as_of)}. Core CPI m/m ${points(m.total.now)}%; average of the previous 12 months ${points(m.total.usual)}%.`);
+  assert.equal(
+    moved.subtitle(m),
+    `Percentage points, ${month(m.as_of)}. Core CPI m/m ${points(m.total.now)}%; average of the previous 12 months ${points(m.total.usual)}%.`,
+  );
   const h = moved.itemHistory(history, "cpi_core", m.components[0].full_name);
   assert.equal(h.at(-1).now, m.components[0].now);
   assert.ok(h.every((r, i) => i === 0 || h[i - 1].month < r.month));
@@ -96,7 +136,10 @@ test("overview: the five largest contributions to headline PCE, and five years o
   const all = readJson("contributions.json").measures.pce_headline.components;
   const sizes = m.items.map((c) => Math.abs(c.now));
   assert.equal(m.items.length, 5);
-  assert.deepEqual(sizes, [...sizes].sort((a, b) => b - a));
+  assert.deepEqual(
+    sizes,
+    [...sizes].sort((a, b) => b - a),
+  );
   assert.equal(sizes[4], [...all.map((c) => Math.abs(c.now))].sort((a, b) => b - a)[4]);
   const rows = overview.pceYears(readJson("rates.json"));
   assert.equal(rows.length, 60);

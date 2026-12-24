@@ -8,18 +8,40 @@ import { nameOf } from "../../../lib/topics.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
+
 <Page topic="housing">
   <section id="housing" class="topic-page">
     <h1>{nameOf("housing")}</h1>
-    <p class="intro">Housing is one of the sectors most sensitive to interest rates. The series follow construction from permits to completions, along with new home sales, residential investment and house prices.</p>
+    <p class="intro">
+      Housing is one of the sectors most sensitive to interest rates. The series follow construction from
+      permits to completions, along with new home sales, residential investment and house prices.
+    </p>
     <MyRead section="housing" release={measures().release} />
     <LaborChart page="housing" note={false} />
     <div class="below">
       <div class="fine">
         <p id="labor-note"></p>
-        <p class="source"><b>Source:</b> U.S. Census Bureau and U.S. Department of Housing and Urban Development, New Residential Construction and New Residential Sales; U.S. Bureau of Economic Analysis; FHFA HPI® (Purchase-Only, seasonally adjusted, nominal). This product uses FHFA data but is neither endorsed nor certified by FHFA.</p>
-        <p class="csv"><a href={`${base}data/activity-measures.csv`} download>All data (CSV)</a></p>
-        <Method><p>Numbers of homes are shown as published by the Census Bureau. Permits, starts, completions and sales are at annual rates, that is, the seasonally adjusted monthly number multiplied by 12. Homes under construction are the number at the end of the month. Growth in residential investment is calculated from BEA’s quantity index (Table 1.1.3), and changes in house prices from the purchase-only index of the Federal Housing Finance Agency. The most recent estimates are revised in later releases. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></Method>
+        <p class="source">
+          <b>Source:</b> U.S. Census Bureau and U.S. Department of Housing and Urban Development, New
+          Residential Construction and New Residential Sales; U.S. Bureau of Economic Analysis; FHFA HPI®
+          (Purchase-Only, seasonally adjusted, nominal). This product uses FHFA data but is neither endorsed
+          nor certified by FHFA.
+        </p>
+        <p class="csv">
+          <a href={`${base}data/activity-measures.csv`} download>
+            All data (CSV)
+          </a>
+        </p>
+        <Method>
+          <p>
+            Numbers of homes are shown as published by the Census Bureau. Permits, starts, completions and
+            sales are at annual rates, that is, the seasonally adjusted monthly number multiplied by 12. Homes
+            under construction are the number at the end of the month. Growth in residential investment is
+            calculated from BEA’s quantity index (Table 1.1.3), and changes in house prices from the
+            purchase-only index of the Federal Housing Finance Agency. The most recent estimates are revised
+            in later releases. More in <a href={`${base}methods/#real-activity`}>Methods</a>.
+          </p>
+        </Method>
       </div>
     </div>
   </section>

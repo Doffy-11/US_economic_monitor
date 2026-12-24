@@ -5,7 +5,10 @@ export const LABELS = {
   ann3: { short: "3m ann.", long: "3-month change, annualized" },
   ann6: { short: "6m ann.", long: "6-month change, annualized" },
   yy: { short: "y/y", long: "12-month change" },
-  qq: { short: "q/q ann.", long: "change in the quarterly average index from the previous quarter, annualized" },
+  qq: {
+    short: "q/q ann.",
+    long: "change in the quarterly average index from the previous quarter, annualized",
+  },
 };
 
 /** Pulse horizons, in months, to label keys. */
@@ -18,7 +21,16 @@ export const spelled = (key) => `${LABELS[key].long} (${LABELS[key].short})`;
 /** One short line of help for a setting's chosen option, shown under the settings bar. The same
  * words everywhere; keyed by setting name, then option value. */
 export const SETTING_HELP = {
-  weight: { spending: "Categories are weighted by their share of spending.", equal: "Every category has the same weight." },
-  show: { share: "Share of spending at or above each threshold.", contribution: "Contribution of those categories to inflation." },
-  bar: { contribution: "The category’s weight times its price change.", change: "The contribution less that of the previous month." },
+  weight: {
+    spending: "Categories are weighted by their share of spending.",
+    equal: "Every category has the same weight.",
+  },
+  show: {
+    share: "Share of spending at or above each threshold.",
+    contribution: "Contribution of those categories to inflation.",
+  },
+  bar: {
+    contribution: "The category’s weight times its price change.",
+    change: "The contribution less that of the previous month.",
+  },
 };

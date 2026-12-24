@@ -11,18 +11,39 @@ import { nameOf } from "../../../lib/topics.js";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const file = productionBreadth();
 ---
+
 <Page topic="production">
   <section id="production" class="topic-page">
     <h1>{nameOf("production")}</h1>
-    <p class="intro">The diffusion index of the Federal Reserve Board shows how widely gains in industrial production are shared. Above 50, more series are rising than falling. It covers manufacturing, mining and utilities.</p>
+    <p class="intro">
+      The diffusion index of the Federal Reserve Board shows how widely gains in industrial production are
+      shared. Above 50, more series are rising than falling. It covers manufacturing, mining and utilities.
+    </p>
     <MyRead section="production" release={measures().release} />
     <LaborChart page="production" note={false} />
     <div class="below">
       <div class="fine">
         <p id="labor-note"></p>
-        <p class="source"><b>Source:</b> Board of Governors of the Federal Reserve System, <a href={file.page}>G.17 Industrial Production and Capacity Utilization, Table 6</a>, as published. Retrieved {day(file.retrieved)}{file.status === "stale" ? "; the latest update could not be read" : ""}.</p>
-        <p class="csv"><a href={`${base}data/production-breadth.csv`} download>All data (CSV)</a></p>
-        <Method><p>The diffusion index is the percent of industrial production series that rose over the period, plus half of the percent that were unchanged. Each series counts equally, whatever its size. The indexes are shown as published by the Board, one month after industrial production itself. The latest month is {month(file.as_of)}. More in <a href={`${base}methods/#breadth-of-production`}>Methods</a>.</p></Method>
+        <p class="source">
+          <b>Source:</b> Board of Governors of the Federal Reserve System,{" "}
+          <a href={file.page}>G.17 Industrial Production and Capacity Utilization, Table 6</a>, as published.
+          Retrieved {day(file.retrieved)}
+          {file.status === "stale" ? "; the latest update could not be read" : ""}.
+        </p>
+        <p class="csv">
+          <a href={`${base}data/production-breadth.csv`} download>
+            All data (CSV)
+          </a>
+        </p>
+        <Method>
+          <p>
+            The diffusion index is the percent of industrial production series that rose over the period, plus
+            half of the percent that were unchanged. Each series counts equally, whatever its size. The
+            indexes are shown as published by the Board, one month after industrial production itself. The
+            latest month is {month(file.as_of)}. More in{" "}
+            <a href={`${base}methods/#breadth-of-production`}>Methods</a>.
+          </p>
+        </Method>
       </div>
     </div>
   </section>

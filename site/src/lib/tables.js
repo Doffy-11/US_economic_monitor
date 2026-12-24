@@ -5,33 +5,96 @@ import { settingsOf } from "./moved-settings.js";
 import { rows as breadthRows } from "./breadth.js";
 import { within } from "./ranges.js";
 
-const slug = (...parts) => parts.filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slug = (...parts) =>
+  parts
+    .filter(Boolean)
+    .join("-")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
-const movedColumns = ["item", "group", "contribution to m/m, pp", "average of prior 12 months, pp", "difference, pp", "lowest of prior 12 months, pp", "highest of prior 12 months, pp", "months averaged", "marked"];
-const jobsColumns = ["industry", "group", "change in jobs, thousands", "average of prior 12 months, thousands", "difference, thousands", "lowest of prior 12 months, thousands", "highest of prior 12 months, thousands", "months averaged", "marked"];
-export const movedRow = (r, extras = []) => [r.full_name ?? r.name, r.tag ?? "", r.now, r.usual, r.gap, r.low ?? null, r.high ?? null, r.months ?? null, r.marked ? 1 : 0, ...extras.map(([k]) => r[k] ?? null)];
+const movedColumns = [
+  "item",
+  "group",
+  "contribution to m/m, pp",
+  "average of prior 12 months, pp",
+  "difference, pp",
+  "lowest of prior 12 months, pp",
+  "highest of prior 12 months, pp",
+  "months averaged",
+  "marked",
+];
+const jobsColumns = [
+  "industry",
+  "group",
+  "change in jobs, thousands",
+  "average of prior 12 months, thousands",
+  "difference, thousands",
+  "lowest of prior 12 months, thousands",
+  "highest of prior 12 months, thousands",
+  "months averaged",
+  "marked",
+];
+export const movedRow = (r, extras = []) => [
+  r.full_name ?? r.name,
+  r.tag ?? "",
+  r.now,
+  r.usual,
+  r.gap,
+  r.low ?? null,
+  r.high ?? null,
+  r.months ?? null,
+  r.marked ? 1 : 0,
+  ...extras.map(([k]) => r[k] ?? null),
+];
 
 export function movedGroups(m) {
-  return { name: slug("moved-groups", label(m), m.as_of), columns: movedColumns, rows: [totalRow(m), ...m.groups].map((r) => movedRow(r)) };
+  return {
+    name: slug("moved-groups", label(m), m.as_of),
+    columns: movedColumns,
+    rows: [totalRow(m), ...m.groups].map((r) => movedRow(r)),
+  };
 }
 
 export function movedComponents(m, all) {
   const { single, extras = [] } = settingsOf(m);
-  return { name: slug(single ? `${single}-moved` : "moved-components", !single && label(m), m.as_of, all && "all"), columns: [...(single === "jobs" ? jobsColumns : movedColumns), ...extras.map(([, name]) => name)], rows: componentRows(m, all).map((r) => movedRow(r, extras)) };
+  return {
+    name: slug(single ? `${single}-moved` : "moved-components", !single && label(m), m.as_of, all && "all"),
+    columns: [...(single === "jobs" ? jobsColumns : movedColumns), ...extras.map(([, name]) => name)],
+    rows: componentRows(m, all).map((r) => movedRow(r, extras)),
+  };
 }
 
 /** Exactly what the threshold view shows: spending or counted shares, or contributions. */
-export function breadthAbove(m, thresholds, span, extra = null, s = { weight: "spending", show: "share" }, more = null) {
+export function breadthAbove(
+  m,
+  thresholds,
+  span,
+  extra = null,
+  s = { weight: "spending", show: "share" },
+  more = null,
+) {
   const rows = breadthRows(m, thresholds, more).filter((r) => within(span)(r.month));
   // contributions are weighted by spending only
   const contribution = s.show === "contribution";
   const equal = !contribution && s.weight === "equal";
-  const head = (t) => (contribution ? `contribution of categories with y/y at or above ${t}%, pp` : `share of ${equal ? "categories" : "spending"} y/y at or above ${t}%`);
+  const head = (t) =>
+    contribution
+      ? `contribution of categories with y/y at or above ${t}%, pp`
+      : `share of ${equal ? "categories" : "spending"} y/y at or above ${t}%`;
   const columns = ["month", ...thresholds.map(head)];
   if (extra) columns.push(head(extra.threshold));
-  const pickRow = (r) => (contribution ? r.contrib : equal ? r.counts : r.shares) ?? thresholds.map(() => null);
+  const pickRow = (r) =>
+    (contribution ? r.contrib : equal ? r.counts : r.shares) ?? thresholds.map(() => null);
   return {
-    name: slug(contribution ? "breadth-contribution" : "breadth-above", m.family, m.scope, equal && "counted", span.id, extra && `custom-${extra.threshold}`),
+    name: slug(
+      contribution ? "breadth-contribution" : "breadth-above",
+      m.family,
+      m.scope,
+      equal && "counted",
+      span.id,
+      extra && `custom-${extra.threshold}`,
+    ),
     columns,
     rows: rows.map((r) => [r.month, ...pickRow(r), ...(extra ? [extra.values[r.month] ?? null] : [])]),
   };
@@ -41,15 +104,9 @@ export function breadthFaster(m, thresholds, span) {
   return {
     name: slug("breadth-3m-above-12m", m.family, m.scope, span.id),
     columns: ["month", "share of spending 3m ann. above y/y", "share of categories 3m ann. above y/y"],
-    rows: breadthRows(m, thresholds).filter((r) => within(span)(r.month)).map((r) => [r.month, r.above, r.count]),
-  };
-}
-
-export function pathLeaving(measures) {
-  return {
-    name: "path-changes-leaving-window",
-    columns: ["index", "month it leaves", "month of change", "m/m"],
-    rows: Object.entries(measures).flatMap(([id, m]) => m.leaving.map(([key, source, value]) => [id, key, source, value])),
+    rows: breadthRows(m, thresholds)
+      .filter((r) => within(span)(r.month))
+      .map((r) => [r.month, r.above, r.count]),
   };
 }
 
@@ -57,11 +114,18 @@ export function pathLeaving(measures) {
 export function pathScenarios(measures, extra = {}) {
   const tag = extra.pace !== undefined ? `pace-${extra.pace.toFixed(2)}` : "";
   return {
-    name: slug("path-scenarios", Object.keys(measures).length === 1 && Object.keys(measures)[0], tag, extra.target !== undefined && `target-${extra.target}`),
+    name: slug(
+      "path-scenarios",
+      Object.keys(measures).length === 1 && Object.keys(measures)[0],
+      tag,
+      extra.target !== undefined && `target-${extra.target}`,
+    ),
     columns: ["index", "month", "kind", "y/y"],
     rows: Object.entries(measures).flatMap(([id, m]) => [
       ...m.history.map(([month, v]) => [id, month, "published", v]),
-      ...Object.entries(extra.lines?.[id] ?? m.scenarios).flatMap(([kind, rows]) => rows.map(([month, v]) => [id, month, `scenario_${kind}`, v])),
+      ...Object.entries(extra.lines?.[id] ?? m.scenarios).flatMap(([kind, rows]) =>
+        rows.map(([month, v]) => [id, month, `scenario_${kind}`, v]),
+      ),
     ]),
   };
 }
@@ -70,7 +134,8 @@ export function pathNeeded(measures, extra = {}) {
   return {
     name: slug("path-pace-needed", extra.target !== undefined && `target-${extra.target}`),
     columns: ["index", "months ahead", "target month", "m/m pace", "m/m pace annualized"],
-    rows: Object.entries(measures).flatMap(([id, m]) => (extra.required?.[id] ?? m.required).map(([t, h, monthly, yearly]) => [id, h, t, monthly, yearly])),
+    rows: Object.entries(measures).flatMap(([id, m]) =>
+      (extra.required?.[id] ?? m.required).map(([t, h, monthly, yearly]) => [id, h, t, monthly, yearly]),
+    ),
   };
 }
-

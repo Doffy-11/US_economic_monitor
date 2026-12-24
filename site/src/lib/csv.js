@@ -3,12 +3,14 @@
 
 /** One CSV cell: numbers as they are, missing as empty, text quoted when it needs to be. */
 const cell = (value) => {
-  if (value === null || value === undefined || (typeof value === "number" && !Number.isFinite(value))) return "";
+  if (value === null || value === undefined || (typeof value === "number" && !Number.isFinite(value)))
+    return "";
   const text = String(value);
   return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 
-export const toCsv = ({ columns, rows }) => [columns, ...rows].map((r) => r.map(cell).join(",")).join("\n") + "\n";
+export const toCsv = ({ columns, rows }) =>
+  [columns, ...rows].map((r) => r.map(cell).join(",")).join("\n") + "\n";
 
 const views = new Map();
 

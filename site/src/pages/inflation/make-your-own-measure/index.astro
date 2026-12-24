@@ -13,35 +13,87 @@ const alt = compareView(COMPARE.inflation);
 const tree = readJson("pce_breakdown.json");
 const rows = readJson("pce_alternatives.json").groups.flatMap((g) => g.rows);
 // the category list: plain and official names, nesting, latest share
-const payload = { measures: Object.fromEntries(["pce", "core"].map((id) => [id, (({ name, rate }) => ({ name, rate }))(rows.find((r) => r.id === id))])),
-  categories: tree.rows.filter((r) => r.id !== "1").map((r) => ({ id: r.id, parent: r.parent, depth: r.depth, name: r.name, bea: r.bea, share: r.share })) };
+const payload = {
+  measures: Object.fromEntries(
+    ["pce", "core"].map((id) => [id, (({ name, rate }) => ({ name, rate }))(rows.find((r) => r.id === id))]),
+  ),
+  categories: tree.rows
+    .filter((r) => r.id !== "1")
+    .map((r) => ({ id: r.id, parent: r.parent, depth: r.depth, name: r.name, bea: r.bea, share: r.share })),
+};
 ---
+
 <Page topic="own">
   <section id="own" class="topic-page">
     <h1>{nameOf("own")}</h1>
-    <p class="intro">Core inflation leaves out food and energy. Here, any category can be left out of the PCE index to see how much it matters for the total.</p>
+    <p class="intro">
+      Core inflation leaves out food and energy. Here, any category can be left out of the PCE index to see
+      how much it matters for the total.
+    </p>
     <div class="chart-panel make-own">
       <p class="subtitle">Latest month, {month(tree.as_of)}. Percent.</p>
       <div class="own-result" id="alt-result">
         <table class="breakdown-table">
-          <thead><tr><th scope="col" class="cat">Measure</th>{Object.values(alt.RATES).map((l) => <th scope="col" class="num">{l}</th>)}</tr></thead>
-          <tbody id="alt-result-rows"><tr><td><noscript>The tool needs JavaScript.</noscript></td></tr></tbody>
+          <thead>
+            <tr>
+              <th scope="col" class="cat">
+                Measure
+              </th>
+              {Object.values(alt.RATES).map((l) => (
+                <th scope="col" class="num">
+                  {l}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody id="alt-result-rows">
+            <tr>
+              <td>
+                <noscript>The tool needs JavaScript.</noscript>
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <div class="own-tags" id="alt-tags" aria-live="polite"></div>
       <div class="own-shortcuts" id="alt-shortcuts"></div>
-      <label class="tool tool-search"><span class="tool-name">Search</span><input type="search" id="alt-search" placeholder="Category" autocomplete="off" /></label>
-      <p class="subtitle own-shares">Shares of PCE spending in {month(tree.as_of)} are in parentheses. The shares used for <a href={`${base}${pathOf("pce")}?pce-show=categories`}>contributions by category</a> are those at the start of each period, so the two can differ.</p>
+      <label class="tool tool-search">
+        <span class="tool-name">Search</span>
+        <input type="search" id="alt-search" placeholder="Category" autocomplete="off" />
+      </label>
+      <p class="subtitle own-shares">
+        Shares of PCE spending in {month(tree.as_of)} are in parentheses. The shares used for{" "}
+        <a href={`${base}${pathOf("pce")}?pce-show=categories`}>contributions by category</a> are those at the
+        start of each period, so the two can differ.
+      </p>
       <div class="own-list" id="alt-list"></div>
     </div>
     <div class="below">
       <div class="fine">
-        <p class="howto"><b>Note:</b> “Your measure” is PCE inflation excluding the categories selected. Leaving out a group leaves out all its components.</p>
-        <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, Tables {tree.tables.prices} and {tree.tables.spending}; author’s calculations.</p>
-        <Method><p>The calculation starts from the published PCE index, or from BEA’s index excluding food, energy or both when those are left out. Every other category selected is removed according to its share of spending at the start of each period. The m/m and y/y rates are not annualized. Other measures are in <a href={`${base}${pathOf("alternatives")}`}>{nameOf("alternatives")}</a>. More in <a href={`${base}methods/#compare-inflation-measures`}>Methods</a>.</p></Method>
+        <p class="howto">
+          <b>Note:</b> “Your measure” is PCE inflation excluding the categories selected. Leaving out a group
+          leaves out all its components.
+        </p>
+        <p class="source">
+          <b>Source:</b> U.S. Bureau of Economic Analysis, Tables {tree.tables.prices} and{" "}
+          {tree.tables.spending}; author’s calculations.
+        </p>
+        <Method>
+          <p>
+            The calculation starts from the published PCE index, or from BEA’s index excluding food, energy or
+            both when those are left out. Every other category selected is removed according to its share of
+            spending at the start of each period. The m/m and y/y rates are not annualized. Other measures are
+            in <a href={`${base}${pathOf("alternatives")}`}>{nameOf("alternatives")}</a>. More in{" "}
+            <a href={`${base}methods/#compare-inflation-measures`}>Methods</a>.
+          </p>
+        </Method>
       </div>
     </div>
-    <script type="application/json" id="own-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+    <script
+      type="application/json"
+      id="own-data"
+      set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")}
+    />
     <script>
       import "../../../lib/own-measure.js";
     </script>

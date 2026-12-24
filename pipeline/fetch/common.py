@@ -40,6 +40,12 @@ def redact(text: bytes, secret: str | None) -> bytes:
     return re.sub(re.escape(secret.encode()), REDACTED, text, flags=re.IGNORECASE)
 
 
+def in_words(body: bytes) -> str:
+    """The start of an error answer without the tags of a web page: it is read in an issue or a log."""
+    text = re.sub(r"<style.*?(</style>|$)|<[^>]*(>|$)", " ", body.decode(errors="replace"), flags=re.S | re.I)
+    return " ".join(text.split())
+
+
 def http(method: str, url: str, *, secret: str | None = None, retries: int = 3, **kwargs) -> bytes:
     """Return the response body. Errors never include the key, which may be in the URL."""
     problem, wait = "", 0
@@ -54,8 +60,7 @@ def http(method: str, url: str, *, secret: str | None = None, retries: int = 3, 
             continue
         if response.status_code == 200:
             return response.content
-        body = redact(response.content[:300], secret).decode(errors="replace")
-        problem = f"HTTP {response.status_code}: {body}"
+        problem = f"HTTP {response.status_code}: {in_words(redact(response.content[:300], secret))}"
         if response.status_code == 429 and str(after := response.headers.get("Retry-After", "")).isdigit():
             wait = min(int(after) + 1, 90)  # the publisher says how long to wait
         if response.status_code != 429 and response.status_code < 500:

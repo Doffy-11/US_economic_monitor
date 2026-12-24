@@ -4,5 +4,7 @@ import { readJson } from "../../lib/data.js";
 // a reader asks for it, never with the default view.
 export const GET = () => {
   const file = readJson("pce_breakdown.json");
-  return new Response(JSON.stringify({ months: file.months, rows: Object.fromEntries(file.rows.map((r) => [r.id, r.recent])) }));
+  return new Response(
+    JSON.stringify({ months: file.months, rows: Object.fromEntries(file.rows.map((r) => [r.id, r.recent])) }),
+  );
 };

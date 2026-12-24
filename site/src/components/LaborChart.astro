@@ -13,21 +13,65 @@ import { PAGES as ACTIVITY } from "../lib/activity-view.js";
 
 const { page, view: pageView = null, note = true } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const ids = new Set(view.everyView(page).flatMap((s) => view.seriesOf(view.chart(page, s)).map(([id]) => id)));
-const series = Object.fromEntries(catalog().filter((e) => ids.has(e.id)).map(({ id, name, unit, digits, labels, gaps, published, first, last, source, advance }) => [id, { name, unit, digits, labels, gaps, published, first, last, source, advance }]));
+const ids = new Set(
+  view.everyView(page).flatMap((s) => view.seriesOf(view.chart(page, s)).map(([id]) => id)),
+);
+const series = Object.fromEntries(
+  catalog()
+    .filter((e) => ids.has(e.id))
+    .map(({ id, name, unit, digits, labels, gaps, published, first, last, source, advance }) => [
+      id,
+      { name, unit, digits, labels, gaps, published, first, last, source, advance },
+    ]),
+);
 const open = view.chart(page, view.defaults(page));
-const payload = { page, base, monitor: ACTIVITY[page] ? "activity" : "labor", range: view.PAGES[page].range.name, reference: ACTIVITY[page] ? { ...activity().file.longer_run_gdp, dated: true } : measures().file.longer_run_unemployment, series,
-  files: Object.fromEntries(view.seriesOf(open).map(([id]) => [id, files()[id]])) };
-const controls = view.settingsOf(page).map(([key, s]) => ({ key, label: s.label, options: Object.entries(s.options), kind: Object.keys(s.options).length > 2 ? "select" : undefined, hidden: Boolean(s.when && !s.when(view.defaults(page))) }));
+const payload = {
+  page,
+  base,
+  monitor: ACTIVITY[page] ? "activity" : "labor",
+  range: view.PAGES[page].range.name,
+  reference: ACTIVITY[page]
+    ? { ...activity().file.longer_run_gdp, dated: true }
+    : measures().file.longer_run_unemployment,
+  series,
+  files: Object.fromEntries(view.seriesOf(open).map(([id]) => [id, files()[id]])),
+};
+const controls = view.settingsOf(page).map(([key, s]) => ({
+  key,
+  label: s.label,
+  options: Object.entries(s.options),
+  kind: Object.keys(s.options).length > 2 ? "select" : undefined,
+  hidden: Boolean(s.when && !s.when(view.defaults(page))),
+}));
 ---
+
 <div class="chart-panel">
-  <Toolbar id="labor-settings" selected={view.defaults(page)} controls={controls} view={pageView}><Dates id="labor-dates" slot="dates" /></Toolbar>
-  {view.everyView(page).some((s) => view.chart(page, s).choose) && <fieldset class="line-picker" id="labor-lines" hidden><legend>Lines, up to {view.MOST_LINES}</legend><div class="line-choices"></div></fieldset>}
+  <Toolbar id="labor-settings" selected={view.defaults(page)} controls={controls} view={pageView}>
+    <Dates id="labor-dates" slot="dates" />
+  </Toolbar>
+  {view.everyView(page).some((s) => view.chart(page, s).choose) && (
+    <fieldset class="line-picker" id="labor-lines" hidden>
+      <legend>Lines, up to {view.MOST_LINES}</legend>
+      <div class="line-choices"></div>
+    </fieldset>
+  )}
   <TimeFigure id="labor-chart" title={open.title} />
-  <p class="figure-note"><a id="labor-builder" href={`${base}chart-builder/`}>Open in Build a chart</a> · <button type="button" class="link" data-csv-view="labor-chart" id="labor-csv">Download this view (CSV)</button></p>
+  <p class="figure-note">
+    <a id="labor-builder" href={`${base}chart-builder/`}>
+      Open in Build a chart
+    </a>{" "}
+    ·{" "}
+    <button type="button" class="link" data-csv-view="labor-chart" id="labor-csv">
+      Download this view (CSV)
+    </button>
+  </p>
   {note && <p class="figure-note" id="labor-note"></p>}
 </div>
-<script type="application/json" id="labor-data" set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")} />
+<script
+  type="application/json"
+  id="labor-data"
+  set:html={JSON.stringify(payload).replaceAll("<", "\\u003c")}
+/>
 <script>
   import "../lib/labor-charts.js";
 </script>

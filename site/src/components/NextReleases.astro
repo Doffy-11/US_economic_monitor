@@ -10,11 +10,34 @@ const ids = [...new Set(monitors.flatMap((m) => RELEASES[m])), ...(fomc ? ["fomc
 const rows = nextList(calendar(), ids, easternDay());
 const href = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${pathOf("calendar")}${monitors.length === 1 ? `?calendar-show=${monitors[0]}` : ""}`;
 ---
+
 <div class="table-panel next-releases" data-releases={ids.join(" ")}>
   <h2 class="panel-title">Next releases</h2>
-  {[rows.slice(0, first), rows.slice(first)].filter((part) => part.length).map((part, i) => {
-    const items = <dl class="next-list">{part.map((r) => <div><dt>{r.text}</dt><dd>{r.when}</dd></div>)}</dl>;
-    return i ? <details><summary>{part.length} more {fomc ? "dates" : part.length === 1 ? "release" : "releases"}</summary>{items}</details> : items;
-  })}
-  <p class="more"><a href={href}>Full calendar</a></p>
+  {[rows.slice(0, first), rows.slice(first)]
+    .filter((part) => part.length)
+    .map((part, i) => {
+      const items = (
+        <dl class="next-list">
+          {part.map((r) => (
+            <div>
+              <dt>{r.text}</dt>
+              <dd>{r.when}</dd>
+            </div>
+          ))}
+        </dl>
+      );
+      return i ? (
+        <details>
+          <summary>
+            {part.length} more {fomc ? "dates" : part.length === 1 ? "release" : "releases"}
+          </summary>
+          {items}
+        </details>
+      ) : (
+        items
+      );
+    })}
+  <p class="more">
+    <a href={href}>Full calendar</a>
+  </p>
 </div>

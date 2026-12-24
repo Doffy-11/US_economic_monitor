@@ -31,9 +31,12 @@ function show(id) {
   if (id !== page.fallback) start();
   window.dispatchEvent(new Event("resize")); // a table measured while it was hidden is measured again
 }
-for (const button of root.querySelectorAll("button[data-view]")) button.addEventListener("click", () => {
-  if (button.getAttribute("aria-pressed") === "true") return;
-  show(button.dataset.view);
-  root.querySelector(`[data-panel="${button.dataset.view}"] button[data-view="${button.dataset.view}"]`).focus();
-});
+for (const button of root.querySelectorAll("button[data-view]"))
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    show(button.dataset.view);
+    root
+      .querySelector(`[data-panel="${button.dataset.view}"] button[data-view="${button.dataset.view}"]`)
+      .focus();
+  });
 show(url.get(page.name, ids, page.fallback));

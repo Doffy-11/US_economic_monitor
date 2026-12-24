@@ -8,7 +8,15 @@ import { current } from "../src/lib/reads.js";
 const data = (cpi, pce) =>
   readings({
     series: [
-      { id: "cpi_core", name: "Core CPI", as_of: "2026-11", months: [["2026-10", 1, 1, 1, null], ["2026-11", ...cpi]] },
+      {
+        id: "cpi_core",
+        name: "Core CPI",
+        as_of: "2026-11",
+        months: [
+          ["2026-10", 1, 1, 1, null],
+          ["2026-11", ...cpi],
+        ],
+      },
       { id: "pce_core", name: "Core PCE", as_of: "2026-10", months: [["2026-10", ...pce]] },
     ],
   });
@@ -41,7 +49,6 @@ test("a note shows only for the latest release", () => {
   assert.equal(current(notes, "moved", "2026-12-10"), undefined);
   assert.equal(current(notes, "pulse", null), null ?? undefined);
 });
-
 
 test("quarters", async () => {
   const { quarterEnd, quarterName } = await import("../src/lib/pulse.js");

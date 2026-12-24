@@ -7,7 +7,11 @@ import { SETTING_HELP } from "./labels.js";
 // A one-line help (labels.js, SETTING_HELP) explains the chosen option of settings that need it.
 export function toolbar(id, state, change, defaults = {}) {
   const root = document.getElementById(id);
-  const keys = [...new Set([...root.querySelectorAll(".tool[data-setting] button, .tool[data-setting] select")].map((c) => c.name))];
+  const keys = [
+    ...new Set(
+      [...root.querySelectorAll(".tool[data-setting] button, .tool[data-setting] select")].map((c) => c.name),
+    ),
+  ];
   const built = {};
   for (const key of keys) {
     const pressed = root.querySelector(`.tool[data-setting] button[name="${key}"][aria-pressed="true"]`);
@@ -16,7 +20,11 @@ export function toolbar(id, state, change, defaults = {}) {
   }
   const initial = { ...built, ...defaults };
   const body = root.querySelector(".toolbar-body");
-  const reset = Object.assign(document.createElement("button"), { type: "button", className: "link reset-settings", textContent: "Reset" });
+  const reset = Object.assign(document.createElement("button"), {
+    type: "button",
+    className: "link reset-settings",
+    textContent: "Reset",
+  });
   reset.hidden = true;
   reset.addEventListener("click", () => {
     for (const key of keys) if (initial[key] !== undefined) state[key] = initial[key];
@@ -61,27 +69,36 @@ export function toolbar(id, state, change, defaults = {}) {
   const changed = (key) => initial[key] !== undefined && String(state[key]) !== String(initial[key]);
   /** The help of the options in view; those behind a closed "More options" stay with them. */
   function helpText() {
-    const lines = [...root.querySelectorAll(".tool[data-setting]")].filter((tool) => !tool.hidden && !(panel?.hidden && panel.contains(tool)))
-      .map((tool) => SETTING_HELP[tool.dataset.setting]?.[state[tool.dataset.setting]]).filter(Boolean);
+    const lines = [...root.querySelectorAll(".tool[data-setting]")]
+      .filter((tool) => !tool.hidden && !(panel?.hidden && panel.contains(tool)))
+      .map((tool) => SETTING_HELP[tool.dataset.setting]?.[state[tool.dataset.setting]])
+      .filter(Boolean);
     help.textContent = lines.join(" ");
     help.hidden = !lines.length;
   }
   let first = true;
   function sync(extra = []) {
-    for (const button of root.querySelectorAll(".tool[data-setting] button")) button.setAttribute("aria-pressed", String(state[button.name] === button.value));
-    for (const select of root.querySelectorAll(".tool[data-setting] select")) if (state[select.name] !== undefined) select.value = state[select.name];
+    for (const button of root.querySelectorAll(".tool[data-setting] button"))
+      button.setAttribute("aria-pressed", String(state[button.name] === button.value));
+    for (const select of root.querySelectorAll(".tool[data-setting] select"))
+      if (state[select.name] !== undefined) select.value = state[select.name];
     // The phone summary: every visible choice, then anything the page adds (the period).
-    const shown = [...root.querySelectorAll(".tool")].filter((tool) => !tool.hidden && !tool.closest(".dates") && !panel?.contains(tool)).map((tool) => {
-      const pressed = tool.querySelector('button[aria-pressed="true"]');
-      if (pressed) return pressed.textContent;
-      const select = tool.querySelector("select");
-      return select?.selectedOptions[0]?.textContent ?? "";
-    }).filter(Boolean);
+    const shown = [...root.querySelectorAll(".tool")]
+      .filter((tool) => !tool.hidden && !tool.closest(".dates") && !panel?.contains(tool))
+      .map((tool) => {
+        const pressed = tool.querySelector('button[aria-pressed="true"]');
+        if (pressed) return pressed.textContent;
+        const select = tool.querySelector("select");
+        return select?.selectedOptions[0]?.textContent ?? "";
+      })
+      .filter(Boolean);
     root.querySelector(".summary-text").textContent = [...shown, ...extra].join(" · ");
     reset.hidden = !keys.some(changed);
     if (panel) {
       // settings behind "More options" that differ from their defaults: counted, and open at first
-      const set = [...panel.querySelectorAll(".tool[data-setting]")].filter((tool) => !tool.hidden && changed(tool.dataset.setting)).length;
+      const set = [...panel.querySelectorAll(".tool[data-setting]")].filter(
+        (tool) => !tool.hidden && changed(tool.dataset.setting),
+      ).length;
       more.textContent = set ? `More options (${set} set)` : "More options";
       if (first && set) openMore(true);
       first = false;
