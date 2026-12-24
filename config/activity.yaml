@@ -1,7 +1,6 @@
 # Real activity monitor: the 85 indicators it tracks, and four of them after inflation too.
-# One line per indicator. `status`: planned, live once a page shows it, or left_out, with `why`. The step that adds an
-# indicator (docs/PLAN.md) fills in its series here, and its source, terms and credit in
-# config/sources.yaml. Topics only: every number comes from the publisher named.
+# One line per indicator. `status`: planned, live once a page shows it, or left_out, with `why`. A live indicator
+# has its series here, and its source, terms and credit in config/sources.yaml. Topics only: every number comes from the publisher named.
 #
 # A live indicator also has:
 #   table, line, series   the BEA table and line, and the code of that line, which every run checks; or

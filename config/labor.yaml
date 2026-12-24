@@ -1,7 +1,6 @@
-# Labor market monitor: the 233 indicators it will track.
-# One line per indicator. `status`: planned, live once a page shows it, or left_out, with `why`. The step that adds an
-# indicator (docs/PLAN.md) fills in its series ID here, and its source, terms and credit in
-# config/sources.yaml. Topics only: every number comes from the publisher named.
+# Labor market monitor: its 233 indicators.
+# One line per indicator. `status`: planned, live once a page shows it, or left_out, with `why`. A live indicator
+# has its series ID here, and its source, terms and credit in config/sources.yaml. Topics only: every number comes from the publisher named.
 # Some cells of the Atlanta Fed's alternative version are formatted as dates in the Bank's file and
 # must be read as numbers.
 #
@@ -325,7 +324,7 @@ indicators:
   - {id: unemployment_ages_16_19, name: "Ages 16-19", group: "Unemployment", publisher: "BLS", status: live, series: LNS14000012, unit: percent, release: jobs, long: "Unemployment rate, ages 16-19", short: "Unemployment, ages 16-19", explain: "Share of the labor force aged 16 to 19", survey: household}
   - {id: unemployment_long_term_unemployed_share_of_the_unemployed, name: "Long-term unemployed, share of the unemployed", group: "Unemployment", publisher: "BLS", status: live, series: LNS13025703, unit: percent, release: jobs, long: "Long-term unemployed, share of the unemployed", short: "Long-term unemployed share", explain: "Without a job for 27 weeks or longer", survey: household}
 
-  # Our calculations (2). Initial claims stay planned: the Labor Department's site refuses our program
+  # Our calculations. Initial claims are left out: the Labor Department's site refuses our program
   # (config/sources.yaml, terms_checked)
   - {id: own_initial_claims_per_1_000_payroll_jobs, name: "Initial claims per 1,000 payroll jobs", group: "Author’s calculations", publisher: "Author’s calculations", status: left_out, why: "The Department of Labor’s website refuses automated downloads (tried twice on 2026-12-23)"}
   - {id: own_sahm_rule_on_current_data, name: "Sahm rule on current data", group: "Sahm rule", publisher: "Author’s calculations", status: live, unit: pp, release: jobs, long: "Sahm rule on current data", short: "Sahm rule", explain: "Three-month average unemployment rate less its lowest value over the previous 12 months. The threshold set by Claudia Sahm is 0.50", survey: household, from: [LNS14000000]}

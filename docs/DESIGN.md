@@ -1,7 +1,6 @@
 # Design system
 
-How the pages look and how their shared parts work. Why a choice was made is in
-[DECISIONS.md](DECISIONS.md); what to reuse for a new page is in [PLAYBOOK.md](PLAYBOOK.md).
+How the pages look and how their shared parts work.
 
 The pages follow general chart-page conventions. No other site's branding, colors, fonts or
 layout; no gradients, shadows, emoji, decorative icons or KPI tiles.
