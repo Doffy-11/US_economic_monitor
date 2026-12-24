@@ -260,3 +260,22 @@ def test_an_error_page_is_told_in_words():
     page = b'<!DOCTYPE HTML PUBLIC "-//W3C//DTD">\n<HTML><HEAD><TITLE>Service Unavailable</TITLE>\n<META HTTP'
     assert common.in_words(page) == "Service Unavailable"
     assert common.in_words(b'{"error": "a < b"}').startswith('{"error": "a')
+
+
+def test_bea_is_asked_again_when_its_service_stops_for_a_moment(tmp_path, monkeypatch):
+    answers, waits = [503] * 5 + [200], []
+    good = b'{"BEAAPI": {"Results": {"Data": [{"TimePeriod": "2026Q3"}]}}}'
+
+    def request(*_, **__):
+        code = answers.pop(0)
+        return type("R", (), {"status_code": code, "content": good if code == 200 else b"", "headers": {}})
+
+    monkeypatch.setattr(common.requests, "request", request)
+    monkeypatch.setattr(common.time, "sleep", waits.append)
+    table = {"table": "T10102", "dataset": "NIPA", "frequency": "Q", "history_start": 2025}
+    cfg = {"url": "https://bea", "tables": [table], "pause_above_mb": 60}
+    assert len(bea.fetch(cfg, RawStore(tmp_path, "bea", date(2026, 12, 24)), "KEY")) == 1
+    assert waits == [2, 4, 8, 16, 32]
+    answers[:] = [503] * bea.TRIES
+    with pytest.raises(FetchError, match="BEA T10102: https://bea: HTTP 503"):
+        bea.fetch(cfg, RawStore(tmp_path, "other", date(2026, 12, 24)), "KEY")

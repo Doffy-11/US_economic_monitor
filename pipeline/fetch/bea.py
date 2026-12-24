@@ -9,6 +9,10 @@ from pathlib import Path
 
 from pipeline.fetch.common import FetchError, RawStore, http, parse_json, redact
 
+# On a bad day BEA answers one request in three with "503 Service Unavailable" and the next one with the data:
+# six tries, over about a minute.
+TRIES = 6
+
 
 def build_request(table: dict, year: int) -> dict:
     """The question put to BEA's API for one table, from its first year of history to `year`."""
@@ -62,7 +66,10 @@ def fetch(config: dict, store: RawStore, key: str | None, refresh: bool = False)
             paths.append(hit)
             continue
         pace(config["pause_above_mb"])
-        body = http("GET", config["url"], secret=key, params={"UserID": key, **request})
+        try:
+            body = http("GET", config["url"], secret=key, retries=TRIES, params={"UserID": key, **request})
+        except FetchError as exc:
+            raise FetchError(f"BEA {table['table']}: {exc}") from None
         _taken.append((time.monotonic(), len(body)))
         rows(parse_json(redact(body, key), f"BEA {table['table']}"))
         paths.append(store.save(table["table"], request, body, key))
