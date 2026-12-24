@@ -1,10 +1,32 @@
 # BLS, BEA, Census, Federal Reserve Board and FHFA release dates for 2027 and the last ones of 2026, copied from the official schedules and
-# checked on 2026-12-23. pipeline/due.py reads them to decide when to update. BEA's dates are compared
+# checked on 2026-12-24. pipeline/due.py reads them to decide when to update. BEA's dates are compared
 # with its own file on every check. BLS does not allow programs on its website: if it moves a date, the
 # weekday run still finds the new month, and the date here is corrected by hand.
-# Each December: add the next year's dates.
+# pipeline/export/calendar.py writes them to data/processed/calendar.json, which the site reads (Release calendar,
+# Next releases, Source dates): every update does it, and so does `python -m pipeline.export.calendar` after a change here.
+# Each December: add the next year's dates, those of the FOMC included (2028 next: its meetings, the ones with projections).
+checked: 2026-12-24
 year: 2027
 time: "08:30 America/New_York"
+releases:   # the name on the site, `short` where a line needs less, and the publisher's own page of the release
+  cpi: {name: "CPI", page: "https://www.bls.gov/news.release/cpi.htm"}
+  pce: {name: "Personal income and spending (PCE)", short: "PCE", page: "https://www.bea.gov/data/income-saving/personal-income"}
+  ppi: {name: "PPI", page: "https://www.bls.gov/news.release/ppi.htm"}
+  imports: {name: "Import prices", page: "https://www.bls.gov/news.release/ximpim.htm"}
+  gdp: {name: "GDP", page: "https://www.bea.gov/data/gdp/gross-domestic-product"}
+  jobs: {name: "Jobs report", page: "https://www.bls.gov/news.release/empsit.htm"}
+  jolts: {name: "Job openings (JOLTS)", page: "https://www.bls.gov/news.release/jolts.htm"}
+  eci: {name: "Employment cost index", page: "https://www.bls.gov/news.release/eci.htm"}
+  weekly: {name: "Usual weekly earnings", page: "https://www.bls.gov/news.release/wkyeng.htm"}
+  productivity: {name: "Productivity and labor costs", page: "https://www.bls.gov/news.release/prod2.htm"}
+  real_earnings: {name: "Real earnings", page: "https://www.bls.gov/news.release/realer.htm"}
+  retail: {name: "Retail sales", page: "https://www.census.gov/retail/sales.html"}
+  construction: {name: "Housing starts and permits", page: "https://www.census.gov/construction/nrc/current/index.html"}
+  home_sales: {name: "New home sales", page: "https://www.census.gov/construction/nrs/current/index.html"}
+  durable: {name: "Durable goods orders, advance report", page: "https://www.census.gov/manufacturing/m3/adv/current/index.html"}
+  factory: {name: "Factory orders, full report", page: "https://www.census.gov/manufacturing/m3/current/index.html"}
+  ip: {name: "Industrial production", page: "https://www.federalreserve.gov/releases/g17/"}
+  hpi: {name: "House prices (FHFA)", page: "https://www.fhfa.gov/data/hpi"}
 sources:
   jobs: https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf   # federal schedule of principal indicators
   productivity: https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf
@@ -21,6 +43,7 @@ sources:
   construction: https://www.census.gov/economic-indicators/calendar-listview.html   # and home_sales, durable, factory
   ip: https://www.federalreserve.gov/releases/g17/release_dates.htm
   hpi: https://www.fhfa.gov/data/hpi
+  fomc: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
   bea_file: https://apps.bea.gov/API/signup/release_dates.json
 cpi:
   - {reference: "2026-11", date: 2026-12-10}
@@ -108,6 +131,7 @@ jobs:   # Employment Situation
   - {reference: "2027-10", date: 2027-11-05}
   - {reference: "2027-11", date: 2027-12-03}
 jolts:   # Job Openings and Labor Turnover, at 10:00
+  - {reference: "2026-10", date: 2026-12-01}
   - {reference: "2026-11", date: 2027-01-05}
   - {reference: "2026-12", date: 2027-02-02}
   - {reference: "2027-01", date: 2027-03-09}
@@ -121,16 +145,19 @@ jolts:   # Job Openings and Labor Turnover, at 10:00
   - {reference: "2027-09", date: 2027-11-02}
   - {reference: "2027-10", date: 2027-12-01}
 eci:   # Employment Cost Index; reference: the last month of the quarter
+  - {reference: "2026-09", date: 2026-10-30}
   - {reference: "2026-12", date: 2027-01-29}
   - {reference: "2027-03", date: 2027-04-30}
   - {reference: "2027-06", date: 2027-07-30}
   - {reference: "2027-09", date: 2027-10-29}
 weekly:   # Usual Weekly Earnings of Wage and Salary Workers, at 10:00
+  - {reference: "2026-09", date: 2026-10-21}
   - {reference: "2026-12", date: 2027-01-20}
   - {reference: "2027-03", date: 2027-04-20}
   - {reference: "2027-06", date: 2027-07-21}
   - {reference: "2027-09", date: 2027-10-20}
 productivity:   # Productivity and Costs; reference: the last month of the quarter
+  - {reference: "2026-09", date: 2026-12-08, revision: true}
   - {reference: "2026-12", date: 2027-02-04}
   - {reference: "2026-12", date: 2027-03-04, revision: true}
   - {reference: "2027-03", date: 2027-05-06}
@@ -168,6 +195,7 @@ retail:   # Advance Monthly Sales for Retail and Food Services
   - {reference: "2027-10", date: 2027-11-16}
   - {reference: "2027-11", date: 2027-12-15}
 construction:   # New Residential Construction
+  - {reference: "2026-11", date: 2026-12-17}
   - {reference: "2026-12", date: 2027-01-20}
   - {reference: "2027-01", date: 2027-02-18}
   - {reference: "2027-02", date: 2027-03-17}
@@ -181,6 +209,7 @@ construction:   # New Residential Construction
   - {reference: "2027-10", date: 2027-11-17}
   - {reference: "2027-11", date: 2027-12-16}
 home_sales:   # New Residential Sales, at 10:00
+  - {reference: "2026-11", date: 2026-12-23}
   - {reference: "2026-12", date: 2027-01-27}
   - {reference: "2027-01", date: 2027-02-24}
   - {reference: "2027-02", date: 2027-03-23}
@@ -194,6 +223,7 @@ home_sales:   # New Residential Sales, at 10:00
   - {reference: "2027-10", date: 2027-11-24}
   - {reference: "2027-11", date: 2027-12-22}
 durable:   # Advance Report on Durable Goods
+  - {reference: "2026-11", date: 2026-12-23}
   - {reference: "2026-12", date: 2027-01-27}
   - {reference: "2027-01", date: 2027-02-25}
   - {reference: "2027-02", date: 2027-03-25}
@@ -207,6 +237,7 @@ durable:   # Advance Report on Durable Goods
   - {reference: "2027-10", date: 2027-11-24}
   - {reference: "2027-11", date: 2027-12-22}
 factory:   # Manufacturers’ Shipments, Inventories and Orders, the full report, at 10:00
+  - {reference: "2026-10", date: 2026-12-03}
   - {reference: "2026-11", date: 2027-01-07}
   - {reference: "2026-12", date: 2027-02-03}
   - {reference: "2027-01", date: 2027-03-04}
@@ -220,6 +251,7 @@ factory:   # Manufacturers’ Shipments, Inventories and Orders, the full report
   - {reference: "2027-09", date: 2027-11-03}
   - {reference: "2027-10", date: 2027-12-02}
 ip:   # Industrial Production and Capacity Utilization (Federal Reserve Board), at 9:15
+  - {reference: "2026-11", date: 2026-12-16}
   - {reference: "2026-12", date: 2027-01-15}
   - {reference: "2027-01", date: 2027-02-17}
   - {reference: "2027-02", date: 2027-03-15}
@@ -233,6 +265,7 @@ ip:   # Industrial Production and Capacity Utilization (Federal Reserve Board), 
   - {reference: "2027-10", date: 2027-11-17}
   - {reference: "2027-11", date: 2027-12-16}
 hpi:   # FHFA House Price Index, at 9:00
+  - {reference: "2026-09", date: 2026-11-24}
   - {reference: "2026-10", date: 2026-12-29}
   - {reference: "2026-11", date: 2027-01-26}
   - {reference: "2026-12", date: 2027-02-23}
@@ -246,3 +279,16 @@ hpi:   # FHFA House Price Index, at 9:00
   - {reference: "2027-08", date: 2027-10-26}
   - {reference: "2027-09", date: 2027-11-30}
   - {reference: "2027-10", date: 2027-12-28}
+fomc:   # Federal Open Market Committee: both days; not a data release, so pipeline/due.py leaves it out.
+  # Dates and projections: the calendar page above, and https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm
+  # (12 Nov 2026), which says the decision comes on the second day of each meeting except the October one, on strategy.
+  # Time of the policy statement, 2 p.m.: https://www.federalreserve.gov/newsevents/pressreleases/monetary20250905a.htm
+  - {start: 2027-01-26, date: 2027-01-27}
+  - {start: 2027-03-16, date: 2027-03-17, projections: true}
+  - {start: 2027-04-27, date: 2027-04-28}
+  - {start: 2027-06-08, date: 2027-06-09, projections: true}
+  - {start: 2027-07-27, date: 2027-07-28}
+  - {start: 2027-09-14, date: 2027-09-15, projections: true}
+  - {start: 2027-10-26, date: 2027-10-27, strategy: true}
+  - {start: 2027-11-16, date: 2027-11-17, projections: true}
+  - {start: 2028-01-25, date: 2028-01-26}

@@ -4,9 +4,10 @@
 import ThemeScript from "../components/ThemeScript.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import Footer from "../components/Footer.astro";
+import SourceDates from "../components/SourceDates.astro";
 import "../styles/page.css";
 import { noindex, readJson } from "../lib/data.js";
-import { day } from "../lib/format.js";
+import { calendar, hasSources } from "../lib/source-dates.js";
 import { MONITORS, SITE, TOPICS, groups, nameOf, shared } from "../lib/topics.js";
 
 const { topic } = Astro.props;
@@ -14,9 +15,9 @@ const here = TOPICS.find((t) => t.id === topic);
 const { description = here?.monitor === "activity" ? "US real GDP, its components and nowcasts, consumer spending, income, housing, business investment and industrial production, from the BEA, the Census Bureau, the Federal Reserve and other publishers." : here?.monitor === "labor" ? "US jobs, unemployment, participation, openings and hiring, from BLS data and other publishers." : "US CPI and PCE inflation, from BLS and BEA data, with Federal Reserve Bank and Treasury series." } = Astro.props;
 const { title = here ? nameOf(topic) : null } = Astro.props;
 const release = readJson("release.json");
-// a page of another monitor gives the date of its own data, the shared pages the latest of all
-const inputs = { inflation: readJson("rates.json").inputs, labor: readJson("labor/release.json").inputs, activity: readJson("activity/release.json").inputs };
-const retrieved = `Data retrieved ${day((inputs[here?.monitor] ?? Object.values(inputs).flat()).map((i) => i.retrieved).sort().at(-1))}.`;
+// the release dates, for the pages with a list of them; the browser works out what is next (lib/calendar-ui.js)
+const sources = hasSources(topic);
+const dates = (sources || topic === "calendar") && calendar();
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const pages = here?.monitor ? groups(here.monitor) : [];
 const current = (t) => (t.id === topic ? "page" : undefined);
@@ -55,7 +56,6 @@ const active = (m) => (m.id === here?.monitor ? "true" : undefined);
       ))}
       <ul class="shared">{shared().map((t) => <li><a href={`${base}${t.path}`} aria-current={current(t)}>{t.label}</a></li>)}</ul>
       <div class="nav-foot">
-        <p class="retrieved">{retrieved}</p>
         <ThemeToggle />
       </div>
     </nav>
@@ -69,19 +69,21 @@ const active = (m) => (m.id === here?.monitor ? "true" : undefined);
                 <ul>{g.items.map((t) => <li><a href={`${base}${t.path}`} aria-current={current(t)}>{t.label}</a></li>)}</ul>
               </div>
             ))}
-            <div class="nav-foot"><p class="retrieved">{retrieved}</p></div>
           </nav>
         </aside>
       )}
       <main class="page">
         <slot />
-        <Footer release={release} retrieved={pages.length ? null : retrieved} />
+        {sources && <SourceDates topic={topic} monitor={here?.monitor} />}
+        <Footer release={release} />
       </main>
     </div>
     <script>
       // every page's tables: headings in view, wide tables in a keyboard-reachable box; descriptions on hover
       import "../lib/page-ui.js";
+      if (document.getElementById("calendar-data")) import("../lib/calendar-ui.js");
     </script>
+    {dates && <script type="application/json" id="calendar-data" set:html={JSON.stringify({ releases: dates.releases, fomc: dates.fomc }).replaceAll("<", "\\u003c")} />}
     <script>
       const button = document.getElementById("menu-button");
       const menu = document.getElementById("menu");

@@ -57,6 +57,7 @@ const ACTIVITY = [
 const SHARED = [
   // replaced the Inflation rates page (once "pulse"), and opens the chart an old link showed
   { id: "builder", label: "Build a chart", path: "chart-builder/", section: "pulse", prefix: "chart-", was: "pulse-", old: ["inflation-rates/", "pulse/"] },
+  { id: "calendar", label: "Calendar", name: "Release calendar", path: "release-calendar/", prefix: "calendar-" },
   { id: "methods", label: "Methods", name: "Methods and glossary", path: "methods/" },
 ];
 export const TOPICS = [...INFLATION.map((t) => ({ monitor: "inflation", ...t })), ...LABOR.map((t) => ({ monitor: "labor", ...t })), ...ACTIVITY.map((t) => ({ monitor: "activity", ...t })), ...SHARED];

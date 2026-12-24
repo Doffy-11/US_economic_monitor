@@ -1,6 +1,7 @@
 // Overview: headline and core PCE y/y over the dates chosen, with the 2% line. Labels at line ends,
 // the latest values in them; hover shows month and values.
 import * as Plot from "@observablehq/plot";
+import { register } from "./csv.js";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
 import { dates as dateChoice, within } from "./ranges.js";
@@ -41,6 +42,8 @@ function draw(shown) {
     ],
   });
   holder.replaceChildren(chart);
+  register("overview-chart", () => ({ name: `core-and-headline-pce-yy-${rows[0].month}-to-${latest.month}`, columns: ["month", "Core PCE, y/y, %", "Headline PCE, y/y, %", "source"],
+    rows: rows.map((r) => [r.month, r.core, r.headline, page.source]) }));
   fig.crosshair(chart, rows, say, document.getElementById("overview-readout"));
   fig.describe(holder, chart,
     `Line chart of core and headline PCE inflation, y/y, monthly from ${month(rows[0].month)} to ${month(latest.month)}, with a horizontal line at ${page.goal}%. In ${month(latest.month)}, core PCE ${rate(latest.core)}%, headline PCE ${rate(latest.headline)}%.`,

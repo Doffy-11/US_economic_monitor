@@ -23,7 +23,7 @@ archive:
 	$(PYTHON) -m pipeline.archive $(TAG)
 
 site: site/node_modules
-	cd site && npm test && npm run build && BUILT=1 node --test test/names.test.js
+	cd site && npm test && npm run build && BUILT=1 node --test test/names.test.js test/calendar.test.js
 
 # Builds the page and serves it at http://localhost:4321
 preview: site

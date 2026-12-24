@@ -10,6 +10,7 @@ import sys
 import traceback
 
 from pipeline import config
+from pipeline.export.calendar import write_calendar
 from pipeline.fetch.common import FetchError, redact_all
 from pipeline.monitors import MONITORS, NAMES
 
@@ -46,12 +47,13 @@ def main() -> int:
             "validate": lambda m=monitor: m.check(),
             "outside": lambda m=monitor: m.outside(args.only, args.refresh),
         }[args.command])
+    dated = args.command == "validate" or run(lambda: write_calendar(config.PROCESSED_DIR))  # whichever monitors could be updated
     if args.command != "validate":
         config.VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
         for file, wanted in (("updated", True), ("failed", False)):
             names = [NAMES[n] for n, good in done.items() if good is wanted]
             (config.VALIDATION_DIR / f"{file}.txt").write_text("".join(f"{n}\n" for n in names), encoding="utf-8")
-    failed = [NAMES[n] for n, good in done.items() if not good]
+    failed = [NAMES[n] for n, good in done.items() if not good] + ([] if dated else ["Release calendar"])
     if failed:
         print(f"not {'passed' if args.command == 'validate' else 'updated'}: {', '.join(failed)}", file=sys.stderr)
     return 1 if failed else 0

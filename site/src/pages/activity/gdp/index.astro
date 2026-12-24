@@ -64,7 +64,7 @@ const controls = [
         <p class="howto" data-view="one" hidden><b>Note:</b> Seasonally adjusted. Contributions may not sum exactly to real GDP growth because of rounding. An increase in imports subtracts from growth, since imports are not produced in the United States.</p>
         <p class="howto" data-view="quarters" hidden><b>Note:</b> Seasonally adjusted. Colors compare each value with the component’s own history since 2000.</p>
         <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis, National Income and Product Accounts; Federal Reserve Board, Summary of Economic Projections.</p>
-        <p class="csv"><a href={`${base}data/gdp.csv`} download>All components, every quarter (CSV)</a></p>
+        <p class="csv"><a href={`${base}data/gdp.csv`} download>All data (CSV)</a></p>
         <Method><p>Contributions are published by BEA with two decimals (Table {all.tables.T10102}) and real GDP growth with one (Table {all.tables.T10101}), so the components sum to the total within rounding. Private domestic demand, or final sales to private domestic purchasers, is consumer spending plus private fixed investment. Trade and inventories are net exports plus the change in private inventories. The growth of each component is calculated from BEA’s quantity indexes (Table {all.tables.T10103}), and that of real GDP from chained dollars. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></Method>
       </div>
     </div>

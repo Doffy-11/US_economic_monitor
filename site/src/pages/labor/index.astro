@@ -11,7 +11,6 @@ import { nameOf, pathOf } from "../../lib/topics.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const { file, release } = measures();
-const tracked = file.groups.map((g) => ({ label: g.label, count: g.rows.length, href: `${base}${pathOf("labor_compare")}?alt-open=${g.id}#${g.id}` }));
 const moved = topChanges();
 const sides = [["Largest gains", moved.gains], ["Largest losses", moved.losses]];
 ---
@@ -29,13 +28,7 @@ const sides = [["Largest gains", moved.gains], ["Largest losses", moved.losses]]
       <div class="moved-sides">{sides.map(([title, rows]) => <div><h3>{title}</h3><ol class="moved-list">{rows.map((r) => <li><span>{r.name}</span><span class="num">{count(r.now, 1, true)}</span></li>)}</ol></div>)}</div>
       <p class="more"><a href={`${base}${pathOf("jobs_moved")}`}>All industries</a></p>
     </div>
-    <div class="site-lists after halves">
-      <div>
-        <h2>What we track</h2>
-        <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} {t.count === 1 ? "measure" : "measures"}</span></li>)}</ul>
-      </div>
-      <NextReleases monitors={["labor"]} first={6} />
-    </div>
-    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics: Current Employment Statistics, Current Population Survey, Job Openings and Labor Turnover Survey, Employment Cost Index, and Productivity and Costs; Federal Reserve Bank of Atlanta, Wage Growth Tracker; Indeed Hiring Lab, Indeed Wage Tracker (CC BY 4.0). Openings per unemployed person: author’s calculations. More in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></div></div>
+    <NextReleases monitors={["labor"]} first={6} />
+    <div class="below"><div class="fine"><p class="source"><b>Source:</b> U.S. Bureau of Labor Statistics: Current Employment Statistics, Current Population Survey, Job Openings and Labor Turnover Survey, Employment Cost Index, and Productivity and Costs; Federal Reserve Bank of Atlanta, Wage Growth Tracker; Indeed Hiring Lab, Indeed Wage Tracker (CC BY 4.0); author’s calculations. More in <a href={`${base}methods/#labor-market`}>Methods</a>.</p></div></div>
   </section>
 </Page>

@@ -77,7 +77,7 @@ Only public-domain or freely reusable data appear on the page. Every series gets
 
 ## Page structure
 
-A top bar on every page: the site's name, the monitors with live pages, Build a chart, Methods and the theme button. The left menu shows the active monitor's pages. Each topic gets the pages it needs: the look, the controls and the components are shared, the menus do not have to match. On phones, one Menu button. Addresses are `/inflation/…`, `/labor/…`, `/activity/…`, with `/chart-builder/` and `/methods/` at the top; every old address redirects and keeps its settings. The home page holds the latest main figures of each live monitor, the next releases, what is tracked and the tools.
+A top bar on every page: the site's name, the monitors with live pages, Build a chart, the Release calendar, Methods and the theme button. The left menu shows the active monitor's pages. Each topic gets the pages it needs: the look, the controls and the components are shared, the menus do not have to match. On phones, one Menu button. Addresses are `/inflation/…`, `/labor/…`, `/activity/…`, with `/chart-builder/` and `/methods/` at the top; every old address redirects and keeps its settings. The home page holds the latest main figures of each live monitor, the next releases, what is tracked and the tools.
 
 | Monitor | Data | Breakdown | Tools |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ What belongs under each heading is in [DESIGN.md](DESIGN.md), "Layout".
 
 | Group | Page | What it shows | State |
 | --- | --- | --- | --- |
-| | Overview | What the site tracks and its next releases; latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved | Live |
+| | Overview | The next releases; latest rates of headline and core CPI and PCE (the only place this table appears), core and headline PCE over any dates, what moved | Live |
 | Data | Compare inflation measures | Every measure in one table, by month or over a run of months | Live |
 | | PCE inflation; CPI inflation | A page each, with a switch. Contributions over time: food and energy, core goods, housing and other core services to headline; the last three to core; on PCE also supply and demand, and cyclical and acyclical, the San Francisco Fed's, exactly as published. By category: every category, nested, with rate, share, contribution, history, By month, and Change between two dates | Live |
 | | Inflation expectations | One chart with a switch, "Who": Overview of latest values, households, businesses, forecasters and the Fed, models, bond markets | Live |
@@ -123,7 +123,7 @@ What belongs under each heading is in [DESIGN.md](DESIGN.md), "Layout".
 
 | Group | Page | What it shows |
 | --- | --- | --- |
-| | Overview | Latest main figures, jobs added or the unemployment rate over any dates, what moved, what is tracked, next releases |
+| | Overview | Latest main figures, jobs added or the unemployment rate over any dates, what moved, next releases |
 | Data | Compare labor market measures | All 232 measures in one table, for a month or a run of months, colored by each one's own history |
 | | Jobs | One page with a switch: contributions over time (goods, private services and government; or health care, other private and government); or every industry of the jobs report, nested, with jobs, share, changes, y/y, contribution, history, By month, and Change between two dates |
 | | Unemployment and participation | One chart with a switch: unemployment rate, U-1 to U-6, groups of people, long-term unemployed, participation, employment ratios, Sahm rule |
@@ -136,7 +136,7 @@ What belongs under each heading is in [DESIGN.md](DESIGN.md), "Layout".
 
 | Page | What it shows | State |
 | --- | --- | --- |
-| Overview | Latest main figures, the two nowcasts, one chart with a switch, what is tracked, next releases | Live |
+| Overview | Latest main figures, the two nowcasts, one chart with a switch, next releases | Live |
 | Compare real activity measures | All 85 measures in one table, for one period or by month or quarter, colored by each one's own history | Live |
 | GDP | One page with a switch: contributions to real GDP growth over time, split two ways; or every component, nested, for one quarter or by quarter, with its history | Live |
 | GDP nowcasts | One page with a switch: how the Atlanta Fed's and New York Fed's estimates of the current quarter moved; or their last estimates of past quarters beside BEA's first | Live |

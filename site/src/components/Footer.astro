@@ -1,12 +1,11 @@
 ---
-// Site footer: disclaimer, sources, licenses and links. Every text comes from data/processed.
-const { release, retrieved = null } = Astro.props; // `retrieved`: on pages without a left menu, which shows it
+// Site footer: disclaimer, credits, licenses and links.
+const { release } = Astro.props;
 const methods = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}methods/`;
 ---
 <footer>
-  {retrieved && <p>{retrieved}</p>}
   <p class="disclaimer">{release.disclaimer}</p>
-  <p>Data: U.S. Bureau of Labor Statistics, Bureau of Economic Analysis, Census Bureau, Federal Housing Finance Agency (FHFA), Federal Reserve Board, Federal Reserve Banks, Department of the Treasury and other publishers, none of which endorses this site. This product uses FHFA data but is neither endorsed nor certified by FHFA. Series shown under their publishers’ own terms are not covered by this site’s license. <a href={`${methods}#data-sources`}>Full list of sources</a>.</p>
+  <p>Data: U.S. Bureau of Labor Statistics, Bureau of Economic Analysis, Census Bureau, Federal Housing Finance Agency (FHFA), Federal Reserve Board, Federal Reserve Banks, Department of the Treasury and other publishers, none of which endorses this site. This product uses FHFA data but is neither endorsed nor certified by FHFA. Series shown under their publishers’ own terms are not covered by this site’s license.</p>
   <p>Code: MIT license. Text and charts: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-  <p><a href={release.repository}>Source code</a> · <a href={methods}>Methods</a> · <a href={`${methods}#glossary`}>Glossary of rate labels</a></p>
+  <p><a href={release.repository}>Source code</a> · <a href={methods}>Methods</a></p>
 </footer>

@@ -68,10 +68,10 @@
   },
   "released": {
     "jobs": "2026-12-04",
-    "jolts": null,
-    "productivity": null,
-    "eci": null,
-    "weekly": null,
+    "jolts": "2026-12-01",
+    "productivity": "2026-12-08",
+    "eci": "2026-10-30",
+    "weekly": "2026-10-21",
     "real_earnings": "2026-12-10",
     "latest": "2026-12-04"
   },

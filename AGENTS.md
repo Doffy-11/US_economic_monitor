@@ -29,7 +29,7 @@ config/
   categories.yaml        # single source of truth for CPI and PCE components, groupings, weights
   sources.yaml           # every series ID, its source, units and frequency
   page.yaml              # reference values, breadth thresholds and marker rules used on the page
-  release_calendar.yaml  # BLS, BEA and Census release dates; read by pipeline/due.py; add the next year's each December
+  release_calendar.yaml  # release dates and FOMC meetings; read by pipeline/due.py (releases only) and the site; add the next year's each December
 pipeline/
   fetch/                 # one module per source: bls.py, bea.py, external.py (Fed Banks, Treasury); fed_csv.py is for internal checks only
   transform/             # cleaning, seasonal adjustment checks, rebasing, annualizing

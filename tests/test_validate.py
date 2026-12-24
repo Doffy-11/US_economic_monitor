@@ -122,6 +122,7 @@ def test_command_exits_non_zero_when_a_check_fails(monkeypatch, tmp_path, comman
     monkeypatch.setattr(config, "ROOT", tmp_path)
     monkeypatch.setattr(config, "RAW_DIR", tmp_path / "raw")
     monkeypatch.setattr(config, "VALIDATION_DIR", tmp_path / "validation")
+    monkeypatch.setattr(config, "PROCESSED_DIR", tmp_path / "processed")
     monkeypatch.setattr(config, "load", {"sources": SOURCES, "categories": CATEGORIES, "page": {}}.get)
     monkeypatch.setattr(inflation, "fetch_all", lambda *_: None)
     monkeypatch.setattr(sys, "argv", ["run", command])
@@ -143,6 +144,7 @@ def test_one_monitor_that_fails_does_not_stop_the_others(monkeypatch, tmp_path, 
             return self.result
 
     monkeypatch.setattr(config, "VALIDATION_DIR", tmp_path)
+    monkeypatch.setattr(config, "PROCESSED_DIR", tmp_path / "processed")
     monkeypatch.setattr(run, "NAMES", {k: k.upper() for k in "abcd"})
     monkeypatch.setattr(run, "MONITORS", {"a": Monitor("a", False), "b": Monitor("b", True), "c": Monitor("c", KeyError("x")), "d": Monitor("d", True)})
     monkeypatch.setattr(sys, "argv", ["run", "update"])

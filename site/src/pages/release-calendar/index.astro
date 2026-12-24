@@ -1,0 +1,77 @@
+---
+// The Release calendar: every date of config/release_calendar.yaml from the day the site is built on.
+// lib/calendar-ui.js hides what is past on the reader's day, what is beyond eight weeks and what is filtered out.
+import Page from "../../layouts/Page.astro";
+import { RELEASES, WEEKS, easternDay, inView, periodOf, plusDays } from "../../lib/calendar.js";
+import { longMonth } from "../../lib/format.js";
+import { SOURCES, calendar } from "../../lib/source-dates.js";
+import { MONITORS, TOPICS, nameOf } from "../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const file = calendar();
+const today = easternDay();
+const end = `${file.year}-12-31`;
+const FILTER = [["all", "All"], ...MONITORS.map((m) => [m.id, m.label]), ["fomc", "FOMC"]];
+
+// The pages a release updates: those that show it, without the Overviews and Compare pages, which the note
+// names. Where a monitor has no other page with it, its Compare page is the one.
+const COMPARE = { inflation: "alternatives", labor: "labor_compare", activity: "activity_compare" };
+const pagesOf = (id) => MONITORS.flatMap((m) => {
+  const mine = TOPICS.filter((t) => t.monitor === m.id && t.group && t.id !== COMPARE[m.id] && SOURCES[t.id]?.includes(id));
+  return mine.length || !RELEASES[m.id].includes(id) ? mine : [TOPICS.find((t) => t.id === COMPARE[m.id])];
+});
+const time = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`; };
+const short = (date) => `${new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(new Date(date))} ${Number(date.slice(8))}`;
+const name = (date) => longMonth(date.slice(0, 7)).slice(0, 3);
+const releases = Object.entries(file.releases).flatMap(([id, r]) => r.dates.map(([period, date, later]) => ({
+  start: date, date, when: `${short(date)} ${name(date)}`, time: time(r.time), release: r.name, page: r.page, period: `${periodOf(id, period)}${later ? ", revised" : ""}`,
+  groups: Object.keys(RELEASES).filter((m) => RELEASES[m].includes(id)), updates: pagesOf(id), at: r.time,
+})));
+const meetings = file.fomc.dates.map((m) => ({
+  start: m.start, date: m.date, when: `${short(m.start)}–${short(m.date)} ${name(m.date)}`, time: m.strategy ? "" : time(file.fomc.time), release: "FOMC meeting", page: file.fomc.page,
+  period: m.projections ? "With economic projections" : m.strategy ? "Monetary policy strategy, no policy decision planned" : "", groups: ["fomc"], updates: m.projections ? TOPICS.filter((t) => t.group && t.id !== COMPARE[t.monitor] && SOURCES[t.id]?.includes("fomc_sep")) : [], at: "24",
+}));
+const rows = [...releases, ...meetings].filter((r) => r.date >= today && r.start <= end).sort((a, b) => a.start.localeCompare(b.start) || a.at.localeCompare(b.at));
+const months = [...Map.groupBy(rows, (r) => r.start.slice(0, 7))];
+const until = plusDays(today, WEEKS * 7);
+const seen = (r) => inView(r, { today, group: "all", until });
+const more = `Show all through ${longMonth(end.slice(0, 7))}`;
+
+// the official schedules, one link where several releases share a page
+const { sources: at } = file;
+const BLS = [["cpi", "CPI"], ["ppi", "PPI"], ["imports", "import prices"], ["jolts", "job openings"], ["eci", "employment cost index"], ["weekly", "usual weekly earnings"], ["real_earnings", "real earnings"]];
+const schedules = [["U.S. Bureau of Labor Statistics", BLS], ["Office of Management and Budget, schedule of federal economic indicators", [["jobs", "jobs report and productivity"]]], ["U.S. Bureau of Economic Analysis", [["pce", "GDP and personal income"]]],
+  ["U.S. Census Bureau", [["retail", "retail sales"], ["construction", "housing and orders"]]], ["Federal Reserve Board", [["ip", "industrial production"], ["fomc", "FOMC meetings"]]], ["FHFA", [["hpi", "house prices"]]]];
+---
+<Page topic="calendar" description="Release dates of the US economic data on this site, with the meetings of the Federal Open Market Committee.">
+  <section id="calendar" class="topic-page">
+    <h1>{nameOf("calendar")}</h1>
+    <p class="intro">Release dates for the data on this site, with the meetings of the Federal Open Market Committee (FOMC). Dates come from the publishers’ official schedules and may change. Times are Eastern.</p>
+    <div class="table-panel calendar-panel">
+      <div class="toggle calendar-filter" role="group" aria-label="Show">{FILTER.map(([id, label]) => <button type="button" name="group" value={id} aria-pressed={String(id === "all")}>{label}</button>)}</div>
+      <table class="calendar-table" role="table">
+        <thead role="rowgroup"><tr role="row">{["Date", "Time", "Release", "Period", "Updates"].map((h) => <th role="columnheader" scope="col">{h}</th>)}</tr></thead>
+        {months.map(([m, all]) => (
+          <tbody role="rowgroup" hidden={!all.some(seen)}>
+            <tr class="month-row" role="row"><th role="rowheader" scope="rowgroup" colspan="5">{longMonth(m)}</th></tr>
+            {all.map((r) => (
+              <tr role="row" data-start={r.start} data-date={r.date} data-groups={r.groups.join(" ")} hidden={!seen(r)}>
+                <td role="cell" class="when">{r.when}</td>
+                <td role="cell" class="time">{r.time}</td>
+                <th role="rowheader" scope="row"><a href={r.page} target="_blank" rel="noopener">{r.release}</a></th>
+                <td role="cell" class="period">{r.period}</td>
+                <td role="cell" class="updates">{r.updates.map((t, i) => <>{i > 0 && " · "}<a href={`${base}${t.path}`}>{t.label === "What moved this month" ? nameOf(t.id) : t.label}</a></>)}</td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+      <p class="table-note" id="calendar-none" hidden>No dates in the next {WEEKS} weeks.</p>
+      <p class="more"><button type="button" class="link" id="calendar-all" aria-expanded="false" data-more={more} data-less={`Show the next ${WEEKS} weeks`}>{more}</button></p>
+    </div>
+    <div class="below"><div class="fine">
+      <p><b>Note:</b> The Overviews, the Compare pages, the home page and Build a chart are updated with the same releases. The time shown for a meeting is that of the FOMC’s policy statement, on the second day. Meeting dates are tentative until confirmed at the meeting before.</p>
+      <p class="source"><b>Source:</b> {schedules.map(([who, links], i) => <>{i > 0 && "; "}{who}: {links.map(([id, text], j) => <>{j > 0 && ", "}<a href={at[id]} target="_blank" rel="noopener">{text}</a></>)}</>)}.</p>
+    </div></div>
+  </section>
+</Page>

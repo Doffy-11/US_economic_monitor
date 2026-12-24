@@ -45,7 +45,7 @@ const tools = [
     <div class="overview-latest"><h2 class="section-title">Latest figures</h2>
     <LatestTable sections={sections} periods /></div>
     <p class="table-note">Note: y/y is the change from a year earlier, m/m the change from the previous month, not annualized, and q/q ann. the change from the previous quarter at an annual rate. Each figure is for the latest month or quarter available. Core excludes food and energy.{missingNote(sections.flatMap((s) => s.rows))}</p>
-    <NextReleases monitors={["inflation", "labor", "activity"]} first={6} />
+    <NextReleases monitors={["inflation", "labor", "activity"]} first={6} fomc />
     <div class="site-lists after">
       <div>
         <h2>What we track</h2>

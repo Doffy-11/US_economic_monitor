@@ -6,6 +6,7 @@ from datetime import date, datetime
 import pytest
 
 from pipeline import changed, config, due
+from pipeline.export import calendar
 from pipeline.fetch.common import EASTERN
 
 CALENDAR = config.load("release_calendar")
@@ -107,3 +108,29 @@ def test_a_source_going_down_is_saved_but_does_not_publish():
     ok, down, new = text("ok", None, 1), text("stale", "2027-01-04", 1), text("ok", None, 2)
     assert changed.comparable(f, ok) != changed.comparable(f, down)
     assert changed.comparable(f, ok, True) == changed.comparable(f, down, True) != changed.comparable(f, new, True)
+
+
+def test_fomc_meetings_never_start_an_update_or_a_warning():
+    everything_in = dict.fromkeys(due.NAMES, "2099-12")
+    quiet = {k: ([] if k in due.NAMES else v) for k, v in CALENDAR.items()}  # the meetings alone
+    for m in CALENDAR["fomc"]:
+        for day in (m["start"], m["date"]):
+            assert due.pending(quiet, everything_in, at(f"{day}T15:00")) == [] and due.on_day(quiet, day) == []
+            assert due.late(quiet, everything_in, day) == []
+    assert "fomc" not in due.NAMES
+
+
+def test_the_site_gets_every_date_and_the_meetings_of_the_year():
+    out = calendar.build(CALENDAR)
+    assert list(out["releases"]) == list(due.NAMES)
+    for name, r in out["releases"].items():
+        assert len(r["dates"]) == len(CALENDAR[name]) and r["page"].startswith("https://") and r["name"]
+    assert (out["releases"]["cpi"]["time"], out["releases"]["ip"]["time"], out["releases"]["jolts"]["time"]) == ("08:30", "09:15", "10:00")
+    meetings = [m for m in CALENDAR["fomc"] if m["date"].year == CALENDAR["year"]]
+    assert len(meetings) == 8 and all((m["date"] - m["start"]).days == 1 and m["date"].weekday() == 2 for m in meetings)
+    assert [m["date"].month for m in meetings if m.get("projections")] == [3, 6, 9, 11]
+
+
+def test_the_committed_calendar_is_that_of_the_configuration():
+    file = json.loads((config.PROCESSED_DIR / "calendar.json").read_text())
+    assert {k: v for k, v in file.items() if k != "retrieved"} == calendar.build(CALENDAR), "run python -m pipeline.export.calendar"
