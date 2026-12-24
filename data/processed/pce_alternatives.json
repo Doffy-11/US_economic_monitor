@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T00:26:55+00:00",
+ "generated": "2026-12-24T02:31:29+00:00",
  "inputs": [
   {
    "file": "bls/2026-12-24/timeseries_a1cd10e190.json",
@@ -157,7 +157,7 @@
   "ny_mct": "https://www.newyorkfed.org/research/policy/mct",
   "ny_sce": "https://www.newyorkfed.org/microeconomics/sce",
   "atlanta_sticky": "https://www.atlantafed.org/research/inflationproject/stickyprice",
-  "atlanta_bie": "https://www.atlantafed.org/research/inflationproject/bie",
+  "atlanta_bie": "https://www.atlantafed.org/research-and-data/surveys/business-inflation-expectations",
   "michigan": "https://www.sca.isr.umich.edu/",
   "richmond": "https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about",
   "cleveland_sofie": "https://www.clevelandfed.org/indicators-and-data/survey-of-firms-inflation-expectations",
@@ -2834,14 +2834,14 @@
      "explain": "Firms' mean expected change in their unit costs over the next 12 months, in percent.",
      "source": "Federal Reserve Bank of Atlanta, Business Inflation Expectations; shown as published",
      "family": "expectations",
-     "as_of": "2026-11",
+     "as_of": "2026-12",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Atlanta",
-     "page": "https://www.atlantafed.org/research/inflationproject/bie",
+     "page": "https://www.atlantafed.org/research-and-data/surveys/business-inflation-expectations",
      "retrieved": "2026-12-23",
-     "status": "stale",
+     "status": "ok",
      "unit_label": "%",
      "digits": 1,
      "publisher": "atlanta_bie",
@@ -2851,7 +2851,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 2.51165096
+      "yy": 2.48612519
      },
      "average": null
     },
@@ -2861,14 +2861,14 @@
      "explain": "Firms' mean expected change in their unit costs per year over the next 5 to 10 years, in percent.",
      "source": "Federal Reserve Bank of Atlanta, Business Inflation Expectations; shown as published",
      "family": "expectations",
-     "as_of": "2026-09",
+     "as_of": "2026-12",
      "frequency": "monthly",
      "only": "yy",
      "unit": "level",
      "credit": "Source: Federal Reserve Bank of Atlanta",
-     "page": "https://www.atlantafed.org/research/inflationproject/bie",
+     "page": "https://www.atlantafed.org/research-and-data/surveys/business-inflation-expectations",
      "retrieved": "2026-12-23",
-     "status": "stale",
+     "status": "ok",
      "unit_label": "%",
      "digits": 1,
      "publisher": "atlanta_bie",
@@ -2879,7 +2879,7 @@
       "mm": null,
       "3m": null,
       "6m": null,
-      "yy": 2.77468769
+      "yy": 2.81248464
      },
      "average": null
     }
