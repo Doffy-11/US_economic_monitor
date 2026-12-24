@@ -1,8 +1,10 @@
 # Reference values used on the page. Exported with the data, so no number is written into the
 # site itself. Explained in docs/METHODS.md.
-author: Zo Andriantomanga       # signs the "My read" notes
+author: Zo Andriantomanga       # signs the "My read" notes; named in the footer
+author_url: https://www.zoandriantomanga.com
+copyright_year: 2026           # the © line of the footer
 repository: https://github.com/Doffy-11/US_economic_monitor
-disclaimer: "Views are my own and do not represent the Bank of Canada."
+disclaimer: "This is a free, noncommercial site. Views are my own and do not represent the Bank of Canada."
 # Custom domain for GitHub Pages, for example inflation.example.com. Empty until chosen: the
 # site is then built for https://doffy-11.github.io/US_economic_monitor/.
 domain:

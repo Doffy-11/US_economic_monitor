@@ -5,7 +5,9 @@ const methods = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}methods/`;
 ---
 
 <footer>
-  <p class="disclaimer">{release.disclaimer}</p>
+  <p class="disclaimer">
+    © {release.copyright_year} <a href={release.author_url}>{release.author}</a>. {release.disclaimer}
+  </p>
   <p>
     Data: U.S. Bureau of Labor Statistics, Bureau of Economic Analysis, Census Bureau, Federal Housing Finance
     Agency (FHFA), Federal Reserve Board, Federal Reserve Banks, Department of the Treasury and other

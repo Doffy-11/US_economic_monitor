@@ -47,7 +47,7 @@ licences:
     attribution: "Source: Survey of Consumer Expectations, © 2013-2026 Federal Reserve Bank of New York (FRBNY). The SCE data are available without charge at http://www.newyorkfed.org/microeconomics/sce and may be used subject to license terms posted there. FRBNY disclaims any responsibility or legal liability for this analysis and interpretation of Survey of Consumer Expectations data."
   atlanta_fed:
     status: confirmed
-    terms: "Permission to reproduce Bank-owned content without limitation as to number, provided reproductions are not for commercial gain or monetary profit and appropriate attribution to the Federal Reserve Bank of Atlanta is made; the Bank asks for a copy of reproduced content (notice drafted in docs/permission-requests.md)."
+    terms: "Permission to reproduce Bank-owned content without limitation as to number, provided reproductions are not for commercial gain or monetary profit and appropriate attribution to the Federal Reserve Bank of Atlanta is made; the Bank asks for a copy of reproduced content."
     url: https://www.atlantafed.org/en/terms-of-use
     checked: 2026-12-22
     attribution: "Source: Federal Reserve Bank of Atlanta"
@@ -135,13 +135,13 @@ licences:
   # Survey, forecast and model series for Inflation expectations, cleared 2026-12-22.
   michigan:
     status: confirmed
-    terms: "Written permission, email held by the owner, no conditions stated."
+    terms: "Used with the publisher's written permission."
     url: https://www.sca.isr.umich.edu/
     checked: 2026-12-22
     attribution: "Source: University of Michigan, Surveys of Consumers"
   richmond_fed:
     status: confirmed
-    terms: "Written permission, email held by the owner, no conditions stated. Covers the Bank's business surveys; the CFO Survey, which has two other owners, is not included."
+    terms: "Used with the publisher's written permission. Covers the Bank's business surveys; the CFO Survey, which has two other publishers, is not included."
     url: https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about
     checked: 2026-12-22
     attribution: "Source: Federal Reserve Bank of Richmond, Fifth District business surveys (manufacturing and non-manufacturing)"
@@ -182,7 +182,7 @@ licences:
   atlanta_fed_gdpnow:
     status: confirmed
     download: false
-    terms: "Terms of use: permission to reproduce Bank-owned content offered through the website without limitation as to number, provided reproductions are not for commercial gain or monetary profit and appropriate attribution to the Federal Reserve Bank of Atlanta is made; content of third parties needs its owner's permission. Note on the GDPNow page: Permission is granted to reproduce for personal and educational use only. The owner decided on 2026-12-23 to show GDPNow with credit and a link, without a download."
+    terms: "Terms of use: permission to reproduce Bank-owned content offered through the website without limitation as to number, provided reproductions are not for commercial gain or monetary profit and appropriate attribution to the Federal Reserve Bank of Atlanta is made; content of third parties needs its owner's permission. Note on the GDPNow page: Permission is granted to reproduce for personal and educational use only. Shown with credit and a link, without a download, on a free, noncommercial site."
     url: https://www.atlantafed.org/en/terms-of-use
     page_note: https://www.atlantafed.org/research-and-data/data/gdpnow
     checked: 2026-12-23
@@ -196,7 +196,7 @@ licences:
   philadelphia_fed:
     status: confirmed
     download: false
-    terms: "Site content may be used for informational, educational, and research purposes only (notice updated 2026-04-01). The owner decided on 2026-12-22 to show the survey in charts and tables, with credit and a link, for this free, educational, noncommercial site, without a download. A request for written permission is drafted in docs/permission-requests.md."
+    terms: "Site content may be used for informational, educational, and research purposes only (notice updated 2026-04-01). Shown with credit and a link, without a download, on a free, noncommercial site."
     url: https://www.philadelphiafed.org/about-us/privacy-notice
     checked: 2026-12-22
     attribution: "Source: Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters"
@@ -214,40 +214,40 @@ terms_checked:
     url: https://www.chicagofed.org/utilities/legal-notices
     checked: 2026-12-23
     terms: "The legal notices cover non-commercial copies of written materials only, ask for written permission to republish or distribute, and do not mention data."
-    status: left out
+    status: not used
   freddie_mac:
     series: ["Primary Mortgage Market Survey: 30-year fixed mortgage rate, weekly"]
     url: https://www.freddiemac.com/terms/linking
     checked: 2026-12-23
     terms: "The content use policy lets websites publish automatically updated data, the survey named, without written consent, under 'the terms and conditions for syndication', which the site does not give or link to. The terms of use (https://www.freddiemac.com/terms, Data Use) limit data to internal business or personal use and forbid publishing them without a written agreement."
-    status: left out
+    status: not used
   labor_department_claims:
     series: ["Weekly initial claims for unemployment insurance"]
     url: https://oui.doleta.gov/unemploy/claims.asp
     checked: 2026-12-23
     terms: "Works of the US government. The site refuses our program (HTTP 403 when it gives its name), and the Department's API needs a key."
-    status: left out
+    status: not used
   cbo:
     series: ["CPI and PCE price index projections"]
     url: https://www.cbo.gov/about/copyright
     checked: 2026-12-22
     terms: "Could not be read: the site refuses automated requests, for the terms and for the data."
-    status: left out
+    status: not used
   st_louis_fed:
     series: ["Price Pressures Measure"]
     url: https://www.stlouisfed.org/about-us/legal-information
     checked: 2026-12-22
-    terms: "Information may be used for research and informational purposes only; the series is distributed through FRED, which this project does not use as a source: ask the Bank for the series and its terms."
-    status: needs permission
+    terms: "Information may be used for research and informational purposes only; the series is distributed through FRED, which this project does not use as a source."
+    status: not used
   eia:
     series: ["WTI and Brent spot prices"]
     url: https://www.eia.gov/about/copyrights_reuse.php
     checked: 2026-12-22
-    terms: "U.S. government publications are in the public domain; acknowledgment requested (Source: U.S. Energy Information Administration). EIA credits its spot prices to Thomson Reuters: confirm that series may be redistributed before showing."
-    status: check source of the series
+    terms: "U.S. government publications are in the public domain; acknowledgment requested (Source: U.S. Energy Information Administration). EIA credits its spot prices to Thomson Reuters, so the right to redistribute them is not confirmed."
+    status: not used
 
-# Need written permission before any use: draft requests in docs/permission-requests.md (not sent).
-permission_requests:
+# Not used: these would need the publisher's written permission.
+needs_permission:
   - {name: "The CFO Survey", publisher: "Duke University, Federal Reserve Bank of Richmond and Federal Reserve Bank of Atlanta"}
   - {name: "Zillow Observed Rent Index", publisher: Zillow}
 
