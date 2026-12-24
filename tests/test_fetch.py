@@ -17,7 +17,7 @@ BLS = {
         "unregistered": {"queries_per_day": 25, "series_per_query": 25, "years_per_query": 10},
     },
 }
-BEA = {"url": "https://bea.test", "tables": [{"table": "T1", "dataset": "NIPA", "history_start": 2025}]}
+BEA = {"url": "https://bea.test", "pause_above_mb": 55, "tables": [{"table": "T1", "dataset": "NIPA", "history_start": 2025}]}
 
 
 class Server:
@@ -196,6 +196,35 @@ def test_bea_errors_inside_a_200_response(monkeypatch, tmp_path, payload):
     with pytest.raises(FetchError):
         bea.fetch(BEA, store(tmp_path, "bea"), KEY)
     assert not list(tmp_path.rglob("*.json"))
+
+
+def test_bea_downloads_stay_under_its_limit_a_minute(monkeypatch):
+    waits, clock = [], [1000.0]
+    monkeypatch.setattr(bea.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(bea.time, "sleep", waits.append)
+    monkeypatch.setattr(bea, "_taken", [(960.0, 30_000_000), (990.0, 24_000_000)])
+    bea.pace(55)
+    assert waits == []
+    bea._taken.append((995.0, 2_000_000))
+    bea.pace(55)
+    assert waits == [56.0] and bea._taken == []
+
+
+def test_a_refusal_waits_as_long_as_the_publisher_says(monkeypatch):
+    waits = []
+    replies = iter([(429, {"Retry-After": "59"}), (200, {})])
+
+    def reply(*_, **__):
+        status, headers = next(replies)
+        response = requests.Response()
+        response.status_code, response._content = status, b"{}"
+        response.headers.update(headers)
+        return response
+
+    monkeypatch.setattr(requests, "request", reply)
+    monkeypatch.setattr(common.time, "sleep", waits.append)
+    assert common.http("GET", "https://x.test") == b"{}"
+    assert waits == [60]
 
 
 def test_bea_needs_a_key(tmp_path):

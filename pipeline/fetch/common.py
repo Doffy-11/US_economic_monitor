@@ -42,7 +42,8 @@ def http(method: str, url: str, *, secret: str | None = None, retries: int = 3, 
     problem = ""
     for attempt in range(retries):
         if attempt:
-            time.sleep(2**attempt)
+            time.sleep(wait)
+        wait = 2 ** (attempt + 1)
         try:
             response = requests.request(method, url, timeout=120, **kwargs)
         except requests.RequestException as exc:
@@ -52,6 +53,8 @@ def http(method: str, url: str, *, secret: str | None = None, retries: int = 3, 
             return response.content
         body = redact(response.content[:300], secret).decode(errors="replace")
         problem = f"HTTP {response.status_code}: {body}"
+        if response.status_code == 429 and str(after := response.headers.get("Retry-After", "")).isdigit():
+            wait = min(int(after) + 1, 90)  # the publisher says how long to wait
         if response.status_code != 429 and response.status_code < 500:
             break
     raise FetchError(f"{url}: {problem}") from None

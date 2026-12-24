@@ -280,6 +280,8 @@ sources:
       unregistered: {queries_per_day: 25, series_per_query: 25, years_per_query: 10}
   bea:
     url: https://apps.bea.gov/api/data
+    # BEA's limit is 100 MB a minute for a key (API user guide, read 23 December 2026); its largest table is 35 MB
+    pause_above_mb: 55
     tables:
       - {table: T20804, dataset: NIPA, history_start: 2007, title: "Price indexes for PCE by major type of product"}
       - {table: T20807, dataset: NIPA, history_start: 2007, title: "Percent change from preceding month in PCE prices"}
