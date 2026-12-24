@@ -8,14 +8,16 @@ These series are shown as published and never enter our own calculations.
 
 parse() returns {series id: {month: {key: value}}}, keys among "3m", "6m", "yy" (rates on our
 definitions) and "value" (a level: an expectation, an index or a contribution), with "months"
-as "YYYY-MM"; "preliminary": 1 marks a value its publisher will replace. A quarterly or yearly
+as "YYYY-MM" (a nowcast has the days of its estimates); "preliminary": 1 marks a value its publisher will replace. A quarterly or yearly
 source has values only at the months of its own surveys: nothing is filled in between.
 """
 
+import csv
 import hashlib
 import io
 import json
 import re
+import zipfile
 from html import unescape
 from html.parser import HTMLParser
 from datetime import UTC, date, datetime
@@ -452,6 +454,111 @@ def fomc_unemployment(bodies: dict) -> dict:
     return {"fomc_unemployment_long": out}
 
 
+def fomc_gdp(bodies: dict) -> dict:
+    """The median longer-run growth of real GDP of each set of projections."""
+    out = {}
+    for day, body in sorted(bodies.items()):
+        rows = _fomc_rows(body, day)
+        out[f"{day[:4]}-{day[4:6]}"] = {"value": _fomc_medians(rows, "Change in real GDP", day)["Longer run"]}
+    return {"fomc_gdp_long": out}
+
+
+def _day(value) -> str | None:
+    return value.date().isoformat() if isinstance(value, datetime) else None
+
+
+def _quarter_end(year: int, quarter: int) -> str:
+    return f"{year}-{quarter * 3:02d}"
+
+
+def _estimates(source: str, found: dict) -> dict:
+    """{(quarter, day): value} as one series a quarter: {"gdpnow:2026-12": {"2026-12-23": {"value": 0.8}}}."""
+    out: dict = {}
+    for (quarter, day), v in sorted(found.items()):
+        out.setdefault(f"{source}:{quarter}", {})[day] = {"value": round(v, 8)}
+    return out
+
+
+def gdpnow(body: bytes) -> dict:
+    """The Atlanta Fed's estimates of real GDP growth, by quarter and date. Three sheets, and in each only the
+    date, the quarter and the estimate: the quarter under way (side by side, a block a month), the quarters since
+    the model went live in 2014, and those before, from 2011."""
+    import openpyxl
+    book = openpyxl.load_workbook(io.BytesIO(body), read_only=True, data_only=True)
+    found = {}
+    for name in ("TrackingDeepArchives", "TrackingArchives"):
+        rows = book[name].iter_rows(values_only=True)
+        head = [str(c).strip() for c in next(rows)]
+        d, q, v = (head.index(x) for x in ("Forecast Date", "Quarter being forecasted", "GDP Nowcast"))
+        for r in rows:
+            if (day := _day(r[d])) and (end := _day(r[q])) and (value := _number(r[v])) is not None:
+                found[end[:7], day] = value
+    rows = [r for r in book["CurrentQtrEvolution"].iter_rows(values_only=True)]
+    columns = [i for i, c in enumerate(rows[0]) if c == "Date"]
+    if not columns or any(rows[0][i + 2] != "GDP*" for i in columns):
+        raise FetchError("gdpnow: the sheet of the quarter under way has changed")
+    start = re.search(r"Initial GDPNow (\d\d):Q([1-4]) forecast", str(rows[1][1]))
+    if not start:
+        raise FetchError("gdpnow: the quarter under way is not named")
+    quarter = _quarter_end(2000 + int(start[1]), int(start[2]))
+    for r in rows[1:]:
+        for i in columns:
+            if (day := _day(r[i])) and (value := _number(r[i + 2])) is not None:
+                found[quarter, day] = value
+    return _estimates("gdpnow", found)
+
+
+def ny_nowcast(bodies: dict) -> dict:
+    """The New York Fed's estimates, by quarter and date: a column a quarter, a row a week. The file to August 2021
+    also has quarters before 2016, which the Bank rebuilt afterwards: they are left out."""
+    found = {}
+    for name in ("before", "current"):
+        f = _excel(bodies[name], "Forecasts By Quarter")
+        head = next(i for i in range(len(f)) if str(f.iloc[i, 0]).strip() == "Forecast Date")
+        quarters = {i: _quarter_end(int(m[1]), int(m[2])) for i, c in enumerate(f.iloc[head]) if (m := re.match(r"(\d{4})Q([1-4])$", str(c).strip()))}
+        for r in f.iloc[head + 1:].itertuples(index=False):
+            if day := _day(r[0]):
+                found |= {(q, day): v for i, q in quarters.items() if q >= "2016" and (v := _number(r[i])) is not None}
+    return _estimates("ny_nowcast", found)
+
+
+def bea_first(body: bytes) -> dict:
+    """The first growth rate of real GDP that BEA published for each quarter, and the day: the last estimate listed
+    under the quarter in its file of every estimate."""
+    f = _excel(body, "Vintage History")
+    out, quarter = {}, None
+    for r in f.itertuples(index=False):
+        if m := re.match(r"(\d{4})Q([1-4])$", str(r[0]).strip()):
+            quarter = _quarter_end(int(m[1]), int(m[2]))
+        elif quarter and (day := re.match(r"([A-Z][a-z]{2}) (\d{1,2}), (\d{4})", str(r[6]))) and (v := _number(r[4])) is not None:
+            out[quarter] = {"value": v, "day": f"{day[3]}-{MONTHS.index(day[1].lower()) + 1:02d}-{int(day[2]):02d}", "name": str(r[1]).strip()}
+    if any(x.pop("name") not in ("Advance", "Initial") for x in out.values()):
+        raise FetchError("bea_first: a quarter does not end with its first estimate")
+    return {"bea_first": out}
+
+
+def census_retail(body: bytes) -> dict:
+    """Retail and food services sales, seasonally adjusted, millions of dollars, from the Bureau's zip file: a
+    table for each code (category, type of number, period), then the numbers by code."""
+    with zipfile.ZipFile(io.BytesIO(body)) as z:
+        text = z.read(next(n for n in z.namelist() if n.endswith("-mf.csv"))).decode("utf-8-sig", "replace")
+    parts: dict = {}
+    for line in text.replace("\r", "").split("\n"):
+        if re.match(r"^[A-Z][A-Z ]+$", line):
+            part = parts.setdefault(line, [])
+        elif parts and line.strip():
+            part.append(line)
+    code = {name: {r[1]: r[0] for r in csv.reader(parts[name])} for name in ("CATEGORIES", "DATA TYPES", "GEO LEVELS")}
+    want = {"cat_idx": code["CATEGORIES"]["44X72"], "dt_idx": code["DATA TYPES"]["SM"], "geo_idx": code["GEO LEVELS"]["US"], "et_idx": "0", "is_adj": "1"}
+    periods = {r[0]: r[1] for r in csv.reader(parts["TIME PERIODS"])}
+    out = {}
+    for r in csv.DictReader(parts["DATA"]):
+        if all(r[k] == v for k, v in want.items()) and (v := _number(r["val"])) is not None:
+            name, year = periods[r["per_idx"]].split("-")
+            out[f"{year}-{MONTHS.index(name.lower()) + 1:02d}"] = {"value": v}
+    return {"census_retail": out}
+
+
 def sf_weather(bodies: dict) -> dict:
     """The Bank's weather-adjusted change in payroll jobs, in thousands, no-regional-heterogeneity model.
     Its full file gives the BLS change and the effect of the weather; the adjusted change is the
@@ -616,7 +723,7 @@ PARSERS = {"dallas_trimmed": dallas, "sf_cyclical": sf_cyclical, "sf_supply_dema
            "ny_mct": ny_mct, "ny_sce": ny_sce, "atlanta_sticky": atlanta_sticky, "atlanta_bie": atlanta_bie,
            "michigan": michigan, "richmond": richmond, "cleveland_sofie": cleveland_sofie, "cleveland_infexp": cleveland_infexp,
            "ny_empire": ny_empire, "ny_leaders": ny_leaders, "dallas_tmos": dallas_tmos, "dallas_tssos": dallas_tssos,
-           "philly_spf": philly_spf, "fomc_sep": fomc_sep, "fomc_unemployment": fomc_unemployment, "sf_weather": sf_weather, "census_qpc": census_qpc, "atlanta_wgt": atlanta_wgt, "indeed": indeed, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
+           "philly_spf": philly_spf, "fomc_sep": fomc_sep, "fomc_unemployment": fomc_unemployment, "fomc_gdp": fomc_gdp, "gdpnow": gdpnow, "ny_nowcast": ny_nowcast, "bea_first": bea_first, "census_retail": census_retail, "sf_weather": sf_weather, "census_qpc": census_qpc, "atlanta_wgt": atlanta_wgt, "indeed": indeed, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
 KINDS = {"daily_treasury_yield_curve": "nominal", "daily_treasury_real_yield_curve": "real"}
 
 

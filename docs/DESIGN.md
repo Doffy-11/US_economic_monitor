@@ -31,7 +31,7 @@ for everything else; both under the SIL Open Font License and self-hosted.
 | Series 4, dash-dot | `--s4` | #548235 light, #9BCB7A dark |
 | Series 5, thin solid | see `figure.js` | |
 | Series 6 to 8: long dash, dash-dot-dot, thin with round marks | `--s6`, `--s7`, `--s8` | #A02FC0, #8C2F3E, #0A8FBA light; #C07BE8, #EA6078, #35A7BD dark. Build a chart only: hue alone does not separate all eight, so dash, weight and marks always differ too |
-| Parts of a stacked bar | `--part1` to `--part3` | #1F4E79, #C55A11, #0A8FBA light; #3F78C0, #E08A50, #7FD0D8 dark. Checked for color blindness, every pair; a thin gap separates the parts, and a legend above the chart names them. On Contributions over time each part keeps its color as a line |
+| Parts of a stacked bar | `--part1` to `--part4` | #1F4E79, #C55A11, #0A8FBA, #C2A000 light; #3F78C0, #E08A50, #7FD0D8, #E6D36A dark. Checked for color blindness, every pair; a thin gap separates the parts, and a legend above the chart names them. On Contributions over time each part keeps its color as a line |
 | By month, Inflation: above 2%, 3%, 5%; falling | `--warm-soft`, `--warm-mid`, `--warm-strong`, `--cool-soft` | light #FBE2CF, #F5C29C, #ECA06A, #D9E7F4; dark #3F2A1C, #6E4220, #9A5420, #1F3550. Text on them is `--ink`: at least 7.6:1 light and 4.7:1 dark |
 | By month, Labor market and Real activity: top tenth, next 15 percent; bottom tenth, next 15 percent of the series' own history (`lib/tones.js`) | `--warm-mid`, `--warm-soft`; `--cool-mid`, `--cool-soft` | `--cool-mid` #AECBE6 light, #2C5483 dark |
 | Surface, text, small text | `--surface`, `--ink`, `--muted` | #FFFFFF, #1D2126, #545B63 light; #191D22, #E8EAED, #A9AFB7 dark. `--muted` is at least 4.5:1 on both surfaces |
@@ -54,8 +54,8 @@ named, ordered and tagged.
 - **Top bar** on every page: the site's name, the monitors with live pages, then Build a chart, Methods and
   the theme button. The active one has an accent-colored name on `--accent-soft`. It scrolls away with the page.
 - **Home page:** no left menu. One sentence, then a table of latest figures for each monitor, next releases, what is tracked, tools.
-- **Left menu**, 264 px: the pages of the active monitor only, grouped as Data, Breakdown and Tools
-  (`site/src/lib/topics.js`), then the date the data were retrieved. Build a chart and Methods belong to no monitor: no
+- **Left menu**, 264 px: the pages of the active monitor only, grouped as Data, Breakdown and Tools, or in one
+  list when they are few (`site/src/lib/topics.js`; each topic gets the pages it needs), then the date the data were retrieved. Build a chart and Methods belong to no monitor: no
   left menu, and the page is centered. The active page is bold, accent-colored, with a 3 px
   bar. Group headings are plain text, as large as the links and semibold; no label takes more than two
   lines. Page, tab and link names come from the same list (`nameOf`). Under 1024 px there is one
@@ -96,7 +96,8 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
   in view on phones. In a side panel From and To sit behind "Custom", which opens when a link sets
   them. When From and To cross, the end just chosen stands. A span is stored as `2019-03_2024-06`;
   one that ends at the latest month as `2019-03_latest`, and it moves forward with new data.
-  By month tables have their own From and To, for at most twelve months.
+  By month and By quarter tables have their own From and To, for at most twelve months or quarters. Where every
+  value is quarterly, on the Real activity pages, the menus list quarters (`quarterly`).
 - Every setting is in the address, under a name that starts with its page's prefix
   (`lib/url.js`); defaults are left out.
 
@@ -123,7 +124,7 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
 - To assistive technology a chart is one image with a description and a numbers table. A chart
   whose rows are controls (What moved) is a group of buttons.
 - **Shared monthly chart** (`TimeFigure.astro`, `lib/time-figure.js`, `lib/stack-chart.js`): Contributions
-  over time, Inflation expectations, the Labor market pages (`LaborChart.astro`).
+  over time, Inflation expectations, the Labor market and Real activity pages (`LaborChart.astro`), GDP (a bar is three months wide).
 - **Dots at their own dates:** a survey taken every quarter or year has a small dot at each date, joined
   by its line; the readout at rest gives each series its own latest month.
 - **Latest values on one axis** (`.dot-table`, Inflation expectations): a table whose rows share one
@@ -140,6 +141,7 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
 - **By month:** the name column narrows (to 110 px at least; 176 on Inflation by category, whose names are
   indented) before months are dropped, so twelve
   fit at 1280 px. The panel is closed at first and opens below the table; over the page on phones.
+- **By quarter:** a table with monthly and quarterly measures shows each kind in its own view, so no column is mostly empty.
 - **Names that open a chart** are underlined links with a small chart icon; the 14 px chevron opens
   a row (`lib/icons.js`). On Inflation by category, from 88rem wide, the panel is open at first with PCE;
   elsewhere it opens when a row is chosen.

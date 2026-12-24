@@ -41,8 +41,9 @@ The same short labels are used on every page, in every CSV file and here.
   their spending weights (relative importance), producer price indexes (PPI) and import prices;
   payroll jobs, unemployment, participation, openings, hires, separations, flows and hours.
 - **U.S. Bureau of Economic Analysis (BEA):** the price index for personal consumption
-  expenditures (PCE) and its components, PCE spending, and the GDP price indexes.
-- **U.S. Census Bureau:** the survey of plant capacity.
+  expenditures (PCE) and its components, PCE spending, and the GDP price indexes; real GDP and its
+  components, real consumer spending, income, saving, government purchases and trade.
+- **U.S. Census Bureau:** the survey of plant capacity, and retail sales.
 - **Federal Reserve Banks and Board, the University of Michigan and the U.S. Department of the
   Treasury:** the series credited to them (see "Series from other publishers" below).
 
@@ -84,6 +85,9 @@ Labor market series keep their own units: thousands of jobs, percent, a ratio, o
 of its own. Jobs can be shown as added in the month, as the average per month over 3 or 12 months, or as the level; a percentage
 as the rate or its change in points. Wages and labor costs are percent changes, so they share a chart with inflation;
 the 2% line shows only when an inflation series is there.
+
+Real activity series are percent changes after inflation: annualized and yearly rates share a chart, m/m has its own. GDPNow is drawn but
+is in no file.
 
 Quarterly rates use the average index of the quarter's three months, and only quarters with all
 three months published. CPI has no average for the fourth quarter of 2025, because October 2025
@@ -404,7 +408,7 @@ costs are hourly compensation ÷ output per hour, so they fall when output per h
 
 ### Jobs by industry
 
-The pages By industry, Contributions over time, What moved this month and Breadth of hiring use the payroll jobs of every
+The pages By industry, Contributions over time and What moved this month use the payroll jobs of every
 industry BLS publishes with the jobs report (Table B-1), seasonally adjusted and nested as BLS nests them. The two
 industries of the specialty trades that separate residential from nonresidential work start in 2001, the others in 2000.
 Finer industries come out a month later and are left out.
@@ -432,13 +436,9 @@ assistance) and government. Each split holds every job once, so the parts add up
 changes. Its industries hold every job once; the row "Rounding" is the total less their sum. BLS revises
 the last two months with each report, and every month once a year.
 
-**Breadth of hiring** has two measures:
-
-- The BLS diffusion index, as published: the percent of industries with more jobs than 1, 3, 6 or 12 months before, plus half of
-  the percent with no change. At 50, as many industries add jobs as cut them. BLS counts 4-digit industries, finer than the ones
-  shown here. The index over 12 months is not seasonally adjusted.
-- The share of jobs in growing industries, our calculation: the jobs in the industries of What moved that have more jobs than 12
-  months before ÷ the jobs in all of them × 100. It weighs each industry by its size, and government is included.
+**Breadth of hiring,** a view of Contributions over time, is the BLS diffusion index, as published: the percent of industries with more jobs than 1, 3, 6 or 12 months before, plus half of
+the percent with no change. At 50, as many industries add jobs as cut them. BLS counts 4-digit industries, finer than the ones
+shown here. The index over 12 months is not seasonally adjusted.
 
 ### Labor market series from other publishers
 
@@ -481,6 +481,59 @@ layoffs were published for October 2025. Indeed's data have no gap.
 
 **Not shown:** initial claims for unemployment insurance per 1,000 payroll jobs. The Department of Labor's
 website refuses automated downloads.
+
+## Real activity
+
+Everything here is after inflation, except the saving rate. Data come from BEA's national accounts and monthly personal income and
+spending, from 2000. Quarterly figures are seasonally adjusted by BEA. Each measure's panel names its BEA table and line.
+
+**Rates:**
+
+- q/q ann. = ((this quarter ÷ the quarter before)⁴ − 1) × 100, for quarterly series.
+- m/m = (this month ÷ the month before − 1) × 100. 3m ann. = ((this month ÷ 3 months before)⁴ − 1) × 100. 6m ann. is the same
+  over 6 months, squared. y/y = (this period ÷ a year before − 1) × 100.
+- The saving rate is saving as a percent of disposable income, as BEA publishes it, with changes in points.
+
+The q/q ann. rates of real GDP and its components are checked against the ones BEA publishes, for the last 24 quarters.
+
+**GDP.** Contributions are BEA's (Table 1.1.2): how many percentage points of real GDP growth come from each component. They add up
+to the growth of real GDP, apart from rounding. Imports count against GDP, because they are bought here and not produced here, so
+their contribution is below zero when they rise. Inventories and net exports can be above or below zero and have no growth rate. The two splits
+add BEA's contributions:
+
+- Consumers; private investment, with inventories; government; net exports.
+- Private domestic demand, which is consumer spending and private fixed investment (BEA's "final sales to private domestic purchasers");
+  government; trade and inventories, which is net exports and the change in private inventories.
+
+**Our calculations:**
+
+- Real retail sales = the Census Bureau's retail and food services sales, seasonally adjusted, ÷ the CPI for all items, seasonally adjusted. The
+  Bureau publishes sales in dollars only.
+- Real personal income = BEA's personal income ÷ the PCE price index. The other income measures are BEA's own real series.
+
+**October 2025** has no CPI, so real retail sales have no value that month, and the rates that need it are empty: m/m for November 2025, 3m
+ann. for January 2026, 6m ann. for April 2026, and y/y for October 2026. BEA's series have no gap.
+
+**GDP nowcasts** are shown as published, with credit, and are not under this site's license:
+
+- **Federal Reserve Bank of Atlanta, [GDPNow](https://www.atlantafed.org/research-and-data/data/gdpnow):** from the third quarter of 2011. The estimates before the second
+  quarter of 2014 were made before the Bank published them on its site. It is shown here but not in any download: get it from the Bank.
+- **Federal Reserve Bank of New York, [Staff Nowcast](https://www.newyorkfed.org/research/policy/nowcast):** from the first quarter of 2016. The Bank stopped publishing in
+  September 2021 and resumed on 8 September 2023: the third quarter of 2021 to the fourth quarter of 2022 have no estimate. The estimates it rebuilt for
+  earlier years are left out. © Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at
+  newyorkfed.org.
+
+For past quarters, the site shows each model's last estimate made before the day of BEA's first estimate, next to that first estimate; the
+difference is the model's less BEA's, before rounding. BEA revised the quarters afterwards. In the Compare table and in Build a chart, a nowcast has the same value for a past
+quarter and its latest estimate for the current one.
+
+**The FOMC line** on the y/y of real GDP is the median longer-run growth rate in the latest projections of the Board of Governors of the Federal Reserve
+System, with its date.
+
+**Colors** By month and By quarter follow the same rule as on the Labor market pages, against each series' own history since 2000.
+
+**Not shown:** the Chicago Fed National Activity Index. The Bank's legal notices cover non-commercial copies of written materials only, and do
+not mention data.
 
 ## Series from other publishers
 

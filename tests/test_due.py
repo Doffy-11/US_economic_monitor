@@ -9,7 +9,7 @@ from pipeline import changed, config, due
 from pipeline.fetch.common import EASTERN
 
 CALENDAR = config.load("release_calendar")
-HAVE = {"cpi": "2026-11", "ppi": "2026-11", "imports": "2026-11", "gdp": "2026-09", "pce": "2026-11"}
+HAVE = {"cpi": "2026-11", "ppi": "2026-11", "imports": "2026-11", "gdp": "2026-09", "pce": "2026-11", "retail": "2099-12"}  # retail sales have their own test
 LABOR = {"jobs": "2026-11", "jolts": "2026-10", "productivity": "2026-09", "eci": "2026-09", "weekly": "2026-09", "real_earnings": "2026-11"}
 HAVE |= dict.fromkeys(LABOR, "2099-12")  # the labor market has its own test
 
@@ -28,10 +28,16 @@ def test_a_release_day_runs_from_830_until_the_month_is_in(day, name, month):
 
 
 def test_gdp_estimates_and_quiet_days():
-    assert due.pending(CALENDAR, HAVE, at("2027-01-28T09:00")) == ["GDP prices for 2026-12", "PCE for 2026-12"]
+    assert due.pending(CALENDAR, HAVE, at("2027-01-28T09:00")) == ["GDP for 2026-12", "PCE for 2026-12"]
     done = HAVE | {"gdp": "2026-12", "pce": "2027-01"}
-    assert due.pending(CALENDAR, done, at("2027-02-25T09:00")) == ["GDP prices for 2026-12"]  # the second estimate
+    assert due.pending(CALENDAR, done, at("2027-02-25T09:00")) == ["GDP for 2026-12"]  # the second estimate
     assert due.pending(CALENDAR, HAVE, at("2027-01-12T09:00")) == []
+
+
+def test_retail_sales():
+    have = HAVE | {"retail": "2026-11"}
+    assert due.pending(CALENDAR, have, at("2027-01-15T08:29")) == []
+    assert "Retail sales for 2026-12" in due.pending(CALENDAR, have, at("2027-01-15T08:47"))
 
 
 def test_labor_market_releases():

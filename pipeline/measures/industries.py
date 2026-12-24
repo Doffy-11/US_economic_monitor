@@ -56,15 +56,6 @@ def all_levels(cfg: dict, bls: dict) -> dict[str, dict[str, float]]:
     return out
 
 
-def growing(cfg: dict, found: dict) -> dict[str, float]:
-    """Share of jobs, in percent, in the industries (`item`) with more jobs than 12 months before."""
-    codes, out = items(cfg), {}
-    for m in found[TOTAL]["d12"]:
-        rows = [(found[c]["lv"][m], found[c]["d12"][m]) for c in codes]
-        out[m] = 100 * sum(v for v, d in rows if d > 0) / sum(v for v, _ in rows)
-    return out
-
-
 def moved(cfg: dict, found: dict, month: str) -> dict:
     """One month's changes against the prior 12: the total, the main groups, the industries, and what
     rounding leaves between the industries and the total."""
@@ -78,7 +69,7 @@ def moved(cfg: dict, found: dict, month: str) -> dict:
 
 
 def compute(cfg: dict, bls: dict, first: str) -> dict:
-    """{"rows": {code: {"lv", "share", "d1", "d3", "d12", "yy", "cy"}}, "diffusion", "growing", "moved"}, by month."""
+    """{"rows": {code: {"lv", "share", "d1", "d3", "d12", "yy", "cy"}}, "diffusion", "moved"}, by month."""
     jobs = all_levels(cfg, bls)
     whole, full = jobs[TOTAL], {}
     base = {m: whole[m] - 12 * d for m, d in changes(whole, "jobs")["d12"].items()}  # total nonfarm a year before
@@ -91,6 +82,5 @@ def compute(cfg: dict, bls: dict, first: str) -> dict:
     return {
         "rows": {code: {k: from_first(r[k]) for k in KEYS} for code, r in full.items()},
         "diffusion": {d["id"]: from_first(levels(bls, d["series"])) for d in cfg["diffusion"]},
-        "growing": from_first(growing(cfg, full)),
         "moved": {m: moved(cfg, full, m) for m in whole if m >= first},
     }

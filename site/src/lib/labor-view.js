@@ -1,4 +1,6 @@
-// What the charts of the Labor market pages show: the switch of each page, and for each choice its
+import * as activity from "./activity-view.js";
+
+// What the charts of the Labor market pages show, and those of Real activity (activity-view.js): the switch of each page, and for each choice its
 // series, title, unit and note (docs/METHODS.md, "Labor market"). A series is one of Build a chart's:
 // [id, key, name], where the key is one of its rates ("val", "a3").
 
@@ -32,20 +34,17 @@ PAGES.wages = {
   range: { name: "wages-range", label: "Dates" },
 };
 PAGES.jobs_parts = {
-  show: { name: "jobs-split", label: "Split by", options: { sector: "Goods, private services, government", health: "Health care, other private, government" }, fallback: "sector" },
-  figure: { name: "jobs-figure", label: "Figure", options: { val: "1m change", a3: "3m avg", a12: "12m avg" }, fallback: "val", when: () => true },
+  show: { name: "jobs-split", label: "Show", options: { sector: "Goods, private services, government", health: "Health care, other private, government", hiring: "Breadth of hiring" }, fallback: "sector" },
+  figure: { name: "jobs-figure", label: "Figure", options: { val: "1m change", a3: "3m avg", a12: "12m avg" }, fallback: "val", when: (s) => s.show !== "hiring" },
+  scope: { name: "hiring-scope", label: "Industries", options: { private: "Total private", manufacturing: "Manufacturing" }, fallback: "private", when: (s) => s.show === "hiring" },
+  span: { name: "hiring-span", label: "Over", options: { 1: "1 month", 3: "3 months", 6: "6 months", 12: "12 months" }, fallback: "1", when: (s) => s.show === "hiring" },
   range: { name: "jobs-range", label: "Dates" },
 };
-PAGES.hiring = {
-  show: { name: "hiring-show", label: "Show", options: { diffusion: "Diffusion index", growing: "Share of jobs in growing industries" }, fallback: "diffusion" },
-  scope: { name: "hiring-scope", label: "Industries", options: { private: "Total private", manufacturing: "Manufacturing" }, fallback: "private", when: (s) => s.show === "diffusion" },
-  span: { name: "hiring-span", label: "Over", options: { 1: "1 month", 3: "3 months", 6: "6 months", 12: "12 months" }, fallback: "1", when: (s) => s.show === "diffusion" },
-  range: { name: "hiring-range", label: "Dates" },
-};
-/** The lines of a view with more than MOST_LINES: the reader picks which. Kept in the address. */
+PAGES.wages.pick = "wages-lines";
+Object.assign(PAGES, activity.PAGES);
+/** The lines of a view with more than MOST_LINES: the reader picks which. Kept in the address, under the page's `pick`. */
 export const MOST_LINES = 5;
-export const PICK = "wages-lines";
-export const settingsOf = (page) => Object.entries(PAGES[page]).filter(([k]) => k !== "range");
+export const settingsOf = (page) => Object.entries(PAGES[page]).filter(([k]) => k !== "range" && k !== "pick");
 export const defaults = (page) => Object.fromEntries(settingsOf(page).map(([k, s]) => [k, s.fallback]));
 
 const U3 = "unemployment_unemployment_rate_u_3";
@@ -124,8 +123,9 @@ function wages(s) {
 
 /** The view chosen: {id, title, unit, kind ("lines", "bars", "scatter"), lines, note, reference}. */
 export function chart(page, s) {
+  if (activity.PAGES[page]) return activity.chart(page, s);
   if (page === "wages") return wages(s);
-  if (page === "jobs_parts") {
+  if (page === "jobs_parts" && s.show !== "hiring") {
     const [k, health] = [s.figure, s.show === "health"];
     const parts = health ? [["jobs_health_care_and_social_assistance", "Health care, social assistance"], ["jobs-other-private", "All other private"]] : [["jobs-06000000", "Goods-producing"], ["jobs-08000000", "Private services"]];
     return { id: `jobs-by-${s.show}-${k}`, title: `Jobs added, by ${health ? "health care, other private industries and government" : "goods-producing industries, private services and government"}: ${PAGES.jobs_parts.figure.options[k]}`,
@@ -133,10 +133,8 @@ export function chart(page, s) {
       lines: [...parts, ["jobs_government", "Government"]].map(([id, n]) => [id, k, n]), line: ["jobs_total_nonfarm", k, "Total nonfarm"],
       note: `${health ? "All other private jobs are total private jobs less health care and social assistance, our calculation. " : ""}Before rounding, the three parts add up exactly to total nonfarm, the line. Bars above zero are gains, bars below zero are losses.` };
   }
-  if (page === "hiring") {
-    if (s.show === "growing") return { id: "jobs-in-growing-industries", title: "Share of jobs in industries adding jobs over 12 months", unit: "Percent of payroll jobs, our calculation", kind: "lines", scale: "level", lines: [val("jobs-in-growing-industries", "Share of jobs")],
-      note: "An industry counts when it has more jobs than 12 months before, whatever the size of the gain, and it counts with its jobs in the month. Industries are those of What moved this month, government included; together they hold every payroll job." };
-    const [where, over] = [s.scope === "private" ? "total private" : "manufacturing", PAGES.hiring.span.options[s.span]];
+  if (page === "jobs_parts") {
+    const [where, over] = [s.scope === "private" ? "total private" : "manufacturing", PAGES.jobs_parts.span.options[s.span]];
     return { id: `diffusion-index-${s.scope}-${s.span}`, title: `Diffusion index of payroll jobs, ${where}, over ${over}`, unit: `Index${s.span === "12" ? ", not seasonally adjusted" : ""}`, kind: "lines", scale: "level", at: { value: 50, label: "50", free: true },
       lines: [val(`diffusion_${s.scope}_${s.span}`, "Diffusion index")],
       note: `The percent of industries with more jobs than ${over} before, plus half of the percent with no change. At 50, as many industries add jobs as cut them. Published by the BLS${s.span === "12" ? ", without seasonal adjustment over 12 months" : ""}.` };
@@ -173,12 +171,12 @@ export function chart(page, s) {
   }
   if (s.show === "sahm") return { ...base, id: "sahm-rule", title: "Sahm rule on current data", unit: "Percentage points, our calculation", scale: "rule", lines: [val("own_sahm_rule_on_current_data", "Sahm rule")],
     note: "The three-month average of the unemployment rate less its lowest three-month average of the 12 months before. The rule, by the economist Claudia Sahm, marks 0.50. It is on current data, not on the numbers first published. October, November and December 2025 have no value: each average needs October 2025, when the survey was not taken. Later months leave those three averages out of the 12 they compare with." };
-  return { ...base, id: "unemployment-rate", title: "Unemployment rate", lines: [val(U3, "Unemployment rate")], reference: true, note: `${LABOR_FORCE} ${OCTOBER}` };
+  return { ...base, id: "unemployment-rate", title: "Unemployment rate", lines: [val(U3, "Unemployment rate")], reference: "the rate", note: `${LABOR_FORCE} ${OCTOBER}` };
 }
 
 /** Every combination of a page's settings, for the tests and the page's sources. */
 export function everyView(page) {
-  const { show, ...more } = PAGES[page];
+  const { show, pick, ...more } = PAGES[page];
   const extras = Object.entries(more).filter(([, x]) => x.when);
   return Object.keys(show.options).flatMap((v) => extras.filter(([, x]) => x.when({ show: v }))
     .reduce((list, [key, x]) => list.flatMap((s) => Object.keys(x.options).map((o) => ({ ...s, [key]: o }))), [{ ...defaults(page), show: v }]));

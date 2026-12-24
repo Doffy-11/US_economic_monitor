@@ -102,10 +102,10 @@ export function panelByView(panel, state, startRow) {
   return () => {
     if (state.view === last) return;
     last = state.view;
-    if (last === "months") [kept, state.row] = [state.row, null];
+    if (last !== "rates") [kept, state.row] = [state.row, null];
     else state.row = state.row ?? (kept === undefined ? startRow() : kept);
     panel.hidden = state.row === null;
-    placePanel(panel, last === "months");
+    placePanel(panel, last !== "rates");
   };
 }
 

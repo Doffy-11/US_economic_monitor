@@ -34,7 +34,7 @@ def read_manifest(path: Path) -> dict[tuple[str, str], dict]:
 
 def allowed(sources: dict) -> set[str]:
     """The sources whose raw files may be made public: works of the US government."""
-    licences = {"bls": "bls", "bls_labor": "bls", "bea": "bea"} | {s["id"]: s["licence"] for part in ("external", "labor_external") for s in sources.get(part, [])}
+    licences = {"bls": "bls", "bls_labor": "bls", "bea": "bea", "bls_activity": "bls", "bea_activity": "bea"} | {s["id"]: s["licence"] for part in ("external", "labor_external", "activity_external") for s in sources.get(part, [])}
     return {source for source, licence in licences.items() if sources["licences"][licence].get("raw_archive") is True}
 
 

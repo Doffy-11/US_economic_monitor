@@ -1,6 +1,6 @@
 import json
 
-from pipeline import changed
+from pipeline import changed, config
 
 
 def test_run_stamps_are_ignored_and_data_is_not():
@@ -44,3 +44,10 @@ def test_only_files_with_changed_data_count(tmp_path):
     assert changed.changed_files(tmp_path) == ["data/processed/a.json"]
     (tmp_path / "data" / "processed" / "b.csv").write_text("x\n")  # a new file
     assert changed.changed_files(tmp_path) == ["data/processed/a.json", "data/processed/b.csv"]
+
+
+def test_the_comparison_rows_are_read_as_the_export_writes_them():
+    # the automatic runs of 23 December 2026 stopped here: the rows hold `rate`, not `latest`
+    rows = changed.own_rows((config.ROOT / changed.TABLE).read_text(encoding="utf-8"))
+    assert {"pce", "core", "cpi"} <= rows.keys() and "yy" in rows["pce"] and "as_of" in rows["pce"]
+    assert "ny_mct" not in rows and changed.own_rows(None) == {}

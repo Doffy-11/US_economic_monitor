@@ -1,50 +1,131 @@
 # Real activity monitor: the 85 indicators it will track.
-# One line per indicator. `status`: planned, or live once a page shows it. The step that adds an
-# indicator (docs/PLAN.md) fills in its series ID here, and its source, terms and credit in
+# One line per indicator. `status`: planned, live once a page shows it, or left_out, with `why`. The step that adds an
+# indicator (docs/PLAN.md) fills in its series here, and its source, terms and credit in
 # config/sources.yaml. Topics only: every number comes from the publisher named.
+#
+# A live indicator also has:
+#   table, line, series   the BEA table and line, and the code of that line, which every run checks; or
+#   from      the series our calculation or an outside file uses
+#   unit      real (percent changes of a level after inflation), percent (a rate, with changes in points) or
+#             nowcast (an estimate of growth, shown as published)
+#   release   gdp, pce, retail (config/release_calendar.yaml), gdpnow or ny_nowcast
+#   survey    the entry of known_gaps with its missing months
+#   depth     how far its name is indented under the one above, in the Compare table
+#   long      its name where the group heading is not beside it; `short` at the end of a line
+#   explain   one line under its name
+bea:   # two years before the first month shown, for y/y. Table 1.1.1 is read for the checks
+  tables:
+    - {table: T10101, number: "1.1.1", dataset: NIPA, history_start: 1998, frequency: Q, title: "Percent change from preceding period in real GDP"}
+    - {table: T10102, number: "1.1.2", dataset: NIPA, history_start: 1998, frequency: Q, title: "Contributions to percent change in real GDP"}
+    - {table: T10103, number: "1.1.3", dataset: NIPA, history_start: 1998, frequency: Q, title: "Real GDP, quantity indexes"}
+    - {table: T10406, number: "1.4.6", dataset: NIPA, history_start: 1998, frequency: Q, title: "Relation of real GDP and final sales, chained dollars"}
+    - {table: T11706, number: "1.17.6", dataset: NIPA, history_start: 1998, frequency: Q, title: "Real GDP, real GDI and other major aggregates, chained dollars"}
+    - {table: T70100, number: "7.1", dataset: NIPA, history_start: 1998, frequency: Q, title: "Selected per capita product and income series"}
+    - {table: T20600, number: "2.6", dataset: NIPA, history_start: 1998, title: "Personal income and its disposition, monthly"}
+    - {table: T20803, number: "2.8.3", dataset: NIPA, history_start: 1998, title: "Real PCE by major type of product, quantity indexes"}
+    - {table: T20804, number: "2.8.4", dataset: NIPA, history_start: 1998, title: "Price indexes for PCE by major type of product"}
+bls: {history_start: 1998, series: CUSR0000SA0}   # the CPI that takes inflation out of retail sales
+first_month: "2000-01"
+# Months without a value. Anything that needs one is left empty, with this reason.
+known_gaps:
+  cpi: {2025-10: "no CPI: 2025 lapse in appropriations"}
+  ny_nowcast: {2021-09: "publication stopped in September 2021", 2021-12: "publication stopped from September 2021 to September 2023", 2022-03: "publication stopped from September 2021 to September 2023", 2022-06: "publication stopped from September 2021 to September 2023", 2022-09: "publication stopped from September 2021 to September 2023", 2022-12: "publication stopped from September 2021 to September 2023"}
+
+# The Compare table: its groups, in order, the rows shown while a group is closed, and the kind of its
+# column headings (`heads`; their words are in site/src/lib/labor-format.js). A group has one kind only.
+table:
+  - {group: "Total activity", id: total, heads: quarter, key: [gdp_real_gdp, gdp_final_sales_to_private_domestic_purchasers]}
+  - {group: "GDP nowcasts", id: nowcasts, heads: nowcast, key: [nowcast_atlanta_fed_gdpnow, nowcast_new_york_fed_staff_nowcast]}
+  - {group: "Real consumer spending", id: spending, heads: month, key: [pce_total, pce_goods, pce_services]}
+  - {group: "Real retail sales", id: retail, heads: month, key: [retail_real_retail_and_food_services_sales]}
+  - {group: "Real income", id: income, heads: month, key: [income_real_disposable_personal_income]}
+  - {group: "Saving rate", id: saving, heads: rate, key: [income_personal_saving_rate]}
+  - {group: "Real government purchases", id: government, heads: quarter, key: [government_total]}
+  - {group: "Real trade", id: trade, heads: quarter, key: [trade_exports_total, trade_imports_total]}
+
+# The GDP page: BEA's components, nested, by their line in Tables 1.1.1 to 1.1.3. `signs`: a component
+# that can be above or below zero has no growth rate, only a contribution.
+components:
+  - {line: 1, depth: 0, name: "Real GDP"}
+  - {line: 2, depth: 1, name: "Consumer spending"}
+  - {line: 3, depth: 2, name: "Goods", long: "Consumer spending, goods"}
+  - {line: 4, depth: 3, name: "Durable goods", long: "Consumer spending, durable goods"}
+  - {line: 5, depth: 3, name: "Nondurable goods", long: "Consumer spending, nondurable goods"}
+  - {line: 6, depth: 2, name: "Services", long: "Consumer spending, services"}
+  - {line: 7, depth: 1, name: "Private investment"}
+  - {line: 8, depth: 2, name: "Fixed investment"}
+  - {line: 9, depth: 3, name: "Business", long: "Business investment"}
+  - {line: 10, depth: 4, name: "Structures", long: "Business investment, structures"}
+  - {line: 11, depth: 4, name: "Equipment", long: "Business investment, equipment"}
+  - {line: 12, depth: 4, name: "Intellectual property", long: "Business investment, intellectual property"}
+  - {line: 13, depth: 3, name: "Residential", long: "Residential investment"}
+  - {line: 14, depth: 2, name: "Change in inventories", long: "Change in private inventories", signs: true}
+  - {line: 15, depth: 1, name: "Net exports", signs: true}
+  - {line: 16, depth: 2, name: "Exports"}
+  - {line: 17, depth: 3, name: "Goods", long: "Exports, goods"}
+  - {line: 18, depth: 3, name: "Services", long: "Exports, services"}
+  - {line: 19, depth: 2, name: "Imports"}
+  - {line: 20, depth: 3, name: "Goods", long: "Imports, goods"}
+  - {line: 21, depth: 3, name: "Services", long: "Imports, services"}
+  - {line: 22, depth: 1, name: "Government"}
+  - {line: 23, depth: 2, name: "Federal", long: "Government, federal"}
+  - {line: 24, depth: 3, name: "Defense", long: "Government, defense"}
+  - {line: 25, depth: 3, name: "Nondefense", long: "Government, nondefense"}
+  - {line: 26, depth: 2, name: "State and local", long: "Government, state and local"}
+# Two ways to split the growth of real GDP: each part is the sum of BEA's contributions of its lines.
+splits:
+  four:
+    - {name: "Consumers", lines: [2]}
+    - {name: "Private investment", lines: [7]}
+    - {name: "Government", lines: [22]}
+    - {name: "Net exports", lines: [15]}
+  private:
+    - {name: "Private domestic demand", lines: [2, 8]}
+    - {name: "Government", lines: [22]}
+    - {name: "Trade and inventories", lines: [14, 15]}
 indicators:
 
   # Total activity (7)
-  - {id: gdp_real_gdp, name: "Real GDP", group: "Total activity", publisher: "BEA", status: planned}
-  - {id: gdp_final_sales_to_domestic_purchasers, name: "Final sales to domestic purchasers", group: "Total activity", publisher: "BEA", status: planned}
-  - {id: gdp_final_sales_to_private_domestic_purchasers, name: "Final sales to private domestic purchasers", group: "Total activity", publisher: "BEA", status: planned}
-  - {id: gdp_real_gdp_per_capita, name: "Real GDP per capita", group: "Total activity", publisher: "BEA", status: planned}
-  - {id: gdp_real_gross_domestic_income_gdi, name: "Real gross domestic income (GDI)", group: "Total activity", publisher: "BEA", status: planned}
-  - {id: gdp_average_of_gdp_and_gdi, name: "Average of GDP and GDI", group: "Total activity", publisher: "BEA", status: planned}
-  - {id: gdp_final_sales_of_domestic_product, name: "Final sales of domestic product", group: "Total activity", publisher: "BEA", status: planned}
+  - {id: gdp_real_gdp, name: "Real GDP", group: "Total activity", publisher: "BEA", status: live, table: T11706, line: 1, series: A191RX, unit: real, release: gdp, long: "Real GDP", explain: "Everything produced in the United States, after inflation."}
+  - {id: gdp_final_sales_to_domestic_purchasers, name: "Final sales to domestic purchasers", group: "Total activity", publisher: "BEA", status: live, table: T11706, line: 10, series: A713RX, unit: real, release: gdp, long: "Final sales to domestic purchasers", short: "Domestic purchasers", explain: "GDP less exports and the change in inventories, plus imports."}
+  - {id: gdp_final_sales_to_private_domestic_purchasers, name: "Final sales to private domestic purchasers", group: "Total activity", publisher: "BEA", status: live, table: T11706, line: 11, series: LB000003, unit: real, release: gdp, long: "Final sales to private domestic purchasers", short: "Private domestic purchasers", explain: "Consumer spending and private fixed investment."}
+  - {id: gdp_real_gdp_per_capita, name: "Real GDP per capita", group: "Total activity", publisher: "BEA", status: live, table: T70100, line: 10, series: A939RX, unit: real, release: gdp, long: "Real GDP per capita", short: "GDP per person", explain: "Real GDP divided by the population."}
+  - {id: gdp_real_gross_domestic_income_gdi, name: "Real gross domestic income (GDI)", group: "Total activity", publisher: "BEA", status: live, table: T11706, line: 2, series: A261RX, unit: real, release: gdp, long: "Real gross domestic income (GDI)", short: "Real GDI", explain: "The income earned in production: another measure of the same total as GDP."}
+  - {id: gdp_average_of_gdp_and_gdi, name: "Average of GDP and GDI", group: "Total activity", publisher: "BEA", status: live, table: T11706, line: 3, series: LB000009, unit: real, release: gdp, long: "Average of real GDP and real GDI", short: "Average of GDP, GDI", explain: "The two measures of production, averaged by BEA."}
+  - {id: gdp_final_sales_of_domestic_product, name: "Final sales of domestic product", group: "Total activity", publisher: "BEA", status: live, table: T10406, line: 7, series: A190RX, unit: real, release: gdp, long: "Final sales of domestic product", short: "Final sales", explain: "GDP less the change in private inventories."}
 
   # GDP nowcasts (2)
-  - {id: nowcast_atlanta_fed_gdpnow, name: "Atlanta Fed GDPNow", group: "GDP nowcasts", publisher: "Federal Reserve Bank of Atlanta", status: planned}
-  - {id: nowcast_new_york_fed_staff_nowcast, name: "New York Fed Staff Nowcast", group: "GDP nowcasts", publisher: "Federal Reserve Bank of New York", status: planned}
+  - {id: nowcast_atlanta_fed_gdpnow, name: "Atlanta Fed GDPNow", group: "GDP nowcasts", publisher: "Federal Reserve Bank of Atlanta", status: live, from: [gdpnow], unit: nowcast, release: gdpnow, long: "Atlanta Fed GDPNow", short: "GDPNow", explain: "Latest estimate for the quarter; for past quarters, the last one before BEA’s first."}
+  - {id: nowcast_new_york_fed_staff_nowcast, name: "New York Fed Staff Nowcast", group: "GDP nowcasts", publisher: "Federal Reserve Bank of New York", status: live, from: [ny_nowcast], unit: nowcast, release: ny_nowcast, survey: ny_nowcast, long: "New York Fed Staff Nowcast", short: "New York Fed nowcast", explain: "Latest estimate for the quarter; for past quarters, the last one before BEA’s first."}
 
   # Chicago Fed National Activity Index (3)
-  - {id: cfnai_index, name: "Index", group: "Chicago Fed National Activity Index", publisher: "Federal Reserve Bank of Chicago", status: planned}
-  - {id: cfnai_3_month_average, name: "3-month average", group: "Chicago Fed National Activity Index", publisher: "Federal Reserve Bank of Chicago", status: planned}
-  - {id: cfnai_diffusion_index, name: "Diffusion index", group: "Chicago Fed National Activity Index", publisher: "Federal Reserve Bank of Chicago", status: planned}
+  - {id: cfnai_index, name: "Index", group: "Chicago Fed National Activity Index", publisher: "Federal Reserve Bank of Chicago", status: left_out, why: "The Bank’s legal notices cover non-commercial copies of written materials only, ask for written permission to republish or distribute, and do not mention data."}
+  - {id: cfnai_3_month_average, name: "3-month average", group: "Chicago Fed National Activity Index", publisher: "Federal Reserve Bank of Chicago", status: left_out, why: "The Bank’s legal notices cover non-commercial copies of written materials only, ask for written permission to republish or distribute, and do not mention data."}
+  - {id: cfnai_diffusion_index, name: "Diffusion index", group: "Chicago Fed National Activity Index", publisher: "Federal Reserve Bank of Chicago", status: left_out, why: "The Bank’s legal notices cover non-commercial copies of written materials only, ask for written permission to republish or distribute, and do not mention data."}
 
   # Real consumer spending (13)
-  - {id: pce_total, name: "Total", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_goods, name: "Goods", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_durable_goods, name: "Durable goods", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_nondurable_goods, name: "Nondurable goods", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_services, name: "Services", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_housing_and_utilities, name: "Housing and utilities", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_health_care, name: "Health care", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_transportation_services, name: "Transportation services", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_recreation_services, name: "Recreation services", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_food_services_and_accommodations, name: "Food services and accommodations", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_financial_services_and_insurance, name: "Financial services and insurance", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_other_services, name: "Other services", group: "Real consumer spending", publisher: "BEA", status: planned}
-  - {id: pce_nonprofit_institutions, name: "Nonprofit institutions", group: "Real consumer spending", publisher: "BEA", status: planned}
+  - {id: pce_total, name: "Total", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 1, series: DPCERA, unit: real, release: pce, long: "Real consumer spending", short: "Consumer spending", explain: "All goods and services bought by households, and by nonprofits that serve them."}
+  - {id: pce_goods, name: "Goods", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 2, series: DGDSRA, unit: real, release: pce, depth: 1, long: "Real consumer spending, goods", short: "Goods", explain: "Durable and nondurable goods."}
+  - {id: pce_durable_goods, name: "Durable goods", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 3, series: DDURRA, unit: real, release: pce, depth: 2, long: "Real consumer spending, durable goods", short: "Durable goods", explain: "Goods that last three years or more, such as cars and furniture."}
+  - {id: pce_nondurable_goods, name: "Nondurable goods", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 8, series: DNDGRA, unit: real, release: pce, depth: 2, long: "Real consumer spending, nondurable goods", short: "Nondurable goods", explain: "Food, clothing, gasoline, medicines and others."}
+  - {id: pce_services, name: "Services", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 13, series: DSERRA, unit: real, release: pce, depth: 1, long: "Real consumer spending, services", short: "Services", explain: "Household services and the net spending of nonprofits."}
+  - {id: pce_housing_and_utilities, name: "Housing and utilities", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 15, series: DHUTRA, unit: real, release: pce, depth: 2, long: "Real consumer spending, housing and utilities", short: "Housing, utilities", explain: "Rents, the rental value of owned homes, water, electricity and gas."}
+  - {id: pce_health_care, name: "Health care", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 16, series: DHLCRA, unit: real, release: pce, depth: 2, long: "Real consumer spending, health care", short: "Health care", explain: "Doctors, hospitals, nursing homes and others."}
+  - {id: pce_transportation_services, name: "Transportation services", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 17, series: DTRSRA, unit: real, release: pce, depth: 2, long: "Real consumer spending, transportation services", short: "Transportation", explain: "Repairs, public transportation and other services."}
+  - {id: pce_recreation_services, name: "Recreation services", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 18, series: DRCARA, unit: real, release: pce, depth: 2, long: "Real consumer spending, recreation services", short: "Recreation", explain: "Clubs, sports, streaming, gambling and others."}
+  - {id: pce_food_services_and_accommodations, name: "Food services and accommodations", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 19, series: DFSARA, unit: real, release: pce, depth: 2, long: "Real consumer spending, food services and accommodations", short: "Food services, hotels", explain: "Restaurants, bars and hotels."}
+  - {id: pce_financial_services_and_insurance, name: "Financial services and insurance", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 20, series: DIFSRA, unit: real, release: pce, depth: 2, long: "Real consumer spending, financial services and insurance", short: "Finance, insurance", explain: "Bank and investment services, and insurance."}
+  - {id: pce_other_services, name: "Other services", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 21, series: DOTSRA, unit: real, release: pce, depth: 2, long: "Real consumer spending, other services", short: "Other services", explain: "Communication, education, professional, personal and household services, and net foreign travel."}
+  - {id: pce_nonprofit_institutions, name: "Nonprofit institutions", group: "Real consumer spending", publisher: "BEA", status: live, table: T20803, line: 22, series: DNPIRA, unit: real, release: pce, depth: 2, long: "Real consumer spending, nonprofit institutions", short: "Nonprofits", explain: "What nonprofits that serve households spend, less what they are paid."}
 
   # Retail sales (1)
-  - {id: retail_real_retail_and_food_services_sales, name: "Real retail and food services sales", group: "Retail sales", publisher: "Our calculation", status: planned}
+  - {id: retail_real_retail_and_food_services_sales, name: "Real retail and food services sales", group: "Real retail sales", publisher: "Our calculation", status: live, from: [census_retail, CUSR0000SA0], unit: real, release: retail, survey: cpi, long: "Real retail and food services sales", short: "Retail sales", explain: "Our calculation: sales divided by the CPI for all items."}
 
   # Income and saving (4)
-  - {id: income_real_personal_income, name: "Real personal income", group: "Income and saving", publisher: "BEA", status: planned}
-  - {id: income_real_disposable_personal_income, name: "Real disposable personal income", group: "Income and saving", publisher: "BEA", status: planned}
-  - {id: income_real_personal_income_excluding_transfers, name: "Real personal income excluding transfers", group: "Income and saving", publisher: "BEA", status: planned}
-  - {id: income_personal_saving_rate, name: "Personal saving rate", group: "Income and saving", publisher: "BEA", status: planned}
+  - {id: income_real_personal_income, name: "Real personal income", group: "Real income", publisher: "BEA", status: live, table: T20600, line: 1, series: A065RC, from: [A065RC, DPCERG], unit: real, release: pce, long: "Real personal income", short: "Personal income", explain: "Our calculation: income before taxes divided by the PCE price index."}
+  - {id: income_real_disposable_personal_income, name: "Real disposable personal income", group: "Real income", publisher: "BEA", status: live, table: T20600, line: 37, series: A067RX, unit: real, release: pce, long: "Real disposable personal income", short: "Disposable income", explain: "Income after taxes, after inflation."}
+  - {id: income_real_personal_income_excluding_transfers, name: "Real personal income excluding transfers", group: "Real income", publisher: "BEA", status: live, table: T20600, line: 36, series: W875RX, unit: real, release: pce, long: "Real personal income excluding transfers", short: "Income ex transfers", explain: "Before taxes, without Social Security and other government benefits."}
+  - {id: income_personal_saving_rate, name: "Personal saving rate", group: "Saving rate", publisher: "BEA", status: live, table: T20600, line: 35, series: A072RC, unit: percent, release: pce, long: "Personal saving rate", short: "Saving rate", explain: "Saving as a percent of disposable income."}
 
   # Housing (8)
   - {id: housing_real_residential_investment, name: "Real residential investment", group: "Housing", publisher: "BEA", status: planned}
@@ -105,19 +186,19 @@ indicators:
   - {id: tfp_utilization_adjusted, name: "Utilization-adjusted", group: "Total factor productivity", publisher: "Federal Reserve Bank of San Francisco", status: planned}
 
   # Real government purchases (5)
-  - {id: government_total, name: "Total", group: "Real government purchases", publisher: "BEA", status: planned}
-  - {id: government_federal, name: "Federal", group: "Real government purchases", publisher: "BEA", status: planned}
-  - {id: government_defense, name: "Defense", group: "Real government purchases", publisher: "BEA", status: planned}
-  - {id: government_nondefense, name: "Nondefense", group: "Real government purchases", publisher: "BEA", status: planned}
-  - {id: government_state_and_local, name: "State and local", group: "Real government purchases", publisher: "BEA", status: planned}
+  - {id: government_total, name: "Total", group: "Real government purchases", publisher: "BEA", status: live, table: T10103, line: 22, series: B822RA, unit: real, release: gdp, long: "Real government purchases", short: "Government", explain: "Consumption and investment of all levels of government. Benefits are not included."}
+  - {id: government_federal, name: "Federal", group: "Real government purchases", publisher: "BEA", status: live, table: T10103, line: 23, series: B823RA, unit: real, release: gdp, depth: 1, long: "Real government purchases, federal", short: "Federal", explain: "Defense and nondefense."}
+  - {id: government_defense, name: "Defense", group: "Real government purchases", publisher: "BEA", status: live, table: T10103, line: 24, series: B824RA, unit: real, release: gdp, depth: 2, long: "Real government purchases, defense", short: "Defense", explain: "Pay, operations and equipment."}
+  - {id: government_nondefense, name: "Nondefense", group: "Real government purchases", publisher: "BEA", status: live, table: T10103, line: 25, series: B825RA, unit: real, release: gdp, depth: 2, long: "Real government purchases, nondefense", short: "Nondefense", explain: "All other federal consumption and investment."}
+  - {id: government_state_and_local, name: "State and local", group: "Real government purchases", publisher: "BEA", status: live, table: T10103, line: 26, series: B829RA, unit: real, release: gdp, depth: 1, long: "Real government purchases, state and local", short: "State and local", explain: "Schools, police, roads and others."}
 
   # Real trade (6)
-  - {id: trade_exports_total, name: "Exports, total", group: "Real trade", publisher: "BEA", status: planned}
-  - {id: trade_exports_goods, name: "Exports, goods", group: "Real trade", publisher: "BEA", status: planned}
-  - {id: trade_exports_services, name: "Exports, services", group: "Real trade", publisher: "BEA", status: planned}
-  - {id: trade_imports_total, name: "Imports, total", group: "Real trade", publisher: "BEA", status: planned}
-  - {id: trade_imports_goods, name: "Imports, goods", group: "Real trade", publisher: "BEA", status: planned}
-  - {id: trade_imports_services, name: "Imports, services", group: "Real trade", publisher: "BEA", status: planned}
+  - {id: trade_exports_total, name: "Exports, total", group: "Real trade", publisher: "BEA", status: live, table: T10103, line: 16, series: B020RA, unit: real, release: gdp, long: "Real exports", short: "Exports", explain: "Goods and services sold abroad."}
+  - {id: trade_exports_goods, name: "Exports, goods", group: "Real trade", publisher: "BEA", status: live, table: T10103, line: 17, series: B253RA, unit: real, release: gdp, depth: 1, long: "Real exports, goods", short: "Exports, goods", explain: "Goods sold abroad."}
+  - {id: trade_exports_services, name: "Exports, services", group: "Real trade", publisher: "BEA", status: live, table: T10103, line: 18, series: B646RA, unit: real, release: gdp, depth: 1, long: "Real exports, services", short: "Exports, services", explain: "Services sold abroad, foreign visitors’ spending included."}
+  - {id: trade_imports_total, name: "Imports, total", group: "Real trade", publisher: "BEA", status: live, table: T10103, line: 19, series: B021RA, unit: real, release: gdp, long: "Real imports", short: "Imports", explain: "Goods and services bought abroad."}
+  - {id: trade_imports_goods, name: "Imports, goods", group: "Real trade", publisher: "BEA", status: live, table: T10103, line: 20, series: B255RA, unit: real, release: gdp, depth: 1, long: "Real imports, goods", short: "Imports, goods", explain: "Goods bought abroad."}
+  - {id: trade_imports_services, name: "Imports, services", group: "Real trade", publisher: "BEA", status: live, table: T10103, line: 21, series: B656RA, unit: real, release: gdp, depth: 1, long: "Real imports, services", short: "Imports, services", explain: "Services bought abroad, Americans’ spending abroad included."}
 
   # Plant capacity survey (2)
   - {id: plant_insufficient_supply_of_materials, name: "Insufficient supply of materials", group: "Plant capacity survey", publisher: "Census Bureau", status: planned}

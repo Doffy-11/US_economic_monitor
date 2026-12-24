@@ -7,8 +7,8 @@ for a new page is in `docs/PLAYBOOK.md`; past choices and their reasons are in `
 
 ## What this project is
 
-A public, static website with three monitors: Inflation and Labor market (live), and Real activity (planned;
-one step at a time, in `docs/PLAN.md`). It is updated automatically after each release. It distills
+A public, static website with three monitors: Inflation, Labor market and Real activity (live;
+Real activity grows one step at a time, in `docs/PLAN.md`). It is updated automatically after each release. It distills
 BLS and BEA data into clear measures, using arithmetic on published indexes and weights only, beside
 Federal Reserve Bank, Treasury and other series shown as published. Its pages are grouped by short topics; `docs/PLAN.md` lists them, their
 state and the order of work (`site/src/lib/topics.js` is the list the site uses). There is no server: a scheduled Python pipeline writes data files, and a
@@ -29,7 +29,7 @@ config/
   categories.yaml        # single source of truth for CPI and PCE components, groupings, weights
   sources.yaml           # every series ID, its source, units and frequency
   page.yaml              # reference values, breadth thresholds and marker rules used on the page
-  release_calendar.yaml  # BLS and BEA release dates; read by pipeline/due.py; add the next year's each December
+  release_calendar.yaml  # BLS, BEA and Census release dates; read by pipeline/due.py; add the next year's each December
 pipeline/
   fetch/                 # one module per source: bls.py, bea.py, external.py (Fed Banks, Treasury); fed_csv.py is for internal checks only
   transform/             # cleaning, seasonal adjustment checks, rebasing, annualizing
@@ -42,7 +42,7 @@ data/
   raw/<source>/<YYYY-MM-DD>/   # files as downloaded, never edited; git-ignored; those of the US government are release assets
   raw_manifest.csv             # every raw file in a public release: source, retrieval date, SHA-256
   internal/                    # Cleveland Fed comparison data; git-ignored, never displayed
-  processed/                   # outputs read by the site, each with an as_of field; labor/ holds the Labor market's
+  processed/                   # outputs read by the site, each with an as_of field; labor/ and activity/ hold the other monitors'
   validation/                  # revisions.csv; one report per run (git-ignored, kept as release assets)
 notes/                   # dated "My read" notes, by hand
 site/                    # static front end (Astro + Observable Plot)
@@ -100,7 +100,7 @@ docs/
 6. **No hard-coded numbers** in charts, headline sentences or captions. Everything shown comes
    from `data/processed/`.
 7. **One mapping file.** Component lists, groupings and weights live only in
-   `config/categories.yaml` (prices) and `config/industries.yaml` (jobs). Do not redefine categories inside modules.
+   `config/categories.yaml` (prices), `config/industries.yaml` (jobs) and `config/activity.yaml` (GDP). Do not redefine categories inside modules.
 8. **Do not change a method silently.** Any change to how a measure is computed updates
    `docs/METHODS.md` in the same commit, with a one-line reason.
 9. **Browser numbers match the pipeline.** Every number computed in the browser must equal the
@@ -122,7 +122,9 @@ All our own measures are arithmetic on published indexes and weights. No models 
 | Base effects and path to 2% | measures/path.py | Reproduces the published 12-month rate; labelled on the page as arithmetic scenarios, not forecasts |
 | Simple splits: core goods, shelter, services ex shelter | measures/splits.py | Match published aggregates where they exist; CPI services ex shelter is derived (docs/METHODS.md) |
 | Labor market: changes in jobs, percentages, hours, wages and labor costs, flow rates, openings per unemployed person, Sahm rule | measures/labor.py | Changes match those BLS publishes; industries add up to total nonfarm; rates and ratios match the published ones |
-| Jobs by industry: changes, shares, contributions, the calculated "Other", share of jobs in growing industries | measures/industries.py | Changes match those BLS publishes; the parts of each industry add up to it within rounding |
+| Jobs by industry: changes, shares, contributions, the calculated "Other" | measures/industries.py | Changes match those BLS publishes; the parts of each industry add up to it within rounding |
+| Real activity: growth rates of BEA's real series; real retail sales and real personal income (a published amount divided by a price index) | measures/activity.py | q/q ann. of real GDP and its components matches BEA's, last 24 quarters |
+| Contributions to real GDP growth, as BEA publishes them, summed into two splits | measures/activity.py | Each split adds up to the published growth within BEA's rounding |
 | Median and trimmed-mean CPI and PCE (own calculation, Cleveland Fed and Dallas Fed methods cited) | measures/trimmed.py | Compared internally with the Cleveland Fed series, which is never displayed; gaps reported |
 
 Tolerances are defined in `config/sources.yaml`. Do not loosen a tolerance to make a test pass;

@@ -120,7 +120,7 @@ h3, h3.plain, figure > h3 { font: 600 var(--t-section)/28px var(--sans); margin:
 /* The dates of a chart: the last line of the settings, directly above the chart title */
 .dates { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); margin-top: var(--s-3); }
 .dates-span { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
-.dates-span[hidden] { display: none; }
+.dates[hidden], .dates-span[hidden] { display: none; }
 .toolbar > .dates:first-child { margin-top: 0; }
 .detail .dates { gap: var(--s-2) var(--s-3); margin-bottom: var(--s-3); }
 .detail .dates .toggle button { padding: 0 var(--s-2); font-size: 13px; }
@@ -805,6 +805,29 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 .line-choices { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
 .line-choices label { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 28px; cursor: pointer; }
 .line-choices label:has(input:disabled) { color: var(--muted); cursor: default; }
+/* Real activity: the line of nowcasts on the Overview, the GDP table and the table of past nowcasts */
+.nowcast-line { margin: var(--s-3) 0 0; }
+.gdp-table:not(.months) { min-width: 0; }
+.gdp-table .cat-inner { padding-left: calc(var(--level, 0) * 16px); }
+.gdp-table .pick { white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+#nowcast-past { margin-top: var(--s-5); }
+#nowcasts .below > p { max-width: var(--measure); }
+.gdp-table.months .cat-inner { padding-left: calc(var(--level, 0) * 8px); }
+.gdp-table.months .pick svg { display: none; }
+.gdp-table:not(.months) { table-layout: fixed; width: 100%; }
+.gdp-table:not(.months) thead th.num { width: 6.4rem; padding-left: var(--s-2); padding-right: 0; white-space: normal; vertical-align: bottom; line-height: 18px; }
+.gdp-table:not(.months) thead th.num.wide { width: 6.4rem; }
+.gdp-table:not(.months) thead th.num.wide:last-child { width: 4.4rem; }
+.gdp-table:not(.months) td.num { padding-right: 0; }
+#gdp-settings .tool select[name="split"] { max-width: 26rem; }
+.alt-table.quarters:not(.months) td.when { white-space: nowrap; }
+.nowcast-table { width: 100%; border-collapse: collapse; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.nowcast-table :is(th, td) { padding: 6px var(--s-2); border-bottom: 1px solid var(--grid); text-align: right; font-weight: 400; vertical-align: top; }
+.nowcast-table :is(th, td):first-child { text-align: left; padding-left: 0; white-space: nowrap; }
+.nowcast-table thead th { font-weight: 600; vertical-align: bottom; }
+.nowcast-table .qtag { display: block; font-size: var(--t-note); color: var(--muted); }
+@media (max-width: 640px) { .nowcast-table { table-layout: fixed; } .nowcast-table :is(th, td) { padding-inline: 4px 0; } .nowcast-table thead th { font-size: var(--t-note); line-height: 16px; } .nowcast-table th.gap { width: 49px; } .nowcast-table .qtag { line-height: 16px; } }
+@media (max-width: 640px) { .gdp-table .wide { display: none; } .gdp-table .cat-inner { padding-left: calc(var(--level, 0) * 8px); } .gdp-table:not(.months) thead th.num { width: 4rem; font-size: var(--t-note); padding-left: 4px; } .gdp-table:not(.months) thead th.num + th.num { width: 5.6rem; } .gdp-table .pick svg { display: none; } .alt-table.quarters:not(.months) td.when { font-size: var(--t-note); } #gdp-settings .tool select[name="split"] { max-width: 100%; } }
 /* The home page's table: a heading row for each monitor */
 .overview-table tr.part-row th { padding-top: var(--s-3); text-align: left; font-weight: 600; }
 @media (max-width: 40rem) { .line-choices label { min-height: 44px; } }
@@ -834,5 +857,5 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
   .breakdown-table.jobs .pick svg { display: none; }
 }
 @media (min-width: 640.01px) { .breakdown-table.jobs:not(.months) .barcol { width: 24%; min-width: 8.5rem; } }
-@media (max-width: 640px) { #builder-ready { max-width: 100%; } }
+@media (max-width: 640px) { #builder-ready { min-width: 0; max-width: 100%; flex: 1; } .tool:has(#builder-ready) { min-width: 0; max-width: 100%; } }
 @media (min-width: 64rem) { .alt-table tr.own-heads .head-toggle, .alt-table tr.own-heads .head-toggle * { overflow: visible; white-space: nowrap; } }

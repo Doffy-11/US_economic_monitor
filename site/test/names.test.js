@@ -15,11 +15,12 @@ const MENU = [
 const LABOR = [
   [null, ["Overview"]],
   ["Data", ["Compare labor market measures", "Unemployment and participation", "Openings, hiring and quits", "Wages and labor costs"]],
-  ["Breakdown", ["By industry", "Contributions over time", "What moved this month", "Breadth of hiring"]],
+  ["Breakdown", ["By industry", "Contributions over time", "What moved this month"]],
 ];
-const TOP = [["Inflation", "Labor market"], ["Build a chart", "Methods"]]; // the monitors with live pages, and the pages they share
+const ACTIVITY = [[null, ["Overview", "Compare real activity measures", "GDP", "GDP nowcasts", "Consumers"]]];
+const TOP = [["Inflation", "Labor market", "Real activity"], ["Build a chart", "Methods"]]; // the monitors with live pages, and the pages they share
 const FULL = { "By category": "Inflation by category", Methods: "Methods and glossary" };
-const LONG = { labor: "Labor market overview", industries: "Jobs by industry", jobs_parts: "Contributions to job growth", jobs_moved: "What moved in jobs this month" };
+const LONG = { labor: "Labor market overview", industries: "Jobs by industry", jobs_parts: "Contributions to job growth", jobs_moved: "What moved in jobs this month", activity: "Real activity overview" };
 const dist = new URL("../dist/", import.meta.url);
 const plain = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
@@ -27,6 +28,7 @@ test("the top bar and the menu have these groups and pages, in this order; some 
   assert.deepEqual([MONITORS.map((m) => m.label), shared().map((t) => t.label)], TOP);
   assert.deepEqual(groups("inflation").map((g) => [g.group, g.items.map((t) => t.label)]), MENU);
   assert.deepEqual(groups("labor").map((g) => [g.group, g.items.map((t) => t.label)]), LABOR);
+  assert.deepEqual(groups("activity").map((g) => [g.group, g.items.map((t) => t.label)]), ACTIVITY);
   for (const t of TOPICS) assert.equal(nameOf(t.id), LONG[t.id] ?? FULL[t.label] ?? t.label);
 });
 
@@ -35,7 +37,7 @@ test("built pages: menu, page title and tab title agree; the Overview names ever
     const html = readFileSync(new URL(`${t.path}index.html`, dist), "utf8");
     const part = (id) => html.match(new RegExp(`<nav id="${id}"[\\s\\S]*?</nav>`))?.[0] ?? "";
     const links = (nav) => [...nav.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]);
-    const menu = t.monitor === "labor" ? LABOR : MENU;
+    const menu = { labor: LABOR, activity: ACTIVITY }[t.monitor] ?? MENU;
     const mine = t.monitor ? menu.flatMap(([, x]) => x) : []; // the shared pages have no left menu
     assert.deepEqual(links(part("site-top")), TOP.flat(), t.path);
     assert.deepEqual(links(part("site-nav")), mine, t.path);

@@ -1,6 +1,6 @@
 // The period shown by the time charts: four presets, or From and To. Either way the choice is one
 // value in the address ("5y", or "2019-03_2024-06" for a custom span), so a link reproduces the view.
-import { month, shift } from "./format.js";
+import { month, quarter, shift } from "./format.js";
 import * as url from "./url.js";
 
 export const RANGES = [
@@ -46,17 +46,18 @@ export function span(value, first, last, least = MIN_SPAN) {
 export const within = (s) => (m) => m >= s.from && m <= s.to;
 
 const option = (m, text) => Object.assign(document.createElement("option"), { value: m, textContent: text });
-function fill(select, months, chosen) {
-  const wanted = `${months[0]} ${months.at(-1)}`;
+function fill(select, months, chosen, name) {
+  const wanted = `${months[0]} ${months.at(-1)} ${months.length}`;
   if (select.dataset.filled !== wanted) {
-    select.replaceChildren(...months.toReversed().map((m) => option(m, month(m))));
+    select.replaceChildren(...months.toReversed().map((m) => option(m, name(m))));
     select.dataset.filled = wanted;
   }
   select.value = chosen;
 }
 
 /**
- * Wire a Dates control (components/Dates.astro). `bounds()` gives the data's { first, last };
+ * Wire a Dates control (components/Dates.astro). `bounds()` gives the data's { first, last }, and `quarterly` when
+ * they are quarters, by their last month: the menus then list quarters;
  * `change(value)` gets the reader's choice, a preset or a span. Returns show(span): the page
  * calls it with the span it draws, and the buttons and menus follow.
  */
@@ -75,15 +76,18 @@ export function dateControl(id, bounds, change) {
     select.addEventListener("change", () => {
       let [a, b] = [from.value, to.value];
       // the end just chosen stands; the other moves when they cross
-      if (a >= b) [a, b] = select === from ? [a, shift(a, 1)] : [shift(b, -1), b];
+      const step = bounds().quarterly ? 3 : 1;
+      if (a >= b) [a, b] = select === from ? [a, shift(a, step)] : [shift(b, -step), b];
       change(`${a}_${b >= bounds().last ? "latest" : b}`);
     });
   }
   return (shown) => {
-    const { first, last } = bounds();
-    const all = Array.from({ length: months(first, last) + 1 }, (_, i) => shift(first, i));
-    fill(from, all.slice(0, -1), shown.from);
-    fill(to, all.slice(1), shown.to);
+    const { first, last, quarterly } = bounds();
+    const step = quarterly ? 3 : 1;
+    const all = Array.from({ length: months(first, last) / step + 1 }, (_, i) => shift(first, i * step));
+    const name = quarterly ? quarter : month;
+    fill(from, all.slice(0, -1), quarterly ? all.find((m) => m >= shown.from) : shown.from, name); // a year starts in its first quarter
+    fill(to, all.slice(1), quarterly ? all.findLast((m) => m <= shown.to) : shown.to, name);
     for (const b of buttons) b.setAttribute("aria-pressed", String(shown.preset && b.value === shown.id));
     // a link with its own months shows them
     if (custom && !shown.preset) unfold(true);

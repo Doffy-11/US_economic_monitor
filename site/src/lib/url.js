@@ -9,7 +9,7 @@ export const NAMES = [
   "moved-index", "moved-basis", "moved-components", "moved-sort", "moved-month", "moved-group", "moved-item", "moved-range",
   "breadth-index", "breadth-scope", "breadth-range", "breadth-custom", "breadth-view", "breadth-weight", "breadth-show",
   "breakdown-index", "breakdown-rate", "breakdown-bar", "breakdown-from", "breakdown-order", "breakdown-layout", "breakdown-view", "breakdown-q", "breakdown-row", "breakdown-open", "breakdown-range", "breakdown-compare", "breakdown-month", "breakdown-to", "breakdown-from-month", "breakdown-with", "breakdown-change-to", "breakdown-change-from", "breakdown-change-order", "breakdown-figure",
-  "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-open", "alt-q", "alt-color",
+  "alt-rate", "alt-sort", "alt-compare", "alt-row", "alt-range", "alt-out", "alt-view", "alt-mrate", "alt-avg", "alt-month", "alt-to", "alt-from", "alt-open", "alt-q", "alt-color", "alt-qto", "alt-qfrom",
   // what was closed on Compare inflation measures before December 2026: read, no longer written
   "alt-closed", "alt-shut",
   "parts-split", "parts-index", "parts-scope", "parts-rate", "parts-what", "parts-range",
@@ -18,8 +18,10 @@ export const NAMES = [
   "expect-who", "expect-house", "expect-people", "expect-firms", "expect-sector", "expect-survey", "expect-pros", "expect-model", "expect-range",
   "path-pace", "path-target", "path-index", "path-range", "overview-range",
   "labor-show", "labor-range", "people-show", "people-group", "people-range", "openings-show", "openings-from", "openings-range",
-  "jobs-split", "jobs-figure", "jobs-range", "hiring-show", "hiring-scope", "hiring-span", "hiring-range",
+  "jobs-split", "jobs-figure", "jobs-range", "hiring-scope", "hiring-span",
   "wages-show", "wages-who", "wages-rate", "wages-for", "wages-cut", "wages-category", "wages-lines", "wages-range",
+  "activity-show", "activity-growth", "activity-rate", "activity-range", "consumers-show", "consumers-rate", "consumers-lines", "consumers-range",
+  "gdp-show", "gdp-split", "gdp-range", "gdp-view", "gdp-quarter", "gdp-to", "gdp-rate", "gdp-color", "gdp-row", "gdp-figure", "gdp-dates", "nowcast-show", "nowcast-quarter", "nowcast-range",
 ];
 
 /** Names used before settings were prefixed, still read so older links keep working.
@@ -27,6 +29,7 @@ export const NAMES = [
 export const ALIASES = {
   range: "pulse-range", index: "moved-index", basis: "moved-basis", components: "moved-components",
   scope: "breadth-scope", breadth: "breadth-range",
+  "hiring-range": "jobs-range", // Breadth of hiring, now a view of Contributions over time
 };
 
 const known = (name) => {

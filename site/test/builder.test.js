@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { catalog as build, files as buildFiles, settings } from "../src/lib/builder-data.js";
+import { measures as activity } from "../src/lib/activity-data.js";
 import * as view from "../src/lib/builder-view.js";
 import { compareView } from "../src/lib/alternatives-view.js";
 import { COMPARE } from "../src/lib/compare-settings.js";
@@ -24,8 +25,8 @@ const extra = readJson("chart_series.json");
 const published = (id) => (id.startsWith("pce-") && tree.rows[id.slice(4)] ? [tree.months, tree.rows[id.slice(4)]] : id.startsWith("cpi-") ? [items.months, items.rows[id.slice(4)]] : [measures.months, measures.rows[id]]);
 const close = (a, b, tolerance, label) => assert.ok(Math.abs(a - b) <= tolerance, `${label}: ${a} and ${b}`);
 
-const labor = readJson("labor/compare.json").groups.flatMap((g) => g.rows);
-const inflation = list.filter((e) => !e.labels); // the labor market has its own test, in labor.test.js
+const labor = [readJson("labor/compare.json"), activity().file].flatMap((f) => f.groups.flatMap((g) => g.rows));
+const inflation = list.filter((e) => !e.labels); // the other monitors have their own tests, in labor.test.js and activity.test.js
 
 test("the catalog holds every measure and every PCE and CPI category once", () => {
   const rows = measuresFile.groups.flatMap((g) => g.rows.map((r) => r.id));
@@ -154,7 +155,7 @@ test("a link restores the chart: series, rates, line styles and hidden lines", (
 
 test("the default is headline PCE at y/y; ready-made charts name themselves; old Inflation rates links translate", () => {
   assert.equal(view.DEFAULT, "pce*yy");
-  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Cyclical and acyclical core PCE", "Producer and import prices", "Inflation expectations", "Payroll jobs", "Health care and other private jobs", "Goods and private services jobs", "Unemployment rate and U-6", "Wage measures", "Openings, hires and quits"]);
+  assert.deepEqual(view.READY.map(([, name]) => name), ["Core and headline PCE", "Core CPI and core PCE", "Trend measures", "Goods and services", "Cyclical and acyclical core PCE", "Producer and import prices", "Inflation expectations", "Payroll jobs", "Health care and other private jobs", "Goods and private services jobs", "Unemployment rate and U-6", "Wage measures", "Openings, hires and quits", "Real GDP and private domestic demand", "Real consumer spending and disposable income", "Real retail sales and goods spending"]);
   for (const [id, , series] of view.READY) assert.equal(view.readyFor(series.join(".")), id);
   assert.equal(view.readyFor(view.DEFAULT), "", "headline PCE alone is no ready-made chart");
   assert.equal(view.FORMER_DEFAULT, view.READY[0][2].join("."));
@@ -263,7 +264,7 @@ test("settings come from the pipeline", () => {
 });
 
 test("the Philadelphia Fed survey is drawn but in no file, and the CSV leaves it out", () => {
-  const spf = list.filter((e) => e.download === false);
+  const spf = list.filter((e) => e.download === false && e.family !== "gdpnow"); // GDPNow: activity.test.js
   assert.deepEqual(spf.map((e) => e.id).sort(), ["spf_core_q", "spf_cpi_10y", "spf_cpi_1y", "spf_pce_10y", "spf_pce_q"]);
   const served = JSON.stringify(buildFiles()) + readText("pce_alternatives_history.json") + readText("pce_alternatives.csv") + readText("external.json");
   for (const e of spf) {

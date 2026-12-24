@@ -1,0 +1,58 @@
+---
+import Page from "../../../layouts/Page.astro";
+import Dates from "../../../components/Dates.astro";
+import Method from "../../../components/Method.astro";
+import MyRead from "../../../components/MyRead.astro";
+import TimeFigure from "../../../components/TimeFigure.astro";
+import Toolbar from "../../../components/Toolbar.astro";
+import { measures, nowcasts } from "../../../lib/activity-data.js";
+import { quarterLabel } from "../../../lib/alternatives-view.js";
+import { choices, history, stretches } from "../../../lib/nowcast-view.js";
+import { nameOf } from "../../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const data = nowcasts();
+const page = (id) => data.sources[id].page;
+const quarters = choices(data).map((q) => [q, quarterLabel(q)]);
+const [atlanta, newYork] = ["gdpnow", "ny_nowcast"].map((m) => history(data, m));
+const { quarter, first, models } = data;
+const year = data.sources.ny_nowcast.retrieved.slice(0, 4);
+---
+<Page topic="nowcasts">
+  <section id="nowcasts" class="topic-page">
+    <h2>{nameOf("nowcasts")}</h2>
+    <p class="intro">A nowcast estimates the growth of real GDP in a quarter before BEA publishes it. This page shows two, by the Federal Reserve Banks of Atlanta and New York: how each moves during the quarter, and how the last one compares with BEA’s first estimate.</p>
+    <MyRead section="nowcasts" release={measures().release} />
+    <div class="chart-panel">
+      <Toolbar id="nowcast-settings" selected={{ show: "now", quarter }} controls={[
+        { key: "show", label: "Show", options: [["now", "This quarter"], ["past", "Past quarters"]] },
+        { key: "quarter", label: "Quarter", options: quarters, kind: "select", hidden: quarters.length < 2 },
+      ]}><Dates id="nowcast-dates" slot="dates" hidden /></Toolbar>
+      <TimeFigure id="nowcast-chart" title={`Estimates of real GDP growth in ${quarterLabel(quarter)}, by date`} />
+      <p class="figure-note">GDPNow is shown but not in the CSV. <a href={page("gdpnow")}>Get it from the Atlanta Fed</a>.</p>
+      <p class="figure-note"><button type="button" class="link" data-csv-view="nowcast-chart">Download this view (CSV)</button></p>
+      <div id="nowcast-past" hidden>
+        <h3 class="panel-title">Last estimates and BEA’s first estimate, by quarter</h3>
+        <p class="subtitle">Percent, q/q ann., with the date of each. Difference: the estimate less BEA’s first one, percentage points, calculated before rounding.</p>
+        <div class="scroll"><table class="nowcast-table" id="nowcast-table">
+          <thead><tr><th scope="col">Quarter</th><th scope="col" class="num">BEA, first</th><th scope="col" class="num">GDPNow</th><th scope="col" class="num gap">Differ&shy;ence</th><th scope="col" class="num">New York Fed</th><th scope="col" class="num gap">Differ&shy;ence</th></tr></thead><tbody></tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="below">
+      <p class="howto" data-view="now"><b>How to read this:</b> Each dot is an estimate on the day the Bank made it, as new data came out. GDPNow is updated six or seven times a month, the New York Fed’s nowcast every Friday.</p>
+      <p class="howto" data-view="past" hidden><b>How to read this:</b> For each quarter, the last estimate each Bank made before the day of BEA’s first estimate, next to that first estimate. BEA has revised the quarters since.</p>
+      <p><b>How the two models differ:</b> <a href={page("gdpnow")}>GDPNow</a> forecasts 13 components of GDP one by one with statistical models and adds them up much as BEA does, without any judgment. The <a href="https://libertystreeteconomics.newyorkfed.org/2023/09/reintroducing-the-new-york-fed-staff-nowcast/">New York Fed Staff Nowcast</a> does not build GDP from its components: one model reads many monthly and quarterly series together and turns the news in each release into a change of its estimate. Neither is an official forecast of its Bank or of the Federal Reserve.</p>
+      <p><b>What the history holds:</b> GDPNow starts in {quarterLabel(atlanta.from)}, {atlanta.missing.length ? `without ${stretches(atlanta.missing)}` : "with no quarter missing"}; its estimates before Q2 2014 were made before the Bank published them on its site. The New York Fed’s starts in {quarterLabel(newYork.from)}{newYork.missing.length ? `, without ${stretches(newYork.missing)}: the Bank stopped publishing it in September 2021 and resumed on 8 September 2023` : ""}. Its estimates for the first two quarters of 2023 were made before it resumed.</p>
+      <div class="fine">
+        <p class="source"><b>Source:</b> <a href={page("gdpnow")}>Federal Reserve Bank of Atlanta, GDPNow</a>; <a href={page("ny_nowcast")}>Federal Reserve Bank of New York, Staff Nowcast</a>; U.S. Bureau of Economic Analysis, first estimates of real GDP. New York Fed: © {year} Federal Reserve Bank of New York. Content from the New York Fed subject to the <a href="https://www.newyorkfed.org/privacy/termsofuse">Terms of Use at newyorkfed.org</a>. The two Banks’ data are not under this site’s CC BY license.</p>
+        <p class="csv"><a href={`${base}data/nowcasts.csv`} download>New York Fed and BEA, all quarters (CSV)</a></p>
+        <Method><p>Both Banks’ numbers are as published. “Last estimate” means the last one dated before the day BEA first published the quarter: one made on that day comes too late. BEA’s first estimate is the one it calls advance or, after the 2025 lapse in appropriations, initial. The New York Fed also publishes estimates its current model would have made for 2002 to 2015; they are left out, as they were not made at the time. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></Method>
+      </div>
+    </div>
+    <script type="application/json" id="nowcast-data" set:html={JSON.stringify({ quarter, first, models }).replaceAll("<", "\\u003c")} />
+    <script>
+      import "../../../lib/nowcasts.js";
+    </script>
+  </section>
+</Page>

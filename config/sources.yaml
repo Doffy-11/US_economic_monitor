@@ -66,6 +66,13 @@ licences:
     url: https://www.census.gov/about/policies/citation.html
     checked: 2026-12-23
     attribution: "Source: U.S. Census Bureau, Quarterly Survey of Plant Capacity Utilization"
+  census_retail:
+    status: confirmed
+    raw_archive: true
+    terms: "Works of the US government, in the public domain (17 U.S.C. 105); the Bureau asks users to cite it as the source of the data."
+    url: https://www.census.gov/about/policies/citation.html
+    checked: 2026-12-23
+    attribution: "Source: U.S. Census Bureau, Advance Monthly Retail Trade Survey"
   sf_fed_weather:
     status: confirmed
     terms: "Reproduction may be made without limitation as to number, provided it is not distributed for the purpose of private gain and is appropriately credited to the Federal Reserve Bank of San Francisco. The file asks users to cite the paper behind it."
@@ -130,6 +137,21 @@ licences:
     attribution: "Source: Federal Reserve Bank of Dallas, Texas Manufacturing Outlook Survey and Texas Service Sector Outlook Survey"
   # Shown in charts and tables, never offered as a file: left out of every CSV and of the site's data
   # files (`download: false`).
+  # shown with credit and a link, and left out of every file, as the note on its page is narrower than the Bank's terms
+  atlanta_fed_gdpnow:
+    status: confirmed
+    download: false
+    terms: "Terms of use: permission to reproduce Bank-owned content offered through the website without limitation as to number, provided reproductions are not for commercial gain or monetary profit and appropriate attribution to the Federal Reserve Bank of Atlanta is made; content of third parties needs its owner's permission. Note on the GDPNow page: Permission is granted to reproduce for personal and educational use only. The owner decided on 2026-12-23 to show GDPNow with credit and a link, without a download."
+    url: https://www.atlantafed.org/en/terms-of-use
+    page_note: https://www.atlantafed.org/research-and-data/data/gdpnow
+    checked: 2026-12-23
+    attribution: "Source: Federal Reserve Bank of Atlanta, GDPNow"
+  ny_fed_nowcast:
+    status: confirmed
+    terms: "Non-exclusive license to use, copy and distribute Content (Terms of Use, last updated 2023-06-09), with the Bank's notice. The file asks users to cite it, and says that the nowcast is not an official forecast of the Bank."
+    url: https://www.newyorkfed.org/privacy/termsofuse
+    checked: 2026-12-23
+    attribution: "Source: Federal Reserve Bank of New York, New York Fed Staff Nowcast, https://www.newyorkfed.org/research/policy/nowcast. © 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org."
   philadelphia_fed:
     status: confirmed
     download: false
@@ -146,6 +168,12 @@ licences:
 # Not fetched: the terms of each source, read on 2026-12-22. A series is shown only after its
 # entry moves to `licences` with status "confirmed" (written permission where the terms need it).
 terms_checked:
+  chicago_fed:
+    series: ["Chicago Fed National Activity Index: index, 3-month average, diffusion index"]
+    url: https://www.chicagofed.org/utilities/legal-notices
+    checked: 2026-12-23
+    terms: "The legal notices cover non-commercial copies of written materials only, ask for written permission to republish or distribute, and do not mention data."
+    status: left out
   labor_department_claims:
     series: ["Weekly initial claims for unemployment insurance"]
     url: https://oui.doleta.gov/unemploy/claims.asp
@@ -234,6 +262,14 @@ known_item_gaps:
       2025-02, 2025-03]
 
 checks:
+  activity:
+    window_quarters: 24
+    # BEA's published changes have one decimal (up to 0.05 of rounding); its quantity indexes have three, which adds
+    # up to 0.005 at a yearly rate.
+    percent: 0.055
+    # Contributions have two decimals and GDP growth one: half of the last decimal for each part and for the sum.
+    contribution_rounding: 0.005
+    growth_rounding: 0.05
   labor:
     window_months: 24
     # Our changes against those BLS publishes, which it computes from the same rounded numbers.
@@ -1578,6 +1614,29 @@ series:
 # Outside files of the Labor market monitor (config/labor.yaml names the BLS series). `folder`: files
 # shared with another entry. `keeps_history`: earlier values stay from our last good data, so only
 # the newest years are read again.
+activity_external:
+  # one series for each quarter estimated: {date of the estimate: value}. Only the dates, the quarters and the GDP estimate are read
+  - {id: gdpnow, publisher: "Federal Reserve Bank of Atlanta", licence: atlanta_fed_gdpnow, url: "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/gdpnow/GDPTrackingModelDataAndForecasts.xlsx", format: xlsx, page: "https://www.atlantafed.org/research-and-data/data/gdpnow"}
+  - id: ny_nowcast
+    publisher: "Federal Reserve Bank of New York"
+    licence: ny_fed_nowcast
+    format: files
+    url: "https://www.newyorkfed.org/research/policy/nowcast"
+    page: "https://www.newyorkfed.org/research/policy/nowcast"
+    files:
+      current: {url: "https://www.newyorkfed.org/medialibrary/Research/Interactives/Data/NowCast/Downloads/New-York-Fed-Staff-Nowcast_download_data.xlsx", format: xlsx}
+      before: {url: "https://www.newyorkfed.org/medialibrary/media/research/policy/nowcast/new-york-fed-staff-nowcast_data_2002-present.xlsx", format: xlsx}   # to August 2021
+  - {id: bea_first, publisher: "U.S. Bureau of Economic Analysis", licence: bea, url: "https://apps.bea.gov/national/xls/gdp-gdi-vintage-history.xlsx", format: xlsx, page: "https://www.bea.gov/data/gdp/gross-domestic-product"}
+  - {id: census_retail, publisher: "U.S. Census Bureau", licence: census_retail, url: "https://www.census.gov/econ_getzippedfile/?programCode=MARTS", format: zip, page: "https://www.census.gov/retail/index.html"}
+  - id: fomc_gdp
+    folder: fomc_sep
+    publisher: "Federal Reserve Board, FOMC Summary of Economic Projections"
+    licence: federal_reserve_board
+    format: fomc
+    url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    page: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    earlier: [20150917, 20151216, 20160316, 20160615, 20160921, 20161214, 20170315, 20170614, 20170920, 20171213, 20180321, 20180613, 20180926, 20181219, 20190320, 20190619, 20190918, 20191211, 20200610, 20200916, 20201216]
+
 labor_external:
   - {id: atlanta_wgt, publisher: "Federal Reserve Bank of Atlanta", licence: atlanta_fed_wgt, url: "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/wage-growth-tracker/wage-growth-data.xlsx", format: xlsx, page: "https://www.atlantafed.org/research-and-data/data/wage-growth-tracker"}
   - id: indeed

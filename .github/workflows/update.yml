@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash   # with pipefail, so that a program that stops in a pipe stops its step
+
 concurrency:
   group: update-data-${{ github.ref_name }}
   cancel-in-progress: false
@@ -132,6 +136,8 @@ jobs:
             data/raw/bls/
             data/raw/bls_labor/
             data/raw/bea/
+            data/raw/bls_activity/
+            data/raw/bea_activity/
             data/validation/
 
   publish:

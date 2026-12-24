@@ -185,7 +185,7 @@ function head(months) {
     const { from, to } = view.changeDates(state);
     const cells = state.view === "change"
       ? [cell("wide", `Jobs, ${month(from)}`), cell("wide", `Jobs, ${month(to)}`), cell("wide", `Share, ${month(from)}, %`), cell("wide", `Share, ${month(to)}, %`), cell("", "Change, %"), cell("barcol", "Change, thousands")]
-      : own.COLUMNS.map(([k, text, title, wide]) => cell(k === "cy" ? "barcol" : wide ? "wide" : "", text, title));
+      : own.COLUMNS.map(([, text, title, wide]) => cell(wide ? "wide" : "", text, title));
     return byId("breakdown-table").tHead.replaceChildren(el("tr", {}, cell("cat", "Industry"), ...cells));
   }
   if (state.view === "change") {
@@ -345,15 +345,17 @@ function draw() {
     const tr = el("tr", { "data-id": row.id, class: `${state.row === row.id ? "chosen " : ""}level-${state.layout === "ranked" ? "flat" : Math.min(level, 3)}` }, th);
     if (own && !months) {
       const figures = change ? [["lv", row.was.lv, dates.from], ["lv", row.now.lv, dates.to], ["share", row.was.share, dates.from], ["share", row.now.share, dates.to], ["pct", row.diff.pct, dates.from]]
-        : own.COLUMNS.slice(0, -1).map(([k]) => [k, row.now[k], state.month]);
+        : own.COLUMNS.map(([k]) => [k, row.now[k], state.month]);
       const wide = change ? [true, true, true, true, false] : own.COLUMNS.map((c) => c[3]);
-      const value = own.barValue(row, state);
-      const last = bar(value, scale, own.number(row, change ? "d1" : "cy", value));
-      if (value === null) explain(last, row, change ? "lv" : "cy", change ? dates.from : state.month);
       tr.append(...figures.map(([k, v, m], i) => {
         const td = el("td", { class: wide[i] ? "wide" : "", text: v === null ? "–" : k === "pct" ? rate(v, 1) : own.number(row, k, v) });
         return v === null ? explain(td, row, k === "pct" ? "lv" : k, m) : td;
-      }), last);
+      }));
+      if (change) { // the bar: the change in thousands
+        const value = own.barValue(row, state);
+        const last = bar(value, scale, own.number(row, "d1", value));
+        tr.append(value === null ? explain(last, row, "lv", dates.from) : last);
+      }
       return tr;
     }
     if (change) {

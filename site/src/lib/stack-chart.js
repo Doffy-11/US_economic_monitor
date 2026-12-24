@@ -1,13 +1,13 @@
-// Stacked monthly bars: parts above zero stack up, parts below zero stack down, with an optional
-// line on top (the published total). A month with a part missing has no bar.
+// Stacked monthly or quarterly bars: parts above zero stack up, parts below zero stack down, with an optional
+// line on top (the published total). A month or quarter with a part missing has no bar.
 import * as Plot from "@observablehq/plot";
 import * as fig from "./figure.js";
 import { month, rate } from "./format.js";
 import { el } from "./svg.js";
 
 const toDate = (m) => new Date(`${m}-01T00:00:00Z`);
-const next = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
-export const PARTS = ["var(--part1)", "var(--part2)", "var(--part3)"];
+const plus = (d, n) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1));
+export const PARTS = ["var(--part1)", "var(--part2)", "var(--part3)", "var(--part4)"];
 
 /** The two ends of each part's segment: [[low, high]], or null when a part is missing. */
 export function segments(values) {
@@ -16,9 +16,12 @@ export function segments(values) {
   return values.map((v) => (v >= 0 ? [up, (up += v)] : [(down += v), down - v]));
 }
 
-/** `rows`: [{month, values: [one per part], line}]. Returns the figure and the rows with dates. */
+/** `rows`: [{month, values: [one per part], line}]; `quarterly`: a quarter is its last month. Returns the figure and the rows with dates. */
 export function drawStack(rows, o) {
-  const data = rows.map((r) => ({ ...r, start: toDate(r.month), end: next(toDate(r.month)), date: new Date((+toDate(r.month) + +next(toDate(r.month))) / 2), seg: segments(r.values) }));
+  const data = rows.map((r) => {
+    const [start, end] = [plus(toDate(r.month), o.quarterly ? -2 : 0), plus(toDate(r.month), 1)];
+    return { ...r, start, end, date: new Date((+start + +end) / 2), seg: segments(r.values) };
+  });
   const ends = data.flatMap((r) => [...(r.seg ?? []).flat(), r.line ?? 0]);
   const [low, high] = [Math.min(0, ...ends), Math.max(0, ...ends)];
   const pad = (high - low || 1) * 0.05;

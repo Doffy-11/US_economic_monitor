@@ -119,8 +119,6 @@ def test_industries_are_nested_and_the_rest_is_calculated():
     assert rows["07900000"]["lv"][m] == 10 and rows["07900000"]["d1"][m] == 0 and rows["less_a"]["d1"][m] == -1
     assert rows["06000000"]["d3"][m] == 2 and rows["06000000"]["yy"][m] == pytest.approx(60) and rows["06000000"]["cy"][m] == pytest.approx(24)
     assert rows["00000000"]["cy"][m] == pytest.approx(rows["00000000"]["yy"][m]) == pytest.approx(rows["06000000"]["cy"][m] + rows["07000000"]["cy"][m])
-    # only A has more jobs than a year before: an industry with no change is not growing
-    assert found["growing"][m] == pytest.approx(100 * 64 / 112, abs=1e-4)
     assert found["moved"]["2026-02"]["other"]["now"] == pytest.approx(0)
 
 

@@ -6,7 +6,7 @@ last commit and prints lines for GitHub Actions:
 
     commit=true|false    something changed: data, or a source that stopped or started being readable
     publish=true|false   a number or a month changed, so the site is built again
-    agencies=true|false  BLS or BEA data changed, so their raw files are archived
+    agencies=true|false  BLS, BEA or Census data changed, so their raw files are archived
 
 and writes the names of the changed files, one a line, to the file named as argument.
 """
@@ -22,7 +22,7 @@ from pipeline import config
 STAMPS = {"generated", "inputs", "retrieved", "problem"}  # differ on every run
 STATE = {"status", "failing_since"}                       # whether a source could be read
 TABLE = "data/processed/pce_alternatives.json"
-DATED = {"data/processed/release.json", "data/processed/rates.json", "data/processed/labor/release.json"}  # the retrieval date shown on every page
+DATED = {"data/processed/release.json", "data/processed/rates.json", "data/processed/labor/release.json", "data/processed/activity/release.json"}  # the retrieval date shown on every page
 NOISE = 1e-7  # exports have eight decimals; two computers can differ in the last
 
 
@@ -86,11 +86,11 @@ def own_rows(text: str | None) -> dict:
     """The comparison table's rows from BLS and BEA data (PPI, import and GDP prices among them);
     a row of an outside source carries its publisher's credit."""
     groups = json.loads(text)["groups"] if text else []
-    return {r["id"]: r["latest"] | {"as_of": r["as_of"]} for g in groups for r in g["rows"] if not r.get("credit")}
+    return {r["id"]: r["rate"] | {"as_of": r["as_of"]} for g in groups for r in g["rows"] if not r.get("credit")}
 
 
 def agencies(numbers: list[str], root: Path = config.ROOT) -> bool:
-    if {"data/processed/indexes.csv", "data/processed/labor/series.csv"} & set(numbers):
+    if {"data/processed/indexes.csv", "data/processed/labor/series.csv", "data/processed/activity/series.csv"} & set(numbers):
         return True
     return TABLE in numbers and own_rows((root / TABLE).read_text(encoding="utf-8")) != own_rows(committed(TABLE, root))
 

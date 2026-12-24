@@ -1,0 +1,26 @@
+---
+import Page from "../../../layouts/Page.astro";
+import LaborChart from "../../../components/LaborChart.astro";
+import Method from "../../../components/Method.astro";
+import MyRead from "../../../components/MyRead.astro";
+import { measures } from "../../../lib/activity-data.js";
+import { nameOf } from "../../../lib/topics.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<Page topic="consumers">
+  <section id="consumers" class="topic-page">
+    <h2>{nameOf("consumers")}</h2>
+    <p class="intro">This page shows what households buy, earn and save, after inflation: real spending in total and by category, real retail sales, real income and the saving rate.</p>
+    <MyRead section="consumers" release={measures().release} />
+    <LaborChart page="consumers" />
+    <div class="below">
+      <p class="howto"><b>How to read this:</b> Each line is a rate of change of an amount after inflation; the saving rate is a share. y/y compares a month with the same month a year before; 3m ann. and 6m ann. are changes over 3 and 6 months at a yearly rate; m/m is the change from the month before, not annualized.</p>
+      <div class="fine">
+        <p class="source"><b>Source:</b> U.S. Bureau of Economic Analysis; U.S. Census Bureau, Advance Monthly Retail Trade Survey, and U.S. Bureau of Labor Statistics, CPI. Real retail sales are our calculation.</p>
+        <p class="csv"><a href={`${base}data/activity-measures.csv`} download>All data (CSV)</a></p>
+        <Method><p>Spending is from BEA’s quantity indexes (Table 2.8.3), income and saving from its monthly table of personal income (Table 2.6). Retail sales are the Census Bureau’s seasonally adjusted sales of retail stores and food services divided by the CPI for all items, seasonally adjusted. They cover goods and restaurant meals and not other services, so they differ from consumer spending. The latest months are revised with later releases. More in <a href={`${base}methods/#real-activity`}>Methods</a>.</p></Method>
+      </div>
+    </div>
+  </section>
+</Page>

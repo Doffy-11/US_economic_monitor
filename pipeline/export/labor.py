@@ -70,12 +70,11 @@ def write_industries(cfg: dict, ind: dict, bls: dict, found: dict, folder: Path,
                   "series": None if r.get("rest") else industries.series(r["code"]), "alias": known.get(industries.series(r["code"])), "digits": whole[r["code"]], **entry(r["code"])} for r in ind["industries"]],
         "derived": [{"id": d["id"], "name": d["name"], "explain": d["explain"], "of": d["of"], "less": d["less"], "digits": 1, **entry(d["id"])} for d in ind["derived"]],
         "diffusion": [{**{k: d[k] for k in ("id", "scope", "span", "series", "name")}, "adjusted": d["series"].startswith("CES"), **lean(found["diffusion"][d["id"]])} for d in ind["diffusion"]],
-        "growing": {"items": len(industries.items(ind)), **lean(found["growing"])},
     }, separators=(",", ":")) + "\n")
     cells = lambda values: [values.get(x) for x in months]  # noqa: E731
     write(folder / "industries_history.json", json.dumps({
         **stamp, "months": months, "rows": {key: {k: cells(r[k]) for k in industries.KEYS} for key, r in rows.items()},
-        "diffusion": {key: cells(v) for key, v in found["diffusion"].items()}, "growing": cells(found["growing"]),
+        "diffusion": {key: cells(v) for key, v in found["diffusion"].items()},
     }, separators=(",", ":")) + "\n")
     names = {r["code"]: r["name"] for r in ind["industries"]}
     tag = {}
