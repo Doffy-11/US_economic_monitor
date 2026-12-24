@@ -1,6 +1,6 @@
-"""Check on BEA's tables as downloaded: no month or quarter is missing inside a series, and no price or quantity index
-jumps as a slipped decimal would make it (config/sources.yaml, `checks.bea_tables`). BEA publishes no change beside its most detailed
-prices, so nothing else would catch either."""
+"""Check on BEA's tables as downloaded: no month or quarter is missing inside a series, and no price or
+quantity index jumps as a slipped decimal would make it (config/sources.yaml, `checks.bea_tables`). BEA
+publishes no change beside its most detailed prices, so nothing else would catch either."""
 
 from math import log
 
@@ -27,7 +27,8 @@ def missing(values: dict[str, float | None]) -> list[str]:
 
 
 def jump(values: dict[str, float | None], largest: float) -> str | None:
-    """The first of the last periods whose change is over `largest` times the widest one before them, in either direction."""
+    """The first of the last periods whose change is over `largest` times the widest one before them, in
+    either direction."""
     known = [(p, v) for p, v in sorted(values.items()) if v is not None]
     if any(v <= 0 for _, v in known):
         return known[-1][0] if known[-1][1] <= 0 else None  # an index is above zero
@@ -42,8 +43,23 @@ def check(tables: dict[str, dict], limits: dict) -> dict:
     """`tables`: {table: {series: {period: value}}}."""
     problems = []
     for table, rows in tables.items():
-        problems += [f"{table} {series}: no value for {', '.join(gone[:3])}" for series, values in rows.items() if (gone := missing(values))]
+        problems += [
+            f"{table} {series}: no value for {', '.join(gone[:3])}"
+            for series, values in rows.items()
+            if (gone := missing(values))
+        ]
         if table in limits["indexes"]:
-            problems += [f"{table} {series}: the change in {period} is over {limits['largest_step']} times the widest one before"
-                         for series, values in rows.items() if (period := jump(values, limits["largest_step"]))]
-    return {"check": "BEA tables", "status": "fail" if problems else "pass", "problems": problems[:10], "compared": sum(map(len, tables.values()))}
+            problems += [
+                (
+                    f"{table} {series}: the change in {period} is over {limits['largest_step']} times the "
+                    "widest one before"
+                )
+                for series, values in rows.items()
+                if (period := jump(values, limits["largest_step"]))
+            ]
+    return {
+        "check": "BEA tables",
+        "status": "fail" if problems else "pass",
+        "problems": problems[:10],
+        "compared": sum(map(len, tables.values())),
+    }

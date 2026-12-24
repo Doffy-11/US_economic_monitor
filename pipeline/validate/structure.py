@@ -28,6 +28,8 @@ def category_series(categories: dict, include_underlying: bool = False) -> set[s
 
 
 def licences(sources: dict, categories: dict) -> dict:
+    """Every series and outside source has a confirmed licence and its credit, and every category is a listed
+    series."""
     problems = []
     for series in sources["series"]:
         licence = sources["licences"].get(series["licence"]) or {}
@@ -36,7 +38,9 @@ def licences(sources: dict, categories: dict) -> dict:
     # outside sources: a confirmed licence, its terms and the date they were read
     for spec in sources.get("external", []):
         licence = sources["licences"].get(spec["licence"]) or {}
-        if licence.get("status") != "confirmed" or not all(licence.get(k) for k in ("attribution", "url", "checked")):
+        if licence.get("status") != "confirmed" or not all(
+            licence.get(k) for k in ("attribution", "url", "checked")
+        ):
             problems.append(f"{spec['id']}: licence not confirmed, or no attribution, terms or date")
     unknown = category_series(categories, include_underlying=True) - {s["id"] for s in sources["series"]}
     problems += [f"{s}: in categories.yaml but not in sources.yaml" for s in sorted(unknown)]
@@ -93,40 +97,49 @@ def weights(data: RawData, index: dict) -> tuple[str, dict[str, float]]:
     return month, {s: v[month] for s, v in table.items() if v.get(month) is not None}
 
 
+def index_sums(index: dict, weight: dict[str, float], tolerance: float) -> list[dict]:
+    """The weights of one index: each group's components against its published total, and the groups against
+    all items."""
+    field, rows, grand = index["weights"]["id_field"], [], 0.0
+
+    def total(keys):
+        return sum(weight[index["aggregates"][k][field]] for k in keys)
+
+    def row(group, aggregate, components, good):
+        return {
+            "group": group,
+            "aggregate": round(aggregate, 4),
+            "components": round(components, 4),
+            "other": round(aggregate - components, 4),
+            "status": "pass" if good else "fail",
+        }
+
+    try:
+        for name, group in index["groups"].items():
+            target = total(group["aggregate"]["plus"]) - total(group["aggregate"].get("minus", []))
+            grand += target
+            parts = sum(c.get("sign", 1) * weight[c[field]] for c in group["components"])
+            # A documented unpublished remainder is shown as "other", up to its stated size.
+            ceiling = (group.get("other") or {}).get("max_weight", 0)
+            rows.append(row(name, target, parts, -tolerance <= target - parts <= ceiling + tolerance))
+        whole = total(["all_items"])
+        rows.append(row("all_items", whole, grand, abs(whole - grand) <= tolerance))
+    except KeyError as exc:
+        rows.append({"group": "?", "status": "fail", "reason": f"no weight for {exc}"})
+    return rows
+
+
 def sums(data: RawData, sources: dict, categories: dict) -> dict:
+    """The groups of config/categories.yaml add up to the published total of the CPI and of the PCE price
+    index."""
     results = []
     for name, index in indexes(categories).items():
         tolerance = sources["checks"]["group_sums"]["tolerance"][name]
         month, weight = weights(data, index)
-        field = index["weights"]["id_field"]
-
-        def total(keys):
-            return sum(weight[index["aggregates"][k][field]] for k in keys)
-
-        rows = []
-        try:
-            grand = 0.0
-            for group_name, group in index["groups"].items():
-                target = total(group["aggregate"]["plus"]) - total(group["aggregate"].get("minus", []))
-                grand += target
-                parts = sum(c.get("sign", 1) * weight[c[field]] for c in group["components"])
-                other = target - parts
-                # A documented unpublished remainder is shown as "other", up to its stated size.
-                ceiling = (group.get("other") or {}).get("max_weight", 0)
-                good = -tolerance <= other <= ceiling + tolerance
-                rows.append({"group": group_name, "aggregate": target, "components": parts,
-                             "other": round(other, 4), "status": "pass" if good else "fail"})
-            gap = total(["all_items"]) - grand
-            rows.append({"group": "all_items", "aggregate": total(["all_items"]), "components": grand,
-                         "other": round(gap, 4), "status": "pass" if abs(gap) <= tolerance else "fail"})
-        except KeyError as exc:
-            rows.append({"group": "?", "status": "fail", "reason": f"no weight for {exc}"})
-        for row in rows:
-            for k in ("aggregate", "components"):
-                if k in row:
-                    row[k] = round(row[k], 4)
-        good = all(r["status"] == "pass" for r in rows)
-        results.append({"index": name, "as_of": month, "tolerance": tolerance,
-                        "status": "pass" if good else "fail", "groups": rows})
+        rows = index_sums(index, weight, tolerance)
+        status = "pass" if all(r["status"] == "pass" for r in rows) else "fail"
+        results.append(
+            {"index": name, "as_of": month, "tolerance": tolerance, "status": status, "groups": rows}
+        )
     good = all(r["status"] == "pass" for r in results)
     return {"check": "group_sums", "status": "pass" if good else "fail", "indexes": results}

@@ -16,7 +16,7 @@ fixed shares.
 """
 
 from pipeline.measures.rates import ANNUALIZED
-from pipeline.validate.published_changes import shift
+from pipeline.months import shift
 from pipeline.validate.raw import RawData
 
 HORIZONS = (1, 3, 6, 12)
@@ -53,8 +53,11 @@ def levels(data: RawData, cfg: dict) -> tuple[dict, dict]:
         if node == "xh":
             whole = _series(data, cfg["spending"], derived["from"])
             parts = [_series(data, cfg["spending"], n) for n in derived["remove"]]
-            spending[node] = {m: v - sum(p[m] for p in parts) for m, v in whole.items()
-                              if v is not None and all(p.get(m) is not None for p in parts)}
+            spending[node] = {
+                m: v - sum(p[m] for p in parts)
+                for m, v in whole.items()
+                if v is not None and all(p.get(m) is not None for p in parts)
+            }
             continue
         prices[node] = _series(data, cfg["prices"], node)
         spending[node] = _series(data, cfg["spending"], node)
@@ -100,49 +103,69 @@ def change(prices: dict, spending: dict, cfg: dict, node, month: str, horizon: i
     return None if whole is None else leave_out(whole, parts)
 
 
+def times(rates: dict, share: dict, month: str, horizon: int) -> float | None:
+    """A contribution: the rate over the window times the share of spending at the window's start."""
+    r, start = rates[horizon].get(month), share.get(shift(month, -horizon))
+    return None if r is None or start is None else start / 100 * r
+
+
+def row_of(row: dict, own: dict, shown: dict, share: dict, months: list[str]) -> dict:
+    """One row of the table: its share of spending, its rates and its contributions, now and over time. `own`
+    are our rates, which the contributions use; `shown` the rates displayed."""
+    latest = months[-1]
+    entry = {
+        **row,
+        "share": share.get(latest),
+        "share_history": share,
+        "share_start": {},
+        "latest": {},
+        "contribution": {},
+        "change": {},
+        "recent": {},
+        "history": {},
+    }
+    for h, key in KEYS.items():
+        entry["latest"][key] = shown[h].get(latest)
+        # the share the contribution uses: at the start of the window
+        entry["share_start"][key] = share.get(shift(latest, -h))
+        # this month's contribution, and what it is less last month's, at the same rate
+        now, before = times(own, share, latest, h), times(own, share, shift(latest, -1), h)
+        entry["contribution"][key] = now
+        entry["change"][key] = None if now is None or before is None else now - before
+        entry["history"][key] = {m: shown[h][m] for m in months if shown[h].get(m) is not None}
+        entry["recent"][key] = [[m, shown[h].get(m)] for m in months[-RECENT:]]
+    if shown is not own:
+        # the page rebuilds past months' contributions from rates; this row's uses ours
+        entry["contribution_rate"] = {
+            key: {m: own[h][m] for m in months if own[h].get(m) is not None} for h, key in KEYS.items()
+        }
+    last_year = int(latest[:4]) - 1
+    entry["share_year"] = {last_year: _average_share(share, last_year)}
+    return entry
+
+
 def compute(data: RawData, categories: dict) -> dict:
+    """Every category of consumer spending in BEA's detailed tables: its share, rates and contributions to PCE
+    inflation."""
     cfg = categories["pce_breakdown"]
-    rows = nodes(cfg)
     prices, spending = levels(data, cfg)
     total = spending[1]
     months = sorted(m for m, v in prices[1].items() if v is not None)
-    latest = months[-1]
-    out = {"as_of": latest, "rows": []}
-    for row in rows:
-        node, sign = row["id"], row["sign"]
-        own = spending[node]
-        share = {m: sign * own[m] / total[m] * 100 for m in months if own.get(m) is not None and total.get(m)}
-        rates = {h: {m: as_rate(change(prices, spending, cfg, node, m, h), h) for m in months} for h in HORIZONS}
+    out = {"as_of": months[-1], "rows": []}
+    for row in nodes(cfg):
+        node, sign, level = row["id"], row["sign"], spending[row["id"]]
+        share = {
+            m: sign * level[m] / total[m] * 100 for m in months if level.get(m) is not None and total.get(m)
+        }
+        own = shown = {
+            h: {m: as_rate(change(prices, spending, cfg, node, m, h), h) for m in months} for h in HORIZONS
+        }
         # the rate shown: BEA's published index where the row has one (core services excluding
         # housing); the contribution keeps our own rate, consistent with the rows that add up
-        shown = rates
-        published = cfg["derived"].get(node, {}).get("published") if node in cfg["derived"] else None
-        index = data.bea.get(published["table"], {}).get(published["series"]) if published else None
-        if index:
+        published = cfg["derived"].get(node, {}).get("published")
+        if index := data.bea.get(published["table"], {}).get(published["series"]) if published else None:
             shown = {h: {m: as_rate(cumulative(index, m, h), h) for m in months} for h in HORIZONS}
-        else:
-            published = None  # not downloaded (as in small test data): our own rate is shown
-        entry = {**row, "share": share.get(latest), "share_history": share, "share_start": {}, "latest": {}, "contribution": {}, "change": {}, "recent": {}, "history": {}}
-
-        def contribution(h, m):
-            r, start = rates[h].get(m), share.get(shift(m, -h))
-            return None if r is None or start is None else start / 100 * r
-
-        for h in HORIZONS:
-            entry["latest"][KEYS[h]] = shown[h].get(latest)
-            # the share the contribution uses: at the start of the window
-            entry["share_start"][KEYS[h]] = share.get(shift(latest, -h))
-            entry["contribution"][KEYS[h]] = contribution(h, latest)
-            # this month's contribution minus last month's, at the same rate
-            now, before = contribution(h, latest), contribution(h, shift(latest, -1))
-            entry["change"][KEYS[h]] = None if now is None or before is None else now - before
-            entry["history"][KEYS[h]] = {m: shown[h][m] for m in months if shown[h].get(m) is not None}
-            entry["recent"][KEYS[h]] = [[m, shown[h].get(m)] for m in months[-RECENT:]]
-        if published:
-            # the page rebuilds past months' contributions from rates; this row's uses ours
-            entry["contribution_rate"] = {KEYS[h]: {m: rates[h][m] for m in months if rates[h].get(m) is not None} for h in HORIZONS}
-        entry["share_year"] = {y: _average_share(share, y) for y in range(int(latest[:4]) - 1, int(latest[:4]))}
-        out["rows"].append(entry)
+        out["rows"].append(row_of(row, own, shown, share, months))
     return out
 
 
@@ -168,7 +191,9 @@ def check(data: RawData, categories: dict, result: dict | None = None) -> dict:
                 continue  # no published price, by design
             found = lines.get(line)
             if found is None or found[1] != name:
-                problems.append(f"{table} line {line}: expected {name!r}, found {found[1] if found else 'nothing'!r}")
+                problems.append(
+                    f"{table} line {line}: expected {name!r}, found {found[1] if found else 'nothing'!r}"
+                )
     if problems:
         return {"check": "pce_breakdown", "status": "fail", "problems": problems[:10]}
     _, spending = levels(data, cfg)
@@ -186,5 +211,11 @@ def check(data: RawData, categories: dict, result: dict | None = None) -> dict:
             if gap > tolerance:
                 problems.append(f"{parent} {month}: children add to {added:.0f}, not {value:.0f}")
     status = "fail" if problems or not compared else "pass"
-    return {"check": "pce_breakdown", "status": status, "problems": problems[:10],
-            "compared": compared, "largest_gap_millions": round(worst, 1), "rows": len(sign)}
+    return {
+        "check": "pce_breakdown",
+        "status": status,
+        "problems": problems[:10],
+        "compared": compared,
+        "largest_gap_millions": round(worst, 1),
+        "rows": len(sign),
+    }

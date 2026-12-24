@@ -17,7 +17,12 @@ SOURCES = config.load("sources")
 def test_every_source_is_cleared_credited_and_off_fred():
     for spec in SOURCES["external"]:
         licence = SOURCES["licences"][spec["licence"]]
-        assert licence["status"] == "confirmed" and licence["attribution"] and licence["url"] and licence["checked"]
+        assert (
+            licence["status"] == "confirmed"
+            and licence["attribution"]
+            and licence["url"]
+            and licence["checked"]
+        )
         text = json.dumps(spec).lower()
         assert "stlouisfed" not in text and "fred." not in text and "/fred" not in text
         assert spec["publisher"]
@@ -30,7 +35,7 @@ def test_treasury_breakevens_and_the_forward_rate():
     be5, be10 = (2.0 + 1.8) / 2, (2.2 + 2.0) / 2
     assert out["treasury_be5"]["2026-12"]["value"] == pytest.approx(be5)
     assert out["treasury_be10"]["2026-12"]["value"] == pytest.approx(be10)
-    fwd = [((1.022 ** 10 / 1.02 ** 5) ** 0.2 - 1) * 100, ((1.02 ** 10 / 1.018 ** 5) ** 0.2 - 1) * 100]
+    fwd = [((1.022**10 / 1.02**5) ** 0.2 - 1) * 100, ((1.02**10 / 1.018**5) ** 0.2 - 1) * 100]
     assert out["treasury_5y5y"]["2026-12"]["value"] == pytest.approx(sum(fwd) / 2)
     # the real curve starts at 5 years: there is no 1-year breakeven to compute
     assert "treasury_be1" not in out
@@ -43,7 +48,14 @@ def write_source(root, spec_id, name, body, day="2026-12-22"):
 
 
 def test_a_failed_source_keeps_its_last_good_data_and_never_stops_the_run(tmp_path):
-    spec = {"id": "ny_mct", "licence": "ny_fed", "page": "p", "publisher": "New York Fed", "format": "csv", "url": "u"}
+    spec = {
+        "id": "ny_mct",
+        "licence": "ny_fed",
+        "page": "p",
+        "publisher": "New York Fed",
+        "format": "csv",
+        "url": "u",
+    }
     sources = {"external": [spec]}
     good = b"x,,,,\nc,,,,\ncolumn name,Date,MCT,MCT,MCT\n,2026-09-01,3.0,3.2,3.5\n,2026-10-01,3.1,3.3,3.6\n"
     write_source(tmp_path / "raw", "ny_mct", "ny_mct.csv", good)
@@ -60,7 +72,14 @@ def test_a_failed_source_keeps_its_last_good_data_and_never_stops_the_run(tmp_pa
     assert "changed" in second["sources"]["ny_mct"]["problem"]
     assert second["series"]["ny_mct"] == first["series"]["ny_mct"]
     # a source never read is reported missing, and nothing raises
-    other = {"id": "sf_ismi", "licence": "sf_fed", "page": "p", "publisher": "SF Fed", "format": "xlsx", "url": "u"}
+    other = {
+        "id": "sf_ismi",
+        "licence": "sf_fed",
+        "page": "p",
+        "publisher": "SF Fed",
+        "format": "xlsx",
+        "url": "u",
+    }
     third = ext.collect({"external": [spec, other]}, tmp_path / "raw", previous)
     assert third["sources"]["sf_ismi"]["status"] == "missing"
 
@@ -94,12 +113,24 @@ def test_each_source_parses_into_months():
 def test_our_measures_do_not_change_with_the_outside_series():
     from pipeline.measures import alternatives, breadth, splits, trimmed
     from pipeline.validate import raw
+
     data = raw.load(config.RAW_DIR)
     categories, page = config.load("categories"), config.load("page")
     middle = trimmed.compute(data, SOURCES, categories)
-    args = (data, categories, {**middle["pce"]["series"], **middle["cpi"]["series"]}, splits.compute(data, categories, SOURCES), breadth.compute(data, categories, page))
+    args = (
+        data,
+        categories,
+        {**middle["pce"]["series"], **middle["cpi"]["series"]},
+        splits.compute(data, categories, SOURCES),
+        breadth.compute(data, categories, page),
+    )
     without = alternatives.compute(*args)
-    outside = ext.collect(SOURCES, config.RAW_DIR, config.PROCESSED_DIR / "external.json", config.PROCESSED_DIR / "display_only.json")
+    outside = ext.collect(
+        SOURCES,
+        config.RAW_DIR,
+        config.PROCESSED_DIR / "external.json",
+        config.PROCESSED_DIR / "display_only.json",
+    )
     with_them = alternatives.compute(*args, outside, SOURCES["licences"])
     ours = {r["id"]: r["latest"] for g in without["groups"] for r in g["rows"]}
     theirs = {r["id"]: r for g in with_them["groups"] for r in g["rows"]}
@@ -110,7 +141,7 @@ def test_our_measures_do_not_change_with_the_outside_series():
 
 
 def test_a_month_of_daily_data_is_to_date_until_its_last_weekday():
-    assert ext.to_date("2026-12-21") is True   # Monday; weekdays remain in December
+    assert ext.to_date("2026-12-21") is True  # Monday; weekdays remain in December
     assert ext.to_date("2026-10-30") is False  # Friday 30 October: no weekday left
     assert ext.to_date(None) is False
 
@@ -122,7 +153,13 @@ def test_michigan_marks_a_preliminary_month_and_only_that_month():
     early = ex.michigan({"monthly": monthly, "current": current, "home": page.format("Preliminary").encode()})
     assert early["mich_1y"]["2026-12"] == {"value": 3.4, "preliminary": 1}
     assert early["mich_5y"]["2026-11"] == {"value": 3.3}
-    final = ex.michigan({"monthly": monthly, "current": b"x,y,1,5\nDecember,2026,3.5,3.2\n", "home": page.format("Final").encode()})
+    final = ex.michigan(
+        {
+            "monthly": monthly,
+            "current": b"x,y,1,5\nDecember,2026,3.5,3.2\n",
+            "home": page.format("Final").encode(),
+        }
+    )
     assert "preliminary" not in final["mich_1y"]["2026-12"]
     with pytest.raises(ex.FetchError):
         ex.michigan({"monthly": monthly, "current": current, "home": b"<p>new page</p>"})
@@ -130,10 +167,23 @@ def test_michigan_marks_a_preliminary_month_and_only_that_month():
 
 def test_fed_projections_are_the_medians_by_year_from_the_meeting():
     def table(head):
-        cells = lambda row, tag: "<tr>" + "".join(f"<{tag}>{c}</{tag}>" for c in row) + "</tr>"  # noqa: E731
-        return ("<table>" + cells(["Variable", head, "Range"], "th") + cells(["2026", "2027", "Longer run", "2026", "2027", "Longer run"], "th")
-                + cells(["PCE inflation", "3.7", "2.4", "2.0", "9", "9", "9"], "td") + cells(["Core PCE inflation4", "3.3", "2.7", "", "9", "9", ""], "td") + "</table>").encode()
-    assert ex.fomc_table(table("Median1"), "20261209") == {"fomc_pce_y0": 3.7, "fomc_pce_y1": 2.4, "fomc_pce_long": 2.0, "fomc_core_y0": 3.3, "fomc_core_y1": 2.7}
+        cells = lambda row, tag: "<tr>" + "".join(f"<{tag}>{c}</{tag}>" for c in row) + "</tr>"
+        return (
+            "<table>"
+            + cells(["Variable", head, "Range"], "th")
+            + cells(["2026", "2027", "Longer run", "2026", "2027", "Longer run"], "th")
+            + cells(["PCE inflation", "3.7", "2.4", "2.0", "9", "9", "9"], "td")
+            + cells(["Core PCE inflation4", "3.3", "2.7", "", "9", "9", ""], "td")
+            + "</table>"
+        ).encode()
+
+    assert ex.fomc_table(table("Median1"), "20261209") == {
+        "fomc_pce_y0": 3.7,
+        "fomc_pce_y1": 2.4,
+        "fomc_pce_long": 2.0,
+        "fomc_core_y0": 3.3,
+        "fomc_core_y1": 2.7,
+    }
     with pytest.raises(ex.FetchError):
         ex.fomc_table(table("Central tendency"), "20261209")
 
@@ -150,6 +200,7 @@ def test_a_source_not_offered_as_a_file_is_only_in_the_display_only_export():
 
 def test_a_quarterly_survey_is_never_spread_over_months():
     import pandas as pd
+
     frame = pd.DataFrame([["Date", "Mean"], ["2026.3", "3.3"], ["2026.4", "3.5"], ["note", "x"]])
     assert ex._quarters(frame, 1, 0, 1, 1) == {"2026-07": {"value": 3.3}, "2026-10": {"value": 3.5}}
 
@@ -188,23 +239,67 @@ def test_san_francisco_contributions_are_read_as_published(tmp_path):
 
     import pandas as pd
 
-    head = ["time_month", "Cyclical core PCE inflation (y/y)", "Acyclical core PCE inflation (y/y)", "Cyclical core PCE contribution (y/y)",
-            "Ayclical core PCE contribution (y/y)", "Health-care services portion of acyclical contribution (y/y)", "Cyclical core PCE contribution (m/m, ar)"]
-    for heading in ("Ayclical core PCE contribution (y/y)", "Acyclical core PCE contribution (y/y)"):  # as spelled today, and corrected
+    head = [
+        "time_month",
+        "Cyclical core PCE inflation (y/y)",
+        "Acyclical core PCE inflation (y/y)",
+        "Cyclical core PCE contribution (y/y)",
+        "Ayclical core PCE contribution (y/y)",
+        "Health-care services portion of acyclical contribution (y/y)",
+        "Cyclical core PCE contribution (m/m, ar)",
+    ]
+    for heading in (
+        "Ayclical core PCE contribution (y/y)",
+        "Acyclical core PCE contribution (y/y)",
+    ):  # as spelled today, and corrected
         head[4] = heading
         book = io.BytesIO()
         with pd.ExcelWriter(book) as writer:
-            pd.DataFrame([head, [" 1988m1", 4.03, 3.83, 1.54, 2.37, 0.9, 2.14]]).to_excel(writer, sheet_name="Data", header=False, index=False)
+            pd.DataFrame([head, [" 1988m1", 4.03, 3.83, 1.54, 2.37, 0.9, 2.14]]).to_excel(
+                writer, sheet_name="Data", header=False, index=False
+            )
         out = ex.sf_cyclical(book.getvalue())
-        assert {k: v["1988-01"] for k, v in out.items()} == {"sf_cyclical": {"yy": 4.03}, "sf_acyclical": {"yy": 3.83},
-                                                            "sf_cyclical_contribution": {"value": 1.54}, "sf_acyclical_contribution": {"value": 2.37}}
+        assert {k: v["1988-01"] for k, v in out.items()} == {
+            "sf_cyclical": {"yy": 4.03},
+            "sf_acyclical": {"yy": 3.83},
+            "sf_cyclical_contribution": {"value": 1.54},
+            "sf_acyclical_contribution": {"value": 2.37},
+        }
 
 
 def test_only_us_government_files_go_in_a_public_release():
     from pipeline.archive import allowed, read_manifest
-    assert allowed(SOURCES) == {"bls", "bls_labor", "bea", "treasury_yields", "fomc_sep", "fomc_unemployment", "fomc_gdp", "bls_activity", "bea_activity", "bea_first", "census_retail", "census_qpc", "plant_capacity", "census_construction", "census_home_sales", "census_m3", "frb_g17", "frb_g17_diffusion", "fhfa_hpi", "frb_cie", "frb_dkw"}
+
+    assert allowed(SOURCES) == {
+        "bls",
+        "bls_labor",
+        "bea",
+        "treasury_yields",
+        "fomc_sep",
+        "fomc_unemployment",
+        "fomc_gdp",
+        "bls_activity",
+        "bea_activity",
+        "bea_first",
+        "census_retail",
+        "census_qpc",
+        "plant_capacity",
+        "census_construction",
+        "census_home_sales",
+        "census_m3",
+        "frb_g17",
+        "frb_g17_diffusion",
+        "fhfa_hpi",
+        "frb_cie",
+        "frb_dkw",
+    }
     # a source with no word about it, such as a new one, stays out
-    assert allowed({"licences": {"bls": {}, "bea": {"raw_archive": True}, "x": {}}, "external": [{"id": "new", "licence": "x"}]}) == {"bea", "bea_activity"}  # each monitor keeps its own BEA files
+    assert allowed(
+        {
+            "licences": {"bls": {}, "bea": {"raw_archive": True}, "x": {}},
+            "external": [{"id": "new", "licence": "x"}],
+        }
+    ) == {"bea", "bea_activity"}  # each monitor keeps its own BEA files
     listed = {r["source"] for r in read_manifest(config.MANIFEST).values()}
     assert listed <= allowed(SOURCES)
 
@@ -213,6 +308,7 @@ def test_a_release_holds_no_file_of_another_source(tmp_path):
     import tarfile
 
     from pipeline.archive import allowed, build
+
     for source in ("treasury_yields", "michigan", "philly_spf", "dallas_trimmed"):
         write_source(tmp_path / "raw", source, "a.csv", source.encode())
     made = build(tmp_path / "raw", tmp_path / "manifest.csv", tmp_path / "out", "t", allowed(SOURCES))
@@ -221,7 +317,14 @@ def test_a_release_holds_no_file_of_another_source(tmp_path):
 
 
 def test_a_failed_source_says_since_when_and_a_shorter_file_is_a_failure(tmp_path):
-    spec = {"id": "ny_mct", "licence": "ny_fed", "page": "p", "publisher": "New York Fed", "format": "csv", "url": "u"}
+    spec = {
+        "id": "ny_mct",
+        "licence": "ny_fed",
+        "page": "p",
+        "publisher": "New York Fed",
+        "format": "csv",
+        "url": "u",
+    }
     head = b"x,,,,\nc,,,,\ncolumn name,Date,MCT,MCT,MCT\n,2026-09-01,3.0,3.2,3.5\n"
     write_source(tmp_path / "raw", "ny_mct", "ny_mct.csv", head + b",2026-10-01,3.1,3.3,3.6\n")
     previous, sources = tmp_path / "external.json", {"external": [spec]}
@@ -244,7 +347,9 @@ def test_a_failed_source_says_since_when_and_a_shorter_file_is_a_failure(tmp_pat
 
 def test_a_treasury_page_that_is_not_data_does_not_stop_the_run(tmp_path):
     spec = next(s for s in SOURCES["external"] if s["id"] == "treasury_yields")
-    write_source(tmp_path, "treasury_yields", "daily_treasury_yield_curve_2026.csv", b"<html>maintenance</html>")
+    write_source(
+        tmp_path, "treasury_yields", "daily_treasury_yield_curve_2026.csv", b"<html>maintenance</html>"
+    )
     with pytest.raises(ex.FetchError):
         ex.parse(spec, tmp_path)
 
@@ -258,7 +363,12 @@ def test_atlanta_wage_growth_reads_cells_formatted_as_dates_and_leaves_gaps_empt
     book = io.BytesIO()
     with pd.ExcelWriter(book) as out:
         for sheet, columns in ex.WGT.items():
-            rows = [["", *columns], ["2025-09-01", *[4.1] * len(columns)], ["2025-10-01", *["."] * len(columns)], ["2025-11-01", *[dt(1900, 1, 5, 2, 24)] * len(columns)]]
+            rows = [
+                ["", *columns],
+                ["2025-09-01", *[4.1] * len(columns)],
+                ["2025-10-01", *["."] * len(columns)],
+                ["2025-11-01", *[dt(1900, 1, 5, 2, 24)] * len(columns)],
+            ]
             pd.DataFrame(rows).to_excel(out, sheet_name=sheet, header=False, index=False)
     got = ex.atlanta_wgt(book.getvalue())
     assert len(got) == 81 and got["wgt_overall"] == {"2025-09": {"value": 4.1}, "2025-11": {"value": 5.1}}
@@ -267,8 +377,14 @@ def test_atlanta_wage_growth_reads_cells_formatted_as_dates_and_leaves_gaps_empt
 
 
 def test_indeed_is_the_united_states_only_and_in_percent():
-    country = b"jobcountry,month,posted_wage_growth_yoy,posted_wage_growth_yoy_3moavg\nUS,Jan-19,0.035,\nGB,Jan-19,0.05,0.05\nUS,Mar-19,0.04,0.038\n"
-    sector = b"jobcountry,sector,month,posted_wage_growth_yoy,posted_wage_growth_yoy_3moavg\nUS,Cleaning & Sanitation,Mar-19,0.041,0.04\n"
+    country = (
+        b"jobcountry,month,posted_wage_growth_yoy,posted_wage_growth_yoy_3moavg\n"
+        b"US,Jan-19,0.035,\nGB,Jan-19,0.05,0.05\nUS,Mar-19,0.04,0.038\n"
+    )
+    sector = (
+        b"jobcountry,sector,month,posted_wage_growth_yoy,posted_wage_growth_yoy_3moavg\n"
+        b"US,Cleaning & Sanitation,Mar-19,0.041,0.04\n"
+    )
     got = ex.indeed({"country": country, "sector": sector})
     assert got["indeed_overall_monthly"] == {"2019-01": {"value": 3.5}, "2019-03": {"value": 4.0}}
     assert got["indeed_overall_3_month_average"] == {"2019-03": {"value": 3.8}}

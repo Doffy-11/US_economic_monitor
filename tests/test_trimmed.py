@@ -7,11 +7,11 @@ import pytest
 import requests
 
 from pipeline import archive, config, run
-from pipeline.monitors import inflation
-from pipeline.export import processed
+from pipeline.export.revisions import append_log, revisions
 from pipeline.fetch import bls, common, fed_csv
 from pipeline.fetch.common import FetchError, RawStore
 from pipeline.measures import trimmed
+from pipeline.monitors import inflation
 from pipeline.validate import published_changes
 from pipeline.validate.raw import RawData, load
 
@@ -60,10 +60,17 @@ def cpi_case(item_gaps):
             for i, m in enumerate(months)
         }
 
-    series = {"T": rows(1, 100), "A": rows(0.5, 40), "B": rows(3, 20, ("2026-04",)),
-              "N": rows(1, 40), "R1": rows(1, 0), "R2": rows(1, 0)}
+    series = {
+        "T": rows(1, 100),
+        "A": rows(0.5, 40),
+        "B": rows(3, 20, ("2026-04",)),
+        "N": rows(1, 40),
+        "R1": rows(1, 0),
+        "R2": rows(1, 0),
+    }
     index = {
-        "weights": {"aspect": "RI"}, "aggregates": {"all_items": {"nsa": "T"}},
+        "weights": {"aspect": "RI"},
+        "aggregates": {"all_items": {"nsa": "T"}},
         "underlying": {
             "trims": {"median": None, "trimmed_mean": [0, 0]},
             "split": {"national": "N", "regions": [{"nsa": "R1"}, {"nsa": "R2"}]},
@@ -92,13 +99,27 @@ def test_unlisted_item_gap_shows_up_as_lost_coverage():
 
 
 def test_pce_weights_average_two_shares():
-    data = RawData(bea={
-        "U20404": {"T": {"2026-01": 1.0, "2026-02": 1.0}, "A": {"2026-01": 1.0, "2026-02": 2.0}, "B": {"2026-01": 1.0, "2026-02": 1.0}},
-        "U20405": {"TS": {"2026-01": 100.0, "2026-02": 1.0}, "AS": {"2026-01": 50.0, "2026-02": 60.0}, "BS": {"2026-01": 50.0, "2026-02": 70.0}},
-    })
+    data = RawData(
+        bea={
+            "U20404": {
+                "T": {"2026-01": 1.0, "2026-02": 1.0},
+                "A": {"2026-01": 1.0, "2026-02": 2.0},
+                "B": {"2026-01": 1.0, "2026-02": 1.0},
+            },
+            "U20405": {
+                "TS": {"2026-01": 100.0, "2026-02": 1.0},
+                "AS": {"2026-01": 50.0, "2026-02": 60.0},
+                "BS": {"2026-01": 50.0, "2026-02": 70.0},
+            },
+        }
+    )
     index = {
-        "weights": {"table": "U20405"}, "aggregates": {"all_items": {"price": "T", "spending": "TS"}},
-        "underlying": {"trims": {"all": [0, 0]}, "components": [{"price": "A", "spending": "AS"}, {"price": "B", "spending": "BS"}]},
+        "weights": {"table": "U20405"},
+        "aggregates": {"all_items": {"price": "T", "spending": "TS"}},
+        "underlying": {
+            "trims": {"all": [0, 0]},
+            "components": [{"price": "A", "spending": "AS"}, {"price": "B", "spending": "BS"}],
+        },
     }
     series, info = trimmed.pce(data, index)
     # A: share 50/100 at old quantities, 30/100 at new quantities and old prices
@@ -107,16 +128,20 @@ def test_pce_weights_average_two_shares():
 
 
 def test_earlier_prints_are_found_but_do_not_matter_to_the_check():
-    aspects = {"Historical reference to 1 month % change": "L-Jan. 2026",
-               "1 month % change prior to the current month": "0.5"}
+    aspects = {
+        "Historical reference to 1 month % change": "L-Jan. 2026",
+        "1 month % change prior to the current month": "0.5",
+    }
     levels = {"2025-12": 100.0, "2026-01": 100.4, "2026-02": 101.0}
     printed = {"2026-01": 0.4, "2026-02": 0.6}
     rows = {m: {"value": v, "pct_changes": {1: printed.get(m)}, "aspects": {}} for m, v in levels.items()}
     rows["2026-02"]["aspects"] = aspects
     ref = {"source": "bls", "series": "S"}
     target = {"id": "t", "family": "cpi", "horizon": 1, "index": ref, "published": ref}
-    sources = {"known_gaps": {"cpi": {}}, "checks": {"published_changes": {
-        "window_months": 2, "tolerance_pp": 0.051, "targets": [target]}}}
+    sources = {
+        "known_gaps": {"cpi": {}},
+        "checks": {"published_changes": {"window_months": 2, "tolerance_pp": 0.051, "targets": [target]}},
+    }
     data = RawData(bls={"S": rows})
     assert published_changes.earlier_prints(data, sources) == [["S 1-month change", "2026-01", 0.5, 0.4]]
     assert published_changes.run(data, sources)["status"] == "pass"
@@ -129,7 +154,7 @@ def test_revisions_ignore_new_months():
     old = {("A", "2026-01"): "1.0", ("A", "2026-02"): "2.0", ("B", "2026-01"): "3.0"}
     old[("GONE", "2026-01")] = "4.0"  # no longer exported: not a revision
     rows = [["A", "2026-01", 1.0], ["A", "2026-02", 2.5], ["A", "2026-03", 9.0], ["B", "2026-02", 3.1]]
-    assert processed.revisions(old, rows, "2026-12-20") == [
+    assert revisions(old, rows, "2026-12-20") == [
         ["2026-12-20", "revision", "A", "2026-02", "2.0", "2.5"],
         ["2026-12-20", "revision", "B", "2026-01", "3.0", ""],
     ]
@@ -138,9 +163,9 @@ def test_revisions_ignore_new_months():
 def test_log_appends_and_does_not_repeat_earlier_prints(tmp_path):
     log = tmp_path / "revisions.csv"
     early = ["2026-12-20", "earlier_print", "S", "2025-01", 0.5, 0.4]
-    assert processed.append_log(log, [early]) == 1
+    assert append_log(log, [early]) == 1
     later = [["2027-01-13", *early[1:]], ["2027-01-13", "revision", "S", "2025-01", "1", "2"]]
-    assert processed.append_log(log, later) == 1
+    assert append_log(log, later) == 1
     assert len(list(csv.reader(log.open()))) == 3
 
 
@@ -177,7 +202,9 @@ def test_internal_data_stays_out_of_git_and_archives():
 
 def test_fed_csv_parse_and_gaps():
     item = {"date": "date", "column": "chg", "to_percent": 100}
-    values = fed_csv.parse(b"\xef\xbb\xbfdate ,chg\r\n1/1/2026,0.002\r\n2/1/2026,0.003\r\n3/1/2026,NaN\r\n", item)
+    values = fed_csv.parse(
+        b"\xef\xbb\xbfdate ,chg\r\n1/1/2026,0.002\r\n2/1/2026,0.003\r\n3/1/2026,NaN\r\n", item
+    )
     assert values == pytest.approx({"2026-01": 0.2, "2026-02": 0.3})
     size = fed_csv.gaps({"2026-01": 0.3, "2026-02": 0.1, "2026-03": 1.0}, values)
     assert size["months"] == 2 and size["mean"] == -0.05

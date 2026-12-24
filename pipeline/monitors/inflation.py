@@ -1,24 +1,37 @@
 """The Inflation monitor: its downloads, checks and export (started by pipeline/run.py)."""
 
-import json
 import os
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 
 from pipeline import config
 from pipeline.export import processed
-from pipeline.fetch import bea, bls, external, fed_csv
+from pipeline.fetch import bea, bls, fed_csv
 from pipeline.fetch.common import FetchError, RawStore, redact_all
-from pipeline.measures import alternatives as alt_measures, breadth, chart_series, contributions, core_parts, cpi_breakdown, pce_breakdown, rates, splits, trimmed
+from pipeline.measures import alternatives as alt_measures
+from pipeline.measures import (
+    breadth,
+    chart_series,
+    contributions,
+    core_parts,
+    cpi_breakdown,
+    pce_breakdown,
+    rates,
+    splits,
+    trimmed,
+)
 from pipeline.measures import external as ext_measures
 from pipeline.measures import path as scenarios
+from pipeline.monitors import outside as outside_files
+from pipeline.monitors import report
 from pipeline.validate import bea_tables, published_changes, raw, structure
 
 STORES = ("bls", "bea")  # its folders in data/raw
 
 
 def fetch_all(sources: dict, refresh: bool) -> None:
+    """Downloads the BLS and BEA files, or takes today's copies, then the outside sources."""
+
     def ids(source):
         return [s["id"] for s in sources["series"] if s["source"] == source]
 
@@ -33,23 +46,8 @@ def fetch_all(sources: dict, refresh: bool) -> None:
 
 
 def fetch_outside(sources: dict, refresh: bool, only: list[str] | None = None) -> None:
-    download_outside([s for s in sources.get("external", []) if not only or s["id"] in only], refresh)
-
-
-def download_outside(specs: list[dict], refresh: bool) -> None:
-    """Outside files: a failure, of any kind, is reported and never stops the BLS and BEA update."""
-    def one(spec):
-        try:
-            return len(external.fetch(spec, config.RAW_DIR, refresh)), None
-        except Exception as exc:
-            return 0, redact_all(f"{type(exc).__name__}: {exc}")
-
-    with ThreadPoolExecutor(6) as pool:  # a site that does not answer holds up only its own source
-        for spec, (count, problem) in zip(specs, pool.map(one, specs)):
-            if problem:
-                print(f"fetch: {spec['id']}: not updated, the last good data stay ({problem})", file=sys.stderr)
-            else:
-                print(f"fetch: {spec['id']}: {count} file{'s' if count > 1 else ''}")
+    """Downloads the outside sources, or only those named."""
+    outside_files.download([s for s in sources.get("external", []) if not only or s["id"] in only], refresh)
 
 
 def compare(sources: dict, result: dict, refresh: bool, offline: bool) -> dict:
@@ -82,79 +80,77 @@ def compare(sources: dict, result: dict, refresh: bool, offline: bool) -> dict:
     return {"check": "comparison", "status": status, "problems": problems, "gaps_pp": sizes}
 
 
-def validate(sources: dict, categories: dict, update: bool = False, refresh: bool = False, offline: bool = False) -> bool:
-    data = raw.load(config.RAW_DIR)
+def measure(
+    data: raw.RawData, sources: dict, categories: dict, page: dict, published: dict
+) -> tuple[list, dict]:
+    """Every measure of the monitor, each followed by its own check: (checks, what the export writes)."""
+    middle = trimmed.compute(data, sources, categories)
+    pulse = rates.compute(data, categories, page)
+    moved = contributions.compute(data, categories)
+    spread = breadth.compute(data, categories, page)
+    paths = scenarios.compute(data, categories, page)
+    gauges = splits.compute(data, categories, sources)
+    cpi = cpi_breakdown.compute(data, sources, categories)
+    checks = [
+        rates.check(pulse, published),
+        contributions.check(data, sources, categories, moved),
+        breadth.check(spread, sources),
+        scenarios.check(paths, sources, page),
+        splits.check(data, categories, sources, gauges),
+        trimmed.check(middle, sources),
+        cpi_breakdown.check(data, sources, categories, cpi),
+        pce_breakdown.check(data, categories),
+    ]
+    found = {"result": middle, "pulse": pulse, "moved": moved, "spread": spread, "paths": paths, "cpi": cpi}
+    if checks[-1]["status"] != "pass":
+        return checks, found
+    found["breakdown"] = pce_breakdown.compute(data, categories)
+    found["parts"] = core_parts.compute(data, found["breakdown"], cpi, gauges)
+    checks.append(core_parts.check(found["parts"], sources))
+    # Bank and Treasury series: each source on its own, last good data kept on failure
+    before = [config.PROCESSED_DIR / name for name in ("external.json", "display_only.json")]
+    others = ext_measures.collect(sources, config.RAW_DIR, *before)
+    report.unread(others)
+    ours = {**middle["pce"]["series"], **middle["cpi"]["series"]}
+    table = alt_measures.compute(data, categories, ours, gauges, spread, others, sources["licences"])
+    custom = alt_measures.custom_inputs(data, categories, table["as_of"])
+    found["alternatives"] = (table, custom, others)
+    found["chart"] = chart_series.compute(data, categories)
+    return checks, found
+
+
+def validate(
+    sources: dict, categories: dict, update: bool = False, refresh: bool = False, offline: bool = False
+) -> bool:
+    """Checks the stored files and the measures made from them; with `update`, exports when every check
+    passed."""
+    data, page, found = raw.load(config.RAW_DIR), config.load("page"), {}
     checks = [
         structure.licences(sources, categories),
         structure.coverage(data, sources),
         structure.sums(data, sources, categories),
-        published_changes.run(data, sources),
+        published := published_changes.run(data, sources),
         bea_tables.check(data.bea, sources["checks"]["bea_tables"]),
     ]
-    result = pulse = moved = spread = paths = gauges = breakdown = alternatives = chart = cpi = parts = None
-    page = config.load("page")
     if checks[1]["status"] == "pass":  # every series is present
-        result = trimmed.compute(data, sources, categories)
-        pulse = rates.compute(data, categories, page)
-        checks.append(rates.check(pulse, checks[3]))
-        moved = contributions.compute(data, categories)
-        checks.append(contributions.check(data, sources, categories, moved))
-        spread = breadth.compute(data, categories, page)
-        checks.append(breadth.check(spread, sources))
-        paths = scenarios.compute(data, categories, page)
-        checks.append(scenarios.check(paths, sources, page))
-        gauges = splits.compute(data, categories, sources)
-        checks.append(splits.check(data, categories, sources, gauges))
-        checks.append(trimmed.check(result, sources))
-        cpi = cpi_breakdown.compute(data, sources, categories)
-        checks.append(cpi_breakdown.check(data, sources, categories, cpi))
-        checks.append(pce_breakdown.check(data, categories))
-        if checks[-1]["status"] == "pass":
-            breakdown = pce_breakdown.compute(data, categories)
-            parts = core_parts.compute(data, breakdown, cpi, gauges)
-            checks.append(core_parts.check(parts, sources))
-            # Bank and Treasury series: each source on its own, last good data kept on failure
-            outside = ext_measures.collect(sources, config.RAW_DIR, config.PROCESSED_DIR / "external.json", config.PROCESSED_DIR / "display_only.json")
-            for sid, src in outside["sources"].items():
-                if src["status"] != "ok":
-                    print(f"external: {sid} {src['status']} (data of {src['retrieved']}): {src['problem']}", file=sys.stderr)
-            alt = alt_measures.compute(data, categories, {**result["pce"]["series"], **result["cpi"]["series"]}, gauges, spread,
-                                       outside, sources["licences"])
-            chart = chart_series.compute(data, categories)
-            alternatives = (alt, alt_measures.custom_inputs(data, categories, alt["as_of"]), outside)
-        checks.append(compare(sources, result, refresh, offline=offline or not update))
-    good = all(c["status"] in ("pass", "skipped") for c in checks)
-    now = datetime.now(UTC)
-    report = {
-        "run_at": now.isoformat(timespec="seconds"),
-        "status": "pass" if good else "fail",
-        "as_of": {t["id"]: t.get("as_of") for t in checks[3]["targets"]},
-        "inputs": data.inputs,
-        "checks": checks,
-    }
-    config.VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
-    path = config.VALIDATION_DIR / f"{now:%Y-%m-%dT%H%M%S}Z.json"
-    with path.open("x", encoding="utf-8") as handle:
-        handle.write(json.dumps(report, indent=2) + "\n")
-
-    for check in checks:
-        print(f"{check['status'].upper():4}  {check['check']}")
-        for problem in check.get("problems", []):
-            print(f"        {problem}")
-        for item in check.get("indexes", []):
-            print(f"        {item['status']:4}  {item['index']} (as of {item['as_of']})")
-        for item in check.get("targets", []):
-            print(f"        {item['status']:4}  {item['id']:16} {item.get('counts') or item.get('reason')}")
-        for name, sizes in check.get("gaps_pp", {}).items():
-            largest = ", ".join(f"{h} {g['largest_absolute']}" for h, g in sizes.items())
-            print(f"        largest gap, {name}: {largest}")
+        more, found = measure(data, sources, categories, page, published)
+        checks += [*more, compare(sources, found["result"], refresh, offline=offline or not update)]
+    good, now = report.passed(checks), datetime.now(UTC)
+    report.save(checks, data.inputs, now, as_of={t["id"]: t.get("as_of") for t in published["targets"]})
     if update and good:
         logged = processed.export(
-            data, result, pulse, moved, spread, paths, config.load("release_calendar"), page, published_changes.earlier_prints(data, sources), sources, categories,
-            config.PROCESSED_DIR, config.VALIDATION_DIR / "revisions.csv", now, breakdown, alternatives, chart, cpi, parts,
+            data,
+            **found,
+            calendar=config.load("release_calendar"),
+            page=page,
+            earlier=published_changes.earlier_prints(data, sources),
+            sources=sources,
+            categories=categories,
+            folder=config.PROCESSED_DIR,
+            log=config.VALIDATION_DIR / "revisions.csv",
+            now=now,
         )
         print(f"export: data/processed/ written, {logged} rows added to the revision log")
-    print(f"report: {path.relative_to(config.ROOT)}")
     return good
 
 

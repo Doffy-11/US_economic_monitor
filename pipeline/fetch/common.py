@@ -21,6 +21,8 @@ _NAME = re.compile(r"^(?P<stem>.+_[0-9a-f]{10})(?:_r(?P<rev>\d+))?\.json$")
 
 
 class FetchError(RuntimeError):
+    """A download failed, or gave something other than the data asked for."""
+
     pass
 
 
@@ -32,6 +34,7 @@ def redact_all(text: str) -> str:
 
 
 def redact(text: bytes, secret: str | None) -> bytes:
+    """The text without the key, in capitals or not."""
     if not secret:
         return text
     return re.sub(re.escape(secret.encode()), REDACTED, text, flags=re.IGNORECASE)
@@ -61,6 +64,7 @@ def http(method: str, url: str, *, secret: str | None = None, retries: int = 3, 
 
 
 def parse_json(body: bytes, label: str) -> dict:
+    """The answer as data; stops when it is not JSON, such as an error page."""
     try:
         return json.loads(body)
     except ValueError:
@@ -68,6 +72,7 @@ def parse_json(body: bytes, label: str) -> dict:
 
 
 def retrieved_at(path: Path) -> str:
+    """When a raw file was downloaded, from the .meta file beside it."""
     return json.loads(path.with_suffix(".meta").read_text(encoding="utf-8"))["retrieved_at"]
 
 
@@ -87,12 +92,15 @@ def retrieved_on(path: Path) -> str:
 
 
 class RawStore:
+    """The downloads of one source, in data/raw/<source>/<day>/. A file is written once and never changed."""
+
     def __init__(self, root: Path, source: str, today: date | None = None):
         self.dir = Path(root) / source
         self.today = today or datetime.now(UTC).date()
 
     @staticmethod
     def stem(name: str, request: dict) -> str:
+        """The name of a download: what was asked, and a short code of the exact question."""
         digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
         return f"{name}_{digest[:10]}"
 
@@ -112,6 +120,7 @@ class RawStore:
         return sorted(newest.values(), key=lambda p: (retrieved_at(p), p.name))
 
     def cached(self, name: str, request: dict, max_age_days: int) -> Path | None:
+        """The newest copy of a download, if it is at most `max_age_days` old."""
         stem = self.stem(name, request)
         hits = [(day, path) for day, _, s, path in self.files() if s == stem]
         if hits and (self.today - hits[-1][0]).days <= max_age_days:

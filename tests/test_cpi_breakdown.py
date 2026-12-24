@@ -6,7 +6,7 @@ import pytest
 
 from pipeline import config
 from pipeline.measures import cpi_breakdown as cb
-from pipeline.validate.published_changes import shift
+from pipeline.months import shift
 from pipeline.validate.raw import RawData
 
 CFG = config.load("categories")["cpi_breakdown"]
@@ -32,8 +32,16 @@ def world(missing=(), unprinted=()):
     for key, values in {"SA0": total, **price}.items():
         rows[f"CUUR0000{key}"] = {}
         for m, v in values.items():
-            aspects = {} if m not in weights or m in unprinted else {cb.WEIGHT: str(100 if key == "SA0" else weights[m][key])}
-            rows[f"CUUR0000{key}"][m] = {"value": None if m in missing else v, "aspects": {} if m in missing else aspects, "pct_changes": {}}
+            aspects = (
+                {}
+                if m not in weights or m in unprinted
+                else {cb.WEIGHT: str(100 if key == "SA0" else weights[m][key])}
+            )
+            rows[f"CUUR0000{key}"][m] = {
+                "value": None if m in missing else v,
+                "aspects": {} if m in missing else aspects,
+                "pct_changes": {},
+            }
     return cb.Cpi(RawData(bls=rows)), total
 
 
@@ -82,7 +90,10 @@ def test_october_2025_has_no_contribution_and_only_the_rates_bls_published():
     for node, row in h["rows"].items():
         # no all-items index in that month, so no contribution can start or end there
         for k, n in (("mm", 1), ("3m", 3), ("6m", 6), ("yy", 12)):
-            assert row["points"][k][i] is None and (i + n >= last or row["points"][k][i + n] is None), (node, k)
+            assert row["points"][k][i] is None and (i + n >= last or row["points"][k][i + n] is None), (
+                node,
+                k,
+            )
             if node not in published:
                 assert row[k][i] is None and (i + n >= last or row[k][i + n] is None), (node, k)
 

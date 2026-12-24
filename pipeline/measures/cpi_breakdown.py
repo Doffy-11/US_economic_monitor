@@ -7,7 +7,7 @@ match is withheld.
 """
 
 from pipeline.measures.pce_breakdown import HORIZONS, KEYS, RECENT, as_rate, cumulative
-from pipeline.validate.published_changes import shift
+from pipeline.months import shift, span
 from pipeline.validate.raw import RawData
 
 ROOT = "SA0"
@@ -30,29 +30,29 @@ def nodes(cfg: dict) -> list[dict]:
 
 
 def number(text) -> float | None:
+    """BLS's text as a number; None where it printed none."""
     return None if text in (None, "-", "") else float(text)
 
 
-def span(first: str, last: str) -> list[str]:
-    out = [first]
-    while out[-1] < last:
-        out.append(shift(out[-1], 1))
-    return out
-
-
 class Cpi:
+    """The CPI's items by their BLS code, with their indexes and weights."""
+
     def __init__(self, data: RawData):
         self.rows = data.bls
         self._index: dict = {}
 
     def series(self, node: str, adjusted: bool) -> str:
+        """BLS's series ID of an item: the seasonally adjusted index if asked for and published, otherwise the
+        unadjusted one."""
         return f"CUSR0000{node}" if adjusted and f"CUSR0000{node}" in self.rows else f"CUUR0000{node}"
 
     def index(self, node: str, adjusted: bool) -> dict:
         """{month: published index}, oldest first; months never published are left out."""
         key = self.series(node, adjusted)
         if key not in self._index:
-            self._index[key] = {m: r["value"] for m, r in sorted(self.rows[key].items()) if r["value"] is not None}
+            self._index[key] = {
+                m: r["value"] for m, r in sorted(self.rows[key].items()) if r["value"] is not None
+            }
         return self._index[key]
 
     def printed(self, node: str, month: str) -> float | None:
@@ -130,10 +130,16 @@ def contributions(cpi: Cpi, node: str, months: list[str], part_of: str = ROOT) -
 
 def names(sources: dict) -> dict:
     """{item code: BLS name}, from the list of series."""
-    return {s["id"][8:]: s["name"].removeprefix("CPI-U: ") for s in sources["series"] if s["id"].startswith("CUUR0000")}
+    return {
+        s["id"][8:]: s["name"].removeprefix("CPI-U: ")
+        for s in sources["series"]
+        if s["id"].startswith("CUUR0000")
+    }
 
 
 def compute(data: RawData, sources: dict, categories: dict) -> dict:
+    """Every item of the CPI: its relative importance, its rates and its contributions to inflation, now and
+    over time."""
     cpi = Cpi(data)
     limit = sources["checks"]["cpi_breakdown"]["effect_tolerance_pp"]
     months = list(cpi.index(ROOT, False))
@@ -144,7 +150,14 @@ def compute(data: RawData, sources: dict, categories: dict) -> dict:
         node = row["id"]
         own = cpi.index(node, False)
         # every month the item itself was published, also where the all-items index was not
-        rates = {h: {m: v for m in cpi.index(node, h != 12) if (v := as_rate(cumulative(cpi.index(node, h != 12), m, h), h)) is not None} for h in HORIZONS}
+        rates = {
+            h: {
+                m: v
+                for m in cpi.index(node, h != 12)
+                if (v := as_rate(cumulative(cpi.index(node, h != 12), m, h), h)) is not None
+            }
+            for h in HORIZONS
+        }
         shown, withheld = contributions(cpi, node, months), {}
         for h in (1, 12):
             off = []
@@ -158,18 +171,35 @@ def compute(data: RawData, sources: dict, categories: dict) -> dict:
                 withheld[KEYS[h]] = off
         share = {m: w for m in own if (w := cpi.weight(node, m)) is not None}
         first, last = min(own), max(own)
-        out["rows"].append({
-            **row, "sign": 1, "adjusted": f"CUSR0000{node}" in data.bls, "first": first, "last": last,
-            "gaps": [m for m in span(first, last) if m not in own], "weight_from": min(share, default=None), "withheld": withheld,
-            "share": share.get(latest), "share_history": share,
-            "share_start": {KEYS[h]: share.get(shift(latest, -h)) for h in HORIZONS},
-            "latest": {KEYS[h]: rates[h].get(latest) for h in HORIZONS},
-            "contribution": {KEYS[h]: shown[h].get(latest) for h in HORIZONS},
-            "change": {KEYS[h]: shown[h][latest] - shown[h][before] if latest in shown[h] and before in shown[h] else None for h in HORIZONS},
-            "recent": {KEYS[h]: [[m, rates[h].get(m)] for m in span(shift(latest, 1 - RECENT), latest)] for h in HORIZONS},
-            "history": {KEYS[h]: rates[h] for h in HORIZONS},
-            "contribution_history": {KEYS[h]: shown[h] for h in HORIZONS},
-        })
+        out["rows"].append(
+            {
+                **row,
+                "sign": 1,
+                "adjusted": f"CUSR0000{node}" in data.bls,
+                "first": first,
+                "last": last,
+                "gaps": [m for m in span(first, last) if m not in own],
+                "weight_from": min(share, default=None),
+                "withheld": withheld,
+                "share": share.get(latest),
+                "share_history": share,
+                "share_start": {KEYS[h]: share.get(shift(latest, -h)) for h in HORIZONS},
+                "latest": {KEYS[h]: rates[h].get(latest) for h in HORIZONS},
+                "contribution": {KEYS[h]: shown[h].get(latest) for h in HORIZONS},
+                "change": {
+                    KEYS[h]: shown[h][latest] - shown[h][before]
+                    if latest in shown[h] and before in shown[h]
+                    else None
+                    for h in HORIZONS
+                },
+                "recent": {
+                    KEYS[h]: [[m, rates[h].get(m)] for m in span(shift(latest, 1 - RECENT), latest)]
+                    for h in HORIZONS
+                },
+                "history": {KEYS[h]: rates[h] for h in HORIZONS},
+                "contribution_history": {KEYS[h]: shown[h] for h in HORIZONS},
+            }
+        )
     return out
 
 
@@ -179,7 +209,9 @@ def main_gap(result: dict, cfg: dict) -> dict:
     out = {}
     for k in KEYS.values():
         parts = [by_id[c][k] for c in cfg["children"][ROOT]]
-        out[k] = {m: sum(p[m] for p in parts) - v for m, v in by_id[ROOT][k].items() if all(m in p for p in parts)}
+        out[k] = {
+            m: sum(p[m] for p in parts) - v for m, v in by_id[ROOT][k].items() if all(m in p for p in parts)
+        }
     return out
 
 
@@ -204,12 +236,15 @@ def check(data: RawData, sources: dict, categories: dict, result: dict) -> dict:
             if left < -tolerance or (parent in cfg["exact"] and None not in parts and left > tolerance):
                 problems.append(f"{parent} {m}: parts weigh {whole - left:.3f}, the row {whole:.3f}")
 
-    recent, rates = months[-spec["rate_months"]:], 0
+    recent, rates = months[-spec["rate_months"] :], 0
     for node, row in rows.items():
         for h in (1, 12):
             published = data.bls[cpi.series(node, h == 1)]
             for m in recent:
-                theirs, ours = published.get(m, {}).get("pct_changes", {}).get(h), row["history"][KEYS[h]].get(m)
+                theirs, ours = (
+                    published.get(m, {}).get("pct_changes", {}).get(h),
+                    row["history"][KEYS[h]].get(m),
+                )
                 if theirs is None or ours is None:
                     continue
                 rates += 1
@@ -236,6 +271,15 @@ def check(data: RawData, sources: dict, categories: dict, result: dict) -> dict:
         largest[k] = max((abs(v) for m, v in gaps[k].items() if m in recent), default=None)
         if largest[k] is None or largest[k] > limit:
             problems.append(f"food, energy and core miss {k} of all items by {largest[k]}, limit {limit}")
-    return {"check": "cpi_breakdown", "status": "fail" if problems else "pass", "problems": problems[:20], "rows": len(rows),
-            "weights_compared": weighed, "rates_compared": rates, "effects_compared": compared, "largest_effect_gap": worst,
-            "withheld": withheld, "largest_main_gap": largest}
+    return {
+        "check": "cpi_breakdown",
+        "status": "fail" if problems else "pass",
+        "problems": problems[:20],
+        "rows": len(rows),
+        "weights_compared": weighed,
+        "rates_compared": rates,
+        "effects_compared": compared,
+        "largest_effect_gap": worst,
+        "withheld": withheld,
+        "largest_main_gap": largest,
+    }

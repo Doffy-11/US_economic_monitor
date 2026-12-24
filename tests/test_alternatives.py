@@ -5,7 +5,6 @@ import pytest
 
 from pipeline import config
 from pipeline.measures import alternatives as al
-from pipeline.measures import pce_breakdown as pb
 
 CATS = config.load("categories")
 
@@ -39,18 +38,25 @@ def test_every_series_shown_is_configured_with_a_confirmed_license():
 def test_quarterly_rates_sit_on_quarter_ends():
     levels = {"2025Q1": 100.0, "2025Q2": 101.0, "2025Q3": 102.0, "2025Q4": 103.0, "2026Q1": 104.0}
     r = al.quarterly_rates(levels)
-    assert r[3]["2025-06"] == pytest.approx((1.01 ** 4 - 1) * 100)
+    assert r[3]["2025-06"] == pytest.approx((1.01**4 - 1) * 100)
     assert r[6]["2025-09"] == pytest.approx(((102 / 100) ** 2 - 1) * 100)
     assert r[12]["2026-03"] == pytest.approx(4.0)
     assert r[1] == {}
-    assert al.average({"2016-03": 1.0, "2016-06": 2.0, "2016-09": 3.0, "2016-12": 4.0}, [2016, 2016], quarterly=True) == 2.5
+    assert (
+        al.average(
+            {"2016-03": 1.0, "2016-06": 2.0, "2016-09": 3.0, "2016-12": 4.0}, [2016, 2016], quarterly=True
+        )
+        == 2.5
+    )
 
 
 def test_leave_out_takes_lines_out_by_spending_share():
     prices = {1: {"2025-10": 100.0, "2026-10": 104.0}, 2: {"2025-10": 100.0, "2026-10": 110.0}}
     spending = {1: {"2025-10": 1000.0}, 2: {"2025-10": 200.0}}
     # 4% overall; a fifth of spending rose 10%, so the rest rose 2.5%
-    assert al.leave_out_change(prices, spending, 1, [2], "2026-10", 12) == pytest.approx((0.04 - 0.2 * 0.10) / 0.8)
+    assert al.leave_out_change(prices, spending, 1, [2], "2026-10", 12) == pytest.approx(
+        (0.04 - 0.2 * 0.10) / 0.8
+    )
     assert al.leave_out_change(prices, spending, 1, [], "2026-10", 12) == pytest.approx(0.04)
     assert al.leave_out_change(prices, {1: {}, 2: {}}, 1, [2], "2026-10", 12) is None
 

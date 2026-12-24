@@ -24,6 +24,7 @@ def year_windows(start: int, end: int, size: int) -> list[tuple[int, int]]:
 
 
 def plan(config: dict, series: list[str], year: int, registered: bool) -> list[dict]:
+    """The questions put to BLS's API: groups of series and spans of years within its limits."""
     limits = config["limits"]["registered" if registered else "unregistered"]
     step = limits["series_per_query"]
     ids = sorted(series)
@@ -46,6 +47,7 @@ def plan(config: dict, series: list[str], year: int, registered: bool) -> list[d
 
 
 def check(payload: dict, request: dict, is_current: bool) -> None:
+    """Stops when BLS refused the question, cut its years, or left out a series."""
     messages = "; ".join(payload.get("message") or [])
     if payload.get("status") != "REQUEST_SUCCEEDED":
         raise FetchError(f"BLS: {payload.get('status')}: {messages}")
@@ -62,6 +64,8 @@ def check(payload: dict, request: dict, is_current: bool) -> None:
 def fetch(
     config: dict, series: list[str], store: RawStore, key: str | None, refresh: bool = False
 ) -> list[Path]:
+    """The answers to every planned question, from disk when recent enough. Stops when BLS answers with an
+    error."""
     paths = []
     for request in plan(config, series, store.today.year, bool(key)):
         is_current = int(request["endyear"]) == store.today.year

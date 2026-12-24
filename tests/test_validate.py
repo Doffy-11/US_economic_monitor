@@ -6,8 +6,9 @@ import pytest
 
 from pipeline import config, run
 from pipeline.monitors import inflation
+from pipeline.months import shift
 from pipeline.validate import published_changes, structure
-from pipeline.validate.published_changes import classify, shift
+from pipeline.validate.published_changes import classify
 from pipeline.validate.raw import RawData
 
 SOURCES = config.load("sources")
@@ -16,9 +17,7 @@ CATEGORIES = config.load("categories")
 
 def make(levels, published, gaps=None, window=3):
     """One BLS target with a one-month horizon."""
-    months = {
-        m: {"value": v, "pct_changes": {1: published.get(m)}, "aspects": {}} for m, v in levels.items()
-    }
+    months = {m: {"value": v, "pct_changes": {1: published.get(m)}, "aspects": {}} for m, v in levels.items()}
     ref = {"source": "bls", "series": "S"}
     target = {"id": "t", "family": "cpi", "horizon": 1, "index": ref, "published": ref}
     spec = {"window_months": window, "tolerance_pp": 0.051, "targets": [target]}
@@ -53,7 +52,11 @@ def test_documented_gap_affects_both_changes_that_need_it():
     levels = {**LEVELS, "2026-02": None}
     published = {"2026-01": 0.2}
     result = make(levels, published, {"2026-02": "not published"})
-    assert [m["status"] for m in result["targets"][0]["months"]] == ["pass", "documented_gap", "documented_gap"]
+    assert [m["status"] for m in result["targets"][0]["months"]] == [
+        "pass",
+        "documented_gap",
+        "documented_gap",
+    ]
     assert result["status"] == "pass"
     assert make(levels, published)["status"] == "fail"  # same gap, not listed
 
@@ -69,7 +72,9 @@ def test_short_history_and_no_data_fail():
 
 
 def test_all_gaps_is_not_a_pass():
-    result = make({"2026-01": None, "2026-02": None}, {}, {m: "x" for m in ("2025-12", "2026-01", "2026-02")}, 2)
+    result = make(
+        {"2026-01": None, "2026-02": None}, {}, {m: "x" for m in ("2025-12", "2026-01", "2026-02")}, 2
+    )
     assert result["status"] == "fail"
 
 
@@ -98,10 +103,17 @@ def test_coverage_reports_absent_series():
 def sums(goods, max_weight=0.0):
     index = {
         "weights": {"source": "bea", "table": "W", "id_field": "spending"},
-        "aggregates": {"all_items": {"spending": "T"}, "goods": {"spending": "G"}, "services": {"spending": "V"}},
+        "aggregates": {
+            "all_items": {"spending": "T"},
+            "goods": {"spending": "G"},
+            "services": {"spending": "V"},
+        },
         "groups": {
-            "goods": {"aggregate": {"plus": ["goods"]}, "components": [{"spending": "G1"}, {"spending": "G2"}],
-                      "other": {"max_weight": max_weight}},
+            "goods": {
+                "aggregate": {"plus": ["goods"]},
+                "components": [{"spending": "G1"}, {"spending": "G2"}],
+                "other": {"max_weight": max_weight},
+            },
             "services": {"aggregate": {"plus": ["services"]}, "components": [{"spending": "V"}]},
         },
     }
@@ -125,7 +137,9 @@ def test_command_exits_non_zero_when_a_check_fails(monkeypatch, tmp_path, comman
     monkeypatch.setattr(config, "PROCESSED_DIR", tmp_path / "processed")
     monkeypatch.setattr(config, "load", {"sources": SOURCES, "categories": CATEGORIES, "page": {}}.get)
     monkeypatch.setattr(inflation, "fetch_all", lambda *_: None)
-    monkeypatch.setattr(run, "without_raw", lambda _: [])  # that is another message (test_reliable_updates.py)
+    monkeypatch.setattr(
+        run, "without_raw", lambda _: []
+    )  # that is another message (test_reliable_updates.py)
     monkeypatch.setattr(sys, "argv", ["run", command])
     assert run.main() == 1
     assert len(list((tmp_path / "validation").glob("*.json"))) == 1
@@ -147,7 +161,16 @@ def test_one_monitor_that_fails_does_not_stop_the_others(monkeypatch, tmp_path, 
     monkeypatch.setattr(config, "VALIDATION_DIR", tmp_path)
     monkeypatch.setattr(config, "PROCESSED_DIR", tmp_path / "processed")
     monkeypatch.setattr(run, "NAMES", {k: k.upper() for k in "abcd"})
-    monkeypatch.setattr(run, "MONITORS", {"a": Monitor("a", False), "b": Monitor("b", True), "c": Monitor("c", KeyError("x")), "d": Monitor("d", True)})
+    monkeypatch.setattr(
+        run,
+        "MONITORS",
+        {
+            "a": Monitor("a", False),
+            "b": Monitor("b", True),
+            "c": Monitor("c", KeyError("x")),
+            "d": Monitor("d", True),
+        },
+    )
     monkeypatch.setattr(sys, "argv", ["run", "update"])
     assert run.main() == 1
     assert ran == ["a", "b", "c", "d"]
@@ -159,7 +182,7 @@ def test_one_monitor_that_fails_does_not_stop_the_others(monkeypatch, tmp_path, 
 def test_every_tolerance_says_how_it_was_chosen():
     """A comment on the line, or directly above it, for each limit in checks."""
     text = (Path(__file__).parents[1] / "config" / "sources.yaml").read_text(encoding="utf-8")
-    lines = text[text.index("\nchecks:"):text.index("\nseries:")].splitlines()
+    lines = text[text.index("\nchecks:") : text.index("\nseries:")].splitlines()
     limit = re.compile(r"^\s+(\w*(tolerance|limit|coverage_percent|split_error|main_gap)\w*):")
     found = 0
     for i, line in enumerate(lines):
@@ -167,6 +190,6 @@ def test_every_tolerance_says_how_it_was_chosen():
             continue
         found += 1
         # a mapping's own lines and other settings of the same check may stand between
-        above = next((x for x in reversed(lines[max(0, i - 4):i]) if x.strip().startswith("#")), "")
+        above = next((x for x in reversed(lines[max(0, i - 4) : i]) if x.strip().startswith("#")), "")
         assert "#" in line or above, line.strip()
     assert found >= 12

@@ -14,7 +14,11 @@ def read(name):
 
 
 def test_every_breakdown_row_has_an_index_and_an_alias_points_to_a_measure():
-    chart, tree, measures = read("chart_series.json"), read("pce_breakdown.json"), read("pce_alternatives.json")
+    chart, tree, measures = (
+        read("chart_series.json"),
+        read("pce_breakdown.json"),
+        read("pce_alternatives.json"),
+    )
     ids = {r["id"] for g in measures["groups"] for r in g["rows"]}
     assert set(chart["alias"].values()) <= ids
     for row in tree["rows"]:
@@ -34,12 +38,18 @@ def test_the_indexes_reproduce_the_exported_pce_rates():
         level = dict(zip(months_from(got["from"], len(got["level"])), got["level"]))
         for key, horizon in (("mm", 1), ("3m", 3), ("6m", 6), ("yy", 12)):
             for i, month in enumerate(tree["months"]):
-                then = months_from(tree["months"][0], len(tree["months"]))[i - horizon] if i >= horizon else None
+                then = (
+                    months_from(tree["months"][0], len(tree["months"]))[i - horizon] if i >= horizon else None
+                )
                 now, before, value = level.get(month), level.get(then), rates[key][i]
                 if None in (now, before, value):
                     continue
                 power = 1 if horizon in (1, 12) else 12 / horizon
-                assert ((now / before) ** power - 1) * 100 == pytest.approx(value, abs=2e-5), (row, key, month)
+                assert ((now / before) ** power - 1) * 100 == pytest.approx(value, abs=2e-5), (
+                    row,
+                    key,
+                    month,
+                )
                 compared += 1
     assert compared > 100_000
 

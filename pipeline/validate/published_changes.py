@@ -10,24 +10,21 @@ that is not listed, or a missing published figure, fails the check.
 
 import re
 
+from pipeline.months import shift
 from pipeline.validate.raw import RawData
 
 OK = ("pass", "documented_gap")
 
 
-def shift(month: str, by: int) -> str:
-    year, number = map(int, month.split("-"))
-    total = year * 12 + number - 1 + by
-    return f"{total // 12:04d}-{total % 12 + 1:02d}"
-
-
 def index_levels(data: RawData, ref: dict) -> dict[str, float | None]:
+    """The published index by month."""
     if ref["source"] == "bls":
         return {m: row["value"] for m, row in data.bls.get(ref["series"], {}).items()}
     return data.bea.get(ref["table"], {}).get(ref["series"], {})
 
 
 def published_changes(data: RawData, ref: dict, horizon: int) -> dict[str, float | None]:
+    """The percent change over `horizon` months as the agency publishes it, by month."""
     if ref["source"] == "bls":
         rows = data.bls.get(ref["series"], {})
         return {m: row["pct_changes"].get(horizon) for m, row in rows.items()}
@@ -48,6 +45,8 @@ def classify(now, base, published, gap_listed: bool, tolerance: float):
 
 
 def run(data: RawData, sources: dict) -> dict:
+    """Headline and core CPI and PCE over the last two years: our 1-month and 12-month changes against the
+    published ones."""
     spec = sources["checks"]["published_changes"]
     targets = []
     for target in spec["targets"]:

@@ -9,7 +9,6 @@ Skipped when the raw downloads are not on disk (as in a fresh clone).
 
 import json
 from decimal import ROUND_HALF_UP, Decimal
-from pathlib import Path
 
 import pytest
 
@@ -40,6 +39,7 @@ def data():
     if not RAW.exists() or not any(RAW.iterdir()):
         pytest.skip("no raw files here: make raw")
     from pipeline.validate import raw
+
     return raw.load(RAW)
 
 
@@ -70,7 +70,9 @@ def test_all_measures_and_their_history(data, setup):
     middle = trimmed.compute(data, sources, categories)
     gauges = splits.compute(data, categories, sources)
     spread = breadth.compute(data, categories, page)
-    full = alternatives.compute(data, categories, {**middle["pce"]["series"], **middle["cpi"]["series"]}, gauges, spread)
+    full = alternatives.compute(
+        data, categories, {**middle["pce"]["series"], **middle["cpi"]["series"]}, gauges, spread
+    )
     exported = {r["id"]: r for g in load("pce_alternatives.json")["groups"] for r in g["rows"]}
     history = load("pce_alternatives_history.json")
     n = 0
@@ -81,7 +83,9 @@ def test_all_measures_and_their_history(data, setup):
             n += same(r["average"], exported[r["id"]]["average"], f"{r['id']} average")
             for k, h in r["history"].items():
                 for m, v in h.items():
-                    n += same(v, history["rows"][r["id"]][k][history["months"].index(m)], f"{r['id']} {k} {m}")
+                    n += same(
+                        v, history["rows"][r["id"]][k][history["months"].index(m)], f"{r['id']} {k} {m}"
+                    )
     assert n > 50000
 
 
@@ -121,12 +125,14 @@ def test_breadth_shares(data, setup):
 
 
 def test_exports_hold_eight_decimals():
-    from pipeline.export.processed import PRECISION
+    from pipeline.export.files import PRECISION
+
     assert PRECISION == 8
 
 
 def test_more_decimals_is_not_a_revision():
-    from pipeline.export.processed import revisions
+    from pipeline.export.revisions import revisions
+
     old = {("x", "2026-01"): "0.1907", ("x", "2026-02"): "0.2"}
     rows = [["x", "2026-01", 0.19072449], ["x", "2026-02", 0.31]]
     assert revisions(old, rows, "today") == [["today", "revision", "x", "2026-02", "0.2", "0.31"]]

@@ -3,7 +3,6 @@ BLS files have their own folders, so that no monitor reads another's."""
 
 import json
 import os
-import sys
 from datetime import UTC, datetime
 
 from pipeline import config
@@ -14,7 +13,8 @@ from pipeline.measures import activity as measures
 from pipeline.measures import external as ext_measures
 from pipeline.measures import spending
 from pipeline.measures.labor import levels
-from pipeline.monitors.inflation import download_outside
+from pipeline.monitors import outside as outside_files
+from pipeline.monitors import report
 from pipeline.validate import activity as checks
 from pipeline.validate import bea_tables
 
@@ -23,19 +23,34 @@ FOLDER = config.PROCESSED_DIR / "activity"
 
 
 def bls_series(cfg: dict) -> list[str]:
+    """The BLS series this monitor needs: the CPI, producer prices for real orders and shipments, and
+    productivity."""
     b = cfg["bls"]
-    return [b["series"], *b["prices"], *(s for own, theirs in b["productivity"].items() for s in (own, *theirs))]
+    return [
+        b["series"],
+        *b["prices"],
+        *(s for own, theirs in b["productivity"].items() for s in (own, *theirs)),
+    ]
 
 
 def fetch(sources: dict, cfg: dict, refresh: bool) -> None:
-    paths = bea.fetch({**sources["sources"]["bea"], **cfg["bea"]}, RawStore(config.RAW_DIR, BEA), os.environ.get("BEA_API_KEY"), refresh)
+    """Downloads BEA's tables and the BLS series, or takes today's copies."""
+    paths = bea.fetch(
+        {**sources["sources"]["bea"], **cfg["bea"]},
+        RawStore(config.RAW_DIR, BEA),
+        os.environ.get("BEA_API_KEY"),
+        refresh,
+    )
     api = {**sources["sources"]["bls"], "history_start": cfg["bls"]["history_start"]}
-    paths += bls.fetch(api, bls_series(cfg), RawStore(config.RAW_DIR, BLS), os.environ.get("BLS_API_KEY"), refresh)
+    paths += bls.fetch(
+        api, bls_series(cfg), RawStore(config.RAW_DIR, BLS), os.environ.get("BLS_API_KEY"), refresh
+    )
     print(f"fetch: {len(paths)} raw files in use")
 
 
 def load(cfg: dict) -> tuple[dict, dict, list]:
-    """BEA's tables ({table: {"data", "lines"}}, the newest file of each), the BLS series and the files they come from."""
+    """BEA's tables ({table: {"data", "lines"}}, the newest file of each), the BLS series and the files they
+    come from."""
     tables, series, inputs = {}, {}, []
     for path in RawStore(config.RAW_DIR, BEA).latest():  # oldest first, so the newest wins, table by table
         payload = json.loads(path.read_bytes())
@@ -50,37 +65,48 @@ def load(cfg: dict) -> tuple[dict, dict, list]:
 
 
 def validate(export: bool = False) -> bool:
+    """Checks the stored files and the measures made from them; with `export`, writes them when every check
+    passed."""
     sources, cfg, index = config.load("sources"), config.load("activity"), config.load("categories")["pce"]
     tables, prices, inputs = load(cfg)
     cpi = prices.get(cfg["bls"]["series"], {})
-    done, found, gdp, estimates, outside = [checks.licences(sources), checks.coverage(cfg, index, tables, prices)], None, None, None, None
-    bought = None
+    done = [checks.licences(sources), checks.coverage(cfg, index, tables, prices)]
     if done[1]["status"] == "pass":
-        outside = ext_measures.collect({"external": sources["activity_external"], "checks": sources["checks"]}, config.RAW_DIR, FOLDER / "external.json", FOLDER / "display_only.json")
-        for sid, src in outside["sources"].items():
-            if src["status"] != "ok":
-                print(f"external: {sid} {src['status']} (data of {src['retrieved']}): {src['problem']}", file=sys.stderr)
-        estimates = measures.nowcasts(outside, cfg["known_gaps"])
-        found, gdp = measures.compute(cfg, tables, prices, cpi, outside, estimates), measures.gdp(cfg, tables)
+        specs = {"external": sources["activity_external"], "checks": sources["checks"]}
+        others = ext_measures.collect(
+            specs, config.RAW_DIR, FOLDER / "external.json", FOLDER / "display_only.json"
+        )
+        report.unread(others)
+        estimates = measures.nowcasts(others, cfg["known_gaps"])
+        found = measures.compute(cfg, tables, prices, cpi, others, estimates)
+        gdp = measures.gdp(cfg, tables)
         bought = spending.compute(cfg, index, tables)
-        done.append(bea_tables.check({t: v["data"] for t, v in tables.items()}, sources["checks"]["bea_tables"]))
-        done += checks.run(cfg, sources, tables, prices, gdp, found, outside)
+        series = {name: table["data"] for name, table in tables.items()}
+        done.append(bea_tables.check(series, sources["checks"]["bea_tables"]))
+        done += checks.run(cfg, sources, tables, prices, gdp, found, others)
         done.append(checks.spending_sums(cfg, sources, index, tables, bought))
-    good, now = all(c["status"] == "pass" for c in done), datetime.now(UTC)
-    config.VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
-    path = config.VALIDATION_DIR / f"{now:%Y-%m-%dT%H%M%S}Z-activity.json"
-    with path.open("x", encoding="utf-8") as handle:
-        handle.write(json.dumps({"run_at": now.isoformat(timespec="seconds"), "status": "pass" if good else "fail", "inputs": inputs, "checks": done}, indent=2) + "\n")
-    for check in done:
-        print(f"{check['status'].upper():4}  {check['check']}" + (f" ({check['compared']} compared)" if "compared" in check else ""))
-        for problem in check["problems"]:
-            print(f"        {problem}")
-        if "gaps" in check:
-            print("        largest gaps: " + ", ".join(f"{k} {v:g}" for k, v in check["gaps"].items()))
+    good, now = report.passed(done), datetime.now(UTC)
+    report.save(done, inputs, now, "activity")
     if export and good:
-        logged = output.export(cfg, sources, config.load("page"), tables, prices, inputs, found, gdp, estimates, outside, config.load("release_calendar"), FOLDER, config.VALIDATION_DIR / "revisions.csv", now, index, bought)
+        logged = output.export(
+            cfg,
+            sources,
+            config.load("page"),
+            tables,
+            prices,
+            inputs,
+            found,
+            gdp,
+            estimates,
+            others,
+            config.load("release_calendar"),
+            FOLDER,
+            config.VALIDATION_DIR / "revisions.csv",
+            now,
+            index,
+            bought,
+        )
         print(f"export: data/processed/activity/ written, {logged} rows added to the revision log")
-    print(f"report: {path.relative_to(config.ROOT)}")
     return good
 
 
@@ -88,7 +114,7 @@ def update(refresh: bool = False) -> bool:
     """Download, check and export. False when a check failed: nothing was exported."""
     sources = config.load("sources")
     fetch(sources, config.load("activity"), refresh)
-    download_outside(sources["activity_external"], refresh)
+    outside_files.download(sources["activity_external"], refresh)
     return validate(True)
 
 
@@ -104,5 +130,7 @@ def recompute() -> bool:
 
 def outside(only: list[str], refresh: bool = False) -> bool:
     """The outside sources alone, with the stored BEA and BLS files."""
-    download_outside([s for s in config.load("sources")["activity_external"] if not only or s["id"] in only], refresh)
+    outside_files.download(
+        [s for s in config.load("sources")["activity_external"] if not only or s["id"] in only], refresh
+    )
     return validate(True)
