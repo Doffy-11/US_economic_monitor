@@ -2,8 +2,10 @@
 
 Each table is downloaded whole in one request, so a series never mixes two vintages.
 BEA echoes the API key in every response; RawStore removes it before writing.
+BEA refuses a key for a minute once it has taken 100 MB within a minute (its API user guide), so downloads are paced.
 """
 
+import time
 from pathlib import Path
 
 from pipeline.fetch.common import FetchError, RawStore, http, parse_json, redact
@@ -18,6 +20,19 @@ def build_request(table: dict, year: int) -> dict:
         "Year": ",".join(str(y) for y in range(table["history_start"], year + 1)),
         "ResultFormat": "JSON",
     }
+
+
+_taken: list[tuple[float, int]] = []  # (when, bytes) of this run's downloads, for every monitor
+
+
+def pace(pause_above_mb: float) -> None:
+    """Wait for a new minute when the last one's downloads leave no room for the largest table."""
+    now = time.monotonic()
+    recent = [(t, size) for t, size in _taken if now - t < 61]
+    if sum(size for _, size in recent) > pause_above_mb * 1e6:
+        time.sleep(61 - (now - recent[-1][0]))
+        recent = []
+    _taken[:] = recent
 
 
 def rows(payload: dict) -> list[dict]:
@@ -44,7 +59,9 @@ def fetch(config: dict, store: RawStore, key: str | None, refresh: bool = False)
         if hit:
             paths.append(hit)
             continue
+        pace(config["pause_above_mb"])
         body = http("GET", config["url"], secret=key, params={"UserID": key, **request})
+        _taken.append((time.monotonic(), len(body)))
         rows(parse_json(redact(body, key), f"BEA {table['table']}"))
         paths.append(store.save(table["table"], request, body, key))
     return paths

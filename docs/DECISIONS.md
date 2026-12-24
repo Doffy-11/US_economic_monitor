@@ -6,6 +6,10 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**BEA downloads pause when a minute's worth nears BEA's limit** · 23 Dec 2026
+100 MB a minute for a key; the consumer spending tables took the evening update past it. A run takes up to two minutes more. Why: BEA refuses the key for a minute
+beyond it, and Real activity kept its old data. Replaced downloads without a pause.
+
 **Menus by topic, on the three monitors** · 23 Dec 2026
 Data holds the topics, Breakdown the pages that look across all categories or industries, Tools what readers play with (`docs/DESIGN.md`). Why: asked for by the
 owner: each menu reads the way an economist thinks. Replaced By category, By industry and Contributions over time as pages of their own, and the Real activity menu
