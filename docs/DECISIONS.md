@@ -6,6 +6,23 @@ the git history (short commit ids) and the other files in `docs/`.
 
 ## Pages and controls
 
+**The three Overviews have one order and do not repeat the menu** · 23 Dec 2026
+Intro, latest rates or figures, main chart, what moved, what is tracked beside the next six releases. Inflation's is called "Inflation overview". Why: asked for by
+the owner. Replaced lists of pages and tools on the Overviews, and Inflation's own order.
+
+**What moved in prices this month** · 23 Dec 2026
+The page's name; the menu keeps "What moved this month". Why: asked for by the owner, to match the pages on jobs and consumer spending.
+
+**Headings of groups on Compare pages wrap** · 23 Dec 2026
+Why: asked for by the owner; long ones were cut. Replaced headings on one line from 1024 px.
+
+**A diffusion index is drawn around 50** · 23 Dec 2026
+Its axis follows the data, and "50" is named in the right margin. Why: asked for by the owner. Replaced the scale of a level, which starts at zero when the values fall low
+enough, and a label on the plot that the line crossed.
+
+**Page intros have at most about 35 words** · 23 Dec 2026
+Warnings stay, in the intro or in "How to read this". Why: asked for by the owner.
+
 **BEA downloads pause when a minute's worth nears BEA's limit** · 23 Dec 2026
 100 MB a minute for a key; the consumer spending tables took the evening update past it. A run takes up to two minutes more. Why: BEA refuses the key for a minute
 beyond it, and Real activity kept its old data. Replaced downloads without a pause.

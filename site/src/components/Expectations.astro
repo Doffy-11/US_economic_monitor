@@ -39,7 +39,7 @@ const controls = Object.entries(view.SETTINGS).map(([key, s]) => ({ key, label: 
 ---
 <section id="expect" class="topic-page">
   <h2>{nameOf("expect")}</h2>
-  <p class="intro">What households, businesses, forecasters, Federal Reserve officials, models and bond markets expect. The sources ask different people about different things (CPI, PCE, unit costs, firms’ own prices), so gaps between them are not errors.</p>
+  <p class="intro">What households, businesses, forecasters, Federal Reserve officials, models and bond markets expect. The sources ask different people about different things, so gaps between them are not errors.</p>
   <MyRead section="expect" release={release} />
   <div class="chart-panel">
     <Toolbar id="expect-settings" selected={view.DEFAULTS} controls={controls}><Dates id="expect-dates" slot="dates" hidden /></Toolbar>

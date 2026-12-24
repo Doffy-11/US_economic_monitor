@@ -71,7 +71,7 @@ named, ordered and tagged.
 
 ## Page template
 
-1. **Title and intro:** what the page shows and what a reader can learn from it, in two sentences.
+1. **Title and intro:** what the page shows, in at most about 35 words, without what the switches already say.
    Then the author's dated "My read", if there is one for the latest release.
 2. **Chart panel**, a framed unit on `--surface` (1 px border, radius 6, padding 24, 16 on
    phones):
@@ -84,7 +84,8 @@ named, ordered and tagged.
 
 A page with several charts has one panel for each, under the date control of the first. A second
 table or chart (category history, pace needed) has its own panel under a section title. The
-Overview and Methods have their own order. Methods is `site/content/methods.md`, the readers' version of
+Overviews and Methods have their own order; the three Overviews share one: intro, latest rates or figures, main chart, what moved, then
+what is tracked beside the next six releases. They do not list the pages: the menu does. Methods is `site/content/methods.md`, the readers' version of
 [METHODS.md](METHODS.md).
 
 ## Settings and dates
@@ -115,6 +116,7 @@ Overview and Methods have their own order. Methods is `site/content/methods.md`,
 - Color and line style go together, so every chart also reads in grayscale. Up to five series on
   a page's own chart, eight in Build a chart, where names at the line ends are short and unique
   (`lib/chart-labels.js`) and, beyond three series, the values are in the list of series.
+- A diffusion index is drawn around its values and 50, never from zero, with "50" named in the right margin.
 - Reference lines (0, 2%, the FOMC longer-run median) are thin, gray, solid and labeled; dashes mean a series. 2% is for
   inflation only.
 - A level far from zero, such as a participation rate, has its own scale (`scale` in `lib/format.js`); changes always show zero.

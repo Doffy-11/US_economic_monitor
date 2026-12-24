@@ -18,7 +18,7 @@ const late = rows.filter((r) => r.first > rows[0].first);
 <Page topic="jobs">
   <section id="two-views" class="topic-page" data-page="jobs" data-file="jobs-breakdown.json">
   <h2>{nameOf("jobs")}</h2>
-  <p class="intro">Payroll jobs, from the BLS survey of employers. Contributions over time shows how many jobs each part of the economy adds, month by month: goods-producing industries, private services and government, or health care and social assistance, all other private industries, and government. By industry opens {rows.length - 1} industries and groups of industries, nested as in the BLS jobs report, for one month, by month, or between two dates.</p>
+  <p class="intro">Payroll jobs, from the BLS survey of employers: how many each part of the economy adds, and the jobs of {rows.length - 1} industries and groups of industries.</p>
   <MyRead section="jobs" release={release} />
   <div data-panel="contributions">
     <LaborChart page="jobs_parts" view={{ ...VIEWS.jobs, on: "contributions" }} />

@@ -6,6 +6,7 @@ import test from "node:test";
 import { catalog, files } from "../src/lib/builder-data.js";
 import { points as drawn } from "../src/lib/builder-view.js";
 import { readJson } from "../src/lib/data.js";
+import { around } from "../src/lib/format.js";
 import * as view from "../src/lib/labor-view.js";
 import * as moved from "../src/lib/moved.js";
 import { MOVED } from "../src/lib/moved-settings.js";
@@ -69,6 +70,13 @@ test("Build a chart: real spending by category, the breadth of production and th
   }
 });
 
+test("a diffusion index is drawn around its values, not from zero", () => {
+  for (const values of [[29.5, 66, 50], [4, 88, 50], [51, 58, 50]]) {
+    const [low, high] = around(values);
+    assert.ok(low < Math.min(...values) && low > Math.min(...values) - 8 && high === Math.max(...values), String(values));
+  }
+});
+
 test("the breadth pages: every view has its series, at 50, and the pages with two views open on contributions", () => {
   for (const [page, count] of [["hiring", 8], ["production", 3]]) {
     const views = view.everyView(page);
@@ -76,6 +84,7 @@ test("the breadth pages: every view has its series, at 50, and the pages with tw
     for (const s of views) {
       const c = view.chart(page, s);
       assert.equal(c.at.value, 50);
+      assert.equal(c.scale, "diffusion"); // one scale rule for both
       for (const [id, rate] of view.seriesOf(c)) assert.equal(known.get(id)?.rates[rate], null, id);
     }
   }

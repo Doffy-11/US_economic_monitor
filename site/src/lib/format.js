@@ -63,6 +63,12 @@ export function scale(values) {
   return [low - pad, high];
 }
 
+/** The scale of a diffusion index: around its values and 50, never from zero. */
+export function around(values) {
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  return [low - (high - low || 1) * 0.08, high];
+}
+
 export const rounded = (value) => Number(value.toFixed(1));
 
 /** "2026-11" -> "Nov 2026" */

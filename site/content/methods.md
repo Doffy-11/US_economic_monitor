@@ -290,7 +290,9 @@ every common month, in percentage points, on 20 December 2026:
 | Median PCE | 1-month | 0.007 | 0.119 |
 | Median PCE | 12-month | 0.037 | 0.310 |
 
-### What moved this month
+<span id="what-moved-this-month"></span>
+
+### What moved in prices this month
 
 - **Contribution:** a component's weight times its one-month price change, in percentage points
   of the index's monthly change; for core, weights are shares of core. For CPI, last month's
@@ -422,7 +424,7 @@ costs are hourly compensation ÷ output per hour, so they fall when output per h
 
 ### Jobs, by industry
 
-The pages Jobs, with its two views, and What moved this month use the payroll jobs of every
+The pages Jobs, with its two views, and What moved in jobs this month use the payroll jobs of every
 industry BLS publishes with the jobs report (Table B-1), seasonally adjusted and nested as BLS nests them. The two
 industries of the specialty trades that separate residential from nonresidential work start in 2001, the others in 2000.
 Finer industries come out a month later and are left out.
@@ -446,7 +448,7 @@ from their total by the rounding. The site checks that they never differ by more
 and government; or health care and social assistance, all other private industries (total private less health care and social
 assistance) and government. Each split holds every job once, so the parts add up to the total.
 
-**What moved this month** compares each industry's 1m change with the average, the lowest and the highest of its prior 12
+**What moved in jobs this month** compares each industry's 1m change with the average, the lowest and the highest of its prior 12
 changes. Its industries hold every job once; the row "Rounding" is the total less their sum. BLS revises
 the last two months with each report, and every month once a year.
 
@@ -561,7 +563,7 @@ moved this month in Inflation, headline PCE. It covers consumer spending, not al
 - **Gap:** the formula is exact for BEA's finest categories. Ours are groups of them, so the sum can miss BEA's m/m: by at most
   0.03 point since February 2020 (May 2020), and by less than 0.005 over the last 24 months. The page gives the gap of the month shown.
 - **Check:** where BEA publishes a category's contribution (Table 2.8.2), ours matches it to rounding over the last 24 months.
-- **Average, range and solid dot:** as on What moved this month in Inflation.
+- **Average, range and solid dot:** as on What moved in prices this month.
 
 <span id="breadth-of-production"></span>
 

@@ -106,7 +106,7 @@ function business(s) {
 
 /** The view chosen, in the form of labor-view.js. */
 export function chart(page, s) {
-  if (page === "production") return { id: `breadth-of-production-${s.show}`, title: `Diffusion index of industrial production, over ${PAGES.production.show.options[s.show]}`, unit: "Index", kind: "lines", scale: "level", at: { value: 50, label: "50", free: true },
+  if (page === "production") return { id: `breadth-of-production-${s.show}`, title: `Diffusion index of industrial production, over ${PAGES.production.show.options[s.show]}`, unit: "Index", kind: "lines", scale: "diffusion", at: { value: 50, label: "50", free: true },
     lines: [[`ip_diffusion_${s.show}`, "val", "Diffusion index"]],
     note: `The percent of the series of industrial production that rose over ${PAGES.production.show.options[s.show]}, plus half of the percent with no change. At 50, as many rise as fall. Factories, mines and utilities only. Published by the Federal Reserve Board, a month behind industrial production.` };
   if (page === "housing") return housing(s);

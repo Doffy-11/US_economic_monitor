@@ -9,7 +9,7 @@ import { month, points, rateOf } from "../../lib/format.js";
 import { sections } from "../../lib/alternatives-view.js";
 import { measures as allMeasures } from "../../lib/measures-data.js";
 import * as overview from "../../lib/overview.js";
-import { TOPICS, groups, nameOf } from "../../lib/topics.js";
+import { TOPICS, nameOf } from "../../lib/topics.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
@@ -20,23 +20,6 @@ const tracked = sections(measures).map(({ id, label }) => ({ label: label.replac
   count: measures.groups.filter((g) => g.section === id).reduce((n, g) => n + g.rows.length, 0),
   // expectations have a page of their own; the other links open the group there and bring it into view
   href: id === "expectations" ? url("expect") : `${url("alternatives")}?alt-open=${id}#${id}` }));
-const tools = [
-  [nameOf("builder"), url("builder"), "Any measures or categories together on one chart, over any dates"],
-  [nameOf("path"), url("path"), "The monthly pace that would bring core inflation to 2%, as arithmetic scenarios"],
-  [nameOf("own"), url("own"), "PCE inflation without the categories you leave out"],
-];
-
-const breadthAt = readJson("breadth.json").thresholds.map((v) => `${v}%`).join(", ").replace(/, (?=[^,]*$)/, " or ");
-
-// The pages the lists above do not name, in one line each, under the groups of the menu.
-const SHOWS = {
-  alternatives: "Every measure of inflation, from core and median to the Fed's own, in one table by month",
-  pce: "What each part adds to PCE inflation over time, and every category with its rate and weight",
-  cpi: "What each part adds to CPI inflation over time, and every category with its rate and weight",
-  moved: "Each item's contribution this month, against its own prior 12 months",
-  breadth: `The share of core spending with prices up at least ${breadthAt} over 12 months`,
-};
-
 const builder = TOPICS.find((t) => t.id === "builder");
 const rates = readJson("rates.json");
 const moved = overview.topMoved(readJson("contributions.json"));
@@ -46,57 +29,34 @@ const movedPage = TOPICS.find((t) => t.id === "moved");
 <Page topic="overview">
   <section id="overview" class="topic-page">
     <h2>{nameOf("overview")}</h2>
-    <p class="tagline">The Inflation monitor tracks US inflation with data from the BLS, the BEA, the Federal Reserve and other publishers. It is updated after every CPI and PCE release.</p>
-    <div class="overview-top">
-    <div class="site-lists">
-      <div>
-        <h3>What we track</h3>
-        <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} measures</span></li>)}</ul>
-      </div>
-      <div>
-        <h3>Tools</h3>
-        <ul class="page-links">{tools.map(([name, href, does]) => <li><a href={href}>{name}</a><span>{does}</span></li>)}</ul>
-      </div>
-    </div>
+    <p class="tagline">The Inflation monitor tracks US inflation with data from the BLS, the BEA, the Federal Reserve and other publishers. It is updated after each release.</p>
     <div class="overview-latest">
     <h3 class="section-title">Latest rates</h3>
     <RatesTable />
     <p class="more">What changed over the last 12 months: <a href={`${url("pce")}?pce-show=categories&breakdown-view=change`}>PCE</a>, <a href={`${url("cpi")}?cpi-show=categories&breakdown-view=change`}>CPI</a></p>
     </div>
+
+    <div class="chart-panel overview-chart">
+      <Toolbar id="overview-settings"><Dates id="overview-dates" slot="dates" /></Toolbar>
+      <h3>Core and headline PCE, y/y</h3>
+      <p class="subtitle">Percent, monthly, <span id="overview-span"></span>; the gray line is {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
+      <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
+      <p class="more"><a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in {nameOf("builder")}</a></p>
     </div>
-
-    <div class="overview-grid">
-      <div class="chart-panel overview-chart">
-        <Toolbar id="overview-settings"><Dates id="overview-dates" slot="dates" /></Toolbar>
-        <h3>Core and headline PCE, y/y</h3>
-        <p class="subtitle">Percent, monthly, <span id="overview-span"></span>; the gray line is {rates.goal}%.<span class="readout" id="overview-readout" aria-live="polite"></span></p>
-        <div class="plot" id="overview-chart"><noscript>The chart needs JavaScript. The latest values are in the table above.</noscript></div>
-        <p class="more"><a href={`${base}${builder.path}?chart-series=core*yy.pce*yy`}>Open in {nameOf("builder")}</a></p>
-      </div>
-
-      <div class="overview-side">
-        <div class="table-panel">
-          <h3 class="panel-title">What moved, {month(moved.as_of)}</h3>
-          <p class="subtitle">Largest contributions to headline PCE m/m ({rateOf("mm", moved.total)}%), percentage points.</p>
-          <ol class="moved-list">
-            {moved.items.map((c) => <li><span>{c.name}</span><span class="num">{points(c.now, true)}</span></li>)}
-          </ol>
-          <p class="more"><a href={`${base}${movedPage.path}`}>All contributions</a></p>
-        </div>
-        <NextReleases monitors={["inflation"]} />
-      </div>
+    <div class="table-panel moved-jobs">
+      <h3 class="panel-title">What moved in prices, {month(moved.as_of)}</h3>
+      <p class="subtitle">Largest contributions to headline PCE m/m ({rateOf("mm", moved.total)}%), percentage points.</p>
+      <ol class="moved-list">
+        {moved.items.map((c) => <li><span>{c.name}</span><span class="num">{points(c.now, true)}</span></li>)}
+      </ol>
+      <p class="more"><a href={`${base}${movedPage.path}`}>All contributions</a></p>
     </div>
-
-    <h3 class="section-title">More pages</h3>
-    <div class="page-groups">
-      {groups("inflation").map((g) => ({ ...g, items: g.items.filter((t) => SHOWS[t.id]) })).filter((g) => g.items.length).map((g) => (
-        <div>
-          <h4>{g.group}</h4>
-          <ul class="page-links">
-            {g.items.map((t) => <li><a href={`${base}${t.path}`}>{nameOf(t.id)}</a><span>{SHOWS[t.id]}</span></li>)}
-          </ul>
-        </div>
-      ))}
+    <div class="site-lists after halves">
+      <div>
+        <h3>What we track</h3>
+        <ul class="page-links tracked">{tracked.map((t) => <li><a href={t.href}>{t.label}</a><span>{t.count} {t.count === 1 ? "measure" : "measures"}</span></li>)}</ul>
+      </div>
+      <NextReleases monitors={["inflation"]} first={6} />
     </div>
   </section>
   <script type="application/json" id="overview-data" set:html={JSON.stringify({ goal: rates.goal, rows: series }).replaceAll("<", "\\u003c")} />

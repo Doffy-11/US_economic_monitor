@@ -17,7 +17,7 @@ const topics = [...Map.groupBy(new Map(list.map((e) => [view.topicOf(e), e])).en
 ---
 <section id="builder" class="topic-page">
   <h2>{nameOf("builder")}</h2>
-  <p class="intro">Draw any series on this site: {count} inflation, labor market and real activity measures and PCE and CPI categories, up to {view.MOST} at once, at any rate they have and over any period. Search for a series, browse the topics, or start from a ready-made chart.</p>
+  <p class="intro">Draw any of {count} series on this site, up to {view.MOST} at once, at any rate they have and over any period. Search, browse the topics, or start from a ready-made chart.</p>
   <MyRead section="builder" release={release} />
 
   <div class="chart-panel builder">

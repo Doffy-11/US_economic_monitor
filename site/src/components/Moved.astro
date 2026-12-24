@@ -25,8 +25,8 @@ import { catalogIds } from "../lib/builder-data.js";
 ---
 <section id="moved" class="topic-page">
   <h2>{nameOf(topic)}</h2>
-  <slot name="intro"><p class="intro">This page splits the monthly change in prices into the contributions of each group and component, and sets each one against its own range over the prior 12 months. Use it to see which items contributed most to the month’s change and which were out of line with their recent past.</p>
-  <p class="page-note">This page covers this month’s price changes. For what changed between two dates, see By category in <a href={`${base}${pathOf("pce")}?pce-show=categories&breakdown-view=change`}>PCE</a> or <a href={`${base}${pathOf("cpi")}?cpi-show=categories&breakdown-view=change`}>CPI</a>.</p>
+  <slot name="intro"><p class="intro">This page shows what each component contributed to the month’s change in prices, against its own average and range over the prior 12 months.</p>
+  <p class="page-note">For what changed between two dates, see By category in <a href={`${base}${pathOf("pce")}?pce-show=categories&breakdown-view=change`}>PCE</a> or <a href={`${base}${pathOf("cpi")}?cpi-show=categories&breakdown-view=change`}>CPI</a>.</p>
   <p class="page-note"><a id="moved-other" href={`${base}${pathOf("spending_moved")}`}>What people bought in the same month, after inflation</a>, in Real activity.</p></slot>
   <MyRead section={topic} release={release} />
 
