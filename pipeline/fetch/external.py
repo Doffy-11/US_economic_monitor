@@ -613,7 +613,7 @@ def _g17(body: bytes, codes: dict) -> dict:
     """The Board's text file: one line a year for each series, the code in quotes, the year and up to twelve months."""
     found: dict = {}
     for line in body.decode("latin-1").splitlines():
-        m = re.match(r'^"([A-Z0-9.]+)"\s+(\d{4})\s+(.+)$', line)
+        m = re.match(r'^"([A-Z0-9._]+)"\s+(\d{4})\s+(.+)$', line)
         if m:
             found.setdefault(m[1], {}).update({f"{m[2]}-{i + 1:02d}": {"value": float(v)} for i, v in enumerate(m[3].split())})
     return {name: found[code] for name, code in codes.items()}
@@ -649,6 +649,12 @@ def frb_g17(bodies: dict) -> dict:
     if set(published) != {f"check_{n}" for n in G17}:
         raise FetchError("frb_g17: the release's Table 1 lacks a series")
     return _g17(bodies["ip"], G17) | _g17(bodies["utilization"], CAPACITY) | published
+
+
+def frb_g17_diffusion(body: bytes) -> dict:
+    """The diffusion indexes of industrial production, as published: the percent of series that rose over 1, 3 or 6 months,
+    plus half of those with no change."""
+    return _g17(body, {f"ip_diffusion_{n}": f"DIFFUSION_{n}" for n in (1, 3, 6)})
 
 
 def fhfa_hpi(body: bytes) -> dict:
@@ -847,7 +853,7 @@ PARSERS = {"dallas_trimmed": dallas, "sf_cyclical": sf_cyclical, "sf_supply_dema
            "michigan": michigan, "richmond": richmond, "cleveland_sofie": cleveland_sofie, "cleveland_infexp": cleveland_infexp,
            "ny_empire": ny_empire, "ny_leaders": ny_leaders, "dallas_tmos": dallas_tmos, "dallas_tssos": dallas_tssos,
            "philly_spf": philly_spf, "fomc_sep": fomc_sep, "fomc_unemployment": fomc_unemployment, "fomc_gdp": fomc_gdp, "gdpnow": gdpnow, "ny_nowcast": ny_nowcast, "bea_first": bea_first, "census_retail": census_retail, "sf_weather": sf_weather, "census_qpc": census_qpc, "plant_capacity": plant_capacity, "census_construction": census_construction, "census_home_sales": census_home_sales, "census_m3": census_m3,
-           "frb_g17": frb_g17, "fhfa_hpi": fhfa_hpi, "sf_tfp": sf_tfp, "atlanta_wgt": atlanta_wgt, "indeed": indeed, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
+           "frb_g17": frb_g17, "frb_g17_diffusion": frb_g17_diffusion, "fhfa_hpi": fhfa_hpi, "sf_tfp": sf_tfp, "atlanta_wgt": atlanta_wgt, "indeed": indeed, "frb_cie": frb_cie, "frb_dkw": frb_dkw}
 KINDS = {"daily_treasury_yield_curve": "nominal", "daily_treasury_real_yield_curve": "real"}
 
 

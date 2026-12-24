@@ -321,6 +321,14 @@ checks:
     # Published with one decimal, from indexes with four (industrial production, capacity in the same release) or three (productivity).
     industrial_production: 0.051
     productivity: 0.055
+    spending:   # contributions to the m/m of real consumer spending, points, every month from February 2020
+      window_months: 24
+      # The categories against the m/m of BEA's index. The formula is exact for BEA's finest lines; ours are groups of them.
+      # Largest gap on 23 December 2026: 0.029, in May 2020; 0.004 over the last 24 months.
+      sum: 0.035
+      groups: 0.035
+      published_change: 0.051          # one decimal, from an index with three
+      published_contribution: 0.0075   # two decimals, and a little index rounding, as for prices
   labor:
     window_months: 24
     # Our changes against those BLS publishes, which it computes from the same rounded numbers.
@@ -399,6 +407,10 @@ checks:
     # Largest gaps in December 2026: PCE 0.061 (y/y) and 0.110 (3m ann.); CPI 0.001 and 0.144.
     pce: {yy: 0.07, 3m: 0.12}
     cpi: {yy: 0.002, 3m: 0.15}
+  headline_parts:   # food and energy + core goods + housing + other core services against the published total, the same way.
+    # Largest gaps in December 2026: PCE 0.061 (y/y) and 0.305 (3m ann., December 2008, when energy prices fell fastest); CPI 0.001 and 0.148.
+    pce: {yy: 0.07, 3m: 0.32}
+    cpi: {yy: 0.002, 3m: 0.16}
   cpi_breakdown:
     # against the effects BLS publishes with three decimals; a number further off is not shown
     # Three times the rounding (0.0005) of BLS's three decimals. On 22 December 2026 one-month
@@ -1703,6 +1715,8 @@ activity_external:   # `first`: months before it are not kept. `reuse`: files an
       ip: {url: "https://www.federalreserve.gov/releases/g17/ipdisk/ip_sa.txt", format: txt}
       utilization: {url: "https://www.federalreserve.gov/releases/g17/ipdisk/utl_sa.txt", format: txt}
       release: {url: "https://www.federalreserve.gov/releases/g17/Current/g17.txt", format: txt}   # the changes the Board publishes, for the check
+  # Table 6 of the same release, in a file of its own: a problem with it leaves industrial production alone
+  - {id: frb_g17_diffusion, first: "1998-01", publisher: "Federal Reserve Board", licence: frb_g17, url: "https://www.federalreserve.gov/releases/g17/ipdisk/diff_sa.txt", format: txt, page: "https://www.federalreserve.gov/releases/g17/current/table6.htm"}
   - {id: fhfa_hpi, first: "1998-01", publisher: "Federal Housing Finance Agency", licence: fhfa, url: "https://www.fhfa.gov/hpi/download/monthly/hpi_po_monthly_hist.xlsx", format: xlsx, page: "https://www.fhfa.gov/data/hpi"}
   - {id: sf_tfp, first: "1998-01", publisher: "Federal Reserve Bank of San Francisco", licence: sf_fed_tfp, url: "https://www.frbsf.org/wp-content/uploads/quarterly_tfp.xlsx", format: xlsx, page: "https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/"}
   - id: fomc_gdp
