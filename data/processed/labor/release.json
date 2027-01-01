@@ -1,61 +1,61 @@
 {
-  "generated": "2026-12-31T03:53:18+00:00",
+  "generated": "2027-01-01T04:02:07+00:00",
   "inputs": [
     {
-      "file": "bls_labor/2026-12-31/timeseries_75448cbd7d.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_91010cc2a4.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_2b86857132.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_0f0d8f461f.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_c899427303.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_518f965c48.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_81a3e377ec.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_6ac2dbd9ad.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_ab0daacaba.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_c9af2268b7.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_4108ca182d.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_5eb6918ff2.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_6642e1c412.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_2e77aff051.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_4e45921d75.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_8e0d83bd76.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_da52b8dbcd.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_338c502664.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_e61c867cc5.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_9a19528096.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_b855e68fb4.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_e59c447f25.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_e86726b6a0.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_2e3c763615.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_f408aa7fd3.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_634aa8d797.json",
+      "retrieved": "2026-12-31"
     },
     {
-      "file": "bls_labor/2026-12-31/timeseries_968c3beb13.json",
-      "retrieved": "2026-12-30"
+      "file": "bls_labor/2027-01-01/timeseries_53423e53b6.json",
+      "retrieved": "2026-12-31"
     }
   ],
   "as_of": {
